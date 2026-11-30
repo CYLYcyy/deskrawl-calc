@@ -2860,12 +2860,14 @@
       const i = $('#dmElectro'); if (i) i.value = '';
       toast('静电层数回到自动推算');
       safeRun('单跳结果', renderDamageSingle);
+      scheduleDraft();
     };
     Object.keys(HIT_STATE_INPUT).forEach(id => {
       const box = $('#' + id);
       if (!box) return;
       box.addEventListener('change', () => {
         setHitState(HIT_STATE_INPUT[id], box.checked);
+        scheduleDraft();
         safeRun('单跳状态', renderDamageSingle);
       });
     });
@@ -2873,6 +2875,7 @@
     if (hc) hc.addEventListener('change', () => {
       state.singleCrit = parseInt(hc.value, 10);
       if (!isFinite(state.singleCrit)) state.singleCrit = -1;
+      scheduleDraft();
       safeRun('单跳暴击', renderDamageSingle);
     });
   }
