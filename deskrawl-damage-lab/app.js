@@ -95,10 +95,7 @@
     minionId: 'raptor',
     minionLevel: 10,
     minionReins: false,
-    minionGear: 'none',
-    minionGearGate: true,       // 仆从装备是否遵守训练等级门槛（5级解锁）
     minionGearBuild: null,      // 仆从装备 gearBuild（由 affix.js 词条池构造）
-    minionStars: 10,            // 仆从星级，10 星解锁协同被动槽
     minionSynergy: null,        // 协同被动 { slave, stat }：10星主仆从带另一个10级仆从的被动
     electroStacks: null,
     brittleStacks: 0,
@@ -138,7 +135,7 @@
   })();
 
   const PERSIST_KEYS = ['classKey', 'element', 'primaryType', 'gear', 'gearBuild', 'skills', 'talents', 'setId', 'setCount', 'runeSlots',
-    'legendaries', 'minionId', 'minionLevel', 'minionReins', 'minionGear', 'minionGearGate', 'minionGearBuild', 'minionStars', 'minionSynergy',
+    'legendaries', 'minionId', 'minionLevel', 'minionReins', 'minionGearBuild', 'minionSynergy',
     'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'singleMask', 'singleCrit', 'gems', 'enemy', 'encounter', 'diff', 'duration', 'gcd', 'preset', 'slot', 'decisions'];
 
   function snapshot() { return Store.normalize(Object.assign({}, state, { preset: state._preset })); }
@@ -287,7 +284,7 @@
 
   /* ------------------------------------------------------------ nav */
   const RENDER_ON_ENTER = {
-    gear: renderGear,
+    skills: renderSkillsPage, gear: renderGear,
     talents: renderTalents, solver: renderSolver, minions: renderMinions,
     model: renderModel, rotation: renderRotation, agent: renderAgent,
     runes: renderRuneSlots, damage: renderDamage, compare: renderCompare, character: () => { }, builder: renderBuilder
@@ -563,6 +560,7 @@
     const out = [];
     b.slots.forEach(sl => {
       if (!sl || !sl.leg) return;
+      if (sl.none) return;   // 卸下的装备既不显示数值，也不提供传奇特效（与 store.legsFromGearBuild 同口径）
       const L = legById(sl.leg);
       if (!L) return;
       if (L.cls && L.cls.indexOf(state.classKey) < 0) return;
@@ -634,7 +632,6 @@
      换上 = 这件装备变成那件传奇（数值与特效一起生效）；卸下 = 变回普通件（两者一起没了）。 */
   function renderLegendPane() {
     const box = $('#eqp-legend');
-    txt('#phLegCount', state.legendaries.length + ' 件');
     if (!box) return;
     if (!hasGearBuild()) {
       box.innerHTML = '<div class="note" style="line-height:1.8">先在上方生成 12 件装备，再来给部位换传奇。</div>';
@@ -699,31 +696,117 @@
 
   /* 兼容旧调用点（recomputeAll / 进入装备页） */
   function renderLegendaries() { renderLegendPane(); }
+  /* ---------------- 技能页：技能槽属于配装，技能轴只负责推演 ---------------- */
+  const SKILL_SLOTS = [
+    { key: 'basic', label: '基础攻击', which: 'basics', hint: '不耗蓝 · 按武器速度' },
+    { key: 'strong', label: '强力攻击', which: 'strongs', hint: '受冷却与法力约束' },
+    { key: 'special1', label: '特殊技能 1', which: 'specials', hint: '优先施放' },
+    { key: 'special2', label: '特殊技能 2', which: 'specials', hint: '优先施放' }
+  ];
+  function skillRows() {
+    try { return E.perHitTable(cfg()); } catch (e) { return []; }
+  }
+  function renderSkillsPage() {
+    const box = $('#skillSlots');
+    if (!box) return;
+    const rows = skillRows();
+    const byId = {};
+    rows.forEach(r => { byId[r.id] = r; });
+    const r0 = state._result;
+    txt('#skDps', r0 ? fmt(r0.dps) : '—');
+    txt('#skCycle', r0 ? (r0.cycle || 0).toFixed(1) + 's' : '—');
+    box.innerHTML = SKILL_SLOTS.map(s => {
+      const id = state.skills[s.key];
+      const r = id && byId[id];
+      const meta = r
+        ? `单发 ×${r.pct.toFixed(0)} 武器伤害 · ${r.mana ? r.mana + ' 法力' : '无消耗'}${r.cd ? ' · ' + r.cd + 's 冷却' : ''} · ${r.ele ? (ELE_LABEL[r.ele] || r.ele) : ''}`
+        : s.hint;
+      return `<button type="button" class="skill-slot${r ? '' : ' empty'}" data-skillslot="${s.key}">
+        <span class="ss-h"><span>${s.label}</span><span class="dim">${r ? (r.type === 'basic' ? '基础' : r.type === 'strong' ? '强力' : '特殊') : '未装备'}</span></span>
+        <span class="ss-n">${r ? legEsc(r.name) : '＋ 从技能库选'}</span>
+        <span class="ss-m">${meta}</span></button>`;
+    }).join('');
+
+    // 右栏：全技能单发排序，标出当前装配
+    const info = $('#skillInfo');
+    if (info) {
+      const used = {};
+      SKILL_SLOTS.forEach(s => { if (state.skills[s.key]) used[state.skills[s.key]] = s.label; });
+      const list = rows.slice().sort((a, b) => b.pct - a.pct).slice(0, 12);
+      info.innerHTML = `<table><thead><tr><th>技能</th><th class="r">单发</th><th class="r">消耗</th></tr></thead><tbody>
+        ${list.map(r => `<tr${used[r.id] ? ' class="on"' : ''}>
+          <td>${legEsc(r.name)}<span class="tag ${r.type === 'basic' ? 'b' : r.type === 'strong' ? 's' : 'sp'}">${r.type === 'basic' ? '基础' : r.type === 'strong' ? '强力' : '特殊'}</span>${used[r.id] ? '<span class="dim" style="font-size:9px"> · ' + used[r.id] + '</span>' : ''}</td>
+          <td class="r num gold">×${r.pct.toFixed(0)}</td>
+          <td class="r num muted">${r.mana ? r.mana : '—'}</td></tr>`).join('')}
+      </tbody></table>
+      <div class="note" style="margin-top:10px;font-size:10.5px;line-height:1.7">
+        单发高不等于循环收益高：强力/特殊受冷却与法力约束，基础攻击按武器速度填充。
+        换完技能看顶部秒伤与「技能轴」的循环占比，那才是真实收益。
+      </div>`;
+    }
+  }
+  function openSkillSlot(key) {
+    const c = D.CLASSES[state.classKey] || {};
+    const rows = skillRows();
+    const byId = {};
+    rows.forEach(r => { byId[r.id] = r; });
+    const slot = SKILL_SLOTS.find(s => s.key === key);
+    if (!slot) return;
+    const otherKey = key === 'special1' ? 'special2' : (key === 'special2' ? 'special1' : null);
+    const otherId = otherKey ? state.skills[otherKey] : null;
+    const mk = list => (list || []).map(a => {
+      const r = byId[a.id] || {};
+      const isOther = a.id === otherId;
+      return {
+        id: a.id, label: a.name, on: state.skills[key] === a.id, disabled: isOther,
+        note: (r.mana ? r.mana + ' 法力' : '无消耗') + (r.cd ? ' · ' + r.cd + 's' : '') + (isOther ? ' · 已在另一个特殊槽' : ''),
+        right: r.pct != null ? '×' + r.pct.toFixed(0) : ''
+      };
+    });
+    const groups = [];
+    if (key === 'basic') groups.push({ name: '基础攻击', items: mk(c.basics) });
+    else if (key === 'strong') groups.push({ name: '强力攻击', items: mk(c.strongs) });
+    else groups.push({ name: '特殊技能', items: mk(c.specials) });
+    groups.unshift({ name: '', items: [{ id: '', label: '不装备（留空）', on: !state.skills[key], note: '基础/强力留空会少输出，特殊留空可省法力' }] });
+    openPickAll({
+      title: '选择' + slot.label,
+      placeholder: '搜技能名，如 闪电风暴、横扫、飞刀',
+      cols: 'wide',
+      foot: '单发 = 每次命中相对武器伤害的期望倍率（当前面板口径）',
+      groups,
+      onPick: id => {
+        state.skills[key] = id;
+        state._cache = {}; state._gearKey = null; state._affixCache = null;
+        recomputeAll();
+        renderSkillsPage();
+        renderSlots();
+        toast(id ? '已换上' + abName(id) : slot.label + '已留空');
+      }
+    });
+  }
+  /* 技能轴页只读展示（写入口只有技能页一个） */
   function renderSlots() {
-    const c = D.CLASSES[state.classKey];
-    $('#slotBox').innerHTML = '';
-    const mk = (label, key, list, filter) => {
-      const f = el('div', 'field');
-      f.innerHTML = `<label>${label}</label>`;
-      const sel = el('select');
-      // "不装备"选项：为提高周期伤害可主动留空（如冰法只带冰普攻）
-      const none = el('option'); none.value = ''; none.selected = !state.skills[key];
-      none.textContent = '— 不装备 —';
-      sel.appendChild(none);
-      list.filter(filter || (() => true)).forEach(a => {
-        const o = el('option'); o.value = a.id; o.selected = state.skills[key] === a.id;
-        o.textContent = `${a.name}${a.mana ? ' · ' + a.mana + ' 法力' : ''}${a.cd ? ' · ' + a.cd + 's' : ''}`;
-        sel.appendChild(o);
-      });
-      sel.onchange = e => { state.skills[key] = e.target.value; state._cache = {}; recomputeAll(); };
-      f.appendChild(sel);
-      $('#slotBox').appendChild(f);
-    };
-    // 基础攻击与强力攻击各自可留空；两个特殊槽双向互斥且都可留空
-    mk('基础攻击', 'basic', c.basics);
-    mk('强力攻击', 'strong', c.strongs);
-    mk('特殊技能 1', 'special1', c.specials, a => a.id !== state.skills.special2);
-    mk('特殊技能 2', 'special2', c.specials, a => a.id !== state.skills.special1);
+    const box = $('#slotReadonly');
+    if (!box) return;
+    const rows = skillRows();
+    const byId = {};
+    rows.forEach(r => { byId[r.id] = r; });
+    box.innerHTML = SKILL_SLOTS.map(s => {
+      const r = state.skills[s.key] ? byId[state.skills[s.key]] : null;
+      return `<div class="skill-slot ro${r ? '' : ' empty'}">
+        <span class="ss-h"><span>${s.label}</span><span class="dim">${r ? '×' + r.pct.toFixed(0) : '留空'}</span></span>
+        <span class="ss-n">${r ? legEsc(r.name) : '—'}</span></div>`;
+    }).join('');
+  }
+
+  function bindSkillsPage() {
+    const box = $('#skillSlots');
+    if (box) box.addEventListener('click', e => {
+      const b = e.target.closest('[data-skillslot]');
+      if (b) openSkillSlot(b.dataset.skillslot);
+    });
+    const go = $('#goSkills');
+    if (go) go.onclick = () => goto('skills');
   }
 
   /* ------------------------------------------------------------ 符文页（六槽 + 搜索式符文库） */
@@ -799,11 +882,17 @@
     if (hint) hint.textContent = `槽 ${state._runeSlot + 1} · 匹配 ${list.length} / ${pool.length} 枚`;
     const picker = $('#runePicker');
     if (picker) {
-      picker.innerHTML = list.length ? list.map(r => `
-        <button type="button" class="rune-option${slots[state._runeSlot] && slots[state._runeSlot].id === r.id ? ' on' : ''}" data-rune-id="${legEsc(r.id)}" title="${legEsc(r.name)}\n${legEsc(runeDesc(r, 6))}">
-          <span class="ro-t"><span class="ro-n">${legEsc(r.name)}</span><span class="ro-b">${RUNE_TYPE_LABEL[r.type] || r.type}</span></span>
+      // 真源 AllowDuplicateEquip：rarity 5 的套装符文全游戏只能装一枚
+      const usedAt = {};
+      slots.forEach((s, i) => { if (s && s.id) usedAt[s.id] = i; });
+      picker.innerHTML = list.length ? list.map(r => {
+        const dup = +r.rarity === 5 && usedAt[r.id] != null && usedAt[r.id] !== state._runeSlot;
+        return `
+        <button type="button" class="rune-option${slots[state._runeSlot] && slots[state._runeSlot].id === r.id ? ' on' : ''}${dup ? ' used' : ''}" data-rune-id="${legEsc(r.id)}"${dup ? ' disabled' : ''} title="${legEsc(r.name)}\n${legEsc(runeDesc(r, 6))}">
+          <span class="ro-t"><span class="ro-n">${legEsc(r.name)}</span><span class="ro-b">${RUNE_TYPE_LABEL[r.type] || r.type}${dup ? ' · 已装槽 ' + (usedAt[r.id] + 1) : ''}</span></span>
           <span class="ro-d">${legEsc(runeDesc(r, 6))}</span>
-        </button>`).join('') : '<div class="empty">没有匹配的符文</div>';
+        </button>`;
+      }).join('') : '<div class="empty">没有匹配的符文</div>';
     }
 
     $$('#runeTypeFilter button').forEach(b => b.classList.toggle('on', b.dataset.rt === tf));
@@ -824,8 +913,18 @@
   }
 
   function setRune(slot, id, level) {
+    if (id) {
+      // 套装符文（rarity 5）不可重复：装到新槽时自动从旧槽取下
+      const RD = window.RuneData;
+      const def = RD && (RD.RUNES || []).find(r => r.id === id);
+      if (def && +def.rarity === 5) {
+        state.runeSlots.forEach((s, i) => { if (i !== slot && s && s.id === id) state.runeSlots[i] = null; });
+      }
+    }
     state.runeSlots[slot] = id ? { id, level: level || 1 } : null;
     state._cache = {}; recomputeAll();
+    // 符文页就在眼前时必须立刻重画：否则等级按钮、描述与库里的「已装」标记会停在旧状态
+    if (onPage('runes')) safeRun('符文六槽', renderRuneSlots);
   }
 
   function bindRuneTools() {
@@ -1109,16 +1208,10 @@
       legendaries: state.legendaries,
       minionId: state.minionId,
       minionReins: state.minionReins,
-      minionGear: state.minionGear,
-      minionStars: state.minionStars,
       minionSynergy: state.minionSynergy,
-      // 仆从装备（真源 5 级解锁）：关闭门槛开关时按达标等级计入
-      minionLevel: (state.minionGearBuild && state.minionGearGate === false &&
-        state.minionLevel < D.MECHANICS.minion.gearStar)
-        ? D.MECHANICS.minion.gearStar : state.minionLevel,
-      minionGearBuild: (state.minionGearBuild &&
-        (state.minionGearGate === false || state.minionLevel >= D.MECHANICS.minion.gearStar))
-        ? state.minionGearBuild : null,
+      // 仆从装备：门槛只看训练星级（engine 内部判定），这里不再偷偷改 minionLevel
+      minionLevel: state.minionLevel,
+      minionGearBuild: state.minionGearBuild || null,
       electroStacks: state.electroStacks,
       brittleStacks: state.brittleStacks || 0,
       brittleZone: pendingVal('brittleZone') || 'crit',
@@ -1171,7 +1264,6 @@
     txt('#pcCls', c.name || '—');
     const eqTop = equippedSetSummary();
     txt('#pcSet', eqTop.length ? eqTop[0].name + ' ' + eqTop[0].count + '件' : '无');
-    txt('#phLegCount', state.legendaries.length + ' 件');
     if (!r) return;
     txt('#phCycle', (r.cycle || 0).toFixed(1) + 's');
     const perMin = (r.casts || 0) / Math.max(1, state.duration) * 60;
@@ -1202,11 +1294,13 @@
     safeRun('总览', () => renderOverview(r));
     updateChrome(r);
     if (onPage('rotation')) safeRun('技能轴', renderRotation);
+    if (onPage('skills')) safeRun('技能页', renderSkillsPage);
     if (onPage('damage')) safeRun('伤害计算页', renderDamage);
     if (onPage('talents')) safeRun('天赋页', renderTalents);
     if (onPage('gear')) safeRun('装备页', renderGear);
     if (onPage('minions')) safeRun('仆从详情', renderMinionPanel);
-    if (onPage('character')) { safeRun('符文六槽', renderRuneSlots); safeRun('对敌折算', renderEnemyCalc); }
+    if (onPage('runes')) safeRun('符文六槽', renderRuneSlots);
+    if (onPage('character')) { safeRun('对敌折算', renderEnemyCalc); }
     const ze = $('#zElectro');
     if (ze && state.electroStacks == null) ze.value = r.electroStacks;
     scheduleDraft();
@@ -1763,10 +1857,29 @@
     }
     const item = Object.assign({ key, slot: def.slot, rarity: rar, ilvl: lv, roll: rl, main: [], secondary: [] }, base || {});
     item.key = key; item.slot = def.slot; item.rarity = rar; item.ilvl = lv; item.roll = rl;
+    // 换稀有度 / 重掷都作用于「已穿的这一件」，不应顺手把它卸下
+    item.none = false;
     // 身份跟着一件装备走：传奇/远古/黑雾之间切换保留原传奇；神圣与披风没有传奇身份
     const keepLeg = (def.key !== 'back' && rar !== 'divine' && rar !== 'ancientDivine') ? (prev && prev.leg) : '';
     item.leg = keepLeg || '';
     return item;
+  }
+
+  /* 穿上 / 卸下：卸下不是一个显示状态，而是真的退出计算（数值、传奇特效、宝石全部不生效） */
+  function eqWear(key, on) {
+    const b = eqBuild();
+    let item = eqItem(key);
+    if (!item) {
+      if (!on) return;
+      item = eqMakeItem(key, b.rarity || 'legendary');
+      eqReplaceItem(key, item);
+    }
+    item.none = !on;
+    eqReplaceItem(key, item);
+    renderEquipBoard(); renderEquipDetail();
+    safeRun('宝石汇总', renderGemSummary);
+    recomputeAll();
+    toast(on ? '已穿上' + eqDef(key).name : '已卸下' + eqDef(key).name + '，该部位数值与特效不再计入');
   }
 
   function eqReplaceItem(key, item) {
@@ -1829,7 +1942,7 @@
   function eqContribution(key) {
     if (!hasGearBuild() || !E || typeof E.simulate !== 'function') return null;
     const item = eqItem(key);
-    if (!item) return null;
+    if (!item || item.none) return null;
     const stamp = eqBuildStamp(key);
     if (state._eqContrib && state._eqContrib.stamp === stamp) return state._eqContrib.pct;
     try {
@@ -1882,13 +1995,18 @@
     let html = EQ_DEFS.map(def => {
       const item = eqItem(def.key) || { slot: def.slot, rarity: b.rarity || 'legendary', main: [], secondary: [] };
       const rar = item.rarity || b.rarity || 'legendary';
-      const legItem = item.leg ? legById(item.leg) : null;
-      const fixed = (item.divineId && window.AffixMath && window.AffixMath.DIVINE_FIXED[item.divineId])
+      const wornOn = !item.none;
+      const legItem = wornOn && item.leg ? legById(item.leg) : null;
+      const fixed = (wornOn && item.divineId && window.AffixMath && window.AffixMath.DIVINE_FIXED[item.divineId])
         ? window.AffixMath.DIVINE_FIXED[item.divineId].name : '';
-      const name = legItem ? legItem.name : (fixed || item.type || (def.key === 'back' ? '纯外观' : eqRarityLabel(rar) + ' · ' + def.name));
-      const main = item.main || [], sub = item.secondary || [];
+      const name = wornOn
+        ? (legItem ? legItem.name : (fixed || item.type || (def.key === 'back' ? '纯外观' : eqRarityLabel(rar) + ' · ' + def.name)))
+        : '未装备';
+      const main = wornOn ? (item.main || []) : [], sub = wornOn ? (item.secondary || []) : [];
       let affix = '';
-      if (def.key === 'back') {
+      if (!wornOn) {
+        affix = '<i class="more">点击穿上</i>';
+      } else if (def.key === 'back') {
         affix = '<i class="more">纯外观 · 无属性</i>';
       } else if (!main.length && !sub.length) {
         affix = `<i class="more">${RARITY_MODEL[rar] && RARITY_MODEL[rar].fixed ? '固定词条表（数值见详情）' : '未选词条'}</i>`;
@@ -1896,22 +2014,25 @@
         affix = main.map(st => `<i>${legEsc(eqAffixName(st))}<b>+${eqValueText(st, item)}</b></i>`).join('')
           + sub.map(st => `<i class="sub">${legEsc(eqAffixName(st))}<b>+${eqValueText(st, item)}</b></i>`).join('');
       }
-      return `<button type="button" class="eq-slot${sel === def.key ? ' on' : ''}" data-eq-key="${def.key}" data-rar="${rar}">
-        <span class="es-top"><span class="es-slot">${legEsc(def.name)}</span><span class="es-il">${def.key === 'back' ? '—' : (item.ilvl || b.ilvl || 700)}</span></span>
+      return `<button type="button" class="eq-slot${sel === def.key ? ' on' : ''}${wornOn ? '' : ' off'}" data-eq-key="${def.key}" data-rar="${wornOn ? rar : ''}">
+        <span class="es-top"><span class="es-slot">${legEsc(def.name)}</span><span class="es-il">${!wornOn ? '—' : (def.key === 'back' ? '—' : (item.ilvl || b.ilvl || 700))}</span></span>
         <span class="es-name">${legEsc(name)}</span>
         <span class="es-aff">${affix}</span>
         ${legItem ? '<span class="es-badge">传奇</span>' : ''}
       </button>`;
     }).join('');
 
-    const avgIl = Math.round(EQ_DEFS.reduce((a, d) => {
+    const wornCount = EQ_DEFS.filter(d => { const it = eqItem(d.key); return it && !it.none; }).length;
+    const avgIl = wornCount ? Math.round(EQ_DEFS.reduce((a, d) => {
       const it = eqItem(d.key);
-      return a + ((it && it.ilvl) || b.ilvl || 700);
-    }, 0) / EQ_DEFS.length);
+      if (!it || it.none) return a;
+      return a + (it.ilvl || b.ilvl || 700);
+    }, 0) / wornCount) : 0;
     html += `<div class="eq-figure">${crestSVG(c.crest)}<span class="fg-cls">${legEsc(c.name || '')}</span>
-      <span class="fg-meta">装分均值 ${avgIl}<br>传奇 ${state.legendaries.length} 件</span></div>`;
+      <span class="fg-meta">已装备 ${wornCount} / ${EQ_DEFS.length}<br>装分均值 ${avgIl}</span></div>`;
     board.innerHTML = html;
-    txt('#equipBoardHint', '传奇 4 主 + 1 副 · 神圣按固定表 · 披风纯外观');
+    txt('#equipBoardHint', '点部位改这一件 · 卸下即不参与计算');
+    txt('#phWorn', wornCount + ' / ' + EQ_DEFS.length);
 
     const t = eqTotals();
     const tx = $('#eqTotals');
@@ -1928,7 +2049,7 @@
         ['护甲', '+' + Math.round(Number(t.armor) || 0)]
       ];
       tx.innerHTML = rows.map(([k, v]) => `<span>${k}<b>${v}</b></span>`).join('')
-        + '<span class="dim" style="margin-left:auto">角色页面板 + 这 12 件 = 游戏内面板</span>';
+        + `<span class="dim" style="margin-left:auto">角色页面板 + 已穿 ${wornCount} 件 = 游戏内面板</span>`;
     }
   }
 
@@ -1936,16 +2057,29 @@
     const key = state._equipSlot || 'weapon';
     const def = eqDef(key);
     const b = eqBuild();
-    const worn = (() => { const it = eqItem(key); const L = it && it.leg ? legById(it.leg) : null; return L ? [L] : []; })();
-    txt('#eqDetailTitle', def.name + (worn.length ? ' · ' + worn.map(L => L.name).join(' / ') : ''));
-    const rar = (eqItem(key) || {}).rarity || b.rarity || 'legendary';
+    const item0 = eqItem(key);
+    const wornOff = !!(item0 && item0.none);
+    const worn = (() => { const it = item0; const L = it && it.leg && !wornOff ? legById(it.leg) : null; return L ? [L] : []; })();
+    txt('#eqDetailTitle', def.key === 'back' ? '披风（纯外观）' : def.name + (wornOff ? ' · 未装备' : (worn.length ? ' · ' + worn.map(L => L.name).join(' / ') : '')));
+    const rar = (item0 || {}).rarity || b.rarity || 'legendary';
     const model = RARITY_MODEL[rar] || {};
-    let hint = eqRarityLabel(rar) + ' · '
-      + (model.fixed ? '固定词条表' : (model.main != null ? model.main + ' 主 + ' + model.secondary + ' 副' : '词条数待真源'));
+    let hint = wornOff ? '卸下状态：这件不给数值、不给特效、宝石也不生效'
+      : eqRarityLabel(rar) + ' · '
+        + (model.fixed ? '固定词条表' : (model.main != null ? model.main + ' 主 + ' + model.secondary + ' 副' : '词条数待真源'));
     const contrib = eqContribution(key);
     if (contrib != null) hint += ' · 这一件 ' + (contrib >= 0 ? '+' : '') + contrib.toFixed(1) + '% 秒伤';
     txt('#eqDetailHint', hint);
     setEqPane(state._eqPane || 'affix');
+    if (wornOff) {
+      const box = $('#eqp-affix');
+      if (box) box.innerHTML = `<div class="note" style="line-height:1.9">
+        <b class="gold">${legEsc(def.name)}当前未装备。</b><br>
+        卸下不是隐藏：这件装备的词条数值、传奇特效、宝石全部退出计算，装备合计也随之减少。<br>
+        <button type="button" class="btn gold" data-eqact="wear" style="margin-top:10px">穿上这件</button>
+      </div>`;
+      ['#eqp-legend', '#eqp-gem'].forEach(s => { const n = $(s); if (n) n.innerHTML = ''; });
+      return;
+    }
     safeRun('词条编辑', renderAffixPane);
     safeRun('传奇特效', renderLegendPane);
     safeRun('宝石', renderGemPane);
@@ -1962,6 +2096,11 @@
     const def = eqDef(key);
     const b = eqBuild();
     const item = eqItem(key) || eqMakeItem(key, b.rarity || 'legendary');
+    if (item.none) {
+      box.innerHTML = `<div class="note" style="line-height:1.9"><b class="gold">${legEsc(def.name)}未装备。</b><br>
+        词条、传奇、宝石都不参与计算。<button type="button" class="btn gold" data-eqact="wear" style="margin-top:8px">穿上这件</button></div>`;
+      return;
+    }
     const rar = item.rarity || b.rarity || 'legendary';
     const model = RARITY_MODEL[rar] || {};
     const AF = window.AffixMath;
@@ -2029,6 +2168,7 @@
       <div class="eqd-foot">
         <button type="button" data-eqact="reroll">按当前稀有度重掷本件</button>
         <button type="button" data-eqact="clearaffix">清空词条</button>
+        <button type="button" data-eqact="unwear" class="del">卸下这件</button>
         <button type="button" data-eqpgo="legend">传奇特效 →</button>
         <button type="button" data-eqpgo="gem">宝石 →</button>
       </div>`;
@@ -2429,8 +2569,10 @@
       if (t.classList.contains('gem-clr')) { setGem(+t.dataset.slot, +t.dataset.idx, null, null, true); return; }
       const act = t.closest('[data-eqact]');
       if (act) {
+        if (act.dataset.eqact === 'wear') { eqWear(state._equipSlot || 'weapon', true); return; }
+        if (act.dataset.eqact === 'unwear') { eqWear(state._equipSlot || 'weapon', false); return; }
         const item = eqItem(state._equipSlot || 'weapon');
-        if (!item) return;
+        if (!item || item.none) return;
         if (act.dataset.eqact === 'reroll') {
           eqReplaceItem(state._equipSlot || 'weapon', eqMakeItem(state._equipSlot || 'weapon', item.rarity, item.ilvl, item.roll));
         } else {
@@ -3205,7 +3347,12 @@
         d.onclick = () => {
           if (talentPoints() >= 70 && rank < tal.max) return;
           if (rank >= tal.max) return;
-          if (isCap) row.items.forEach(o => { if (o.id !== tal.id) delete state.talents[o.id]; });
+          if (isCap) {
+            // 专精互斥：同排其它专精的点会被清掉——必须说出来，否则用户以为白点了
+            const cleared = row.items.filter(o => o.id !== tal.id && (state.talents[o.id] || 0) > 0);
+            row.items.forEach(o => { if (o.id !== tal.id) delete state.talents[o.id]; });
+            if (cleared.length) toast('专精互斥：已清掉「' + cleared.map(o => o.name).join('、') + '」的点数');
+          }
           state.talents[tal.id] = rank + 1;
           state._cache = {}; state._gearKey = null; state._affixCache = null;
           renderTalents(); recomputeAll();
@@ -3570,30 +3717,53 @@
       if (!unlock.length) { toast('至少勾选一个要优化的系统', true); return; }
       state._comboUnlock = unlock;
       const resBox = $('#comboResult');
-      if (resBox) resBox.innerHTML = '<div class="note">求解中… 交替优化 ' + unlock.length + ' 个系统，逐一黑盒试算中</div>';
       const applyBtn = $('#comboApply'); if (applyBtn) applyBtn.disabled = true;
-      // 让浏览器先画出"求解中"
-      setTimeout(() => {
+      if (run.disabled) return;
+      run.disabled = true;
+      /* 分片执行：每片 ≤12ms，界面不冻结、进度是真的（否则一次同步跑 20~40 秒整页假死） */
+      const t0 = Date.now();
+      const it = window.ComboSolver.solveComboGen({
+        cfg: cfg(), unlock, locked, rounds: 2, duration: Math.min(20, state.duration)
+      });
+      let last = null, fail = null;
+      const paint = () => {
+        const b = $('#comboResult');
+        if (!b || !last) return;
+        b.innerHTML = `<div class="note">${last.note} · ${Math.round(last.frac * 100)}% · 当前 ${fmt(last.dps || 0)}</div>
+          <div style="height:3px;background:var(--line);margin-top:6px"><div style="height:3px;width:${Math.round(last.frac * 100)}%;background:var(--gold2);transition:width .1s"></div></div>`;
+      };
+      if (resBox) resBox.innerHTML = '<div class="note">求解中… 交替优化 ' + unlock.length + ' 个系统，逐一黑盒试算中</div>';
+      const pump = () => {
         try {
-          const t0 = Date.now();
-          const res = window.ComboSolver.solveCombo({
-            cfg: cfg(), unlock, locked, rounds: 2, duration: Math.min(20, state.duration),
-            onProgress: p => { const b = $('#comboResult'); if (b) b.innerHTML = `<div class="note">${p.stage} · ${p.pct}% · 当前 ${fmt(p.dps)}</div>`; }
-          });
-          _comboResult = res;
-          const sysNames = unlock.map(s => (window.ComboSolver.SYS_LABEL[s] || s)).join('、');
-          if (resBox) resBox.innerHTML = `
+          const start = Date.now();
+          while (Date.now() - start < 12) {
+            const st = it.next();
+            if (st.done) { finish(st.value); return; }
+            last = st.value;
+          }
+          paint();
+          setTimeout(pump, 0);
+        } catch (e) { fail = e; finish(null); }
+      };
+      const finish = res => {
+        run.disabled = false;
+        if (fail || !res) {
+          const b = $('#comboResult');
+          if (b) b.innerHTML = '<div class="note red">求解失败：' + String((fail && fail.message) || fail || '未知错误') + '</div>';
+          return;
+        }
+        _comboResult = res;
+        const sysNames = unlock.map(s => (window.ComboSolver.SYS_LABEL[s] || s)).join('、');
+        if (resBox) resBox.innerHTML = `
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)">
               <div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:9.5px;color:var(--dim)">起始秒伤</div><div class="num" style="font-size:17px">${fmt(res.startDps)}</div></div>
               <div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:9.5px;color:var(--dim)">优化后</div><div class="num gold" style="font-size:17px">${fmt(res.dps)}</div></div>
               <div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:9.5px;color:var(--dim)">提升</div><div class="num green" style="font-size:17px">+${res.gainPct.toFixed(1)}%</div></div>
             </div>
-            <div class="note" style="margin-top:8px;font-size:10px;line-height:1.7">优化系统：${sysNames} · 锁定：${locked.length ? locked.map(s => window.ComboSolver.SYS_LABEL[s] || s).join('、') : '无'} · ${res.history.length - 1} 步 · ${Date.now() - t0}ms<br>${res.note}</div>`;
-          if (applyBtn) applyBtn.disabled = false;
-        } catch (e) {
-          const b = $('#comboResult'); if (b) b.innerHTML = '<div class="note red">求解失败：' + String(e.message || e) + '</div>';
-        }
-      }, 60);
+            <div class="note" style="margin-top:8px;font-size:10px;line-height:1.7">优化系统：${sysNames} · 锁定：${locked.length ? locked.map(s => window.ComboSolver.SYS_LABEL[s] || s).join('、') : '无'} · ${res.history.length - 1} 步 · 试算 ${res.trials || 0} 次 · ${Date.now() - t0}ms<br>${res.note}</div>`;
+        if (applyBtn) applyBtn.disabled = false;
+      };
+      setTimeout(pump, 30);
     };
     const apply = $('#comboApply');
     if (apply) apply.onclick = () => {
@@ -3601,21 +3771,30 @@
       const r = _comboResult;
       // 把结果 cfg 的相关字段写回 state
       const c = r.cfg;
-      if (c.gearBuild && state._comboUnlock && state._comboUnlock.indexOf('affix') >= 0) {
-        state.gearBuild = c.gearBuild;
-        if (c.targetIlvl) state.gear = Object.assign(state.gear, { name: '目标装分 ' + c.targetIlvl });
+      const affixOn = !!(state._comboUnlock && state._comboUnlock.indexOf('affix') >= 0);
+      if (affixOn && c.gearBuild) {
+        // 求解器给的台账里传奇身份已经挂在件上，整块写回 + 派生 legendaries 即可，
+        // 不要再走 applyLegsToBuild（它会清空 .leg 再按顺序重挂，可能落到别的件上）
+        state.gearBuild = JSON.parse(JSON.stringify(c.gearBuild));
+        eqSyncLegs();
+        safeRun('装备看板', renderEquipBoard);
+        safeRun('装备详情', renderEquipDetail);
+        safeRun('词条面板', renderAffixPane);
+      } else if (c.legendaries) {
+        // 只优化了传奇（affix 被锁）：把这一串穿回当前装备
+        applyLegsToBuild(c.legendaries);
       }
-      // 传奇身份必须落在装备上：先写装备，再把这串传奇穿回去（否则会被 eqSyncLegs 纠正掉）
-      if (c.legendaries) applyLegsToBuild(c.legendaries);
       if (c.gems) state.gems = c.gems;
       if (c.minionId !== undefined) state.minionId = c.minionId;
       if (c.minionSynergy !== undefined) state.minionSynergy = c.minionSynergy;
+      if (c.minionGearBuild !== undefined) state.minionGearBuild = c.minionGearBuild;
       if (c.runeSlots) state.runeSlots = c.runeSlots;
       if (c.runes !== undefined) { /* runeSlots 已含，cfg 会重建 */ }
       if (c.talents && state._comboUnlock && state._comboUnlock.indexOf('talents') >= 0) state.talents = c.talents;
       // 技能仅当未锁定时应用
       if (c.skills && !(($('#comboKeepSkills') || {}).checked)) state.skills = c.skills;
       syncAllInputs(); safeRun('技能槽', renderSlots); safeRun('符文六槽', renderRuneSlots); safeRun('仆从', renderMinions);
+      safeRun('仆从装备', renderMnGear);
       state._cache = {}; state._affixCache = null; state._gearKey = null;
       recomputeAll(); toast('已应用组合最优解');
     };
@@ -3670,83 +3849,180 @@
     }).filter(Boolean).join('；') || '防御向被动';
   };
 
-  /* ---------------- 仆从第 13 件装备（affix.js 真实词条池 / 数值公式） ---------------- */
-  const MN13_RARITIES = [
-    { id: 'rare', name: '稀有' }, { id: 'legendary', name: '传奇' },
-    { id: 'ancient', name: '古代（满掷）' }, { id: 'blackMist', name: '黑雾（满掷）' }
-  ];
-  function mn13Slots() {
+  /* ---------------- 仆从装备（单槽 · 不分部位 · 无主词条） ----------------
+     真源 ItemData 只有 RareMinionGear1–3 与 LegendaryMinionGear1，即只有稀有/传奇两档。
+     传奇 3 条（用户游戏内实测），稀有 2 条（按档位推算，待实测）。
+     词条从 affix.js 的 MINION_POOL 合并池随机，没有主/副之分。 */
+  const MN_RARITIES = ['rare', 'legendary', 'ancient'];
+  function mnModel(r) {
     const AF = window.AffixMath;
-    if (!AF || !AF.SLOT_POOLS) return [];
-    return Object.keys(AF.SLOT_POOLS).map(Number)
-      .filter(k => AF.SLOT_POOLS[k].sockets === 0 && AF.SLOT_POOLS[k].length > 0);
+    const m = AF && AF.MINION_GEAR && AF.MINION_GEAR.rarities[r];
+    return m || { name: r, affixes: 3 };
   }
-  const mn13StatLabel = st => {
+  const mnStatLabel = st => {
     const AF = window.AffixMath;
     return (AF && AF.STAT_NAMES && AF.STAT_NAMES[st]) || ('词条' + st);
   };
-  function mn13BuildFromUI() {
-    const slot = parseInt(($('#mn13Slot') || {}).value, 10) || mn13Slots()[0] || 5;
-    const main = parseInt(($('#mn13Main') || {}).value, 10);
-    const sec = parseInt(($('#mn13Sec') || {}).value, 10);
-    const rarity = ($('#mn13Rarity') || {}).value || 'legendary';
-    const ilvl = parseInt(($('#mn13Ilvl') || {}).value, 10) || 700;
-    const roll = (parseInt(($('#mn13Roll') || {}).value, 10) || 100) / 100;
-    return {
-      name: '仆从第13件', ilvl, rarity,
-      ancient: rarity === 'ancient', blackMist: rarity === 'blackMist',
-      classKey: state.classKey, element: state.element,
-      slots: [{ slot, main: isFinite(main) ? [main] : [], secondary: isFinite(sec) ? [sec] : [], roll }]
-    };
+  function mnItem() {
+    const b = state.minionGearBuild;
+    return b && b.slots && b.slots[0] ? b.slots[0] : null;
   }
-  function mn13Preview(build) {
+  function mnDefaultAffixes(rarity) {
     const AF = window.AffixMath;
-    if (!AF || !AF.buildGear) return '词条模块未加载，无法预览。';
-    const rarity = build.blackMist || build.ancient ? 'legendary' : build.rarity;
-    const effRoll = build.slots[0].roll * (build.blackMist || build.ancient ? 1.15 : 1);
-    const lines = [];
-    build.slots.forEach(sl => {
-      (sl.main || []).forEach(st => lines.push(`主 · ${mn13StatLabel(st)} <b class="gold">+${AF.affixValue(build.ilvl, rarity, st, effRoll)}</b>`));
-      (sl.secondary || []).forEach(st => lines.push(`副 · ${mn13StatLabel(st)} <b class="gold">+${AF.affixValue(build.ilvl, rarity, st, effRoll)}</b>`));
-    });
+    const pool = (AF && AF.MINION_POOL) || [];
+    const eleStat = { physical: 23, fire: 24, cold: 25, lightning: 26, poison: 27, arcane: 28 }[state.element];
+    const mainStat = { warrior: 0, sorcerer: 2, hunter: 1, monk: 1 }[state.classKey];
+    const prefer = [mainStat, eleStat, 5, 4, 65, 6, 3].filter(x => x != null && pool.indexOf(x) >= 0);
+    const out = [];
+    const cap = mnModel(rarity).affixes;
+    prefer.concat(pool).forEach(st => { if (out.length < cap && out.indexOf(st) < 0) out.push(st); });
+    return out;
+  }
+  /* 唯一的写入口：改稀有度/装分/掷骰/某条词条都走这里 */
+  function mnSetItem(patch) {
+    const cur = mnItem();
+    const p = patch || {};
+    const rarity = p.rarity || (cur && cur.rarity) || 'legendary';
+    const ilvl = p.ilvl != null ? p.ilvl : ((cur && cur.ilvl) || 700);
+    const roll = p.roll != null ? p.roll : ((cur && cur.roll) || 1);
+    let affixes = p.affixes ? p.affixes.slice() : ((cur && cur.affixes) || []).slice();
+    const cap = mnModel(rarity).affixes;
+    const fresh = mnDefaultAffixes(rarity);
+    while (affixes.length < cap) {
+      const add = fresh.find(st => affixes.indexOf(st) < 0);
+      if (add == null) break;
+      affixes.push(add);
+    }
+    affixes = affixes.slice(0, cap);
+    state.minionGearBuild = {
+      name: '仆从装备', minion: true, ilvl, rarity, roll,
+      slots: [{ minion: true, rarity, ilvl, roll, affixes }]
+    };
+    state._cache = {}; state._gearKey = null; state._affixCache = null;
+    scheduleDraft();
+    recomputeAll();
+    renderMnGear();
+  }
+  function mnClearGear() {
+    state.minionGearBuild = null;
+    state._cache = {}; state._gearKey = null; state._affixCache = null;
+    scheduleDraft();
+    recomputeAll();
+    renderMnGear();
+  }
+  function mnPreview() {
+    const AF = window.AffixMath;
+    const it = mnItem();
+    if (!it) return '未带仆从装备。';
+    const rar = it.rarity === 'ancient' ? 'legendary' : it.rarity;
+    const roll = it.roll == null ? 1 : it.roll;
+    const lines = (it.affixes || []).map(st => `${mnStatLabel(st)} <b class="gold">+${AF.affixValue(it.ilvl, rar, st, roll)}</b>`);
     let g = null;
-    try { g = AF.buildGear(Object.assign({}, cfg(), { gearBuild: build })); } catch (e) { }
+    /* 面板必须清空：buildGear 会先把 cfg.gear 当基数写进结果，仆从装备没有面板层，
+       沿用玩家面板会把面板值算成"仆从装备贡献"（预览虚高，且与引擎口径不一致）。 */
+    try { g = AF.buildGear(Object.assign({}, cfg(), { gearBuild: state.minionGearBuild, gear: {} })); } catch (e) { }
     const mods = g ? [
       ['主属性', g.main], ['暴击率', g.cc], ['暴伤', g.cd], ['攻速', g.as],
       ['元素伤', g.ele], ['类型伤', g.type], ['全伤', g.all],
       ['对精英', g.vsElite], ['对易伤', g.vsVuln], ['冷却', g.cdr]
     ].filter(x => x[1] > 0).map(x => `${x[0]} +${Math.round(x[1])}`) : [];
-    return `${lines.join('　') || '未选词条'}<br><span class="dim">并入玩家属性池：${mods.join('，') || '无有效输出词条'}</span>`;
+    const M = D.MECHANICS.minion;
+    const lv = state.minionLevel != null ? state.minionLevel : M.levelMax;
+    const locked = lv < M.gearStar;
+    return `${lines.join('　') || '未选词条'}<br><span class="dim">并入角色属性池：${mods.join('，') || '无有效输出词条'}</span>`
+      + (locked ? `<br><b class="red">当前 ${lv} 星，未达 ${M.gearStar} 星：装备不生效（缰绳不加星）</b>` : '');
   }
-  function mn13FillStats(slot, keepMain, keepSec) {
+  function renderMnGear() {
     const AF = window.AffixMath;
-    const pool = AF.SLOT_POOLS[slot] || [];
-    const sec = pool.secondary || [];
-    const mainSel = $('#mn13Main'), secSel = $('#mn13Sec');
-    const opt = (st, roll) => `<option value="${st}">${mn13StatLabel(st)}（${AF.affixValue(700, 'legendary', st, roll)}）</option>`;
-    if (mainSel) {
-      mainSel.innerHTML = pool.map(st => opt(st, 1)).join('');
-      if (pool.map(String).indexOf(String(keepMain)) >= 0) mainSel.value = String(keepMain);
+    const M = D.MECHANICS.minion;
+    txt('#mnGearStar', M.gearStar);
+    const it = mnItem();
+    const on = $('#mnGearOn');
+    if (on) on.checked = !!it;
+    const rarSel = $('#mnGearRarity');
+    if (rarSel) {
+      if (rarSel.dataset.list !== MN_RARITIES.join(',')) {
+        rarSel.innerHTML = MN_RARITIES.map(r => `<option value="${r}">${mnModel(r).name}</option>`).join('');
+        rarSel.dataset.list = MN_RARITIES.join(',');
+      }
+      rarSel.value = it ? it.rarity : 'legendary';
     }
-    if (secSel) {
-      secSel.innerHTML = '<option value="">无</option>' + sec.map(st => opt(st, 1)).join('');
-      if (sec.map(String).indexOf(String(keepSec)) >= 0) secSel.value = String(keepSec);
+    setPselBtn('mnGearRarityBtn', it ? mnModel(it.rarity).name + ' · ' + mnModel(it.rarity).affixes + ' 条' : '—');
+    const ilvl = $('#mnGearIlvl');
+    if (ilvl && document.activeElement !== ilvl) ilvl.value = it ? it.ilvl : 700;
+    const roll = $('#mnGearRoll');
+    if (roll) roll.value = Math.round(((it ? it.roll : 1) || 1) * 100);
+    txt('#mnGearRollVal', ((it ? it.roll : 1) || 1).toFixed(2));
+
+    const box = $('#mnGearAffixes');
+    if (box) {
+      if (!it) {
+        box.innerHTML = '<div class="note" style="font-size:10.5px;line-height:1.7">勾选上方「带上仆从装备」开始配置。它只有一个槽，词条从合并池随机，没有主词条。</div>';
+      } else {
+        const cap = mnModel(it.rarity).affixes;
+        let html = '';
+        for (let i = 0; i < cap; i++) {
+          const st = (it.affixes || [])[i];
+          html += `<button type="button" class="eq-aff" data-mnaffix="${i}">
+            <span class="ea-i">词条 ${i + 1}</span>
+            <span class="ea-n">${st == null ? '＋ 选一条词条' : legEsc(mnStatLabel(st))}</span>
+            <span class="ea-v">${st == null ? '—' : '+' + eqValueText(st, it)}</span>
+            <span class="ea-e">${st == null ? '选' : '改'}</span></button>`;
+        }
+        box.innerHTML = html;
+      }
     }
+    const pv = $('#mnGearPreview');
+    if (pv) pv.innerHTML = mnPreview();
   }
-  /* 协同被动槽（真源 SlaveData.Passives）：10 级有效技能等级解锁。
-     主仆从可带一个"已培养至 10 级的其他仆从的被动"，按 Base+PerLevel×9 注入。 */
+  function mnOpenAffix(idx) {
+    const AF = window.AffixMath;
+    const it = mnItem();
+    if (!AF || !it) return;
+    const cur = (it.affixes || [])[idx];
+    const used = (it.affixes || []).filter((_, i) => i !== idx);
+    const groups = [];
+    ((AF.MINION_POOL) || []).forEach(st => {
+      const cat = statCatOf(st);
+      let g = groups.find(x => x.id === cat.id);
+      if (!g) { g = { id: cat.id, name: cat.name, items: [] }; groups.push(g); }
+      g.items.push({
+        id: String(st),
+        label: mnStatLabel(st),
+        right: '+' + eqValueText(st, it),
+        on: st === cur,
+        disabled: used.indexOf(st) >= 0,
+        kw: used.indexOf(st) >= 0 ? '已选' : ''
+      });
+    });
+    const order = STAT_CATS.map(c => c.id).concat(['other']);
+    groups.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    openPickAll({
+      title: '仆从装备 · 词条 ' + (idx + 1),
+      placeholder: '搜词条名，如 暴击、元素、护甲',
+      cols: 'wide',
+      foot: '仆从装备没有主词条：所有词条同权，不能重复',
+      groups,
+      onPick: id => {
+        const arr = (mnItem().affixes || []).slice();
+        arr[idx] = +id;
+        mnSetItem({ affixes: arr.filter(x => x != null) });
+      }
+    });
+  }
+
+  /* 协同被动槽（真源 SlaveData.Passives）：**训练星级** ≥10 解锁。
+     缰绳只加技能/被动数值，不解锁槽位（用户实测）。 */
   function renderSynergy() {
     const sel = $('#mnSynergy');
     if (!sel) return;
     const MD = window.MinionData;
-    const eff = (() => {
-      const M = D.MECHANICS.minion;
-      const lv = Math.max(M.levelMin, Math.min(M.levelMax, state.minionLevel != null ? state.minionLevel : M.levelMax));
-      return lv + (state.minionReins ? M.reinsBonus : 0);
-    })();
-    const unlocked = eff >= (D.MECHANICS.minion.synergyStar || 10);
+    const M = D.MECHANICS.minion;
+    const stars = Math.max(M.levelMin, Math.min(M.levelMax, state.minionLevel != null ? state.minionLevel : M.levelMax));
+    const eff = stars + (state.minionReins ? M.reinsBonus : 0);
+    const unlocked = stars >= (M.synergyStar || 10);
     const hint = $('#mnSynStarHint');
-    if (hint) hint.textContent = unlocked ? '已解锁' : `需有效等级 10（当前 ${eff}）`;
+    if (hint) hint.textContent = unlocked ? '已解锁 · ' + stars + ' 星' : `需 ${M.synergyStar} 星（当前 ${stars} 星，技能等级 ${eff} 不算星）`;
     sel.innerHTML = '<option value="">— 不带协同被动 —</option>';
     if (!MD || !MD.PASSIVES) return;
     // 按仆从分组，组内按 statName
@@ -3775,52 +4051,7 @@
         ? `<b class="gold">${p.slaveZh} · ${p.statName}</b>：${p.text}（真源 Base+PerLevel×9，10 级固定值）`
         : '10 星（有效等级 10）主仆从可额外携带一个已培养至 10 级的其他仆从的被动。';
     }
-    syncMn13BtnLabels();
-  }
-
-  function renderMn13() {
-    const AF = window.AffixMath;
-    const preview = $('#mn13Preview');
-    if (!AF || !preview) { if (preview) preview.textContent = '词条模块未加载。'; return; }
-    const M = D.MECHANICS.minion;
-    txt('#mn13Star', M.gearStar);
-    const slots = mn13Slots();
-    const slotSel = $('#mn13Slot');
-    const build = state.minionGearBuild;
-    const curSlot = build && build.slots[0] ? build.slots[0].slot : (slots[0] || 5);
-    if (slotSel && slotSel.dataset.slotList !== String(slots.join(','))) {
-      slotSel.innerHTML = slots.map(k => `<option value="${k}">${AF.SLOT_POOLS[k].name || ('部位' + k)}（无宝石孔）</option>`).join('');
-      slotSel.dataset.slotList = String(slots.join(','));
-    }
-    if (slotSel) slotSel.value = String(curSlot);
-    const rarSel = $('#mn13Rarity');
-    if (rarSel && !rarSel.options.length) {
-      rarSel.innerHTML = MN13_RARITIES.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
-    }
-    if (rarSel) rarSel.value = build ? (build.rarity === 'ancientDivine' ? 'legendary' : build.rarity) : 'legendary';
-    const curMain = build && build.slots[0] ? build.slots[0].main[0] : (AF.SLOT_POOLS[curSlot] || [])[0];
-    const curSec = build && build.slots[0] ? build.slots[0].secondary[0] : null;
-    mn13FillStats(curSlot, curMain, curSec);
-    const ilvl = $('#mn13Ilvl'); if (ilvl) ilvl.value = build ? build.ilvl : 700;
-    const roll = $('#mn13Roll');
-    const rollVal = build && build.slots[0] ? build.slots[0].roll : 1;
-    if (roll) roll.value = Math.round(rollVal * 100);
-    txt('#mn13RollVal', rollVal.toFixed(2));
-    const on = $('#mn13On'), gate = $('#mn13Gate');
-    if (on) on.checked = !!state.minionGearBuild;
-    if (gate) gate.checked = state.minionGearGate !== false;
-    preview.innerHTML = mn13Preview(build || mn13BuildFromUI());
-    syncMn13BtnLabels();
-  }
-  function mn13Apply() {
-    const on = $('#mn13On');
-    state.minionGearBuild = on && on.checked ? mn13BuildFromUI() : null;
-    const gate = $('#mn13Gate');
-    state.minionGearGate = gate ? gate.checked : true;
-    state._cache = {}; state._gearKey = null; state._affixCache = null;
-    scheduleDraft();
-    recomputeAll();
-    renderMinions();
+    syncMnBtnLabels();
   }
 
   function renderMinions() {
@@ -3845,24 +4076,26 @@
     const eff = state.minionReins ? lv + M.reinsBonus : lv;
     const curMin = (D.MINIONS || []).find(m => m.id === state.minionId);
     txt('#phMinion', curMin ? curMin.name : '—');
-    txt('#phMinionLv', eff + (state.minionReins ? '（含缰绳）' : ''));
+    txt('#phMinionLv', lv + ' 星 · 技能 L' + eff + (state.minionReins ? '（缰绳 +' + M.reinsBonus + '）' : ''));
     $('#mnLevel').value = lv;
     $('#mnLevelVal').textContent = lv;
     $('#mnReins').checked = !!state.minionReins;
 
-    renderMn13();
+    renderMnGear();
     renderSynergy();
 
-    const stars = [];
-    for (let i = 1; i <= M.levelMax; i++) stars.push(i);
+    // 星级 = 训练等级（唯一真源）。缰绳只加技能等级，不点亮星、不解锁槽位。
+    const cell = [];
+    for (let i = 1; i <= M.levelMax; i++) cell.push(i);
     $('#mnStars').innerHTML = `
       <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px">
-        ${stars.map(i => `<span class="star${i <= eff ? ' on' : ''}" title="${i}">★</span>`).join('')}
+        ${cell.map(i => `<span class="star${i <= lv ? ' on' : ''}" title="${i} 星">★</span>`).join('')}
+        ${state.minionReins ? `<span class="star reins" title="传奇缰绳：技能/被动 +${M.reinsBonus} 级，不加星">+${M.reinsBonus}</span>` : ''}
       </div>
       <div class="note" style="font-size:10.5px;line-height:1.8">
-        <div>${eff >= M.gearStar ? '<b class="gold">5 级</b>：已解锁仆从装备' : '<span class="dim">5 级：解锁仆从装备</span>'}</div>
-        <div>${eff >= M.synergyStar ? '<b class="gold">10 级</b>：已解锁协同被动槽' : '<span class="dim">10 级：解锁协同被动槽</span>'}</div>
-        <div class="dim" style="margin-top:6px">缰绳的 +${M.reinsBonus} 级对每个被动/主动技能都生效，可超过等级上限。</div>
+        <div>${lv >= M.gearStar ? '<b class="gold">' + M.gearStar + ' 星</b>：已解锁仆从装备' : '<span class="dim">' + M.gearStar + ' 星：解锁仆从装备</span>'}</div>
+        <div>${lv >= M.synergyStar ? '<b class="gold">' + M.synergyStar + ' 星</b>：已解锁协同被动槽' : '<span class="dim">' + M.synergyStar + ' 星：解锁协同被动槽</span>'}</div>
+        <div class="dim" style="margin-top:6px">缰绳的 +${M.reinsBonus} 级只作用于技能/被动数值，<b>不点亮星、不解锁任何槽位</b>。</div>
       </div>`;
 
     if (!info) { $('#mnDetail').innerHTML = '<div class="note">未选择仆从。</div>'; return; }
@@ -3879,8 +4112,8 @@
       <div class="field"><label>1 级基准值</label><span class="num dim">${baseTxt}</span></div>` : ''}
       <div class="field"><label>技能等级 / 强化后</label><span class="num">${info.level} → ${info.eff}${state.minionReins ? '（缰绳 +' + M.reinsBonus + '）' : ''}</span></div>
       <div class="field"><label>主动技能</label><span class="num">${abilTxt}</span></div>
-      <div class="field"><label>协同被动（10 级）</label><span class="num gold">${synTxt}</span></div>
-      <div class="field"><label>仆从装备</label><span class="num">${info.gear === 'custom' ? '自定义词条（5 级解锁）' : '—'}</span></div>
+      <div class="field"><label>协同被动（10 星）</label><span class="num gold">${synTxt}</span></div>
+      <div class="field"><label>仆从装备</label><span class="num">${info.gear === 'custom' ? '已生效（' + (mnItem() ? mnModel(mnItem().rarity).name + ' · ' + mnModel(mnItem().rarity).affixes + ' 条' : '') + '）' : (mnItem() ? '已配置但未达 ' + M.gearStar + ' 星，不生效' : '—')}</span></div>
       <div class="note" style="margin-top:10px">
         仆从只有被动稳定作用于角色；<b>主动技能多数是给角色加增益/状态</b>（治愈/顺风/护壳/法力…），
         真源 Effects 未展开伤害倍率，故<b>不计入 DPS</b>，仅作机制标注。被动随有效等级成长（真源 <b>Base + PerLevel×(L-1)</b>）。
@@ -3888,7 +4121,7 @@
   }
 
   function bindMinions() {
-    const lv = $('#mnLevel'), reins = $('#mnReins'), gear = $('#mnGear');
+    const lv = $('#mnLevel'), reins = $('#mnReins');
     if (lv) lv.addEventListener('input', e => {
       state.minionLevel = Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 1));
       state._cache = {}; state._gearKey = null; state._affixCache = null;
@@ -3899,10 +4132,6 @@
       state.minionReins = e.target.checked;
       state._cache = {}; state._gearKey = null; state._affixCache = null;
       renderMinions(); recomputeAll();
-    });
-    if (gear) gear.addEventListener('change', e => {
-      state.minionGear = e.target.value;
-      state._cache = {}; recomputeAll();
     });
     const synSel = $('#mnSynergy');
     if (synSel) synSel.addEventListener('change', e => {
@@ -3915,96 +4144,50 @@
       state._cache = {}; recomputeAll();
       safeRun('协同被动', renderSynergy);
     });
-    const m13on = $('#mn13On'), m13gate = $('#mn13Gate');
-    if (m13on) m13on.addEventListener('change', () => { mn13Apply(); toast(m13on.checked ? '仆从装备已启用' : '仆从装备已关闭'); });
-    if (m13gate) m13gate.addEventListener('change', () => { mn13Apply(); toast(m13gate.checked ? '遵守训练等级门槛' : '已忽略训练等级门槛（按达标等级计入）'); });
-    [['#mn13Slot', 'change'], ['#mn13Rarity', 'change'], ['#mn13Ilvl', 'change'],
-     ['#mn13Main', 'change'], ['#mn13Sec', 'change'], ['#mn13Roll', 'input']].forEach(pair => {
-      const node = $(pair[0]);
-      if (!node) return;
-      node.addEventListener(pair[1], () => {
-        if (pair[0] === '#mn13Roll') txt('#mn13RollVal', (parseInt(node.value, 10) / 100).toFixed(2));
-        if (pair[0] === '#mn13Slot') {
-          const b = state.minionGearBuild || mn13BuildFromUI();
-          mn13FillStats(+node.value, b.slots[0] && b.slots[0].main[0], b.slots[0] && b.slots[0].secondary[0]);
-        }
-        if (state.minionGearBuild) mn13Apply();
-        else {
-          const pv = $('#mn13Preview');
-          if (pv) pv.innerHTML = mn13Preview(mn13BuildFromUI());
-        }
-        syncMn13BtnLabels();
-      });
-    });
 
-    /* ---- 按钮式选择器：取代原来的 5 个原生下拉，与装备页词条库同一种交互 ----
-       原始 select 保留为值载体（CSS 隐藏），所有计算链路照旧读它，只把「选择」这一步换成搜索浮层。 */
-    const slotSel = $('#mn13Slot'), rarSel = $('#mn13Rarity'), AF3 = window.AffixMath;
-    const slotBtn = $('#mn13SlotBtn');
-    if (slotBtn && slotSel && AF3) slotBtn.addEventListener('click', () => {
-      const cur = String(slotSel.value);
-      openPickAll({
-        title: '仆从装备部位',
-        search: false, cols: 1,
-        foot: '仆从装备只穿无宝石孔的部位',
-        items: mn13Slots().map(k => ({
-          id: String(k),
-          label: (AF3.SLOT_POOLS[k] && AF3.SLOT_POOLS[k].name) || ('部位' + k),
-          note: '无宝石孔',
-          on: String(k) === cur
-        })),
-        onPick: id => { slotSel.value = id; slotSel.dispatchEvent(new Event('change')); }
-      });
+    /* ---- 仆从装备：单槽配置，交互与装备页词条库完全一致 ---- */
+    const on = $('#mnGearOn');
+    if (on) on.addEventListener('change', () => {
+      if (on.checked) {
+        if (!mnItem()) mnSetItem({ rarity: 'legendary' });
+        toast('已带上仆从装备');
+      } else { mnClearGear(); toast('已取下仆从装备'); }
     });
-    const rarBtn = $('#mn13RarityBtn');
-    if (rarBtn && rarSel) rarBtn.addEventListener('click', () => {
+    const rarBtn = $('#mnGearRarityBtn');
+    if (rarBtn) rarBtn.addEventListener('click', () => {
+      const cur = mnItem();
       openPickAll({
         title: '仆从装备稀有度',
         search: false, cols: 1,
-        foot: '仆从装备走传奇基底；古代 / 黑雾按满掷 1.15 计',
-        items: MN13_RARITIES.map(r => ({ id: r.id, label: r.name, on: rarSel.value === r.id })),
-        onPick: id => { rarSel.value = id; rarSel.dispatchEvent(new Event('change')); }
+        foot: '真源只有稀有 / 传奇两档：传奇 3 条、稀有 2 条；远古 = 传奇基底满掷 1.15',
+        items: MN_RARITIES.map(r => ({
+          id: r, label: mnModel(r).name, right: mnModel(r).affixes + ' 条',
+          note: mnModel(r).note, on: !!cur && cur.rarity === r
+        })),
+        onPick: id => mnSetItem({ rarity: id })
       });
     });
-    const statPicker = (selId, btnId, isMain) => {
-      const sel = $('#' + selId), btn = $('#' + btnId);
-      if (!btn || !sel || !AF3) return;
-      btn.addEventListener('click', () => {
-        const slot = slotSel ? +(slotSel.value || 0) : 0;
-        const pool = AF3.SLOT_POOLS[slot] || [];
-        const list = (isMain ? pool : (pool.secondary || [])).slice();
-        const rarity = rarSel ? rarSel.value : 'legendary';
-        const baseRar = (rarity === 'ancient' || rarity === 'blackMist') ? 'legendary' : rarity;
-        const ilvl = parseInt(($('#mn13Ilvl') || {}).value, 10) || 700;
-        const cur = String(sel.value);
-        const groups = [];
-        if (!isMain) groups.push({ name: '', items: [{ id: '', label: '不带副词条', on: cur === '' }] });
-        list.forEach(st => {
-          const cat = (typeof statCatOf === 'function') ? statCatOf(st) : { id: 'other', name: '其他' };
-          let g = groups.find(x => x.id === cat.id);
-          if (!g) { g = { id: cat.id, name: cat.name, items: [] }; groups.push(g); }
-          g.items.push({
-            id: String(st), label: mn13StatLabel(st),
-            right: AF3.affixValue(ilvl, baseRar, st, 1),
-            on: String(st) === cur
-          });
-        });
-        openPickAll({
-          title: (isMain ? '主词条' : '副词条') + ' · ' + ((AF3.SLOT_POOLS[slot] || {}).name || ''),
-          placeholder: '搜词条名，如 主属性、暴击、火焰',
-          cols: 'wide',
-          foot: '数值按装分 ' + ilvl + ' × ' + baseRar + ' 满掷换算',
-          groups,
-          onPick: id => { sel.value = id; sel.dispatchEvent(new Event('change')); }
-        });
-      });
-    };
-    statPicker('mn13Main', 'mn13MainBtn', true);
-    statPicker('mn13Sec', 'mn13SecBtn', false);
+    const ilvl = $('#mnGearIlvl');
+    if (ilvl) ilvl.addEventListener('change', () => {
+      if (!mnItem()) return;
+      mnSetItem({ ilvl: Math.max(100, Math.min(1000, parseInt(ilvl.value, 10) || 700)) });
+    });
+    const roll = $('#mnGearRoll');
+    if (roll) roll.addEventListener('input', () => {
+      const r = (parseInt(roll.value, 10) || 100) / 100;
+      txt('#mnGearRollVal', r.toFixed(2));
+      if (mnItem()) mnSetItem({ roll: r });
+    });
+    const aff = $('#mnGearAffixes');
+    if (aff) aff.addEventListener('click', e => {
+      const b = e.target.closest('[data-mnaffix]');
+      if (b) mnOpenAffix(+b.dataset.mnaffix);
+    });
+
     const synBtn = $('#mnSynBtn');
     if (synBtn && $('#mnSynergy')) synBtn.addEventListener('click', () => {
       const sel = $('#mnSynergy');
-      if (sel.disabled) { toast('需要 10 星（有效技能等级 10）才能带协同被动'); return; }
+      if (sel.disabled) { toast('协同槽要 ' + D.MECHANICS.minion.synergyStar + ' 星；缰绳只加技能等级，不加星'); return; }
       const MD = window.MinionData;
       const cur = sel.value;
       const bySlave = {};
@@ -4026,20 +4209,7 @@
   }
 
   /* 按钮文案跟随 select 实际值（选择后、重绘后都要同步） */
-  function syncMn13BtnLabels() {
-    const AF = window.AffixMath;
-    const slotSel = $('#mn13Slot'), rarSel = $('#mn13Rarity');
-    if (slotSel) {
-      const nm = AF && AF.SLOT_POOLS[slotSel.value] ? (AF.SLOT_POOLS[slotSel.value].name || ('部位' + slotSel.value)) : '—';
-      setPselBtn('mn13SlotBtn', nm);
-    }
-    if (rarSel) {
-      const r = MN13_RARITIES.find(x => x.id === rarSel.value);
-      setPselBtn('mn13RarityBtn', r ? r.name : '—');
-    }
-    const mainSel = $('#mn13Main'), secSel = $('#mn13Sec');
-    if (mainSel) setPselBtn('mn13MainBtn', mainSel.value ? mn13StatLabel(+mainSel.value) : '选择主词条');
-    if (secSel) setPselBtn('mn13SecBtn', secSel.value ? mn13StatLabel(+secSel.value) : '不带副词条');
+  function syncMnBtnLabels() {
     const synSel = $('#mnSynergy');
     if (synSel) {
       const opt = synSel.selectedOptions && synSel.selectedOptions[0];
@@ -4245,11 +4415,11 @@
         html: `出战中：<b>${info.name}</b>，技能等级 ${info.level}${state.minionReins ? ` + ${M.reinsBonus}（缰绳）= ${info.eff}` : ''}。
           <div class="kv">
             <span>被动</span><span>${bonusText(D.MINIONS.find(m => m.id === info.id))}</span>
-            <span>5 级装备槽</span><span>${info.eff >= M.gearStar ? '已解锁' : '未解锁'}</span>
+            <span>${M.gearStar} 星装备槽</span><span>${info.stars >= M.gearStar ? '已解锁' : '未解锁（缰绳不加星）'}</span>
             <span>协同被动</span><span>${info.synergy ? info.synergy.text : '未配置'}</span>
             <span>主动技能</span><span>${(info.ability || []).map(a => a.zh).join('、') || '无'}</span>
           </div>
-          注意：<b>被动随技能等级成长</b>，缰绳的 +${M.reinsBonus} 级对每个被动/主动技能都生效；仆从主动技能多数是给角色加增益，真源未展开伤害倍率，故不计入 DPS。
+          注意：<b>被动随技能等级成长</b>，缰绳的 +${M.reinsBonus} 级只作用于数值，<b>不解锁装备与协同槽</b>；仆从主动技能多数是给角色加增益，真源未展开伤害倍率，故不计入 DPS。
           <div class="src">只有召唤中的那只生效，换仆从要回城</div>`,
         trace
       };
@@ -4429,13 +4599,12 @@
   /* ============================================================ 构筑方案
      每个板块独立保存多套预设，总方案 = 各板块各选一套的组合。 */
   const BUILDER_META = {
-    skills:  { tab: 'character', icon: 'sword',   desc: '普攻/强攻/两个特殊技能（可留空）' },
-    effects: { tab: 'character', icon: 'star',    desc: '传奇装备特效（最多 4 件）' },
-    affix:   { tab: 'gear',      icon: 'shield',  desc: '装备数值 / 套装件数 / 目标装分' },
-    gems:    { tab: 'gear',      icon: 'gem',     desc: '宝石镶嵌（6 家族 × 孔位）' },
-    minion:  { tab: 'minions',   icon: 'paw',     desc: '出战仆从 / 协同被动 / 仆从装备' },
-    talents: { tab: 'talents',   icon: 'tree',    desc: '天赋页（70 点分配）' },
-    runes:   { tab: 'character', icon: 'rune',    desc: '符文六槽 + 套装件数' }
+    skills:  { tab: 'skills',  icon: 'sword',   desc: '4 个技能槽（可留空）' },
+    affix:   { tab: 'gear',    icon: 'shield',  desc: '12 件装备：数值 / 稀有度 / 传奇身份 / 卸下状态' },
+    gems:    { tab: 'gear',    icon: 'gem',     desc: '宝石镶嵌（6 家族 × 孔位）' },
+    minion:  { tab: 'minions', icon: 'paw',     desc: '出战仆从 / 协同被动 / 单槽仆从装备' },
+    talents: { tab: 'talents', icon: 'tree',    desc: '天赋页（70 点分配）' },
+    runes:   { tab: 'runes',   icon: 'rune',    desc: '符文六槽（含每枚等级与套装统计）' }
   };
   const BUILDER_ICONS = {
     sword: '<path d="M18 3l3 3-9 9-3-3zM9 12l-4 1 1-4z" stroke="currentColor" fill="none" stroke-width="1.5"/>',
@@ -4449,18 +4618,11 @@
   function captureBlock(kind) {
     switch (kind) {
       case 'skills': return { skills: JSON.parse(JSON.stringify(state.skills)) };
-      case 'effects': {
-        // 传奇身份长在装备上，快照也存「哪件装备戴了什么」，而不是一串漂浮的特效 id
-        const legMap = {};
-        ((state.gearBuild && state.gearBuild.slots) || []).forEach(s => { if (s && s.leg) legMap[s.key] = s.leg; });
-        return { legendaries: state.legendaries.slice(), legMap };
-      }
       case 'affix': return { gear: JSON.parse(JSON.stringify(state.gear)), preset: state._preset, gearBuild: state.gearBuild || null };
       case 'gems': return { gems: JSON.parse(JSON.stringify(state.gems || {})) };
       case 'minion': return {
         minionId: state.minionId, minionLevel: state.minionLevel, minionReins: state.minionReins,
-        minionStars: state.minionStars, minionSynergy: state.minionSynergy ? JSON.parse(JSON.stringify(state.minionSynergy)) : null,
-        minionGear: state.minionGear, minionGearGate: state.minionGearGate,
+        minionSynergy: state.minionSynergy ? JSON.parse(JSON.stringify(state.minionSynergy)) : null,
         minionGearBuild: state.minionGearBuild ? JSON.parse(JSON.stringify(state.minionGearBuild)) : null
       };
       case 'talents': return { talents: JSON.parse(JSON.stringify(state.talents)) };
@@ -4472,25 +4634,15 @@
     if (!data) return;
     const set = (k, v) => { if (v !== undefined) state[k] = v; };
     switch (kind) {
-      case 'skills': set('skills', data.skills); break;
-      case 'effects': {
-        // 快照恢复 = 把这些传奇重新穿到对应部位的装备上（数值与特效一起回来）
-        if (!hasGearBuild()) break;
-        const b = eqBuild();
-        b.slots.forEach(s => { if (s) s.leg = ''; });
-        const map = data.legMap;
-        if (map) {
-          Object.keys(map).forEach(k => { const it = b.slots.find(s => s && s.key === k); if (it) it.leg = map[k]; });
-        } else {
-          // 旧快照只有 id 列表：按部位落到该部位第一件
-          (data.legendaries || []).forEach(id => {
-            const L = legById(id); if (!L) return;
-            const def = EQ_DEFS.find(d => legSlotName(d) === L.slot && d.key !== 'back');
-            const it = def && b.slots.find(s => s && s.key === def.key);
-            if (it && !it.leg) it.leg = id;
-          });
-        }
-        eqSyncLegs();
+      case 'skills': {
+        // 跨职业套用技能预设时必须校验：不存在的技能会让引擎读到空技能
+        const c = D.CLASSES[state.classKey] || {};
+        const ok = id => !id || [...(c.basics || []), ...(c.strongs || []), ...(c.specials || [])].some(a => a.id === id);
+        const src = data.skills || {};
+        set('skills', {
+          basic: ok(src.basic) ? src.basic : '', strong: ok(src.strong) ? src.strong : '',
+          special1: ok(src.special1) ? src.special1 : '', special2: ok(src.special2) ? src.special2 : ''
+        });
         break;
       }
       case 'affix':
@@ -4498,7 +4650,7 @@
         if (data.preset) state._preset = data.preset; break;
       case 'gems': set('gems', data.gems); break;
       case 'minion':
-        ['minionId', 'minionLevel', 'minionReins', 'minionStars', 'minionSynergy', 'minionGear', 'minionGearGate', 'minionGearBuild'].forEach(k => set(k, data[k])); break;
+        ['minionId', 'minionLevel', 'minionReins', 'minionSynergy', 'minionGearBuild'].forEach(k => set(k, data[k])); break;
       case 'talents': set('talents', data.talents); break;
       case 'runes': set('runeSlots', data.runeSlots); break;
     }
@@ -4508,8 +4660,13 @@
     const nm = id => abName(id);
     switch (kind) {
       case 'skills': { const s = data.skills || {}; return [s.basic, s.strong, s.special1, s.special2].map(nm).filter(Boolean).join(' → ') || '全空'; }
-      case 'effects': return (data.legendaries || []).length + ' 件传奇特效';
-      case 'affix': return (data.gear && data.gear.name) || '装备数值';
+      case 'affix': {
+        const gb = data.gearBuild;
+        if (!gb || !Array.isArray(gb.slots) || !gb.slots.length) return '旧版面板（无逐件装备）';
+        const worn = gb.slots.filter(x => x && !x.none).length;
+        const legs = gb.slots.filter(x => x && x.leg && !x.none).map(x => { const L = legById(x.leg); return L ? L.name : x.leg; });
+        return `${worn}/12 件 · ${RARITY_MODEL[gb.rarity] ? RARITY_MODEL[gb.rarity].name : '传奇'} ${gb.ilvl}` + (legs.length ? ' · ' + legs.slice(0, 2).join(' / ') + (legs.length > 2 ? ' 等' + legs.length + ' 件' : '') : '');
+      }
       case 'gems': { let n = 0; Object.values(data.gems || {}).forEach(a => { n += (a || []).length; }); return n + ' 颗宝石'; }
       case 'minion': { const m = D.MINIONS.find(x => x.id === data.minionId); return (m ? m.name : '无仆从') + (data.minionSynergy ? ' · 协同' : ''); }
       case 'talents': return Object.values(data.talents || {}).reduce((a, b) => a + (b || 0), 0) + ' 点天赋';
@@ -4531,11 +4688,13 @@
       const chosen = list.find(x => x.id === chosenId);
       const card = el('div', 'bcard' + (chosen ? ' on' : ''));
       const ic = `<svg viewBox="0 0 24 24">${BUILDER_ICONS[meta.icon] || BUILDER_ICONS.rune}</svg>`;
-      const selOpts = ['<option value="">— 未选 —</option>'].concat(list.map(x => `<option value="${x.id}"${x.id === chosenId ? ' selected' : ''}>${x.name}</option>`)).join('');
+      const chips = list.length
+        ? list.map(x => `<button type="button" class="bchip${x.id === chosenId ? ' on' : ''}" data-bpick="${x.id}" title="点击切换">${legEsc(x.name)}</button>`).join('')
+        : '<span class="dim" style="font-size:10.5px">还没有保存过这个板块</span>';
       card.innerHTML = `
         <div class="bh"><span class="ic">${ic}</span><h4>${Store.BLOCK_LABEL[kind] || kind}</h4><span class="cnt">${list.length} 套</span></div>
         <div class="cur">${chosen ? blockPreview(kind, chosen.data) : (meta.desc || '')}</div>
-        <select data-bsel="${kind}">${selOpts}</select>
+        <div class="bchips">${chips}</div>
         <div class="bops">
           <button data-bact="save" data-kind="${kind}">保存当前</button>
           <button data-bact="edit" data-kind="${kind}">去编辑</button>
@@ -4543,9 +4702,14 @@
           <button data-bact="del" data-kind="${kind}" class="del" title="删除选中方案">×</button>
         </div>`;
       card.onclick = e => {
+        const pick = e.target.closest('[data-bpick]');
+        if (pick) {
+          bp[kind] = pick.dataset.bpick;
+          Store.setBlueprint(bp);
+          safeRun('构筑方案', renderBuilder);
+          return;
+        }
         const btn = e.target.closest('button[data-bact]');
-        const sel = e.target.closest('select[data-bsel]');
-        if (sel) return;
         if (!btn) return;
         const act = btn.dataset.bact, k = btn.dataset.kind;
         if (act === 'edit') { goto(meta.tab || 'character'); return; }
@@ -4568,13 +4732,6 @@
           Store.removeBlock(k, cur.id); delete bp[k]; Store.setBlueprint(bp);
           safeRun('构筑方案', renderBuilder);
         }
-      };
-      const sel = card.querySelector('select[data-bsel]');
-      sel.onchange = e => {
-        const v = e.target.value;
-        if (v) bp[kind] = v; else delete bp[kind];
-        Store.setBlueprint(bp);
-        safeRun('构筑方案', renderBuilder);
       };
       grid.appendChild(card);
     });
@@ -4894,6 +5051,7 @@
     } catch (e) { showError('初始化默认值', e); }
 
     // 2) 绑定交互（绑定早于恢复，恢复后控件自然同步）
+    safeRun('技能页', bindSkillsPage);
     safeRun('角色面板', bindCharacter);
     safeRun('折叠记忆', bindFolds);
     safeRun('角色子标签', bindCharTabs);
@@ -4958,6 +5116,7 @@
       state, cfg, engine: E, pendingVal, setZoneMode, openPending,
       snapshot: () => snapshot(),
       load: s => applySnapshot(s),
+      combo: () => _comboResult,
       save: (name) => Store.save(snapshot(), { name: name || autoName(), dps: state._result ? state._result.dps : 0 })
     };
 

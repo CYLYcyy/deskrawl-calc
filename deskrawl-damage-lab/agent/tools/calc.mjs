@@ -154,7 +154,9 @@ if (arg('skills')) {
 }
 
 let talents = {};
-if (arg('talents') === 'auto') talents = E.autoTalents({ classKey, element, primaryType, gear: E.GEAR_PRESETS[arg('gear', 'mid')], skills, talents: {}, setId: null, setCount: 0, legendaries: [], enemy: {}, minionId: null }, 70);
+/* 天赋自动规划需要一个「非装备面板」当底：--gear 传 ilvl,rarity 时没有对应预设，
+   直接取 GEAR_PRESETS[arg] 会是 undefined → gearToMods 崩。回落 mid。 */
+if (arg('talents') === 'auto') talents = E.autoTalents({ classKey, element, primaryType, gear: E.GEAR_PRESETS[arg('gear', 'mid')] || E.GEAR_PRESETS.mid, skills, talents: {}, setId: null, setCount: 0, legendaries: [], enemy: {}, minionId: null }, 70);
 else if (arg('talents') && arg('talents') !== true) { try { talents = JSON.parse(arg('talents')); } catch (e) { console.error('talents JSON 解析失败'); } }
 
 const enemy = {

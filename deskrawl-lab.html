@@ -141,7 +141,12 @@ main{padding-top:22px}
 .bcard .bh h4{font-size:12.5px;font-weight:600;color:var(--text);margin:0;flex:1}
 .bcard .bh .cnt{font-size:9.5px;color:var(--dim)}
 .bcard .cur{font-size:10.5px;color:var(--muted);margin-bottom:7px;min-height:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bcard select{width:100%;font-size:11px;margin-bottom:8px}
+.bcard .bchips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;min-height:20px;align-content:flex-start}
+.bcard .bchip{font-size:10px;line-height:1.5;padding:2px 8px 2px 7px;background:#0f0c08;border:1px solid #4a3c26;color:#b6a68a;cursor:pointer;font-family:inherit;transition:.14s;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative}
+.bcard .bchip::before{content:'◇';font-size:8px;margin-right:4px;opacity:.7}
+.bcard .bchip.on::before{content:'◆'}
+.bcard .bchip:hover{color:var(--gold2);border-color:var(--gold3);background:#161009}
+.bcard .bchip.on{color:#1a1408;background:var(--gold2);border-color:var(--gold2);font-weight:600}
 .bcard .bops{display:flex;gap:5px}
 .bcard .bops button{flex:1;font-size:10px;padding:4px 6px;background:#0a0806;border:1px solid var(--line2);color:var(--muted);cursor:pointer;font-family:inherit;transition:.14s}
 .bcard .bops button:hover{color:var(--gold2);border-color:var(--gold3)}
@@ -675,6 +680,28 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .fgrid.condgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:960px){.fgrid.six,.fgrid.condgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* ---- 技能页 / 仆从装备 ---- */
+.skill-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:720px){.skill-slots{grid-template-columns:1fr}}
+.skill-slot{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);background:#0f0d0a;
+  padding:10px 11px;font-family:inherit;color:var(--text);cursor:pointer;transition:.14s;min-height:74px}
+.skill-slot:hover{border-color:var(--gold3);background:#141009}
+.skill-slot.empty{border-style:dashed;color:var(--dim)}
+.skill-slot .ss-h{display:flex;justify-content:space-between;gap:8px;font-size:9.5px;color:var(--dim);letter-spacing:1px}
+.skill-slot .ss-n{font-size:12.5px;color:var(--text)}
+.skill-slot .ss-m{font-size:10px;color:var(--muted);line-height:1.5}
+.skill-slots.ro .skill-slot{cursor:default;min-height:0;padding:8px 10px}
+.skill-slots.ro .skill-slot:hover{border-color:var(--line);background:#0f0d0a}
+.skill-slots.ro .skill-slot.empty{opacity:.65}
+.star.reins{color:#7f9fc4;font-size:11px;border:1px solid #2c3a4a;padding:0 4px;margin-left:4px}
+.mn-affix-list{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.mn-affix-list .eq-aff{width:100%}
+.rune-option.used{opacity:.45;cursor:not-allowed}
+.eq-slot.off{opacity:.82;border-style:dashed;background:#0b0906}
+.eq-slot.off .es-name{color:#9c8e76}
+.eq-slot.off .more{color:var(--gold2)}
+.eq-slot.off:hover{border-color:var(--gold3);opacity:1}
+
 /* ---- 符文页 ---- */
 .rune-slot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media(max-width:960px){.rune-slot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -879,6 +906,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   <nav id="nav">
     <div class="navgroup">
       <span class="nglabel">配装</span>
+      <button data-tab="skills" title="技能：4 个技能槽决定循环，选项带单发伤害与消耗">技能</button>
       <button data-tab="character" title="角色：选职业、填面板、对敌模型——从这里开始">角色</button>
       <button data-tab="runes" title="符文：六槽逐枚配置，搜索符文库，不靠下拉框">符文</button>
       <button data-tab="gear" title="装备：12 部位、词条库、宝石镶嵌与词条收益">装备</button>
@@ -1026,6 +1054,34 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
           <button class="btn ghost" id="bpClear">清空板块选择</button>
         </div>
         <div class="note" id="bpSummary" style="margin-top:10px;font-size:10.5px;line-height:1.7">尚未选择任何板块预设。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 技能（配装） ================= -->
+  <section class="page" id="page-skills">
+    <div class="pagehead">
+      <h2>技能</h2>
+      <div class="desc">4 个技能槽决定自动战斗循环：1 基础 + 1 强力 + 2 特殊；循环细节与逐帧结果去「技能轴」看</div>
+      <div class="aside">
+        <span class="kv"><span class="k">当前秒伤</span><span class="v gold" id="skDps">—</span></span>
+        <span class="kv"><span class="k">循环</span><span class="v" id="skCycle">—</span></span>
+      </div>
+    </div>
+    <div class="grid2" style="grid-template-columns:1fr 360px">
+      <div class="panel">
+        <div class="ph"><h3>技能槽</h3><div class="hint">点槽位从技能库选 · 选项带单发倍率与消耗</div></div>
+        <div class="pb">
+          <div id="skillSlots" class="skill-slots"></div>
+          <div class="note" style="margin-top:12px;font-size:10.5px;line-height:1.7">
+            基础攻击不耗蓝、按武器速度施放；强力攻击受冷却与法力约束；特殊技能优先施放。
+            两个特殊槽不能相同；留空是合法选择（例如冰法只带冰普攻）。
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><h3>换这个技能值多少</h3><div class="hint">按当前面板实测，不是纸面倍率</div></div>
+        <div class="pb" id="skillInfo"></div>
       </div>
     </div>
   </section>
@@ -1257,10 +1313,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
     </div>
     <div class="grid2">
       <div class="panel">
-        <div class="ph"><h3>技能槽</h3><div class="hint">1 基础 + 1 强力 + 2 特殊</div></div>
+        <div class="ph"><h3>技能槽</h3><div class="hint">这里只读；换技能去「技能」页</div></div>
         <div class="pb">
-          <div id="slotBox"></div>
-          <div class="field" style="margin-top:6px"><label>公共施放间隔 (秒)</label><div class="val"><input type="number" id="gGcd" step="0.05" min="0.2" max="2"></div></div>
+          <div id="slotReadonly" class="skill-slots ro"></div>
+          <button type="button" class="btn ghost" id="goSkills" style="margin-top:10px;width:100%">去「技能」页更换 →</button>
+          <div class="field" style="margin-top:12px"><label>公共施放间隔 (秒)</label><div class="val"><input type="number" id="gGcd" step="0.05" min="0.2" max="2"></div></div>
           <div class="note" style="margin-top:12px">
             自动战斗按“特殊技能优先、强力攻击法力够就放、其余时间基础攻击填充”的规则推演。
             冷却、法力、引导时间、DoT 刷新与 buff 时长都进入逐帧模拟。
@@ -1316,7 +1373,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
       <div class="desc">左边点部位，右边改这一件：词条、传奇特效、宝石都在同一张卡里</div>
       <div class="aside">
         <span class="kv"><span class="k">当前部位</span><span class="v" id="phSlot">—</span></span>
-        <span class="kv"><span class="k">传奇</span><span class="v" id="phLegCount">—</span></span>
+        <span class="kv"><span class="k">已装备</span><span class="v" id="phWorn">—</span></span>
         <span class="kv"><span class="k">最高收益</span><span class="v" id="phBestAffix">—</span></span>
       </div>
     </div>
@@ -1539,7 +1596,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   <section class="page" id="page-minions">
     <div class="pagehead">
       <h2>仆从</h2>
-      <div class="desc">只有召唤中的那只生效 · 被动随技能等级成长 · 5 级解锁仆从装备 · 10 星解锁协同被动</div>
+      <div class="desc">只有召唤中的那只生效 · 被动随技能等级成长 · 5 星解锁仆从装备 · 10 星解锁协同被动（缰绳不加星）</div>
       <div class="aside">
         <span class="kv"><span class="k">出战</span><span class="v" id="phMinion">—</span></span>
         <span class="kv"><span class="k">有效等级</span><span class="v" id="phMinionLv">—</span></span>
@@ -1568,26 +1625,21 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
             </div>
           </div>
           <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line2)">
-            <div style="font-size:10px;letter-spacing:1.6px;color:var(--dim);margin-bottom:8px">仆从装备（5 级解锁 · 真实词条池）</div>
-            <label class="switchrow"><input type="checkbox" id="mn13On"><span>启用仆从装备</span></label>
-            <label class="switchrow"><input type="checkbox" id="mn13Gate" checked><span>遵守训练等级门槛（≥ <span id="mn13Star">5</span> 级）</span></label>
+            <div style="font-size:10px;letter-spacing:1.6px;color:var(--dim);margin-bottom:8px">仆从装备（<span id="mnGearStar">5</span> 星解锁 · 单槽 · 不分部位）</div>
+            <label class="switchrow"><input type="checkbox" id="mnGearOn"><span>带上仆从装备</span></label>
             <div class="svgeargrid" style="margin-top:8px">
-              <div class="field"><label>部位</label><div class="val">
-                <select id="mn13Slot" class="selhide"></select>
-                <button type="button" class="psel" id="mn13SlotBtn" aria-haspopup="dialog">—</button></div></div>
               <div class="field"><label>稀有度</label><div class="val">
-                <select id="mn13Rarity" class="selhide"></select>
-                <button type="button" class="psel" id="mn13RarityBtn" aria-haspopup="dialog">—</button></div></div>
-              <div class="field"><label>装分</label><div class="val"><input type="number" id="mn13Ilvl" min="100" max="1000" step="10" value="700" style="width:72px"></div></div>
-              <div class="field"><label>主词条</label><div class="val">
-                <select id="mn13Main" class="selhide"></select>
-                <button type="button" class="psel" id="mn13MainBtn" aria-haspopup="dialog">—</button></div></div>
-              <div class="field"><label>副词条</label><div class="val">
-                <select id="mn13Sec" class="selhide"></select>
-                <button type="button" class="psel" id="mn13SecBtn" aria-haspopup="dialog">—</button></div></div>
-              <div class="field"><label>掷骰 <span class="num" id="mn13RollVal">1.00</span></label><div class="val"><input type="range" id="mn13Roll" min="50" max="115" step="5" value="100" style="width:92px"></div></div>
+                <select id="mnGearRarity" class="selhide"></select>
+                <button type="button" class="psel" id="mnGearRarityBtn" aria-haspopup="dialog">—</button></div></div>
+              <div class="field"><label>装分</label><div class="val"><input type="number" id="mnGearIlvl" min="100" max="1000" step="10" value="700" style="width:72px"></div></div>
+              <div class="field"><label>掷骰 <span class="num" id="mnGearRollVal">1.00</span></label><div class="val"><input type="range" id="mnGearRoll" min="50" max="115" step="5" value="100" style="width:92px"></div></div>
             </div>
-            <div id="mn13Preview" class="note" style="font-size:10.5px;line-height:1.7;margin-top:8px"></div>
+            <div id="mnGearAffixes" class="mn-affix-list"></div>
+            <div id="mnGearPreview" class="note" style="font-size:10.5px;line-height:1.7;margin-top:8px"></div>
+            <div class="note" style="font-size:10px;line-height:1.7;margin-top:6px;color:var(--dim)">
+              仆从装备不是第 13 件人物装备：它只有一个槽、不分部位、也没有主词条，词条从合并池里随机。
+              真源只有<b>稀有 / 传奇</b>两档（传奇 3 条、稀有 2 条）。传奇缰绳只加技能等级，<b>不会</b>提前解锁本槽。
+            </div>
           </div>
           <div id="mnStars" style="margin-top:14px"></div>
         </div>
@@ -2484,16 +2536,27 @@ window.DESKRAWL_DATA = (function () {
       poisoned:        { tick: 2, ele: 'poison', weaponPct: 75 }
     },
 
-    /* 仆从养成（1.1.11 官方补丁 + 社区机制核对） */
+    /* 仆从养成（1.1.11 官方补丁 + 用户游戏内实测 2026-11-30 纠正） */
     minion: {
       levelMin: 1,
-      levelMax: 10,          // 技能等级上限，需要同副本堆叠
+      levelMax: 10,          // 训练星级上限（需同副本堆叠）
       reinsBonus: 5,         // 传奇缰绳强化：自身技能 +5 级，可超上限（48h）
-      gearStar: 5,           // 5 级解锁仆从装备（真源 SlaveData：非"第13件装备"）
-      synergyStar: 10,       // 10 星解锁协同被动槽：可带一个已练到 10 级的其他仆从被动
+      gearStar: 5,           // 5 星解锁仆从装备
+      synergyStar: 10,       // 10 星解锁协同被动槽
+      /* 关键机制：缰绳只加技能/被动数值，**不解锁**装备与协同槽（用户实测）。
+         解锁判定一律用训练星级 trainLv，禁止用 eff（含缰绳）判定。 */
+      reinsNoUnlock: true,
+      /* 仆从装备是独立单槽：不分部位、没有主/副词条之分，词条从合并池随机。
+         真源 ItemData 只有 RareMinionGear1–3 与 LegendaryMinionGear1，即只有稀有/传奇两档。
+         传奇 3 条为用户游戏内实测；稀有 2 条按档位推算（待实测）。 */
+      gear: {
+        single: true,
+        mainAffix: false,
+        rarities: { rare: 2, legendary: 3 },
+        note: '单槽 · 无主词条 · 传奇 3 条 / 稀有 2 条'
+      },
       // 主动技能见 minion-data.js ABILITIES（真源 16 只有 Abilities，倍率未展开，不计 DPS）
-      // 已移除旧版编造的 selfBasePct/selfPerLevelPct 与"攻击/辅助/守护"三类 gearOptions
-      source: 'Deskrawl-Reverse 1.0.4 SlaveData.json（Abilities/Passives）+ gaugedb 1.1.11 补丁说明'
+      source: 'Deskrawl-Reverse 1.0.4 SlaveData/ItemData + 用户实测 2026-11-30'
     },
 
     caps: { cc: 85, cdr: 80, dr: 90 },
@@ -3068,8 +3131,18 @@ window.Engine = (function () {
   function gemsToMods(cfg, s) {
     const G = D.GEMS;
     if (!G || !cfg.gems) return;
+    // 未装备的部位不能白拿宝石：以装备台账里真正穿着的槽位为准
+    const worn = {};
+    let hasSlots = false;
+    if (cfg.gearBuild && Array.isArray(cfg.gearBuild.slots) && cfg.gearBuild.slots.length) {
+      hasSlots = true;
+      cfg.gearBuild.slots.forEach(it => {
+        if (it && !it.none && !it.unequipped && it.slot != null) worn[it.slot] = true;
+      });
+    }
     const gemDR = {};
     for (const slot in cfg.gems) {
+      if (hasSlots && !worn[+slot]) continue;
       const list = cfg.gems[slot];
       if (!Array.isArray(list)) continue;
       const cap = G.SLOT_CAP[slot] || 0;
@@ -3099,10 +3172,18 @@ window.Engine = (function () {
     s.gemDR = gemDR;
   }
 
-  /* 把一套 mods 的数值标量累加进另一套（用于仆从装备并入玩家属性池） */
+  /* 把一套 mods 的数值标量累加进另一套（目前只用于"仆从装备并入玩家属性池"）。
+     注意乘法恒等字段（emptyMods 里默认 1 的）：它们不能相加——1+1 会把武器伤害直接翻倍。
+     这类字段从来不由装备/词条提供，遇到就跳过。 */
+  const MULT_IDENTITY_KEYS = { weaponDamageMult: 1 };
   function addMods(target, src) {
     for (const k in src) {
+      if (MULT_IDENTITY_KEYS[k] === 1) continue;
       if (k === 'vs') { for (const v in src.vs) target.vs[v] = (target.vs[v] || 0) + src.vs[v]; }
+      else if (k === 'ability' || k === 'flags' || k === 'cdEle' || k === 'ccEle' || k === 'cdVs' || k === 'ccVs' || k === 'cdAbility' || k === 'perSummon') {
+        // 非数值桶：仆从装备不产生这些，跳过避免把对象相加成 NaN
+        continue;
+      }
       else if (typeof src[k] === 'number') target[k] = (target[k] || 0) + src[k];
     }
   }
@@ -3161,7 +3242,13 @@ window.Engine = (function () {
   }
 
   /* 汇总：装备 + 天赋 + 套装 + 传奇 + 仆从 */
-  function aggregate(cfg) {
+  function aggregate(cfgIn) {
+    /* 纯函数式口径：符文会往 cfg.skillLevels 里**累加**技能等级（applyRunes 里
+       `base = cfg.skillLevels[id] || 10` 再 +add），如果直接写调用方的对象，
+       同一个 cfg 被反复 simulate（组合求解、词条边际、自动天赋）时等级会一遍遍叠加，
+       dps 越算越高——求解器的"最优解"就会是个算飞的假数字。
+       这里统一复制一层，外部 cfg 保持只读。 */
+    const cfg = Object.assign({}, cfgIn, { skillLevels: Object.assign({}, (cfgIn && cfgIn.skillLevels) || {}) });
     const c = CLASSES[cfg.classKey];
     // B1: 装备可由 affix.js 按 gearBuild 生成；缺模块/无 gearBuild 时走原 preset（cfg.gear）
     const gear = resolveGear(cfg);
@@ -3223,7 +3310,8 @@ window.Engine = (function () {
          未展开倍率，故主动技能【不计入 DPS】，仅作机制标注展示（避免伪造数字）。
        - 【协同被动槽】：10 星主仆从可额外带一个"已培养至 10 级的其他仆从的被动"
          （用户实测机制），按真源 Stat/Value 以固定 10 级值注入：Base+PerLevel×9。
-       - 【仆从装备】：5 级解锁，词条走 gearBuild（无宝石孔），属性并入玩家属性池。
+       - 【仆从装备】：训练 **5 星**解锁（缰绳不解锁），独立单槽、不分部位、无主副词条之分；
+         词条从合并池取（稀有 2 条 / 传奇 3 条），走 gearBuild（无宝石孔），属性并入玩家属性池。
          不再有编造的"攻击型/辅助型/守护型"三类增益。 */
     const min = D.MINIONS.find(x => x.id === cfg.minionId);
     let minionInfo = null;
@@ -3234,7 +3322,8 @@ window.Engine = (function () {
       const reins = cfg.minionReins ? MM.reinsBonus : 0;
       const inherited = !!cfg.inheritedSkill;
       const eff = inherited ? 10 : skillLv + reins;
-      const stars = Math.max(1, Math.min(10, cfg.minionStars != null ? cfg.minionStars : 10));
+      // 星级 = 训练等级：这是唯一真源，不再有独立的 minionStars 字段（同一实体两个写入口会互相打脸）
+      const stars = trainLv;
 
       // 主仆从被动 base
       const bonus = JSON.parse(JSON.stringify(min.bonus || {}));
@@ -3250,10 +3339,10 @@ window.Engine = (function () {
         mergeMods(s, extra);
       }
 
-      // 协同被动槽：需主仆从有效技能等级 ≥10（玩家称"10星"）；cfg.minionSynergy = { slave, stat }
+      // 协同被动槽：只看**训练星级** ≥10。缰绳只加技能/被动数值，不解锁任何槽位（用户实测）。
       let synergyInfo = null;
       const syn = cfg.minionSynergy;
-      if (eff >= 10 && syn && syn.stat != null) {
+      if (stars >= (MM.synergyStar || 10) && syn && syn.stat != null) {
         const MD = getMinionData();
         const cand = MD && (MD.PASSIVES || []).find(p => p.stat === syn.stat && (!syn.slave || p.slave === syn.slave));
         if (cand) {
@@ -3263,13 +3352,18 @@ window.Engine = (function () {
         }
       }
 
-      // 仆从装备（5 级解锁）：优先 gearBuild，属性并入玩家属性池
+      // 仆从装备（5 星解锁，缰绳不提前解锁）：优先 gearBuild，属性并入玩家属性池
       let minionGearLabel = null;
-      if (trainLv >= MM.gearStar && cfg.minionGearBuild) {
+      const gearOpen = trainLv >= MM.gearStar || cfg.minionGearForce === true;
+      if (gearOpen && cfg.minionGearBuild) {
         const AF = getAffixMath();
         if (AF && typeof AF.buildGear === 'function') {
           try {
-            const mg = AF.buildGear(Object.assign({}, cfg, { gearBuild: cfg.minionGearBuild }));
+            /* 关键：拼仆从装备时必须把面板清空。
+               buildGear 会先把 cfg.gear（角色面板）当作基数写进 out，再叠词条；
+               仆从装备没有"面板"这一层，若沿用玩家面板，gearToMods 会把这些面板值
+               再加一遍 = 玩家面板被双计（且随仆从装备解锁凭空暴涨）。 */
+            const mg = AF.buildGear(Object.assign({}, cfg, { gearBuild: cfg.minionGearBuild, gear: {} }));
             if (mg) { addMods(s, gearToMods(mg, cfg)); minionGearLabel = 'custom'; }
           } catch (e) { /* 缺模块/数据异常时跳过 */ }
         }
@@ -3281,7 +3375,7 @@ window.Engine = (function () {
 
       minionInfo = {
         id: min.id, name: min.name, level: trainLv, skillLevel: skillLv, eff, stars, inherited,
-        gear: trainLv >= MM.gearStar ? (minionGearLabel || 'none') : null,
+        gear: gearOpen ? (minionGearLabel || 'none') : null,
         synergy: synergyInfo, ability: ability || []
       };
     }
@@ -3303,7 +3397,10 @@ window.Engine = (function () {
     }
     if (s.flags.flame_ground) s.ability['w_flame'] = (s.ability['w_flame'] || 0) + 90;
     if (s.flags.forge) { s.strong += 75; s.costRed += 20; }
-    if (s.flags.arcane_exposure) { s.vs.vulnerable += 150; cfg._vulnBonus = (cfg._vulnBonus || 0) + 0.35; }
+    /* 注意：这里绝不能写回 cfg（旧版 cfg._vulnBonus += 0.35 会污染调用方的 cfg：
+       同一个 cfg 被反复 simulate 时累加，求解器/批量试算就会越算越高）。
+       simulate 必须是纯函数式只读入参。 */
+    if (s.flags.arcane_exposure) { s.vs.vulnerable += 150; s.vulnBonus = (s.vulnBonus || 0) + 0.35; }
     if (s.flags.shatter) { s.cc += 50 * (cfg._freezeUptime || 0.2); s.cd += 250 * (cfg._freezeUptime || 0.2); }
     if (s.flags.mirror_steps) s.physical += 60 * (cfg._dodgeUptime || 0.15);
     if (s.flags.ghost_chain) s.basic += 33;
@@ -4651,6 +4748,39 @@ for (const k in SLOT_POOLS) {
 // 结构化的完整池（含主/副/孔），供不需要数组兼容写法的调用方使用
 const SLOT_POOLS_DETAIL = JSON.parse(JSON.stringify(SLOT_POOLS));
 
+/* 仆从装备（真源 ItemData：RareMinionGear1–3 / LegendaryMinionGear1）
+   - 独立单槽，不分部位；
+   - **没有主词条**：所有词条同权，从合并池随机（无主/副之分，仅用于计算平伤/回复之类的落桶）；
+   - 只有稀有 / 传奇两档；传奇 3 条（用户游戏内实测），稀有 2 条（按档位推算，待实测）。
+   合并池 = 全部人物部位的 主池 ∪ 副池（去重）。武器白字 stat20 不是仆从装备词条，排除。 */
+const MINION_GEAR = {
+  single: true,
+  mainAffix: false,
+  rarities: {
+    rare:      { name: '稀有', affixes: 2, support: true, note: '2 条 · 待实测' },
+    legendary: { name: '传奇', affixes: 3, support: true, note: '3 条 · 用户实测' },
+    ancient:   { name: '远古传奇', affixes: 3, support: true, note: '传奇基底满掷 1.15' }
+  },
+  note: '单槽 · 不分部位 · 无主词条 · 传奇 3 条 / 稀有 2 条'
+};
+const MINION_PRIMARY = (() => {
+  const out = [];
+  Object.keys(SLOT_POOLS).forEach(k => {
+    if (+k === 11) return;
+    (SLOT_POOLS[k] || []).forEach(st => { if (st !== 20 && out.indexOf(st) < 0) out.push(st); });
+  });
+  return out;
+})();
+const MINION_SECONDARY = (() => {
+  const out = [];
+  Object.keys(SLOT_POOLS).forEach(k => {
+    if (+k === 11) return;
+    (SLOT_POOLS[k].secondary || []).forEach(st => { if (out.indexOf(st) < 0) out.push(st); });
+  });
+  return out;
+})();
+const MINION_POOL = MINION_PRIMARY.concat(MINION_SECONDARY.filter(st => MINION_PRIMARY.indexOf(st) < 0));
+
 /* Divine / Ancient Divine 固定词条（GEAR_RESEARCH §3.7，A 级； Ancient 基础属性完全相同）
    value:null 表示真源只有属性名、无数值（D 级 TODO，禁止用公式外推）。 */
 const DIVINE_FIXED = {
@@ -4737,7 +4867,15 @@ function buildGear(cfg) {
         if (TYPE[stat] === primaryType) out.type += v;
         break;
       case 62: out.dot += v; break;
-      case 35: case 36: out.regen += v; break; case 37: out.costRed += v; break;
+      /* 35 击杀回蓝 / 36 生命回复 是生存与资源词条，**不是**每秒法力回复：
+         旧实现把它们加进 regen，会让「生命回复」变成回蓝、凭空多放技能。
+         11 击中回血 / 12 击杀回血 更不是平伤，旧实现加进 flat 直接虚增武器伤害。
+         这些一律只进 other（展示层），不参与 DPS。 */
+      case 11: out.other['击中回血'] = (out.other['击中回血'] || 0) + v; break;
+      case 12: out.other['击杀回血'] = (out.other['击杀回血'] || 0) + v; break;
+      case 35: out.other['击杀回蓝'] = (out.other['击杀回蓝'] || 0) + v; break;
+      case 36: out.other['生命回复'] = (out.other['生命回复'] || 0) + v; break;
+      case 37: out.costRed += v; break;
       case 20: out.weaponDamage = v; out.dps = v * out.speed; break;
       default:
         if (ELE[stat]) {
@@ -4749,7 +4887,9 @@ function buildGear(cfg) {
   };
 
   (gb.slots || []).forEach(sl => {
-    if (!sl || sl.slot == null) return;
+    // 未装备：不产生任何数值。卸下不只是不显示，必须真的退出计算。
+    if (!sl || sl.none || sl.unequipped) return;
+    if (sl.slot == null && !sl.minion) return;
     const rar = sl.rarity || baseRarity;
     const ilvl = sl.ilvl != null ? Number(sl.ilvl) : baseIlvl;
     // 神圣：每件独立查固定表，固定词条数按表，绝不是 4 主 + 1 副
@@ -4766,26 +4906,27 @@ function buildGear(cfg) {
     const ancient = rar === "ancient" || sl.ancient === true;
     const effRarity = (black || ancient) ? "legendary" : rar;
     const roll = sl.roll != null ? sl.roll : ((black || ancient) ? 1.15 : 1.0);
-    const pool = SLOT_POOLS[sl.slot];
     const addStat = (stat, secondary) => {
       if (stat == null || PER_LEVEL[stat] == null) return;
       if (!secondary && cbit && CLASS_EXCLUDE[stat] && (CLASS_EXCLUDE[stat] & cbit)) return;
       applyValue(stat, affixValue(ilvl, effRarity, stat, roll));
     };
+    // 仆从装备：单槽，词条同权，不走部位池/主副结构
+    if (sl.minion) {
+      (sl.affixes || sl.main || []).forEach(st => {
+        addStat(st, MINION_SECONDARY.indexOf(st) >= 0 && MINION_PRIMARY.indexOf(st) < 0);
+      });
+      return;
+    }
+    const pool = SLOT_POOLS[sl.slot];
     if (pool && pool.length) {
       (sl.main || []).forEach(st => {
         if (pool.indexOf(st) < 0) out.other.poolWarning = (out.other.poolWarning || "") + "slot" + sl.slot + ":" + st + " ";
         addStat(st, false);
       });
     }
-    // 次级词缀不做职业过滤（反编译 gu.dxf）；11/12 是平伤，15-17/41 仅展示
-    (sl.secondary || []).forEach(st => {
-      const v = affixValue(ilvl, effRarity, st, roll);
-      if (st === 11 || st === 12) out.flat += v;
-      else if (st === 15 || st === 16 || st === 17 || st === 41) {
-        const sk = STAT_NAMES[st]; out.other[sk] = (out.other[sk] || 0) + v;
-      } else addStat(st, true);
-    });
+    // 次级词缀不做职业过滤（反编译 gu.dxf）
+    (sl.secondary || []).forEach(st => addStat(st, true));
   });
   return out;
 }
@@ -4848,7 +4989,8 @@ function buildFullGear(targetIlvl, rarity, cls, element, primaryType, roll) {
   return { gearBuild, parts };
 }
 
-const API = { RARITY_BONUS, RARITY_MODEL, SLOT_ORDER_FULL, PER_LEVEL, PERCENT_STATS, STAT_NAMES, affixValue, CLASS_EXCLUDE, SLOT_POOLS, SLOT_POOLS_DETAIL, DIVINE_FIXED, CLASS_BITS, buildGear, buildFullGear };
+const API = { RARITY_BONUS, RARITY_MODEL, SLOT_ORDER_FULL, PER_LEVEL, PERCENT_STATS, STAT_NAMES, affixValue, CLASS_EXCLUDE, SLOT_POOLS, SLOT_POOLS_DETAIL, DIVINE_FIXED, CLASS_BITS, buildGear, buildFullGear,
+  MINION_GEAR, MINION_POOL, MINION_PRIMARY, MINION_SECONDARY };
 if (typeof window !== "undefined") window.AffixMath = API;
 else globalThis.AffixMath = API;
 
@@ -5540,7 +5682,7 @@ else globalThis.RuneData = { SETS, RUNES, grantedLevels, applyRunes, applyRuneSe
 
 </script>
 <script data-src="./agent/kb-data.js">
-window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataDate":"2026-11-25","trueSource":"Deskrawl-Reverse 1.0.4（buildid 26606215，Steam展示号 1.1.11a = 内部补丁 1.0.4）","note":"技能 10/10、等级 70、物品等级 700 基准；2026-11-25 全面对齐 1.0.4 SO 真源"},"docs":[{"id":"01-damage-model","title":"伤害模型与乘区","text":"# 伤害模型与乘区\n\n> 数据版本 1.1.11a（2026-11-12），知识库生成于 2026-11-25\n\n## 主公式（逐步乘算）\n\n```\n攻击伤害 = trunc( (技能固定伤BaseDamage + 技能倍率 × (武器伤害(stat20) + 平伤(Damage=3)))\n                × (1 + 主属性/100) )\n最终伤害 = 攻击伤害\n     × (1 + 元素伤% + 全伤%)          ← 加算，同一乘区\n     × (1 + 暴率 × 暴伤 × (1 - 目标暴伤减免))\n     × (1 + Σ条件伤%)                  ← vs 精英/健康/减速… 内部加算\n     × (1 + 类型伤%)                   ← 普通/强力/特殊\n     × (1 + 技能专属加成%)\n     × (1 + 易伤30% + 静电10%/层[仅闪电]) ← 目标\"受到伤害增加\"通道\n     × (1 − R/(R + 50×等级))           ← 护甲或魔抗\n```\n\n- **武器伤害取 stat20（白字）**，是直接进公式的伤害基项；武器 DPS 是显示派生量，攻速只影响出手频率、**不进单跳**。\n- **技能固定伤 BaseDamage**：真源 `DamageEffect.BaseDamage` 字段（不乘技能倍率、吃主属性及后续全部乘区）。反编译实证玩家四职业 49/49 段全为 0，官方工具链也置 0 防止与白字双计，故引擎取 0、数值无影响（口径保真）。切勿把白字塞进这里。\n\n乘区顺序：base → ability → attr → element → crit → vs → type → abilityMod → taken → mitigation\n\n## 十个乘区，哪些不能混\n\n| 乘区 | 内部关系 | 典型来源 | 常见误区 |\n| --- | --- | --- | --- |\n| 技能倍率 | 独立 | 技能自带百分比（pct） | 把\"每级 +3%\"当成乘算 |\n| 主属性 | 独立 | 力量/敏捷/智力 | 与元素伤混算 |\n| **元素 + 全伤** | **加算** | 火焰伤害、Bonus All Damage | 以为全伤是独立乘区 |\n| 暴击期望 | 独立 | 暴率、暴伤、技能条件暴伤 | 用暴伤当期望，忘记乘暴率 |\n| 条件伤 vs | 内部加算 | 对精英、对易伤、对健康 | 与\"易伤 30%\"混为一谈 |\n| 类型伤 | 独立 | 基础/强力/特殊攻击伤害 | 三条类型伤互相加算（错） |\n| 技能专属 | 独立 | 只加某个技能 | 当成全局加成 |\n| **目标受伤** | 内部加算 | 易伤 30%、静电、脆裂 | 与\"对易伤目标 +X%\"重复计算 |\n| 减伤 | 独立 | 护甲 / 魔抗 | 物理与元素用同一条曲线 |\n| 随机浮动（仅声明，引擎未采样） | — | 直伤（声明） | 当前引擎未实现该乘区；DoT 无浮动 |\n\n## 关于\"全伤害是不是独立乘区\"\n\nwikily 的逐步表写得很明确：元素那一步是 `× (1 + 该元素伤害 + Bonus All Damage)`，**同一个乘区内部加算**。\n所以 100% 火焰 + 100% 全伤 = ×3.0，而不是 ×4.0。\n\n## 关于易伤\n\n易伤（Vulnerable）是**目标受到伤害 +30%**，属于\"目标受伤\"通道，不是攻击者的条件伤乘区。\n\"对易伤目标 +X%\"是另一回事：它在条件伤乘区里，只有目标处于易伤时才生效，按覆盖率折算。\n\n两者可以同时吃：目标挂上易伤后，你既拿到 ×1.3，又拿到自己的\"对易伤 +X%\"。\n\n## 关于静电（法师 30 点天赋）\n\n静电充能（Static Charge）让闪电技能 100% 施加 Electrostatic：**目标受到的闪电伤害提高，最多 10 层**，只对闪电生效。\n引擎把易伤与静电放同一个括号加算：`× (1 + 0.30×易伤覆盖 + 0.10×静电层数)`。层数可用 `--electro` 手动指定。\n\n**系数已由 1.0.4 真源实锤**（2026-11-25 对齐）：`StaticElectricity` 是 `DamageAmplificationBehavior`，`AmplificationPercent.Base=0.10` → **每层 10%**；`FilterByDamageType=true`、`AffectedDamageType=3(Lightning)` → 只加闪电。旧 5%/6.6% 均为推断值，已弃用。\n\n**结构仍未决**：静电（放大受伤 Behavior）与易伤（×1.3 VulnerableBehavior）是两种不同机制，真源无合并证据。默认加算，`--taken-mode multiply` 作敏感性对照——回答时说明口径，不武断断言。裁决口径见仓库根目录 `SKILL.md`。\n\n## 上限\n\n- 暴击率上限 85%\n- 冷却缩减上限 80%（真源 1.0.2b 实证 85→80，已确认）\n- 减伤上限 90%\n- 直伤随机浮动 0.9–1.1（仅数据声明，当前引擎未采样），DoT 不吃浮动、也不吃类型伤\n\n## 持续时间伤害（DoT）\n\nDoT 每跳按\"武器伤害 × 每跳百分比 ÷ 持续时间\"结算，乘主属性、元素+全伤、持续伤害加成、条件伤、受伤通道与减伤。\n它**不吃**攻击类型伤（基础/强力/特殊），也**不吃** ±10% 浮动。\n"},{"id":"02-status-effects","title":"状态效果","text":"# 状态效果\n\n| 状态 | 数值 | 说明 |\n| --- | --- | --- |\n| vulnerable | taken=30，dur=4 | Take 30% more damage；真源 ×1.3 硬编码实证，真源 dur=3s |\n| electrostatic | perStack=10，perStackOld=5，max=10，dur=4，ele=lightning | 1.0.4 真源 SO 实锤：StaticElectricity DamageAmplificationBehavior AmplificationPercent=0.10 → 每层 10%（仅闪电、10层）。旧版 5% 为用户早期推断值，已按真源对齐 |\n| brittle | perStackCD=5，max=10，source=LegendaryRing8CritDamage | 1.0.4 真源实锤：脆裂本身无伤害行为（Brittle SO Behaviors=[]，MaxStacks=100）；+5%/层来自传奇戒指 LegendaryRing8CritDamage 的 ConditionalCritDamage（进暴伤池：暴伤 += 0.05×层数）。max10 为本地模拟上限，真源戒指逻辑无层数上限 |\n| exposed | stacks=5 | 5 层破绽 → 易伤 |\n| chill | as=-25，ms=-35 |  |\n| numbingCold | dealt=-30 |  |\n| bleeding | tick=1，ele=physical |  |\n| poisoned | tick=2，ele=poison，weaponPct=75 |  |\n\n## 归类\n\n- **受伤增加**：易伤 30%（真源 ×1.3 实证）、静电 10%/层（1.0.4 真源实锤，仅闪电）、脆裂（进暴伤池）。默认三者相关项按加算；静电×易伤结构无合并证据，`--taken-mode multiply` 作敏感性对照。\n- **脆裂落地（1.0.4 真源已裁决）**：脆裂状态本身无伤害行为（`Brittle` Behaviors=[]）；增伤来自传奇戒指 `LegendaryRing8CritDamage` 的 `ConditionalCritDamage`（暴伤 += 0.05×层数，进暴伤池 `1+cc×(cd+0.05×层数)`）。引擎已按此口径，`brittleZone` 默认 `crit`（并入暴伤）/ `taken` / `off`，层数 0 时无影响。\n- **减益**：减速（攻速 -25%、移速 -35%）、麻木之寒（目标造成伤害 -30%）\n- **持续伤害**：流血（每秒物理）、中毒（每 2 秒毒）、燃烧（每 0.5 秒火）\n- **控制**：冻结、定身、眩晕、短眩晕\n\n## 易伤来源\n\n战士英勇打击（20% 概率）、夺命钩（100%）、重击天赋（强力暴击施加）、猎人照明弹、法师奥术暴露（每 4 次强攻）、武僧破绽 5 层。\n覆盖率是易伤类构筑的第一变量：45% 覆盖 = ×1.135，80% 覆盖 = ×1.24。\n"},{"id":"03-classes","title":"四职业技能（10/10 级数值）","text":"# 四职业技能（10/10 级数值）\n\n技能倍率是\"武器伤害的百分比\"。多段技能（hits）已注明段数，引导技能按 持续时间/间隔 结算。\n\n## 战士（Warrior）· 主属性 力量\n\n近战爆发 · 流血引擎\n\n### 基础攻击\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 英勇打击 | 物理 | 107% | 8 | — | 单体重击，20% 概率施加易伤。 |\n| 横扫 | 物理 | 97% | 6 | — | 横扫前方所有敌人。1.1.11 基础值 70%，每级 +3%（基准 pct=97 为 10 级值，待游戏面板实测 97/100/75 定稿）。 |\n| 血刃 | 物理 | 72% | 7 | — | 直伤 + 5 秒流血 250%。 |\n| 稳固重击 | 物理 | 82% | 6 | — | 叠加壁垒，偏防御。 |\n### 强力攻击\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 烈焰打击 | 火焰 | 340% | 35 | — | 单体火焰爆发，战士最高单发。 |\n| 半月斩 | 物理 | 213% | 55 | — | 穿透所有敌人。 |\n| 旋风斩 | 物理 | 145% 引导3s/0.4s | 85 | — | 持续旋转，每 0.4 秒一跳。 |\n| 撕裂猛击 | 物理 | 127% ×3 段 | 28 | — | 三段斩击，每段附带流血。 |\n### 特殊技能\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 狂暴怒吼 | — | — | 0 | 25 | 攻速 +35%，持续 4 秒。 |\n| 狂怒护盾 | — | — | 0 | 28 | 吸收 55% 最大生命的护盾，持续 9 秒。 |\n| 夺命钩 | 物理 | 88% | 0 | 10 | 拉怪并施加易伤。 |\n| 大地震击 | 物理 | 408% | 0 | 16 | 高伤 AOE 并眩晕。 |\n| 铁荆棘 | — | — | 0 | 25 | 8 秒内每秒对周围造成 100% 荆棘值的物理伤害。 |\n| 熔火之力 | — | — | 0 | 10 | 回复 50% 法力，11 秒内强力攻击 +55% 且耗蓝 -50%。 |\n\n### 符文套装\n\n- **风暴之眼**：2: 物理 +50%; 4: 旋风斩快 25%、持续 +3 秒; 6: 旋转中可放特殊技\n- **收获之月**：2: 强力攻击 +50%; 4: 半月斩命中叠暴击/回蓝\n- **群山之重**：2: 特殊技能伤害 +100%\n- **阿瑟隆之盾**：2: 暴击率 +10%\n\n## 法师（Sorcerer）· 主属性 智力\n\n远程元素 · 闪电风暴\n\n### 基础攻击\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 火球术 | 火焰 | 102% | 9 | — | 小范围爆炸。 |\n| 寒冰碎片 | 冰霜 | 170% | 9 | — | 单发最高基础倍率。 |\n| 电弧 | 闪电 | 92% | 9 | — | 扇形命中前方全部敌人。 |\n| 烈焰闪电 | 闪电 | 88% | 9 | — | 同一目标同时造成 88% 闪电 + 80% 火焰，各自元素乘区独立结算、分开跳字（用户 2026-11-30 裁定）。 |\n### 强力攻击\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 烈焰吐息 | 火焰 | 234% | 65 | 1.5 | 直线火焰并点燃。 |\n| 冰陨石 | 冰霜 | 83% 引导3s/0.5s | 80 | 4 | 留下 3 秒冰霜领域，每 0.5 秒一跳。 |\n| 闪电风暴 | 闪电 | 217% ×3 段 | 50 | — | 随机打击 3 个敌人。3 下随机分布：对单集中 3 下，对多分散到不同目标，总伤害不随目标数放大（用户 2026-11-30 实测裁定）。 |\n| 寒冰射线 | 冰霜 | 78% 引导3s/0.5s | 45 | 3.3 | 引导 3 秒，每 0.5 秒一跳。 |\n### 特殊技能\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 冰霜新星 | 冰霜 | 39% | 0 | 22 | 冻结周围敌人。 |\n| 火焰元素 | — | — | 0 | 30 | 召唤火元素持续攻击。 |\n| 寒冰屏障 | — | — | 0 | 30 | 5 秒无敌但无法行动。 |\n| 火焰陨石 | 火焰 | 535% | 0 | 24 | 大范围爆发并点燃。 |\n| 烈焰光环 | — | — | 0 | 21 | 5 秒内暴击率 +10%、暴伤 +150%。 |\n| 闪电云 | 闪电 | 68% ×8 段 | 0 | 24 | 4 秒内 8 道闪电。 |\n\n### 符文套装\n\n- **风暴召唤者**：2: 闪电 +50%; 4: 风暴溅射; 6: 每次命中生成闪电球(50%×3)\n- **地狱契约**：2: 对燃烧目标 +90%\n- **冰封弹幕**：2: 对减速目标 +65%; 4: 攻速 +60%\n\n## 猎人（Hunter）· 主属性 敏捷\n\n远程物理 · 速射与陷阱\n\n### 基础攻击\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 毒液射击 | 毒素 | 132% | 8 | — | 每 2 秒 100% 武器伤害，持续 8 秒（共 400%）。1.1.11 毒跳 75%→100%。 |\n| 奥术炸弹 | 奥术 | 88% | 10 | — | 小范围爆炸。 |\n| 飞刀弹幕 | 物理 | 117% ×3 段 | 7 | — | 同时打 3 个目标，单体时集中。 |\n| 双箭 | 物理 | 88% ×2 段 | 9 | — | 单体时两箭都命中同一目标。 |\n### 强力攻击\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 稳固射击 | 物理 | 322% | 55 | 0.8 | 穿透直线。 |\n| 多重射击 | 奥术 | 258% | 65 | 0.6 | 宽锥形 AOE。 |\n| 快速射击 | 物理 | 59% 引导2s/0.25s | 70 | 2.5 | 引导 2 秒，每 0.25 秒一箭。 |\n| 毒液弩矢 | 毒素 | 205% | 80 | 0.8 | 范围爆发并叠 2 层中毒（按 2 层计）。 |\n### 特殊技能\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 毒陷阱 | 毒素 | 340% | 0 | 30 | 3 层中毒，每 2 秒 100%，持续 8 秒。 |\n| 震荡波 | 物理 | 127% | 0 | 20 |  |\n| 照明弹 | — | — | 0 | 25 | 施加易伤与眩晕 3 秒。 |\n| 奥术箭雨 | 奥术 | 205% ×6 段 | 0 | 24 |  |\n| 幻影形态 | — | — | 0 | 24 |  |\n| 奥术陷阱 | 奥术 | 535% | 0 | 30 |  |\n\n### 符文套装\n\n- **神射手之决**：2: 物理 +50%; 6: 快速射击 +30% 速度且伤害翻倍\n- **毒牙**：2: 对中毒目标 +70%\n- **陷阱客遗产**：2: 陷阱直伤 +60%\n\n## 武僧（Monk）· 主属性 敏捷\n\n近战连击 · 圣光闪电\n\n### 基础攻击\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 三连击 | 物理 | 380% | 9 | — | 125/125/400，平均 216.7%，此处按均摊 200% 计。 |\n| 怒拳 | 物理 | 107% | 5 | — | 每层 +5% 攻速，最多 20 层。 |\n| 震地击 | 物理 | 108% | 7 | — | 每第三击 180% 溅射，均摊 133%。 |\n| 真气弹 | 物理 | 117% | 7 | — | 第三发回血。 |\n### 强力攻击\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 神圣裁决 | 闪电 | 508% | 45 | — | 主目标 508% + 周围 140% 闪电；周围伤害只打周围、主目标不吃（用户 2026-11-30 裁定）。 |\n| 穿刺突进 | 物理 | 234% | 32 | — | 直线穿透。 |\n| 旋风棍 | 物理 | 92% ×2 段 | 75 | 1 | 两道龙卷，各 95%。 |\n| 金掌 | 物理 | 223% | 40 | 1 | 双掌穿透并击退。 |\n### 特殊技能\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 圣光法球 | 闪电 | 100% ×4 段 | 0 | 18 | 环绕 6 秒，多次命中。 |\n| 灵流 | — | — | 0 | 16 | 每秒回复 21% 最大生命，持续 4 秒。 |\n| 冲锋 | 物理 | 252% | 0 | 12 |  |\n| 灵魂双子 | — | — | 0 | 28 | 10 秒内复制你的基础与强力攻击。 |\n| 踏风 | — | — | 0 | 16 |  |\n| 圣雷 | 闪电 | 370% | 0 | 18 |  |\n\n### 符文套装\n\n- **百手**：2: 基础攻击 +100%; 4: 怒拳每层 +3% 物理; 6: 25% 概率免费金掌\n- **九重天轮**：2: 特殊技能 +100%; 4: 法球 +1\n- **蛇信**：2: 强力攻击 +50%\n"},{"id":"04-talents","title":"天赋树","text":"# 天赋树\n\n门槛：0 / 5 / 10 / 15 / 20 / 30 / 40 / 50 / 60 点。10、30、60 三行是\"三选一\"（专精行互斥）。\n70 级共 70 点。\n\n## 战士\n\n### 0 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 力量 | 10 | +5 力量/点 |\n| 体魄 | 6 | +50 最大生命/点 |\n| 护甲 | 5 | +40 护甲/魔抗 |\n| 暴击率 | 5 | +2% 暴击率/点 |\n| 荆棘 | 8 | +8 荆棘/点 |\n\n### 5 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 暴击伤害 | 8 | +10% 暴伤/点 |\n| 劈砍之怒 | 6 | 基础攻击命中 +6% 攻速/层，10 层（按 60% 平均覆盖） |\n| 坚守 | 5 | 3 名敌人近身时减伤 |\n| 英勇打击：易伤 | 5 | 英勇打击额外 +10% 易伤概率/点 |\n| 荆棘强化 | 10 | +10% 荆棘/点 |\n\n### 10 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 重击 | 1 | 强力攻击暴击施加 3 秒易伤 |\n| 恶毒荆棘 | 1 | 荆棘可暴击 |\n| 专注技法 | 1 | 基础攻击 +100%，但基础回蓝 -50% |\n\n### 15 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 防御姿态 | 10 | +10% 护甲/点 |\n| 怒气引导 | 8 | 开护盾回蓝 |\n| 怒吼强化 | 5 | 怒吼攻速 +15%/点，持续 +0.5 秒/点 |\n| 英勇打击：回蓝 | 8 | +2 回蓝/点 |\n| 强力攻击：减耗 | 5 | -5% 强力耗蓝/点 |\n\n### 20 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 战吼冷却 | 6 | -5% 战吼冷却/点 |\n| 震荡打击 | 5 | 基础攻击 3%/点 眩晕 |\n| 烈焰扩散 | 10 | 烈焰打击对周围溅射 20% 武器伤害/点（单体 Boss 无收益） |\n| 弱点精通 | 8 | 对易伤目标 +10%/点 |\n| 新月收割 | 10 | 半月斩 +10%/点 |\n\n### 30 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 蓄势待发 | 1 | 10 层后全伤害 +80%（1.1.11 上调） |\n| 战斗灵感 | 1 | 战吼减少另一特殊技冷却 1 秒 |\n| 怒气回流 | 1 | 每次直接命中回 1% 法力 |\n\n### 40 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 乘胜追击 | 8 | 对眩晕目标 +20%/点 |\n| 出血 | 10 | 流血伤害 +10%/点（1.1.11 重做） |\n| 巅峰状态 | 5 | 生命 >80% 时全伤害 +15%/点 |\n| 挫志怒吼 | 6 | 战吼降低敌人伤害 |\n| 收割者律动 | 10 | 旋风斩速度 +10%/点 |\n\n### 50 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 怒气灌注 | 10 | 强力攻击 +15%/点，耗蓝 +10%/点 |\n| 深创 | 6 | 流血击杀处决 |\n| 屠夫节奏 | 3 | 撕裂猛击 +1 段/点 |\n| 复苏之风 | 5 | 低血回复 |\n| 铁血 | 10 | 30% 最大生命计入荆棘 |\n\n### 60 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 熔炉之心 | 1 | 每秒耗 1% 法力，换 +75% 强力伤害、-20% 耗蓝 |\n| 嗜血 | 1 | 流血死亡叠层，每层 +50% 伤害，10 层（仅流血流派计入 2 层） |\n| 铁壁 | 1 | 基础攻击获得 5% 最大生命护盾 |\n| 反击风暴 | 1 | 每 5 次受击反击 250% |\n\n## 法师\n\n### 0 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 奥术洞察 | 10 | +5 智力/点 |\n| 灼热之刃 | 6 | 基础攻击暴击率 +3%/点 |\n| 霜甲 | 8 | 护甲 |\n| 奥术延伸 | 6 | 基础攻击射程 |\n| 法力涌流 | 8 | +4 最大法力/点 |\n\n### 5 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 烈焰守护 | 8 | 火焰伤害 +5%/点 |\n| 法力导管 | 6 | 基础攻击 +1 回蓝/点 |\n| 冰霜精通 | 10 | 冰霜伤害 +7%/点 |\n| 风暴处刑 | 10 | 闪电 +4%/点，对精英 +3%/点 |\n| 法力回复 | 6 | +1 回蓝/点 |\n\n### 10 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 奥术动能 | 1 | 放特殊技后基础攻击 +40%，5 秒 |\n| 献祭 | 1 | 火球 15% 点燃 |\n| 寒冷惩罚 | 1 | 护甲 +10%，近战者被冰缓 |\n| 雷击 | 1 | 闪电风暴 15% 短眩晕 |\n\n### 15 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 吐息：暴伤 | 6 | 烈焰吐息暴伤 +20%/点 |\n| 元素之怒 | 6 | 火元素攻速 +15%/点 |\n| 霜寒迅捷 | 6 | 冰霜技能冷却 -4%/点 |\n| 深寒 | 8 | 冰缓更强 |\n| 电盾 | 8 | 护甲 + 回蓝 |\n\n### 20 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 奥术蓄池 | 8 | 法力 5%/点 计入智力 |\n| 焚灭 | 8 | 对燃烧 +12%/点 |\n| 冰陨石：减耗 | 8 | -4% 耗蓝/点 |\n| 寒冰碎片：伤害 | 8 | +10%/点 |\n| 风暴精通 | 8 | 闪电暴伤 +12%/点 |\n\n### 30 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 点燃 | 1 | 暴击必定点燃 |\n| 急速冰冻 | 1 | 冰缓 15% 概率冻结 |\n| 静电充能 | 1 | 闪电技能必定叠静电 |\n\n### 40 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 灾变 | 8 | 陨石 +15%/点，冷却 +2%/点 |\n| 冰封蓄能 | 8 | 冰霜新星回蓝 |\n| 永冻 | 6 | 冻结更久 |\n| 冰封复苏 | 5 | 冰障回血 |\n| 电弧：回蓝 | 6 | +2 回蓝/点 |\n\n### 50 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 等离子传导 | 8 | 烈焰闪电对燃烧/静电目标 +6%/点 |\n| 烈焰守护 II | 8 | 光环期间护甲魔抗 |\n| 射线扩张 | 5 | 射线范围 |\n| 电流转移 | 5 | 静电传播 |\n| 滞留风暴 | 8 | 闪电云持续 +10%/点 |\n\n### 60 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 奥术暴露 | 1 | 每 4 次强力攻击施易伤，对易伤 +150% |\n| 燃烧爆炸 | 1 | 燃烧死亡爆炸 300% |\n| 碎冰 | 1 | 对冻结目标 +50% 暴击率、+250% 暴伤 |\n| 风暴导管 | 1 | 电弧/烈焰闪电 30% 概率触发闪电风暴 |\n\n## 猎人\n\n### 0 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 敏捷 | 10 | +5 敏捷/点 |\n| 攻速 | 10 | +3% 攻速 +0.5 伤害/点 |\n| 远程射击 | 8 | 对远处 +15%/点 |\n| 闪避 | 8 | +1.5% 闪避/点 |\n| 轻步 | 6 | 移速 |\n\n### 5 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 稳定瞄准 | 6 | 射程 |\n| 神射手 | 6 | 对远处 +3% 暴击率/点 |\n| 奥术知识 | 10 | 奥术 +5%/点 |\n| 毒理 | 8 | 对中毒 +8%/点 |\n| 致命毒素 | 8 | 中毒伤害 +6%/点 |\n\n### 10 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 高效突袭 | 1 | 强力攻击耗蓝 -25% |\n| 快速重置 | 1 | 强力攻击减少陷阱冷却 2 秒 |\n| 困兽 | 1 | 低血眩晕 |\n\n### 15 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 物理暴行 | 8 | 物理暴伤 +15%/点 |\n| 炸弹扩散 | 6 | 炸弹范围 |\n| 震荡力 | 5 | 击退 |\n| 致命陷阱 | 6 | 陷阱伤害 +10%/点 |\n| 复苏 | 8 | 脱战回蓝 |\n\n### 20 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 稳固射击强化 | 8 | 每穿透 +3%/点 |\n| 强力箭雨 | 6 | 多重击退 |\n| 毒射强化 | 6 | 毒射 +5% 施加概率/点 |\n| 迅捷陷阱 | 6 | 陷阱冷却 -5%/点 |\n| 生存本能 | 8 | 闪避 |\n\n### 30 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 双发 | 1 | 基础攻击 35% 概率连击 |\n| 奥术充能 | 1 | 奥术伤害每层 +8%，50 层 |\n| 剧毒汲取 | 1 | 中毒触发击中回复 |\n\n### 40 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 持续火力 | 8 | 快速射击持续 +6%/点 |\n| 致命飞刀 | 6 | 飞刀 +4% 暴击率/点 |\n| 硬化皮肤 | 8 | 暴伤减免 |\n| 迅捷照明 | 5 | 照明弹冷却 -6%/点 |\n| 死亡印记 | 6 | 易伤延长 |\n\n### 50 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 飞刀风暴 | 3 | 飞刀 +1 目标/点 |\n| 双箭强化 | 6 | 双箭 +5% 伤害/点并弹射 |\n| 致命陷阱 II | 8 | 陷阱 +4% 暴击/点 |\n| 炫目回复 | 8 | 照明弹回蓝 10/点 |\n| 幻影强化 | 8 | 幻影形态 +8%/点 |\n\n### 60 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 孤猎 | 1 | 周围 ≤1 敌人时 +80% 攻速、+120% 全伤、+150% 强力 |\n| 奥术腐蚀 | 1 | 箭雨叠腐蚀，炸弹引爆 400/700% |\n| 致命注射 | 1 | 毒暴击额外 3 层 |\n| 暴露陷阱 | 1 | 陷阱施加易伤，陷阱暴伤 +300% |\n\n## 武僧\n\n### 0 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 闪避 | 8 | +1.5% 闪避/点 |\n| 体魄 | 8 | +75 生命/点 |\n| 敏捷 | 10 | +5 敏捷/点 |\n| 物理伤害 | 10 | +8% 物理/点 |\n| 最大法力 | 5 | +6 法力/点 |\n\n### 5 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 移速 | 5 | 移速 |\n| 治疗与魔抗 | 8 | 治疗/魔抗 |\n| 攻速 | 6 | +4% 攻速/点 |\n| 击杀回蓝 | 5 | +2 击杀回蓝/点 |\n| 闪电伤害 | 10 | +8% 闪电/点 |\n\n### 10 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 镜像步 | 1 | 闪避后 +60% 物理 4 秒 |\n| 链劲 | 1 | 每 3 次基础攻击 +100% 直伤 |\n| 暴露打击 | 1 | 技能施加破绽，5 层变易伤 |\n| 启明 | 1 | 闪电暴击 30% 触发击杀回蓝 |\n\n### 15 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 疾风 | 5 | 闪避回蓝 |\n| 活力 | 8 | 物理暴击率 +2.5%/点 |\n| 雷鸣 | 5 | 裁决眩晕 |\n| 基本功 | 10 | 基础攻击 +10%/点 |\n| 闪电暴击率 | 8 | 闪电暴击 +2.5%/点 |\n\n### 20 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 庇护吐纳 | 5 | 灵流减伤 |\n| 精准打击 | 8 | 基础攻击暴伤 +20%/点 |\n| 重手 | 8 | 强力攻击暴伤 +20%/点 |\n| 突进伤害 | 8 | +20%/点 |\n| 法球速度 | 10 | 转速 +20%/点 |\n\n### 30 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 凝聚之力 | 1 | 每 2 次特殊技蓄 1 层，强力 +80% |\n| 余震 | 1 | 每 3 次基础攻击 80% 眩晕 |\n| 真气护体 | 1 | 每 3 秒护盾 = 500% 法力 |\n\n### 40 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 滑流 | 6 | 冲锋 +5% 闪避/点 |\n| 双子延时 | 6 | 双子 +5% 持续/点 |\n| 共气 | 8 | 切换真气技能回蓝 |\n| 横扫训练 | 10 | AOE 伤害 +10%/点 |\n| 充能法球 | 8 | 法球叠静电 |\n\n### 50 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 真气弹治疗 | 6 | 治疗 |\n| 金掌强化 | 8 | 金掌 +10% 伤害/点，-5% 耗蓝/点 |\n| 旋风击退 | 5 | 击退 |\n| 圣雷伤害 | 5 | 圣雷 +40%/点 |\n| 乘虚而入 | 10 | 对眩晕 +15%/点 |\n\n### 60 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 雷鸣 | 1 | 5 层静电触发 250% 闪电 |\n| 无形 | 1 | 暴伤 += 200% 闪避率 |\n| 铁躯 | 1 | 免死一次 |\n| 真气倾泻 | 1 | 强力攻击耗尽法力，每点 +1% 伤害 |\n\n## 点法原则\n\n1. 先用主属性/攻速点开门槛，不要在一行里平摊。\n2. 三选一看构筑：走持续伤害选触发型，走直伤选倍率型。\n3. 同一乘区堆太多会稀释——主属性已经 7× 时，再点主属性的边际收益不如补类型伤。\n4. 用工具里的\"自动规划\"当基线，再按手感微调。\n"},{"id":"05-legendaries","title":"传奇装备（全 70 件）","text":"# 传奇装备（全 70 件）\n\n12 个部位：武器 / 头盔 / 肩甲 / 胸甲 / 手套 / 腰带 / 护腿 / 靴子 / 项链 / 戒指×2 / 披风。\n**披风是纯外观**：没有基础属性、没有词条、没有被动。\n\n每件传奇固定 4 主 1 副词条，外加下面的固定被动。职业限定表示只有该职业能穿/掉落。\n\n## 武器（10）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 黑鸦反曲弓 | — | 猎人 | 毒素技能命中 15% 概率召唤鸦群，3 秒内共造成 720% 武器伤害（毒素）。 | 按覆盖率折算 |\n| 北境巨人之斧 | Lv10 | 战士/武僧 | 每次基础攻击额外造成 50% 武器伤害（冰霜），并有 3% 概率冻结目标。 | 官方数值 |\n| 霜龙法杖 | Lv15 | 法师 | 寒冰碎片命中后弹射至额外 2 个敌人。 | 按覆盖率折算 |\n| 地狱风暴钉锤 | Lv20 | 战士/法师/武僧 | 每使用 10 次基础攻击，召唤 1000% 武器伤害的闪电打击。 | 官方数值 |\n| 琥珀骷髅杖 | Lv30 | 战士/法师/武僧 | 对定身或减速目标 +100% 暴击伤害。 | 官方数值 |\n| 唤雨者长弓 | Lv30 | 猎人 | 施放基础攻击有 10% 概率免费施放一次奥术箭雨。 | 按覆盖率折算 |\n| 痛苦锯齿巨剑 | Lv40 | 战士/法师/武僧 | 对易伤目标额外 +30% 暴击率。 | 官方数值 |\n| 神射之赌 | Lv65 | 猎人 | 施放物理强力攻击有概率获得 +300% 物理伤害，持续 3 秒。 | 按覆盖率折算 |\n| 魔翼之锤 | — | 战士/法师/武僧 | 1.0.4 真源：直接暴击时获得 1 层「武器伤害 +1%」，最多 50 层、持续 3 秒（Reckoning pathid 5773）。每层乘算 (1.01)^层数。 | 按覆盖率折算 |\n| 远古·魔翼之锤 | — | 战士/法师/武僧 | 1.0.4 真源：直接暴击时获得 1 层「武器伤害 +1.25%」，最多 50 层、持续 3 秒（AncientReckoning pathid 5757）。每层乘算 (1.0125)^层数。 | 按覆盖率折算 |\n\n## 头盔（5）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 堕落之王冠 | — | 通用 | 击杀后 +30% 攻击速度，持续 3 秒。 | 按覆盖率折算 |\n| 游风之冠 | Lv35 | 武僧 | 旋风棍式召唤 4 道龙卷，每道体积 -25%、游走时长 -40%（1.0.4 真源 SizeIncrease=-0.25 / LifetimeIncrease=-0.4）。 | 按覆盖率折算 |\n| 绯红风暴兜 | Lv35 | 战士 | 旋风斩每击 30% 概率施加流血。 | 按覆盖率折算 |\n| 幻影面具 | Lv40 | 猎人 | 幻影形态期间 +100% 奥术伤害与 +100% 毒素伤害。 | 按覆盖率折算 |\n| 专注头环 | Lv65 | 通用 | 每次基础攻击获得 1 层专注（10 秒，5 层上限）；下次强力攻击消耗全部层数，每层 +20% 伤害。 | 按覆盖率折算 |\n\n## 肩甲（6）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 收割者肩甲 | — | 通用 | 该基底没有传奇被动，只有 4 主 1 副词条。 | 无被动 |\n| 甲壳尖刺肩甲 | Lv30 | 通用 | 你 10% 的护甲同时计入荆棘。 | 官方数值 |\n| 缚灵肩甲 | Lv40 | 武僧 | 每个在场的灵魂双子使你的伤害 +25%。 | 官方数值 |\n| 元素爆发肩甲 | Lv45 | 通用 | 施放强力攻击后，+20% 火焰/闪电/奥术伤害 6 秒，可叠 5 层。 | 按覆盖率折算 |\n| 毒霜肩甲 | Lv55 | 法师/猎人 | 对精英与首领敌人 +90% 冰霜伤害与 +90% 毒素伤害。 | 官方数值 |\n| 噬魂肩甲 | Lv40 | 通用 | 1.0.4 真源：DamagePerNearbyEnemy 半径 3 内每敌 +3%（DamagePerEnemy=0.03, BossWeight=5）。 | 机制依赖覆盖率/敌人数，需手动换算 |\n\n## 胸甲（6）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 棘心胸甲 | — | 通用 | 荆棘伤害 +500%，但最大生命 -15%。 | 官方数值 |\n| 符文守护法衣 | Lv25 | 法师/猎人 | 受到暴击时获得基于最大生命的灵盾（8 秒冷却）。 | 按覆盖率折算 |\n| 闪避胸甲 | Lv30 | 猎人/武僧 | 获得等于闪避率 50% 的额外物理减伤。 | 官方数值 |\n| 愤怒壁垒 | Lv35 | 战士 | 怒气盾激活期间，每 3 秒对周围敌人造成 210% 武器伤害（物理）。 | 官方数值 |\n| 不屈胸甲 | Lv35 | 通用 | 生命低于 30% 时受伤会获得 4 秒无敌（25 秒冷却）。 | 官方数值 |\n| 无尽流之器 | Lv35 | 武僧 | 1.0.4 真源：特效为 DamagePerStatusStack（每层真气/Chi 伤害 +2.2，Tag=12），不再是旧的「160%/s×4s 闪电 AOE」。 | 机制依赖覆盖率/敌人数，需手动换算 |\n\n## 手套（8）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 不可阻挡护手 | — | 通用 | 每次技能命中获得 1% 护甲，持续 5 秒，最多 100 层。 | 官方数值 |\n| 怒火护手 | Lv30 | 战士 | 烈焰打击有 30% 概率不消耗法力。 | 按覆盖率折算 |\n| 风暴召唤护手 | Lv35 | 法师 | 闪电风暴 +150% 暴击伤害。 | 官方数值 |\n| 卸力缠手 | Lv40 | 武僧 | 每层怒拳额外 +1% 闪避。 | 官方数值 |\n| 溃烂护手 | Lv40 | 战士/法师/猎人 | 持续伤害 +80%。 | 官方数值 |\n| 旅者之握 | Lv40 | 武僧 | 冲锋每命中一名敌人获得 1 层（5 秒），每层 +8% 伤害，最多 20 层。 | 按覆盖率折算 |\n| 神射之握 | Lv45 | 猎人 | 飞刀弹幕与双箭可穿透 1 个目标。 | 按覆盖率折算 |\n| 第三拍护手 | Lv50 | 通用 | 每第 3 次基础攻击造成 100% 额外直伤。 | 官方数值 |\n\n## 腰带（4）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 无尽法力腰带 | — | 通用 | 饮用药水时立即恢复 40% 最大法力。 | 官方数值 |\n| 无尽药剂腰带 | Lv34 | 通用 | 药水充能 +4。 | 官方数值 |\n| 战地药剂腰带 | Lv50 | 通用 | 饮用生命药水后 +35% 全伤害，持续 6 秒。 | 按覆盖率折算 |\n| 铁棘战腰带 | Lv60 | 战士 | 铁棘激活期间，每 2 次受击额外触发一次铁棘脉冲（0.2 秒一次上限）。 | 按覆盖率折算 |\n\n## 护腿（4）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 坚毅药汤护胫 | — | 通用 | 饮用生命药水后获得 30% 减伤，持续 5 秒。 | 按覆盖率折算 |\n| 法力涌流护胫 | Lv25 | 通用 | 击杀敌人后获得 15 点法力回复，持续 4 秒。 | 按覆盖率折算 |\n| 奥术之刃护胫 | Lv50 | 通用 | 火焰、闪电、奥术技能 +150% 暴击伤害。 | 官方数值 |\n| 石卫护胫 | Lv65 | 通用 | 在所有其他减伤之后，再减少 300 点受到的伤害（最低 1 点）。 | 官方数值 |\n\n## 靴子（5）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 治愈之步 | — | 通用 | 移动时每秒恢复 3% 最大生命。 | 官方数值 |\n| 唤风者之靴 | Lv25 | 通用 | 击杀后 +50% 移动速度，持续 4 秒。 | 官方数值 |\n| 落叶之踏 | Lv40 | 武僧 | 风步激活期间额外获得 30% 攻击速度。 | 按覆盖率折算 |\n| 血馏者之步 | Lv50 | 通用 | 击杀敌人有 10% 概率掉落生命药水（每秒最多一次，立即拾取）。 | 官方数值 |\n| 霜卫之踏 | Lv65 | 法师 | 施加冻结时同时施加麻木之寒（目标伤害 -30%）。 | 官方数值 |\n\n## 项链（8）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 涌动心智吊坠 | — | 通用 | 每消耗 100 点法力，+20% 暴击率，持续 4 秒。 | 按覆盖率折算 |\n| 火焰领主项链 | Lv30 | 法师 | 火焰元素额外召唤 1 个。 | 官方数值 |\n| 裂伤之吼 | Lv40 | 战士 | 战吼立即引爆周围敌人剩余的流血伤害（可暴击）。 | 按覆盖率折算 |\n| 风暴守卫项链 | Lv45 | 法师 | 受到攻击有 30% 概率对攻击者回敬一道烈焰闪电。 | 按覆盖率折算 |\n| 活力吊坠 | Lv55 | 通用 | 生命高于 80% 时 +75% 全伤害。 | 按覆盖率折算 |\n| 狼之饥渴 | Lv55 | 猎人 | 多重射击打击两次。 | 官方数值 |\n| 碎骨吊坠 | Lv60 | 战士 | 横扫 +150% 伤害，且目标每有一种独特减益额外 +70%。 | 按覆盖率折算 |\n| 棱彩之心 | Lv60 | 通用 | 1.0.4 真源：HighestElementalDamageBonus BonusIncrease=0.25——玩家最高元素伤害加成 +25 个百分点。 | 按覆盖率折算 |\n\n## 戒指（9）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 屠龙者之戒 | — | 通用 | 场上只剩 1 个敌人时 +35% 攻击速度。 | 官方数值 |\n| 奥术精准之戒 | Lv15 | 猎人 | 奥术技能 +9% 暴击率。 | 官方数值 |\n| 血牙印记 | Lv25 | 战士 | 半月斩额外掷出 2 道月刃。 | 按覆盖率折算 |\n| 第三只眼之戒 | Lv25 | 武僧 | 圣球额外召唤 1 个。 | 官方数值 |\n| 第四焰之戒 | Lv40 | 法师 | 每第 4 次火球变成追踪的炎爆，爆炸伤害周围敌人。 | 按覆盖率折算 |\n| 充能之戒 | Lv45 | 通用 | 技能伤害随当前法力最多 +50%。 | 按覆盖率折算 |\n| 霜裂之戒 | Lv60 | 法师 | 冰霜强力攻击每击施加 1 层脆裂（每层 +5% 受到暴击伤害）。 | 按覆盖率折算 |\n| 启示之戒 | Lv60 | 通用 | 站定时每秒 +10% 基础攻击伤害，最多 20 层。 | 按覆盖率折算 |\n| 终斩印戒 | Lv50 | 战士 | 1.0.4 真源：AbilityStatusDamage DamageBonus=2.5——指定技能(64251 错落连击)对携带指定状态(64857 流血 DoT)目标伤害 +250%。 | 机制依赖覆盖率/敌人数，需手动换算 |\n\n## 披风（4）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 余烬暮色披风 | Lv30 | 通用 | 纯外观，无基础属性、无词条、无被动。 | 无被动 |\n| 霜片裹尸布 | Lv30 | 通用 | 纯外观，无基础属性、无词条、无被动。 | 无被动 |\n| 雪皮披风 | Lv30 | 通用 | 纯外观，无基础属性、无词条、无被动。 | 无被动 |\n| 暮羽之翼 | Lv9999 | 通用 | 纯外观（DLC / 成就），无战斗属性。 | 无被动 |\n\n## 判断一件传奇值不值\n\n1. 它进的是哪个乘区？同类乘区已经很高时，它的实际收益会被稀释。\n2. 条件是否在你的对敌模型里成立？（对精英、对易伤、站定、单目标）\n3. 覆盖率是多少？\"击杀后 3 秒\"在 Boss 战里几乎等于没有。\n4. 有没有替代品占同一部位？（同部位只能 1 件，戒指 2 件）\n"},{"id":"06-minions","title":"仆从","text":"# 仆从\n\n只有**召唤中的那一只**生效。被动随技能等级成长，缰绳强化对每个被动/主动技能都生效。\n\n> **被动成长（真源 1.0.4）**：`被动值(L) = Base + PerLevel×(L−1)`，Base 是 1 级值。下表列的是 **1 级基准值**；有效等级 L（含缰绳 +5）下按 `基准×(1+ratio×(L−1))` 放大，ratio 绝大多数为 0.10（每级相对 +10%）。例如南瓜王「对受伤 +50%」在 L10 = 95%、缰绳 L15 = 120%。只有 31 个仆从有真源 PerLevel 并建模成长，其余保持基准值。\n\n## 等级与解锁\n\n| 等级 | 解锁 |\n| --- | --- |\n| 1–4 | 只有被动 |\n| 5 | 仆从装备槽 |\n\n- 技能等级上限 10，需要同副本堆叠（5 级、10 级各要一个同款缰绳）。\n- 传奇缰绳强化：同稀有度缰绳，48 小时，**自身技能 +5 级**，可超过上限；缰绳的 +5 对每个被动/主动技能都生效。\n- 主动技能见 `minion-data.js ABILITIES`（真源 16 只）：多数给角色加增益/状态，SO dump 的 Effects 是托管引用、未展开伤害倍率，所以**仆从主动技能不计入 DPS**，只作机制标注。不存在旧版编造的\"自身技能输出百分比\"公式。\n\n## 全部仆从\n\n| 仆从 | 稀有度 | 被动 | 车厢容量 |\n| --- | --- | --- | --- |\n| 迅猛龙 | 传说 | 持续 +30%，暴击率 +3，暴伤 +25 | 35 |\n| 烬牙 | 传说 | 对精英 +30% | 30 |\n| 灰烬领主 | 传说 | 冷却 +12 | 35 |\n| 冰霜猎犬 | 传说 | 闪电 +30%，冰霜 +30% | 35 |\n| 白骨收割者 | 传说 | 闪电 +30% | 30 |\n| 怒潮蟹王 | 传说 | 暴伤 +40，防御向 | 32 |\n| 赤岩领主 | 传说 | 强力 +30% | 25 |\n| 绯红谷领主 | 传说 | 对易伤 +30% | 30 |\n| 霜龙 | 传说 | 对远处 +40% | 35 |\n| 沙暴鹰身女王 | 传说 | 对减速 +30% | 27 |\n| 吞噬者瑟帕玛特 | 传说 | 对流血 +40% | 30 |\n| 沙丘蝎狮 | 传说 | 毒素 +30% | 35 |\n| 暗精灵法师 | 传说 | 火焰 +30%，奥术 +30%，最大法力 +50 | 25 |\n| 污秽古龙 | 传说 | 防御向 | 34 |\n| 远古橡木树精 | 传说 | 防御向 | 30 |\n| 血月狼人 | 传说 | 防御向 | 25 |\n| 亡灵斧手 | 稀有 | 物理 +25% | 27 |\n| 烬鞭 | 稀有 | 火焰 +25% | 28 |\n| 妖精龙 | 稀有 | 奥术 +25% | 25 |\n| 盐鳞蛇 | 稀有 | 冰霜 +25% | 25 |\n| 骷髅弓手 | 罕见 | 暴击率 +3 | 25 |\n| 灰森林狼 | 罕见 | 攻速 +10 | 15 |\n| 变异狼 | 稀有 | 暴击率 +0，防御向 | 20 |\n| 兽人战士 | 稀有 | 力量 +10% | 30 |\n| 焦灼小鬼 | 罕见 | 火焰 +20% | 25 |\n| 山虎 | 罕见 | 对健康 +25% | 25 |\n| 沙蜂 | 罕见 | 对中毒 +20% | 20 |\n| 沙狗头窃贼 | 罕见 | 对流血 +20% | 20 |\n| 冰霜僵尸战士 | 罕见 | 全伤害 +5% | 25 |\n| 飞鱼王 | 传说 | 法力消耗 -10% | 30 |\n| 蓝猛犸 | 传说 | 防御向 | 35 |\n| 腐化魅魔 | 稀有 | 对远处 +30% | 27 |\n| 食人魔 | 传说 | 对定身 +40% | 30 |\n| 赤沙鳄鱼 | 罕见 | 对受伤 +25% | 25 |\n| 赤沙萨提尔 | 罕见 | 基础 +20% | 25 |\n| 骷髅战士 | 罕见 | 物理 +15% | 30 |\n| 雪山幼龙 | 稀有 | 特殊 +25% | 25 |\n| 蜘蛛 | 罕见 | 毒素 +15% | 15 |\n| 世界首领·南瓜王 | 传说 | 对受伤 +50% | 35 |\n\n## 怎么选\n\n- 缺伤害：优先能进\"你还没堆满的乘区\"的那只（走闪电就冰霜猎犬/白骨收割者）。\n- 打 Boss：烬牙（对精英 +30%）、绯红谷领主（对易伤 +30%）。\n- 生存吃紧：古龙/树精/狼人这类防御向，或冰霜猎犬的护盾。\n- 车厢容量影响离线收益，长期挂机不要只看伤害。\n"},{"id":"07-affixes","title":"词条与配装","text":"# 词条与配装\n\n传奇装备：4 主 1 副。词缀掷骰 = (1+稀有度加成) × 物品等级 × 每级基础值 × (0.85–1.15)，传奇 +60%。\n下表是 ilvl 700 传奇**中值**（roll = 1.0），满掷需 ×1.15。\n\n## 属性\n\n| 词条 | ilvl700 值 | 可出部位 | 限定 |\n| --- | --- | --- | --- |\n| 力量 | 56 | 全部 | 战士 |\n| 敏捷 | 56 | 全部 | 猎人/武僧 |\n| 智力 | 56 | 全部 | 法师 |\n| 暴击率 | 8.9% | 戒指/项链/手套 |  |\n| 暴击伤害 | 67.2% | 武器/戒指/项链/手套 |  |\n| 攻击速度 | 16.8% | 武器/腰带/戒指/项链/手套 |  |\n| 最大生命 | 504 | 头盔/胸甲/护腿/靴子/腰带/肩甲 |  |\n| 最大法力 | 56 | 头盔/戒指/手套 |  |\n## 伤害\n\n| 词条 | ilvl700 值 | 可出部位 | 限定 |\n| --- | --- | --- | --- |\n| 伤害 | 34 | 武器/手套 |  |\n| 全伤害 | 44.8% | 戒指/项链 |  |\n| 物理伤害 | 89.6% | 武器/戒指/项链 |  |\n| 火焰伤害 | 89.6% | 武器/戒指/项链 |  |\n| 冰霜伤害 | 89.6% | 武器/戒指/项链 |  |\n| 闪电伤害 | 89.6% | 武器/戒指/项链 |  |\n| 毒素伤害 | 89.6% | 武器/戒指/项链 |  |\n| 奥术伤害 | 89.6% | 武器/戒指/项链 |  |\n| 基础攻击伤害 | 78.4% | 武器/项链 |  |\n| 强力攻击伤害 | 78.4% | 武器/项链 |  |\n| 特殊技能伤害 | 89.6% | 武器/胸甲 |  |\n| 持续伤害 | 112% | 武器 |  |\n| 对健康目标 | 112% | 武器/胸甲/项链 |  |\n| 对受伤目标 | 112% | 武器/胸甲/项链 |  |\n| 对减速目标 | 112% | 武器/项链 |  |\n| 对定身目标 | 112% | 武器 |  |\n| 对精英/Boss | 112% | 武器/项链 |  |\n| 对易伤目标 | 112% | 武器/戒指/项链 |  |\n| 对流血目标 | 112% | 武器 |  |\n| 对中毒目标 | 112% | 武器 |  |\n| 对燃烧目标 | 112% | 武器 |  |\n| 对远处目标 | 112% | 武器 |  |\n## 功能\n\n| 词条 | ilvl700 值 | 可出部位 | 限定 |\n| --- | --- | --- | --- |\n| 冷却缩减 | 11.2% | 头盔/腰带/项链/手套/肩甲 |  |\n| 法力消耗降低 | 11.2% | 靴子/腰带/手套 |  |\n\n## 优先级怎么定\n\n不要背固定顺序，用工具算：在当前面板下逐条试算\"追加一条中值词条\"的秒伤增量，取最高。经验规律：\n\n1. **武器 + 项链**：类型伤（基础/强力/特殊）几乎永远是第一词，因为它独占一个乘区。\n2. **戒指/项链**：暴率、暴伤在暴击乘区还低时收益最高。\n3. **护腿/肩甲（黑雾）**：可重铸，能吃到武器专属的对精英/元素伤。\n4. 元素伤堆到 200%+ 后，同数值的边际收益明显下降，该转条件伤或类型伤。\n"},{"id":"08-enemies-patches","title":"敌人缩放与版本","text":"# 敌人缩放与版本\n\n## 敌人预设\n\n| 预设 | 生命 | 精英 | 数量 | 备注 |\n| --- | --- | --- | --- | --- |\n| 普通怪群 (L70) | 55,000 | 否 | 6 | 成堆小怪，AOE 收益最高 |\n| 精英怪 (L70) | 165,000 | 是 | 1 | 生命 ×3，伤害 ×1.5 |\n| 区域首领 (L70) | 2,400,000 | 是 | 1 | 远古橡木树精基准 |\n| 世界首领 · 南瓜王 | 9,000,000 | 是 | 1 | 1.1.0 世界首领，可取不同难度 |\n| 秘境首领 (高层) | 18,000,000 | 是 | 1 | 秘境按层数放大生命 |\n\n## 难度倍率\n\n| 难度 | 生命 | 伤害 |\n| --- | --- | --- |\n| 普通 | ×1 | ×1 |\n| 噩梦 | ×3.5 | ×1.35 |\n| 地狱 | ×6 | ×1.8 |\n\n精英：生命 ×3、伤害 ×1.5。等级 70 的等级倍率约为生命 ×399.9、伤害 ×62.8（相对 1 级）。\n\n## 版本记录\n\n### 1.1.11a（2026-11-12）\n\n- 修复材料/统计页签与祖母之弓描述\n\n### 1.1.11（2026-11-12）\n\n- 蓄势待发 +30%→+80%\n- 横扫基础 50%→70%，每级 2.5%→3%\n- 出血重做：每点 +10% 流血伤害\n- 毒伤每跳 75%→100%\n- 新增 7 套符文、8 件传奇、3 件神圣\n- 仆从强化：+5 技能等级（48 小时）\n\n### 1.1.0（2026-10-29）\n\n- 世界首领系统\n- 仆从养成\n- 护体真气重做：每 3 秒 500% 法力护盾\n- 破绽连击：5 层破绽→易伤\n\n### 1.0.3（2026-10-15）\n\n- 12 件传奇与黑雾版本\n- 符文套装掉率提升\n- 优秀→稀有符文转化率 100%\n\n### 1.0.2b（2026-10-13）\n\n- 减伤与元素抗性上限 90%\n- 冷却缩减上限 85%→80%\n\n\n## 版本更迭时怎么更新这个项目\n\n1. 改 `data.js` 的 `VERSION` 与受影响技能/天赋/词条的数值。\n2. 改动记进 `PATCHES`。\n3. 跑 `node agent/tools/build-kb.mjs` 重建知识库。\n4. 打开网页核对总览数字；必要时跑 `node agent/tools/calc.mjs --check`。\n"},{"id":"09-playbook","title":"应答手册（智能体怎么回答配装问题）","text":"# 应答手册（智能体怎么回答配装问题）\n\n## 先问清楚三件事\n\n1. **打什么**：小怪群 / 精英 / 区域首领 / 秘境高层？这决定条件伤与 AOE 权重。\n2. **什么档位**：起步 / 中配传奇散件 / 毕业。同一件装备在不同档位的边际收益完全不同。\n3. **现在卡在哪**：伤害不够、站不住、还是法力断档？三个问题的解法不重叠。\n\n## 回答结构\n\n1. **结论**：一句话给答案（换什么、点哪里、差多少）。\n2. **依据**：说明它进的是哪个乘区，当前该乘区是多少，所以收益是多少。\n3. **代价**：换掉的那件损失了什么，净收益是多少。\n4. **验证方法**：告诉他怎么在游戏里确认（打桩、看跳字、换一件对比）。\n\n## 常见问题模板\n\n- \"这件传奇值不值？\" → 看部位是否冲突、条件是否成立、覆盖率多少、进的是哪个乘区。\n- \"词条怎么选？\" → 用工具算边际收益，不要背表。\n- \"天赋怎么点？\" → 先用自动规划当基线，再按三选一的手感调整。\n- \"为什么我伤害低？\" → 依次查：技能等级、主属性、元素伤与全伤、类型伤、暴击期望、条件伤覆盖率、易伤覆盖率、减伤。\n- \"静电/易伤怎么算？\" → 都属于\"目标受伤\"通道，默认内部加算；静电每层 10%、只加闪电；结构无合并证据，可用相乘口径做敏感性对照。\n\n## 红线\n\n- 不要把\"对易伤目标 +X%\"和\"易伤 30%\"算两遍。\n- 不要把全伤当独立乘区（与元素伤加算，同一乘区）。\n- 不要用 AOE 打群的数字去比较单体 Boss 的强度。\n- 跨职业比较只在同装备档 + 同敌人 + 同技能组口径下成立。\n"},{"id":"10-gems","title":"宝石镶嵌（1.0.4 真源 GemData）","text":"# 宝石镶嵌（1.0.4 真源 GemData）\n\n6 个宝石家族 × 7 个品级 = 42 颗。**同一颗宝石镶在不同部位给完全不同的加成**——加成由镶嵌部位类型决定，且是固定值、不随等级成长。\n\n## 品级（全家族通用）\n\n| 级 | 名称前缀 | 形状 | 武器槽元素伤% |\n| --- | --- | --- | --- |\n| 1 | 粗糙的 | 球 | 10% |\n| 2 | 碎裂的 | 泪滴 | 15% |\n| 3 | 粗砺的 | 方块 | 20% |\n| 4 | 抛光的 | 菱形 | 25% |\n| 5 | 无瑕的 | 六边形 | 35% |\n| 6 | 璀璨的 | 八边形 | 50% |\n| 7 | 完美的 | 星形 | 70% |\n\n## 家族与三部位加成\n\n| 家族 | 武器槽（元素伤%，进DPS） | 护甲槽（进属性/生存） | 饰品槽（减伤，不进DPS） |\n| --- | --- | --- | --- |\n| 钻石 | 物理伤 10→70% | 冷却缩减 0.01→0.05 | 物理减伤 5→17% |\n| 红宝石 | 火焰伤 10→70% | 力量 5→35 | 火焰减伤 5→17% |\n| 蓝宝石 | 冰霜伤 10→70% | 最大生命% 0.05→0.21 | 冰霜减伤 5→17% |\n| 黄玉 | 闪电伤 10→70% | 敏捷 5→35 | 闪电减伤 5→17% |\n| 绿宝石 | 毒素伤 10→70% | 荆棘 10→160 | 毒素减伤 5→17% |\n| 紫水晶 | 奥术伤 10→70% | 智力 5→35 | 奥术减伤 5→17% |\n\n## 孔位规则\n\n- 镶嵌开放等级 **30**（`MinLevelForSockets`）。\n- 孔位上限：武器 **3**、胸甲 2、护腿 2、头盔/戒指/项链各 1，其余 0。\n- 存档：`SocketCount` + `SocketedGemBaseIds`。\n\n## 对 DPS 的影响（关键）\n\n1. **武器槽元素宝石直接进元素加算池**：`1 + 元素伤% + 全伤%`。武器镶 3 颗 7 级同元素 = **+210% 该元素伤**。\n2. **只被同元素技能吃到**：镶红宝石（火伤）只提升火系技能，对闪电技能无效——回答时必须核对技能元素。\n3. **护甲槽主属性**（红力量/黄敏捷/紫智力）吃 `1+主属性/100`；钻石 CDR、蓝宝石生命%、绿宝石荆棘属功能/生存向。\n4. **饰品槽减伤不进 DPS**，只在承伤/生存场景有意义。\n\n## 怎么用\n\n- 前端「装备」页有宝石面板：每槽选家族 + 品级，实时看元素伤汇总与 DPS 变化。\n- CLI：`--gems '{\"1\":[{\"fam\":\"topaz\",\"lv\":7}]}'`（key=槽位号，1武器/3胸甲/7戒指/8项链；家族 diamond/ruby/sapphire/topaz/emerald/amethyst）。\n- 验证例：战士火系镶 3 颗 7 级红宝石，DPS 146.9万→227.1万；换 3 颗黄玉（闪电）回基线。\n\n## 一键最优镶嵌\n\n前端装备页「⚡ 一键最优镶嵌」或 CLI `--gem-solve`（`--gem-grade N` 限制最高品级）：逐孔枚举候选、按当前引擎 DPS 打分选最优。\n\n- **护甲槽**：自动选职业主属性宝石（战士红/法师紫/猎人·武僧黄）——注意攻击伤害只吃**职业对应的那一个**主属性，副属性宝石不涨伤害。\n- **武器槽**：按当前技能轴真实 DPS 选元素——不是简单\"按主元素镶\"，而是看哪个元素技能占比高（例：战士默认轴火技能多→选红宝石）。\n- **饰品槽**：减伤不进 DPS，求解器保持空，可按生存需求手动镶。\n- 例：战士基线 18.7万→最优 39.9万（+113%）；前端点击后 146.9万→268.9万（+82.8%）。\n"}],"facts":{"zones":{"order":["base","ability","attr","element","crit","vs","type","abilityMod","taken","mitigation"],"allDamage":"additive","vs":"additive-then-multiply","type":"separate","taken":"additive","source":"wikily.gg 逐步表 + deskrawl.tools；真源核查 2026-10-16 dump（1.0.3）见 MECHANICS_TRUE_SOURCE.md"},"caps":{"cc":85,"cdr":80,"dr":90},"status":{"vulnerable":{"taken":30,"dur":4,"note":"Take 30% more damage；真源 ×1.3 硬编码实证，真源 dur=3s"},"electrostatic":{"perStack":10,"perStackOld":5,"max":10,"dur":4,"ele":"lightning","note":"1.0.4 真源 SO 实锤：StaticElectricity DamageAmplificationBehavior AmplificationPercent=0.10 → 每层 10%（仅闪电、10层）。旧版 5% 为用户早期推断值，已按真源对齐"},"brittle":{"perStackCD":5,"max":10,"source":"LegendaryRing8CritDamage","note":"1.0.4 真源实锤：脆裂本身无伤害行为（Brittle SO Behaviors=[]，MaxStacks=100）；+5%/层来自传奇戒指 LegendaryRing8CritDamage 的 ConditionalCritDamage（进暴伤池：暴伤 += 0.05×层数）。max10 为本地模拟上限，真源戒指逻辑无层数上限"},"exposed":{"stacks":5,"note":"5 层破绽 → 易伤"},"chill":{"as":-25,"ms":-35},"numbingCold":{"dealt":-30},"bleeding":{"tick":1,"ele":"physical"},"poisoned":{"tick":2,"ele":"poison","weaponPct":75}},"minion":{"levelMin":1,"levelMax":10,"reinsBonus":5,"gearStar":5,"synergyStar":10,"source":"Deskrawl-Reverse 1.0.4 SlaveData.json（Abilities/Passives）+ gaugedb 1.1.11 补丁说明"},"legendaries":70,"minions":39,"gems":{"families":6,"grades":7,"slotCap":{"1":3,"2":1,"3":2,"4":2,"5":0,"6":0,"7":1,"8":1,"9":0,"10":0,"11":0}}}};
+window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataDate":"2026-11-25","trueSource":"Deskrawl-Reverse 1.0.4（buildid 26606215，Steam展示号 1.1.11a = 内部补丁 1.0.4）","note":"技能 10/10、等级 70、物品等级 700 基准；2026-11-25 全面对齐 1.0.4 SO 真源"},"docs":[{"id":"01-damage-model","title":"伤害模型与乘区","text":"# 伤害模型与乘区\n\n> 数据版本 1.1.11a（2026-11-12），知识库生成于 2026-11-25\n\n## 主公式（逐步乘算）\n\n```\n攻击伤害 = trunc( (技能固定伤BaseDamage + 技能倍率 × (武器伤害(stat20) + 平伤(Damage=3)))\n                × (1 + 主属性/100) )\n最终伤害 = 攻击伤害\n     × (1 + 元素伤% + 全伤%)          ← 加算，同一乘区\n     × (1 + 暴率 × 暴伤 × (1 - 目标暴伤减免))\n     × (1 + Σ条件伤%)                  ← vs 精英/健康/减速… 内部加算\n     × (1 + 类型伤%)                   ← 普通/强力/特殊\n     × (1 + 技能专属加成%)\n     × (1 + 易伤30% + 静电10%/层[仅闪电]) ← 目标\"受到伤害增加\"通道\n     × (1 − R/(R + 50×等级))           ← 护甲或魔抗\n```\n\n- **武器伤害取 stat20（白字）**，是直接进公式的伤害基项；武器 DPS 是显示派生量，攻速只影响出手频率、**不进单跳**。\n- **技能固定伤 BaseDamage**：真源 `DamageEffect.BaseDamage` 字段（不乘技能倍率、吃主属性及后续全部乘区）。反编译实证玩家四职业 49/49 段全为 0，官方工具链也置 0 防止与白字双计，故引擎取 0、数值无影响（口径保真）。切勿把白字塞进这里。\n\n乘区顺序：base → ability → attr → element → crit → vs → type → abilityMod → taken → mitigation\n\n## 十个乘区，哪些不能混\n\n| 乘区 | 内部关系 | 典型来源 | 常见误区 |\n| --- | --- | --- | --- |\n| 技能倍率 | 独立 | 技能自带百分比（pct） | 把\"每级 +3%\"当成乘算 |\n| 主属性 | 独立 | 力量/敏捷/智力 | 与元素伤混算 |\n| **元素 + 全伤** | **加算** | 火焰伤害、Bonus All Damage | 以为全伤是独立乘区 |\n| 暴击期望 | 独立 | 暴率、暴伤、技能条件暴伤 | 用暴伤当期望，忘记乘暴率 |\n| 条件伤 vs | 内部加算 | 对精英、对易伤、对健康 | 与\"易伤 30%\"混为一谈 |\n| 类型伤 | 独立 | 基础/强力/特殊攻击伤害 | 三条类型伤互相加算（错） |\n| 技能专属 | 独立 | 只加某个技能 | 当成全局加成 |\n| **目标受伤** | 内部加算 | 易伤 30%、静电、脆裂 | 与\"对易伤目标 +X%\"重复计算 |\n| 减伤 | 独立 | 护甲 / 魔抗 | 物理与元素用同一条曲线 |\n| 随机浮动（仅声明，引擎未采样） | — | 直伤（声明） | 当前引擎未实现该乘区；DoT 无浮动 |\n\n## 关于\"全伤害是不是独立乘区\"\n\nwikily 的逐步表写得很明确：元素那一步是 `× (1 + 该元素伤害 + Bonus All Damage)`，**同一个乘区内部加算**。\n所以 100% 火焰 + 100% 全伤 = ×3.0，而不是 ×4.0。\n\n## 关于易伤\n\n易伤（Vulnerable）是**目标受到伤害 +30%**，属于\"目标受伤\"通道，不是攻击者的条件伤乘区。\n\"对易伤目标 +X%\"是另一回事：它在条件伤乘区里，只有目标处于易伤时才生效，按覆盖率折算。\n\n两者可以同时吃：目标挂上易伤后，你既拿到 ×1.3，又拿到自己的\"对易伤 +X%\"。\n\n## 关于静电（法师 30 点天赋）\n\n静电充能（Static Charge）让闪电技能 100% 施加 Electrostatic：**目标受到的闪电伤害提高，最多 10 层**，只对闪电生效。\n引擎把易伤与静电放同一个括号加算：`× (1 + 0.30×易伤覆盖 + 0.10×静电层数)`。层数可用 `--electro` 手动指定。\n\n**系数已由 1.0.4 真源实锤**（2026-11-25 对齐）：`StaticElectricity` 是 `DamageAmplificationBehavior`，`AmplificationPercent.Base=0.10` → **每层 10%**；`FilterByDamageType=true`、`AffectedDamageType=3(Lightning)` → 只加闪电。旧 5%/6.6% 均为推断值，已弃用。\n\n**结构仍未决**：静电（放大受伤 Behavior）与易伤（×1.3 VulnerableBehavior）是两种不同机制，真源无合并证据。默认加算，`--taken-mode multiply` 作敏感性对照——回答时说明口径，不武断断言。裁决口径见仓库根目录 `SKILL.md`。\n\n## 上限\n\n- 暴击率上限 85%\n- 冷却缩减上限 80%（真源 1.0.2b 实证 85→80，已确认）\n- 减伤上限 90%\n- 直伤随机浮动 0.9–1.1（仅数据声明，当前引擎未采样），DoT 不吃浮动、也不吃类型伤\n\n## 持续时间伤害（DoT）\n\nDoT 每跳按\"武器伤害 × 每跳百分比 ÷ 持续时间\"结算，乘主属性、元素+全伤、持续伤害加成、条件伤、受伤通道与减伤。\n它**不吃**攻击类型伤（基础/强力/特殊），也**不吃** ±10% 浮动。\n"},{"id":"02-status-effects","title":"状态效果","text":"# 状态效果\n\n| 状态 | 数值 | 说明 |\n| --- | --- | --- |\n| vulnerable | taken=30，dur=4 | Take 30% more damage；真源 ×1.3 硬编码实证，真源 dur=3s |\n| electrostatic | perStack=10，perStackOld=5，max=10，dur=4，ele=lightning | 1.0.4 真源 SO 实锤：StaticElectricity DamageAmplificationBehavior AmplificationPercent=0.10 → 每层 10%（仅闪电、10层）。旧版 5% 为用户早期推断值，已按真源对齐 |\n| brittle | perStackCD=5，max=10，source=LegendaryRing8CritDamage | 1.0.4 真源实锤：脆裂本身无伤害行为（Brittle SO Behaviors=[]，MaxStacks=100）；+5%/层来自传奇戒指 LegendaryRing8CritDamage 的 ConditionalCritDamage（进暴伤池：暴伤 += 0.05×层数）。max10 为本地模拟上限，真源戒指逻辑无层数上限 |\n| exposed | stacks=5 | 5 层破绽 → 易伤 |\n| chill | as=-25，ms=-35 |  |\n| numbingCold | dealt=-30 |  |\n| bleeding | tick=1，ele=physical |  |\n| poisoned | tick=2，ele=poison，weaponPct=75 |  |\n\n## 归类\n\n- **受伤增加**：易伤 30%（真源 ×1.3 实证）、静电 10%/层（1.0.4 真源实锤，仅闪电）、脆裂（进暴伤池）。默认三者相关项按加算；静电×易伤结构无合并证据，`--taken-mode multiply` 作敏感性对照。\n- **脆裂落地（1.0.4 真源已裁决）**：脆裂状态本身无伤害行为（`Brittle` Behaviors=[]）；增伤来自传奇戒指 `LegendaryRing8CritDamage` 的 `ConditionalCritDamage`（暴伤 += 0.05×层数，进暴伤池 `1+cc×(cd+0.05×层数)`）。引擎已按此口径，`brittleZone` 默认 `crit`（并入暴伤）/ `taken` / `off`，层数 0 时无影响。\n- **减益**：减速（攻速 -25%、移速 -35%）、麻木之寒（目标造成伤害 -30%）\n- **持续伤害**：流血（每秒物理）、中毒（每 2 秒毒）、燃烧（每 0.5 秒火）\n- **控制**：冻结、定身、眩晕、短眩晕\n\n## 易伤来源\n\n战士英勇打击（20% 概率）、夺命钩（100%）、重击天赋（强力暴击施加）、猎人照明弹、法师奥术暴露（每 4 次强攻）、武僧破绽 5 层。\n覆盖率是易伤类构筑的第一变量：45% 覆盖 = ×1.135，80% 覆盖 = ×1.24。\n"},{"id":"03-classes","title":"四职业技能（10/10 级数值）","text":"# 四职业技能（10/10 级数值）\n\n技能倍率是\"武器伤害的百分比\"。多段技能（hits）已注明段数，引导技能按 持续时间/间隔 结算。\n\n## 战士（Warrior）· 主属性 力量\n\n近战爆发 · 流血引擎\n\n### 基础攻击\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 英勇打击 | 物理 | 107% | 8 | — | 单体重击，20% 概率施加易伤。 |\n| 横扫 | 物理 | 97% | 6 | — | 横扫前方所有敌人。1.1.11 基础值 70%，每级 +3%（基准 pct=97 为 10 级值，待游戏面板实测 97/100/75 定稿）。 |\n| 血刃 | 物理 | 72% | 7 | — | 直伤 + 5 秒流血 250%。 |\n| 稳固重击 | 物理 | 82% | 6 | — | 叠加壁垒，偏防御。 |\n### 强力攻击\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 烈焰打击 | 火焰 | 340% | 35 | — | 单体火焰爆发，战士最高单发。 |\n| 半月斩 | 物理 | 213% | 55 | — | 穿透所有敌人。 |\n| 旋风斩 | 物理 | 145% 引导3s/0.4s | 85 | — | 持续旋转，每 0.4 秒一跳。 |\n| 撕裂猛击 | 物理 | 127% ×3 段 | 28 | — | 三段斩击，每段附带流血。 |\n### 特殊技能\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 狂暴怒吼 | — | — | 0 | 25 | 攻速 +35%，持续 4 秒。 |\n| 狂怒护盾 | — | — | 0 | 28 | 吸收 55% 最大生命的护盾，持续 9 秒。 |\n| 夺命钩 | 物理 | 88% | 0 | 10 | 拉怪并施加易伤。 |\n| 大地震击 | 物理 | 408% | 0 | 16 | 高伤 AOE 并眩晕。 |\n| 铁荆棘 | — | — | 0 | 25 | 8 秒内每秒对周围造成 100% 荆棘值的物理伤害。 |\n| 熔火之力 | — | — | 0 | 10 | 回复 50% 法力，11 秒内强力攻击 +55% 且耗蓝 -50%。 |\n\n### 符文套装\n\n- **风暴之眼**：2: 物理 +50%; 4: 旋风斩快 25%、持续 +3 秒; 6: 旋转中可放特殊技\n- **收获之月**：2: 强力攻击 +50%; 4: 半月斩命中叠暴击/回蓝\n- **群山之重**：2: 特殊技能伤害 +100%\n- **阿瑟隆之盾**：2: 暴击率 +10%\n\n## 法师（Sorcerer）· 主属性 智力\n\n远程元素 · 闪电风暴\n\n### 基础攻击\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 火球术 | 火焰 | 102% | 9 | — | 小范围爆炸。 |\n| 寒冰碎片 | 冰霜 | 170% | 9 | — | 单发最高基础倍率。 |\n| 电弧 | 闪电 | 92% | 9 | — | 扇形命中前方全部敌人。 |\n| 烈焰闪电 | 闪电 | 88% | 9 | — | 同一目标同时造成 88% 闪电 + 80% 火焰，各自元素乘区独立结算、分开跳字（用户 2026-11-30 裁定）。 |\n### 强力攻击\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 烈焰吐息 | 火焰 | 234% | 65 | 1.5 | 直线火焰并点燃。 |\n| 冰陨石 | 冰霜 | 83% 引导3s/0.5s | 80 | 4 | 留下 3 秒冰霜领域，每 0.5 秒一跳。 |\n| 闪电风暴 | 闪电 | 217% ×3 段 | 50 | — | 随机打击 3 个敌人。3 下随机分布：对单集中 3 下，对多分散到不同目标，总伤害不随目标数放大（用户 2026-11-30 实测裁定）。 |\n| 寒冰射线 | 冰霜 | 78% 引导3s/0.5s | 45 | 3.3 | 引导 3 秒，每 0.5 秒一跳。 |\n### 特殊技能\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 冰霜新星 | 冰霜 | 39% | 0 | 22 | 冻结周围敌人。 |\n| 火焰元素 | — | — | 0 | 30 | 召唤火元素持续攻击。 |\n| 寒冰屏障 | — | — | 0 | 30 | 5 秒无敌但无法行动。 |\n| 火焰陨石 | 火焰 | 535% | 0 | 24 | 大范围爆发并点燃。 |\n| 烈焰光环 | — | — | 0 | 21 | 5 秒内暴击率 +10%、暴伤 +150%。 |\n| 闪电云 | 闪电 | 68% ×8 段 | 0 | 24 | 4 秒内 8 道闪电。 |\n\n### 符文套装\n\n- **风暴召唤者**：2: 闪电 +50%; 4: 风暴溅射; 6: 每次命中生成闪电球(50%×3)\n- **地狱契约**：2: 对燃烧目标 +90%\n- **冰封弹幕**：2: 对减速目标 +65%; 4: 攻速 +60%\n\n## 猎人（Hunter）· 主属性 敏捷\n\n远程物理 · 速射与陷阱\n\n### 基础攻击\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 毒液射击 | 毒素 | 132% | 8 | — | 每 2 秒 100% 武器伤害，持续 8 秒（共 400%）。1.1.11 毒跳 75%→100%。 |\n| 奥术炸弹 | 奥术 | 88% | 10 | — | 小范围爆炸。 |\n| 飞刀弹幕 | 物理 | 117% ×3 段 | 7 | — | 同时打 3 个目标，单体时集中。 |\n| 双箭 | 物理 | 88% ×2 段 | 9 | — | 单体时两箭都命中同一目标。 |\n### 强力攻击\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 稳固射击 | 物理 | 322% | 55 | 0.8 | 穿透直线。 |\n| 多重射击 | 奥术 | 258% | 65 | 0.6 | 宽锥形 AOE。 |\n| 快速射击 | 物理 | 59% 引导2s/0.25s | 70 | 2.5 | 引导 2 秒，每 0.25 秒一箭。 |\n| 毒液弩矢 | 毒素 | 205% | 80 | 0.8 | 范围爆发并叠 2 层中毒（按 2 层计）。 |\n### 特殊技能\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 毒陷阱 | 毒素 | 340% | 0 | 30 | 3 层中毒，每 2 秒 100%，持续 8 秒。 |\n| 震荡波 | 物理 | 127% | 0 | 20 |  |\n| 照明弹 | — | — | 0 | 25 | 施加易伤与眩晕 3 秒。 |\n| 奥术箭雨 | 奥术 | 205% ×6 段 | 0 | 24 |  |\n| 幻影形态 | — | — | 0 | 24 |  |\n| 奥术陷阱 | 奥术 | 535% | 0 | 30 |  |\n\n### 符文套装\n\n- **神射手之决**：2: 物理 +50%; 6: 快速射击 +30% 速度且伤害翻倍\n- **毒牙**：2: 对中毒目标 +70%\n- **陷阱客遗产**：2: 陷阱直伤 +60%\n\n## 武僧（Monk）· 主属性 敏捷\n\n近战连击 · 圣光闪电\n\n### 基础攻击\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 三连击 | 物理 | 380% | 9 | — | 125/125/400，平均 216.7%，此处按均摊 200% 计。 |\n| 怒拳 | 物理 | 107% | 5 | — | 每层 +5% 攻速，最多 20 层。 |\n| 震地击 | 物理 | 108% | 7 | — | 每第三击 180% 溅射，均摊 133%。 |\n| 真气弹 | 物理 | 117% | 7 | — | 第三发回血。 |\n### 强力攻击\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 神圣裁决 | 闪电 | 508% | 45 | — | 主目标 508% + 周围 140% 闪电；周围伤害只打周围、主目标不吃（用户 2026-11-30 裁定）。 |\n| 穿刺突进 | 物理 | 234% | 32 | — | 直线穿透。 |\n| 旋风棍 | 物理 | 92% ×2 段 | 75 | 1 | 两道龙卷，各 95%。 |\n| 金掌 | 物理 | 223% | 40 | 1 | 双掌穿透并击退。 |\n### 特殊技能\n\n| 技能 | 元素 | 倍率 | 法力 | 冷却 | 说明 |\n| --- | --- | --- | --- | --- | --- |\n| 圣光法球 | 闪电 | 100% ×4 段 | 0 | 18 | 环绕 6 秒，多次命中。 |\n| 灵流 | — | — | 0 | 16 | 每秒回复 21% 最大生命，持续 4 秒。 |\n| 冲锋 | 物理 | 252% | 0 | 12 |  |\n| 灵魂双子 | — | — | 0 | 28 | 10 秒内复制你的基础与强力攻击。 |\n| 踏风 | — | — | 0 | 16 |  |\n| 圣雷 | 闪电 | 370% | 0 | 18 |  |\n\n### 符文套装\n\n- **百手**：2: 基础攻击 +100%; 4: 怒拳每层 +3% 物理; 6: 25% 概率免费金掌\n- **九重天轮**：2: 特殊技能 +100%; 4: 法球 +1\n- **蛇信**：2: 强力攻击 +50%\n"},{"id":"04-talents","title":"天赋树","text":"# 天赋树\n\n门槛：0 / 5 / 10 / 15 / 20 / 30 / 40 / 50 / 60 点。10、30、60 三行是\"三选一\"（专精行互斥）。\n70 级共 70 点。\n\n## 战士\n\n### 0 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 力量 | 10 | +5 力量/点 |\n| 体魄 | 6 | +50 最大生命/点 |\n| 护甲 | 5 | +40 护甲/魔抗 |\n| 暴击率 | 5 | +2% 暴击率/点 |\n| 荆棘 | 8 | +8 荆棘/点 |\n\n### 5 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 暴击伤害 | 8 | +10% 暴伤/点 |\n| 劈砍之怒 | 6 | 基础攻击命中 +6% 攻速/层，10 层（按 60% 平均覆盖） |\n| 坚守 | 5 | 3 名敌人近身时减伤 |\n| 英勇打击：易伤 | 5 | 英勇打击额外 +10% 易伤概率/点 |\n| 荆棘强化 | 10 | +10% 荆棘/点 |\n\n### 10 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 重击 | 1 | 强力攻击暴击施加 3 秒易伤 |\n| 恶毒荆棘 | 1 | 荆棘可暴击 |\n| 专注技法 | 1 | 基础攻击 +100%，但基础回蓝 -50% |\n\n### 15 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 防御姿态 | 10 | +10% 护甲/点 |\n| 怒气引导 | 8 | 开护盾回蓝 |\n| 怒吼强化 | 5 | 怒吼攻速 +15%/点，持续 +0.5 秒/点 |\n| 英勇打击：回蓝 | 8 | +2 回蓝/点 |\n| 强力攻击：减耗 | 5 | -5% 强力耗蓝/点 |\n\n### 20 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 战吼冷却 | 6 | -5% 战吼冷却/点 |\n| 震荡打击 | 5 | 基础攻击 3%/点 眩晕 |\n| 烈焰扩散 | 10 | 烈焰打击对周围溅射 20% 武器伤害/点（单体 Boss 无收益） |\n| 弱点精通 | 8 | 对易伤目标 +10%/点 |\n| 新月收割 | 10 | 半月斩 +10%/点 |\n\n### 30 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 蓄势待发 | 1 | 10 层后全伤害 +80%（1.1.11 上调） |\n| 战斗灵感 | 1 | 战吼减少另一特殊技冷却 1 秒 |\n| 怒气回流 | 1 | 每次直接命中回 1% 法力 |\n\n### 40 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 乘胜追击 | 8 | 对眩晕目标 +20%/点 |\n| 出血 | 10 | 流血伤害 +10%/点（1.1.11 重做） |\n| 巅峰状态 | 5 | 生命 >80% 时全伤害 +15%/点 |\n| 挫志怒吼 | 6 | 战吼降低敌人伤害 |\n| 收割者律动 | 10 | 旋风斩速度 +10%/点 |\n\n### 50 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 怒气灌注 | 10 | 强力攻击 +15%/点，耗蓝 +10%/点 |\n| 深创 | 6 | 流血击杀处决 |\n| 屠夫节奏 | 3 | 撕裂猛击 +1 段/点 |\n| 复苏之风 | 5 | 低血回复 |\n| 铁血 | 10 | 30% 最大生命计入荆棘 |\n\n### 60 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 熔炉之心 | 1 | 每秒耗 1% 法力，换 +75% 强力伤害、-20% 耗蓝 |\n| 嗜血 | 1 | 流血死亡叠层，每层 +50% 伤害，10 层（仅流血流派计入 2 层） |\n| 铁壁 | 1 | 基础攻击获得 5% 最大生命护盾 |\n| 反击风暴 | 1 | 每 5 次受击反击 250% |\n\n## 法师\n\n### 0 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 奥术洞察 | 10 | +5 智力/点 |\n| 灼热之刃 | 6 | 基础攻击暴击率 +3%/点 |\n| 霜甲 | 8 | 护甲 |\n| 奥术延伸 | 6 | 基础攻击射程 |\n| 法力涌流 | 8 | +4 最大法力/点 |\n\n### 5 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 烈焰守护 | 8 | 火焰伤害 +5%/点 |\n| 法力导管 | 6 | 基础攻击 +1 回蓝/点 |\n| 冰霜精通 | 10 | 冰霜伤害 +7%/点 |\n| 风暴处刑 | 10 | 闪电 +4%/点，对精英 +3%/点 |\n| 法力回复 | 6 | +1 回蓝/点 |\n\n### 10 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 奥术动能 | 1 | 放特殊技后基础攻击 +40%，5 秒 |\n| 献祭 | 1 | 火球 15% 点燃 |\n| 寒冷惩罚 | 1 | 护甲 +10%，近战者被冰缓 |\n| 雷击 | 1 | 闪电风暴 15% 短眩晕 |\n\n### 15 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 吐息：暴伤 | 6 | 烈焰吐息暴伤 +20%/点 |\n| 元素之怒 | 6 | 火元素攻速 +15%/点 |\n| 霜寒迅捷 | 6 | 冰霜技能冷却 -4%/点 |\n| 深寒 | 8 | 冰缓更强 |\n| 电盾 | 8 | 护甲 + 回蓝 |\n\n### 20 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 奥术蓄池 | 8 | 法力 5%/点 计入智力 |\n| 焚灭 | 8 | 对燃烧 +12%/点 |\n| 冰陨石：减耗 | 8 | -4% 耗蓝/点 |\n| 寒冰碎片：伤害 | 8 | +10%/点 |\n| 风暴精通 | 8 | 闪电暴伤 +12%/点 |\n\n### 30 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 点燃 | 1 | 暴击必定点燃 |\n| 急速冰冻 | 1 | 冰缓 15% 概率冻结 |\n| 静电充能 | 1 | 闪电技能必定叠静电 |\n\n### 40 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 灾变 | 8 | 陨石 +15%/点，冷却 +2%/点 |\n| 冰封蓄能 | 8 | 冰霜新星回蓝 |\n| 永冻 | 6 | 冻结更久 |\n| 冰封复苏 | 5 | 冰障回血 |\n| 电弧：回蓝 | 6 | +2 回蓝/点 |\n\n### 50 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 等离子传导 | 8 | 烈焰闪电对燃烧/静电目标 +6%/点 |\n| 烈焰守护 II | 8 | 光环期间护甲魔抗 |\n| 射线扩张 | 5 | 射线范围 |\n| 电流转移 | 5 | 静电传播 |\n| 滞留风暴 | 8 | 闪电云持续 +10%/点 |\n\n### 60 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 奥术暴露 | 1 | 每 4 次强力攻击施易伤，对易伤 +150% |\n| 燃烧爆炸 | 1 | 燃烧死亡爆炸 300% |\n| 碎冰 | 1 | 对冻结目标 +50% 暴击率、+250% 暴伤 |\n| 风暴导管 | 1 | 电弧/烈焰闪电 30% 概率触发闪电风暴 |\n\n## 猎人\n\n### 0 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 敏捷 | 10 | +5 敏捷/点 |\n| 攻速 | 10 | +3% 攻速 +0.5 伤害/点 |\n| 远程射击 | 8 | 对远处 +15%/点 |\n| 闪避 | 8 | +1.5% 闪避/点 |\n| 轻步 | 6 | 移速 |\n\n### 5 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 稳定瞄准 | 6 | 射程 |\n| 神射手 | 6 | 对远处 +3% 暴击率/点 |\n| 奥术知识 | 10 | 奥术 +5%/点 |\n| 毒理 | 8 | 对中毒 +8%/点 |\n| 致命毒素 | 8 | 中毒伤害 +6%/点 |\n\n### 10 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 高效突袭 | 1 | 强力攻击耗蓝 -25% |\n| 快速重置 | 1 | 强力攻击减少陷阱冷却 2 秒 |\n| 困兽 | 1 | 低血眩晕 |\n\n### 15 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 物理暴行 | 8 | 物理暴伤 +15%/点 |\n| 炸弹扩散 | 6 | 炸弹范围 |\n| 震荡力 | 5 | 击退 |\n| 致命陷阱 | 6 | 陷阱伤害 +10%/点 |\n| 复苏 | 8 | 脱战回蓝 |\n\n### 20 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 稳固射击强化 | 8 | 每穿透 +3%/点 |\n| 强力箭雨 | 6 | 多重击退 |\n| 毒射强化 | 6 | 毒射 +5% 施加概率/点 |\n| 迅捷陷阱 | 6 | 陷阱冷却 -5%/点 |\n| 生存本能 | 8 | 闪避 |\n\n### 30 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 双发 | 1 | 基础攻击 35% 概率连击 |\n| 奥术充能 | 1 | 奥术伤害每层 +8%，50 层 |\n| 剧毒汲取 | 1 | 中毒触发击中回复 |\n\n### 40 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 持续火力 | 8 | 快速射击持续 +6%/点 |\n| 致命飞刀 | 6 | 飞刀 +4% 暴击率/点 |\n| 硬化皮肤 | 8 | 暴伤减免 |\n| 迅捷照明 | 5 | 照明弹冷却 -6%/点 |\n| 死亡印记 | 6 | 易伤延长 |\n\n### 50 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 飞刀风暴 | 3 | 飞刀 +1 目标/点 |\n| 双箭强化 | 6 | 双箭 +5% 伤害/点并弹射 |\n| 致命陷阱 II | 8 | 陷阱 +4% 暴击/点 |\n| 炫目回复 | 8 | 照明弹回蓝 10/点 |\n| 幻影强化 | 8 | 幻影形态 +8%/点 |\n\n### 60 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 孤猎 | 1 | 周围 ≤1 敌人时 +80% 攻速、+120% 全伤、+150% 强力 |\n| 奥术腐蚀 | 1 | 箭雨叠腐蚀，炸弹引爆 400/700% |\n| 致命注射 | 1 | 毒暴击额外 3 层 |\n| 暴露陷阱 | 1 | 陷阱施加易伤，陷阱暴伤 +300% |\n\n## 武僧\n\n### 0 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 闪避 | 8 | +1.5% 闪避/点 |\n| 体魄 | 8 | +75 生命/点 |\n| 敏捷 | 10 | +5 敏捷/点 |\n| 物理伤害 | 10 | +8% 物理/点 |\n| 最大法力 | 5 | +6 法力/点 |\n\n### 5 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 移速 | 5 | 移速 |\n| 治疗与魔抗 | 8 | 治疗/魔抗 |\n| 攻速 | 6 | +4% 攻速/点 |\n| 击杀回蓝 | 5 | +2 击杀回蓝/点 |\n| 闪电伤害 | 10 | +8% 闪电/点 |\n\n### 10 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 镜像步 | 1 | 闪避后 +60% 物理 4 秒 |\n| 链劲 | 1 | 每 3 次基础攻击 +100% 直伤 |\n| 暴露打击 | 1 | 技能施加破绽，5 层变易伤 |\n| 启明 | 1 | 闪电暴击 30% 触发击杀回蓝 |\n\n### 15 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 疾风 | 5 | 闪避回蓝 |\n| 活力 | 8 | 物理暴击率 +2.5%/点 |\n| 雷鸣 | 5 | 裁决眩晕 |\n| 基本功 | 10 | 基础攻击 +10%/点 |\n| 闪电暴击率 | 8 | 闪电暴击 +2.5%/点 |\n\n### 20 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 庇护吐纳 | 5 | 灵流减伤 |\n| 精准打击 | 8 | 基础攻击暴伤 +20%/点 |\n| 重手 | 8 | 强力攻击暴伤 +20%/点 |\n| 突进伤害 | 8 | +20%/点 |\n| 法球速度 | 10 | 转速 +20%/点 |\n\n### 30 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 凝聚之力 | 1 | 每 2 次特殊技蓄 1 层，强力 +80% |\n| 余震 | 1 | 每 3 次基础攻击 80% 眩晕 |\n| 真气护体 | 1 | 每 3 秒护盾 = 500% 法力 |\n\n### 40 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 滑流 | 6 | 冲锋 +5% 闪避/点 |\n| 双子延时 | 6 | 双子 +5% 持续/点 |\n| 共气 | 8 | 切换真气技能回蓝 |\n| 横扫训练 | 10 | AOE 伤害 +10%/点 |\n| 充能法球 | 8 | 法球叠静电 |\n\n### 50 点\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 真气弹治疗 | 6 | 治疗 |\n| 金掌强化 | 8 | 金掌 +10% 伤害/点，-5% 耗蓝/点 |\n| 旋风击退 | 5 | 击退 |\n| 圣雷伤害 | 5 | 圣雷 +40%/点 |\n| 乘虚而入 | 10 | 对眩晕 +15%/点 |\n\n### 60 点（三选一）\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n| 雷鸣 | 1 | 5 层静电触发 250% 闪电 |\n| 无形 | 1 | 暴伤 += 200% 闪避率 |\n| 铁躯 | 1 | 免死一次 |\n| 真气倾泻 | 1 | 强力攻击耗尽法力，每点 +1% 伤害 |\n\n## 点法原则\n\n1. 先用主属性/攻速点开门槛，不要在一行里平摊。\n2. 三选一看构筑：走持续伤害选触发型，走直伤选倍率型。\n3. 同一乘区堆太多会稀释——主属性已经 7× 时，再点主属性的边际收益不如补类型伤。\n4. 用工具里的\"自动规划\"当基线，再按手感微调。\n"},{"id":"05-legendaries","title":"传奇装备（全 70 件）","text":"# 传奇装备（全 70 件）\n\n12 个部位：武器 / 头盔 / 肩甲 / 胸甲 / 手套 / 腰带 / 护腿 / 靴子 / 项链 / 戒指×2 / 披风。\n**披风是纯外观**：没有基础属性、没有词条、没有被动。\n\n每件传奇固定 4 主 1 副词条，外加下面的固定被动。职业限定表示只有该职业能穿/掉落。\n\n## 武器（10）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 黑鸦反曲弓 | — | 猎人 | 毒素技能命中 15% 概率召唤鸦群，3 秒内共造成 720% 武器伤害（毒素）。 | 按覆盖率折算 |\n| 北境巨人之斧 | Lv10 | 战士/武僧 | 每次基础攻击额外造成 50% 武器伤害（冰霜），并有 3% 概率冻结目标。 | 官方数值 |\n| 霜龙法杖 | Lv15 | 法师 | 寒冰碎片命中后弹射至额外 2 个敌人。 | 按覆盖率折算 |\n| 地狱风暴钉锤 | Lv20 | 战士/法师/武僧 | 每使用 10 次基础攻击，召唤 1000% 武器伤害的闪电打击。 | 官方数值 |\n| 琥珀骷髅杖 | Lv30 | 战士/法师/武僧 | 对定身或减速目标 +100% 暴击伤害。 | 官方数值 |\n| 唤雨者长弓 | Lv30 | 猎人 | 施放基础攻击有 10% 概率免费施放一次奥术箭雨。 | 按覆盖率折算 |\n| 痛苦锯齿巨剑 | Lv40 | 战士/法师/武僧 | 对易伤目标额外 +30% 暴击率。 | 官方数值 |\n| 神射之赌 | Lv65 | 猎人 | 施放物理强力攻击有概率获得 +300% 物理伤害，持续 3 秒。 | 按覆盖率折算 |\n| 魔翼之锤 | — | 战士/法师/武僧 | 1.0.4 真源：直接暴击时获得 1 层「武器伤害 +1%」，最多 50 层、持续 3 秒（Reckoning pathid 5773）。每层乘算 (1.01)^层数。 | 按覆盖率折算 |\n| 远古·魔翼之锤 | — | 战士/法师/武僧 | 1.0.4 真源：直接暴击时获得 1 层「武器伤害 +1.25%」，最多 50 层、持续 3 秒（AncientReckoning pathid 5757）。每层乘算 (1.0125)^层数。 | 按覆盖率折算 |\n\n## 头盔（5）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 堕落之王冠 | — | 通用 | 击杀后 +30% 攻击速度，持续 3 秒。 | 按覆盖率折算 |\n| 游风之冠 | Lv35 | 武僧 | 旋风棍式召唤 4 道龙卷，每道体积 -25%、游走时长 -40%（1.0.4 真源 SizeIncrease=-0.25 / LifetimeIncrease=-0.4）。 | 按覆盖率折算 |\n| 绯红风暴兜 | Lv35 | 战士 | 旋风斩每击 30% 概率施加流血。 | 按覆盖率折算 |\n| 幻影面具 | Lv40 | 猎人 | 幻影形态期间 +100% 奥术伤害与 +100% 毒素伤害。 | 按覆盖率折算 |\n| 专注头环 | Lv65 | 通用 | 每次基础攻击获得 1 层专注（10 秒，5 层上限）；下次强力攻击消耗全部层数，每层 +20% 伤害。 | 按覆盖率折算 |\n\n## 肩甲（6）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 收割者肩甲 | — | 通用 | 该基底没有传奇被动，只有 4 主 1 副词条。 | 无被动 |\n| 甲壳尖刺肩甲 | Lv30 | 通用 | 你 10% 的护甲同时计入荆棘。 | 官方数值 |\n| 缚灵肩甲 | Lv40 | 武僧 | 每个在场的灵魂双子使你的伤害 +25%。 | 官方数值 |\n| 元素爆发肩甲 | Lv45 | 通用 | 施放强力攻击后，+20% 火焰/闪电/奥术伤害 6 秒，可叠 5 层。 | 按覆盖率折算 |\n| 毒霜肩甲 | Lv55 | 法师/猎人 | 对精英与首领敌人 +90% 冰霜伤害与 +90% 毒素伤害。 | 官方数值 |\n| 噬魂肩甲 | Lv40 | 通用 | 1.0.4 真源：DamagePerNearbyEnemy 半径 3 内每敌 +3%（DamagePerEnemy=0.03, BossWeight=5）。 | 机制依赖覆盖率/敌人数，需手动换算 |\n\n## 胸甲（6）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 棘心胸甲 | — | 通用 | 荆棘伤害 +500%，但最大生命 -15%。 | 官方数值 |\n| 符文守护法衣 | Lv25 | 法师/猎人 | 受到暴击时获得基于最大生命的灵盾（8 秒冷却）。 | 按覆盖率折算 |\n| 闪避胸甲 | Lv30 | 猎人/武僧 | 获得等于闪避率 50% 的额外物理减伤。 | 官方数值 |\n| 愤怒壁垒 | Lv35 | 战士 | 怒气盾激活期间，每 3 秒对周围敌人造成 210% 武器伤害（物理）。 | 官方数值 |\n| 不屈胸甲 | Lv35 | 通用 | 生命低于 30% 时受伤会获得 4 秒无敌（25 秒冷却）。 | 官方数值 |\n| 无尽流之器 | Lv35 | 武僧 | 1.0.4 真源：特效为 DamagePerStatusStack（每层真气/Chi 伤害 +2.2，Tag=12），不再是旧的「160%/s×4s 闪电 AOE」。 | 机制依赖覆盖率/敌人数，需手动换算 |\n\n## 手套（8）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 不可阻挡护手 | — | 通用 | 每次技能命中获得 1% 护甲，持续 5 秒，最多 100 层。 | 官方数值 |\n| 怒火护手 | Lv30 | 战士 | 烈焰打击有 30% 概率不消耗法力。 | 按覆盖率折算 |\n| 风暴召唤护手 | Lv35 | 法师 | 闪电风暴 +150% 暴击伤害。 | 官方数值 |\n| 卸力缠手 | Lv40 | 武僧 | 每层怒拳额外 +1% 闪避。 | 官方数值 |\n| 溃烂护手 | Lv40 | 战士/法师/猎人 | 持续伤害 +80%。 | 官方数值 |\n| 旅者之握 | Lv40 | 武僧 | 冲锋每命中一名敌人获得 1 层（5 秒），每层 +8% 伤害，最多 20 层。 | 按覆盖率折算 |\n| 神射之握 | Lv45 | 猎人 | 飞刀弹幕与双箭可穿透 1 个目标。 | 按覆盖率折算 |\n| 第三拍护手 | Lv50 | 通用 | 每第 3 次基础攻击造成 100% 额外直伤。 | 官方数值 |\n\n## 腰带（4）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 无尽法力腰带 | — | 通用 | 饮用药水时立即恢复 40% 最大法力。 | 官方数值 |\n| 无尽药剂腰带 | Lv34 | 通用 | 药水充能 +4。 | 官方数值 |\n| 战地药剂腰带 | Lv50 | 通用 | 饮用生命药水后 +35% 全伤害，持续 6 秒。 | 按覆盖率折算 |\n| 铁棘战腰带 | Lv60 | 战士 | 铁棘激活期间，每 2 次受击额外触发一次铁棘脉冲（0.2 秒一次上限）。 | 按覆盖率折算 |\n\n## 护腿（4）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 坚毅药汤护胫 | — | 通用 | 饮用生命药水后获得 30% 减伤，持续 5 秒。 | 按覆盖率折算 |\n| 法力涌流护胫 | Lv25 | 通用 | 击杀敌人后获得 15 点法力回复，持续 4 秒。 | 按覆盖率折算 |\n| 奥术之刃护胫 | Lv50 | 通用 | 火焰、闪电、奥术技能 +150% 暴击伤害。 | 官方数值 |\n| 石卫护胫 | Lv65 | 通用 | 在所有其他减伤之后，再减少 300 点受到的伤害（最低 1 点）。 | 官方数值 |\n\n## 靴子（5）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 治愈之步 | — | 通用 | 移动时每秒恢复 3% 最大生命。 | 官方数值 |\n| 唤风者之靴 | Lv25 | 通用 | 击杀后 +50% 移动速度，持续 4 秒。 | 官方数值 |\n| 落叶之踏 | Lv40 | 武僧 | 风步激活期间额外获得 30% 攻击速度。 | 按覆盖率折算 |\n| 血馏者之步 | Lv50 | 通用 | 击杀敌人有 10% 概率掉落生命药水（每秒最多一次，立即拾取）。 | 官方数值 |\n| 霜卫之踏 | Lv65 | 法师 | 施加冻结时同时施加麻木之寒（目标伤害 -30%）。 | 官方数值 |\n\n## 项链（8）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 涌动心智吊坠 | — | 通用 | 每消耗 100 点法力，+20% 暴击率，持续 4 秒。 | 按覆盖率折算 |\n| 火焰领主项链 | Lv30 | 法师 | 火焰元素额外召唤 1 个。 | 官方数值 |\n| 裂伤之吼 | Lv40 | 战士 | 战吼立即引爆周围敌人剩余的流血伤害（可暴击）。 | 按覆盖率折算 |\n| 风暴守卫项链 | Lv45 | 法师 | 受到攻击有 30% 概率对攻击者回敬一道烈焰闪电。 | 按覆盖率折算 |\n| 活力吊坠 | Lv55 | 通用 | 生命高于 80% 时 +75% 全伤害。 | 按覆盖率折算 |\n| 狼之饥渴 | Lv55 | 猎人 | 多重射击打击两次。 | 官方数值 |\n| 碎骨吊坠 | Lv60 | 战士 | 横扫 +150% 伤害，且目标每有一种独特减益额外 +70%。 | 按覆盖率折算 |\n| 棱彩之心 | Lv60 | 通用 | 1.0.4 真源：HighestElementalDamageBonus BonusIncrease=0.25——玩家最高元素伤害加成 +25 个百分点。 | 按覆盖率折算 |\n\n## 戒指（9）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 屠龙者之戒 | — | 通用 | 场上只剩 1 个敌人时 +35% 攻击速度。 | 官方数值 |\n| 奥术精准之戒 | Lv15 | 猎人 | 奥术技能 +9% 暴击率。 | 官方数值 |\n| 血牙印记 | Lv25 | 战士 | 半月斩额外掷出 2 道月刃。 | 按覆盖率折算 |\n| 第三只眼之戒 | Lv25 | 武僧 | 圣球额外召唤 1 个。 | 官方数值 |\n| 第四焰之戒 | Lv40 | 法师 | 每第 4 次火球变成追踪的炎爆，爆炸伤害周围敌人。 | 按覆盖率折算 |\n| 充能之戒 | Lv45 | 通用 | 技能伤害随当前法力最多 +50%。 | 按覆盖率折算 |\n| 霜裂之戒 | Lv60 | 法师 | 冰霜强力攻击每击施加 1 层脆裂（每层 +5% 受到暴击伤害）。 | 按覆盖率折算 |\n| 启示之戒 | Lv60 | 通用 | 站定时每秒 +10% 基础攻击伤害，最多 20 层。 | 按覆盖率折算 |\n| 终斩印戒 | Lv50 | 战士 | 1.0.4 真源：AbilityStatusDamage DamageBonus=2.5——指定技能(64251 错落连击)对携带指定状态(64857 流血 DoT)目标伤害 +250%。 | 机制依赖覆盖率/敌人数，需手动换算 |\n\n## 披风（4）\n\n| 名称 | 等级 | 职业 | 被动 | 数值口径 |\n| --- | --- | --- | --- | --- |\n| 余烬暮色披风 | Lv30 | 通用 | 纯外观，无基础属性、无词条、无被动。 | 无被动 |\n| 霜片裹尸布 | Lv30 | 通用 | 纯外观，无基础属性、无词条、无被动。 | 无被动 |\n| 雪皮披风 | Lv30 | 通用 | 纯外观，无基础属性、无词条、无被动。 | 无被动 |\n| 暮羽之翼 | Lv9999 | 通用 | 纯外观（DLC / 成就），无战斗属性。 | 无被动 |\n\n## 判断一件传奇值不值\n\n1. 它进的是哪个乘区？同类乘区已经很高时，它的实际收益会被稀释。\n2. 条件是否在你的对敌模型里成立？（对精英、对易伤、站定、单目标）\n3. 覆盖率是多少？\"击杀后 3 秒\"在 Boss 战里几乎等于没有。\n4. 有没有替代品占同一部位？（同部位只能 1 件，戒指 2 件）\n"},{"id":"06-minions","title":"仆从","text":"# 仆从\n\n只有**召唤中的那一只**生效。被动随技能等级成长，缰绳强化对每个被动/主动技能都生效。\n\n> **被动成长（真源 1.0.4）**：`被动值(L) = Base + PerLevel×(L−1)`，Base 是 1 级值。下表列的是 **1 级基准值**；有效等级 L（含缰绳 +5）下按 `基准×(1+ratio×(L−1))` 放大，ratio 绝大多数为 0.10（每级相对 +10%）。例如南瓜王「对受伤 +50%」在 L10 = 95%、缰绳 L15 = 120%。只有 31 个仆从有真源 PerLevel 并建模成长，其余保持基准值。\n\n## 等级与解锁\n\n| 等级 | 解锁 |\n| --- | --- |\n| 1–4 | 只有被动 |\n| 5 | 仆从装备槽 |\n\n- 技能等级上限 10，需要同副本堆叠（5 级、10 级各要一个同款缰绳）。\n- 传奇缰绳强化：同稀有度缰绳，48 小时，**自身技能 +5 级**，可超过上限；缰绳的 +5 对每个被动/主动技能都生效。\n- 主动技能见 `minion-data.js ABILITIES`（真源 16 只）：多数给角色加增益/状态，SO dump 的 Effects 是托管引用、未展开伤害倍率，所以**仆从主动技能不计入 DPS**，只作机制标注。不存在旧版编造的\"自身技能输出百分比\"公式。\n\n## 全部仆从\n\n| 仆从 | 稀有度 | 被动 | 车厢容量 |\n| --- | --- | --- | --- |\n| 迅猛龙 | 传说 | 持续 +30%，暴击率 +3，暴伤 +25 | 35 |\n| 烬牙 | 传说 | 对精英 +30% | 30 |\n| 灰烬领主 | 传说 | 冷却 +12 | 35 |\n| 冰霜猎犬 | 传说 | 闪电 +30%，冰霜 +30% | 35 |\n| 白骨收割者 | 传说 | 闪电 +30% | 30 |\n| 怒潮蟹王 | 传说 | 暴伤 +40，防御向 | 32 |\n| 赤岩领主 | 传说 | 强力 +30% | 25 |\n| 绯红谷领主 | 传说 | 对易伤 +30% | 30 |\n| 霜龙 | 传说 | 对远处 +40% | 35 |\n| 沙暴鹰身女王 | 传说 | 对减速 +30% | 27 |\n| 吞噬者瑟帕玛特 | 传说 | 对流血 +40% | 30 |\n| 沙丘蝎狮 | 传说 | 毒素 +30% | 35 |\n| 暗精灵法师 | 传说 | 火焰 +30%，奥术 +30%，最大法力 +50 | 25 |\n| 污秽古龙 | 传说 | 防御向 | 34 |\n| 远古橡木树精 | 传说 | 防御向 | 30 |\n| 血月狼人 | 传说 | 防御向 | 25 |\n| 亡灵斧手 | 稀有 | 物理 +25% | 27 |\n| 烬鞭 | 稀有 | 火焰 +25% | 28 |\n| 妖精龙 | 稀有 | 奥术 +25% | 25 |\n| 盐鳞蛇 | 稀有 | 冰霜 +25% | 25 |\n| 骷髅弓手 | 罕见 | 暴击率 +3 | 25 |\n| 灰森林狼 | 罕见 | 攻速 +10 | 15 |\n| 变异狼 | 稀有 | 暴击率 +0，防御向 | 20 |\n| 兽人战士 | 稀有 | 力量 +10% | 30 |\n| 焦灼小鬼 | 罕见 | 火焰 +20% | 25 |\n| 山虎 | 罕见 | 对健康 +25% | 25 |\n| 沙蜂 | 罕见 | 对中毒 +20% | 20 |\n| 沙狗头窃贼 | 罕见 | 对流血 +20% | 20 |\n| 冰霜僵尸战士 | 罕见 | 全伤害 +5% | 25 |\n| 飞鱼王 | 传说 | 法力消耗 -10% | 30 |\n| 蓝猛犸 | 传说 | 防御向 | 35 |\n| 腐化魅魔 | 稀有 | 对远处 +30% | 27 |\n| 食人魔 | 传说 | 对定身 +40% | 30 |\n| 赤沙鳄鱼 | 罕见 | 对受伤 +25% | 25 |\n| 赤沙萨提尔 | 罕见 | 基础 +20% | 25 |\n| 骷髅战士 | 罕见 | 物理 +15% | 30 |\n| 雪山幼龙 | 稀有 | 特殊 +25% | 25 |\n| 蜘蛛 | 罕见 | 毒素 +15% | 15 |\n| 世界首领·南瓜王 | 传说 | 对受伤 +50% | 35 |\n\n## 怎么选\n\n- 缺伤害：优先能进\"你还没堆满的乘区\"的那只（走闪电就冰霜猎犬/白骨收割者）。\n- 打 Boss：烬牙（对精英 +30%）、绯红谷领主（对易伤 +30%）。\n- 生存吃紧：古龙/树精/狼人这类防御向，或冰霜猎犬的护盾。\n- 车厢容量影响离线收益，长期挂机不要只看伤害。\n"},{"id":"07-affixes","title":"词条与配装","text":"# 词条与配装\n\n传奇装备：4 主 1 副。词缀掷骰 = (1+稀有度加成) × 物品等级 × 每级基础值 × (0.85–1.15)，传奇 +60%。\n下表是 ilvl 700 传奇**中值**（roll = 1.0），满掷需 ×1.15。\n\n## 属性\n\n| 词条 | ilvl700 值 | 可出部位 | 限定 |\n| --- | --- | --- | --- |\n| 力量 | 56 | 全部 | 战士 |\n| 敏捷 | 56 | 全部 | 猎人/武僧 |\n| 智力 | 56 | 全部 | 法师 |\n| 暴击率 | 8.9% | 戒指/项链/手套 |  |\n| 暴击伤害 | 67.2% | 武器/戒指/项链/手套 |  |\n| 攻击速度 | 16.8% | 武器/腰带/戒指/项链/手套 |  |\n| 最大生命 | 504 | 头盔/胸甲/护腿/靴子/腰带/肩甲 |  |\n| 最大法力 | 56 | 头盔/戒指/手套 |  |\n## 伤害\n\n| 词条 | ilvl700 值 | 可出部位 | 限定 |\n| --- | --- | --- | --- |\n| 伤害 | 34 | 武器/手套 |  |\n| 全伤害 | 44.8% | 戒指/项链 |  |\n| 物理伤害 | 89.6% | 武器/戒指/项链 |  |\n| 火焰伤害 | 89.6% | 武器/戒指/项链 |  |\n| 冰霜伤害 | 89.6% | 武器/戒指/项链 |  |\n| 闪电伤害 | 89.6% | 武器/戒指/项链 |  |\n| 毒素伤害 | 89.6% | 武器/戒指/项链 |  |\n| 奥术伤害 | 89.6% | 武器/戒指/项链 |  |\n| 基础攻击伤害 | 78.4% | 武器/项链 |  |\n| 强力攻击伤害 | 78.4% | 武器/项链 |  |\n| 特殊技能伤害 | 89.6% | 武器/胸甲 |  |\n| 持续伤害 | 112% | 武器 |  |\n| 对健康目标 | 112% | 武器/胸甲/项链 |  |\n| 对受伤目标 | 112% | 武器/胸甲/项链 |  |\n| 对减速目标 | 112% | 武器/项链 |  |\n| 对定身目标 | 112% | 武器 |  |\n| 对精英/Boss | 112% | 武器/项链 |  |\n| 对易伤目标 | 112% | 武器/戒指/项链 |  |\n| 对流血目标 | 112% | 武器 |  |\n| 对中毒目标 | 112% | 武器 |  |\n| 对燃烧目标 | 112% | 武器 |  |\n| 对远处目标 | 112% | 武器 |  |\n## 功能\n\n| 词条 | ilvl700 值 | 可出部位 | 限定 |\n| --- | --- | --- | --- |\n| 冷却缩减 | 11.2% | 头盔/腰带/项链/手套/肩甲 |  |\n| 法力消耗降低 | 11.2% | 靴子/腰带/手套 |  |\n\n## 优先级怎么定\n\n不要背固定顺序，用工具算：在当前面板下逐条试算\"追加一条中值词条\"的秒伤增量，取最高。经验规律：\n\n1. **武器 + 项链**：类型伤（基础/强力/特殊）几乎永远是第一词，因为它独占一个乘区。\n2. **戒指/项链**：暴率、暴伤在暴击乘区还低时收益最高。\n3. **护腿/肩甲（黑雾）**：可重铸，能吃到武器专属的对精英/元素伤。\n4. 元素伤堆到 200%+ 后，同数值的边际收益明显下降，该转条件伤或类型伤。\n"},{"id":"08-enemies-patches","title":"敌人缩放与版本","text":"# 敌人缩放与版本\n\n## 敌人预设\n\n| 预设 | 生命 | 精英 | 数量 | 备注 |\n| --- | --- | --- | --- | --- |\n| 普通怪群 (L70) | 55,000 | 否 | 6 | 成堆小怪，AOE 收益最高 |\n| 精英怪 (L70) | 165,000 | 是 | 1 | 生命 ×3，伤害 ×1.5 |\n| 区域首领 (L70) | 2,400,000 | 是 | 1 | 远古橡木树精基准 |\n| 世界首领 · 南瓜王 | 9,000,000 | 是 | 1 | 1.1.0 世界首领，可取不同难度 |\n| 秘境首领 (高层) | 18,000,000 | 是 | 1 | 秘境按层数放大生命 |\n\n## 难度倍率\n\n| 难度 | 生命 | 伤害 |\n| --- | --- | --- |\n| 普通 | ×1 | ×1 |\n| 噩梦 | ×3.5 | ×1.35 |\n| 地狱 | ×6 | ×1.8 |\n\n精英：生命 ×3、伤害 ×1.5。等级 70 的等级倍率约为生命 ×399.9、伤害 ×62.8（相对 1 级）。\n\n## 版本记录\n\n### 1.1.11a（2026-11-12）\n\n- 修复材料/统计页签与祖母之弓描述\n\n### 1.1.11（2026-11-12）\n\n- 蓄势待发 +30%→+80%\n- 横扫基础 50%→70%，每级 2.5%→3%\n- 出血重做：每点 +10% 流血伤害\n- 毒伤每跳 75%→100%\n- 新增 7 套符文、8 件传奇、3 件神圣\n- 仆从强化：+5 技能等级（48 小时）\n\n### 1.1.0（2026-10-29）\n\n- 世界首领系统\n- 仆从养成\n- 护体真气重做：每 3 秒 500% 法力护盾\n- 破绽连击：5 层破绽→易伤\n\n### 1.0.3（2026-10-15）\n\n- 12 件传奇与黑雾版本\n- 符文套装掉率提升\n- 优秀→稀有符文转化率 100%\n\n### 1.0.2b（2026-10-13）\n\n- 减伤与元素抗性上限 90%\n- 冷却缩减上限 85%→80%\n\n\n## 版本更迭时怎么更新这个项目\n\n1. 改 `data.js` 的 `VERSION` 与受影响技能/天赋/词条的数值。\n2. 改动记进 `PATCHES`。\n3. 跑 `node agent/tools/build-kb.mjs` 重建知识库。\n4. 打开网页核对总览数字；必要时跑 `node agent/tools/calc.mjs --check`。\n"},{"id":"09-playbook","title":"应答手册（智能体怎么回答配装问题）","text":"# 应答手册（智能体怎么回答配装问题）\n\n## 先问清楚三件事\n\n1. **打什么**：小怪群 / 精英 / 区域首领 / 秘境高层？这决定条件伤与 AOE 权重。\n2. **什么档位**：起步 / 中配传奇散件 / 毕业。同一件装备在不同档位的边际收益完全不同。\n3. **现在卡在哪**：伤害不够、站不住、还是法力断档？三个问题的解法不重叠。\n\n## 回答结构\n\n1. **结论**：一句话给答案（换什么、点哪里、差多少）。\n2. **依据**：说明它进的是哪个乘区，当前该乘区是多少，所以收益是多少。\n3. **代价**：换掉的那件损失了什么，净收益是多少。\n4. **验证方法**：告诉他怎么在游戏里确认（打桩、看跳字、换一件对比）。\n\n## 常见问题模板\n\n- \"这件传奇值不值？\" → 看部位是否冲突、条件是否成立、覆盖率多少、进的是哪个乘区。\n- \"词条怎么选？\" → 用工具算边际收益，不要背表。\n- \"天赋怎么点？\" → 先用自动规划当基线，再按三选一的手感调整。\n- \"为什么我伤害低？\" → 依次查：技能等级、主属性、元素伤与全伤、类型伤、暴击期望、条件伤覆盖率、易伤覆盖率、减伤。\n- \"静电/易伤怎么算？\" → 都属于\"目标受伤\"通道，默认内部加算；静电每层 10%、只加闪电；结构无合并证据，可用相乘口径做敏感性对照。\n\n## 红线\n\n- 不要把\"对易伤目标 +X%\"和\"易伤 30%\"算两遍。\n- 不要把全伤当独立乘区（与元素伤加算，同一乘区）。\n- 不要用 AOE 打群的数字去比较单体 Boss 的强度。\n- 跨职业比较只在同装备档 + 同敌人 + 同技能组口径下成立。\n"},{"id":"10-gems","title":"宝石镶嵌（1.0.4 真源 GemData）","text":"# 宝石镶嵌（1.0.4 真源 GemData）\n\n6 个宝石家族 × 7 个品级 = 42 颗。**同一颗宝石镶在不同部位给完全不同的加成**——加成由镶嵌部位类型决定，且是固定值、不随等级成长。\n\n## 品级（全家族通用）\n\n| 级 | 名称前缀 | 形状 | 武器槽元素伤% |\n| --- | --- | --- | --- |\n| 1 | 粗糙的 | 球 | 10% |\n| 2 | 碎裂的 | 泪滴 | 15% |\n| 3 | 粗砺的 | 方块 | 20% |\n| 4 | 抛光的 | 菱形 | 25% |\n| 5 | 无瑕的 | 六边形 | 35% |\n| 6 | 璀璨的 | 八边形 | 50% |\n| 7 | 完美的 | 星形 | 70% |\n\n## 家族与三部位加成\n\n| 家族 | 武器槽（元素伤%，进DPS） | 护甲槽（进属性/生存） | 饰品槽（减伤，不进DPS） |\n| --- | --- | --- | --- |\n| 钻石 | 物理伤 10→70% | 冷却缩减 0.01→0.05 | 物理减伤 5→17% |\n| 红宝石 | 火焰伤 10→70% | 力量 5→35 | 火焰减伤 5→17% |\n| 蓝宝石 | 冰霜伤 10→70% | 最大生命% 0.05→0.21 | 冰霜减伤 5→17% |\n| 黄玉 | 闪电伤 10→70% | 敏捷 5→35 | 闪电减伤 5→17% |\n| 绿宝石 | 毒素伤 10→70% | 荆棘 10→160 | 毒素减伤 5→17% |\n| 紫水晶 | 奥术伤 10→70% | 智力 5→35 | 奥术减伤 5→17% |\n\n## 孔位规则\n\n- 镶嵌开放等级 **30**（`MinLevelForSockets`）。\n- 孔位上限：武器 **3**、胸甲 2、护腿 2、头盔/戒指/项链各 1，其余 0。\n- 存档：`SocketCount` + `SocketedGemBaseIds`。\n\n## 对 DPS 的影响（关键）\n\n1. **武器槽元素宝石直接进元素加算池**：`1 + 元素伤% + 全伤%`。武器镶 3 颗 7 级同元素 = **+210% 该元素伤**。\n2. **只被同元素技能吃到**：镶红宝石（火伤）只提升火系技能，对闪电技能无效——回答时必须核对技能元素。\n3. **护甲槽主属性**（红力量/黄敏捷/紫智力）吃 `1+主属性/100`；钻石 CDR、蓝宝石生命%、绿宝石荆棘属功能/生存向。\n4. **饰品槽减伤不进 DPS**，只在承伤/生存场景有意义。\n\n## 怎么用\n\n- 前端「装备」页有宝石面板：每槽选家族 + 品级，实时看元素伤汇总与 DPS 变化。\n- CLI：`--gems '{\"1\":[{\"fam\":\"topaz\",\"lv\":7}]}'`（key=槽位号，1武器/3胸甲/7戒指/8项链；家族 diamond/ruby/sapphire/topaz/emerald/amethyst）。\n- 验证例：战士火系镶 3 颗 7 级红宝石，DPS 146.9万→227.1万；换 3 颗黄玉（闪电）回基线。\n\n## 一键最优镶嵌\n\n前端装备页「⚡ 一键最优镶嵌」或 CLI `--gem-solve`（`--gem-grade N` 限制最高品级）：逐孔枚举候选、按当前引擎 DPS 打分选最优。\n\n- **护甲槽**：自动选职业主属性宝石（战士红/法师紫/猎人·武僧黄）——注意攻击伤害只吃**职业对应的那一个**主属性，副属性宝石不涨伤害。\n- **武器槽**：按当前技能轴真实 DPS 选元素——不是简单\"按主元素镶\"，而是看哪个元素技能占比高（例：战士默认轴火技能多→选红宝石）。\n- **饰品槽**：减伤不进 DPS，求解器保持空，可按生存需求手动镶。\n- 例：战士基线 18.7万→最优 39.9万（+113%）；前端点击后 146.9万→268.9万（+82.8%）。\n"}],"facts":{"zones":{"order":["base","ability","attr","element","crit","vs","type","abilityMod","taken","mitigation"],"allDamage":"additive","vs":"additive-then-multiply","type":"separate","taken":"additive","source":"wikily.gg 逐步表 + deskrawl.tools；真源核查 2026-10-16 dump（1.0.3）见 MECHANICS_TRUE_SOURCE.md"},"caps":{"cc":85,"cdr":80,"dr":90},"status":{"vulnerable":{"taken":30,"dur":4,"note":"Take 30% more damage；真源 ×1.3 硬编码实证，真源 dur=3s"},"electrostatic":{"perStack":10,"perStackOld":5,"max":10,"dur":4,"ele":"lightning","note":"1.0.4 真源 SO 实锤：StaticElectricity DamageAmplificationBehavior AmplificationPercent=0.10 → 每层 10%（仅闪电、10层）。旧版 5% 为用户早期推断值，已按真源对齐"},"brittle":{"perStackCD":5,"max":10,"source":"LegendaryRing8CritDamage","note":"1.0.4 真源实锤：脆裂本身无伤害行为（Brittle SO Behaviors=[]，MaxStacks=100）；+5%/层来自传奇戒指 LegendaryRing8CritDamage 的 ConditionalCritDamage（进暴伤池：暴伤 += 0.05×层数）。max10 为本地模拟上限，真源戒指逻辑无层数上限"},"exposed":{"stacks":5,"note":"5 层破绽 → 易伤"},"chill":{"as":-25,"ms":-35},"numbingCold":{"dealt":-30},"bleeding":{"tick":1,"ele":"physical"},"poisoned":{"tick":2,"ele":"poison","weaponPct":75}},"minion":{"levelMin":1,"levelMax":10,"reinsBonus":5,"gearStar":5,"synergyStar":10,"reinsNoUnlock":true,"gear":{"single":true,"mainAffix":false,"rarities":{"rare":2,"legendary":3},"note":"单槽 · 无主词条 · 传奇 3 条 / 稀有 2 条"},"source":"Deskrawl-Reverse 1.0.4 SlaveData/ItemData + 用户实测 2026-11-30"},"legendaries":70,"minions":39,"gems":{"families":6,"grades":7,"slotCap":{"1":3,"2":1,"3":2,"4":2,"5":0,"6":0,"7":1,"8":1,"9":0,"10":0,"11":0}}}};
 
 </script>
 <script data-src="./store.js">
@@ -5703,6 +5845,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     const out = [];
     gb.slots.forEach(sl => {
       if (!sl || !sl.leg) return;
+      if (sl.none) return;   // 卸下的装备不提供传奇特效
       const L = byId[sl.leg];
       if (!L) return;
       if (L.cls && L.cls.indexOf(classKey) < 0) return;
@@ -5771,6 +5914,8 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
           key: typeof item.key === 'string' ? item.key : '',
           type: typeof item.type === 'string' ? item.type.slice(0, 16) : '',
           slot: int(item.slot, 1, 1, 11),
+          // 卸下：这件不属于角色，数值/特效/宝石都不参与计算
+          none: !!item.none,
           rarity: item.rarity ? pick(item.rarity, ['common', 'uncommon', 'rare', 'legendary', 'divine', 'blackMist', 'ancient', 'ancientDivine'], out.rarity) : out.rarity,
           divineId: typeof item.divineId === 'string' ? item.divineId : '',
           main: arr(item.main).slice(0, 6).map(x => int(x, 0, 0, 70)),
@@ -5786,32 +5931,33 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     return out;
   }
 
-  /* 仆从第 13 件装备：部位限定为 affix.js 中无宝石孔且主池非空的槽位 */
-  function minionGearSlots() {
-    const AF = window.AffixMath;
-    if (!AF || !AF.SLOT_POOLS) return [];
-    return Object.keys(AF.SLOT_POOLS).map(Number)
-      .filter(k => AF.SLOT_POOLS[k].sockets === 0 && AF.SLOT_POOLS[k].length > 0);
-  }
+  /* 仆从装备：独立单槽、不分部位、没有主词条；只有稀有(2 条) / 传奇(3 条) / 远古(满掷 3 条)。
+     旧档的 { slots:[{slot, main, secondary}] } 自动迁移成合并后的 affixes 列表。 */
   function sanitizeMinionGearBuild(v) {
     if (!v || typeof v !== 'object') return null;
-    const allowed = minionGearSlots();
-    const slots = arr(v.slots).slice(0, 4).map(s => ({
-      slot: allowed.indexOf(+s.slot) >= 0 ? +s.slot : (allowed[0] || 5),
-      main: arr(s.main).slice(0, 3).map(x => int(x, 0, 0, 70)),
-      secondary: arr(s.secondary).slice(0, 3).map(x => int(x, 0, 0, 70)),
-      roll: num(s.roll, 1, 0.5, 1.15)
-    })).filter(s => s.main.length || s.secondary.length);
-    if (!slots.length) return null;
+    const AF = window.AffixMath;
+    const model = (AF && AF.MINION_GEAR) || { rarities: { rare: { affixes: 2 }, legendary: { affixes: 3 }, ancient: { affixes: 3 } } };
+    const rarity = pick(v.rarity, ['rare', 'legendary', 'ancient'], 'legendary');
+    const cap = (model.rarities[rarity] && model.rarities[rarity].affixes) || 3;
+    let raw = arr(v.affixes);
+    if (!raw.length && Array.isArray(v.slots)) {
+      // 旧档：把逐部位的主/副词条按顺序合并
+      v.slots.forEach(sl => { if (!sl) return; raw = raw.concat(arr(sl.main), arr(sl.secondary)); });
+    }
+    const affixes = [];
+    raw.forEach(x => {
+      const st = int(x, -1, 0, 70);
+      if (st >= 0 && affixes.indexOf(st) < 0) affixes.push(st);
+    });
+    const ilvl = int(v.ilvl, 700, 100, 1000);
+    const roll = num(v.roll, rarity === 'ancient' ? 1.15 : 1, 0.5, 1.15);
+    const item = { minion: true, rarity, ilvl, roll, affixes: affixes.slice(0, cap) };
     return {
-      name: '仆从第13件',
-      ilvl: int(v.ilvl, 700, 100, 1000),
-      rarity: pick(v.rarity, ['common', 'uncommon', 'rare', 'legendary', 'ancient', 'blackMist'], 'legendary'),
-      ancient: !!v.ancient,
-      blackMist: !!v.blackMist,
+      name: '仆从装备',
+      minion: true, ilvl, rarity, roll,
       classKey: typeof v.classKey === 'string' ? v.classKey : '',
       element: typeof v.element === 'string' ? v.element : '',
-      slots: slots
+      slots: [item]
     };
   }
 
@@ -5914,14 +6060,20 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
   function sanitizeRuneSlots(v) {
     const out = [null, null, null, null, null, null];
     if (!Array.isArray(v)) return out;
-    const validIds = {};
+    const valid = {};
     const RD = window.RuneData;
-    if (RD && Array.isArray(RD.RUNES)) RD.RUNES.forEach(r => { validIds[r.id] = true; });
+    if (RD && Array.isArray(RD.RUNES)) RD.RUNES.forEach(r => { valid[r.id] = r; });
+    const usedNoDup = {};
     for (let i = 0; i < 6; i++) {
       const slot = v[i];
       if (!slot || typeof slot !== 'object' || !slot.id) continue;
       // 有 RuneData 时校验 id 合法性；无则保留（模块未加载不丢数据）
-      if (Object.keys(validIds).length && !validIds[slot.id]) continue;
+      if (Object.keys(valid).length && !valid[slot.id]) continue;
+      // 真源 AllowDuplicateEquip：rarity 5 的套装符文全游戏只能装一枚，其他符文可重复
+      const def = valid[slot.id];
+      const noDup = !!(def && +def.rarity === 5);
+      if (noDup && usedNoDup[slot.id]) continue;
+      if (noDup) usedNoDup[slot.id] = 1;
       out[i] = { id: String(slot.id).slice(0, 60), level: int(slot.level, 1, 1, 6) };
     }
     return out;
@@ -6001,10 +6153,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       minionId: (D.MINIONS && D.MINIONS[0] && D.MINIONS[0].id) || null,
       minionLevel: 10,
       minionReins: false,
-      minionGear: 'none',
-      minionGearGate: true,
       minionGearBuild: null,
-      minionStars: 10,
       minionSynergy: null,
       electroStacks: null,
       brittleStacks: 0,
@@ -6093,7 +6242,6 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
 
     const minionIds = (D.MINIONS || []).map(m => m.id);
     const minionId = minionIds.indexOf(s.minionId || s.mi) >= 0 ? (s.minionId || s.mi) : base.minionId;
-    const stars = int(s.minionStars != null ? s.minionStars : s.ms, 10, 1, 10);
 
     return {
       classKey: classKey,
@@ -6110,10 +6258,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       minionId: minionId,
       minionLevel: int(s.minionLevel != null ? s.minionLevel : s.ml, 10, 1, 10),
       minionReins: bool(s.minionReins != null ? s.minionReins : s.mr, false),
-      minionGear: pick(s.minionGear || s.mg, ['none', 'atk', 'sup', 'def'], 'none'),
-      minionGearGate: bool(s.minionGearGate != null ? s.minionGearGate : s.m13g, true),
       minionGearBuild: sanitizeMinionGearBuild(s.minionGearBuild || s.m13),
-      minionStars: stars,
       minionSynergy: sanitizeSynergy(s.minionSynergy || s.mSyn),
       electroStacks: (s.electroStacks === undefined ? s.es : s.electroStacks) == null ? null : int(s.electroStacks !== undefined ? s.electroStacks : s.es, 0, 0, 10),
       brittleStacks: int(s.brittleStacks != null ? s.brittleStacks : s.bs, 0, 0, 100),
@@ -6139,7 +6284,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
   const SHORT = {
     classKey: 'c', element: 'e', primaryType: 't', gear: 'g', skills: 's', talents: 'tl',
     setId: 'si', setCount: 'sc', legendaries: 'lg', minionId: 'mi', minionLevel: 'ml',
-    minionReins: 'mr', minionGear: 'mg', minionGearGate: 'm13g', minionGearBuild: 'm13', minionStars: 'ms', minionSynergy: 'mSyn',
+    minionReins: 'mr', minionGearBuild: 'm13', minionSynergy: 'mSyn',
     electroStacks: 'es', encounter: 'ec', brittleStacks: 'bs', brittleZone: 'bz', reckoningStacks: 'rk', gems: 'gm', singleMask: 'sm', singleCrit: 'sk',
     gearBuild: 'gb', runeSlots: 'rs',
     enemy: 'en', diff: 'df', duration: 'du', gcd: 'gc', preset: 'pr', slot: 'sl', decisions: 'dj'
@@ -6277,7 +6422,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       JSON.stringify([g.dps, g.speed, g.main, g.cc, g.cd, g.as, g.ele, g.type, g.all,
         g.vsElite, g.vsVuln, g.manaMax, g.regen, g.costRed, g.flat, g.cdr, g.weaponDamage, g.name,
         g.eleBonus, g.typeBonus, g.vsBonus]),
-      JSON.stringify([c.minionId, c.minionLevel, c.minionReins, c.minionGear]),
+      JSON.stringify([c.minionId, c.minionLevel, c.minionReins]),
       JSON.stringify(c.decisions || {}),
       JSON.stringify(c.gearBuild || null),
       JSON.stringify(c.minionGearBuild || null)
@@ -6370,10 +6515,12 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
      受游戏内置"天赋页保存"启发：每个板块（技能/装备特效/词条/宝石/仆从/天赋/符文）
      独立保存多个命名方案；总配置方案 = 各板块各选一个预设的组合。
      数据结构：{ skills:[{id,name,ts,data}], effects:[...], ... } */
+  /* 板块 = 「一个系统一个落点」。传奇身份长在装备上，所以没有独立的「装备特效」板块：
+     装备板块（gearBuild，含 leg）本身就包含数值 + 传奇 + 宝石孔位以外的全部信息。 */
   const KEY_BLOCKS = 'deskrawl.lab.blocks.v1';
-  const BLOCK_KINDS = ['skills', 'effects', 'affix', 'gems', 'minion', 'talents', 'runes'];
+  const BLOCK_KINDS = ['skills', 'affix', 'gems', 'minion', 'talents', 'runes'];
   const BLOCK_LABEL = {
-    skills: '技能配置', effects: '装备特效', affix: '装备词条', gems: '宝石镶嵌',
+    skills: '技能配置', affix: '装备（12 件 + 传奇）', gems: '宝石镶嵌',
     minion: '仆从配置', talents: '天赋页', runes: '符文页'
   };
   const bid = () => 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -6922,7 +7069,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
    组合最优解求解器 · 交替坐标上升（黑盒，非严格全局最优）
    --------------------------------------------------------------------------
    需求：各系统的最优解能任意排列组合——"给定天赋页 + 技能原型，求其余系统
-   的全局最优"。做法：把构筑拆成 7 个系统，每个系统有自己的单步最优求解器；
+   的全局最优"。做法：把构筑拆成 6 个系统，每个系统有自己的单步最优求解器；
    用户锁定任意系统，框架只对未锁系统交替优化（固定其他 → 优化一个 → 收敛）。
 
    设计红线（与 solver.js 一致）：
@@ -6930,162 +7077,349 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
    - 每步用"候选生成 + 全试算取最大"，不假设凸性/梯度；
    - 结果标注为"高质量近似，非严格全局最优"。
 
-   系统：skills / effects / affix / gems / minion / talents / runes
+   系统：skills / affix / gems / minion / talents / runes
    用法：
-     ComboSolver.solveCombo({ cfg, unlock:['skills','effects','gems'], rounds:2, duration:20 })
+     ComboSolver.solveCombo({ cfg, unlock:['skills','affix','gems'], rounds:2, duration:20 })
+     // 分片执行（界面不冻结）：
+     const it = ComboSolver.solveComboGen({ cfg, ... });   // yield { frac, note, dps }
    兼容：浏览器 window.ComboSolver / Node vm globalThis.ComboSolver。
+
+   --------------------------------------------------------------------------
+   2026-11-30 口径修正（上一版会让"报告值 ≠ 应用值"）：
+   1) 传奇不再是独立系统。传奇身份的唯一真源是 gearBuild.slots[].leg，引擎
+      消费的是由它派生的 cfg.legendaries。旧版 optEffects 往一个漂浮的
+      cfg.legendaries 里写、optAffix 用 buildFullGear 把 12 件整套覆盖掉 →
+      试算时装备上没有传奇、应用时又被 applyLegsToBuild 补回去，两边不是
+      同一个构筑。现在：改 .leg 的地方一律同步重算 legendaries（withBuild）。
+   2) 装备词条在**用户当前 12 件台账上逐件搜索主词条**，保留稀有度/装分/
+      掷骰/卸下位/传奇身份；不再整套重建（旧版会静默抹掉卸下状态与传奇）。
+   3) 符文从用户当前六槽起步（不再从全空开始）、搜索每枚等级 1–6，并且只对
+      rarity 5 的套装符文施加"全游戏只能装一枚"（真源 AllowDuplicateEquip）。
+   4) 仆从解锁只看训练星级——缰绳 +5 级只加技能/被动数值，不解锁装备与协同槽；
+      同时枚举协同被动与单槽仆从装备词条（仆从装备不分部位、无主词条）。
    ========================================================================== */
 (function (root) {
   'use strict';
   const D = root.DESKRAWL_DATA || {};
   const E = root.Engine;
-  const AF = root.AffixMath;
   const RD = root.RuneData;
   const MD = root.MinionData;
   const Solver = root.Solver;
+  const AF = root.AffixMath;
 
-  const SYSTEMS = ['skills', 'effects', 'affix', 'gems', 'minion', 'talents', 'runes'];
+  const SYSTEMS = ['skills', 'affix', 'gems', 'minion', 'talents', 'runes'];
   const SYS_LABEL = {
-    skills: '技能配置', effects: '装备特效', affix: '装备词条', gems: '宝石镶嵌',
+    skills: '技能配置', affix: '装备（12 件 + 传奇）', gems: '宝石镶嵌',
     minion: '仆从配置', talents: '天赋页', runes: '符文页'
   };
+  const RUNE_LEVEL_MAX = 6;      // 与界面 / store.sanitizeRuneSlots 的等级上限一致
+  const SYN_FIELDS = ['all', 'physical', 'fire', 'cold', 'lightning', 'poison', 'arcane',
+    'cc', 'cd', 'as', 'cdr', 'basic', 'strong', 'special', 'dot',
+    'vs.elite', 'vs.vulnerable', 'vs.injured', 'vs.slowed'];
+
   const clone = x => JSON.parse(JSON.stringify(x));
+  let TRIALS = 0;                // 累计试算次数：结果页如实报出来，便于判断"这轮搜索够不够"
   const score = (cfg, duration) => {
+    TRIALS++;
     try { return E.simulate(cfg, { duration: duration || 20, lite: true }).dps; }
     catch (e) { return -1; }
   };
 
-  /* ---------- 各系统单步最优（返回 { patch, dps }，patch 是 cfg 字段的增量） ---------- */
+  /* ---------------- 装备通用：部位名映射 / 传奇身份同步 ---------------- */
 
-  /* 技能：枚举 basic×strong×(特殊1,特殊2) 组合，含留空；特殊不重复。
-     候选数 = (B+1)(S+1)(1+P+P*(P-1)/2...) 控制在阈值内，过大则贪心。 */
-  function optSkills(cfg, dur) {
+  /* slot 数字 → 中文部位名（两枚戒指同为「戒指」，传奇槽位上限 2，与 attachLegs 一致） */
+  const SLOT_ZH = (() => {
+    const m = {};
+    ((AF && AF.SLOT_ORDER_FULL) || []).forEach(d => {
+      m[d.slot] = String(d.name).replace(/\s*[①②]/g, '');
+    });
+    return m;
+  })();
+  const LEG_BY_ID = {};
+  (D.LEGENDARIES || []).forEach(L => { LEG_BY_ID[L.id] = L; });
+  const slotsOf = gb => (gb && Array.isArray(gb.slots) ? gb.slots : []);
+  const capOf = L => (L.slot === '戒指' ? 2 : 1);
+
+  /* 传奇身份派生：与 store.legsFromGearBuild 同口径——卸下件不提供特效、按部位校验、
+     同 id 去重、戒指最多 2 枚、职业不符不生效。 */
+  function legsOfBuild(gb, classKey) {
+    const out = [];
+    slotsOf(gb).forEach(sl => {
+      if (!sl || sl.none || !sl.leg) return;
+      const L = LEG_BY_ID[sl.leg];
+      if (!L) return;
+      if (L.cls && classKey && L.cls.indexOf(classKey) < 0) return;
+      if (SLOT_ZH[sl.slot] !== L.slot) return;
+      if (out.indexOf(L.id) >= 0) return;
+      const same = out.filter(id => LEG_BY_ID[id] && LEG_BY_ID[id].slot === L.slot).length;
+      if (same >= capOf(L)) return;
+      out.push(L.id);
+    });
+    return out;
+  }
+
+  /* 关键不变量：patch 了 gearBuild 就必须一起 patch legendaries。
+     少这一步 = 引擎读不到传奇特效 = 试算出的"最优"是个没有传奇的假世界。 */
+  function withBuild(cfg, gb, classKey) {
+    if (!slotsOf(gb).length) return Object.assign({}, cfg, { gearBuild: gb || cfg.gearBuild });
+    return Object.assign({}, cfg, { gearBuild: gb, legendaries: legsOfBuild(gb, classKey || cfg.classKey) });
+  }
+
+  /* ---------- 各系统单步最优（生成器：yield {frac,note} 让界面能分片不冻结） ----------
+     返回 { patch, dps, info }；patch 是 cfg 字段的增量。 */
+
+  /* 技能：枚举 basic×strong×(特殊1,特殊2) 组合，含留空；特殊不重复。 */
+  function* optSkillsGen(cfg, dur) {
     const c = D.CLASSES[cfg.classKey];
     if (!c) return null;
     const basics = [''].concat((c.basics || []).map(a => a.id));
     const strongs = [''].concat((c.strongs || []).map(a => a.id));
     const specials = (c.specials || []).map(a => a.id);
-    // 特殊组合：空、单、有序对（去重），限制规模
     const spSets = [['', '']];
     specials.forEach(a => spSets.push([a, '']));
     for (let i = 0; i < specials.length; i++)
       for (let j = i + 1; j < specials.length; j++)
         spSets.push([specials[i], specials[j]]);
-    let best = null;
-    const combos = basics.length * strongs.length * spSets.length;
-    for (const b of basics) for (const s of strongs) for (const sp of spSets) {
-      const skills = { basic: b, strong: s, special1: sp[0], special2: sp[1] };
-      const dps = score(Object.assign({}, cfg, { skills }), dur);
-      if (!best || dps > best.dps) best = { dps, patch: { skills } };
+    let best = null, done = 0;
+    const total = basics.length * strongs.length * spSets.length;
+    for (const b of basics) {
+      for (const s of strongs) for (const sp of spSets) {
+        const skills = { basic: b, strong: s, special1: sp[0], special2: sp[1] };
+        const dps = score(Object.assign({}, cfg, { skills }), dur);
+        if (!best || dps > best.dps) best = { dps, patch: { skills } };
+        done++;
+      }
+      yield { frac: done / total, note: `技能 ${done}/${total}` };
     }
-    best.combos = combos;
+    best.combos = total;
     return best;
   }
 
-  /* 装备特效：从本职业可用传奇里贪心装/换（受槽位上限约束，戒指 2 件）。 */
-  function optEffects(cfg, dur) {
-    const pool = (D.LEGENDARIES || []).filter(L => !L.cls || L.cls.includes(cfg.classKey));
-    if (!pool.length) return null;
-    const capOf = L => (L.slot === '戒指' ? 2 : 1);
-    const byId = {}; pool.forEach(L => { byId[L.id] = L; });
-    // 规范化：去重 + 每槽不超上限
-    const normalize = ids => {
-      const out = [], m = {};
-      ids.forEach(id => {
-        const L = byId[id]; if (!L || out.indexOf(id) >= 0) return;
-        if ((m[L.slot] || 0) >= capOf(L)) return;
-        out.push(id); m[L.slot] = (m[L.slot] || 0) + 1;
-      });
-      return out;
-    };
-    let cur = normalize((cfg.legendaries || []).slice());
-    let bestDps = score(Object.assign({}, cfg, { legendaries: cur }), dur);
-    // 多轮：每个候选尝试"加入"或"替换同槽最弱的一个"（基于 trial 实时槽位统计）
-    for (let round = 0; round < 2; round++) {
+  /* 装备（12 件 + 传奇）：两个阶段，全部在用户当前台账上就地改。
+     阶段 1 传奇身份：逐个候选传奇试"穿到同部位空位 / 顶掉同部位已有传奇"。
+     阶段 2 主词条：逐件、逐条贪心——按部位池里"下一条最赚的词条"填满 N 条主词条。
+     不动的：稀有度 / 装分 / 掷骰 / 卸下位(none) / 神圣固定表(divineId) / 副词条。 */
+  function* optAffixGen(cfg, dur) {
+    if (!AF || !slotsOf(cfg.gearBuild).length) return null;   // 没有逐件台账 → 无从优化
+    const t0 = TRIALS;
+    let gb = clone(cfg.gearBuild);
+    let curDps = score(withBuild(cfg, gb), dur);
+    const model = (AF.RARITY_MODEL || {})[gb.rarity] || {};
+
+    /* --- 阶段 1：传奇身份（等价于界面上"给这一件穿上传奇"） --- */
+    const pool = (D.LEGENDARIES || []).filter(L =>
+      !L.cls || L.cls.indexOf(cfg.classKey) >= 0 || L.cls === 15);
+    for (let round = 0; round < 2 && pool.length; round++) {
       let improved = false;
-      for (const L of pool) {
-        if (cur.indexOf(L.id) >= 0) continue;
-        const trial = cur.slice();
-        const m = {}; trial.forEach(id => { const x = byId[id]; if (x) m[x.slot] = (m[x.slot] || 0) + 1; });
-        if ((m[L.slot] || 0) >= capOf(L)) {
-          const victim = trial.find(id => byId[id] && byId[id].slot === L.slot);
-          if (!victim) continue;
-          trial.splice(trial.indexOf(victim), 1);
+      for (let li = 0; li < pool.length; li++) {
+        const L = pool[li];
+        /* 候选位：同部位、已装备、非神圣（界面也不允许给神圣件穿传奇）、当前不是它 */
+        const spots = [];
+        slotsOf(gb).forEach((sl, i) => {
+          if (!sl || sl.none) return;
+          if (SLOT_ZH[sl.slot] !== L.slot) return;
+          if (sl.rarity === 'divine' || sl.rarity === 'ancientDivine') return;
+          if (sl.leg === L.id) return;
+          spots.push(i);
+        });
+        for (const i of spots) {
+          const trial = clone(gb);
+          trial.slots[i].leg = L.id;
+          const d = score(withBuild(cfg, trial), dur);
+          if (d > curDps + 1e-6) { gb = trial; curDps = d; improved = true; }
         }
-        trial.push(L.id);
-        const d = score(Object.assign({}, cfg, { legendaries: trial }), dur);
-        if (d > bestDps + 1e-6) { cur = trial; bestDps = d; improved = true; }
+        if (li % 6 === 0) yield { frac: (round + li / pool.length) * 0.45 / 2, note: `传奇 ${li + 1}/${pool.length}` };
+      }
+      /* 也试一次"全摘掉"：极少数情况下传奇特效是负收益 */
+      const bare = clone(gb);
+      let had = false;
+      bare.slots.forEach(s => { if (s && s.leg) { s.leg = ''; had = true; } });
+      if (had) {
+        const d = score(withBuild(cfg, bare), dur);
+        if (d > curDps + 1e-6) { gb = bare; curDps = d; improved = true; }
       }
       if (!improved) break;
     }
-    return { dps: bestDps, patch: { legendaries: cur } };
-  }
 
-  /* 装备词条（给定目标装分）：按职业/流派生成 12 部位 gearBuild 后试算。
-     可选多个装分档位取最优（近似：真实词条最优属第三轮独立求解）。 */
-  function optAffix(cfg, dur, targetIlvls) {
-    if (!AF || !AF.buildFullGear) return null;
-    const ilvls = targetIlvls && targetIlvls.length ? targetIlvls : [700, 850];
-    let best = null;
-    ilvls.forEach(ilvl => {
-      const { gearBuild } = AF.buildFullGear(ilvl, 'legendary', cfg.classKey, cfg.element, cfg.primaryType, 1);
-      const dps = score(Object.assign({}, cfg, { gearBuild }), dur);
-      if (!best || dps > best.dps) best = { dps, patch: { gearBuild, targetIlvl: ilvl }, gearBuild };
-    });
-    return best;
-  }
-
-  /* 宝石：调用引擎 solveGems（逐孔贪心）。 */
-  function optGems(cfg, dur) {
-    if (!E || !E.solveGems) return null;
-    try {
-      const r = E.solveGems(cfg, { duration: dur });
-      return { dps: r.bestDps, patch: { gems: r.gems } };
-    } catch (e) { return null; }
-  }
-
-  /* 仆从：枚举仆从候选（含空），每个取最优协同被动（枚举被动）与仆从装备。
-     为控规模：协同只枚举"有 DPS 价值"的 Stat 被动。 */
-  function optMinion(cfg, dur) {
-    const minions = [null].concat((D.MINIONS || []).map(m => m.id));
-    const synergies = [null].concat((MD && MD.PASSIVES ? MD.PASSIVES.filter(p => {
-      return ['all', 'physical', 'fire', 'cold', 'lightning', 'poison', 'arcane', 'cc', 'cd', 'as', 'cdr', 'basic', 'strong', 'special', 'dot', 'vs.elite', 'vs.vulnerable', 'vs.injured', 'vs.slowed'].indexOf(p.field) >= 0;
-    }) : []).map(p => ({ slave: p.slave, stat: p.stat })));
-    let best = null;
-    for (const mid of minions) {
-      const base = Object.assign({}, cfg, { minionId: mid });
-      // 先试无协同
-      const d0 = score(base, dur);
-      if (!best || d0 > best.dps) best = { dps: d0, patch: { minionId: mid, minionSynergy: null } };
-      // 有效等级 ≥10 才考虑协同
-      const eff = (cfg.minionLevel != null ? cfg.minionLevel : 10) + (cfg.minionReins ? 5 : 0);
-      if (mid && eff >= 10) {
-        for (const syn of synergies) {
-          if (!syn) continue;
-          const d = score(Object.assign({}, base, { minionSynergy: syn }), dur);
-          if (d > best.dps) best = { dps: d, patch: { minionId: mid, minionSynergy: syn } };
+    /* --- 阶段 2：主词条逐件贪心（神圣件走固定词条表，跳过） --- */
+    const cbit = (AF.CLASS_BITS || {})[String(cfg.classKey || '').toLowerCase()] || 0;
+    const order = AF.SLOT_ORDER_FULL || [];
+    let affixSlots = 0;
+    for (let oi = 0; oi < order.length; oi++) {
+      const d = order[oi];
+      yield { frac: 0.45 + 0.55 * (oi / Math.max(1, order.length)), note: `词条 ${d.name}` };
+      const item = slotsOf(gb).find(s => s && s.key === d.key);
+      if (!item || item.none || item.divineId) continue;
+      const poolStats = AF.SLOT_POOLS[d.slot] || [];
+      const avail = poolStats.filter(st => !(cbit && AF.CLASS_EXCLUDE[st] && (AF.CLASS_EXCLUDE[st] & cbit)));
+      const want = model.main || (item.main || []).length || 0;
+      if (!want || !avail.length) continue;
+      affixSlots++;
+      const picked = [];
+      for (let k = 0; k < want; k++) {
+        let bestSt = null, bestD = curDps;
+        for (const st of avail) {
+          if (picked.indexOf(st) >= 0) continue;
+          const trial = clone(gb);
+          const it = trial.slots.find(s => s && s.key === d.key);
+          it.main = picked.concat(st);
+          const dd = score(withBuild(cfg, trial), dur);
+          if (dd > bestD + 1e-6) { bestD = dd; bestSt = st; }
         }
+        if (bestSt == null) break;
+        picked.push(bestSt);
+        const it = gb.slots.find(s => s && s.key === d.key);
+        it.main = picked.slice();
+        curDps = bestD;
       }
     }
-    return best;
+
+    const legs = legsOfBuild(gb, cfg.classKey);
+    return {
+      dps: curDps,
+      patch: { gearBuild: gb, legendaries: legs },
+      info: { trials: TRIALS - t0, affixSlots, legs: legs.length }
+    };
   }
 
-  /* 天赋：调用 solver.js（黑盒坐标下降）。 */
-  function optTalents(cfg, dur) {
-    if (!Solver || !Solver.solve) return null;
+  /* 宝石：调用引擎 solveGems（逐孔贪心）。只对**实际穿着**的部位镶孔——卸下件没孔。 */
+  function* optGemsGen(cfg, dur) {
+    if (!E || !E.solveGems) return null;
+    const t0 = TRIALS;
+    const worn = [];
+    slotsOf(cfg.gearBuild).forEach(s => {
+      if (!s || s.none) return;
+      if (worn.indexOf(s.slot) < 0) worn.push(s.slot);
+    });
+    yield { frac: 0.05, note: '宝石逐孔试算' };
     try {
-      const r = Solver.solve({ cfg, duration: Math.min(dur, 16), tier: 'quick' });
-      return { dps: r.dps, patch: { talents: r.talents } };
+      const r = E.solveGems(cfg, {
+        duration: dur,
+        maxGrade: (D.GEMS && D.GEMS.GRADES ? D.GEMS.GRADES.length : 7),
+        slots: worn.length ? worn : undefined
+      });
+      return { dps: r.bestDps, patch: { gems: r.gems }, info: { trials: TRIALS - t0, slots: worn.length } };
     } catch (e) { return null; }
   }
 
-  /* 符文六槽：枚举本职业可用符文，逐槽贪心（属性 + 套装件数自动统计）。 */
-  function optRunes(cfg, dur) {
+  /* 仆从：主仆从 × 协同被动 × 单槽仆从装备词条。
+     规模控制：先按"无协同无装备"跑一遍粗筛，只对前 4 名做细优化（当前在用的必进）。 */
+  function* optMinionGen(cfg, dur) {
+    const MIN = D.MINIONS || [];
+    if (!MIN.length) return null;
+    const t0 = TRIALS;
+    const MM = (D.MECHANICS || {}).minion || {};
+    const stars = cfg.minionLevel != null ? cfg.minionLevel : (MM.levelMax || 10);
+    const gearOpen = stars >= (MM.gearStar || 5);        // 只看训练星级：缰绳不解锁
+    const synOpen = stars >= (MM.synergyStar || 10);
+    const syns = ((MD && MD.PASSIVES) || [])
+      .filter(p => SYN_FIELDS.indexOf(p.field) >= 0)
+      .map(p => ({ slave: p.slave, stat: p.stat }));
+
+    /* 粗筛 */
+    const rough = [null].concat(MIN.map(m => m.id)).map(mid => {
+      const dps = score(Object.assign({}, cfg, { minionId: mid, minionSynergy: null }), dur);
+      return { mid, dps };
+    }).sort((a, b) => b.dps - a.dps);
+    yield { frac: 0.2, note: `仆从粗筛 ${MIN.length} 只` };
+    const keep = rough.slice(0, 4);
+    if (cfg.minionId && !keep.some(k => k.mid === cfg.minionId)) {
+      const own = rough.find(k => k.mid === cfg.minionId);
+      if (own) keep.push(own);
+    }
+
+    /* 仆从装备：单槽、无主副词条之分，从合并池里贪心取 N 条（N 由稀有度定） */
+    const mgModel = (AF && AF.MINION_GEAR) || { rarities: { legendary: { affixes: 3 } } };
+    const mgPool = (AF && AF.MINION_POOL) || [];
+    const mgCur = cfg.minionGearBuild || null;
+    const mgRar = (mgCur && mgCur.rarity) || 'legendary';
+    const mgCap = ((mgModel.rarities || {})[mgRar] || {}).affixes || 3;
+    const mgIlvl = (mgCur && mgCur.ilvl) || 700;
+    const mgRoll = (mgCur && mgCur.roll) || (mgRar === 'ancient' ? 1.15 : 1);
+    const mkGear = picked => ({
+      name: '仆从装备', minion: true, ilvl: mgIlvl, rarity: mgRar, roll: mgRoll,
+      classKey: cfg.classKey, element: cfg.element,
+      slots: [{ minion: true, rarity: mgRar, ilvl: mgIlvl, roll: mgRoll, affixes: picked.slice() }]
+    });
+    const gearOf = (mid, syn, baseDps) => {
+      if (!gearOpen || !mgPool.length) return { dps: baseDps, gear: mgCur };
+      let bestDps = baseDps, picked = [];
+      for (let k = 0; k < mgCap; k++) {
+        let bestSt = null, bd = bestDps;
+        for (const st of mgPool) {
+          if (picked.indexOf(st) >= 0) continue;
+          const d = score(Object.assign({}, cfg, {
+            minionId: mid, minionSynergy: syn, minionGearBuild: mkGear(picked.concat(st))
+          }), dur);
+          if (d > bd + 1e-6) { bd = d; bestSt = st; }
+        }
+        if (bestSt == null) break;
+        picked.push(bestSt); bestDps = bd;
+      }
+      return { dps: bestDps, gear: picked.length ? mkGear(picked) : mgCur };
+    };
+
+    let best = null, ki = 0;
+    for (const k of keep) {
+      ki++;
+      yield { frac: 0.2 + 0.8 * (ki / keep.length), note: `仆从细算 ${ki}/${keep.length}` };
+      const base = Object.assign({}, cfg, { minionId: k.mid });
+      let localBest = { dps: k.dps, mid: k.mid, syn: null };
+      /* 协同被动（10 星才开） */
+      if (synOpen && k.mid) {
+        for (const s of syns) {
+          const d = score(Object.assign({}, base, { minionSynergy: s }), dur);
+          if (d > localBest.dps + 1e-6) localBest = { dps: d, mid: k.mid, syn: s };
+        }
+      }
+      /* 仆从装备（5 星才开） */
+      const g = gearOf(localBest.mid, localBest.syn, localBest.dps);
+      const fin = { dps: g.dps, mid: localBest.mid, syn: localBest.syn, gear: g.gear };
+      if (!best || fin.dps > best.dps) best = fin;
+    }
+    if (!best) return null;
+    return {
+      dps: best.dps,
+      patch: { minionId: best.mid, minionSynergy: best.syn, minionGearBuild: best.gear || null },
+      info: { trials: TRIALS - t0, gearOpen, synOpen, kept: keep.length }
+    };
+  }
+
+  /* 天赋：走 solver.js 的 solveGen（同一个黑盒坐标下降，但可以分片推进） */
+  function* optTalentsGen(cfg, dur) {
+    if (!Solver) return null;
+    const t0 = TRIALS;
+    const req = { cfg, duration: Math.min(dur, 16), tier: 'quick' };
+    try {
+      if (Solver.createContext && Solver.solveGen) {
+        const ctx = Solver.createContext(req);
+        const it = Solver.solveGen(ctx);
+        let step = it.next();
+        while (!step.done) {
+          const v = step.value || {};
+          yield { frac: Math.min(0.98, (v.pct || 0) / 100), note: '天赋 ' + (v.pct || 0) + '%' };
+          step = it.next();
+        }
+        const r = step.value;
+        return { dps: r.dps, patch: { talents: r.talents }, info: { trials: TRIALS - t0 } };
+      }
+      const r = Solver.solve(req);
+      return { dps: r.dps, patch: { talents: r.talents }, info: { trials: TRIALS - t0 } };
+    } catch (e) { return null; }
+  }
+
+  /* 符文六槽：从用户当前六槽起步，逐槽贪心。
+     - 等级：身份在 L6（满级）比，选定后 1–6 扫一遍取最优（等级无资源成本模型）；
+     - 重复：只有 rarity 5 的套装符文"全游戏只能装一枚"，其余 121 条允许重复。 */
+  function* optRunesGen(cfg, dur) {
     if (!RD || !RD.RUNES) return null;
+    const t0 = TRIALS;
     const clsBit = ({ warrior: 1, sorcerer: 2, hunter: 4, monk: 8 })[cfg.classKey] || 1;
     const pool = RD.RUNES.filter(r => r.cls === clsBit || r.cls === 15);
     if (!pool.length) return null;
-    const byId = {}; RD.RUNES.forEach(r => { byId[r.id] = r; });
+    const byId = {};
+    RD.RUNES.forEach(r => { byId[r.id] = r; });
+    const noDup = id => { const d = byId[id]; return !!(d && +d.rarity === 5); };  // AllowDuplicateEquip
     const buildCfg = slots => {
       const runes = slots.filter(Boolean).map(x => ({ id: x.id, level: x.level }));
       const cnt = {};
@@ -7093,39 +7427,78 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       const equippedSets = Object.keys(cnt).map(setId => ({ setId, count: cnt[setId] }));
       return Object.assign({}, cfg, { runes, equippedSets, setId: null, setCount: 0 });
     };
-    let slots = [null, null, null, null, null, null];
+    /* 起点 = 当前六槽（旧版从全空开始，会把已配好的 2/4/6 件套装全部拆掉重来） */
+    let slots = (Array.isArray(cfg.runeSlots) ? cfg.runeSlots.slice(0, 6) : []).slice();
+    while (slots.length < 6) slots.push(null);
+    slots = slots.map(x => (x && x.id && byId[x.id]
+      ? { id: x.id, level: Math.max(1, Math.min(RUNE_LEVEL_MAX, x.level || 1)) }
+      : null));
     let bestDps = score(buildCfg(slots), dur);
-    // 逐槽试：每个槽试所有符文（固定等级 1，控制规模），取最优；2 轮
+
     for (let round = 0; round < 2; round++) {
       let improved = false;
       for (let i = 0; i < 6; i++) {
-        let bestForSlot = slots[i], bestD = bestDps;
-        // 真源 AllowDuplicateEquip=false：同一符文不能重复装在其他槽
-        const usedElsewhere = slots.filter((_, j) => j !== i && slots[j]).map(s => s.id);
+        yield { frac: (round * 6 + i) / 12, note: `符文槽 ${i + 1}/6` };
+        const usedElsewhere = slots.filter((s, j) => j !== i && s).map(s => s.id);
+        const blocked = usedElsewhere.filter(noDup);
+        let bestId = null, bestLv = RUNE_LEVEL_MAX, bestD = bestDps;
         for (const r of pool) {
-          if (usedElsewhere.indexOf(r.id) >= 0) continue;
-          const trial = slots.slice(); trial[i] = { id: r.id, level: 1 };
+          if (noDup(r.id) && blocked.indexOf(r.id) >= 0) continue;
+          const trial = slots.slice();
+          trial[i] = { id: r.id, level: RUNE_LEVEL_MAX };
           const d = score(buildCfg(trial), dur);
-          if (d > bestD + 1e-6) { bestD = d; bestForSlot = trial[i]; }
+          if (d > bestD + 1e-6) { bestD = d; bestId = r.id; }
         }
-        // 也试留空
-        const trialEmpty = slots.slice(); trialEmpty[i] = null;
-        const dE = score(buildCfg(trialEmpty), dur);
-        if (dE > bestD + 1e-6) { bestD = dE; bestForSlot = null; }
-        if (bestD > bestDps + 1e-6) { slots[i] = bestForSlot; bestDps = bestD; improved = true; }
+        /* 留空也是合法选项（少一件套装件数换别的收益） */
+        const empty = slots.slice(); empty[i] = null;
+        const dE = score(buildCfg(empty), dur);
+        if (dE > bestD + 1e-6) { bestD = dE; bestId = null; }
+        /* 等级扫描：等级只改数值，不改合法性 */
+        if (bestId) {
+          for (let lv = 1; lv <= RUNE_LEVEL_MAX; lv++) {
+            const trial = slots.slice();
+            trial[i] = { id: bestId, level: lv };
+            const d = score(buildCfg(trial), dur);
+            if (d > bestD + 1e-6) { bestD = d; bestLv = lv; }
+          }
+        }
+        if (bestD > bestDps + 1e-6) {
+          slots[i] = bestId ? { id: bestId, level: bestLv } : null;
+          bestDps = bestD;
+          improved = true;
+        }
       }
       if (!improved) break;
     }
-    return { dps: bestDps, patch: { runeSlots: slots, runes: buildCfg(slots).runes, equippedSets: buildCfg(slots).equippedSets, setId: null, setCount: 0 } };
+    const built = buildCfg(slots);
+    return {
+      dps: bestDps,
+      patch: {
+        runeSlots: slots, runes: built.runes, equippedSets: built.equippedSets,
+        setId: null, setCount: 0
+      },
+      info: { trials: TRIALS - t0, filled: slots.filter(Boolean).length }
+    };
   }
 
-  const OPTIMIZERS = {
-    skills: optSkills, effects: optEffects, affix: optAffix,
-    gems: optGems, minion: optMinion, talents: optTalents, runes: optRunes
+  const OPTIMIZERS_GEN = {
+    skills: optSkillsGen, affix: optAffixGen, gems: optGemsGen,
+    minion: optMinionGen, talents: optTalentsGen, runes: optRunesGen
   };
 
-  /* ---------- 主框架：交替坐标上升 ---------- */
-  function solveCombo(opts) {
+  /* 同步包装：把生成器一次跑完（Node / 老调用点用） */
+  function drain(gen) {
+    let r = gen.next();
+    while (!r.done) r = gen.next();
+    return r.value;
+  }
+  const OPTIMIZERS = {};
+  Object.keys(OPTIMIZERS_GEN).forEach(k => {
+    OPTIMIZERS[k] = (cfg, dur) => drain(OPTIMIZERS_GEN[k](cfg, dur));
+  });
+
+  /* ---------- 主框架：交替坐标上升（生成器版，可分片执行） ---------- */
+  function* solveComboGen(opts) {
     opts = opts || {};
     const cfg = clone(opts.cfg || {});
     const duration = opts.duration || 20;
@@ -7133,38 +7506,52 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     const locked = opts.locked || [];               // 锁定的系统（不优化）
     let unlock = (opts.unlock || SYSTEMS.filter(s => locked.indexOf(s) < 0)).slice();
     unlock = unlock.filter(s => SYSTEMS.indexOf(s) >= 0 && locked.indexOf(s) < 0);
-    const onProgress = typeof opts.onProgress === 'function' ? opts.onProgress : function () { };
+    TRIALS = 0;
     const startDps = score(cfg, duration);
     const history = [{ step: 'start', dps: startDps }];
     let curCfg = cfg, curDps = startDps;
     let step = 0;
-    const totalSteps = rounds * unlock.length;
+    const totalSteps = Math.max(1, rounds * unlock.length);
     for (let round = 0; round < rounds; round++) {
       for (const sys of unlock) {
-        step++;
-        onProgress({ pct: Math.round(step / totalSteps * 100), stage: `第${round + 1}轮 · ${SYS_LABEL[sys] || sys}`, dps: curDps });
-        const opt = OPTIMIZERS[sys];
-        if (!opt) continue;
-        // 关键：单步优化时，cfg 里已含其他系统当前值（"锁定"即不进 unlock）
-        const res = opt(curCfg, duration);
+        const label = `第${round + 1}轮 · ${SYS_LABEL[sys] || sys}`;
+        yield { frac: step / totalSteps, note: label, dps: curDps, stage: label };
+        const gen = OPTIMIZERS_GEN[sys];
+        if (!gen) { step++; continue; }
+        let res = null;
+        const it = gen(curCfg, duration);
+        let r = it.next();
+        while (!r.done) {
+          const v = r.value || {};
+          const frac = (step + Math.max(0, Math.min(0.99, v.frac || 0))) / totalSteps;
+          yield { frac, note: label + ' · ' + (v.note || ''), dps: curDps, stage: label };
+          r = it.next();
+        }
+        res = r.value;
         if (res && res.patch) {
           const trial = Object.assign({}, curCfg, res.patch);
           const d = score(trial, duration);
           if (d > curDps + 1e-6) { curCfg = trial; curDps = d; }
         }
-        history.push({ step: step, system: sys, dps: curDps });
+        history.push({ step: step + 1, system: sys, dps: curDps, trials: res && res.info ? res.info.trials : null });
+        step++;
+        yield { frac: step / totalSteps, note: label + ' 完成', dps: curDps, stage: label };
       }
     }
-    onProgress({ pct: 100, stage: '完成', dps: curDps });
     return {
       cfg: curCfg, startDps, dps: curDps, gainPct: startDps ? (curDps / startDps - 1) * 100 : 0,
-      unlock, locked, rounds, history,
+      unlock, locked, rounds, history, trials: TRIALS,
       approximate: true,
-      note: '交替坐标上升的近似最优解：每系统用黑盒候选试算，交替优化至收敛；非严格全局最优'
+      note: '交替坐标上升的近似最优解：每个系统都在**你当前构筑**上做黑盒候选试算，交替优化至收敛；非严格全局最优。装备只动主词条与传奇身份（不动稀有度/装分/卸下位），符文等级按满级 L6 取'
     };
   }
 
-  root.ComboSolver = { SYSTEMS, SYS_LABEL, solveCombo, score, optimizers: OPTIMIZERS, approximate: true };
+  function solveCombo(opts) { return drain(solveComboGen(opts)); }
+
+  root.ComboSolver = {
+    SYSTEMS, SYS_LABEL, solveCombo, solveComboGen, score, optimizers: OPTIMIZERS,
+    optimizersGen: OPTIMIZERS_GEN, legsOfBuild, withBuild, approximate: true
+  };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
@@ -7266,10 +7653,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     minionId: 'raptor',
     minionLevel: 10,
     minionReins: false,
-    minionGear: 'none',
-    minionGearGate: true,       // 仆从装备是否遵守训练等级门槛（5级解锁）
     minionGearBuild: null,      // 仆从装备 gearBuild（由 affix.js 词条池构造）
-    minionStars: 10,            // 仆从星级，10 星解锁协同被动槽
     minionSynergy: null,        // 协同被动 { slave, stat }：10星主仆从带另一个10级仆从的被动
     electroStacks: null,
     brittleStacks: 0,
@@ -7309,7 +7693,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
   })();
 
   const PERSIST_KEYS = ['classKey', 'element', 'primaryType', 'gear', 'gearBuild', 'skills', 'talents', 'setId', 'setCount', 'runeSlots',
-    'legendaries', 'minionId', 'minionLevel', 'minionReins', 'minionGear', 'minionGearGate', 'minionGearBuild', 'minionStars', 'minionSynergy',
+    'legendaries', 'minionId', 'minionLevel', 'minionReins', 'minionGearBuild', 'minionSynergy',
     'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'singleMask', 'singleCrit', 'gems', 'enemy', 'encounter', 'diff', 'duration', 'gcd', 'preset', 'slot', 'decisions'];
 
   function snapshot() { return Store.normalize(Object.assign({}, state, { preset: state._preset })); }
@@ -7458,7 +7842,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
 
   /* ------------------------------------------------------------ nav */
   const RENDER_ON_ENTER = {
-    gear: renderGear,
+    skills: renderSkillsPage, gear: renderGear,
     talents: renderTalents, solver: renderSolver, minions: renderMinions,
     model: renderModel, rotation: renderRotation, agent: renderAgent,
     runes: renderRuneSlots, damage: renderDamage, compare: renderCompare, character: () => { }, builder: renderBuilder
@@ -7734,6 +8118,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     const out = [];
     b.slots.forEach(sl => {
       if (!sl || !sl.leg) return;
+      if (sl.none) return;   // 卸下的装备既不显示数值，也不提供传奇特效（与 store.legsFromGearBuild 同口径）
       const L = legById(sl.leg);
       if (!L) return;
       if (L.cls && L.cls.indexOf(state.classKey) < 0) return;
@@ -7805,7 +8190,6 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
      换上 = 这件装备变成那件传奇（数值与特效一起生效）；卸下 = 变回普通件（两者一起没了）。 */
   function renderLegendPane() {
     const box = $('#eqp-legend');
-    txt('#phLegCount', state.legendaries.length + ' 件');
     if (!box) return;
     if (!hasGearBuild()) {
       box.innerHTML = '<div class="note" style="line-height:1.8">先在上方生成 12 件装备，再来给部位换传奇。</div>';
@@ -7870,31 +8254,117 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
 
   /* 兼容旧调用点（recomputeAll / 进入装备页） */
   function renderLegendaries() { renderLegendPane(); }
+  /* ---------------- 技能页：技能槽属于配装，技能轴只负责推演 ---------------- */
+  const SKILL_SLOTS = [
+    { key: 'basic', label: '基础攻击', which: 'basics', hint: '不耗蓝 · 按武器速度' },
+    { key: 'strong', label: '强力攻击', which: 'strongs', hint: '受冷却与法力约束' },
+    { key: 'special1', label: '特殊技能 1', which: 'specials', hint: '优先施放' },
+    { key: 'special2', label: '特殊技能 2', which: 'specials', hint: '优先施放' }
+  ];
+  function skillRows() {
+    try { return E.perHitTable(cfg()); } catch (e) { return []; }
+  }
+  function renderSkillsPage() {
+    const box = $('#skillSlots');
+    if (!box) return;
+    const rows = skillRows();
+    const byId = {};
+    rows.forEach(r => { byId[r.id] = r; });
+    const r0 = state._result;
+    txt('#skDps', r0 ? fmt(r0.dps) : '—');
+    txt('#skCycle', r0 ? (r0.cycle || 0).toFixed(1) + 's' : '—');
+    box.innerHTML = SKILL_SLOTS.map(s => {
+      const id = state.skills[s.key];
+      const r = id && byId[id];
+      const meta = r
+        ? `单发 ×${r.pct.toFixed(0)} 武器伤害 · ${r.mana ? r.mana + ' 法力' : '无消耗'}${r.cd ? ' · ' + r.cd + 's 冷却' : ''} · ${r.ele ? (ELE_LABEL[r.ele] || r.ele) : ''}`
+        : s.hint;
+      return `<button type="button" class="skill-slot${r ? '' : ' empty'}" data-skillslot="${s.key}">
+        <span class="ss-h"><span>${s.label}</span><span class="dim">${r ? (r.type === 'basic' ? '基础' : r.type === 'strong' ? '强力' : '特殊') : '未装备'}</span></span>
+        <span class="ss-n">${r ? legEsc(r.name) : '＋ 从技能库选'}</span>
+        <span class="ss-m">${meta}</span></button>`;
+    }).join('');
+
+    // 右栏：全技能单发排序，标出当前装配
+    const info = $('#skillInfo');
+    if (info) {
+      const used = {};
+      SKILL_SLOTS.forEach(s => { if (state.skills[s.key]) used[state.skills[s.key]] = s.label; });
+      const list = rows.slice().sort((a, b) => b.pct - a.pct).slice(0, 12);
+      info.innerHTML = `<table><thead><tr><th>技能</th><th class="r">单发</th><th class="r">消耗</th></tr></thead><tbody>
+        ${list.map(r => `<tr${used[r.id] ? ' class="on"' : ''}>
+          <td>${legEsc(r.name)}<span class="tag ${r.type === 'basic' ? 'b' : r.type === 'strong' ? 's' : 'sp'}">${r.type === 'basic' ? '基础' : r.type === 'strong' ? '强力' : '特殊'}</span>${used[r.id] ? '<span class="dim" style="font-size:9px"> · ' + used[r.id] + '</span>' : ''}</td>
+          <td class="r num gold">×${r.pct.toFixed(0)}</td>
+          <td class="r num muted">${r.mana ? r.mana : '—'}</td></tr>`).join('')}
+      </tbody></table>
+      <div class="note" style="margin-top:10px;font-size:10.5px;line-height:1.7">
+        单发高不等于循环收益高：强力/特殊受冷却与法力约束，基础攻击按武器速度填充。
+        换完技能看顶部秒伤与「技能轴」的循环占比，那才是真实收益。
+      </div>`;
+    }
+  }
+  function openSkillSlot(key) {
+    const c = D.CLASSES[state.classKey] || {};
+    const rows = skillRows();
+    const byId = {};
+    rows.forEach(r => { byId[r.id] = r; });
+    const slot = SKILL_SLOTS.find(s => s.key === key);
+    if (!slot) return;
+    const otherKey = key === 'special1' ? 'special2' : (key === 'special2' ? 'special1' : null);
+    const otherId = otherKey ? state.skills[otherKey] : null;
+    const mk = list => (list || []).map(a => {
+      const r = byId[a.id] || {};
+      const isOther = a.id === otherId;
+      return {
+        id: a.id, label: a.name, on: state.skills[key] === a.id, disabled: isOther,
+        note: (r.mana ? r.mana + ' 法力' : '无消耗') + (r.cd ? ' · ' + r.cd + 's' : '') + (isOther ? ' · 已在另一个特殊槽' : ''),
+        right: r.pct != null ? '×' + r.pct.toFixed(0) : ''
+      };
+    });
+    const groups = [];
+    if (key === 'basic') groups.push({ name: '基础攻击', items: mk(c.basics) });
+    else if (key === 'strong') groups.push({ name: '强力攻击', items: mk(c.strongs) });
+    else groups.push({ name: '特殊技能', items: mk(c.specials) });
+    groups.unshift({ name: '', items: [{ id: '', label: '不装备（留空）', on: !state.skills[key], note: '基础/强力留空会少输出，特殊留空可省法力' }] });
+    openPickAll({
+      title: '选择' + slot.label,
+      placeholder: '搜技能名，如 闪电风暴、横扫、飞刀',
+      cols: 'wide',
+      foot: '单发 = 每次命中相对武器伤害的期望倍率（当前面板口径）',
+      groups,
+      onPick: id => {
+        state.skills[key] = id;
+        state._cache = {}; state._gearKey = null; state._affixCache = null;
+        recomputeAll();
+        renderSkillsPage();
+        renderSlots();
+        toast(id ? '已换上' + abName(id) : slot.label + '已留空');
+      }
+    });
+  }
+  /* 技能轴页只读展示（写入口只有技能页一个） */
   function renderSlots() {
-    const c = D.CLASSES[state.classKey];
-    $('#slotBox').innerHTML = '';
-    const mk = (label, key, list, filter) => {
-      const f = el('div', 'field');
-      f.innerHTML = `<label>${label}</label>`;
-      const sel = el('select');
-      // "不装备"选项：为提高周期伤害可主动留空（如冰法只带冰普攻）
-      const none = el('option'); none.value = ''; none.selected = !state.skills[key];
-      none.textContent = '— 不装备 —';
-      sel.appendChild(none);
-      list.filter(filter || (() => true)).forEach(a => {
-        const o = el('option'); o.value = a.id; o.selected = state.skills[key] === a.id;
-        o.textContent = `${a.name}${a.mana ? ' · ' + a.mana + ' 法力' : ''}${a.cd ? ' · ' + a.cd + 's' : ''}`;
-        sel.appendChild(o);
-      });
-      sel.onchange = e => { state.skills[key] = e.target.value; state._cache = {}; recomputeAll(); };
-      f.appendChild(sel);
-      $('#slotBox').appendChild(f);
-    };
-    // 基础攻击与强力攻击各自可留空；两个特殊槽双向互斥且都可留空
-    mk('基础攻击', 'basic', c.basics);
-    mk('强力攻击', 'strong', c.strongs);
-    mk('特殊技能 1', 'special1', c.specials, a => a.id !== state.skills.special2);
-    mk('特殊技能 2', 'special2', c.specials, a => a.id !== state.skills.special1);
+    const box = $('#slotReadonly');
+    if (!box) return;
+    const rows = skillRows();
+    const byId = {};
+    rows.forEach(r => { byId[r.id] = r; });
+    box.innerHTML = SKILL_SLOTS.map(s => {
+      const r = state.skills[s.key] ? byId[state.skills[s.key]] : null;
+      return `<div class="skill-slot ro${r ? '' : ' empty'}">
+        <span class="ss-h"><span>${s.label}</span><span class="dim">${r ? '×' + r.pct.toFixed(0) : '留空'}</span></span>
+        <span class="ss-n">${r ? legEsc(r.name) : '—'}</span></div>`;
+    }).join('');
+  }
+
+  function bindSkillsPage() {
+    const box = $('#skillSlots');
+    if (box) box.addEventListener('click', e => {
+      const b = e.target.closest('[data-skillslot]');
+      if (b) openSkillSlot(b.dataset.skillslot);
+    });
+    const go = $('#goSkills');
+    if (go) go.onclick = () => goto('skills');
   }
 
   /* ------------------------------------------------------------ 符文页（六槽 + 搜索式符文库） */
@@ -7970,11 +8440,17 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     if (hint) hint.textContent = `槽 ${state._runeSlot + 1} · 匹配 ${list.length} / ${pool.length} 枚`;
     const picker = $('#runePicker');
     if (picker) {
-      picker.innerHTML = list.length ? list.map(r => `
-        <button type="button" class="rune-option${slots[state._runeSlot] && slots[state._runeSlot].id === r.id ? ' on' : ''}" data-rune-id="${legEsc(r.id)}" title="${legEsc(r.name)}\n${legEsc(runeDesc(r, 6))}">
-          <span class="ro-t"><span class="ro-n">${legEsc(r.name)}</span><span class="ro-b">${RUNE_TYPE_LABEL[r.type] || r.type}</span></span>
+      // 真源 AllowDuplicateEquip：rarity 5 的套装符文全游戏只能装一枚
+      const usedAt = {};
+      slots.forEach((s, i) => { if (s && s.id) usedAt[s.id] = i; });
+      picker.innerHTML = list.length ? list.map(r => {
+        const dup = +r.rarity === 5 && usedAt[r.id] != null && usedAt[r.id] !== state._runeSlot;
+        return `
+        <button type="button" class="rune-option${slots[state._runeSlot] && slots[state._runeSlot].id === r.id ? ' on' : ''}${dup ? ' used' : ''}" data-rune-id="${legEsc(r.id)}"${dup ? ' disabled' : ''} title="${legEsc(r.name)}\n${legEsc(runeDesc(r, 6))}">
+          <span class="ro-t"><span class="ro-n">${legEsc(r.name)}</span><span class="ro-b">${RUNE_TYPE_LABEL[r.type] || r.type}${dup ? ' · 已装槽 ' + (usedAt[r.id] + 1) : ''}</span></span>
           <span class="ro-d">${legEsc(runeDesc(r, 6))}</span>
-        </button>`).join('') : '<div class="empty">没有匹配的符文</div>';
+        </button>`;
+      }).join('') : '<div class="empty">没有匹配的符文</div>';
     }
 
     $$('#runeTypeFilter button').forEach(b => b.classList.toggle('on', b.dataset.rt === tf));
@@ -7995,8 +8471,18 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
   }
 
   function setRune(slot, id, level) {
+    if (id) {
+      // 套装符文（rarity 5）不可重复：装到新槽时自动从旧槽取下
+      const RD = window.RuneData;
+      const def = RD && (RD.RUNES || []).find(r => r.id === id);
+      if (def && +def.rarity === 5) {
+        state.runeSlots.forEach((s, i) => { if (i !== slot && s && s.id === id) state.runeSlots[i] = null; });
+      }
+    }
     state.runeSlots[slot] = id ? { id, level: level || 1 } : null;
     state._cache = {}; recomputeAll();
+    // 符文页就在眼前时必须立刻重画：否则等级按钮、描述与库里的「已装」标记会停在旧状态
+    if (onPage('runes')) safeRun('符文六槽', renderRuneSlots);
   }
 
   function bindRuneTools() {
@@ -8280,16 +8766,10 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       legendaries: state.legendaries,
       minionId: state.minionId,
       minionReins: state.minionReins,
-      minionGear: state.minionGear,
-      minionStars: state.minionStars,
       minionSynergy: state.minionSynergy,
-      // 仆从装备（真源 5 级解锁）：关闭门槛开关时按达标等级计入
-      minionLevel: (state.minionGearBuild && state.minionGearGate === false &&
-        state.minionLevel < D.MECHANICS.minion.gearStar)
-        ? D.MECHANICS.minion.gearStar : state.minionLevel,
-      minionGearBuild: (state.minionGearBuild &&
-        (state.minionGearGate === false || state.minionLevel >= D.MECHANICS.minion.gearStar))
-        ? state.minionGearBuild : null,
+      // 仆从装备：门槛只看训练星级（engine 内部判定），这里不再偷偷改 minionLevel
+      minionLevel: state.minionLevel,
+      minionGearBuild: state.minionGearBuild || null,
       electroStacks: state.electroStacks,
       brittleStacks: state.brittleStacks || 0,
       brittleZone: pendingVal('brittleZone') || 'crit',
@@ -8342,7 +8822,6 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     txt('#pcCls', c.name || '—');
     const eqTop = equippedSetSummary();
     txt('#pcSet', eqTop.length ? eqTop[0].name + ' ' + eqTop[0].count + '件' : '无');
-    txt('#phLegCount', state.legendaries.length + ' 件');
     if (!r) return;
     txt('#phCycle', (r.cycle || 0).toFixed(1) + 's');
     const perMin = (r.casts || 0) / Math.max(1, state.duration) * 60;
@@ -8373,11 +8852,13 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     safeRun('总览', () => renderOverview(r));
     updateChrome(r);
     if (onPage('rotation')) safeRun('技能轴', renderRotation);
+    if (onPage('skills')) safeRun('技能页', renderSkillsPage);
     if (onPage('damage')) safeRun('伤害计算页', renderDamage);
     if (onPage('talents')) safeRun('天赋页', renderTalents);
     if (onPage('gear')) safeRun('装备页', renderGear);
     if (onPage('minions')) safeRun('仆从详情', renderMinionPanel);
-    if (onPage('character')) { safeRun('符文六槽', renderRuneSlots); safeRun('对敌折算', renderEnemyCalc); }
+    if (onPage('runes')) safeRun('符文六槽', renderRuneSlots);
+    if (onPage('character')) { safeRun('对敌折算', renderEnemyCalc); }
     const ze = $('#zElectro');
     if (ze && state.electroStacks == null) ze.value = r.electroStacks;
     scheduleDraft();
@@ -8934,10 +9415,29 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     }
     const item = Object.assign({ key, slot: def.slot, rarity: rar, ilvl: lv, roll: rl, main: [], secondary: [] }, base || {});
     item.key = key; item.slot = def.slot; item.rarity = rar; item.ilvl = lv; item.roll = rl;
+    // 换稀有度 / 重掷都作用于「已穿的这一件」，不应顺手把它卸下
+    item.none = false;
     // 身份跟着一件装备走：传奇/远古/黑雾之间切换保留原传奇；神圣与披风没有传奇身份
     const keepLeg = (def.key !== 'back' && rar !== 'divine' && rar !== 'ancientDivine') ? (prev && prev.leg) : '';
     item.leg = keepLeg || '';
     return item;
+  }
+
+  /* 穿上 / 卸下：卸下不是一个显示状态，而是真的退出计算（数值、传奇特效、宝石全部不生效） */
+  function eqWear(key, on) {
+    const b = eqBuild();
+    let item = eqItem(key);
+    if (!item) {
+      if (!on) return;
+      item = eqMakeItem(key, b.rarity || 'legendary');
+      eqReplaceItem(key, item);
+    }
+    item.none = !on;
+    eqReplaceItem(key, item);
+    renderEquipBoard(); renderEquipDetail();
+    safeRun('宝石汇总', renderGemSummary);
+    recomputeAll();
+    toast(on ? '已穿上' + eqDef(key).name : '已卸下' + eqDef(key).name + '，该部位数值与特效不再计入');
   }
 
   function eqReplaceItem(key, item) {
@@ -9000,7 +9500,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
   function eqContribution(key) {
     if (!hasGearBuild() || !E || typeof E.simulate !== 'function') return null;
     const item = eqItem(key);
-    if (!item) return null;
+    if (!item || item.none) return null;
     const stamp = eqBuildStamp(key);
     if (state._eqContrib && state._eqContrib.stamp === stamp) return state._eqContrib.pct;
     try {
@@ -9053,13 +9553,18 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     let html = EQ_DEFS.map(def => {
       const item = eqItem(def.key) || { slot: def.slot, rarity: b.rarity || 'legendary', main: [], secondary: [] };
       const rar = item.rarity || b.rarity || 'legendary';
-      const legItem = item.leg ? legById(item.leg) : null;
-      const fixed = (item.divineId && window.AffixMath && window.AffixMath.DIVINE_FIXED[item.divineId])
+      const wornOn = !item.none;
+      const legItem = wornOn && item.leg ? legById(item.leg) : null;
+      const fixed = (wornOn && item.divineId && window.AffixMath && window.AffixMath.DIVINE_FIXED[item.divineId])
         ? window.AffixMath.DIVINE_FIXED[item.divineId].name : '';
-      const name = legItem ? legItem.name : (fixed || item.type || (def.key === 'back' ? '纯外观' : eqRarityLabel(rar) + ' · ' + def.name));
-      const main = item.main || [], sub = item.secondary || [];
+      const name = wornOn
+        ? (legItem ? legItem.name : (fixed || item.type || (def.key === 'back' ? '纯外观' : eqRarityLabel(rar) + ' · ' + def.name)))
+        : '未装备';
+      const main = wornOn ? (item.main || []) : [], sub = wornOn ? (item.secondary || []) : [];
       let affix = '';
-      if (def.key === 'back') {
+      if (!wornOn) {
+        affix = '<i class="more">点击穿上</i>';
+      } else if (def.key === 'back') {
         affix = '<i class="more">纯外观 · 无属性</i>';
       } else if (!main.length && !sub.length) {
         affix = `<i class="more">${RARITY_MODEL[rar] && RARITY_MODEL[rar].fixed ? '固定词条表（数值见详情）' : '未选词条'}</i>`;
@@ -9067,22 +9572,25 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
         affix = main.map(st => `<i>${legEsc(eqAffixName(st))}<b>+${eqValueText(st, item)}</b></i>`).join('')
           + sub.map(st => `<i class="sub">${legEsc(eqAffixName(st))}<b>+${eqValueText(st, item)}</b></i>`).join('');
       }
-      return `<button type="button" class="eq-slot${sel === def.key ? ' on' : ''}" data-eq-key="${def.key}" data-rar="${rar}">
-        <span class="es-top"><span class="es-slot">${legEsc(def.name)}</span><span class="es-il">${def.key === 'back' ? '—' : (item.ilvl || b.ilvl || 700)}</span></span>
+      return `<button type="button" class="eq-slot${sel === def.key ? ' on' : ''}${wornOn ? '' : ' off'}" data-eq-key="${def.key}" data-rar="${wornOn ? rar : ''}">
+        <span class="es-top"><span class="es-slot">${legEsc(def.name)}</span><span class="es-il">${!wornOn ? '—' : (def.key === 'back' ? '—' : (item.ilvl || b.ilvl || 700))}</span></span>
         <span class="es-name">${legEsc(name)}</span>
         <span class="es-aff">${affix}</span>
         ${legItem ? '<span class="es-badge">传奇</span>' : ''}
       </button>`;
     }).join('');
 
-    const avgIl = Math.round(EQ_DEFS.reduce((a, d) => {
+    const wornCount = EQ_DEFS.filter(d => { const it = eqItem(d.key); return it && !it.none; }).length;
+    const avgIl = wornCount ? Math.round(EQ_DEFS.reduce((a, d) => {
       const it = eqItem(d.key);
-      return a + ((it && it.ilvl) || b.ilvl || 700);
-    }, 0) / EQ_DEFS.length);
+      if (!it || it.none) return a;
+      return a + (it.ilvl || b.ilvl || 700);
+    }, 0) / wornCount) : 0;
     html += `<div class="eq-figure">${crestSVG(c.crest)}<span class="fg-cls">${legEsc(c.name || '')}</span>
-      <span class="fg-meta">装分均值 ${avgIl}<br>传奇 ${state.legendaries.length} 件</span></div>`;
+      <span class="fg-meta">已装备 ${wornCount} / ${EQ_DEFS.length}<br>装分均值 ${avgIl}</span></div>`;
     board.innerHTML = html;
-    txt('#equipBoardHint', '传奇 4 主 + 1 副 · 神圣按固定表 · 披风纯外观');
+    txt('#equipBoardHint', '点部位改这一件 · 卸下即不参与计算');
+    txt('#phWorn', wornCount + ' / ' + EQ_DEFS.length);
 
     const t = eqTotals();
     const tx = $('#eqTotals');
@@ -9099,7 +9607,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
         ['护甲', '+' + Math.round(Number(t.armor) || 0)]
       ];
       tx.innerHTML = rows.map(([k, v]) => `<span>${k}<b>${v}</b></span>`).join('')
-        + '<span class="dim" style="margin-left:auto">角色页面板 + 这 12 件 = 游戏内面板</span>';
+        + `<span class="dim" style="margin-left:auto">角色页面板 + 已穿 ${wornCount} 件 = 游戏内面板</span>`;
     }
   }
 
@@ -9107,16 +9615,29 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     const key = state._equipSlot || 'weapon';
     const def = eqDef(key);
     const b = eqBuild();
-    const worn = (() => { const it = eqItem(key); const L = it && it.leg ? legById(it.leg) : null; return L ? [L] : []; })();
-    txt('#eqDetailTitle', def.name + (worn.length ? ' · ' + worn.map(L => L.name).join(' / ') : ''));
-    const rar = (eqItem(key) || {}).rarity || b.rarity || 'legendary';
+    const item0 = eqItem(key);
+    const wornOff = !!(item0 && item0.none);
+    const worn = (() => { const it = item0; const L = it && it.leg && !wornOff ? legById(it.leg) : null; return L ? [L] : []; })();
+    txt('#eqDetailTitle', def.key === 'back' ? '披风（纯外观）' : def.name + (wornOff ? ' · 未装备' : (worn.length ? ' · ' + worn.map(L => L.name).join(' / ') : '')));
+    const rar = (item0 || {}).rarity || b.rarity || 'legendary';
     const model = RARITY_MODEL[rar] || {};
-    let hint = eqRarityLabel(rar) + ' · '
-      + (model.fixed ? '固定词条表' : (model.main != null ? model.main + ' 主 + ' + model.secondary + ' 副' : '词条数待真源'));
+    let hint = wornOff ? '卸下状态：这件不给数值、不给特效、宝石也不生效'
+      : eqRarityLabel(rar) + ' · '
+        + (model.fixed ? '固定词条表' : (model.main != null ? model.main + ' 主 + ' + model.secondary + ' 副' : '词条数待真源'));
     const contrib = eqContribution(key);
     if (contrib != null) hint += ' · 这一件 ' + (contrib >= 0 ? '+' : '') + contrib.toFixed(1) + '% 秒伤';
     txt('#eqDetailHint', hint);
     setEqPane(state._eqPane || 'affix');
+    if (wornOff) {
+      const box = $('#eqp-affix');
+      if (box) box.innerHTML = `<div class="note" style="line-height:1.9">
+        <b class="gold">${legEsc(def.name)}当前未装备。</b><br>
+        卸下不是隐藏：这件装备的词条数值、传奇特效、宝石全部退出计算，装备合计也随之减少。<br>
+        <button type="button" class="btn gold" data-eqact="wear" style="margin-top:10px">穿上这件</button>
+      </div>`;
+      ['#eqp-legend', '#eqp-gem'].forEach(s => { const n = $(s); if (n) n.innerHTML = ''; });
+      return;
+    }
     safeRun('词条编辑', renderAffixPane);
     safeRun('传奇特效', renderLegendPane);
     safeRun('宝石', renderGemPane);
@@ -9133,6 +9654,11 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     const def = eqDef(key);
     const b = eqBuild();
     const item = eqItem(key) || eqMakeItem(key, b.rarity || 'legendary');
+    if (item.none) {
+      box.innerHTML = `<div class="note" style="line-height:1.9"><b class="gold">${legEsc(def.name)}未装备。</b><br>
+        词条、传奇、宝石都不参与计算。<button type="button" class="btn gold" data-eqact="wear" style="margin-top:8px">穿上这件</button></div>`;
+      return;
+    }
     const rar = item.rarity || b.rarity || 'legendary';
     const model = RARITY_MODEL[rar] || {};
     const AF = window.AffixMath;
@@ -9200,6 +9726,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       <div class="eqd-foot">
         <button type="button" data-eqact="reroll">按当前稀有度重掷本件</button>
         <button type="button" data-eqact="clearaffix">清空词条</button>
+        <button type="button" data-eqact="unwear" class="del">卸下这件</button>
         <button type="button" data-eqpgo="legend">传奇特效 →</button>
         <button type="button" data-eqpgo="gem">宝石 →</button>
       </div>`;
@@ -9600,8 +10127,10 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       if (t.classList.contains('gem-clr')) { setGem(+t.dataset.slot, +t.dataset.idx, null, null, true); return; }
       const act = t.closest('[data-eqact]');
       if (act) {
+        if (act.dataset.eqact === 'wear') { eqWear(state._equipSlot || 'weapon', true); return; }
+        if (act.dataset.eqact === 'unwear') { eqWear(state._equipSlot || 'weapon', false); return; }
         const item = eqItem(state._equipSlot || 'weapon');
-        if (!item) return;
+        if (!item || item.none) return;
         if (act.dataset.eqact === 'reroll') {
           eqReplaceItem(state._equipSlot || 'weapon', eqMakeItem(state._equipSlot || 'weapon', item.rarity, item.ilvl, item.roll));
         } else {
@@ -10376,7 +10905,12 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
         d.onclick = () => {
           if (talentPoints() >= 70 && rank < tal.max) return;
           if (rank >= tal.max) return;
-          if (isCap) row.items.forEach(o => { if (o.id !== tal.id) delete state.talents[o.id]; });
+          if (isCap) {
+            // 专精互斥：同排其它专精的点会被清掉——必须说出来，否则用户以为白点了
+            const cleared = row.items.filter(o => o.id !== tal.id && (state.talents[o.id] || 0) > 0);
+            row.items.forEach(o => { if (o.id !== tal.id) delete state.talents[o.id]; });
+            if (cleared.length) toast('专精互斥：已清掉「' + cleared.map(o => o.name).join('、') + '」的点数');
+          }
           state.talents[tal.id] = rank + 1;
           state._cache = {}; state._gearKey = null; state._affixCache = null;
           renderTalents(); recomputeAll();
@@ -10741,30 +11275,53 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       if (!unlock.length) { toast('至少勾选一个要优化的系统', true); return; }
       state._comboUnlock = unlock;
       const resBox = $('#comboResult');
-      if (resBox) resBox.innerHTML = '<div class="note">求解中… 交替优化 ' + unlock.length + ' 个系统，逐一黑盒试算中</div>';
       const applyBtn = $('#comboApply'); if (applyBtn) applyBtn.disabled = true;
-      // 让浏览器先画出"求解中"
-      setTimeout(() => {
+      if (run.disabled) return;
+      run.disabled = true;
+      /* 分片执行：每片 ≤12ms，界面不冻结、进度是真的（否则一次同步跑 20~40 秒整页假死） */
+      const t0 = Date.now();
+      const it = window.ComboSolver.solveComboGen({
+        cfg: cfg(), unlock, locked, rounds: 2, duration: Math.min(20, state.duration)
+      });
+      let last = null, fail = null;
+      const paint = () => {
+        const b = $('#comboResult');
+        if (!b || !last) return;
+        b.innerHTML = `<div class="note">${last.note} · ${Math.round(last.frac * 100)}% · 当前 ${fmt(last.dps || 0)}</div>
+          <div style="height:3px;background:var(--line);margin-top:6px"><div style="height:3px;width:${Math.round(last.frac * 100)}%;background:var(--gold2);transition:width .1s"></div></div>`;
+      };
+      if (resBox) resBox.innerHTML = '<div class="note">求解中… 交替优化 ' + unlock.length + ' 个系统，逐一黑盒试算中</div>';
+      const pump = () => {
         try {
-          const t0 = Date.now();
-          const res = window.ComboSolver.solveCombo({
-            cfg: cfg(), unlock, locked, rounds: 2, duration: Math.min(20, state.duration),
-            onProgress: p => { const b = $('#comboResult'); if (b) b.innerHTML = `<div class="note">${p.stage} · ${p.pct}% · 当前 ${fmt(p.dps)}</div>`; }
-          });
-          _comboResult = res;
-          const sysNames = unlock.map(s => (window.ComboSolver.SYS_LABEL[s] || s)).join('、');
-          if (resBox) resBox.innerHTML = `
+          const start = Date.now();
+          while (Date.now() - start < 12) {
+            const st = it.next();
+            if (st.done) { finish(st.value); return; }
+            last = st.value;
+          }
+          paint();
+          setTimeout(pump, 0);
+        } catch (e) { fail = e; finish(null); }
+      };
+      const finish = res => {
+        run.disabled = false;
+        if (fail || !res) {
+          const b = $('#comboResult');
+          if (b) b.innerHTML = '<div class="note red">求解失败：' + String((fail && fail.message) || fail || '未知错误') + '</div>';
+          return;
+        }
+        _comboResult = res;
+        const sysNames = unlock.map(s => (window.ComboSolver.SYS_LABEL[s] || s)).join('、');
+        if (resBox) resBox.innerHTML = `
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)">
               <div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:9.5px;color:var(--dim)">起始秒伤</div><div class="num" style="font-size:17px">${fmt(res.startDps)}</div></div>
               <div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:9.5px;color:var(--dim)">优化后</div><div class="num gold" style="font-size:17px">${fmt(res.dps)}</div></div>
               <div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:9.5px;color:var(--dim)">提升</div><div class="num green" style="font-size:17px">+${res.gainPct.toFixed(1)}%</div></div>
             </div>
-            <div class="note" style="margin-top:8px;font-size:10px;line-height:1.7">优化系统：${sysNames} · 锁定：${locked.length ? locked.map(s => window.ComboSolver.SYS_LABEL[s] || s).join('、') : '无'} · ${res.history.length - 1} 步 · ${Date.now() - t0}ms<br>${res.note}</div>`;
-          if (applyBtn) applyBtn.disabled = false;
-        } catch (e) {
-          const b = $('#comboResult'); if (b) b.innerHTML = '<div class="note red">求解失败：' + String(e.message || e) + '</div>';
-        }
-      }, 60);
+            <div class="note" style="margin-top:8px;font-size:10px;line-height:1.7">优化系统：${sysNames} · 锁定：${locked.length ? locked.map(s => window.ComboSolver.SYS_LABEL[s] || s).join('、') : '无'} · ${res.history.length - 1} 步 · 试算 ${res.trials || 0} 次 · ${Date.now() - t0}ms<br>${res.note}</div>`;
+        if (applyBtn) applyBtn.disabled = false;
+      };
+      setTimeout(pump, 30);
     };
     const apply = $('#comboApply');
     if (apply) apply.onclick = () => {
@@ -10772,21 +11329,30 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       const r = _comboResult;
       // 把结果 cfg 的相关字段写回 state
       const c = r.cfg;
-      if (c.gearBuild && state._comboUnlock && state._comboUnlock.indexOf('affix') >= 0) {
-        state.gearBuild = c.gearBuild;
-        if (c.targetIlvl) state.gear = Object.assign(state.gear, { name: '目标装分 ' + c.targetIlvl });
+      const affixOn = !!(state._comboUnlock && state._comboUnlock.indexOf('affix') >= 0);
+      if (affixOn && c.gearBuild) {
+        // 求解器给的台账里传奇身份已经挂在件上，整块写回 + 派生 legendaries 即可，
+        // 不要再走 applyLegsToBuild（它会清空 .leg 再按顺序重挂，可能落到别的件上）
+        state.gearBuild = JSON.parse(JSON.stringify(c.gearBuild));
+        eqSyncLegs();
+        safeRun('装备看板', renderEquipBoard);
+        safeRun('装备详情', renderEquipDetail);
+        safeRun('词条面板', renderAffixPane);
+      } else if (c.legendaries) {
+        // 只优化了传奇（affix 被锁）：把这一串穿回当前装备
+        applyLegsToBuild(c.legendaries);
       }
-      // 传奇身份必须落在装备上：先写装备，再把这串传奇穿回去（否则会被 eqSyncLegs 纠正掉）
-      if (c.legendaries) applyLegsToBuild(c.legendaries);
       if (c.gems) state.gems = c.gems;
       if (c.minionId !== undefined) state.minionId = c.minionId;
       if (c.minionSynergy !== undefined) state.minionSynergy = c.minionSynergy;
+      if (c.minionGearBuild !== undefined) state.minionGearBuild = c.minionGearBuild;
       if (c.runeSlots) state.runeSlots = c.runeSlots;
       if (c.runes !== undefined) { /* runeSlots 已含，cfg 会重建 */ }
       if (c.talents && state._comboUnlock && state._comboUnlock.indexOf('talents') >= 0) state.talents = c.talents;
       // 技能仅当未锁定时应用
       if (c.skills && !(($('#comboKeepSkills') || {}).checked)) state.skills = c.skills;
       syncAllInputs(); safeRun('技能槽', renderSlots); safeRun('符文六槽', renderRuneSlots); safeRun('仆从', renderMinions);
+      safeRun('仆从装备', renderMnGear);
       state._cache = {}; state._affixCache = null; state._gearKey = null;
       recomputeAll(); toast('已应用组合最优解');
     };
@@ -10841,83 +11407,180 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     }).filter(Boolean).join('；') || '防御向被动';
   };
 
-  /* ---------------- 仆从第 13 件装备（affix.js 真实词条池 / 数值公式） ---------------- */
-  const MN13_RARITIES = [
-    { id: 'rare', name: '稀有' }, { id: 'legendary', name: '传奇' },
-    { id: 'ancient', name: '古代（满掷）' }, { id: 'blackMist', name: '黑雾（满掷）' }
-  ];
-  function mn13Slots() {
+  /* ---------------- 仆从装备（单槽 · 不分部位 · 无主词条） ----------------
+     真源 ItemData 只有 RareMinionGear1–3 与 LegendaryMinionGear1，即只有稀有/传奇两档。
+     传奇 3 条（用户游戏内实测），稀有 2 条（按档位推算，待实测）。
+     词条从 affix.js 的 MINION_POOL 合并池随机，没有主/副之分。 */
+  const MN_RARITIES = ['rare', 'legendary', 'ancient'];
+  function mnModel(r) {
     const AF = window.AffixMath;
-    if (!AF || !AF.SLOT_POOLS) return [];
-    return Object.keys(AF.SLOT_POOLS).map(Number)
-      .filter(k => AF.SLOT_POOLS[k].sockets === 0 && AF.SLOT_POOLS[k].length > 0);
+    const m = AF && AF.MINION_GEAR && AF.MINION_GEAR.rarities[r];
+    return m || { name: r, affixes: 3 };
   }
-  const mn13StatLabel = st => {
+  const mnStatLabel = st => {
     const AF = window.AffixMath;
     return (AF && AF.STAT_NAMES && AF.STAT_NAMES[st]) || ('词条' + st);
   };
-  function mn13BuildFromUI() {
-    const slot = parseInt(($('#mn13Slot') || {}).value, 10) || mn13Slots()[0] || 5;
-    const main = parseInt(($('#mn13Main') || {}).value, 10);
-    const sec = parseInt(($('#mn13Sec') || {}).value, 10);
-    const rarity = ($('#mn13Rarity') || {}).value || 'legendary';
-    const ilvl = parseInt(($('#mn13Ilvl') || {}).value, 10) || 700;
-    const roll = (parseInt(($('#mn13Roll') || {}).value, 10) || 100) / 100;
-    return {
-      name: '仆从第13件', ilvl, rarity,
-      ancient: rarity === 'ancient', blackMist: rarity === 'blackMist',
-      classKey: state.classKey, element: state.element,
-      slots: [{ slot, main: isFinite(main) ? [main] : [], secondary: isFinite(sec) ? [sec] : [], roll }]
-    };
+  function mnItem() {
+    const b = state.minionGearBuild;
+    return b && b.slots && b.slots[0] ? b.slots[0] : null;
   }
-  function mn13Preview(build) {
+  function mnDefaultAffixes(rarity) {
     const AF = window.AffixMath;
-    if (!AF || !AF.buildGear) return '词条模块未加载，无法预览。';
-    const rarity = build.blackMist || build.ancient ? 'legendary' : build.rarity;
-    const effRoll = build.slots[0].roll * (build.blackMist || build.ancient ? 1.15 : 1);
-    const lines = [];
-    build.slots.forEach(sl => {
-      (sl.main || []).forEach(st => lines.push(`主 · ${mn13StatLabel(st)} <b class="gold">+${AF.affixValue(build.ilvl, rarity, st, effRoll)}</b>`));
-      (sl.secondary || []).forEach(st => lines.push(`副 · ${mn13StatLabel(st)} <b class="gold">+${AF.affixValue(build.ilvl, rarity, st, effRoll)}</b>`));
-    });
+    const pool = (AF && AF.MINION_POOL) || [];
+    const eleStat = { physical: 23, fire: 24, cold: 25, lightning: 26, poison: 27, arcane: 28 }[state.element];
+    const mainStat = { warrior: 0, sorcerer: 2, hunter: 1, monk: 1 }[state.classKey];
+    const prefer = [mainStat, eleStat, 5, 4, 65, 6, 3].filter(x => x != null && pool.indexOf(x) >= 0);
+    const out = [];
+    const cap = mnModel(rarity).affixes;
+    prefer.concat(pool).forEach(st => { if (out.length < cap && out.indexOf(st) < 0) out.push(st); });
+    return out;
+  }
+  /* 唯一的写入口：改稀有度/装分/掷骰/某条词条都走这里 */
+  function mnSetItem(patch) {
+    const cur = mnItem();
+    const p = patch || {};
+    const rarity = p.rarity || (cur && cur.rarity) || 'legendary';
+    const ilvl = p.ilvl != null ? p.ilvl : ((cur && cur.ilvl) || 700);
+    const roll = p.roll != null ? p.roll : ((cur && cur.roll) || 1);
+    let affixes = p.affixes ? p.affixes.slice() : ((cur && cur.affixes) || []).slice();
+    const cap = mnModel(rarity).affixes;
+    const fresh = mnDefaultAffixes(rarity);
+    while (affixes.length < cap) {
+      const add = fresh.find(st => affixes.indexOf(st) < 0);
+      if (add == null) break;
+      affixes.push(add);
+    }
+    affixes = affixes.slice(0, cap);
+    state.minionGearBuild = {
+      name: '仆从装备', minion: true, ilvl, rarity, roll,
+      slots: [{ minion: true, rarity, ilvl, roll, affixes }]
+    };
+    state._cache = {}; state._gearKey = null; state._affixCache = null;
+    scheduleDraft();
+    recomputeAll();
+    renderMnGear();
+  }
+  function mnClearGear() {
+    state.minionGearBuild = null;
+    state._cache = {}; state._gearKey = null; state._affixCache = null;
+    scheduleDraft();
+    recomputeAll();
+    renderMnGear();
+  }
+  function mnPreview() {
+    const AF = window.AffixMath;
+    const it = mnItem();
+    if (!it) return '未带仆从装备。';
+    const rar = it.rarity === 'ancient' ? 'legendary' : it.rarity;
+    const roll = it.roll == null ? 1 : it.roll;
+    const lines = (it.affixes || []).map(st => `${mnStatLabel(st)} <b class="gold">+${AF.affixValue(it.ilvl, rar, st, roll)}</b>`);
     let g = null;
-    try { g = AF.buildGear(Object.assign({}, cfg(), { gearBuild: build })); } catch (e) { }
+    /* 面板必须清空：buildGear 会先把 cfg.gear 当基数写进结果，仆从装备没有面板层，
+       沿用玩家面板会把面板值算成"仆从装备贡献"（预览虚高，且与引擎口径不一致）。 */
+    try { g = AF.buildGear(Object.assign({}, cfg(), { gearBuild: state.minionGearBuild, gear: {} })); } catch (e) { }
     const mods = g ? [
       ['主属性', g.main], ['暴击率', g.cc], ['暴伤', g.cd], ['攻速', g.as],
       ['元素伤', g.ele], ['类型伤', g.type], ['全伤', g.all],
       ['对精英', g.vsElite], ['对易伤', g.vsVuln], ['冷却', g.cdr]
     ].filter(x => x[1] > 0).map(x => `${x[0]} +${Math.round(x[1])}`) : [];
-    return `${lines.join('　') || '未选词条'}<br><span class="dim">并入玩家属性池：${mods.join('，') || '无有效输出词条'}</span>`;
+    const M = D.MECHANICS.minion;
+    const lv = state.minionLevel != null ? state.minionLevel : M.levelMax;
+    const locked = lv < M.gearStar;
+    return `${lines.join('　') || '未选词条'}<br><span class="dim">并入角色属性池：${mods.join('，') || '无有效输出词条'}</span>`
+      + (locked ? `<br><b class="red">当前 ${lv} 星，未达 ${M.gearStar} 星：装备不生效（缰绳不加星）</b>` : '');
   }
-  function mn13FillStats(slot, keepMain, keepSec) {
+  function renderMnGear() {
     const AF = window.AffixMath;
-    const pool = AF.SLOT_POOLS[slot] || [];
-    const sec = pool.secondary || [];
-    const mainSel = $('#mn13Main'), secSel = $('#mn13Sec');
-    const opt = (st, roll) => `<option value="${st}">${mn13StatLabel(st)}（${AF.affixValue(700, 'legendary', st, roll)}）</option>`;
-    if (mainSel) {
-      mainSel.innerHTML = pool.map(st => opt(st, 1)).join('');
-      if (pool.map(String).indexOf(String(keepMain)) >= 0) mainSel.value = String(keepMain);
+    const M = D.MECHANICS.minion;
+    txt('#mnGearStar', M.gearStar);
+    const it = mnItem();
+    const on = $('#mnGearOn');
+    if (on) on.checked = !!it;
+    const rarSel = $('#mnGearRarity');
+    if (rarSel) {
+      if (rarSel.dataset.list !== MN_RARITIES.join(',')) {
+        rarSel.innerHTML = MN_RARITIES.map(r => `<option value="${r}">${mnModel(r).name}</option>`).join('');
+        rarSel.dataset.list = MN_RARITIES.join(',');
+      }
+      rarSel.value = it ? it.rarity : 'legendary';
     }
-    if (secSel) {
-      secSel.innerHTML = '<option value="">无</option>' + sec.map(st => opt(st, 1)).join('');
-      if (sec.map(String).indexOf(String(keepSec)) >= 0) secSel.value = String(keepSec);
+    setPselBtn('mnGearRarityBtn', it ? mnModel(it.rarity).name + ' · ' + mnModel(it.rarity).affixes + ' 条' : '—');
+    const ilvl = $('#mnGearIlvl');
+    if (ilvl && document.activeElement !== ilvl) ilvl.value = it ? it.ilvl : 700;
+    const roll = $('#mnGearRoll');
+    if (roll) roll.value = Math.round(((it ? it.roll : 1) || 1) * 100);
+    txt('#mnGearRollVal', ((it ? it.roll : 1) || 1).toFixed(2));
+
+    const box = $('#mnGearAffixes');
+    if (box) {
+      if (!it) {
+        box.innerHTML = '<div class="note" style="font-size:10.5px;line-height:1.7">勾选上方「带上仆从装备」开始配置。它只有一个槽，词条从合并池随机，没有主词条。</div>';
+      } else {
+        const cap = mnModel(it.rarity).affixes;
+        let html = '';
+        for (let i = 0; i < cap; i++) {
+          const st = (it.affixes || [])[i];
+          html += `<button type="button" class="eq-aff" data-mnaffix="${i}">
+            <span class="ea-i">词条 ${i + 1}</span>
+            <span class="ea-n">${st == null ? '＋ 选一条词条' : legEsc(mnStatLabel(st))}</span>
+            <span class="ea-v">${st == null ? '—' : '+' + eqValueText(st, it)}</span>
+            <span class="ea-e">${st == null ? '选' : '改'}</span></button>`;
+        }
+        box.innerHTML = html;
+      }
     }
+    const pv = $('#mnGearPreview');
+    if (pv) pv.innerHTML = mnPreview();
   }
-  /* 协同被动槽（真源 SlaveData.Passives）：10 级有效技能等级解锁。
-     主仆从可带一个"已培养至 10 级的其他仆从的被动"，按 Base+PerLevel×9 注入。 */
+  function mnOpenAffix(idx) {
+    const AF = window.AffixMath;
+    const it = mnItem();
+    if (!AF || !it) return;
+    const cur = (it.affixes || [])[idx];
+    const used = (it.affixes || []).filter((_, i) => i !== idx);
+    const groups = [];
+    ((AF.MINION_POOL) || []).forEach(st => {
+      const cat = statCatOf(st);
+      let g = groups.find(x => x.id === cat.id);
+      if (!g) { g = { id: cat.id, name: cat.name, items: [] }; groups.push(g); }
+      g.items.push({
+        id: String(st),
+        label: mnStatLabel(st),
+        right: '+' + eqValueText(st, it),
+        on: st === cur,
+        disabled: used.indexOf(st) >= 0,
+        kw: used.indexOf(st) >= 0 ? '已选' : ''
+      });
+    });
+    const order = STAT_CATS.map(c => c.id).concat(['other']);
+    groups.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+    openPickAll({
+      title: '仆从装备 · 词条 ' + (idx + 1),
+      placeholder: '搜词条名，如 暴击、元素、护甲',
+      cols: 'wide',
+      foot: '仆从装备没有主词条：所有词条同权，不能重复',
+      groups,
+      onPick: id => {
+        const arr = (mnItem().affixes || []).slice();
+        arr[idx] = +id;
+        mnSetItem({ affixes: arr.filter(x => x != null) });
+      }
+    });
+  }
+
+  /* 协同被动槽（真源 SlaveData.Passives）：**训练星级** ≥10 解锁。
+     缰绳只加技能/被动数值，不解锁槽位（用户实测）。 */
   function renderSynergy() {
     const sel = $('#mnSynergy');
     if (!sel) return;
     const MD = window.MinionData;
-    const eff = (() => {
-      const M = D.MECHANICS.minion;
-      const lv = Math.max(M.levelMin, Math.min(M.levelMax, state.minionLevel != null ? state.minionLevel : M.levelMax));
-      return lv + (state.minionReins ? M.reinsBonus : 0);
-    })();
-    const unlocked = eff >= (D.MECHANICS.minion.synergyStar || 10);
+    const M = D.MECHANICS.minion;
+    const stars = Math.max(M.levelMin, Math.min(M.levelMax, state.minionLevel != null ? state.minionLevel : M.levelMax));
+    const eff = stars + (state.minionReins ? M.reinsBonus : 0);
+    const unlocked = stars >= (M.synergyStar || 10);
     const hint = $('#mnSynStarHint');
-    if (hint) hint.textContent = unlocked ? '已解锁' : `需有效等级 10（当前 ${eff}）`;
+    if (hint) hint.textContent = unlocked ? '已解锁 · ' + stars + ' 星' : `需 ${M.synergyStar} 星（当前 ${stars} 星，技能等级 ${eff} 不算星）`;
     sel.innerHTML = '<option value="">— 不带协同被动 —</option>';
     if (!MD || !MD.PASSIVES) return;
     // 按仆从分组，组内按 statName
@@ -10946,52 +11609,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
         ? `<b class="gold">${p.slaveZh} · ${p.statName}</b>：${p.text}（真源 Base+PerLevel×9，10 级固定值）`
         : '10 星（有效等级 10）主仆从可额外携带一个已培养至 10 级的其他仆从的被动。';
     }
-    syncMn13BtnLabels();
-  }
-
-  function renderMn13() {
-    const AF = window.AffixMath;
-    const preview = $('#mn13Preview');
-    if (!AF || !preview) { if (preview) preview.textContent = '词条模块未加载。'; return; }
-    const M = D.MECHANICS.minion;
-    txt('#mn13Star', M.gearStar);
-    const slots = mn13Slots();
-    const slotSel = $('#mn13Slot');
-    const build = state.minionGearBuild;
-    const curSlot = build && build.slots[0] ? build.slots[0].slot : (slots[0] || 5);
-    if (slotSel && slotSel.dataset.slotList !== String(slots.join(','))) {
-      slotSel.innerHTML = slots.map(k => `<option value="${k}">${AF.SLOT_POOLS[k].name || ('部位' + k)}（无宝石孔）</option>`).join('');
-      slotSel.dataset.slotList = String(slots.join(','));
-    }
-    if (slotSel) slotSel.value = String(curSlot);
-    const rarSel = $('#mn13Rarity');
-    if (rarSel && !rarSel.options.length) {
-      rarSel.innerHTML = MN13_RARITIES.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
-    }
-    if (rarSel) rarSel.value = build ? (build.rarity === 'ancientDivine' ? 'legendary' : build.rarity) : 'legendary';
-    const curMain = build && build.slots[0] ? build.slots[0].main[0] : (AF.SLOT_POOLS[curSlot] || [])[0];
-    const curSec = build && build.slots[0] ? build.slots[0].secondary[0] : null;
-    mn13FillStats(curSlot, curMain, curSec);
-    const ilvl = $('#mn13Ilvl'); if (ilvl) ilvl.value = build ? build.ilvl : 700;
-    const roll = $('#mn13Roll');
-    const rollVal = build && build.slots[0] ? build.slots[0].roll : 1;
-    if (roll) roll.value = Math.round(rollVal * 100);
-    txt('#mn13RollVal', rollVal.toFixed(2));
-    const on = $('#mn13On'), gate = $('#mn13Gate');
-    if (on) on.checked = !!state.minionGearBuild;
-    if (gate) gate.checked = state.minionGearGate !== false;
-    preview.innerHTML = mn13Preview(build || mn13BuildFromUI());
-    syncMn13BtnLabels();
-  }
-  function mn13Apply() {
-    const on = $('#mn13On');
-    state.minionGearBuild = on && on.checked ? mn13BuildFromUI() : null;
-    const gate = $('#mn13Gate');
-    state.minionGearGate = gate ? gate.checked : true;
-    state._cache = {}; state._gearKey = null; state._affixCache = null;
-    scheduleDraft();
-    recomputeAll();
-    renderMinions();
+    syncMnBtnLabels();
   }
 
   function renderMinions() {
@@ -11016,24 +11634,26 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     const eff = state.minionReins ? lv + M.reinsBonus : lv;
     const curMin = (D.MINIONS || []).find(m => m.id === state.minionId);
     txt('#phMinion', curMin ? curMin.name : '—');
-    txt('#phMinionLv', eff + (state.minionReins ? '（含缰绳）' : ''));
+    txt('#phMinionLv', lv + ' 星 · 技能 L' + eff + (state.minionReins ? '（缰绳 +' + M.reinsBonus + '）' : ''));
     $('#mnLevel').value = lv;
     $('#mnLevelVal').textContent = lv;
     $('#mnReins').checked = !!state.minionReins;
 
-    renderMn13();
+    renderMnGear();
     renderSynergy();
 
-    const stars = [];
-    for (let i = 1; i <= M.levelMax; i++) stars.push(i);
+    // 星级 = 训练等级（唯一真源）。缰绳只加技能等级，不点亮星、不解锁槽位。
+    const cell = [];
+    for (let i = 1; i <= M.levelMax; i++) cell.push(i);
     $('#mnStars').innerHTML = `
       <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px">
-        ${stars.map(i => `<span class="star${i <= eff ? ' on' : ''}" title="${i}">★</span>`).join('')}
+        ${cell.map(i => `<span class="star${i <= lv ? ' on' : ''}" title="${i} 星">★</span>`).join('')}
+        ${state.minionReins ? `<span class="star reins" title="传奇缰绳：技能/被动 +${M.reinsBonus} 级，不加星">+${M.reinsBonus}</span>` : ''}
       </div>
       <div class="note" style="font-size:10.5px;line-height:1.8">
-        <div>${eff >= M.gearStar ? '<b class="gold">5 级</b>：已解锁仆从装备' : '<span class="dim">5 级：解锁仆从装备</span>'}</div>
-        <div>${eff >= M.synergyStar ? '<b class="gold">10 级</b>：已解锁协同被动槽' : '<span class="dim">10 级：解锁协同被动槽</span>'}</div>
-        <div class="dim" style="margin-top:6px">缰绳的 +${M.reinsBonus} 级对每个被动/主动技能都生效，可超过等级上限。</div>
+        <div>${lv >= M.gearStar ? '<b class="gold">' + M.gearStar + ' 星</b>：已解锁仆从装备' : '<span class="dim">' + M.gearStar + ' 星：解锁仆从装备</span>'}</div>
+        <div>${lv >= M.synergyStar ? '<b class="gold">' + M.synergyStar + ' 星</b>：已解锁协同被动槽' : '<span class="dim">' + M.synergyStar + ' 星：解锁协同被动槽</span>'}</div>
+        <div class="dim" style="margin-top:6px">缰绳的 +${M.reinsBonus} 级只作用于技能/被动数值，<b>不点亮星、不解锁任何槽位</b>。</div>
       </div>`;
 
     if (!info) { $('#mnDetail').innerHTML = '<div class="note">未选择仆从。</div>'; return; }
@@ -11050,8 +11670,8 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       <div class="field"><label>1 级基准值</label><span class="num dim">${baseTxt}</span></div>` : ''}
       <div class="field"><label>技能等级 / 强化后</label><span class="num">${info.level} → ${info.eff}${state.minionReins ? '（缰绳 +' + M.reinsBonus + '）' : ''}</span></div>
       <div class="field"><label>主动技能</label><span class="num">${abilTxt}</span></div>
-      <div class="field"><label>协同被动（10 级）</label><span class="num gold">${synTxt}</span></div>
-      <div class="field"><label>仆从装备</label><span class="num">${info.gear === 'custom' ? '自定义词条（5 级解锁）' : '—'}</span></div>
+      <div class="field"><label>协同被动（10 星）</label><span class="num gold">${synTxt}</span></div>
+      <div class="field"><label>仆从装备</label><span class="num">${info.gear === 'custom' ? '已生效（' + (mnItem() ? mnModel(mnItem().rarity).name + ' · ' + mnModel(mnItem().rarity).affixes + ' 条' : '') + '）' : (mnItem() ? '已配置但未达 ' + M.gearStar + ' 星，不生效' : '—')}</span></div>
       <div class="note" style="margin-top:10px">
         仆从只有被动稳定作用于角色；<b>主动技能多数是给角色加增益/状态</b>（治愈/顺风/护壳/法力…），
         真源 Effects 未展开伤害倍率，故<b>不计入 DPS</b>，仅作机制标注。被动随有效等级成长（真源 <b>Base + PerLevel×(L-1)</b>）。
@@ -11059,7 +11679,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
   }
 
   function bindMinions() {
-    const lv = $('#mnLevel'), reins = $('#mnReins'), gear = $('#mnGear');
+    const lv = $('#mnLevel'), reins = $('#mnReins');
     if (lv) lv.addEventListener('input', e => {
       state.minionLevel = Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 1));
       state._cache = {}; state._gearKey = null; state._affixCache = null;
@@ -11070,10 +11690,6 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       state.minionReins = e.target.checked;
       state._cache = {}; state._gearKey = null; state._affixCache = null;
       renderMinions(); recomputeAll();
-    });
-    if (gear) gear.addEventListener('change', e => {
-      state.minionGear = e.target.value;
-      state._cache = {}; recomputeAll();
     });
     const synSel = $('#mnSynergy');
     if (synSel) synSel.addEventListener('change', e => {
@@ -11086,96 +11702,50 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       state._cache = {}; recomputeAll();
       safeRun('协同被动', renderSynergy);
     });
-    const m13on = $('#mn13On'), m13gate = $('#mn13Gate');
-    if (m13on) m13on.addEventListener('change', () => { mn13Apply(); toast(m13on.checked ? '仆从装备已启用' : '仆从装备已关闭'); });
-    if (m13gate) m13gate.addEventListener('change', () => { mn13Apply(); toast(m13gate.checked ? '遵守训练等级门槛' : '已忽略训练等级门槛（按达标等级计入）'); });
-    [['#mn13Slot', 'change'], ['#mn13Rarity', 'change'], ['#mn13Ilvl', 'change'],
-     ['#mn13Main', 'change'], ['#mn13Sec', 'change'], ['#mn13Roll', 'input']].forEach(pair => {
-      const node = $(pair[0]);
-      if (!node) return;
-      node.addEventListener(pair[1], () => {
-        if (pair[0] === '#mn13Roll') txt('#mn13RollVal', (parseInt(node.value, 10) / 100).toFixed(2));
-        if (pair[0] === '#mn13Slot') {
-          const b = state.minionGearBuild || mn13BuildFromUI();
-          mn13FillStats(+node.value, b.slots[0] && b.slots[0].main[0], b.slots[0] && b.slots[0].secondary[0]);
-        }
-        if (state.minionGearBuild) mn13Apply();
-        else {
-          const pv = $('#mn13Preview');
-          if (pv) pv.innerHTML = mn13Preview(mn13BuildFromUI());
-        }
-        syncMn13BtnLabels();
-      });
-    });
 
-    /* ---- 按钮式选择器：取代原来的 5 个原生下拉，与装备页词条库同一种交互 ----
-       原始 select 保留为值载体（CSS 隐藏），所有计算链路照旧读它，只把「选择」这一步换成搜索浮层。 */
-    const slotSel = $('#mn13Slot'), rarSel = $('#mn13Rarity'), AF3 = window.AffixMath;
-    const slotBtn = $('#mn13SlotBtn');
-    if (slotBtn && slotSel && AF3) slotBtn.addEventListener('click', () => {
-      const cur = String(slotSel.value);
-      openPickAll({
-        title: '仆从装备部位',
-        search: false, cols: 1,
-        foot: '仆从装备只穿无宝石孔的部位',
-        items: mn13Slots().map(k => ({
-          id: String(k),
-          label: (AF3.SLOT_POOLS[k] && AF3.SLOT_POOLS[k].name) || ('部位' + k),
-          note: '无宝石孔',
-          on: String(k) === cur
-        })),
-        onPick: id => { slotSel.value = id; slotSel.dispatchEvent(new Event('change')); }
-      });
+    /* ---- 仆从装备：单槽配置，交互与装备页词条库完全一致 ---- */
+    const on = $('#mnGearOn');
+    if (on) on.addEventListener('change', () => {
+      if (on.checked) {
+        if (!mnItem()) mnSetItem({ rarity: 'legendary' });
+        toast('已带上仆从装备');
+      } else { mnClearGear(); toast('已取下仆从装备'); }
     });
-    const rarBtn = $('#mn13RarityBtn');
-    if (rarBtn && rarSel) rarBtn.addEventListener('click', () => {
+    const rarBtn = $('#mnGearRarityBtn');
+    if (rarBtn) rarBtn.addEventListener('click', () => {
+      const cur = mnItem();
       openPickAll({
         title: '仆从装备稀有度',
         search: false, cols: 1,
-        foot: '仆从装备走传奇基底；古代 / 黑雾按满掷 1.15 计',
-        items: MN13_RARITIES.map(r => ({ id: r.id, label: r.name, on: rarSel.value === r.id })),
-        onPick: id => { rarSel.value = id; rarSel.dispatchEvent(new Event('change')); }
+        foot: '真源只有稀有 / 传奇两档：传奇 3 条、稀有 2 条；远古 = 传奇基底满掷 1.15',
+        items: MN_RARITIES.map(r => ({
+          id: r, label: mnModel(r).name, right: mnModel(r).affixes + ' 条',
+          note: mnModel(r).note, on: !!cur && cur.rarity === r
+        })),
+        onPick: id => mnSetItem({ rarity: id })
       });
     });
-    const statPicker = (selId, btnId, isMain) => {
-      const sel = $('#' + selId), btn = $('#' + btnId);
-      if (!btn || !sel || !AF3) return;
-      btn.addEventListener('click', () => {
-        const slot = slotSel ? +(slotSel.value || 0) : 0;
-        const pool = AF3.SLOT_POOLS[slot] || [];
-        const list = (isMain ? pool : (pool.secondary || [])).slice();
-        const rarity = rarSel ? rarSel.value : 'legendary';
-        const baseRar = (rarity === 'ancient' || rarity === 'blackMist') ? 'legendary' : rarity;
-        const ilvl = parseInt(($('#mn13Ilvl') || {}).value, 10) || 700;
-        const cur = String(sel.value);
-        const groups = [];
-        if (!isMain) groups.push({ name: '', items: [{ id: '', label: '不带副词条', on: cur === '' }] });
-        list.forEach(st => {
-          const cat = (typeof statCatOf === 'function') ? statCatOf(st) : { id: 'other', name: '其他' };
-          let g = groups.find(x => x.id === cat.id);
-          if (!g) { g = { id: cat.id, name: cat.name, items: [] }; groups.push(g); }
-          g.items.push({
-            id: String(st), label: mn13StatLabel(st),
-            right: AF3.affixValue(ilvl, baseRar, st, 1),
-            on: String(st) === cur
-          });
-        });
-        openPickAll({
-          title: (isMain ? '主词条' : '副词条') + ' · ' + ((AF3.SLOT_POOLS[slot] || {}).name || ''),
-          placeholder: '搜词条名，如 主属性、暴击、火焰',
-          cols: 'wide',
-          foot: '数值按装分 ' + ilvl + ' × ' + baseRar + ' 满掷换算',
-          groups,
-          onPick: id => { sel.value = id; sel.dispatchEvent(new Event('change')); }
-        });
-      });
-    };
-    statPicker('mn13Main', 'mn13MainBtn', true);
-    statPicker('mn13Sec', 'mn13SecBtn', false);
+    const ilvl = $('#mnGearIlvl');
+    if (ilvl) ilvl.addEventListener('change', () => {
+      if (!mnItem()) return;
+      mnSetItem({ ilvl: Math.max(100, Math.min(1000, parseInt(ilvl.value, 10) || 700)) });
+    });
+    const roll = $('#mnGearRoll');
+    if (roll) roll.addEventListener('input', () => {
+      const r = (parseInt(roll.value, 10) || 100) / 100;
+      txt('#mnGearRollVal', r.toFixed(2));
+      if (mnItem()) mnSetItem({ roll: r });
+    });
+    const aff = $('#mnGearAffixes');
+    if (aff) aff.addEventListener('click', e => {
+      const b = e.target.closest('[data-mnaffix]');
+      if (b) mnOpenAffix(+b.dataset.mnaffix);
+    });
+
     const synBtn = $('#mnSynBtn');
     if (synBtn && $('#mnSynergy')) synBtn.addEventListener('click', () => {
       const sel = $('#mnSynergy');
-      if (sel.disabled) { toast('需要 10 星（有效技能等级 10）才能带协同被动'); return; }
+      if (sel.disabled) { toast('协同槽要 ' + D.MECHANICS.minion.synergyStar + ' 星；缰绳只加技能等级，不加星'); return; }
       const MD = window.MinionData;
       const cur = sel.value;
       const bySlave = {};
@@ -11197,20 +11767,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
   }
 
   /* 按钮文案跟随 select 实际值（选择后、重绘后都要同步） */
-  function syncMn13BtnLabels() {
-    const AF = window.AffixMath;
-    const slotSel = $('#mn13Slot'), rarSel = $('#mn13Rarity');
-    if (slotSel) {
-      const nm = AF && AF.SLOT_POOLS[slotSel.value] ? (AF.SLOT_POOLS[slotSel.value].name || ('部位' + slotSel.value)) : '—';
-      setPselBtn('mn13SlotBtn', nm);
-    }
-    if (rarSel) {
-      const r = MN13_RARITIES.find(x => x.id === rarSel.value);
-      setPselBtn('mn13RarityBtn', r ? r.name : '—');
-    }
-    const mainSel = $('#mn13Main'), secSel = $('#mn13Sec');
-    if (mainSel) setPselBtn('mn13MainBtn', mainSel.value ? mn13StatLabel(+mainSel.value) : '选择主词条');
-    if (secSel) setPselBtn('mn13SecBtn', secSel.value ? mn13StatLabel(+secSel.value) : '不带副词条');
+  function syncMnBtnLabels() {
     const synSel = $('#mnSynergy');
     if (synSel) {
       const opt = synSel.selectedOptions && synSel.selectedOptions[0];
@@ -11416,11 +11973,11 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
         html: `出战中：<b>${info.name}</b>，技能等级 ${info.level}${state.minionReins ? ` + ${M.reinsBonus}（缰绳）= ${info.eff}` : ''}。
           <div class="kv">
             <span>被动</span><span>${bonusText(D.MINIONS.find(m => m.id === info.id))}</span>
-            <span>5 级装备槽</span><span>${info.eff >= M.gearStar ? '已解锁' : '未解锁'}</span>
+            <span>${M.gearStar} 星装备槽</span><span>${info.stars >= M.gearStar ? '已解锁' : '未解锁（缰绳不加星）'}</span>
             <span>协同被动</span><span>${info.synergy ? info.synergy.text : '未配置'}</span>
             <span>主动技能</span><span>${(info.ability || []).map(a => a.zh).join('、') || '无'}</span>
           </div>
-          注意：<b>被动随技能等级成长</b>，缰绳的 +${M.reinsBonus} 级对每个被动/主动技能都生效；仆从主动技能多数是给角色加增益，真源未展开伤害倍率，故不计入 DPS。
+          注意：<b>被动随技能等级成长</b>，缰绳的 +${M.reinsBonus} 级只作用于数值，<b>不解锁装备与协同槽</b>；仆从主动技能多数是给角色加增益，真源未展开伤害倍率，故不计入 DPS。
           <div class="src">只有召唤中的那只生效，换仆从要回城</div>`,
         trace
       };
@@ -11600,13 +12157,12 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
   /* ============================================================ 构筑方案
      每个板块独立保存多套预设，总方案 = 各板块各选一套的组合。 */
   const BUILDER_META = {
-    skills:  { tab: 'character', icon: 'sword',   desc: '普攻/强攻/两个特殊技能（可留空）' },
-    effects: { tab: 'character', icon: 'star',    desc: '传奇装备特效（最多 4 件）' },
-    affix:   { tab: 'gear',      icon: 'shield',  desc: '装备数值 / 套装件数 / 目标装分' },
-    gems:    { tab: 'gear',      icon: 'gem',     desc: '宝石镶嵌（6 家族 × 孔位）' },
-    minion:  { tab: 'minions',   icon: 'paw',     desc: '出战仆从 / 协同被动 / 仆从装备' },
-    talents: { tab: 'talents',   icon: 'tree',    desc: '天赋页（70 点分配）' },
-    runes:   { tab: 'character', icon: 'rune',    desc: '符文六槽 + 套装件数' }
+    skills:  { tab: 'skills',  icon: 'sword',   desc: '4 个技能槽（可留空）' },
+    affix:   { tab: 'gear',    icon: 'shield',  desc: '12 件装备：数值 / 稀有度 / 传奇身份 / 卸下状态' },
+    gems:    { tab: 'gear',    icon: 'gem',     desc: '宝石镶嵌（6 家族 × 孔位）' },
+    minion:  { tab: 'minions', icon: 'paw',     desc: '出战仆从 / 协同被动 / 单槽仆从装备' },
+    talents: { tab: 'talents', icon: 'tree',    desc: '天赋页（70 点分配）' },
+    runes:   { tab: 'runes',   icon: 'rune',    desc: '符文六槽（含每枚等级与套装统计）' }
   };
   const BUILDER_ICONS = {
     sword: '<path d="M18 3l3 3-9 9-3-3zM9 12l-4 1 1-4z" stroke="currentColor" fill="none" stroke-width="1.5"/>',
@@ -11620,18 +12176,11 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
   function captureBlock(kind) {
     switch (kind) {
       case 'skills': return { skills: JSON.parse(JSON.stringify(state.skills)) };
-      case 'effects': {
-        // 传奇身份长在装备上，快照也存「哪件装备戴了什么」，而不是一串漂浮的特效 id
-        const legMap = {};
-        ((state.gearBuild && state.gearBuild.slots) || []).forEach(s => { if (s && s.leg) legMap[s.key] = s.leg; });
-        return { legendaries: state.legendaries.slice(), legMap };
-      }
       case 'affix': return { gear: JSON.parse(JSON.stringify(state.gear)), preset: state._preset, gearBuild: state.gearBuild || null };
       case 'gems': return { gems: JSON.parse(JSON.stringify(state.gems || {})) };
       case 'minion': return {
         minionId: state.minionId, minionLevel: state.minionLevel, minionReins: state.minionReins,
-        minionStars: state.minionStars, minionSynergy: state.minionSynergy ? JSON.parse(JSON.stringify(state.minionSynergy)) : null,
-        minionGear: state.minionGear, minionGearGate: state.minionGearGate,
+        minionSynergy: state.minionSynergy ? JSON.parse(JSON.stringify(state.minionSynergy)) : null,
         minionGearBuild: state.minionGearBuild ? JSON.parse(JSON.stringify(state.minionGearBuild)) : null
       };
       case 'talents': return { talents: JSON.parse(JSON.stringify(state.talents)) };
@@ -11643,25 +12192,15 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     if (!data) return;
     const set = (k, v) => { if (v !== undefined) state[k] = v; };
     switch (kind) {
-      case 'skills': set('skills', data.skills); break;
-      case 'effects': {
-        // 快照恢复 = 把这些传奇重新穿到对应部位的装备上（数值与特效一起回来）
-        if (!hasGearBuild()) break;
-        const b = eqBuild();
-        b.slots.forEach(s => { if (s) s.leg = ''; });
-        const map = data.legMap;
-        if (map) {
-          Object.keys(map).forEach(k => { const it = b.slots.find(s => s && s.key === k); if (it) it.leg = map[k]; });
-        } else {
-          // 旧快照只有 id 列表：按部位落到该部位第一件
-          (data.legendaries || []).forEach(id => {
-            const L = legById(id); if (!L) return;
-            const def = EQ_DEFS.find(d => legSlotName(d) === L.slot && d.key !== 'back');
-            const it = def && b.slots.find(s => s && s.key === def.key);
-            if (it && !it.leg) it.leg = id;
-          });
-        }
-        eqSyncLegs();
+      case 'skills': {
+        // 跨职业套用技能预设时必须校验：不存在的技能会让引擎读到空技能
+        const c = D.CLASSES[state.classKey] || {};
+        const ok = id => !id || [...(c.basics || []), ...(c.strongs || []), ...(c.specials || [])].some(a => a.id === id);
+        const src = data.skills || {};
+        set('skills', {
+          basic: ok(src.basic) ? src.basic : '', strong: ok(src.strong) ? src.strong : '',
+          special1: ok(src.special1) ? src.special1 : '', special2: ok(src.special2) ? src.special2 : ''
+        });
         break;
       }
       case 'affix':
@@ -11669,7 +12208,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
         if (data.preset) state._preset = data.preset; break;
       case 'gems': set('gems', data.gems); break;
       case 'minion':
-        ['minionId', 'minionLevel', 'minionReins', 'minionStars', 'minionSynergy', 'minionGear', 'minionGearGate', 'minionGearBuild'].forEach(k => set(k, data[k])); break;
+        ['minionId', 'minionLevel', 'minionReins', 'minionSynergy', 'minionGearBuild'].forEach(k => set(k, data[k])); break;
       case 'talents': set('talents', data.talents); break;
       case 'runes': set('runeSlots', data.runeSlots); break;
     }
@@ -11679,8 +12218,13 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     const nm = id => abName(id);
     switch (kind) {
       case 'skills': { const s = data.skills || {}; return [s.basic, s.strong, s.special1, s.special2].map(nm).filter(Boolean).join(' → ') || '全空'; }
-      case 'effects': return (data.legendaries || []).length + ' 件传奇特效';
-      case 'affix': return (data.gear && data.gear.name) || '装备数值';
+      case 'affix': {
+        const gb = data.gearBuild;
+        if (!gb || !Array.isArray(gb.slots) || !gb.slots.length) return '旧版面板（无逐件装备）';
+        const worn = gb.slots.filter(x => x && !x.none).length;
+        const legs = gb.slots.filter(x => x && x.leg && !x.none).map(x => { const L = legById(x.leg); return L ? L.name : x.leg; });
+        return `${worn}/12 件 · ${RARITY_MODEL[gb.rarity] ? RARITY_MODEL[gb.rarity].name : '传奇'} ${gb.ilvl}` + (legs.length ? ' · ' + legs.slice(0, 2).join(' / ') + (legs.length > 2 ? ' 等' + legs.length + ' 件' : '') : '');
+      }
       case 'gems': { let n = 0; Object.values(data.gems || {}).forEach(a => { n += (a || []).length; }); return n + ' 颗宝石'; }
       case 'minion': { const m = D.MINIONS.find(x => x.id === data.minionId); return (m ? m.name : '无仆从') + (data.minionSynergy ? ' · 协同' : ''); }
       case 'talents': return Object.values(data.talents || {}).reduce((a, b) => a + (b || 0), 0) + ' 点天赋';
@@ -11702,11 +12246,13 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       const chosen = list.find(x => x.id === chosenId);
       const card = el('div', 'bcard' + (chosen ? ' on' : ''));
       const ic = `<svg viewBox="0 0 24 24">${BUILDER_ICONS[meta.icon] || BUILDER_ICONS.rune}</svg>`;
-      const selOpts = ['<option value="">— 未选 —</option>'].concat(list.map(x => `<option value="${x.id}"${x.id === chosenId ? ' selected' : ''}>${x.name}</option>`)).join('');
+      const chips = list.length
+        ? list.map(x => `<button type="button" class="bchip${x.id === chosenId ? ' on' : ''}" data-bpick="${x.id}" title="点击切换">${legEsc(x.name)}</button>`).join('')
+        : '<span class="dim" style="font-size:10.5px">还没有保存过这个板块</span>';
       card.innerHTML = `
         <div class="bh"><span class="ic">${ic}</span><h4>${Store.BLOCK_LABEL[kind] || kind}</h4><span class="cnt">${list.length} 套</span></div>
         <div class="cur">${chosen ? blockPreview(kind, chosen.data) : (meta.desc || '')}</div>
-        <select data-bsel="${kind}">${selOpts}</select>
+        <div class="bchips">${chips}</div>
         <div class="bops">
           <button data-bact="save" data-kind="${kind}">保存当前</button>
           <button data-bact="edit" data-kind="${kind}">去编辑</button>
@@ -11714,9 +12260,14 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
           <button data-bact="del" data-kind="${kind}" class="del" title="删除选中方案">×</button>
         </div>`;
       card.onclick = e => {
+        const pick = e.target.closest('[data-bpick]');
+        if (pick) {
+          bp[kind] = pick.dataset.bpick;
+          Store.setBlueprint(bp);
+          safeRun('构筑方案', renderBuilder);
+          return;
+        }
         const btn = e.target.closest('button[data-bact]');
-        const sel = e.target.closest('select[data-bsel]');
-        if (sel) return;
         if (!btn) return;
         const act = btn.dataset.bact, k = btn.dataset.kind;
         if (act === 'edit') { goto(meta.tab || 'character'); return; }
@@ -11739,13 +12290,6 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
           Store.removeBlock(k, cur.id); delete bp[k]; Store.setBlueprint(bp);
           safeRun('构筑方案', renderBuilder);
         }
-      };
-      const sel = card.querySelector('select[data-bsel]');
-      sel.onchange = e => {
-        const v = e.target.value;
-        if (v) bp[kind] = v; else delete bp[kind];
-        Store.setBlueprint(bp);
-        safeRun('构筑方案', renderBuilder);
       };
       grid.appendChild(card);
     });
@@ -12065,6 +12609,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     } catch (e) { showError('初始化默认值', e); }
 
     // 2) 绑定交互（绑定早于恢复，恢复后控件自然同步）
+    safeRun('技能页', bindSkillsPage);
     safeRun('角色面板', bindCharacter);
     safeRun('折叠记忆', bindFolds);
     safeRun('角色子标签', bindCharTabs);
@@ -12129,6 +12674,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       state, cfg, engine: E, pendingVal, setZoneMode, openPending,
       snapshot: () => snapshot(),
       load: s => applySnapshot(s),
+      combo: () => _comboResult,
       save: (name) => Store.save(snapshot(), { name: name || autoName(), dps: state._result ? state._result.dps : 0 })
     };
 

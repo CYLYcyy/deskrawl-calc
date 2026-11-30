@@ -141,7 +141,12 @@ main{padding-top:22px}
 .bcard .bh h4{font-size:12.5px;font-weight:600;color:var(--text);margin:0;flex:1}
 .bcard .bh .cnt{font-size:9.5px;color:var(--dim)}
 .bcard .cur{font-size:10.5px;color:var(--muted);margin-bottom:7px;min-height:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bcard select{width:100%;font-size:11px;margin-bottom:8px}
+.bcard .bchips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;min-height:20px;align-content:flex-start}
+.bcard .bchip{font-size:10px;line-height:1.5;padding:2px 8px 2px 7px;background:#0f0c08;border:1px solid #4a3c26;color:#b6a68a;cursor:pointer;font-family:inherit;transition:.14s;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative}
+.bcard .bchip::before{content:'◇';font-size:8px;margin-right:4px;opacity:.7}
+.bcard .bchip.on::before{content:'◆'}
+.bcard .bchip:hover{color:var(--gold2);border-color:var(--gold3);background:#161009}
+.bcard .bchip.on{color:#1a1408;background:var(--gold2);border-color:var(--gold2);font-weight:600}
 .bcard .bops{display:flex;gap:5px}
 .bcard .bops button{flex:1;font-size:10px;padding:4px 6px;background:#0a0806;border:1px solid var(--line2);color:var(--muted);cursor:pointer;font-family:inherit;transition:.14s}
 .bcard .bops button:hover{color:var(--gold2);border-color:var(--gold3)}
@@ -675,6 +680,28 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .fgrid.condgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media(max-width:960px){.fgrid.six,.fgrid.condgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* ---- 技能页 / 仆从装备 ---- */
+.skill-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:720px){.skill-slots{grid-template-columns:1fr}}
+.skill-slot{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);background:#0f0d0a;
+  padding:10px 11px;font-family:inherit;color:var(--text);cursor:pointer;transition:.14s;min-height:74px}
+.skill-slot:hover{border-color:var(--gold3);background:#141009}
+.skill-slot.empty{border-style:dashed;color:var(--dim)}
+.skill-slot .ss-h{display:flex;justify-content:space-between;gap:8px;font-size:9.5px;color:var(--dim);letter-spacing:1px}
+.skill-slot .ss-n{font-size:12.5px;color:var(--text)}
+.skill-slot .ss-m{font-size:10px;color:var(--muted);line-height:1.5}
+.skill-slots.ro .skill-slot{cursor:default;min-height:0;padding:8px 10px}
+.skill-slots.ro .skill-slot:hover{border-color:var(--line);background:#0f0d0a}
+.skill-slots.ro .skill-slot.empty{opacity:.65}
+.star.reins{color:#7f9fc4;font-size:11px;border:1px solid #2c3a4a;padding:0 4px;margin-left:4px}
+.mn-affix-list{display:flex;flex-direction:column;gap:5px;margin-top:10px}
+.mn-affix-list .eq-aff{width:100%}
+.rune-option.used{opacity:.45;cursor:not-allowed}
+.eq-slot.off{opacity:.82;border-style:dashed;background:#0b0906}
+.eq-slot.off .es-name{color:#9c8e76}
+.eq-slot.off .more{color:var(--gold2)}
+.eq-slot.off:hover{border-color:var(--gold3);opacity:1}
+
 /* ---- 符文页 ---- */
 .rune-slot-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 @media(max-width:960px){.rune-slot-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -879,6 +906,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   <nav id="nav">
     <div class="navgroup">
       <span class="nglabel">配装</span>
+      <button data-tab="skills" title="技能：4 个技能槽决定循环，选项带单发伤害与消耗">技能</button>
       <button data-tab="character" title="角色：选职业、填面板、对敌模型——从这里开始">角色</button>
       <button data-tab="runes" title="符文：六槽逐枚配置，搜索符文库，不靠下拉框">符文</button>
       <button data-tab="gear" title="装备：12 部位、词条库、宝石镶嵌与词条收益">装备</button>
@@ -1026,6 +1054,34 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
           <button class="btn ghost" id="bpClear">清空板块选择</button>
         </div>
         <div class="note" id="bpSummary" style="margin-top:10px;font-size:10.5px;line-height:1.7">尚未选择任何板块预设。</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 技能（配装） ================= -->
+  <section class="page" id="page-skills">
+    <div class="pagehead">
+      <h2>技能</h2>
+      <div class="desc">4 个技能槽决定自动战斗循环：1 基础 + 1 强力 + 2 特殊；循环细节与逐帧结果去「技能轴」看</div>
+      <div class="aside">
+        <span class="kv"><span class="k">当前秒伤</span><span class="v gold" id="skDps">—</span></span>
+        <span class="kv"><span class="k">循环</span><span class="v" id="skCycle">—</span></span>
+      </div>
+    </div>
+    <div class="grid2" style="grid-template-columns:1fr 360px">
+      <div class="panel">
+        <div class="ph"><h3>技能槽</h3><div class="hint">点槽位从技能库选 · 选项带单发倍率与消耗</div></div>
+        <div class="pb">
+          <div id="skillSlots" class="skill-slots"></div>
+          <div class="note" style="margin-top:12px;font-size:10.5px;line-height:1.7">
+            基础攻击不耗蓝、按武器速度施放；强力攻击受冷却与法力约束；特殊技能优先施放。
+            两个特殊槽不能相同；留空是合法选择（例如冰法只带冰普攻）。
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><h3>换这个技能值多少</h3><div class="hint">按当前面板实测，不是纸面倍率</div></div>
+        <div class="pb" id="skillInfo"></div>
       </div>
     </div>
   </section>
@@ -1257,10 +1313,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
     </div>
     <div class="grid2">
       <div class="panel">
-        <div class="ph"><h3>技能槽</h3><div class="hint">1 基础 + 1 强力 + 2 特殊</div></div>
+        <div class="ph"><h3>技能槽</h3><div class="hint">这里只读；换技能去「技能」页</div></div>
         <div class="pb">
-          <div id="slotBox"></div>
-          <div class="field" style="margin-top:6px"><label>公共施放间隔 (秒)</label><div class="val"><input type="number" id="gGcd" step="0.05" min="0.2" max="2"></div></div>
+          <div id="slotReadonly" class="skill-slots ro"></div>
+          <button type="button" class="btn ghost" id="goSkills" style="margin-top:10px;width:100%">去「技能」页更换 →</button>
+          <div class="field" style="margin-top:12px"><label>公共施放间隔 (秒)</label><div class="val"><input type="number" id="gGcd" step="0.05" min="0.2" max="2"></div></div>
           <div class="note" style="margin-top:12px">
             自动战斗按“特殊技能优先、强力攻击法力够就放、其余时间基础攻击填充”的规则推演。
             冷却、法力、引导时间、DoT 刷新与 buff 时长都进入逐帧模拟。
@@ -1316,7 +1373,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
       <div class="desc">左边点部位，右边改这一件：词条、传奇特效、宝石都在同一张卡里</div>
       <div class="aside">
         <span class="kv"><span class="k">当前部位</span><span class="v" id="phSlot">—</span></span>
-        <span class="kv"><span class="k">传奇</span><span class="v" id="phLegCount">—</span></span>
+        <span class="kv"><span class="k">已装备</span><span class="v" id="phWorn">—</span></span>
         <span class="kv"><span class="k">最高收益</span><span class="v" id="phBestAffix">—</span></span>
       </div>
     </div>
@@ -1539,7 +1596,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   <section class="page" id="page-minions">
     <div class="pagehead">
       <h2>仆从</h2>
-      <div class="desc">只有召唤中的那只生效 · 被动随技能等级成长 · 5 级解锁仆从装备 · 10 星解锁协同被动</div>
+      <div class="desc">只有召唤中的那只生效 · 被动随技能等级成长 · 5 星解锁仆从装备 · 10 星解锁协同被动（缰绳不加星）</div>
       <div class="aside">
         <span class="kv"><span class="k">出战</span><span class="v" id="phMinion">—</span></span>
         <span class="kv"><span class="k">有效等级</span><span class="v" id="phMinionLv">—</span></span>
@@ -1568,26 +1625,21 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
             </div>
           </div>
           <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line2)">
-            <div style="font-size:10px;letter-spacing:1.6px;color:var(--dim);margin-bottom:8px">仆从装备（5 级解锁 · 真实词条池）</div>
-            <label class="switchrow"><input type="checkbox" id="mn13On"><span>启用仆从装备</span></label>
-            <label class="switchrow"><input type="checkbox" id="mn13Gate" checked><span>遵守训练等级门槛（≥ <span id="mn13Star">5</span> 级）</span></label>
+            <div style="font-size:10px;letter-spacing:1.6px;color:var(--dim);margin-bottom:8px">仆从装备（<span id="mnGearStar">5</span> 星解锁 · 单槽 · 不分部位）</div>
+            <label class="switchrow"><input type="checkbox" id="mnGearOn"><span>带上仆从装备</span></label>
             <div class="svgeargrid" style="margin-top:8px">
-              <div class="field"><label>部位</label><div class="val">
-                <select id="mn13Slot" class="selhide"></select>
-                <button type="button" class="psel" id="mn13SlotBtn" aria-haspopup="dialog">—</button></div></div>
               <div class="field"><label>稀有度</label><div class="val">
-                <select id="mn13Rarity" class="selhide"></select>
-                <button type="button" class="psel" id="mn13RarityBtn" aria-haspopup="dialog">—</button></div></div>
-              <div class="field"><label>装分</label><div class="val"><input type="number" id="mn13Ilvl" min="100" max="1000" step="10" value="700" style="width:72px"></div></div>
-              <div class="field"><label>主词条</label><div class="val">
-                <select id="mn13Main" class="selhide"></select>
-                <button type="button" class="psel" id="mn13MainBtn" aria-haspopup="dialog">—</button></div></div>
-              <div class="field"><label>副词条</label><div class="val">
-                <select id="mn13Sec" class="selhide"></select>
-                <button type="button" class="psel" id="mn13SecBtn" aria-haspopup="dialog">—</button></div></div>
-              <div class="field"><label>掷骰 <span class="num" id="mn13RollVal">1.00</span></label><div class="val"><input type="range" id="mn13Roll" min="50" max="115" step="5" value="100" style="width:92px"></div></div>
+                <select id="mnGearRarity" class="selhide"></select>
+                <button type="button" class="psel" id="mnGearRarityBtn" aria-haspopup="dialog">—</button></div></div>
+              <div class="field"><label>装分</label><div class="val"><input type="number" id="mnGearIlvl" min="100" max="1000" step="10" value="700" style="width:72px"></div></div>
+              <div class="field"><label>掷骰 <span class="num" id="mnGearRollVal">1.00</span></label><div class="val"><input type="range" id="mnGearRoll" min="50" max="115" step="5" value="100" style="width:92px"></div></div>
             </div>
-            <div id="mn13Preview" class="note" style="font-size:10.5px;line-height:1.7;margin-top:8px"></div>
+            <div id="mnGearAffixes" class="mn-affix-list"></div>
+            <div id="mnGearPreview" class="note" style="font-size:10.5px;line-height:1.7;margin-top:8px"></div>
+            <div class="note" style="font-size:10px;line-height:1.7;margin-top:6px;color:var(--dim)">
+              仆从装备不是第 13 件人物装备：它只有一个槽、不分部位、也没有主词条，词条从合并池里随机。
+              真源只有<b>稀有 / 传奇</b>两档（传奇 3 条、稀有 2 条）。传奇缰绳只加技能等级，<b>不会</b>提前解锁本槽。
+            </div>
           </div>
           <div id="mnStars" style="margin-top:14px"></div>
         </div>

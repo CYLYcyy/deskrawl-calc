@@ -533,16 +533,27 @@ window.DESKRAWL_DATA = (function () {
       poisoned:        { tick: 2, ele: 'poison', weaponPct: 75 }
     },
 
-    /* 仆从养成（1.1.11 官方补丁 + 社区机制核对） */
+    /* 仆从养成（1.1.11 官方补丁 + 用户游戏内实测 2026-11-30 纠正） */
     minion: {
       levelMin: 1,
-      levelMax: 10,          // 技能等级上限，需要同副本堆叠
+      levelMax: 10,          // 训练星级上限（需同副本堆叠）
       reinsBonus: 5,         // 传奇缰绳强化：自身技能 +5 级，可超上限（48h）
-      gearStar: 5,           // 5 级解锁仆从装备（真源 SlaveData：非"第13件装备"）
-      synergyStar: 10,       // 10 星解锁协同被动槽：可带一个已练到 10 级的其他仆从被动
+      gearStar: 5,           // 5 星解锁仆从装备
+      synergyStar: 10,       // 10 星解锁协同被动槽
+      /* 关键机制：缰绳只加技能/被动数值，**不解锁**装备与协同槽（用户实测）。
+         解锁判定一律用训练星级 trainLv，禁止用 eff（含缰绳）判定。 */
+      reinsNoUnlock: true,
+      /* 仆从装备是独立单槽：不分部位、没有主/副词条之分，词条从合并池随机。
+         真源 ItemData 只有 RareMinionGear1–3 与 LegendaryMinionGear1，即只有稀有/传奇两档。
+         传奇 3 条为用户游戏内实测；稀有 2 条按档位推算（待实测）。 */
+      gear: {
+        single: true,
+        mainAffix: false,
+        rarities: { rare: 2, legendary: 3 },
+        note: '单槽 · 无主词条 · 传奇 3 条 / 稀有 2 条'
+      },
       // 主动技能见 minion-data.js ABILITIES（真源 16 只有 Abilities，倍率未展开，不计 DPS）
-      // 已移除旧版编造的 selfBasePct/selfPerLevelPct 与"攻击/辅助/守护"三类 gearOptions
-      source: 'Deskrawl-Reverse 1.0.4 SlaveData.json（Abilities/Passives）+ gaugedb 1.1.11 补丁说明'
+      source: 'Deskrawl-Reverse 1.0.4 SlaveData/ItemData + 用户实测 2026-11-30'
     },
 
     caps: { cc: 85, cdr: 80, dr: 90 },

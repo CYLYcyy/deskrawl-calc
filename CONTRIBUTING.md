@@ -70,6 +70,21 @@
 装备栏 = 12 部位纸娃娃（武器居中、左右各 5 件、中央角色位）+ 右侧选中件详情
 （页签：词条 / 换传奇 / 宝石）。全局「装分 / 掷骰」只在批量视图里显式点按钮才应用到 12 件。
 
+## 数值口径红线（改引擎/求解器前先读）
+
+1. **`simulate(cfg)` 必须只读入参。** 符文会往 `cfg.skillLevels` 里累加技能等级，所以
+   `aggregate()` 入口统一复制一层 `cfg` + `skillLevels`。任何"顺手把中间结果写回 cfg"的写法
+   （曾有过 `cfg._vulnBonus += …`）都会让**反复 simulate 的分数一路往上飘**：组合求解、
+   词条边际、自动天赋都是同一个 cfg 反复打分，飘一次就全错。
+   自检方式：同一个 cfg 连跑 200 次，dps 必须逐位不变，且跑完后 `cfg.skillLevels` 仍是原值。
+2. **传奇身份只有一处真源：`gearBuild.slots[].leg`。** `cfg.legendaries` 是派生只读视图。
+   任何 patch 了 `leg` 的代码路径都必须同步重算 `legendaries`（参考 `ComboSolver.withBuild`），
+   否则会出现"报告值有传奇、应用值没有"这类两个构筑的错位。
+3. **卸下 = `slot.none`。** 词条聚合、宝石、传奇派生三处都要短路；漏一处就是"没穿装备还吃它的属性"。
+4. **仆从装备没有"面板"这一层。** 用 `AF.buildGear({ gearBuild: 仆从装备, gear: {} })` 拼；
+   带着玩家 `gear` 拼会把面板算两遍。另外 `addMods` 不能相加乘法恒等字段
+   （`emptyMods().weaponDamageMult` 默认 1，1+1=2 会让武器伤害翻倍）。
+
 ## 改动后必跑
 
 ```bash

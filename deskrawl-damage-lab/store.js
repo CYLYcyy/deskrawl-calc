@@ -157,6 +157,7 @@
     const out = [];
     gb.slots.forEach(sl => {
       if (!sl || !sl.leg) return;
+      if (sl.none) return;   // 卸下的装备不提供传奇特效
       const L = byId[sl.leg];
       if (!L) return;
       if (L.cls && L.cls.indexOf(classKey) < 0) return;
@@ -225,6 +226,8 @@
           key: typeof item.key === 'string' ? item.key : '',
           type: typeof item.type === 'string' ? item.type.slice(0, 16) : '',
           slot: int(item.slot, 1, 1, 11),
+          // 卸下：这件不属于角色，数值/特效/宝石都不参与计算
+          none: !!item.none,
           rarity: item.rarity ? pick(item.rarity, ['common', 'uncommon', 'rare', 'legendary', 'divine', 'blackMist', 'ancient', 'ancientDivine'], out.rarity) : out.rarity,
           divineId: typeof item.divineId === 'string' ? item.divineId : '',
           main: arr(item.main).slice(0, 6).map(x => int(x, 0, 0, 70)),
@@ -240,32 +243,33 @@
     return out;
   }
 
-  /* 仆从第 13 件装备：部位限定为 affix.js 中无宝石孔且主池非空的槽位 */
-  function minionGearSlots() {
-    const AF = window.AffixMath;
-    if (!AF || !AF.SLOT_POOLS) return [];
-    return Object.keys(AF.SLOT_POOLS).map(Number)
-      .filter(k => AF.SLOT_POOLS[k].sockets === 0 && AF.SLOT_POOLS[k].length > 0);
-  }
+  /* 仆从装备：独立单槽、不分部位、没有主词条；只有稀有(2 条) / 传奇(3 条) / 远古(满掷 3 条)。
+     旧档的 { slots:[{slot, main, secondary}] } 自动迁移成合并后的 affixes 列表。 */
   function sanitizeMinionGearBuild(v) {
     if (!v || typeof v !== 'object') return null;
-    const allowed = minionGearSlots();
-    const slots = arr(v.slots).slice(0, 4).map(s => ({
-      slot: allowed.indexOf(+s.slot) >= 0 ? +s.slot : (allowed[0] || 5),
-      main: arr(s.main).slice(0, 3).map(x => int(x, 0, 0, 70)),
-      secondary: arr(s.secondary).slice(0, 3).map(x => int(x, 0, 0, 70)),
-      roll: num(s.roll, 1, 0.5, 1.15)
-    })).filter(s => s.main.length || s.secondary.length);
-    if (!slots.length) return null;
+    const AF = window.AffixMath;
+    const model = (AF && AF.MINION_GEAR) || { rarities: { rare: { affixes: 2 }, legendary: { affixes: 3 }, ancient: { affixes: 3 } } };
+    const rarity = pick(v.rarity, ['rare', 'legendary', 'ancient'], 'legendary');
+    const cap = (model.rarities[rarity] && model.rarities[rarity].affixes) || 3;
+    let raw = arr(v.affixes);
+    if (!raw.length && Array.isArray(v.slots)) {
+      // 旧档：把逐部位的主/副词条按顺序合并
+      v.slots.forEach(sl => { if (!sl) return; raw = raw.concat(arr(sl.main), arr(sl.secondary)); });
+    }
+    const affixes = [];
+    raw.forEach(x => {
+      const st = int(x, -1, 0, 70);
+      if (st >= 0 && affixes.indexOf(st) < 0) affixes.push(st);
+    });
+    const ilvl = int(v.ilvl, 700, 100, 1000);
+    const roll = num(v.roll, rarity === 'ancient' ? 1.15 : 1, 0.5, 1.15);
+    const item = { minion: true, rarity, ilvl, roll, affixes: affixes.slice(0, cap) };
     return {
-      name: '仆从第13件',
-      ilvl: int(v.ilvl, 700, 100, 1000),
-      rarity: pick(v.rarity, ['common', 'uncommon', 'rare', 'legendary', 'ancient', 'blackMist'], 'legendary'),
-      ancient: !!v.ancient,
-      blackMist: !!v.blackMist,
+      name: '仆从装备',
+      minion: true, ilvl, rarity, roll,
       classKey: typeof v.classKey === 'string' ? v.classKey : '',
       element: typeof v.element === 'string' ? v.element : '',
-      slots: slots
+      slots: [item]
     };
   }
 
@@ -368,14 +372,20 @@
   function sanitizeRuneSlots(v) {
     const out = [null, null, null, null, null, null];
     if (!Array.isArray(v)) return out;
-    const validIds = {};
+    const valid = {};
     const RD = window.RuneData;
-    if (RD && Array.isArray(RD.RUNES)) RD.RUNES.forEach(r => { validIds[r.id] = true; });
+    if (RD && Array.isArray(RD.RUNES)) RD.RUNES.forEach(r => { valid[r.id] = r; });
+    const usedNoDup = {};
     for (let i = 0; i < 6; i++) {
       const slot = v[i];
       if (!slot || typeof slot !== 'object' || !slot.id) continue;
       // 有 RuneData 时校验 id 合法性；无则保留（模块未加载不丢数据）
-      if (Object.keys(validIds).length && !validIds[slot.id]) continue;
+      if (Object.keys(valid).length && !valid[slot.id]) continue;
+      // 真源 AllowDuplicateEquip：rarity 5 的套装符文全游戏只能装一枚，其他符文可重复
+      const def = valid[slot.id];
+      const noDup = !!(def && +def.rarity === 5);
+      if (noDup && usedNoDup[slot.id]) continue;
+      if (noDup) usedNoDup[slot.id] = 1;
       out[i] = { id: String(slot.id).slice(0, 60), level: int(slot.level, 1, 1, 6) };
     }
     return out;
@@ -455,10 +465,7 @@
       minionId: (D.MINIONS && D.MINIONS[0] && D.MINIONS[0].id) || null,
       minionLevel: 10,
       minionReins: false,
-      minionGear: 'none',
-      minionGearGate: true,
       minionGearBuild: null,
-      minionStars: 10,
       minionSynergy: null,
       electroStacks: null,
       brittleStacks: 0,
@@ -547,7 +554,6 @@
 
     const minionIds = (D.MINIONS || []).map(m => m.id);
     const minionId = minionIds.indexOf(s.minionId || s.mi) >= 0 ? (s.minionId || s.mi) : base.minionId;
-    const stars = int(s.minionStars != null ? s.minionStars : s.ms, 10, 1, 10);
 
     return {
       classKey: classKey,
@@ -564,10 +570,7 @@
       minionId: minionId,
       minionLevel: int(s.minionLevel != null ? s.minionLevel : s.ml, 10, 1, 10),
       minionReins: bool(s.minionReins != null ? s.minionReins : s.mr, false),
-      minionGear: pick(s.minionGear || s.mg, ['none', 'atk', 'sup', 'def'], 'none'),
-      minionGearGate: bool(s.minionGearGate != null ? s.minionGearGate : s.m13g, true),
       minionGearBuild: sanitizeMinionGearBuild(s.minionGearBuild || s.m13),
-      minionStars: stars,
       minionSynergy: sanitizeSynergy(s.minionSynergy || s.mSyn),
       electroStacks: (s.electroStacks === undefined ? s.es : s.electroStacks) == null ? null : int(s.electroStacks !== undefined ? s.electroStacks : s.es, 0, 0, 10),
       brittleStacks: int(s.brittleStacks != null ? s.brittleStacks : s.bs, 0, 0, 100),
@@ -593,7 +596,7 @@
   const SHORT = {
     classKey: 'c', element: 'e', primaryType: 't', gear: 'g', skills: 's', talents: 'tl',
     setId: 'si', setCount: 'sc', legendaries: 'lg', minionId: 'mi', minionLevel: 'ml',
-    minionReins: 'mr', minionGear: 'mg', minionGearGate: 'm13g', minionGearBuild: 'm13', minionStars: 'ms', minionSynergy: 'mSyn',
+    minionReins: 'mr', minionGearBuild: 'm13', minionSynergy: 'mSyn',
     electroStacks: 'es', encounter: 'ec', brittleStacks: 'bs', brittleZone: 'bz', reckoningStacks: 'rk', gems: 'gm', singleMask: 'sm', singleCrit: 'sk',
     gearBuild: 'gb', runeSlots: 'rs',
     enemy: 'en', diff: 'df', duration: 'du', gcd: 'gc', preset: 'pr', slot: 'sl', decisions: 'dj'
@@ -731,7 +734,7 @@
       JSON.stringify([g.dps, g.speed, g.main, g.cc, g.cd, g.as, g.ele, g.type, g.all,
         g.vsElite, g.vsVuln, g.manaMax, g.regen, g.costRed, g.flat, g.cdr, g.weaponDamage, g.name,
         g.eleBonus, g.typeBonus, g.vsBonus]),
-      JSON.stringify([c.minionId, c.minionLevel, c.minionReins, c.minionGear]),
+      JSON.stringify([c.minionId, c.minionLevel, c.minionReins]),
       JSON.stringify(c.decisions || {}),
       JSON.stringify(c.gearBuild || null),
       JSON.stringify(c.minionGearBuild || null)
@@ -824,10 +827,12 @@
      受游戏内置"天赋页保存"启发：每个板块（技能/装备特效/词条/宝石/仆从/天赋/符文）
      独立保存多个命名方案；总配置方案 = 各板块各选一个预设的组合。
      数据结构：{ skills:[{id,name,ts,data}], effects:[...], ... } */
+  /* 板块 = 「一个系统一个落点」。传奇身份长在装备上，所以没有独立的「装备特效」板块：
+     装备板块（gearBuild，含 leg）本身就包含数值 + 传奇 + 宝石孔位以外的全部信息。 */
   const KEY_BLOCKS = 'deskrawl.lab.blocks.v1';
-  const BLOCK_KINDS = ['skills', 'effects', 'affix', 'gems', 'minion', 'talents', 'runes'];
+  const BLOCK_KINDS = ['skills', 'affix', 'gems', 'minion', 'talents', 'runes'];
   const BLOCK_LABEL = {
-    skills: '技能配置', effects: '装备特效', affix: '装备词条', gems: '宝石镶嵌',
+    skills: '技能配置', affix: '装备（12 件 + 传奇）', gems: '宝石镶嵌',
     minion: '仆从配置', talents: '天赋页', runes: '符文页'
   };
   const bid = () => 'b' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);

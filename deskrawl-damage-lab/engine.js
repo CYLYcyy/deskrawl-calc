@@ -156,8 +156,18 @@ window.Engine = (function () {
   function gemsToMods(cfg, s) {
     const G = D.GEMS;
     if (!G || !cfg.gems) return;
+    // 未装备的部位不能白拿宝石：以装备台账里真正穿着的槽位为准
+    const worn = {};
+    let hasSlots = false;
+    if (cfg.gearBuild && Array.isArray(cfg.gearBuild.slots) && cfg.gearBuild.slots.length) {
+      hasSlots = true;
+      cfg.gearBuild.slots.forEach(it => {
+        if (it && !it.none && !it.unequipped && it.slot != null) worn[it.slot] = true;
+      });
+    }
     const gemDR = {};
     for (const slot in cfg.gems) {
+      if (hasSlots && !worn[+slot]) continue;
       const list = cfg.gems[slot];
       if (!Array.isArray(list)) continue;
       const cap = G.SLOT_CAP[slot] || 0;
@@ -187,10 +197,18 @@ window.Engine = (function () {
     s.gemDR = gemDR;
   }
 
-  /* 把一套 mods 的数值标量累加进另一套（用于仆从装备并入玩家属性池） */
+  /* 把一套 mods 的数值标量累加进另一套（目前只用于"仆从装备并入玩家属性池"）。
+     注意乘法恒等字段（emptyMods 里默认 1 的）：它们不能相加——1+1 会把武器伤害直接翻倍。
+     这类字段从来不由装备/词条提供，遇到就跳过。 */
+  const MULT_IDENTITY_KEYS = { weaponDamageMult: 1 };
   function addMods(target, src) {
     for (const k in src) {
+      if (MULT_IDENTITY_KEYS[k] === 1) continue;
       if (k === 'vs') { for (const v in src.vs) target.vs[v] = (target.vs[v] || 0) + src.vs[v]; }
+      else if (k === 'ability' || k === 'flags' || k === 'cdEle' || k === 'ccEle' || k === 'cdVs' || k === 'ccVs' || k === 'cdAbility' || k === 'perSummon') {
+        // 非数值桶：仆从装备不产生这些，跳过避免把对象相加成 NaN
+        continue;
+      }
       else if (typeof src[k] === 'number') target[k] = (target[k] || 0) + src[k];
     }
   }
@@ -249,7 +267,13 @@ window.Engine = (function () {
   }
 
   /* 汇总：装备 + 天赋 + 套装 + 传奇 + 仆从 */
-  function aggregate(cfg) {
+  function aggregate(cfgIn) {
+    /* 纯函数式口径：符文会往 cfg.skillLevels 里**累加**技能等级（applyRunes 里
+       `base = cfg.skillLevels[id] || 10` 再 +add），如果直接写调用方的对象，
+       同一个 cfg 被反复 simulate（组合求解、词条边际、自动天赋）时等级会一遍遍叠加，
+       dps 越算越高——求解器的"最优解"就会是个算飞的假数字。
+       这里统一复制一层，外部 cfg 保持只读。 */
+    const cfg = Object.assign({}, cfgIn, { skillLevels: Object.assign({}, (cfgIn && cfgIn.skillLevels) || {}) });
     const c = CLASSES[cfg.classKey];
     // B1: 装备可由 affix.js 按 gearBuild 生成；缺模块/无 gearBuild 时走原 preset（cfg.gear）
     const gear = resolveGear(cfg);
@@ -311,7 +335,8 @@ window.Engine = (function () {
          未展开倍率，故主动技能【不计入 DPS】，仅作机制标注展示（避免伪造数字）。
        - 【协同被动槽】：10 星主仆从可额外带一个"已培养至 10 级的其他仆从的被动"
          （用户实测机制），按真源 Stat/Value 以固定 10 级值注入：Base+PerLevel×9。
-       - 【仆从装备】：5 级解锁，词条走 gearBuild（无宝石孔），属性并入玩家属性池。
+       - 【仆从装备】：训练 **5 星**解锁（缰绳不解锁），独立单槽、不分部位、无主副词条之分；
+         词条从合并池取（稀有 2 条 / 传奇 3 条），走 gearBuild（无宝石孔），属性并入玩家属性池。
          不再有编造的"攻击型/辅助型/守护型"三类增益。 */
     const min = D.MINIONS.find(x => x.id === cfg.minionId);
     let minionInfo = null;
@@ -322,7 +347,8 @@ window.Engine = (function () {
       const reins = cfg.minionReins ? MM.reinsBonus : 0;
       const inherited = !!cfg.inheritedSkill;
       const eff = inherited ? 10 : skillLv + reins;
-      const stars = Math.max(1, Math.min(10, cfg.minionStars != null ? cfg.minionStars : 10));
+      // 星级 = 训练等级：这是唯一真源，不再有独立的 minionStars 字段（同一实体两个写入口会互相打脸）
+      const stars = trainLv;
 
       // 主仆从被动 base
       const bonus = JSON.parse(JSON.stringify(min.bonus || {}));
@@ -338,10 +364,10 @@ window.Engine = (function () {
         mergeMods(s, extra);
       }
 
-      // 协同被动槽：需主仆从有效技能等级 ≥10（玩家称"10星"）；cfg.minionSynergy = { slave, stat }
+      // 协同被动槽：只看**训练星级** ≥10。缰绳只加技能/被动数值，不解锁任何槽位（用户实测）。
       let synergyInfo = null;
       const syn = cfg.minionSynergy;
-      if (eff >= 10 && syn && syn.stat != null) {
+      if (stars >= (MM.synergyStar || 10) && syn && syn.stat != null) {
         const MD = getMinionData();
         const cand = MD && (MD.PASSIVES || []).find(p => p.stat === syn.stat && (!syn.slave || p.slave === syn.slave));
         if (cand) {
@@ -351,13 +377,18 @@ window.Engine = (function () {
         }
       }
 
-      // 仆从装备（5 级解锁）：优先 gearBuild，属性并入玩家属性池
+      // 仆从装备（5 星解锁，缰绳不提前解锁）：优先 gearBuild，属性并入玩家属性池
       let minionGearLabel = null;
-      if (trainLv >= MM.gearStar && cfg.minionGearBuild) {
+      const gearOpen = trainLv >= MM.gearStar || cfg.minionGearForce === true;
+      if (gearOpen && cfg.minionGearBuild) {
         const AF = getAffixMath();
         if (AF && typeof AF.buildGear === 'function') {
           try {
-            const mg = AF.buildGear(Object.assign({}, cfg, { gearBuild: cfg.minionGearBuild }));
+            /* 关键：拼仆从装备时必须把面板清空。
+               buildGear 会先把 cfg.gear（角色面板）当作基数写进 out，再叠词条；
+               仆从装备没有"面板"这一层，若沿用玩家面板，gearToMods 会把这些面板值
+               再加一遍 = 玩家面板被双计（且随仆从装备解锁凭空暴涨）。 */
+            const mg = AF.buildGear(Object.assign({}, cfg, { gearBuild: cfg.minionGearBuild, gear: {} }));
             if (mg) { addMods(s, gearToMods(mg, cfg)); minionGearLabel = 'custom'; }
           } catch (e) { /* 缺模块/数据异常时跳过 */ }
         }
@@ -369,7 +400,7 @@ window.Engine = (function () {
 
       minionInfo = {
         id: min.id, name: min.name, level: trainLv, skillLevel: skillLv, eff, stars, inherited,
-        gear: trainLv >= MM.gearStar ? (minionGearLabel || 'none') : null,
+        gear: gearOpen ? (minionGearLabel || 'none') : null,
         synergy: synergyInfo, ability: ability || []
       };
     }
@@ -391,7 +422,10 @@ window.Engine = (function () {
     }
     if (s.flags.flame_ground) s.ability['w_flame'] = (s.ability['w_flame'] || 0) + 90;
     if (s.flags.forge) { s.strong += 75; s.costRed += 20; }
-    if (s.flags.arcane_exposure) { s.vs.vulnerable += 150; cfg._vulnBonus = (cfg._vulnBonus || 0) + 0.35; }
+    /* 注意：这里绝不能写回 cfg（旧版 cfg._vulnBonus += 0.35 会污染调用方的 cfg：
+       同一个 cfg 被反复 simulate 时累加，求解器/批量试算就会越算越高）。
+       simulate 必须是纯函数式只读入参。 */
+    if (s.flags.arcane_exposure) { s.vs.vulnerable += 150; s.vulnBonus = (s.vulnBonus || 0) + 0.35; }
     if (s.flags.shatter) { s.cc += 50 * (cfg._freezeUptime || 0.2); s.cd += 250 * (cfg._freezeUptime || 0.2); }
     if (s.flags.mirror_steps) s.physical += 60 * (cfg._dodgeUptime || 0.15);
     if (s.flags.ghost_chain) s.basic += 33;

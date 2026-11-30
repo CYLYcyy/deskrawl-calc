@@ -130,7 +130,17 @@
    "reinsBonus": 5,
    "gearStar": 5,
    "synergyStar": 10,
-   "source": "Deskrawl-Reverse 1.0.4 SlaveData.json（Abilities/Passives）+ gaugedb 1.1.11 补丁说明"
+   "reinsNoUnlock": true,
+   "gear": {
+    "single": true,
+    "mainAffix": false,
+    "rarities": {
+     "rare": 2,
+     "legendary": 3
+    },
+    "note": "单槽 · 无主词条 · 传奇 3 条 / 稀有 2 条"
+   },
+   "source": "Deskrawl-Reverse 1.0.4 SlaveData/ItemData + 用户实测 2026-11-30"
   },
   "legendaries": 70,
   "minions": 39,

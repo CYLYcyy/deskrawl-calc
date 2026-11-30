@@ -225,6 +225,39 @@ for (const k in SLOT_POOLS) {
 // 结构化的完整池（含主/副/孔），供不需要数组兼容写法的调用方使用
 const SLOT_POOLS_DETAIL = JSON.parse(JSON.stringify(SLOT_POOLS));
 
+/* 仆从装备（真源 ItemData：RareMinionGear1–3 / LegendaryMinionGear1）
+   - 独立单槽，不分部位；
+   - **没有主词条**：所有词条同权，从合并池随机（无主/副之分，仅用于计算平伤/回复之类的落桶）；
+   - 只有稀有 / 传奇两档；传奇 3 条（用户游戏内实测），稀有 2 条（按档位推算，待实测）。
+   合并池 = 全部人物部位的 主池 ∪ 副池（去重）。武器白字 stat20 不是仆从装备词条，排除。 */
+const MINION_GEAR = {
+  single: true,
+  mainAffix: false,
+  rarities: {
+    rare:      { name: '稀有', affixes: 2, support: true, note: '2 条 · 待实测' },
+    legendary: { name: '传奇', affixes: 3, support: true, note: '3 条 · 用户实测' },
+    ancient:   { name: '远古传奇', affixes: 3, support: true, note: '传奇基底满掷 1.15' }
+  },
+  note: '单槽 · 不分部位 · 无主词条 · 传奇 3 条 / 稀有 2 条'
+};
+const MINION_PRIMARY = (() => {
+  const out = [];
+  Object.keys(SLOT_POOLS).forEach(k => {
+    if (+k === 11) return;
+    (SLOT_POOLS[k] || []).forEach(st => { if (st !== 20 && out.indexOf(st) < 0) out.push(st); });
+  });
+  return out;
+})();
+const MINION_SECONDARY = (() => {
+  const out = [];
+  Object.keys(SLOT_POOLS).forEach(k => {
+    if (+k === 11) return;
+    (SLOT_POOLS[k].secondary || []).forEach(st => { if (out.indexOf(st) < 0) out.push(st); });
+  });
+  return out;
+})();
+const MINION_POOL = MINION_PRIMARY.concat(MINION_SECONDARY.filter(st => MINION_PRIMARY.indexOf(st) < 0));
+
 /* Divine / Ancient Divine 固定词条（GEAR_RESEARCH §3.7，A 级； Ancient 基础属性完全相同）
    value:null 表示真源只有属性名、无数值（D 级 TODO，禁止用公式外推）。 */
 const DIVINE_FIXED = {
@@ -311,7 +344,15 @@ function buildGear(cfg) {
         if (TYPE[stat] === primaryType) out.type += v;
         break;
       case 62: out.dot += v; break;
-      case 35: case 36: out.regen += v; break; case 37: out.costRed += v; break;
+      /* 35 击杀回蓝 / 36 生命回复 是生存与资源词条，**不是**每秒法力回复：
+         旧实现把它们加进 regen，会让「生命回复」变成回蓝、凭空多放技能。
+         11 击中回血 / 12 击杀回血 更不是平伤，旧实现加进 flat 直接虚增武器伤害。
+         这些一律只进 other（展示层），不参与 DPS。 */
+      case 11: out.other['击中回血'] = (out.other['击中回血'] || 0) + v; break;
+      case 12: out.other['击杀回血'] = (out.other['击杀回血'] || 0) + v; break;
+      case 35: out.other['击杀回蓝'] = (out.other['击杀回蓝'] || 0) + v; break;
+      case 36: out.other['生命回复'] = (out.other['生命回复'] || 0) + v; break;
+      case 37: out.costRed += v; break;
       case 20: out.weaponDamage = v; out.dps = v * out.speed; break;
       default:
         if (ELE[stat]) {
@@ -323,7 +364,9 @@ function buildGear(cfg) {
   };
 
   (gb.slots || []).forEach(sl => {
-    if (!sl || sl.slot == null) return;
+    // 未装备：不产生任何数值。卸下不只是不显示，必须真的退出计算。
+    if (!sl || sl.none || sl.unequipped) return;
+    if (sl.slot == null && !sl.minion) return;
     const rar = sl.rarity || baseRarity;
     const ilvl = sl.ilvl != null ? Number(sl.ilvl) : baseIlvl;
     // 神圣：每件独立查固定表，固定词条数按表，绝不是 4 主 + 1 副
@@ -340,26 +383,27 @@ function buildGear(cfg) {
     const ancient = rar === "ancient" || sl.ancient === true;
     const effRarity = (black || ancient) ? "legendary" : rar;
     const roll = sl.roll != null ? sl.roll : ((black || ancient) ? 1.15 : 1.0);
-    const pool = SLOT_POOLS[sl.slot];
     const addStat = (stat, secondary) => {
       if (stat == null || PER_LEVEL[stat] == null) return;
       if (!secondary && cbit && CLASS_EXCLUDE[stat] && (CLASS_EXCLUDE[stat] & cbit)) return;
       applyValue(stat, affixValue(ilvl, effRarity, stat, roll));
     };
+    // 仆从装备：单槽，词条同权，不走部位池/主副结构
+    if (sl.minion) {
+      (sl.affixes || sl.main || []).forEach(st => {
+        addStat(st, MINION_SECONDARY.indexOf(st) >= 0 && MINION_PRIMARY.indexOf(st) < 0);
+      });
+      return;
+    }
+    const pool = SLOT_POOLS[sl.slot];
     if (pool && pool.length) {
       (sl.main || []).forEach(st => {
         if (pool.indexOf(st) < 0) out.other.poolWarning = (out.other.poolWarning || "") + "slot" + sl.slot + ":" + st + " ";
         addStat(st, false);
       });
     }
-    // 次级词缀不做职业过滤（反编译 gu.dxf）；11/12 是平伤，15-17/41 仅展示
-    (sl.secondary || []).forEach(st => {
-      const v = affixValue(ilvl, effRarity, st, roll);
-      if (st === 11 || st === 12) out.flat += v;
-      else if (st === 15 || st === 16 || st === 17 || st === 41) {
-        const sk = STAT_NAMES[st]; out.other[sk] = (out.other[sk] || 0) + v;
-      } else addStat(st, true);
-    });
+    // 次级词缀不做职业过滤（反编译 gu.dxf）
+    (sl.secondary || []).forEach(st => addStat(st, true));
   });
   return out;
 }
@@ -422,6 +466,7 @@ function buildFullGear(targetIlvl, rarity, cls, element, primaryType, roll) {
   return { gearBuild, parts };
 }
 
-const API = { RARITY_BONUS, RARITY_MODEL, SLOT_ORDER_FULL, PER_LEVEL, PERCENT_STATS, STAT_NAMES, affixValue, CLASS_EXCLUDE, SLOT_POOLS, SLOT_POOLS_DETAIL, DIVINE_FIXED, CLASS_BITS, buildGear, buildFullGear };
+const API = { RARITY_BONUS, RARITY_MODEL, SLOT_ORDER_FULL, PER_LEVEL, PERCENT_STATS, STAT_NAMES, affixValue, CLASS_EXCLUDE, SLOT_POOLS, SLOT_POOLS_DETAIL, DIVINE_FIXED, CLASS_BITS, buildGear, buildFullGear,
+  MINION_GEAR, MINION_POOL, MINION_PRIMARY, MINION_SECONDARY };
 if (typeof window !== "undefined") window.AffixMath = API;
 else globalThis.AffixMath = API;
