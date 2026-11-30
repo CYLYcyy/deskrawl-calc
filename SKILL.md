@@ -59,14 +59,20 @@ agent_created: true
 
 **静电 × 易伤结构**：真源是两种不同 Behavior（`DamageAmplificationBehavior` vs `VulnerableBehavior`），无合并证据。默认**加算**，`--taken-mode multiply` 做敏感性对照。回答时说明口径，不武断断言。
 
-## 四、两条口径绝不混用
+## 四、两条口径绝不混用（用户 2026-11-30 重申为最高优先级红线）
 
-| 口径 | 用在哪 | 算法 |
-| --- | --- | --- |
-| 周期期望 / 秒伤 | "这套构筑打这个场景平均每秒多少" | 条件伤按对敌模型里的**时间占比**加权 |
-| 单跳伤害 | "这一发打多少" | 不摊覆盖率，按命中瞬间目标是否带该状态取 0/1 |
+| 口径 | 用在哪 | 状态处理 | 用户确认 |
+| --- | --- | --- | --- |
+| 单跳伤害 | "这一发/这一段打多少" | **禁止乘任何覆盖率**。所有对敌状态（易伤/健康/受伤/减速/定身/远距/精英）、所有状态层数（静电/脆裂）、暴击与否，一律取命中瞬间 0/1，且**必须由用户逐个确认** | 必须主动提问确认；不得静默用默认全开 |
+| 周期期望 / 秒伤 | "这套构筑打这个场景平均每秒多少" | 基于对敌模型，所有状态按实际情况与游戏机制取**简化覆盖率**（易伤/健康/受伤/减速/定身/远距/静电层数/脆裂层数…全部同样处理），不是只处理易伤 | 覆盖率由用户可见、可改 |
 
-回答单跳（`--hit`、`hitZones`）用瞬时；回答秒伤、词条收益、循环期望用周期。不说"45% 易伤覆盖 = 这发吃 45% 易伤"，也不说"这发暴击所以秒伤翻倍"。
+- 单跳口径：`--hit` 输出默认瞬时（`stateWeight` 各项置 1），但**回答前必须向用户确认目标当时实际带哪些状态**，未确认不得直接给数。
+- 周期口径：`simulate` 用 `cfg.*Uptime` / `enemy.*Uptime`；这些字段必须在前端**状态区**与**覆盖率区**分开显眼展示、均可修改。`simulate` 返回 `vulnUptimeActual`（技能轴实际打出的易伤时间占比）与 `vulnUptimeModel`（模型假设值）供校准；`vulnUptimeActual` **仅供诊断，不参与伤害计算**，周期侧易伤恒取模型值。
+- 不说"45% 易伤覆盖 = 这发吃 45% 易伤"，也不说"这发暴击所以秒伤翻倍"。
+- **分段伤害**：多段技能各段独立跳字，元素乘区按各段自身元素分开算；`hitZones.parts[].zones` 逐段完整乘区链，`--hit` 文本面板逐段打印。**禁止把同目标双元素与周围溅射混为一个字段**：`extraElement`=同目标副元素（无条件生效、各元素独立乘区），`splash`=周围溅射（主目标不吃）。
+- **引导技能**：`resolveHits(ab)` 纯函数从 `channel.dur/interval` 推导段数，不写回 data 对象（旧 `findAb._prep` 副作用已移除）。每跳独立判暴击、独立叠静电；**易伤为整次施法判定一次**（用户 2026-11-30 拍板）。
+- **多目标与多段**：`spread:true`=分布型（闪电风暴 3 下随机分布，对单集中 3 下、对多分散到不同目标，总伤害不随目标数放大）；默认=每目标型（AOE 每目标各吃满 hits）。禁止把"多目标"存成 `hits` 造成双计数。飞刀弹幕/奥术箭雨是否属分布型**待实测**，暂保持默认。
+- **回归纪律**：改引擎前后跑 `node agent/tools/baseline.mjs --compare baseline-before.json`，逐项确认 diff 均在预期内。
 
 ## 五、算数优先用工具
 
@@ -81,7 +87,8 @@ node deskrawl-damage-lab/agent/tools/calc.mjs --class warrior --runes RareRune_W
 node deskrawl-damage-lab/agent/tools/calc.mjs --class warrior --affix weapon                               # 词条边际 Top8
 node deskrawl-damage-lab/agent/tools/calc.mjs --class monk --json                                           # 机器可读
 node deskrawl-damage-lab/agent/tools/calc.mjs --check                                                       # 自洽校验（必须 PASS）
-python3 deskrawl-damage-lab/agent/tools/cross_validate.py                                                   # 双引擎乘区交叉校验
+node deskrawl-damage-lab/agent/tools/baseline.mjs --compare deskrawl-damage-lab/baseline-before.json       # 改动前后 DPS/乘区回归（diff 需逐项确认）
+python3 deskrawl-damage-lab/agent/tools/cross_validate.py                                                   # 双引擎乘区交叉校验（缺 deskrawl_calc 依赖时跳过）
 ```
 
 `--help` 看全部参数。`--check` PASS 是回答数值问题的前置条件。

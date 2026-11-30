@@ -148,12 +148,12 @@ window.DESKRAWL_DATA = (function () {
       { id: 's_fireball', name: '火球术', ele: 'fire', pct: 102, perLevel: 3.0, mana: 9, tags: ['aoe'], text: '小范围爆炸。' },
       { id: 's_ice', name: '寒冰碎片', ele: 'cold', pct: 170, perLevel: 5.0, mana: 9, tags: ['single'], text: '单发最高基础倍率。' },
       { id: 's_electro', name: '电弧', ele: 'lightning', pct: 92, perLevel: 2.5, mana: 9, tags: ['aoe'], text: '扇形命中前方全部敌人。' },
-      { id: 's_flamelight', name: '烈焰闪电', ele: 'lightning', pct: 88, perLevel: 2.5, extra: { ele: 'fire', pct: 80 }, mana: 9, tags: ['single'], text: '同时造成 80% 火焰 + 90% 闪电。' }
+      { id: 's_flamelight', name: '烈焰闪电', ele: 'lightning', pct: 88, perLevel: 2.5, extraElement: { ele: 'fire', pct: 80 }, mana: 9, tags: ['single'], text: '同一目标同时造成 88% 闪电 + 80% 火焰，各自元素乘区独立结算、分开跳字（用户 2026-11-30 裁定）。' }
     ],
     strongs: [
       { id: 's_breath', name: '烈焰吐息', ele: 'fire', pct: 234, perLevel: 6.0, mana: 65, cd: 1.5, tags: ['aoe'], text: '直线火焰并点燃。' },
       { id: 's_icemeteor', name: '冰陨石', ele: 'cold', pct: 83, perLevel: 2.0, mana: 80, cd: 4, channel: { dur: 3, interval: 0.5 }, tags: ['aoe', 'field'], text: '留下 3 秒冰霜领域，每 0.5 秒一跳。' },
-      { id: 's_storm', name: '闪电风暴', ele: 'lightning', pct: 217, perLevel: 7.5, hits: 3, mana: 50, tags: ['aoe'], text: '随机打击 3 个敌人。' },
+      { id: 's_storm', name: '闪电风暴', ele: 'lightning', pct: 217, perLevel: 7.5, hits: 3, spread: true, mana: 50, tags: ['aoe'], text: '随机打击 3 个敌人。3 下随机分布：对单集中 3 下，对多分散到不同目标，总伤害不随目标数放大（用户 2026-11-30 实测裁定）。' },
       { id: 's_frostbeam', name: '寒冰射线', ele: 'cold', pct: 78, perLevel: 2.0, mana: 45, cd: 3.3, channel: { dur: 3, interval: 0.5 }, tags: ['aoe', 'channel'], text: '引导 3 秒，每 0.5 秒一跳。' }
     ],
     specials: [
@@ -217,7 +217,7 @@ window.DESKRAWL_DATA = (function () {
       { id: 'm_chi', name: '真气弹', ele: 'physical', pct: 117, perLevel: 3.0, mana: 7, tags: ['single'], text: '第三发回血。' }
     ],
     strongs: [
-      { id: 'm_judgment', name: '神圣裁决', ele: 'lightning', pct: 508, perLevel: 12.0, extra: { ele: 'lightning', pct: 140 }, mana: 45, tags: ['single'], text: '主目标 520% + 周围 140% 闪电。' },
+      { id: 'm_judgment', name: '神圣裁决', ele: 'lightning', pct: 508, perLevel: 12.0, splash: { ele: 'lightning', pct: 140 }, mana: 45, tags: ['single'], text: '主目标 508% + 周围 140% 闪电；周围伤害只打周围、主目标不吃（用户 2026-11-30 裁定）。' },
       { id: 'm_lunge', name: '穿刺突进', ele: 'physical', pct: 234, perLevel: 6.0, mana: 32, tags: ['aoe'], text: '直线穿透。' },
       { id: 'm_staff', name: '旋风棍', ele: 'physical', pct: 92, perLevel: 2.5, hits: 2, mana: 75, cd: 1, tags: ['aoe'], text: '两道龙卷，各 95%。' },
       { id: 'm_palms', name: '金掌', ele: 'physical', pct: 223, perLevel: 7.0, mana: 40, cd: 1, tags: ['aoe'], text: '双掌穿透并击退。' }

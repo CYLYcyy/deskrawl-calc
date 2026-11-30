@@ -307,15 +307,32 @@ if (arg('hit')) {
   const lvNote = lv != null ? ` @${lv}级` : '';
   const shownPct = lv != null ? +(ab.pct + (lv - 10) * (ab.perLevel || 0)).toFixed(2) : ab.pct;
   const zoneLabel = hitCoverage ? '周期口径（覆盖率加权，非单跳瞬时）' : '瞬时口径（条件项按命中瞬间 0/1）';
-  if (has('json')) { console.log(JSON.stringify({ skill: ab.name, pct: shownPct, zoneMode: hitCoverage ? 'coverage' : 'instant', hits: z.hits, total: z.total, zones: z.zones }, null, 1)); process.exit(0); }
+  if (has('json')) { console.log(JSON.stringify({ skill: ab.name, pct: shownPct, zoneMode: hitCoverage ? 'coverage' : 'instant', hits: z.hits, total: z.total, zones: z.zones, parts: z.parts }, null, 1)); process.exit(0); }
   console.log(`\n${ab.name}${lvNote} · ${shownPct}%${z.hits > 1 ? ' × ' + z.hits + ' 段' : ''} · ${c.element}`);
   console.log(`  口径：${zoneLabel}\n`);
-  let acc = z.zones[0].value;
-  z.zones.forEach((x, i) => {
-    if (i) acc *= x.mult;
-    console.log(`  ${x.name.padEnd(12, '　')} ×${x.mult.toFixed(3).padStart(7)}　${fmt(acc).padStart(12)}   ${x.note}`);
-  });
-  console.log(`\n  单跳期望 ${fmt(z.total)}　（约 ×${(z.total / agg.weaponDamage).toFixed(1)} 武器伤害）`);
+  const ELE_NAME = { physical: '物理', fire: '火焰', cold: '冰霜', lightning: '闪电', poison: '毒素', arcane: '奥术' };
+  const parts = z.parts && z.parts.length ? z.parts : [];
+  // 多元素/分段技能：每一段独立跳字、独立元素乘区，逐段打印
+  if (parts.length > 1) {
+    parts.forEach((part, pi) => {
+      console.log(`  ── 第 ${pi + 1} 段 · ${ELE_NAME[part.ele] || part.ele} ${part.pct}%　单段 ${fmt(part.value)} ──`);
+      let acc = part.zones[0].value;
+      part.zones.forEach((x, i) => {
+        if (i) acc *= x.mult;
+        console.log(`  ${x.name.padEnd(12, '　')} ×${x.mult.toFixed(3).padStart(7)}　${fmt(acc).padStart(12)}   ${x.note}`);
+      });
+      console.log('');
+    });
+    console.log(`  各段合计（每次施法） ${fmt(z.total)}　（约 ×${(z.total / agg.weaponDamage).toFixed(1)} 武器伤害）`);
+    console.log(`  注：多段按各自元素独立结算乘区；此处为期望值，实际逐跳独立判定暴击与静电。`);
+  } else {
+    let acc = z.zones[0].value;
+    z.zones.forEach((x, i) => {
+      if (i) acc *= x.mult;
+      console.log(`  ${x.name.padEnd(12, '　')} ×${x.mult.toFixed(3).padStart(7)}　${fmt(acc).padStart(12)}   ${x.note}`);
+    });
+    console.log(`\n  单跳期望 ${fmt(z.total)}　（约 ×${(z.total / agg.weaponDamage).toFixed(1)} 武器伤害）`);
+  }
   if (c.takenMode === 'multiplicative') console.log('  口径：静电 × 易伤【相乘】（敏感性对照，非系统默认）');
   console.log('');
   process.exit(0);

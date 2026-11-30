@@ -548,6 +548,18 @@ window.Engine = (function () {
 
   function stateOn(state, ctx) { return stateWeight(state, ctx) > 0; }
 
+  /* 段数解析（纯函数，不修改源数据）：显式 hits 优先；引导技能按 dur/interval 推导。
+     旧实现在 findAb 里写回 a.hits 并置 _prep，导致未走 findAb 的调用（如 --hit 冷启动）
+     读到 hits=1，同一技能在 simulate 预热后读到 6，差 6~8 倍。此处统一为按需推导。 */
+  function resolveHits(ab) {
+    if (!ab) return 1;
+    if (ab.hits != null) return Math.max(1, ab.hits);
+    if (ab.channel && ab.channel.interval > 0) {
+      return Math.max(1, Math.round(ab.channel.dur / ab.channel.interval));
+    }
+    return 1;
+  }
+
   function critChance(agg, ab, ele, ctx) {
     let cc = agg.cc + (agg.ccEle[ele] || 0);
     if (ab.type === 'basic') cc += agg.ccBasic;
@@ -632,15 +644,18 @@ window.Engine = (function () {
     };
   }
 
-  /* 单次命中期望（含多段与双元素） */
-  function hitZones(agg, ab, ctx) {
+  /* 单次命中期望（含多段与双元素）。
+     pctOverride：可选，用于 splash 等"同一技能不同目标吃不同倍率"的场景。 */
+  function hitZones(agg, ab, ctx, pctOverride) {
     // B2: 技能按 cfg.skillLevels 成长（N=10 时等价于原 ab.pct，保持向后兼容）
-    const pct = pctAtLevel(ab, agg._cfg, ab.id);
+    const pct = pctOverride != null ? pctOverride : pctAtLevel(ab, agg._cfg, ab.id);
     if (!pct) return { total: 0, hits: 0, zones: [], cc: 0, cd: 0, parts: [] };
     const wd = wdOf(agg);
     const parts = [{ ele: ab.ele, pct }];
-    if (ab.extra && (ctx.count || 1) > 1) {
-      parts.push({ ele: ab.extra.ele, pct: pctAtLevel({ pct: ab.extra.pct, perLevel: ab.extra.perLevel }, agg._cfg, ab.id) });
+    // 同目标双元素：无条件作为独立一段，各元素乘区分开算、分开跳字。
+    // 旧字段 extra 已拆为 extraElement（同目标）与 splash（周围溅射，不吃主目标）。
+    if (ab.extraElement) {
+      parts.push({ ele: ab.extraElement.ele, pct: pctAtLevel({ pct: ab.extraElement.pct, perLevel: ab.extraElement.perLevel }, agg._cfg, ab.id) });
     }
     let per = 0;
     let zones = null;
@@ -649,14 +664,16 @@ window.Engine = (function () {
       const z = zoneSet(agg, ab, ctx, p.ele, p.pct);
       const v = wd * (p.pct / 100) * z.attr * z.ele * z.crit * z.vs * z.type * z.ab * z.taken * (1 - z.mit);
       if (!zones) zones = z.list;
-      partInfo.push({ ele: p.ele, pct: p.pct, value: v });
+      // 每段独立跳字、独立元素乘区：把该段的完整乘区链随段返回，供 UI/CLI 逐段展示
+      partInfo.push({ ele: p.ele, pct: p.pct, value: v, zones: z.list });
       per += v;
     }
-    return { total: per * (ab.hits || 1), perHit: per, hits: ab.hits || 1, zones, cc: zones ? 0 : 0, parts: partInfo };
+    const hits = resolveHits(ab);
+    return { total: per * hits, perHit: per, hits, zones, cc: zones ? 0 : 0, parts: partInfo };
   }
 
-  function hitDamage(agg, ab, ctx) {
-    return hitZones(agg, ab, ctx).total;
+  function hitDamage(agg, ab, ctx, pctOverride) {
+    return hitZones(agg, ab, ctx, pctOverride).total;
   }
 
   function dotTick(agg, dot, ctx) {
@@ -783,6 +800,7 @@ window.Engine = (function () {
       vulnUntil: 0,
       stacks: { fist: 0, fistUntil: 0, focus: 0, charge: 0 },
       castLock: 0,
+      vulnActiveTime: 0,
       total: 0,
       taken: 0,
       byAb: {},
@@ -824,11 +842,11 @@ window.Engine = (function () {
       return ctx;
     }
 
-    function doHit(ab, mult) {
+    function doHit(ab, mult, pctOverride) {
       const c2 = enemyState();
       c2.buffCc = buffSum('cc');
       c2.buffCd = buffSum('cd');
-      let d = hitDamage(agg, ab, c2) * (mult || 1);
+      let d = hitDamage(agg, ab, c2, pctOverride) * (mult || 1);
 
       // 附加元素伤害（如北境巨人之斧：每次基础攻击附带 50% 冰霜）
       if (ab.type === 'basic' && agg.basicExtra) {
@@ -838,7 +856,7 @@ window.Engine = (function () {
       if ((ab.type === 'basic' || ab.type === 'strong') && buffSum('mirror')) d *= 1 + buffSum('mirror');
       st.total += d;
       const info = abInfo(ab.id);
-      info.dmg += d; info.hits += (ab.hits || 1);
+      info.dmg += d; info.hits += resolveHits(ab);
       st.targetHp -= d;
       if (st.targetHp <= 0) st.targetHp = 0;
 
@@ -865,6 +883,30 @@ window.Engine = (function () {
       return t;
     }
 
+    /* 多段技能的两种语义（用户 2026-11-30 裁定）：
+       - spread=true「分布型」：hits 是固定总段数，随机分配到目标。对单=N 段集中在 1 个目标，
+         对多=分散到多个目标，**总伤害不随目标数放大**。例：闪电风暴 3 下。
+       - 默认「每目标型」：每个目标各吃满 hits 段（AOE 每个敌人都受全套伤害）。
+       spread 分支只调一次 doHit，命中段数由 ab.hits 决定，不乘 targets。 */
+    function dealMultiHit(ab, mult) {
+      const targets = targetsFor(ab);
+      if (ab.spread) {
+        // 分布型：固定总段数，不随目标数放大
+        doHit(ab, mult || 1);
+        return;
+      }
+      if (ab.splash) {
+        // 溅射型：主目标吃主倍率，周围目标吃 splash 倍率（主目标不吃 splash）。
+        // tags=single 的技能 targetsFor 返回 1，但溅射仍按敌人数量波及周围目标。
+        doHit(ab, mult || 1);
+        const sp = pctAtLevel(ab.splash, cfg, ab.id);
+        const splashTargets = Math.max(targets, Math.min(enemy.count, 6));
+        for (let i = 1; i < splashTargets; i++) doHit(ab, mult || 1, sp);
+        return;
+      }
+      for (let i = 0; i < targets; i++) doHit(ab, mult || 1);
+    }
+
     function applyDot(ab, dotOverride) {
       const dot = dotOverride || ab.dot;
       if (!dot) return;
@@ -888,8 +930,7 @@ window.Engine = (function () {
       st.events.push({ t: st.t, id: ab.id, kind: 'special' });
       abInfo(ab.id).casts++;
       if (pctAtLevel(ab, cfg, ab.id)) { // B2: 等级成长后的倍率大于 0 才结算
-        const targets = targetsFor(ab);
-        for (let i = 0; i < targets; i++) doHit(ab, 1);
+        dealMultiHit(ab, 1);
       }
       if (ab.dot) applyDot(ab);
       if (ab.vuln) st.vulnUntil = st.t + ab.vuln.dur;
@@ -945,8 +986,7 @@ window.Engine = (function () {
       st.events.push({ t: st.t, id: ab.id, kind: 'strong' });
       abInfo(ab.id).casts++;
       if (pctAtLevel(ab, cfg, ab.id)) { // B2
-        const targets = targetsFor(ab);
-        for (let i = 0; i < targets; i++) doHit(ab);
+        dealMultiHit(ab, 1);
       }
       if (ab.dot) applyDot(ab);
       if (ab.vuln) st.vulnUntil = st.t + ab.vuln.dur;
@@ -963,6 +1003,8 @@ window.Engine = (function () {
 
     for (let step = 0; step < duration / dt; step++) {
       st.t = step * dt;
+      // 诊断：技能轴实际打出的易伤窗口时长（供校准对敌模型的假设覆盖率，不参与伤害计算）
+      if (st.vulnUntil > st.t) st.vulnActiveTime += dt;
       // buff 过期
       st.buffs = st.buffs.filter(b => b.until > st.t);
       if (st.t > st.stacks.fistUntil) st.stacks.fist = 0;
@@ -1083,6 +1125,10 @@ window.Engine = (function () {
     return {
       agg, duration: elapsed, total: st.total, dps,
       dotDmg: st.dotDmg,
+      // 诊断值：技能轴实际打出的易伤时间占比（0~1）。仅用于校准对敌模型的假设覆盖率，
+      // 不参与伤害计算——周期侧易伤仍取 cfg.vulnUptime，遵守"单跳禁覆盖率/周期用模型覆盖率"口径。
+      vulnUptimeActual: st.vulnActiveTime / elapsed,
+      vulnUptimeModel: cfg.vulnUptime != null ? cfg.vulnUptime : 0.25,
       breakdown: st.byAb,
       casts: st.strongCasts,
       cycle,
@@ -1109,12 +1155,9 @@ window.Engine = (function () {
      （典型：冰法 6 件套后只带冰普攻，强攻/特殊技能全空）。 */
   function findAb(c, id, key) {
     if (id === null || id === undefined || id === '' || id === 'none') return null;
-    const a = (c[key] || []).find(x => x.id === id) || null;
-    if (a && a.channel && !a._prep) {
-      a.hits = Math.max(1, Math.round(a.channel.dur / a.channel.interval));
-      a._prep = true;
-    }
-    return a;
+    // 纯查找：不再写回 a.hits / a._prep。引导段数由 resolveHits 按需推导，
+    // 避免污染共享 data 对象导致 --hit 冷启动与 simulate 预热后口径不一致。
+    return (c[key] || []).find(x => x.id === id) || null;
   }
 
   /* 单发期望倍率（面板条件下，不含循环） */
@@ -1138,7 +1181,7 @@ window.Engine = (function () {
     };
     return [...c.basics, ...c.strongs, ...c.specials].map(ab => {
       const d = hitDamage(agg, ab, ctx);
-      const one = ab.hits ? d / ab.hits : d;
+      const one = d / resolveHits(ab);
       return {
         id: ab.id, name: ab.name, type: ab.type || (c.basics.includes(ab) ? 'basic' : c.strongs.includes(ab) ? 'strong' : 'special'),
         dmg: d, pct: (one / agg.weaponDamage) * 100, ele: ab.ele,

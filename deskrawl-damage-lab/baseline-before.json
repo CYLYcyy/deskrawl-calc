@@ -1,0 +1,479 @@
+{
+  "version": "1.1.11a",
+  "classes": {
+    "warrior": {
+      "dps": 128915.751667,
+      "cycle": 0.531532,
+      "casts": 112,
+      "breakdown": {
+        "w_val": {
+          "dmg": 464383.308626,
+          "hits": 79,
+          "casts": 79
+        },
+        "w_flame": {
+          "dmg": 7241555.002429,
+          "hits": 112,
+          "casts": 112
+        },
+        "w_hook": {
+          "dmg": 29006.788945,
+          "hits": 6,
+          "casts": 6
+        },
+        "w_molten": {
+          "dmg": 0,
+          "hits": 0,
+          "casts": 6
+        }
+      }
+    },
+    "sorcerer": {
+      "dps": 78216.323141,
+      "cycle": 1.978333,
+      "casts": 31,
+      "breakdown": {
+        "s_electro": {
+          "dmg": 767851.624616,
+          "hits": 79,
+          "casts": 79
+        },
+        "s_storm": {
+          "dmg": 3837757.917648,
+          "hits": 93,
+          "casts": 31
+        },
+        "s_elemental": {
+          "dmg": 0,
+          "hits": 0,
+          "casts": 2
+        },
+        "火元素": {
+          "dmg": 87369.846221,
+          "hits": 0,
+          "casts": 0
+        }
+      }
+    },
+    "hunter": {
+      "dps": 40354.691928,
+      "cycle": 2.312,
+      "casts": 26,
+      "breakdown": {
+        "h_poison": {
+          "dmg": 672167.99783,
+          "hits": 79,
+          "casts": 79
+        },
+        "h_steady": {
+          "dmg": 1592077.165975,
+          "hits": 26,
+          "casts": 26
+        },
+        "h_trap": {
+          "dmg": 116784.361115,
+          "hits": 2,
+          "casts": 2
+        },
+        "h_shock": {
+          "dmg": 40251.990779,
+          "hits": 3,
+          "casts": 3
+        }
+      }
+    },
+    "monk": {
+      "dps": 97833.889839,
+      "cycle": 1.826563,
+      "casts": 33,
+      "breakdown": {
+        "m_fist": {
+          "dmg": 1063966.82103,
+          "hits": 132,
+          "casts": 132
+        },
+        "m_judgment": {
+          "dmg": 4637029.33769,
+          "hits": 33,
+          "casts": 33
+        },
+        "m_orbs": {
+          "dmg": 169037.231616,
+          "hits": 16,
+          "casts": 4
+        },
+        "m_twin": {
+          "dmg": 0,
+          "hits": 0,
+          "casts": 3
+        }
+      }
+    }
+  },
+  "singleHitCold": {
+    "w_whirl": {
+      "clsKey": "warrior",
+      "name": "旋风斩",
+      "dataHits": null,
+      "channel": {
+        "dur": 3,
+        "interval": 0.4
+      },
+      "extra": null,
+      "hits": 1,
+      "perHit": 26443.888923,
+      "total": 26443.888923,
+      "parts": [
+        {
+          "ele": "physical",
+          "pct": 145,
+          "value": 26443.888923
+        }
+      ]
+    },
+    "w_rend": {
+      "clsKey": "warrior",
+      "name": "撕裂猛击",
+      "dataHits": 3,
+      "channel": null,
+      "extra": null,
+      "hits": 3,
+      "perHit": 23161.199263,
+      "total": 69483.59779,
+      "parts": [
+        {
+          "ele": "physical",
+          "pct": 127,
+          "value": 23161.199263
+        }
+      ]
+    },
+    "s_flamelight": {
+      "clsKey": "sorcerer",
+      "name": "烈焰闪电",
+      "dataHits": null,
+      "channel": null,
+      "extra": {
+        "ele": "fire",
+        "pct": 80
+      },
+      "hits": 1,
+      "perHit": 30335.323392,
+      "total": 30335.323392,
+      "parts": [
+        {
+          "ele": "lightning",
+          "pct": 88,
+          "value": 30335.323392
+        }
+      ]
+    },
+    "s_icemeteor": {
+      "clsKey": "sorcerer",
+      "name": "冰陨石",
+      "dataHits": null,
+      "channel": {
+        "dur": 3,
+        "interval": 0.5
+      },
+      "extra": null,
+      "hits": 1,
+      "perHit": 15136.846763,
+      "total": 15136.846763,
+      "parts": [
+        {
+          "ele": "cold",
+          "pct": 83,
+          "value": 15136.846763
+        }
+      ]
+    },
+    "s_storm": {
+      "clsKey": "sorcerer",
+      "name": "闪电风暴",
+      "dataHits": 3,
+      "channel": null,
+      "extra": null,
+      "hits": 3,
+      "perHit": 134647.46951,
+      "total": 403942.408531,
+      "parts": [
+        {
+          "ele": "lightning",
+          "pct": 217,
+          "value": 134647.46951
+        }
+      ]
+    },
+    "s_frostbeam": {
+      "clsKey": "sorcerer",
+      "name": "寒冰射线",
+      "dataHits": null,
+      "channel": {
+        "dur": 3,
+        "interval": 0.5
+      },
+      "extra": null,
+      "hits": 1,
+      "perHit": 14224.988524,
+      "total": 14224.988524,
+      "parts": [
+        {
+          "ele": "cold",
+          "pct": 78,
+          "value": 14224.988524
+        }
+      ]
+    },
+    "s_cloud": {
+      "clsKey": "sorcerer",
+      "name": "闪电云",
+      "dataHits": 8,
+      "channel": null,
+      "extra": null,
+      "hits": 8,
+      "perHit": 23440.931712,
+      "total": 187527.453696,
+      "parts": [
+        {
+          "ele": "lightning",
+          "pct": 68,
+          "value": 23440.931712
+        }
+      ]
+    },
+    "h_knife": {
+      "clsKey": "hunter",
+      "name": "飞刀弹幕",
+      "dataHits": 3,
+      "channel": null,
+      "extra": null,
+      "hits": 3,
+      "perHit": 22796.455968,
+      "total": 68389.367904,
+      "parts": [
+        {
+          "ele": "physical",
+          "pct": 117,
+          "value": 22796.455968
+        }
+      ]
+    },
+    "h_twin": {
+      "clsKey": "hunter",
+      "name": "双箭",
+      "dataHits": 2,
+      "channel": null,
+      "extra": null,
+      "hits": 2,
+      "perHit": 17146.052352,
+      "total": 34292.104704,
+      "parts": [
+        {
+          "ele": "physical",
+          "pct": 88,
+          "value": 17146.052352
+        }
+      ]
+    },
+    "h_rapid": {
+      "clsKey": "hunter",
+      "name": "快速射击",
+      "dataHits": null,
+      "channel": {
+        "dur": 2,
+        "interval": 0.25
+      },
+      "extra": null,
+      "hits": 1,
+      "perHit": 20692.167725,
+      "total": 20692.167725,
+      "parts": [
+        {
+          "ele": "physical",
+          "pct": 59,
+          "value": 20692.167725
+        }
+      ]
+    },
+    "h_arrowstorm": {
+      "clsKey": "hunter",
+      "name": "奥术箭雨",
+      "dataHits": 6,
+      "channel": null,
+      "extra": null,
+      "hits": 6,
+      "perHit": 20770.104326,
+      "total": 124620.625958,
+      "parts": [
+        {
+          "ele": "arcane",
+          "pct": 205,
+          "value": 20770.104326
+        }
+      ]
+    },
+    "m_judgment": {
+      "clsKey": "monk",
+      "name": "神圣裁决",
+      "dataHits": null,
+      "channel": null,
+      "extra": {
+        "ele": "lightning",
+        "pct": 140
+      },
+      "hits": 1,
+      "perHit": 315211.58761,
+      "total": 315211.58761,
+      "parts": [
+        {
+          "ele": "lightning",
+          "pct": 508,
+          "value": 315211.58761
+        }
+      ]
+    },
+    "m_staff": {
+      "clsKey": "monk",
+      "name": "旋风棍",
+      "dataHits": 2,
+      "channel": null,
+      "extra": null,
+      "hits": 2,
+      "perHit": 16778.191592,
+      "total": 33556.383185,
+      "parts": [
+        {
+          "ele": "physical",
+          "pct": 92,
+          "value": 16778.191592
+        }
+      ]
+    },
+    "m_orbs": {
+      "clsKey": "monk",
+      "name": "圣光法球",
+      "dataHits": 4,
+      "channel": null,
+      "extra": null,
+      "hits": 4,
+      "perHit": 34471.9584,
+      "total": 137887.8336,
+      "parts": [
+        {
+          "ele": "lightning",
+          "pct": 100,
+          "value": 34471.9584
+        }
+      ]
+    }
+  },
+  "singleHitWarm": {
+    "w_whirl": {
+      "hits": 8,
+      "total": 211551.111383
+    },
+    "w_rend": {
+      "hits": 3,
+      "total": 69483.59779
+    },
+    "s_flamelight": {
+      "hits": 1,
+      "total": 30335.323392
+    },
+    "s_icemeteor": {
+      "hits": 6,
+      "total": 90821.080577
+    },
+    "s_storm": {
+      "hits": 3,
+      "total": 403942.408531
+    },
+    "s_frostbeam": {
+      "hits": 6,
+      "total": 85349.931144
+    },
+    "s_cloud": {
+      "hits": 8,
+      "total": 187527.453696
+    },
+    "h_knife": {
+      "hits": 3,
+      "total": 68389.367904
+    },
+    "h_twin": {
+      "hits": 2,
+      "total": 34292.104704
+    },
+    "h_rapid": {
+      "hits": 8,
+      "total": 165537.341798
+    },
+    "h_arrowstorm": {
+      "hits": 6,
+      "total": 124620.625958
+    },
+    "m_judgment": {
+      "hits": 1,
+      "total": 315211.58761
+    },
+    "m_staff": {
+      "hits": 2,
+      "total": 33556.383185
+    },
+    "m_orbs": {
+      "hits": 4,
+      "total": 137887.8336
+    }
+  },
+  "multiTarget": {
+    "s_storm": {
+      "1": {
+        "dps": 28886.349918,
+        "casts": 14
+      },
+      "2": {
+        "dps": 57772.699836,
+        "casts": 14
+      },
+      "3": {
+        "dps": 86659.049753,
+        "casts": 14
+      }
+    },
+    "h_knife": {
+      "1": {
+        "dps": 0,
+        "casts": 0
+      },
+      "2": {
+        "dps": 0,
+        "casts": 0
+      },
+      "3": {
+        "dps": 0,
+        "casts": 0
+      }
+    },
+    "h_twin": {
+      "1": {
+        "dps": 0,
+        "casts": 0
+      },
+      "2": {
+        "dps": 0,
+        "casts": 0
+      },
+      "3": {
+        "dps": 0,
+        "casts": 0
+      }
+    }
+  },
+  "metadata": {
+    "createdAt": "2026-11-30T00:44:27.210Z",
+    "dt": 0.05,
+    "duration": 60,
+    "note": "冷启动单跳使用独立 vm 上下文，避免 _prep 全局副作用；预热后为同上下文 simulate 后再查。"
+  }
+}

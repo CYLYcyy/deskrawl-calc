@@ -7,6 +7,20 @@
 - CI 新增两步防回归：从仓库根直接跑 Skill 等价命令；断言 `SKILL.md` 不再含裸的 `agent/` 前缀命令。
 - 复盘见根目录 `POSTMORTEM-skill-path.md`。
 
+## Unreleased（多段/多目标口径修复 + 回归基线）
+
+### 修复（用户 2026-11-30 实测裁定）
+- **分布型多段**：闪电风暴为「3 下随机分布」——对单集中 3 下、对多分散到 3 个目标，总伤害不随目标数放大。新增 `spread:true` 标记；修复前 count=3 时伤害被错误放大 3 倍。飞刀弹幕/奥术箭雨同类但待实测，暂保持默认。
+- **段数解析副作用**：`findAb` 曾把引导技能段数写回共享 data 对象并置 `_prep`，导致 `--hit` 冷启动读 1 段、simulate 预热后读 6~8 段（差 6~8 倍）。改为纯函数 `resolveHits` 按需推导，不修改源数据。
+- **同目标双元素 vs 周围溅射拆分**：旧 `extra` 字段混用了两种语义。`s_flamelight` 的 80% 火焰改为 `extraElement`（同目标、无条件生效、各元素独立乘区）；`m_judgment` 的 140% 改为 `splash`（只打周围、主目标不吃）。`--hit` 逐段打印各自元素乘区。
+- **易伤窗口诊断**：`st.vulnUntil` 原本写 5 次读 0 次。新增 `simulate` 返回值 `vulnUptimeActual`（技能轴实际易伤时间占比）与 `vulnUptimeModel`（模型假设值）供校准；诊断值不参与伤害计算，周期侧仍取模型覆盖率。
+
+### 新增
+- `agent/tools/baseline.mjs` + `baseline-before.json`：固定配置的 DPS/乘区回归基线，含冷启动/预热对照与多目标放大关系，改动前后逐项对比。
+
+### 验证
+- `calc --check` PASS、`test-brittle` PASS、四职业标准配置 DPS 不变；基准 diff 44 项均为上述预期改动。
+
 ## Unreleased（文档清理与技能层归位）
 
 ### 文档
