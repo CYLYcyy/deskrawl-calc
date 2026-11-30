@@ -3474,12 +3474,17 @@ window.Engine = (function () {
     if (RD) {
       try {
         if (typeof RD.applyRunes === 'function') RD.applyRunes(cfg, s);
-        // 符文套装：cfg.equippedSets = [{ setId, count }]，SETS[].bonus[count] 为 mods 结构
+        // 符文套装：cfg.equippedSets = [{ setId, count }]，SETS[].bonus[2|4|6] 为 mods 结构。
+        // 触发语义 = 累积：装 n 件则所有 t<=n 的档位都生效（符文页 UI 明确写的
+        // `[2,4,6].filter(t => n >= t)`「触发 2/4 件」，引擎必须兑现同一个承诺）。
+        // 旧实现只取 bonus[count] 精确匹配：装 4 件时 2 件的 +50% 物理伤凭空消失
+        // （storm's eye 4 件档只有 flag、没有 dmg，physical 从 50 掉到 30），属于数值倒退。
         for (const eq of (cfg.equippedSets || [])) {
           const rs = (RD.SETS || []).find(x => x.id === eq.setId);
-          if (rs && rs.bonus && rs.bonus[eq.count]) {
-            applySetBonus(s, rs.bonus[eq.count], eq.count, cfg, c);
-          }
+          if (!rs || !rs.bonus) continue;
+          [2, 4, 6].forEach(t => {
+            if (eq.count >= t && rs.bonus[t]) applySetBonus(s, rs.bonus[t], t, cfg, c);
+          });
         }
         applyRuneSkillLevels(cfg, RD);
       } catch (e) { /* 符文数据异常时跳过，不影响主引擎 */ }
@@ -5949,13 +5954,17 @@ function applyRuneSets(cfg, s) {
   const addTo = (obj, key, v) => { obj[key] = (obj[key] || 0) + v; };
   for (const eq of cfg.equippedSets) {
     const set = SETS.find(x => x.id === eq.setId);
-    if (!set || !set.bonus || !set.bonus[eq.count]) continue;
-    const b = set.bonus[eq.count];
-    if (b.stat) for (const k in b.stat) addTo(s, k, b.stat[k]);
-    if (b.dmg) for (const k in b.dmg) addTo(s, k, b.dmg[k]);
-    if (b.vs) { if (!s.vs) s.vs = {}; for (const k in b.vs) s.vs[k] = (s.vs[k] || 0) + b.vs[k]; }
-    if (b.ability) for (const k in b.ability) { s.ability = s.ability || {}; addTo(s.ability, k, b.ability[k]); }
-    if (b.flag) { s.flags = s.flags || {}; s.flags["set_" + b.flag] = true; }
+    if (!set || !set.bonus) continue;
+    // 与 engine.js 一致：累积触发所有 t<=count 的档位（UI 承诺「触发 2/4 件」）。
+    [2, 4, 6].forEach(t => {
+      if (eq.count < t || !set.bonus[t]) return;
+      const b = set.bonus[t];
+      if (b.stat) for (const k in b.stat) addTo(s, k, b.stat[k]);
+      if (b.dmg) for (const k in b.dmg) addTo(s, k, b.dmg[k]);
+      if (b.vs) { if (!s.vs) s.vs = {}; for (const k in b.vs) s.vs[k] = (s.vs[k] || 0) + b.vs[k]; }
+      if (b.ability) for (const k in b.ability) { s.ability = s.ability || {}; addTo(s.ability, k, b.ability[k]); }
+      if (b.flag) { s.flags = s.flags || {}; s.flags["set_" + b.flag] = true; }
+    });
   }
   return s;
 }

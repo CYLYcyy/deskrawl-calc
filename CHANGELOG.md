@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased（符文套装累积触发：兑现 UI 承诺）
+
+符文页一直写「装 n 件触发 2/4/6 件效果」（`[2,4,6].filter(t => n >= t)`），但 `engine.js` 的
+`applySetBonus` 只精确取 `bonus[count]`：**装 4 枚风暴之眼时，4 件档只有 flag 没有 dmg，
+2 件档的 +50% 物理伤凭空消失，物理伤从 50 掉到 30**（数值倒退）。
+
+- `engine.js` / `runes.js`：改为累积触发所有 `t <= count` 的档位（2/4/6），与 UI 文案、
+  `applyRuneSets` vm 验证工具口径一致；只让实现符合已声明语义，不引入新口径。
+- 验证：符文 0/2/4/6 件浏览器实测物理伤 0→50→80→80、DPS 194.6万→203万→214.1万（4→6 持平，
+  因 6 件档是机制 flag 不进伤害乘区）；`baseline --compare` diff 逐行与修改前完全相同（基线配置不装符文，零影响）。
+- `invariants.mjs` +3 条（2 件档生效、4 件不倒退、6 件保留 2/4 档），50→53 全过。
+
 ## Unreleased（前端 exe 入口：portable 单文件）
 
 用户确认 exe 入口走 **A 方案**（独立窗口应用，不是轻量启动器）。把 `desktop/` 的 Electron 壳

@@ -668,13 +668,17 @@ function applyRuneSets(cfg, s) {
   const addTo = (obj, key, v) => { obj[key] = (obj[key] || 0) + v; };
   for (const eq of cfg.equippedSets) {
     const set = SETS.find(x => x.id === eq.setId);
-    if (!set || !set.bonus || !set.bonus[eq.count]) continue;
-    const b = set.bonus[eq.count];
-    if (b.stat) for (const k in b.stat) addTo(s, k, b.stat[k]);
-    if (b.dmg) for (const k in b.dmg) addTo(s, k, b.dmg[k]);
-    if (b.vs) { if (!s.vs) s.vs = {}; for (const k in b.vs) s.vs[k] = (s.vs[k] || 0) + b.vs[k]; }
-    if (b.ability) for (const k in b.ability) { s.ability = s.ability || {}; addTo(s.ability, k, b.ability[k]); }
-    if (b.flag) { s.flags = s.flags || {}; s.flags["set_" + b.flag] = true; }
+    if (!set || !set.bonus) continue;
+    // 与 engine.js 一致：累积触发所有 t<=count 的档位（UI 承诺「触发 2/4 件」）。
+    [2, 4, 6].forEach(t => {
+      if (eq.count < t || !set.bonus[t]) return;
+      const b = set.bonus[t];
+      if (b.stat) for (const k in b.stat) addTo(s, k, b.stat[k]);
+      if (b.dmg) for (const k in b.dmg) addTo(s, k, b.dmg[k]);
+      if (b.vs) { if (!s.vs) s.vs = {}; for (const k in b.vs) s.vs[k] = (s.vs[k] || 0) + b.vs[k]; }
+      if (b.ability) for (const k in b.ability) { s.ability = s.ability || {}; addTo(s.ability, k, b.ability[k]); }
+      if (b.flag) { s.flags = s.flags || {}; s.flags["set_" + b.flag] = true; }
+    });
   }
   return s;
 }

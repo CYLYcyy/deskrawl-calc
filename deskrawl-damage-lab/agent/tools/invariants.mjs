@@ -361,6 +361,20 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
     return back.ok && Object.keys(snap).filter(k => !k.startsWith('_'))
       .every(k => JSON.stringify(snap[k]) === JSON.stringify(back.snap[k]));
   })());
+
+  // 符文套装累积触发（符文页 UI 承诺「触发 2/4 件」= 所有 t<=n 档位生效）：
+  // 装 4 枚风暴之眼时必须同时拿到 2 件档 +50% 物理伤与 4 件档 flag，
+  // 不能因为 4 件档本身没有 dmg 就让 2 件档凭空消失（曾导致 physical 50→30 倒退）。
+  const runeAgg = n => {
+    const c = base();
+    c.classKey = 'warrior'; c.element = 'physical'; c.primaryType = 'strong';
+    c.equippedSets = [{ setId: 'WarriorSetRune2', count: n }];
+    return E.aggregate(c);
+  };
+  const r2 = runeAgg(2), r4 = runeAgg(4), r6 = runeAgg(6);
+  ok('符文套装 2 件档生效（物理伤 +50）', (r2.physical || 0) >= 50);
+  ok('4 件时保留 2 件档（不倒退）', (r4.physical || 0) >= (r2.physical || 0));
+  ok('6 件时保留 2/4 档', (r6.physical || 0) >= (r4.physical || 0) && !!(r6.flags && r6.flags.set_set_whirlwind_faster));
 }
 
 /* ---------- 输出 ---------- */

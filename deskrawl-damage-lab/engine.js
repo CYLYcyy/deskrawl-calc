@@ -316,12 +316,17 @@ window.Engine = (function () {
     if (RD) {
       try {
         if (typeof RD.applyRunes === 'function') RD.applyRunes(cfg, s);
-        // 符文套装：cfg.equippedSets = [{ setId, count }]，SETS[].bonus[count] 为 mods 结构
+        // 符文套装：cfg.equippedSets = [{ setId, count }]，SETS[].bonus[2|4|6] 为 mods 结构。
+        // 触发语义 = 累积：装 n 件则所有 t<=n 的档位都生效（符文页 UI 明确写的
+        // `[2,4,6].filter(t => n >= t)`「触发 2/4 件」，引擎必须兑现同一个承诺）。
+        // 旧实现只取 bonus[count] 精确匹配：装 4 件时 2 件的 +50% 物理伤凭空消失
+        // （storm's eye 4 件档只有 flag、没有 dmg，physical 从 50 掉到 30），属于数值倒退。
         for (const eq of (cfg.equippedSets || [])) {
           const rs = (RD.SETS || []).find(x => x.id === eq.setId);
-          if (rs && rs.bonus && rs.bonus[eq.count]) {
-            applySetBonus(s, rs.bonus[eq.count], eq.count, cfg, c);
-          }
+          if (!rs || !rs.bonus) continue;
+          [2, 4, 6].forEach(t => {
+            if (eq.count >= t && rs.bonus[t]) applySetBonus(s, rs.bonus[t], t, cfg, c);
+          });
         }
         applyRuneSkillLevels(cfg, RD);
       } catch (e) { /* 符文数据异常时跳过，不影响主引擎 */ }
