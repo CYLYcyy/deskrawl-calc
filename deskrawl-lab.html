@@ -131,7 +131,7 @@ main{padding-top:22px}
 .saveitem .m b{color:var(--gold2);font-weight:500}
 .saveitem .m .fp{flex:1;min-width:0;color:var(--muted);font-size:10px;line-height:1.5;overflow-wrap:anywhere}
 /* 构筑方案：板块卡片 */
-.builder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
+.builder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}
 .bcard{border:1px solid var(--line);background:#100e0a;padding:12px 13px;position:relative;transition:.16s}
 .bcard:hover{border-color:var(--line2)}
 .bcard.on{border-color:var(--gold3);background:#17120b}
@@ -678,11 +678,16 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .classcards.compact .classcard .st{font-size:9.5px;margin:0 0 0 auto;color:var(--dim)}
 .fgrid.six,.fgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fgrid.condgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
+/* .fitem 默认 span 2 是给 6 列 .fgrid 用的；3/4 列网格里 span 2 会把每行塞成 1 个，
+   结果是一整屏半空的输入框（角色页元素伤那一段）。这里按列数改回 1。 */
+.fgrid.six>.fitem,.fgrid.three>.fitem,.fgrid.condgrid>.fitem{grid-column:span 1}
+.fgrid.six{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media(max-width:960px){.fgrid.six,.fgrid.condgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* ---- 技能页 / 仆从装备 ---- */
-.skill-slots{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media(max-width:720px){.skill-slots{grid-template-columns:1fr}}
+.skill-slots{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(max-width:1000px){.skill-slots{grid-template-columns:1fr 1fr}}
+@media(max-width:620px){.skill-slots{grid-template-columns:1fr}}
 .skill-slot{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);background:#0f0d0a;
   padding:10px 11px;font-family:inherit;color:var(--text);cursor:pointer;transition:.14s;min-height:74px}
 .skill-slot:hover{border-color:var(--gold3);background:#141009}
@@ -773,10 +778,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .eq-slot .es-aff i.more{color:var(--dim);justify-content:flex-start}
 .eq-slot .es-empty{font-size:9.5px;color:var(--dim);line-height:1.6;margin-top:2px}
 .eq-slot .es-badge{position:absolute;right:7px;bottom:6px;font-size:8.5px;letter-spacing:.6px;color:#d8b766;border:1px solid #5c4826;background:#1b1509;padding:0 4px;line-height:1.5}
-.eq-totals{display:flex;flex-wrap:wrap;gap:5px 18px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
-.eq-totals span{font-size:10px;color:var(--dim)}
-.eq-totals b{color:var(--gold2);font-weight:600;font-variant-numeric:tabular-nums;margin-left:3px}
-.eq-totals .dim{font-size:10px}
+.eq-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:10px 12px;
+  margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
+.eq-totals span{display:flex;flex-direction:column;gap:1px;font-size:9px;letter-spacing:1px;color:#6d6353}
+.eq-totals b{color:var(--gold2);font-weight:600;font-variant-numeric:tabular-nums;margin:0;font-size:14px;line-height:1.25}
+.eq-totals .dim{font-size:9.5px;color:var(--dim);grid-column:1/-1;letter-spacing:.2px;align-items:flex-end}
 
 .eqdtabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:12px}
 .eqdtabs button{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-family:inherit;font-size:11px;padding:6px 12px;cursor:pointer;transition:.14s}
@@ -868,6 +874,163 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .gear-init{border:1px dashed var(--gold3);background:rgba(201,162,77,.05);padding:16px 18px;line-height:1.8}
 .gear-init b{display:block;font-size:12.5px;color:var(--gold2);margin-bottom:6px}
 .gear-init p{font-size:11px;color:var(--muted);margin:0 0 12px;max-width:720px}
+/* ==========================================================================
+   视觉校准 · 参照 ArkDPS 的对齐纪律
+   这个站最值得学的不是配色，是三条排版规矩：
+   ① 用「细线 + 留白」分区，不靠一层层边框——内层卡片线比面板暗一档；
+   ② 数字一律等宽、右对齐，大数字大在字重与字号，单位与注解小一档；
+   ③ 选中态用左侧色条 + 微亮底，不用整圈金框——否则每张卡都在喊。
+   ========================================================================== */
+:root{
+  --line3:#221b13;                 /* 内层卡片线，比面板线暗一档 */
+  --sel:rgba(201,162,77,.06);      /* 选中底 */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:22px;
+  --fs-micro:9px; --fs-xs:9.5px; --fs-s:10.5px; --fs-m:11.5px; --fs-l:13px;
+}
+/* ---- ① 数字：全站表格数字，右对齐 ---- */
+.num,.metric .v,.dpsrow .v,.eq-totals b,.eq-aff .ea-v,.eq-slot .es-aff i b,
+.tal .tg,.legrow .ld,.bcard .cur,.tp-budget .lbl b,.eqpg .pk-note{
+  font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1
+}
+.metric .k,.dpsrow .k{font-size:var(--fs-xs);letter-spacing:1.5px;color:#6d6353}
+.metric .v{font-size:21px;letter-spacing:-.2px;line-height:1.2}
+.metric .v span{font-size:var(--fs-xs);color:var(--dim)}
+.dpsrow .v{font-size:16px}
+.dpsvalue{letter-spacing:-.5px}
+
+/* ---- ② 面板层级：外框留金角，内层降噪 ---- */
+.ph{padding:11px 16px}
+.ph h3{font-size:var(--fs-s);letter-spacing:1.7px;display:flex;align-items:center}
+.ph h3::before{content:"";display:inline-block;width:2px;height:10px;background:var(--gold3);margin-right:8px}
+.panel>.pb{padding:14px 16px}
+.grouphead{font-size:var(--fs-micro);letter-spacing:1.6px;color:#5b5142}
+.tal,.rune-slot,.rune-option,.minion,.legrow,.skill-slot,.bcard,
+.calibcard,.classcard,.eq-aff,.eq-chip,.eq-best>div,.rune-picker,.mingrid{--_x:0}
+.tal,.rune-slot,.rune-option,.minion,.legrow,.skill-slot,.bcard,.calibcard,
+.classcard,.eq-aff,.eq-chip,.eq-best>div,.encbtn,.switchrow{border-color:var(--line3)}
+
+/* ---- ③ 选中态：左色条，不整圈描金 ---- */
+.tal.on,.rune-slot.on,.minion.on,.classcard.on,.bcard.on,.skill-slot.on{
+  border-color:#3a2f1f;
+  box-shadow:inset 2px 0 0 var(--gold),inset 0 0 0 1px rgba(201,162,77,.09)
+}
+.tal.on{background:linear-gradient(180deg,#1b1610,#12100c)}
+.classcard.on{background:linear-gradient(180deg,#221a11,#14100c)}
+.bcard.on{background:#15110c}
+.tal.max{border-color:#5c4826;box-shadow:inset 2px 0 0 var(--gold2),inset 0 0 0 1px rgba(201,162,77,.14)}
+.tal:hover,.rune-slot:hover,.minion:hover,.skill-slot:hover{border-color:var(--line2);background:#141009}
+
+/* ---- ④ 徽章：无边框色底胶囊（参考站的字母徽章） ---- */
+.tag,.minion .rar,.legrow .lc,.rune-option .ro-b,.eq-slot .es-badge{
+  border:0!important;background:rgba(255,255,255,.05);color:var(--muted);
+  padding:1px 5px;border-radius:2px;font-size:var(--fs-micro);letter-spacing:.6px
+}
+.tag.b{background:rgba(217,160,90,.14);color:#e0ab68}
+.tag.s{background:rgba(109,155,111,.14);color:#8fb28f}
+.tag.sp{background:rgba(169,123,212,.14);color:#bda0dd}
+.minion[data-rar="传说"] .rar,.legrow .lc.official{background:rgba(201,162,77,.15);color:#e2c78d}
+.minion[data-rar="稀有"] .rar,.legrow .lc.modeled{background:rgba(95,143,196,.16);color:#8fb2d8}
+.legrow .lc.none{background:rgba(255,255,255,.04);color:#6b6255}
+.eq-slot .es-badge{position:absolute;right:6px;bottom:5px;background:rgba(201,162,77,.16);color:#e8cd8a}
+
+/* 天赋等级徽章：按「再投 1 点的秒伤增量」分档，扫一眼就知道点哪 */
+.tal .n{align-items:center;gap:5px}
+.tal .n>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tal .n .gd{flex:none;align-self:center;font-size:8.5px;line-height:1.5;padding:0 4px;border-radius:2px;font-weight:700;letter-spacing:.4px}
+.gd-s{background:rgba(201,162,77,.20);color:#f0d79a}
+.gd-a{background:rgba(109,155,111,.20);color:#9dc39f}
+.gd-b{background:rgba(95,143,196,.16);color:#8fb2d8}
+.gd-c{background:rgba(255,255,255,.07);color:#948a79}
+
+/* ---- ⑤ 密度：把"卡片里的空气"收掉 ---- */
+.trow{padding:8px 0;grid-template-columns:50px 1fr;gap:10px}
+.tmeta{font-size:var(--fs-micro);letter-spacing:.8px;padding-top:7px}
+.tmeta b{font-size:12px}
+.titems{gap:6px}
+.tal{padding:8px 9px;min-height:0}
+.tal .d{font-size:var(--fs-xs);line-height:1.38;-webkit-line-clamp:2}
+.tal .pips{margin-top:4px}
+.tal .tg{margin-top:4px;padding-top:4px;font-size:var(--fs-micro);line-height:1.4}
+.rune-slot{min-height:84px;padding:8px 9px}
+.rune-slot .rs-lv{margin-top:5px}
+.rune-slot .rs-name{font-size:var(--fs-m);margin-top:3px}
+.eq-slot{min-height:100px;padding:7px 9px 6px}
+.eq-slot .es-aff{gap:0}
+.minion{padding:9px 10px}
+.mingrid{grid-template-columns:repeat(auto-fill,minmax(206px,1fr));gap:7px}
+.minion .bo{font-size:var(--fs-xs);line-height:1.5;margin-top:4px;color:var(--muted)}
+.minion .cap{font-size:var(--fs-micro);color:var(--dim);margin-top:2px}
+.skill-slot{min-height:66px;padding:8px 10px}
+.bcard{padding:11px 12px}
+
+/* ---- ⑥ 表格：榜单式的行 ---- */
+th{font-size:var(--fs-micro);letter-spacing:1.4px;color:#6d6353;padding:7px 10px}
+td{padding:8px 10px;border-bottom:1px solid rgba(43,35,24,.42)}
+tr:hover td{background:rgba(201,162,77,.045)}
+
+/* ---- ⑦ 页头：标题旁给一条短线，右侧摘要用等宽数字 ---- */
+.pagehead h2{font-size:16px;letter-spacing:2.2px}
+.pagehead .desc{font-size:var(--fs-s)}
+.pagehead .aside{font-size:var(--fs-s);gap:14px}
+.pagehead .aside b{font-variant-numeric:tabular-nums}
+
+/* ---- ⑧ 空态：别让空槽占着大块地 ---- */
+.rune-slot .rs-empty{color:#5c5346;font-size:var(--fs-xs)}
+.eq-slot.off{background:#0c0a08}
+.eq-slot.off .more{color:#8a7a5e}
+
+/* ---- 仆从筛选条：参考站榜单上方的"搜索 + 分段" ---- */
+.mntools{display:flex;align-items:center;gap:10px;margin:16px 0 10px;flex-wrap:wrap}
+.mntools input[type=search]{flex:1;min-width:200px;background:#0a0806;border:1px solid var(--line2);color:var(--text);
+  font-family:inherit;font-size:11.5px;padding:7px 10px;outline:none;transition:.14s}
+.mntools input[type=search]:focus{border-color:var(--gold3)}
+.mntools .seg{flex:0 0 auto}
+.mntools .seg button{padding:6px 12px;font-size:11px}
+.mntools .dim{font-size:10.5px}
+
+/* 仆从页顶部三栏：原来左栏 900+ / 右栏 400，右边空一大片 */
+.mn-top{align-items:start;margin-bottom:16px}
+.mn-top>.panel{height:100%;display:flex;flex-direction:column;min-width:0}
+.mn-top>.panel>.pb{flex:1}
+@media(max-width:1180px){.mn-top{grid-template-columns:1fr 1fr!important}}
+@media(max-width:760px){.mn-top{grid-template-columns:1fr!important}}
+
+/* 仆从页顶部三栏：原来左栏 900+ / 右栏 400，右边空一大片 */
+.mn-top{align-items:start;margin-bottom:16px}
+.mn-top>.panel{height:100%;display:flex;flex-direction:column;min-width:0}
+.mn-top>.panel>.pb{flex:1}
+@media(max-width:1180px){.mn-top{grid-template-columns:1fr 1fr!important}}
+@media(max-width:760px){.mn-top{grid-template-columns:1fr!important}}
+
+/* 表单网格：按可用宽度自动分列，字段本身撑满单元格——
+   原来 input 固定 78px，340px 的格子右边空 260px，整页看着像没做完。 */
+.fgrid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))!important}
+.fgrid>.fitem{grid-column:auto!important}
+.fgrid>.fitem input[type=number],.fgrid>.fitem input[type=text],.fgrid>.fitem select{width:100%;max-width:none}
+.fgrid>.fitem .pair{width:100%}
+.fgrid>.fitem .pair select{flex:1;max-width:none}
+.fgrid>.fitem .pair input{flex:0 0 62px;width:62px}
+
+/* 技能表：名字 / 相对条 / 单发 / 消耗——中间那条留给"谁比谁强" */
+.skill-tbl td{padding:7px 10px}
+.skill-tbl .barhead{width:30%}
+.skill-tbl .bar-cell{padding:7px 10px;width:30%}
+.skill-tbl .bar-cell i{display:block;height:3px;min-width:2px;background:linear-gradient(90deg,#6b5525,var(--gold));opacity:.8}
+.skill-tbl tr.on td{background:rgba(201,162,77,.055)}
+.skill-tbl tr.on .bar-cell i{background:linear-gradient(90deg,var(--gold3),var(--gold2));opacity:1}
+.skill-tbl .usedmark{font-size:9px;color:#cbb37a;border:0;background:rgba(201,162,77,.13);padding:0 4px;border-radius:2px;margin-left:5px}
+
+/* ---- ⑨ 对比度：暗底上 9.5px 的灰字是这次实际读不出来的地方，整体提一档 ---- */
+:root{--muted:#9a8f7e;--dim:#726857}
+.tal .d{color:#8b8274}
+.tal .tg.zero{color:#7d7364}
+.tal .r{color:#8b8274}
+.tmeta{color:#7d7364}
+.tmeta b{color:#a98f5c}
+.grouphead{color:#726856}
+.dhint{color:#9a8f7e}
+.ph .hint{color:#7d7364}
+
 </style>
 </head>
 <body>
@@ -1068,20 +1231,27 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
         <span class="kv"><span class="k">循环</span><span class="v" id="skCycle">—</span></span>
       </div>
     </div>
-    <div class="grid2" style="grid-template-columns:1fr 360px">
-      <div class="panel">
-        <div class="ph"><h3>技能槽</h3><div class="hint">点槽位从技能库选 · 选项带单发倍率与消耗</div></div>
-        <div class="pb">
-          <div id="skillSlots" class="skill-slots"></div>
-          <div class="note" style="margin-top:12px;font-size:10.5px;line-height:1.7">
-            基础攻击不耗蓝、按武器速度施放；强力攻击受冷却与法力约束；特殊技能优先施放。
-            两个特殊槽不能相同；留空是合法选择（例如冰法只带冰普攻）。
-          </div>
-        </div>
-      </div>
+    <div class="panel">
+      <div class="ph"><h3>技能槽</h3><div class="hint">点槽位从技能库选 · 选项带单发倍率与消耗</div></div>
+      <div class="pb"><div id="skillSlots" class="skill-slots"></div></div>
+    </div>
+    <div class="grid2" style="grid-template-columns:1fr 360px;margin-top:16px">
       <div class="panel">
         <div class="ph"><h3>换这个技能值多少</h3><div class="hint">按当前面板实测，不是纸面倍率</div></div>
         <div class="pb" id="skillInfo"></div>
+      </div>
+      <div class="panel">
+        <div class="ph"><h3>怎么读这张表</h3><div class="hint">单发高 ≠ 循环强</div></div>
+        <div class="pb">
+          <div class="dhint" style="line-height:1.9">
+            基础攻击不耗蓝、按武器速度施放；强力攻击受冷却与法力约束；特殊技能优先施放。
+            两个特殊槽不能相同；留空是合法选择（例如冰法只带冰普攻）。
+          </div>
+          <div class="dhint" style="line-height:1.9;margin-top:10px">
+            右表是<b>单发</b>期望，衡量的是这一下打多少；能不能一直打，要看
+            「技能轴」里的施放占比与法力循环。单发最高的技能常常因为冷却或蓝耗，在循环里反而不是主力。
+          </div>
+        </div>
       </div>
     </div>
   </section>
@@ -1602,7 +1772,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
         <span class="kv"><span class="k">有效等级</span><span class="v" id="phMinionLv">—</span></span>
       </div>
     </div>
-    <div class="grid2" style="grid-template-columns:360px 1fr;margin-bottom:16px">
+    <div class="grid3 mn-top">
       <div class="panel">
         <div class="ph"><h3>出战仆从</h3><div class="hint">只有召唤中的那只生效</div></div>
         <div class="pb">
@@ -1614,7 +1784,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
           <label class="switchrow" style="margin-top:12px">
             <input type="checkbox" id="mnReins"><span>传奇缰绳强化（+5 级，48 小时）</span>
           </label>
-          <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line2)">
+          <div id="mnStars" style="margin-top:12px"></div>
+          <div style="margin-top:12px;padding-top:11px;border-top:1px dashed var(--line2)">
             <div style="font-size:10px;letter-spacing:1.6px;color:var(--dim);margin-bottom:8px">协同被动槽（10 星解锁）</div>
             <div class="field field-col"><label>协同被动 <span class="num" id="mnSynStarHint">需 10 星</span></label>
               <div class="val">
@@ -1624,30 +1795,41 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
               <div class="note" id="mnSynDesc" style="font-size:10px;line-height:1.6;margin-top:5px">10 星主仆从可额外携带一个已培养至 10 级的其他仆从的被动，按真源 10 级值生效。</div>
             </div>
           </div>
-          <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line2)">
-            <div style="font-size:10px;letter-spacing:1.6px;color:var(--dim);margin-bottom:8px">仆从装备（<span id="mnGearStar">5</span> 星解锁 · 单槽 · 不分部位）</div>
-            <label class="switchrow"><input type="checkbox" id="mnGearOn"><span>带上仆从装备</span></label>
-            <div class="svgeargrid" style="margin-top:8px">
-              <div class="field"><label>稀有度</label><div class="val">
-                <select id="mnGearRarity" class="selhide"></select>
-                <button type="button" class="psel" id="mnGearRarityBtn" aria-haspopup="dialog">—</button></div></div>
-              <div class="field"><label>装分</label><div class="val"><input type="number" id="mnGearIlvl" min="100" max="1000" step="10" value="700" style="width:72px"></div></div>
-              <div class="field"><label>掷骰 <span class="num" id="mnGearRollVal">1.00</span></label><div class="val"><input type="range" id="mnGearRoll" min="50" max="115" step="5" value="100" style="width:92px"></div></div>
-            </div>
-            <div id="mnGearAffixes" class="mn-affix-list"></div>
-            <div id="mnGearPreview" class="note" style="font-size:10.5px;line-height:1.7;margin-top:8px"></div>
-            <div class="note" style="font-size:10px;line-height:1.7;margin-top:6px;color:var(--dim)">
-              仆从装备不是第 13 件人物装备：它只有一个槽、不分部位、也没有主词条，词条从合并池里随机。
-              真源只有<b>稀有 / 传奇</b>两档（传奇 3 条、稀有 2 条）。传奇缰绳只加技能等级，<b>不会</b>提前解锁本槽。
-            </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><h3>仆从装备</h3><div class="hint"><span id="mnGearStar">5</span> 星解锁 · 单槽 · 不分部位</div></div>
+        <div class="pb">
+          <label class="switchrow"><input type="checkbox" id="mnGearOn"><span>带上仆从装备</span></label>
+          <div class="svgeargrid" style="margin-top:10px">
+            <div class="field"><label>稀有度</label><div class="val">
+              <select id="mnGearRarity" class="selhide"></select>
+              <button type="button" class="psel" id="mnGearRarityBtn" aria-haspopup="dialog">—</button></div></div>
+            <div class="field"><label>装分</label><div class="val"><input type="number" id="mnGearIlvl" min="100" max="1000" step="10" value="700" style="width:72px"></div></div>
+            <div class="field"><label>掷骰 <span class="num" id="mnGearRollVal">1.00</span></label><div class="val"><input type="range" id="mnGearRoll" min="50" max="115" step="5" value="100" style="width:92px"></div></div>
           </div>
-          <div id="mnStars" style="margin-top:14px"></div>
+          <div id="mnGearAffixes" class="mn-affix-list"></div>
+          <div id="mnGearPreview" class="note" style="font-size:10.5px;line-height:1.7;margin-top:8px"></div>
+          <div class="note" style="font-size:10px;line-height:1.7;margin-top:8px;color:var(--dim)">
+            它不是第 13 件人物装备：只有一个槽、不分部位、也没有主词条，词条从合并池里随机。
+            真源只有<b>稀有 / 传奇</b>两档（传奇 3 条、稀有 2 条）。传奇缰绳只加技能等级，<b>不会</b>提前解锁本槽。
+          </div>
         </div>
       </div>
       <div class="panel">
         <div class="ph"><h3>这只仆从给了什么</h3><div class="hint">被动随技能等级成长</div></div>
         <div class="pb" id="mnDetail"></div>
       </div>
+    </div>
+    <div class="mntools">
+      <input type="search" id="mnSearch" placeholder="搜索仆从名或被动关键字，如 爆伤 / 攻速 / 护甲" aria-label="搜索仆从">
+      <div class="seg" id="mnRarSeg">
+        <button type="button" data-mnrar="" class="on">全部</button>
+        <button type="button" data-mnrar="传说">传说</button>
+        <button type="button" data-mnrar="稀有">稀有</button>
+        <button type="button" data-mnrar="罕见">罕见</button>
+      </div>
+      <span class="dim" id="mnCount"></span>
     </div>
     <div class="mingrid" id="minionGrid"></div>
     <div class="note" style="margin-top:14px">
@@ -8291,16 +8473,15 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       const used = {};
       SKILL_SLOTS.forEach(s => { if (state.skills[s.key]) used[state.skills[s.key]] = s.label; });
       const list = rows.slice().sort((a, b) => b.pct - a.pct).slice(0, 12);
-      info.innerHTML = `<table><thead><tr><th>技能</th><th class="r">单发</th><th class="r">消耗</th></tr></thead><tbody>
+      // 每行带一条相对条：表格宽的时候，中间的空隙正好用来做"谁比谁强"的视觉尺子
+      const maxPct = list.reduce((a, r) => Math.max(a, r.pct || 0), 1);
+      info.innerHTML = `<table class="skill-tbl"><thead><tr><th>技能</th><th class="barhead"></th><th class="r">单发</th><th class="r">消耗</th></tr></thead><tbody>
         ${list.map(r => `<tr${used[r.id] ? ' class="on"' : ''}>
-          <td>${legEsc(r.name)}<span class="tag ${r.type === 'basic' ? 'b' : r.type === 'strong' ? 's' : 'sp'}">${r.type === 'basic' ? '基础' : r.type === 'strong' ? '强力' : '特殊'}</span>${used[r.id] ? '<span class="dim" style="font-size:9px"> · ' + used[r.id] + '</span>' : ''}</td>
+          <td>${legEsc(r.name)}<span class="tag ${r.type === 'basic' ? 'b' : r.type === 'strong' ? 's' : 'sp'}">${r.type === 'basic' ? '基础' : r.type === 'strong' ? '强力' : '特殊'}</span>${used[r.id] ? '<span class="usedmark">' + used[r.id] + '</span>' : ''}</td>
+          <td class="bar-cell"><i style="width:${Math.max(1, Math.round((r.pct || 0) / maxPct * 100))}%"></i></td>
           <td class="r num gold">×${r.pct.toFixed(0)}</td>
           <td class="r num muted">${r.mana ? r.mana : '—'}</td></tr>`).join('')}
-      </tbody></table>
-      <div class="note" style="margin-top:10px;font-size:10.5px;line-height:1.7">
-        单发高不等于循环收益高：强力/特殊受冷却与法力约束，基础攻击按武器速度填充。
-        换完技能看顶部秒伤与「技能轴」的循环占比，那才是真实收益。
-      </div>`;
+      </tbody></table>`;
     }
   }
   function openSkillSlot(key) {
@@ -10891,14 +11072,19 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
           gainTxt = locked ? '未解锁' : (rank >= tal.max ? '已满' : '专精已占');
           gainCls = 'zero';
         } else if (gain.add) {
-          if (gain.pct >= 0.05) { gainTxt = '再投 1 点 ↑' + gain.pct.toFixed(1) + '%'; gainCls = 'up'; }
-          else { gainTxt = '再投 1 点 ≈0%'; gainCls = 'zero'; }
+          if (gain.pct >= 0.05) { gainTxt = '↑' + gain.pct.toFixed(1) + '% / 点'; gainCls = 'up'; }
+          else { gainTxt = '≈0% / 点'; gainCls = 'zero'; }
         } else {
           const loss = Math.abs(gain.pct);
           gainTxt = (gain.maxed ? '已满 · ' : '') + (loss >= 0.05 ? '洗掉亏 ' + loss.toFixed(1) + '%' : '洗掉 ≈0%');
           gainCls = loss >= 0.05 ? 'down' : 'zero';
         }
-        d.innerHTML = `<div class="n"><span>${tal.name}</span><span class="r ${rank >= tal.max ? 'maxr' : ''}">${rank}/${tal.max}</span></div>
+        // 等级徽章：这一点值多少秒伤（能加看增量，满点看洗掉会亏多少），扫一眼就知道该点哪
+        const mag = (gain && isFinite(gain.pct)) ? Math.abs(gain.pct) : -1;
+        const gd = mag >= 0
+          ? (mag >= 5 ? 's' : mag >= 2 ? 'a' : mag >= 0.8 ? 'b' : 'c')
+          : null;
+        d.innerHTML = `<div class="n"><span>${tal.name}</span>${gd ? `<span class="gd gd-${gd}" title="按这 1 点的边际秒伤分档：S≥5% · A≥2% · B≥0.8% · C<0.8%">${gd.toUpperCase()}</span>` : ''}<span class="r ${rank >= tal.max ? 'maxr' : ''}">${rank}/${tal.max}</span></div>
           <div class="d">${tal.text}</div>
           <div class="pips">${Array.from({ length: Math.min(tal.max, 10) }, (_, i) => `<i class="${i < rank ? 'f' : ''}"></i>`).join('')}</div>
           <div class="tg ${gainCls}">${gainTxt}</div>`;
@@ -11612,15 +11798,28 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     syncMnBtnLabels();
   }
 
+  /* 39 只仆从靠滚动找太费劲：给一个搜索 + 稀有度分段，和参考站的榜单筛选是同一个道理 */
+  let mnQuery = '', mnRar = '';
+
   function renderMinions() {
     const grid = $('#minionGrid'); grid.innerHTML = '';
-    D.MINIONS.forEach(m => {
+    const q = mnQuery.trim().toLowerCase();
+    const pool = D.MINIONS.filter(m => {
+      if (mnRar && m.rarity !== mnRar) return false;
+      if (!q) return true;
+      return (m.name + ' ' + (m.bonus ? bonusText(m) : '')).toLowerCase().indexOf(q) >= 0;
+    });
+    pool.forEach(m => {
       const d = el('div', 'minion' + (m.id === state.minionId ? ' on' : ''));
-      d.innerHTML = `<div class="top"><span class="nm">${m.name}</span><span class="rar ${m.rarity}">${m.rarity}</span></div>
+      d.setAttribute('data-rar', m.rarity || '');
+      d.innerHTML = `<div class="top"><span class="nm">${m.name}</span><span class="rar">${m.rarity}</span></div>
         <div class="bo">${bonusText(m)}</div><div class="cap">车厢容量 ${m.cap}</div>`;
       d.onclick = () => { state.minionId = m.id; state._cache = {}; state._gearKey = null; state._affixCache = null; renderMinions(); recomputeAll(); };
       grid.appendChild(d);
     });
+    if (!pool.length) grid.innerHTML = '<div class="dim" style="font-size:11px;padding:8px 2px">没有匹配的仆从。清掉搜索词或切回「全部」。</div>';
+    const cnt = $('#mnCount');
+    if (cnt) cnt.textContent = pool.length === D.MINIONS.length ? ('共 ' + pool.length + ' 只') : (pool.length + ' / ' + D.MINIONS.length + ' 只');
     const cur = D.MINIONS.find(m => m.id === state.minionId);
     $('#minionCurrent').textContent = cur ? `${cur.name} · ${cur.rarity}` : '—';
     renderMinionPanel();
@@ -11679,6 +11878,15 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
   }
 
   function bindMinions() {
+    const q = $('#mnSearch');
+    if (q) q.addEventListener('input', e => { mnQuery = e.target.value || ''; renderMinions(); });
+    const seg = $('#mnRarSeg');
+    if (seg) seg.addEventListener('click', e => {
+      const b = e.target.closest('[data-mnrar]'); if (!b) return;
+      mnRar = b.dataset.mnrar || '';
+      [...seg.querySelectorAll('[data-mnrar]')].forEach(x => x.classList.toggle('on', x === b));
+      renderMinions();
+    });
     const lv = $('#mnLevel'), reins = $('#mnReins');
     if (lv) lv.addEventListener('input', e => {
       state.minionLevel = Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 1));

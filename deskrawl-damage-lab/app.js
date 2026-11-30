@@ -733,16 +733,15 @@
       const used = {};
       SKILL_SLOTS.forEach(s => { if (state.skills[s.key]) used[state.skills[s.key]] = s.label; });
       const list = rows.slice().sort((a, b) => b.pct - a.pct).slice(0, 12);
-      info.innerHTML = `<table><thead><tr><th>技能</th><th class="r">单发</th><th class="r">消耗</th></tr></thead><tbody>
+      // 每行带一条相对条：表格宽的时候，中间的空隙正好用来做"谁比谁强"的视觉尺子
+      const maxPct = list.reduce((a, r) => Math.max(a, r.pct || 0), 1);
+      info.innerHTML = `<table class="skill-tbl"><thead><tr><th>技能</th><th class="barhead"></th><th class="r">单发</th><th class="r">消耗</th></tr></thead><tbody>
         ${list.map(r => `<tr${used[r.id] ? ' class="on"' : ''}>
-          <td>${legEsc(r.name)}<span class="tag ${r.type === 'basic' ? 'b' : r.type === 'strong' ? 's' : 'sp'}">${r.type === 'basic' ? '基础' : r.type === 'strong' ? '强力' : '特殊'}</span>${used[r.id] ? '<span class="dim" style="font-size:9px"> · ' + used[r.id] + '</span>' : ''}</td>
+          <td>${legEsc(r.name)}<span class="tag ${r.type === 'basic' ? 'b' : r.type === 'strong' ? 's' : 'sp'}">${r.type === 'basic' ? '基础' : r.type === 'strong' ? '强力' : '特殊'}</span>${used[r.id] ? '<span class="usedmark">' + used[r.id] + '</span>' : ''}</td>
+          <td class="bar-cell"><i style="width:${Math.max(1, Math.round((r.pct || 0) / maxPct * 100))}%"></i></td>
           <td class="r num gold">×${r.pct.toFixed(0)}</td>
           <td class="r num muted">${r.mana ? r.mana : '—'}</td></tr>`).join('')}
-      </tbody></table>
-      <div class="note" style="margin-top:10px;font-size:10.5px;line-height:1.7">
-        单发高不等于循环收益高：强力/特殊受冷却与法力约束，基础攻击按武器速度填充。
-        换完技能看顶部秒伤与「技能轴」的循环占比，那才是真实收益。
-      </div>`;
+      </tbody></table>`;
     }
   }
   function openSkillSlot(key) {
@@ -3333,14 +3332,19 @@
           gainTxt = locked ? '未解锁' : (rank >= tal.max ? '已满' : '专精已占');
           gainCls = 'zero';
         } else if (gain.add) {
-          if (gain.pct >= 0.05) { gainTxt = '再投 1 点 ↑' + gain.pct.toFixed(1) + '%'; gainCls = 'up'; }
-          else { gainTxt = '再投 1 点 ≈0%'; gainCls = 'zero'; }
+          if (gain.pct >= 0.05) { gainTxt = '↑' + gain.pct.toFixed(1) + '% / 点'; gainCls = 'up'; }
+          else { gainTxt = '≈0% / 点'; gainCls = 'zero'; }
         } else {
           const loss = Math.abs(gain.pct);
           gainTxt = (gain.maxed ? '已满 · ' : '') + (loss >= 0.05 ? '洗掉亏 ' + loss.toFixed(1) + '%' : '洗掉 ≈0%');
           gainCls = loss >= 0.05 ? 'down' : 'zero';
         }
-        d.innerHTML = `<div class="n"><span>${tal.name}</span><span class="r ${rank >= tal.max ? 'maxr' : ''}">${rank}/${tal.max}</span></div>
+        // 等级徽章：这一点值多少秒伤（能加看增量，满点看洗掉会亏多少），扫一眼就知道该点哪
+        const mag = (gain && isFinite(gain.pct)) ? Math.abs(gain.pct) : -1;
+        const gd = mag >= 0
+          ? (mag >= 5 ? 's' : mag >= 2 ? 'a' : mag >= 0.8 ? 'b' : 'c')
+          : null;
+        d.innerHTML = `<div class="n"><span>${tal.name}</span>${gd ? `<span class="gd gd-${gd}" title="按这 1 点的边际秒伤分档：S≥5% · A≥2% · B≥0.8% · C<0.8%">${gd.toUpperCase()}</span>` : ''}<span class="r ${rank >= tal.max ? 'maxr' : ''}">${rank}/${tal.max}</span></div>
           <div class="d">${tal.text}</div>
           <div class="pips">${Array.from({ length: Math.min(tal.max, 10) }, (_, i) => `<i class="${i < rank ? 'f' : ''}"></i>`).join('')}</div>
           <div class="tg ${gainCls}">${gainTxt}</div>`;
@@ -4054,15 +4058,28 @@
     syncMnBtnLabels();
   }
 
+  /* 39 只仆从靠滚动找太费劲：给一个搜索 + 稀有度分段，和参考站的榜单筛选是同一个道理 */
+  let mnQuery = '', mnRar = '';
+
   function renderMinions() {
     const grid = $('#minionGrid'); grid.innerHTML = '';
-    D.MINIONS.forEach(m => {
+    const q = mnQuery.trim().toLowerCase();
+    const pool = D.MINIONS.filter(m => {
+      if (mnRar && m.rarity !== mnRar) return false;
+      if (!q) return true;
+      return (m.name + ' ' + (m.bonus ? bonusText(m) : '')).toLowerCase().indexOf(q) >= 0;
+    });
+    pool.forEach(m => {
       const d = el('div', 'minion' + (m.id === state.minionId ? ' on' : ''));
-      d.innerHTML = `<div class="top"><span class="nm">${m.name}</span><span class="rar ${m.rarity}">${m.rarity}</span></div>
+      d.setAttribute('data-rar', m.rarity || '');
+      d.innerHTML = `<div class="top"><span class="nm">${m.name}</span><span class="rar">${m.rarity}</span></div>
         <div class="bo">${bonusText(m)}</div><div class="cap">车厢容量 ${m.cap}</div>`;
       d.onclick = () => { state.minionId = m.id; state._cache = {}; state._gearKey = null; state._affixCache = null; renderMinions(); recomputeAll(); };
       grid.appendChild(d);
     });
+    if (!pool.length) grid.innerHTML = '<div class="dim" style="font-size:11px;padding:8px 2px">没有匹配的仆从。清掉搜索词或切回「全部」。</div>';
+    const cnt = $('#mnCount');
+    if (cnt) cnt.textContent = pool.length === D.MINIONS.length ? ('共 ' + pool.length + ' 只') : (pool.length + ' / ' + D.MINIONS.length + ' 只');
     const cur = D.MINIONS.find(m => m.id === state.minionId);
     $('#minionCurrent').textContent = cur ? `${cur.name} · ${cur.rarity}` : '—';
     renderMinionPanel();
@@ -4121,6 +4138,15 @@
   }
 
   function bindMinions() {
+    const q = $('#mnSearch');
+    if (q) q.addEventListener('input', e => { mnQuery = e.target.value || ''; renderMinions(); });
+    const seg = $('#mnRarSeg');
+    if (seg) seg.addEventListener('click', e => {
+      const b = e.target.closest('[data-mnrar]'); if (!b) return;
+      mnRar = b.dataset.mnrar || '';
+      [...seg.querySelectorAll('[data-mnrar]')].forEach(x => x.classList.toggle('on', x === b));
+      renderMinions();
+    });
     const lv = $('#mnLevel'), reins = $('#mnReins');
     if (lv) lv.addEventListener('input', e => {
       state.minionLevel = Math.max(1, Math.min(10, parseInt(e.target.value, 10) || 1));
