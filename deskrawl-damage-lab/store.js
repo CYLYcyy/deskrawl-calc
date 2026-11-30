@@ -176,6 +176,7 @@
         const item = s && typeof s === 'object' ? s : {};
         return {
           key: typeof item.key === 'string' ? item.key : '',
+          type: typeof item.type === 'string' ? item.type.slice(0, 16) : '',
           slot: int(item.slot, 1, 1, 11),
           rarity: item.rarity ? pick(item.rarity, ['common', 'uncommon', 'rare', 'legendary', 'divine', 'blackMist', 'ancient', 'ancientDivine'], out.rarity) : out.rarity,
           divineId: typeof item.divineId === 'string' ? item.divineId : '',

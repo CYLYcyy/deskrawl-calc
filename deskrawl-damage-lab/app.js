@@ -1776,7 +1776,7 @@
       const sub = `${def.name}${n ? ' · ' + n + ' 条' : (def.key === 'back' ? ' · 纯外观' : ' · 无词条')}`;
       html += `<button type="button" class="gear-slot r-${rar}${state._equipSlot === def.key ? ' on' : ''}" data-eq-key="${def.key}">
         <span class="gs-slot">${def.name}</span>
-        <span class="gs-name">${leg ? legEsc(leg.name) : (fixedName || (eqRarityLabel(rar) + def.name))}</span>
+        <span class="gs-name">${leg ? legEsc(leg.name) : (fixedName || (item.type ? legEsc(item.type) : (eqRarityLabel(rar) + def.name)))}</span>
         <span class="gs-affix">${leg ? (leg.conf === 'official' ? '官方特效' : '折算特效') : (top || (def.key === 'back' ? '无属性' : '待选词条'))}</span>
         <span class="gs-meta">${sub}${item.ilvl ? ' · ' + item.ilvl : ''}</span>
         ${leg ? '<span class="gs-dot" title="已佩戴该部位传奇"></span>' : ''}
@@ -1883,6 +1883,7 @@
       <div class="ge-grid">
         <div>
           <div class="ge-row"><label>稀有度</label><select id="eqRarity">${rarityOpts}</select></div>
+          <div class="ge-row"><label>类型/基底</label><input type="text" id="eqItemName" maxlength="16" placeholder="例如：双手斧（仅作标识）" value="${legEsc(item.type || '')}"></div>
           <div class="ge-row"><label>装分</label><input type="number" id="eqIlvlItem" min="100" max="1200" step="10" value="${item.ilvl || b.ilvl || 700}"></div>
           <div class="ge-row"><label>掷骰</label><select id="eqRollItem">
             <option value="1"${(item.roll || 1) === 1 ? ' selected' : ''}>中值</option>
@@ -1933,6 +1934,8 @@
       if (t.id === 'eqRarity') {
         const next = eqMakeItem(state._equipSlot, t.value, item.ilvl, item.roll);
         eqReplaceItem(state._equipSlot, next);
+      } else if (t.id === 'eqItemName') {
+        item.type = String(t.value || '').trim().slice(0, 16); eqReplaceItem(state._equipSlot, item);
       } else if (t.id === 'eqDivine') {
         item.divineId = t.value; eqReplaceItem(state._equipSlot, item);
       } else if (t.id === 'eqRollItem') {
