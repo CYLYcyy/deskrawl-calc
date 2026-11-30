@@ -370,6 +370,11 @@ select option{background:#12100d}
 .tal .n{font-size:12px;font-weight:500}
 .tal .r{font-size:11px;font-weight:600}
 .tal.on{transform:translateY(-1px);box-shadow:0 2px 10px rgba(0,0,0,.35),inset 0 0 18px rgba(201,162,77,.06)}
+/* 每点收益：跟着节点走，和装备页词条的 ↑x% 是同一种表达 */
+.tal .tg{margin-top:6px;padding-top:5px;border-top:1px dashed #241d14;font-size:9.5px;letter-spacing:.2px;color:var(--dim);font-variant-numeric:tabular-nums}
+.tal .tg.up{color:#8fb06a}
+.tal .tg.down{color:#b06a58}
+.tal .tg.zero{color:#6b5f4d}
 .trow.caprow .tmeta b{color:var(--gold)}
 .trow.caprow .tmeta::after{content:'三选一';display:inline-block;margin-top:4px;font-size:8px;letter-spacing:.5px;color:#d9a05a;border:1px solid #5a4324;padding:0 3px}
 .tp-budget{margin-bottom:14px}
@@ -485,6 +490,29 @@ select option{background:#12100d}
 .bigresult .v{font-size:38px;line-height:1;color:var(--gold2);font-family:var(--num,"DIN Alternate",Georgia,serif)}
 .bigresult .k{font-size:11px;color:var(--muted);letter-spacing:1px}
 .bigresult .u{font-size:12px;color:var(--dim)}
+/* 单跳状态横幅：勾选即确认，横幅负责让「现在算的是哪一档」一眼可见 */
+.dmconf{padding:7px 10px;margin-bottom:11px;border-left:3px solid #e6a23c;background:rgba(230,162,60,.07);
+  font-size:10.5px;line-height:1.7;color:#d9b06a}
+.dmconf b{color:#f2dca6;font-weight:600}
+.dmconf.set{border-left-color:var(--gold3);background:rgba(201,162,77,.08);color:var(--gold2)}
+.dmconf .tag{display:inline-block;padding:1px 5px;margin-right:6px;border:1px solid currentColor;font-size:9px;letter-spacing:1px;vertical-align:1px}
+/* 用按钮代替原生下拉：56 个技能塞进 select 找不着，改成按类型分组的搜索浮层 */
+.psel{position:relative;background:#0c0a07;border:1px solid var(--line2);color:var(--text);font-family:inherit;
+  font-size:11.5px;padding:5px 22px 5px 8px;cursor:pointer;max-width:210px;min-width:120px;text-align:left;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.psel::after{content:'▾';position:absolute;right:7px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:9px}
+.psel:hover{border-color:var(--gold3);color:var(--gold2)}
+/* 原 select 改成值载体：界面用 .psel 按钮 + 搜索浮层，逻辑仍读 select，避免动计算链路 */
+.selhide{display:none}
+/* 高级参数折叠：把只有少数构筑才改的项收起来，主路径只留常用项 */
+.advbox{margin-top:14px;border:1px dashed #2a2218;background:#0d0b08}
+.advbox>summary{cursor:pointer;padding:7px 10px;font-size:10.5px;letter-spacing:.6px;color:var(--dim);list-style:none;user-select:none}
+.advbox>summary::-webkit-details-marker{display:none}
+.advbox>summary::before{content:'▸ ';color:var(--gold3)}
+.advbox[open]>summary::before{content:'▾ '}
+.advbox>summary:hover{color:var(--gold2)}
+.advbox[open]>summary{border-bottom:1px solid #221b14}
+.advbox .grouphead:first-of-type{margin-top:10px}
 
 .pcard{border:1px solid var(--line);background:#0f0d0a;margin-bottom:10px}
 .pcard .ph2{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
@@ -558,6 +586,15 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .svalloc>div span:last-child{color:var(--gold2)}
 .svnote{font-size:10.5px;line-height:1.8;color:var(--muted);border-left:2px solid var(--line2);padding-left:11px;margin-top:10px}
 .svgeargrid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+/* 仆从装备的格子很窄：label 与控件改成上下排，避免按钮把 label 挤成竖排 */
+.svgeargrid .field{flex-direction:column;align-items:stretch;gap:5px}
+.svgeargrid .field .val{width:100%}
+.svgeargrid .psel{width:100%;max-width:none;min-width:0}
+/* label 带副标题（如「协同被动 · 需10星」）的窄行：同样上下排 */
+.field.field-col{flex-direction:column;align-items:stretch;gap:5px}
+.field.field-col .val{width:100%}
+.field.field-col .psel{width:100%;max-width:none;min-width:0}
+.field.field-col .note{margin-top:2px}
 
 /* ---------- 易用性升级：引导条 / 快捷入口 / 提示 / loading ---------- */
 .onboard{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 0;padding:11px 14px;
@@ -780,6 +817,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .eqopt[disabled]{opacity:.38;cursor:not-allowed}
 .eqopt b{font-weight:600;color:#cbb37a;font-variant-numeric:tabular-nums}
 .eqopt .rec{font-size:8.5px;color:#7ba05b;margin-left:4px}
+.eqopt>span{display:flex;flex-direction:column;gap:2px;min-width:0}
+.eqopt .pk-note{font-style:normal;font-size:9px;color:var(--dim);line-height:1.45}
+.eqpg-grid.one{grid-template-columns:1fr}
+.eqpg-grid.wide{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 .eqpick-f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line)}
 .eqpick-f button{background:#0c0a07;border:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:10.5px;padding:4px 10px;cursor:pointer}
 .eqpick-f button:hover{border-color:#7a3226;color:var(--red2)}
@@ -949,7 +990,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 
     <div class="grid2">
       <div class="panel">
-        <div class="ph"><h3>下一步变强</h3><div class="hint">单位词条收益</div></div>
+        <div class="ph"><h3>词条边际收益</h3><div class="hint">每单位词条的秒伤提升 · 与「装备」页同源</div></div>
         <div class="pb" id="ovAffix"></div>
       </div>
       <div class="panel">
@@ -1006,8 +1047,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 
     <!-- ---- 基础面板 ---- -->
     <div class="ctpane on" id="ct-build">
-      <div class="grid2" style="grid-template-columns:1.25fr .85fr">
-        <div>
           <div class="panel" style="margin-bottom:16px">
             <div class="ph"><h3>职业</h3><div class="hint">切换职业会重置为该职业推荐流派与默认 12 件装备</div></div>
             <div class="pb"><div class="classcards compact" id="classCards"></div></div>
@@ -1049,7 +1088,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
                 <label class="fitem">特殊技能 %<input type="number" id="gTypeSpecial" step="5" min="0" max="500"></label>
               </div>
 
-              <div class="grouphead">全伤与条件增伤</div>
+              <details class="advbox" data-fold="cond">
+                <summary>全伤与条件增伤 · 11 项（多数构筑只需填「全伤害」）</summary>
               <div class="fgrid condgrid">
                 <label class="fitem">全伤害 %<input type="number" id="gAll" step="5" min="0" max="500"></label>
                 <label class="fitem" title="目标是否精英：周期按对敌模型，单跳须逐项确认">对精英 %<input type="number" id="gVsElite" step="5" min="0" max="500"></label>
@@ -1063,50 +1103,37 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
                 <label class="fitem">对燃烧 %<input type="number" id="gVsBurning" step="5" min="0" max="500"></label>
                 <label class="fitem">对远处 %<input type="number" id="gVsDistant" step="5" min="0" max="500"></label>
               </div>
+              </details>
 
-              <div class="grouphead">资源</div>
+              <details class="advbox" data-fold="res">
+                <summary>资源 · 法力 / 回复 / 减耗（只有缺蓝时才需要改）</summary>
               <div class="fgrid">
                 <label class="fitem">最大法力<input type="number" id="gMana" step="10" min="0"></label>
                 <label class="fitem">法力回复 /s<input type="number" id="gRegen" step="1" min="0"></label>
                 <label class="fitem">减耗 %<input type="number" id="gCost" step="5" min="0" max="85"></label>
               </div>
+              </details>
               <div class="note" style="margin-top:10px;font-size:10px;line-height:1.7">
                 默认值是<b class="gold">基础面板</b>（暴伤 150%、暴击率 5%），不含任何装备词条。
                 游戏内属性页看到的总值 = 这里 + 「装备」页 12 件词条合计；装备页会显示合计，可直接对账。
               </div>
             </div>
           </div>
-        </div>
 
-        <div>
-          <div class="panel" style="margin-bottom:16px">
-            <div class="ph"><h3>配装入口</h3><div class="hint">装备与符文已拆成独立页面</div></div>
-            <div class="pb">
-              <div class="dhint" style="line-height:1.9">
-                · <b class="gold">装备</b>页：12 部位默认装满，逐件选稀有度、词条与传奇特效。<br>
-                · <b class="gold">符文</b>页：六槽独立配置，从符文库搜索选择，套装 2/4/6 自动触发。<br>
-                · <b class="gold">仆从</b>页：仆从与其装备在那里选，不在装备页重复出现。
-              </div>
-            </div>
-          </div>
-
-          <div class="panel">
-            <div class="ph"><h3>怎么填才准</h3></div>
-            <div class="pb">
+          <details class="advbox" data-fold="tips">
+            <summary>怎么填才准 · 面板与装备的边界</summary>
+            <div style="padding:2px 10px 10px">
               <div class="dhint" style="line-height:1.9">
                 · 这里填<b class="gold">非装备来源</b>的面板加成；装备词条以装备页为准。<br>
-                · 主属性填<b class="gold">总力量/敏捷/智力</b>，引擎按 ÷100 折算。<br>
+                · 主属性填<b class="gold">总力量 / 敏捷 / 智力</b>，引擎按 ÷100 折算。<br>
                 · 元素伤与全伤<b class="gold">加算</b>在同一括号；类型伤是独立乘区，三者不会互斥。<br>
                 · 条件增伤按对敌模型的覆盖率折算成周期期望；单跳口径请到「伤害计算」逐项确认。<br>
-                · 有传奇或天赋改过上限（暴击率 85%、冷却缩减 80%）时，引擎会自动夹紧。
-              </div>
-              <div class="dhint" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line)">
-                这套面板会随配置一起存档。想对比两套装备，直接存两个配置来回切。
+                · 有传奇或天赋改过上限（暴击率 85%、冷却缩减 80%）时，引擎会自动夹紧。<br>
+                · 面板随配置一起存档；想对比两套装备，存两个配置来回切。
               </div>
             </div>
-          </div>
-        </div>
-      </div>
+          </details>
+
     </div>
 
     <!-- ---- 对敌模型 ---- -->
@@ -1296,7 +1323,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 
     <div class="eqtabs" id="eqTabs" role="tablist" aria-label="装备页分区">
       <button type="button" data-eqview="board" class="on" role="tab">装备栏</button>
-      <button type="button" data-eqview="gains" role="tab">词条收益</button>
+      <button type="button" data-eqview="gains" role="tab">词条边际收益</button>
       <button type="button" data-eqview="tools" role="tab">批量与换算</button>
     </div>
 
@@ -1406,6 +1433,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 
     <!-- ---------- 词条选择器（浮层） ---------- -->
     <div class="eqpick" id="eqPicker" hidden></div>
+    <!-- 通用搜索选择浮层：技能 / 仆从装备词条 / 协同被动共用，与词条库同一种交互 -->
+    <div class="eqpick" id="pickAll" hidden></div>
   </section>
 
   <!-- ================= 天赋 ================= -->
@@ -1530,8 +1559,11 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
           </label>
           <div style="margin-top:14px;padding-top:12px;border-top:1px dashed var(--line2)">
             <div style="font-size:10px;letter-spacing:1.6px;color:var(--dim);margin-bottom:8px">协同被动槽（10 星解锁）</div>
-            <div class="field"><label>协同被动 <span class="num" id="mnSynStarHint">需 10 星</span></label>
-              <div class="val"><select id="mnSynergy"></select></div>
+            <div class="field field-col"><label>协同被动 <span class="num" id="mnSynStarHint">需 10 星</span></label>
+              <div class="val">
+                <select id="mnSynergy" class="selhide"></select>
+                <button type="button" class="psel" id="mnSynBtn" aria-haspopup="dialog">—</button>
+              </div>
               <div class="note" id="mnSynDesc" style="font-size:10px;line-height:1.6;margin-top:5px">10 星主仆从可额外携带一个已培养至 10 级的其他仆从的被动，按真源 10 级值生效。</div>
             </div>
           </div>
@@ -1540,11 +1572,19 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
             <label class="switchrow"><input type="checkbox" id="mn13On"><span>启用仆从装备</span></label>
             <label class="switchrow"><input type="checkbox" id="mn13Gate" checked><span>遵守训练等级门槛（≥ <span id="mn13Star">5</span> 级）</span></label>
             <div class="svgeargrid" style="margin-top:8px">
-              <div class="field"><label>部位</label><div class="val"><select id="mn13Slot"></select></div></div>
-              <div class="field"><label>稀有度</label><div class="val"><select id="mn13Rarity"></select></div></div>
+              <div class="field"><label>部位</label><div class="val">
+                <select id="mn13Slot" class="selhide"></select>
+                <button type="button" class="psel" id="mn13SlotBtn" aria-haspopup="dialog">—</button></div></div>
+              <div class="field"><label>稀有度</label><div class="val">
+                <select id="mn13Rarity" class="selhide"></select>
+                <button type="button" class="psel" id="mn13RarityBtn" aria-haspopup="dialog">—</button></div></div>
               <div class="field"><label>装分</label><div class="val"><input type="number" id="mn13Ilvl" min="100" max="1000" step="10" value="700" style="width:72px"></div></div>
-              <div class="field"><label>主词条</label><div class="val"><select id="mn13Main"></select></div></div>
-              <div class="field"><label>副词条</label><div class="val"><select id="mn13Sec"></select></div></div>
+              <div class="field"><label>主词条</label><div class="val">
+                <select id="mn13Main" class="selhide"></select>
+                <button type="button" class="psel" id="mn13MainBtn" aria-haspopup="dialog">—</button></div></div>
+              <div class="field"><label>副词条</label><div class="val">
+                <select id="mn13Sec" class="selhide"></select>
+                <button type="button" class="psel" id="mn13SecBtn" aria-haspopup="dialog">—</button></div></div>
               <div class="field"><label>掷骰 <span class="num" id="mn13RollVal">1.00</span></label><div class="val"><input type="range" id="mn13Roll" min="50" max="115" step="5" value="100" style="width:92px"></div></div>
             </div>
             <div id="mn13Preview" class="note" style="font-size:10.5px;line-height:1.7;margin-top:8px"></div>
@@ -1559,7 +1599,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
     </div>
     <div class="mingrid" id="minionGrid"></div>
     <div class="note" style="margin-top:14px">
-      当前收录 <b>39 只仆从</b>（按 1.0.4 真源 SlaveData 收录全部有 DPS/生存价值被动者）。被动与协同来自真源 <b>Passives</b>（Base+PerLevel×等级）；16 只有主动技能者标注于 <b>minion-data.js ABILITIES</b>，但真源未展开伤害倍率，<b>不计入 DPS</b>。可在 <b>data.js MINIONS</b> 追加仆从：字段 <b>bonus</b>（被动）、<b>bonusPerLevel</b>（每级成长）、<b>cap</b>（车厢容量）。
+      当前收录 <b>39 只仆从</b>（1.0.4 真源 SlaveData）。被动与协同按 <b>基础值 + 每级成长 × (等级−1)</b> 计算；
+      16 只有主动技能，但真源未展开伤害倍率，<b>不计入 DPS</b>，仅作机制标注。
     </div>
   </section>
 
@@ -1746,7 +1787,9 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
               <div class="note" style="margin-top:10px">各状态覆盖率来自所选场景，改敌人请到「角色」页。</div>
             </div>
             <div id="dmPaneSingle" style="display:none">
-              <div class="field"><label>看哪个技能</label><div class="val"><select id="dmSkill" style="max-width:170px"></select></div></div>
+              <div class="field"><label>看哪个技能</label><div class="val">
+                <button type="button" class="psel" id="dmSkillBtn" aria-haspopup="dialog" title="点开按普攻 / 强力 / 特殊分组挑选">—</button>
+              </div></div>
               <div class="field" title="静电层数：仅闪电伤害，1.0.4 真源每层 +10%，最多 10 层；与易伤加算进同一括号"><label>静电层数（0–10）</label><div class="val">
                 <input type="number" id="dmElectro" min="0" max="10" step="1" style="width:64px">
                 <button class="btn ghost" id="dmElectroAuto" style="padding:3px 8px;font-size:10.5px">自动</button>
@@ -1775,17 +1818,20 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
               </div>
               <div class="note" style="margin-top:8px;font-size:10.5px">脆裂层数与归属见下方「目标状态 · 脆裂」；静电层数见上方。<b>默认全勾只是上限参照</b>，实战请按当时情况取消不成立的状态。</div>
             </div>
-            <div class="grouphead" style="margin-top:12px">目标状态 · 脆裂</div>
-            <div class="fgrid narrow">
-              <label class="fitem"><span>脆裂层数（0–100）</span><input type="number" id="brittleStacks" min="0" max="100" step="1" value="0" title="敌人身上的脆裂层数，每层+5%受到暴击伤害；真源SO max=100，本地构筑默认10"></label>
-              <label class="fitem"><span>脆裂归属</span><select id="brittleZone" title="脆裂归属：暴击区（真源文案方向，推断，默认）/ 受伤区（与易伤同通道）/ 不启用；也可到「未决项」裁决"><option value="crit">暴击区（推断）</option><option value="taken">受伤区（与易伤同通道）</option><option value="off">不启用</option></select></label>
-            </div>
-            <div class="note" style="margin-top:8px">1.0.4 真源：脆裂状态本身 <code>Behaviors:[]</code> 无伤害；+5%/层来自传奇戒指 <code>LegendaryRing8CritDamage</code> 的 ConditionalCritDamage，进暴伤池 <code>1+cc×(cd+0.05×层数)</code>。</div>
-            <div class="grouphead" style="margin-top:12px">清算锤 · 武器伤害乘算（1.0.4 真源）</div>
-            <div class="fgrid narrow">
-              <label class="fitem"><span>清算层数（0–50）</span><input type="number" id="reckoningStacks" min="0" max="50" step="1" value="0" title="魔翼之锤/远古魔翼之锤：直接暴击时获得1层武器伤害乘算，持续3秒。层数需装备对应锤后手动录入，(1.01)^层或(1.0125)^层"></label>
-            </div>
-            <div class="note" style="margin-top:8px">魔翼之锤每层武器伤害 <b>×1.01</b>、远古版 <b>×1.0125</b>，最多 50 层（真源 PercentMult/Type:2 乘算层）。暴击触发的动态层数无法静态推算，请按实测/推算手动录入；未装备清算锤或填 0 时无效果。</div>
+            <details class="advbox">
+              <summary>高级参数 · 脆裂层数 / 清算锤层数（多数构筑为 0，不影响常规单跳）</summary>
+              <div class="grouphead">目标状态 · 脆裂</div>
+              <div class="fgrid narrow">
+                <label class="fitem"><span>脆裂层数（0–100）</span><input type="number" id="brittleStacks" min="0" max="100" step="1" value="0" title="敌人身上的脆裂层数，每层+5%受到暴击伤害；真源SO max=100，本地构筑默认10"></label>
+                <label class="fitem"><span>脆裂归属</span><select id="brittleZone" title="脆裂归属：暴击区（真源文案方向，推断，默认）/ 受伤区（与易伤同通道）/ 不启用；也可到「未决项」裁决"><option value="crit">暴击区（推断）</option><option value="taken">受伤区（与易伤同通道）</option><option value="off">不启用</option></select></label>
+              </div>
+              <div class="note" style="margin-top:8px">1.0.4 真源：脆裂状态本身 <code>Behaviors:[]</code> 无伤害；+5%/层来自传奇戒指 <code>LegendaryRing8CritDamage</code> 的 ConditionalCritDamage，进暴伤池 <code>1+cc×(cd+0.05×层数)</code>。</div>
+              <div class="grouphead" style="margin-top:12px">清算锤 · 武器伤害乘算（1.0.4 真源）</div>
+              <div class="fgrid narrow">
+                <label class="fitem"><span>清算层数（0–50）</span><input type="number" id="reckoningStacks" min="0" max="50" step="1" value="0" title="魔翼之锤/远古魔翼之锤：直接暴击时获得1层武器伤害乘算，持续3秒。层数需装备对应锤后手动录入，(1.01)^层或(1.0125)^层"></label>
+              </div>
+              <div class="note" style="margin-top:8px">魔翼之锤每层武器伤害 <b>×1.01</b>、远古版 <b>×1.0125</b>，最多 50 层（真源 PercentMult/Type:2 乘算层）。暴击触发的动态层数无法静态推算，请按实测/推算手动录入；未装备清算锤或填 0 时无效果。</div>
+            </details>
           </div>
         </div>
         <div class="panel">
@@ -1797,6 +1843,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
         <div class="panel" style="margin-bottom:16px">
           <div class="ph"><h3>结果</h3><div class="hint" id="dmBadge">—</div></div>
           <div class="pb">
+            <div class="dmconf" id="dmConf"></div>
             <div class="bigresult"><span class="v num" id="dmBig">—</span><span class="u" id="dmUnit">/秒</span><span class="k" id="dmBigLabel"></span></div>
             <div class="fieldgrid" id="dmMeta"></div>
           </div>

@@ -297,6 +297,7 @@
     const page = $('#page-' + tab);
     if (!page) return;
     if (state._eqPick) closePick();   // 词条库是浮层，离开装备页时收起
+    if (state._pickAll) closePickAll();
     $$('#nav button').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
     $$('.page').forEach(p => p.classList.remove('on'));
     page.classList.add('on');
@@ -309,6 +310,20 @@
   $$('#nav button').forEach(b => b.addEventListener('click', () => goto(b.dataset.tab)));
 
   /* 角色页子标签 */
+  /* 折叠块记忆：角色页的分组、伤害页的高级参数，展开状态存本地，下次进来保持原样 */
+  function bindFolds() {
+    $$('details[data-fold]').forEach(d => {
+      const k = 'deskrawl.fold.' + d.dataset.fold;
+      let v = null;
+      try { v = localStorage.getItem(k); } catch (e) { }
+      if (v === '1') d.open = true;
+      else if (v === '0') d.open = false;
+      d.addEventListener('toggle', () => {
+        try { localStorage.setItem(k, d.open ? '1' : '0'); } catch (e) { }
+      });
+    });
+  }
+
   function bindCharTabs() {
     const tabs = $('#charTabs');
     if (!tabs) return;
@@ -1340,23 +1355,44 @@
     ctx.fillText('虚线＝稳态均值 ' + fmt(avg), padL + iw / 2, h - 6);
   }
 
+  /* 总览是默认页：全量词条试算不放在首屏跑。滚到这一块才算，且与装备页共用同一份缓存。 */
   function renderOverviewAffix() {
     const box = $('#ovAffix');
-    if (!state._affixCache) {
-      const res = E.rankAffixes(cfg());
-      state._affixCache = res.list;
+    if (!box) return;
+    if (state._affixCache) { paintOverviewAffix(box, state._affixCache); return; }
+    if (!box.dataset.stub) {
+      box.dataset.stub = '1';
+      box.innerHTML = '<div class="dim" style="font-size:10.5px;padding:6px 0">滚动到此处时计算（首次约 1 秒）…</div>';
     }
-    const list = state._affixCache.slice(0, 6);
+    if (state._ovAffixIo) return;
+    const run = () => {
+      delete box.dataset.stub;
+      if (!state._affixCache) {
+        try { state._affixCache = (E.rankAffixes(cfg()).list || []); } catch (e) { state._affixCache = []; }
+      }
+      paintOverviewAffix(box, state._affixCache);
+    };
+    if (typeof IntersectionObserver !== 'function') { run(); return; }
+    state._ovAffixIo = new IntersectionObserver(es => {
+      if (!es.some(x => x.isIntersecting)) return;
+      state._ovAffixIo.disconnect(); state._ovAffixIo = null;
+      run();
+    }, { rootMargin: '160px' });
+    state._ovAffixIo.observe(box);
+  }
+
+  function paintOverviewAffix(box, all) {
+    const list = (all || []).slice(0, 6);
+    if (!list.length) { box.innerHTML = '<div class="dim">—</div>'; return; }
+    const mx = Math.max(...list.map(x => x.delta), 0.001);
     box.innerHTML = '';
     list.forEach((a, i) => {
       const row = el('div', 'affrow');
-      const mx = Math.max(...list.map(x => x.delta), 0.001);
       row.innerHTML = `<div class="nm"><span class="dim num" style="margin-right:6px">${String(i + 1).padStart(2, '0')}</span>${a.name}</div>
         <div class="tr"><i style="width:${Math.max(3, (a.delta / mx) * 100)}%"></i></div>
         <div class="pc num">+${a.delta.toFixed(1)}%</div>`;
       box.appendChild(row);
     });
-    if (!list.length) box.innerHTML = '<div class="dim">—</div>';
   }
 
   // 从逐槽符文统计真源套装：返回 [{ name, count }]（按件数降序）
@@ -2099,6 +2135,83 @@
     if (w) { w.hidden = true; w.innerHTML = ''; }
   }
 
+  /* ---------- 通用搜索选择浮层：与词条库同一种交互，供技能 / 仆从装备 / 协同被动复用 ----------
+     之所以不复用 openAffixPicker：那个绑死了「当前装备件」，而这里是任意一组选项。
+     视觉与操作完全一致（同一个 .eqpick 卡、同一个搜索框、同一个分组网格），避免同一类选择出现两种交互。 */
+  function openPickAll(cfg) {
+    const wrap = $('#pickAll');
+    if (!wrap || !cfg) return;
+    state._pickAll = { cfg, q: '' };
+    wrap.hidden = false;
+    wrap.innerHTML = `<div class="eqpick-card" role="dialog" aria-label="${legEsc(cfg.title || '选择')}">
+      <div class="eqpick-h"><b>${legEsc(cfg.title || '选择')}</b>
+        <button type="button" data-pkclose aria-label="关闭">×</button></div>
+      ${cfg.search === false ? '' : `<input type="search" id="pkSearch" placeholder="${legEsc(cfg.placeholder || '搜索')}" autocomplete="off">`}
+      <div class="eqpick-body" id="pkList"></div>
+      <div class="eqpick-f"><span class="dim">${legEsc(cfg.foot || '')}</span></div>
+    </div>`;
+    renderPickAll();
+    const q = $('#pkSearch');
+    if (q) {
+      // 只重画列表，不动输入框，避免每次输入丢焦点
+      q.addEventListener('input', ev => {
+        if (!state._pickAll) return;
+        state._pickAll.q = ev.target.value;
+        renderPickAll();
+      });
+      try { q.focus(); } catch (e) { }
+    }
+  }
+
+  function renderPickAll() {
+    const st = state._pickAll;
+    const box = $('#pkList');
+    if (!st || !box) return;
+    const cfg = st.cfg;
+    const q = String(st.q || '').trim().toLowerCase();
+    const groups = cfg.groups || [{ name: '', items: cfg.items || [] }];
+    const colCls = cfg.cols === 1 ? ' one' : (cfg.cols === 'wide' ? ' wide' : '');
+    let html = '';
+    groups.forEach(g => {
+      const items = (g.items || []).filter(it => {
+        if (!q) return true;
+        return (String(it.label) + ' ' + String(it.note || '') + ' ' + String(it.kw || '')).toLowerCase().indexOf(q) >= 0;
+      });
+      if (!items.length) return;
+      html += `<div class="eqpg">${g.name ? `<div class="eqpg-h">${legEsc(g.name)}</div>` : ''}<div class="eqpg-grid${colCls}">`;
+      items.forEach(it => {
+        html += `<button type="button" class="eqopt${it.on ? ' on' : ''}" data-pkid="${legEsc(it.id)}"${it.disabled ? ' disabled' : ''}>
+          <span>${legEsc(it.label)}${it.rec ? '<i class="rec">推荐</i>' : ''}${it.note ? `<em class="pk-note">${legEsc(it.note)}</em>` : ''}</span>
+          <b>${it.right == null ? '' : legEsc(it.right)}</b></button>`;
+      });
+      html += '</div></div>';
+    });
+    box.innerHTML = html || '<div class="empty" style="padding:14px 0">没有匹配项</div>';
+  }
+
+  function closePickAll() {
+    state._pickAll = null;
+    const w = $('#pickAll');
+    if (w) { w.hidden = true; w.innerHTML = ''; }
+  }
+
+  function pickAllChoose(id) {
+    const st = state._pickAll;
+    if (!st) return;
+    const cb = st.cfg.onPick;
+    closePickAll();
+    if (typeof cb === 'function') cb(id);
+  }
+
+  /* 按钮式选择器：原 select 隐藏后当值载体，按钮只负责显示当前值与打开浮层 */
+  function setPselBtn(id, text) {
+    const b = $('#' + id);
+    if (!b) return;
+    const t = text || '—';
+    b.textContent = t;
+    b.title = t;
+  }
+
   function applyPick(stat) {
     const pick = state._eqPick;
     if (!pick) return;
@@ -2273,6 +2386,9 @@
       const goBtn = t.closest('[data-eqpgo]');
       if (goBtn) { setEqPane(goBtn.dataset.eqpgo); return; }
       if (t.closest('[data-pickclose]') || t.id === 'eqPicker') { closePick(); return; }
+      if (t.closest('[data-pkclose]') || t.id === 'pickAll') { closePickAll(); return; }
+      const pkOpt = t.closest('[data-pkid]');
+      if (pkOpt && !pkOpt.disabled) { pickAllChoose(pkOpt.dataset.pkid); return; }
       if (t.closest('[data-pickclear]')) { applyPick(null); return; }
       const opt = t.closest('[data-pickstat]');
       if (opt) { applyPick(opt.dataset.pickstat === '' ? null : +opt.dataset.pickstat); return; }
@@ -2381,11 +2497,44 @@
     });
 
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape' && state._eqPick) closePick();
+      if (e.key !== 'Escape') return;
+      if (state._eqPick) { closePick(); return; }
+      if (state._pickAll) { closePickAll(); return; }
     });
   }
 
   /* ------------------------------------------------------------ 伤害计算（一期） */
+  function dmSkillId() {
+    const all = allAbilities();
+    const cur = state._dmSkill;
+    if (cur && all.some(a => a.id === cur)) return cur;
+    return (all[0] || {}).id || '';
+  }
+
+  /* 技能选择：56 个塞进原生下拉找不着，改成与词条库同一种「搜索 + 分组」浮层 */
+  function openSkillPicker() {
+    const c = D.CLASSES[state.classKey] || {};
+    const cur = dmSkillId();
+    const mk = list => (list || []).map(a => ({ id: a.id, label: a.name, on: a.id === cur }));
+    openPickAll({
+      title: '选择技能 · ' + (c.name || '—'),
+      placeholder: '搜技能名，如 闪电风暴、横扫、飞刀',
+      cols: 'wide',
+      foot: '共 ' + allAbilities().length + ' 个技能 · 各技能单发伤害见右栏「全技能单发」',
+      groups: [
+        { name: '普攻（冷却 = 武器速度）', items: mk(c.basics) },
+        { name: '强力攻击（受冷却 / 法力约束）', items: mk(c.strongs) },
+        { name: '特殊技能', items: mk(c.specials) }
+      ],
+      onPick: id => {
+        state._dmSkill = id;
+        const a = allAbilities().find(x => x.id === id);
+        txt('#dmSkillBtn', a ? a.name : '—');
+        safeRun('单跳结果', renderDamageSingle);
+      }
+    });
+  }
+
   function setZoneMode(mode) {
     if (mode !== 'cycle' && mode !== 'single') return;
     state._zoneMode = mode;
@@ -2435,11 +2584,8 @@
       e.target.value = state.duration;
       recomputeAll();
     });
-    const sk = $('#dmSkill');
-    if (sk) {
-      allAbilities().forEach(a => { const o = el('option', null, a.name); o.value = a.id; sk.appendChild(o); });
-      sk.addEventListener('change', () => safeRun('单跳结果', renderDamageSingle));
-    }
+    const skBtn = $('#dmSkillBtn');
+    if (skBtn) skBtn.addEventListener('click', openSkillPicker);
     const ie = $('#dmElectro');
     if (ie) ie.addEventListener('input', e => {
       const n = parseInt(e.target.value, 10);
@@ -2485,7 +2631,9 @@
     txt('#dmBuild', (c.name || '—') + ' · ' + (state.gear.name || '自定义装备'));
     const enc = $('#dmEnc'); if (enc && document.activeElement !== enc) enc.value = state.encounter || '';
     const dur = $('#dmDur'); if (dur && document.activeElement !== dur) dur.value = state.duration;
-    const sk = $('#dmSkill'); if (sk && !sk.value) sk.value = (allAbilities()[0] || {}).id || '';
+    const curAb = allAbilities().find(a => a.id === dmSkillId());
+    txt('#dmSkillBtn', curAb ? curAb.name : '—');
+    const confBar = $('#dmConf'); if (confBar) confBar.style.display = single ? '' : 'none';
     const ie = $('#dmElectro'); if (ie && document.activeElement !== ie) ie.value = state._singleStacks == null ? '' : state._singleStacks;
     const hs = hitStates();
     Object.keys(HIT_STATE_INPUT).forEach(id => {
@@ -2518,7 +2666,7 @@
 
   function renderDamageSingle() {
     const c = cfg();
-    const skillId = ($('#dmSkill') || {}).value || (allAbilities()[0] || {}).id;
+    const skillId = dmSkillId();
     const ab = allAbilities().find(a => a.id === skillId) || allAbilities()[0];
     if (!ab) return;
     const raw = state._singleStacks;
@@ -2542,6 +2690,20 @@
     let hz;
     try { hz = E.hitZones(agg, ab, ctx); } catch (e) { showError('单跳乘区', e); return; }
     const untouched = (state.singleMask == null || state.singleMask === 1023) && (state.singleCrit == null || state.singleCrit < 0);
+    /* 状态横幅：放在大数字正上方，替用户回答「现在这个数是什么档」。
+       勾选即视为确认（用户 2026-11-30 拍板），所以不再强制额外确认按钮，但必须一眼看出是全开还是已按实际勾选。 */
+    const conf = $('#dmConf');
+    if (conf) {
+      const on = HIT_STATE_IDS.filter(k => stConf[k]).map(k => HIT_STATE_LABEL[k]);
+      const critTxt = state.singleCrit === 1 ? '这发暴击' : state.singleCrit === 0 ? '这发未暴击' : '暴击按期望';
+      if (untouched) {
+        conf.className = 'dmconf';
+        conf.innerHTML = `<span class="tag">上限参照</span>当前 ${on.length} 项状态<b>全开</b>（${on.join('、')}）、${critTxt} —— 这是理论上限，<b>不是实战值</b>。取消不成立的勾选，数字立刻按你确认的状态重算。`;
+      } else {
+        conf.className = 'dmconf set';
+        conf.innerHTML = `<span class="tag">已确认</span>按你勾选的 <b>${on.length} 项</b>成立：${on.length ? on.join('、') : '全部不成立'} · ${critTxt} —— 其余状态一律按 0 计，不摊覆盖率。`;
+      }
+    }
     txt('#dmBig', fmt(hz.total)); txt('#dmUnit', '这一发');
     txt('#dmBigLabel', ab.name + (untouched ? ' · 全开上限参照，请逐项核对' : ' · 按你确认的状态'));
     const box = $('#dmMeta');
@@ -2554,12 +2716,7 @@
     ]);
     renderZones(null, { zones: hz, box: '#dmZoneTable', hint: '#dmZoneHint', note: '#dmNote', mode: 'single' });
     const note = $('#dmNote');
-    if (note) note.innerHTML = (untouched
-      ? `<div style="margin-bottom:6px;color:#e6a23c">⚠ 当前为「全部条件全开」的上限参照——这不是你确认过的状态</div>
-         <div class="dim" style="font-size:10.5px;line-height:1.7;margin-bottom:8px">
-           请在左侧「单跳状态确认」里逐项核对：这一发命中瞬间，目标<b>真的</b>带易伤、处于精英/健康/受伤段吗？不成立的<b>取消勾选</b>，数字会随之变化。这里没有覆盖率。
-         </div>`
-      : `<div style="margin-bottom:6px;color:#e8cd8a">单跳口径（已确认：${hitStateNames()}）</div>`) +
+    if (note) note.innerHTML =
       `<div class="dim" style="font-size:10.5px;line-height:1.7">
         命中瞬间成立的状态：${hitStateNames()}；其余状态一律按 0 计，不摊任何覆盖率。
         静电 ${stacks} 层 × ${pendingVal('electroCoef')}%/层，静电 × 易伤按「${pendingMeta('takenMode').label}」计。
@@ -2967,6 +3124,43 @@
 
   function capstoneRowIds(row) { return row.items.map(i => i.id); }
 
+  /* 天赋每点收益：能加点的算「再投 1 点值多少」，已满点的算「洗掉这一点亏多少」。
+     满 70 点时后一种才有意义——玩家要靠它判断该把哪一点挪走，所以两种都要出数字。 */
+  function talentGains() {
+    if (!E || typeof E.simulate !== 'function') return {};
+    const stamp = JSON.stringify([state.classKey, state.element, state.primaryType, state.gear,
+      state.gearBuild, state.talents, state.runeSlots, state.legendaries]);
+    if (state._tpGain && state._tpGain.stamp === stamp) return state._tpGain.map;
+    const out = {};
+    try {
+      const baseCfg = cfg();
+      const base = E.simulate(baseCfg, { duration: 20, lite: true }).dps || 0;
+      if (!base) return {};
+      const c = D.CLASSES[state.classKey] || { talents: [] };
+      const total = talentPoints();
+      c.talents.forEach(row => {
+        const locked = total < row.at;
+        const isCap = [10, 30, 60].includes(row.at);
+        const capTaken = isCap && row.items.some(o => (state.talents[o.id] || 0) > 0);
+        row.items.forEach(tal => {
+          const rank = state.talents[tal.id] || 0;
+          const canAdd = !locked && rank < tal.max && total < 70 && !(capTaken && rank === 0);
+          const canRemove = rank > 0;
+          if (!canAdd && !canRemove) { out[tal.id] = null; return; }
+          const clone = JSON.parse(JSON.stringify(baseCfg));
+          clone.talents = Object.assign({}, clone.talents);
+          if (canAdd) clone.talents[tal.id] = rank + 1;
+          else if (rank > 1) clone.talents[tal.id] = rank - 1;
+          else delete clone.talents[tal.id];
+          const d = E.simulate(clone, { duration: 20, lite: true }).dps || 0;
+          out[tal.id] = { add: canAdd, pct: (d / base - 1) * 100, maxed: rank >= tal.max };
+        });
+      });
+    } catch (e) { return {}; }
+    state._tpGain = { stamp, map: out };
+    return out;
+  }
+
   function renderTalents() {
     const c = D.CLASSES[state.classKey] || { talents: [], name: '—' };
     const total = talentPoints();
@@ -2980,6 +3174,7 @@
     budget.innerHTML = `<div class="lbl"><span>天赋点数</span><span><b>${total}</b> / 70</span></div>
       <div class="bar"><i class="${total >= 70 ? 'full' : ''}" style="width:${pct}%"></i></div>`;
     tree.appendChild(budget);
+    const gains = talentGains();
     c.talents.forEach(row => {
       const locked = total < row.at;
       const isCap = [10, 30, 60].includes(row.at);
@@ -2988,11 +3183,25 @@
       const items = el('div', 'titems');
       row.items.forEach(tal => {
         const rank = state.talents[tal.id] || 0;
+        const gain = gains[tal.id];
         const d = el('div', 'tal' + (rank ? ' on' : '') + (rank >= tal.max ? ' max' : ''));
         d.title = `${tal.name}（${rank}/${tal.max}）\n${tal.text}`;
+        let gainTxt, gainCls;
+        if (gain == null) {
+          gainTxt = locked ? '未解锁' : (rank >= tal.max ? '已满' : '专精已占');
+          gainCls = 'zero';
+        } else if (gain.add) {
+          if (gain.pct >= 0.05) { gainTxt = '再投 1 点 ↑' + gain.pct.toFixed(1) + '%'; gainCls = 'up'; }
+          else { gainTxt = '再投 1 点 ≈0%'; gainCls = 'zero'; }
+        } else {
+          const loss = Math.abs(gain.pct);
+          gainTxt = (gain.maxed ? '已满 · ' : '') + (loss >= 0.05 ? '洗掉亏 ' + loss.toFixed(1) + '%' : '洗掉 ≈0%');
+          gainCls = loss >= 0.05 ? 'down' : 'zero';
+        }
         d.innerHTML = `<div class="n"><span>${tal.name}</span><span class="r ${rank >= tal.max ? 'maxr' : ''}">${rank}/${tal.max}</span></div>
           <div class="d">${tal.text}</div>
-          <div class="pips">${Array.from({ length: Math.min(tal.max, 10) }, (_, i) => `<i class="${i < rank ? 'f' : ''}"></i>`).join('')}</div>`;
+          <div class="pips">${Array.from({ length: Math.min(tal.max, 10) }, (_, i) => `<i class="${i < rank ? 'f' : ''}"></i>`).join('')}</div>
+          <div class="tg ${gainCls}">${gainTxt}</div>`;
         d.onclick = () => {
           if (talentPoints() >= 70 && rank < tal.max) return;
           if (rank >= tal.max) return;
@@ -3566,6 +3775,7 @@
         ? `<b class="gold">${p.slaveZh} · ${p.statName}</b>：${p.text}（真源 Base+PerLevel×9，10 级固定值）`
         : '10 星（有效等级 10）主仆从可额外携带一个已培养至 10 级的其他仆从的被动。';
     }
+    syncMn13BtnLabels();
   }
 
   function renderMn13() {
@@ -3600,6 +3810,7 @@
     if (on) on.checked = !!state.minionGearBuild;
     if (gate) gate.checked = state.minionGearGate !== false;
     preview.innerHTML = mn13Preview(build || mn13BuildFromUI());
+    syncMn13BtnLabels();
   }
   function mn13Apply() {
     const on = $('#mn13On');
@@ -3722,8 +3933,118 @@
           const pv = $('#mn13Preview');
           if (pv) pv.innerHTML = mn13Preview(mn13BuildFromUI());
         }
+        syncMn13BtnLabels();
       });
     });
+
+    /* ---- 按钮式选择器：取代原来的 5 个原生下拉，与装备页词条库同一种交互 ----
+       原始 select 保留为值载体（CSS 隐藏），所有计算链路照旧读它，只把「选择」这一步换成搜索浮层。 */
+    const slotSel = $('#mn13Slot'), rarSel = $('#mn13Rarity'), AF3 = window.AffixMath;
+    const slotBtn = $('#mn13SlotBtn');
+    if (slotBtn && slotSel && AF3) slotBtn.addEventListener('click', () => {
+      const cur = String(slotSel.value);
+      openPickAll({
+        title: '仆从装备部位',
+        search: false, cols: 1,
+        foot: '仆从装备只穿无宝石孔的部位',
+        items: mn13Slots().map(k => ({
+          id: String(k),
+          label: (AF3.SLOT_POOLS[k] && AF3.SLOT_POOLS[k].name) || ('部位' + k),
+          note: '无宝石孔',
+          on: String(k) === cur
+        })),
+        onPick: id => { slotSel.value = id; slotSel.dispatchEvent(new Event('change')); }
+      });
+    });
+    const rarBtn = $('#mn13RarityBtn');
+    if (rarBtn && rarSel) rarBtn.addEventListener('click', () => {
+      openPickAll({
+        title: '仆从装备稀有度',
+        search: false, cols: 1,
+        foot: '仆从装备走传奇基底；古代 / 黑雾按满掷 1.15 计',
+        items: MN13_RARITIES.map(r => ({ id: r.id, label: r.name, on: rarSel.value === r.id })),
+        onPick: id => { rarSel.value = id; rarSel.dispatchEvent(new Event('change')); }
+      });
+    });
+    const statPicker = (selId, btnId, isMain) => {
+      const sel = $('#' + selId), btn = $('#' + btnId);
+      if (!btn || !sel || !AF3) return;
+      btn.addEventListener('click', () => {
+        const slot = slotSel ? +(slotSel.value || 0) : 0;
+        const pool = AF3.SLOT_POOLS[slot] || [];
+        const list = (isMain ? pool : (pool.secondary || [])).slice();
+        const rarity = rarSel ? rarSel.value : 'legendary';
+        const baseRar = (rarity === 'ancient' || rarity === 'blackMist') ? 'legendary' : rarity;
+        const ilvl = parseInt(($('#mn13Ilvl') || {}).value, 10) || 700;
+        const cur = String(sel.value);
+        const groups = [];
+        if (!isMain) groups.push({ name: '', items: [{ id: '', label: '不带副词条', on: cur === '' }] });
+        list.forEach(st => {
+          const cat = (typeof statCatOf === 'function') ? statCatOf(st) : { id: 'other', name: '其他' };
+          let g = groups.find(x => x.id === cat.id);
+          if (!g) { g = { id: cat.id, name: cat.name, items: [] }; groups.push(g); }
+          g.items.push({
+            id: String(st), label: mn13StatLabel(st),
+            right: AF3.affixValue(ilvl, baseRar, st, 1),
+            on: String(st) === cur
+          });
+        });
+        openPickAll({
+          title: (isMain ? '主词条' : '副词条') + ' · ' + ((AF3.SLOT_POOLS[slot] || {}).name || ''),
+          placeholder: '搜词条名，如 主属性、暴击、火焰',
+          cols: 'wide',
+          foot: '数值按装分 ' + ilvl + ' × ' + baseRar + ' 满掷换算',
+          groups,
+          onPick: id => { sel.value = id; sel.dispatchEvent(new Event('change')); }
+        });
+      });
+    };
+    statPicker('mn13Main', 'mn13MainBtn', true);
+    statPicker('mn13Sec', 'mn13SecBtn', false);
+    const synBtn = $('#mnSynBtn');
+    if (synBtn && $('#mnSynergy')) synBtn.addEventListener('click', () => {
+      const sel = $('#mnSynergy');
+      if (sel.disabled) { toast('需要 10 星（有效技能等级 10）才能带协同被动'); return; }
+      const MD = window.MinionData;
+      const cur = sel.value;
+      const bySlave = {};
+      ((MD && MD.PASSIVES) || []).forEach(p => {
+        const k = p.slave + '|' + p.stat;
+        (bySlave[p.slaveZh] || (bySlave[p.slaveZh] = [])).push({ id: k, label: p.statName, note: p.text, on: k === cur });
+      });
+      const groups = [{ name: '不带', items: [{ id: '', label: '不带协同被动', on: !cur }] }];
+      Object.keys(bySlave).forEach(z => groups.push({ name: z, items: bySlave[z] }));
+      openPickAll({
+        title: '协同被动 · 取一个已培养至 10 级的其他仆从被动',
+        placeholder: '搜仆从名或被动，如 攻速、暴击',
+        cols: 'wide',
+        foot: '按真源 Base + PerLevel×9 的 10 级固定值生效',
+        groups,
+        onPick: id => { sel.value = id; sel.dispatchEvent(new Event('change')); }
+      });
+    });
+  }
+
+  /* 按钮文案跟随 select 实际值（选择后、重绘后都要同步） */
+  function syncMn13BtnLabels() {
+    const AF = window.AffixMath;
+    const slotSel = $('#mn13Slot'), rarSel = $('#mn13Rarity');
+    if (slotSel) {
+      const nm = AF && AF.SLOT_POOLS[slotSel.value] ? (AF.SLOT_POOLS[slotSel.value].name || ('部位' + slotSel.value)) : '—';
+      setPselBtn('mn13SlotBtn', nm);
+    }
+    if (rarSel) {
+      const r = MN13_RARITIES.find(x => x.id === rarSel.value);
+      setPselBtn('mn13RarityBtn', r ? r.name : '—');
+    }
+    const mainSel = $('#mn13Main'), secSel = $('#mn13Sec');
+    if (mainSel) setPselBtn('mn13MainBtn', mainSel.value ? mn13StatLabel(+mainSel.value) : '选择主词条');
+    if (secSel) setPselBtn('mn13SecBtn', secSel.value ? mn13StatLabel(+secSel.value) : '不带副词条');
+    const synSel = $('#mnSynergy');
+    if (synSel) {
+      const opt = synSel.selectedOptions && synSel.selectedOptions[0];
+      setPselBtn('mnSynBtn', synSel.value && opt ? opt.textContent.split(' · ')[0] : '不带协同被动');
+    }
   }
 
   function bindAgent() {
@@ -4574,6 +4895,7 @@
 
     // 2) 绑定交互（绑定早于恢复，恢复后控件自然同步）
     safeRun('角色面板', bindCharacter);
+    safeRun('折叠记忆', bindFolds);
     safeRun('角色子标签', bindCharTabs);
     safeRun('装备页事件', bindGearPage);
     safeRun('符文工具', bindRuneTools);
