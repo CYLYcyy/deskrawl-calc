@@ -51,7 +51,6 @@
     enemy: { hp: 2400000, baseHp: 2400000, armor: 0, mr: 0, count: 1, elite: true, distant: 5, vuln: 45, slow: 10, immob: 25, healthy: 20, injured: 20, critdr: 0, name: '区域首领 (L70)' },
     encounter: null,
     diff: 6,
-    vulnUptime: 0.45,
     slot: 'weapon',
     duration: 60,
     gcd: 0.45,
@@ -122,16 +121,18 @@
     catch (e) { showError(label, e); return null; }
   }
 
-  /** 重计算按钮的轻量 busy 反馈：先让浏览器画出禁用态，再执行耗时逻辑 */
+  /** 重计算按钮的轻量 busy 反馈：先让浏览器画出禁用态，再执行耗时逻辑。
+      不用 requestAnimationFrame——后台标签页 rAF 会被暂停，按钮会卡在「载入中…」永不执行。
+      改用 setTimeout，后台也能正常完成。 */
   function withBusy(btn, label, fn) {
     if (!btn || btn.disabled) return;
     const old = btn.innerHTML;
     btn.disabled = true; btn.classList.add('busy');
     if (label) btn.textContent = label + '…';
-    requestAnimationFrame(() => setTimeout(() => {
+    setTimeout(() => {
       try { if (fn) fn(); }
       finally { btn.disabled = false; btn.classList.remove('busy'); btn.innerHTML = old; }
-    }, 140));
+    }, 60);
   }
 
   let draftTimer = null;
@@ -246,7 +247,12 @@
       if (!btn) return;
       const key = btn.dataset.ct;
       $$('#charTabs button').forEach(x => x.classList.toggle('on', x === btn));
-      $$('.ctpane').forEach(p => p.classList.toggle('on', p.id === 'ct-' + key));
+      $$('.ctpane').forEach(p => {
+        const on = p.id === 'ct-' + key;
+        p.classList.toggle('on', on);
+        // 与 .on 同步 hidden，避免隐藏态残留与 UA 的 [hidden]{display:none} 冲突
+        if (on) p.removeAttribute('hidden'); else p.setAttribute('hidden', '');
+      });
       if (key === 'leg') safeRun('传奇列表', renderLegendaries);
       if (key === 'enemy') safeRun('对敌折算', renderEnemyCalc);
     });
@@ -461,7 +467,6 @@
         if (!isFinite(v)) v = lo;
         v = Math.min(hi, Math.max(lo, v));
         state.enemy[key] = v;
-        if (key === 'vuln') state.vulnUptime = v / 100;
         state._cache = {}; recomputeAll();
       });
       node.addEventListener('blur', e => {
@@ -769,7 +774,6 @@
     state.enemy.vuln = v.vuln;
     state.enemy.slow = v.slow;
     state.enemy.immob = v.immob;
-    state.vulnUptime = v.vuln / 100;
     state._cache = {}; state._gearKey = null; state._affixCache = null;
     safeRun('同步控件', syncAllInputs);
     recomputeAll();
@@ -1270,7 +1274,7 @@
         <span class="zx num">${x.id === 'base' ? '×1' : '×' + x.mult.toFixed(3)}</span>
         <span class="zv num">${fmt2(acc)}</span></div>`;
     });
-    html += `<div class="zrow sum"><span class="zn">${single ? '单跳（条件全开）' : '单跳期望（按覆盖率）'}（×${z.hits} 段）</span><span class="zx num">—</span><span class="zv num gold">${fmt2(z.total)}</span></div>`;
+    html += `<div class="zrow sum"><span class="zn">${single ? '单跳（已确认状态）' : '每跳期望（按覆盖率）'}（×${z.hits} 段）</span><span class="zx num">—</span><span class="zv num gold">${fmt2(z.total)}</span></div>`;
     html += '</div>';
     box.innerHTML = html;
 
@@ -1911,8 +1915,6 @@
       });
       enc.addEventListener('change', e => { if (e.target.value) safeRun('场景预设', () => applyEncounter(e.target.value, true)); });
     }
-    const scope = $('#cmpScope');
-    if (scope) scope.addEventListener('change', () => txt('#cmpBadge', scope.value === 'single' ? '单跳（只看这一发）' : '周期期望 · 按场景加权'));
     const run = $('#cmpRun');
     if (run) run.onclick = () => withBusy(run, '对比中', () => safeRun('装备取舍', runCompare));
     const apply = $('#cmpApply'); if (apply) apply.onclick = () => safeRun('应用优者', applyCompareWinner);
@@ -1932,21 +1934,15 @@
   function cmpCfg() {
     const c = cfg();
     const dur = clampInt(($('#cmpDur') || {}).value, 20, 180, state.duration);
-    const scope = ($('#cmpScope') || {}).value || 'cycle';
-    if (scope === 'single') {
-      c.vulnUptime = 1;
-      c.enemy = Object.assign({}, c.enemy, {
-        elite: true, distant: 1, healthyUptime: 1, injuredUptime: 1, slowedUptime: 1, immobilizedUptime: 1
-      });
-    }
-    return { cfg: c, duration: dur, scope: scope };
+    // 固定周期口径：配装取舍看长期平均。单跳那一发需逐项确认状态，没有配装意义，
+    // 已收敛到「伤害计算」页；这里绝不用覆盖率=100% 伪装单跳（那既不确认状态也不是单跳）。
+    return { cfg: c, duration: dur, scope: 'cycle' };
   }
 
   function renderCompare() {
     const enc = $('#cmpEnc'); if (enc && document.activeElement !== enc) enc.value = state.encounter || '';
     const dur = $('#cmpDur'); if (dur && document.activeElement !== dur) dur.value = state.duration;
-    const scope = $('#cmpScope');
-    txt('#cmpBadge', scope && scope.value === 'single' ? '单跳（只看这一发）' : '周期期望 · 按场景加权');
+    txt('#cmpBadge', '周期期望 · 按场景加权');
     renderCompareInput();
   }
 
@@ -2042,7 +2038,7 @@
     const verdict = $('#cmpVerdict'), out = $('#cmpResult'), applyBtn = $('#cmpApply');
     if (applyBtn) applyBtn.style.display = '';
     _cmpPayload = null;
-    const warn = base.scope === 'single' ? '<span class="badge warn">单跳：只看这一发，别用它下整场结论</span> ' : '';
+    const warn = '';
     if (_cmpMode === 'gear') {
       if (!AF) { verdict.textContent = '装备数值模块未加载，无法计算。'; return; }
       const gbA = readGearBuild('A'), gbB = readGearBuild('B');
@@ -2053,7 +2049,7 @@
       } catch (e) { showError('装备 A/B', e); return; }
       const d = rA.dps > 0 ? (rB.dps / rA.dps - 1) * 100 : 0;
       if (verdict) verdict.innerHTML = warn + `B 比 A <b>${signPct(d)} DPS</b>（${fmt(rB.dps - rA.dps)} 秒伤）` +
-        `<span class="sub">${Math.abs(d) < 0.5 ? '差距在误差内，不建议为它换装' : (d > 0 ? '建议换 B' : '建议留 A')} · 本页口径：${base.scope === 'single' ? '单跳瞬时' : '周期期望'}</span>`;
+        `<span class="sub">${Math.abs(d) < 0.5 ? '差距在误差内，不建议为它换装' : (d > 0 ? '建议换 B' : '建议留 A')} · 本页口径：周期期望</span>`;
       if (out) out.innerHTML = cmpTable([
         ['DPS', fmt(rA.dps), fmt(rB.dps), signPct(d)],
         ['总伤', fmt(rA.total), fmt(rB.total), rA.total ? signPct((rB.total / rA.total - 1) * 100) : '—'],
@@ -2101,7 +2097,7 @@
       if (out) out.innerHTML = h;
       if (applyBtn) applyBtn.style.display = 'none';
     }
-    txt('#cmpStamp', new Date().toLocaleTimeString() + ' · ' + (base.scope === 'single' ? '单跳' : '周期') + ' · ' + base.duration + 's');
+    txt('#cmpStamp', new Date().toLocaleTimeString() + ' · 周期期望 · ' + base.duration + 's');
   }
 
   function applyCompareWinner() {
@@ -3068,7 +3064,7 @@
         html: `<b>${skill.name}</b> 在当前面板 + 已确认状态下，单跳期望 <b>${fmt2(z.total)}</b>，约 <code>×${(z.total / agg.weaponDamage).toFixed(1)}</code> 武器伤害。${z.hits > 1 ? `（${z.hits} 段合计）` : ''}
           <div class="kv">${rows}</div>
           口径：单跳瞬时——命中瞬间成立的状态：<b>${hitStateNames()}</b>；其余按 0 计，<b>不摊覆盖率</b>。要算平均秒伤请用总览。
-          <div class="src">状态可在「伤害构成 → 单跳条件」区逐项勾选修改</div>`,
+          <div class="src">状态可在「伤害计算 → 单跳状态确认」区逐项勾选修改</div>`,
         trace
       };
     }
@@ -3730,7 +3726,7 @@
       const diag = (Store.diagnose && Store.diagnose()) || { available: Store.available };
       if (!diag.available) toast('本地存储不可用：配置仅本次会话有效，请用「导出 JSON」保存', true);
       if (diag.draftCorrupt) toast('自动保存的数据已损坏，已按默认配置继续', true);
-      if (diag.savesCorrupt) toast('存档数据已损坏，请到存档管理检查', true);
+      if (diag.savesCorrupt) toast('存档数据已损坏，请点右上角「配置」检查', true);
     });
 
     // 1) 默认流派（战士 / 中配 / 推荐天赋）
@@ -3807,10 +3803,23 @@
       save: (name) => Store.save(snapshot(), { name: name || autoName(), dps: state._result ? state._result.dps : 0 })
     };
 
+    // 窄屏导航横滑提示：还有未显示的页签时显示右缘箭头，滚到底自动隐藏
+    const navEl = $('#nav'), navHint = $('#navScrollHint');
+    function updateNavHint() {
+      if (!navEl || !navHint) return;
+      const more = navEl.scrollWidth - navEl.clientWidth - navEl.scrollLeft > 6;
+      navHint.classList.toggle('off', !more);
+    }
+    if (navEl) {
+      navEl.addEventListener('scroll', updateNavHint, { passive: true });
+      updateNavHint();
+    }
+
     let rz = null;
     window.addEventListener('resize', () => {
       clearTimeout(rz);
       rz = setTimeout(() => {
+        updateNavHint();
         if (!state._result) return;
         safeRun('秒伤曲线', () => drawDpsChart(state._result));
         if (onPage('rotation')) safeRun('技能轴图表', () => { drawCastTimeline(state._result); drawMana(state._result); });

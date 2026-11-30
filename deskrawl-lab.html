@@ -60,7 +60,16 @@ header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,rgba(8
 .savepill{font-size:10px;letter-spacing:.6px;padding:2px 8px;border:1px solid var(--line2);color:var(--dim)}
 .savepill.dirty{color:var(--gold2);border-color:var(--gold3)}
 .savepill.ok{color:#8fb28f;border-color:#38513a}
-nav{max-width:1560px;margin:0 auto;padding:0 22px;display:flex;gap:20px;overflow-x:auto}
+nav{max-width:1560px;margin:0 auto;padding:0 22px;display:flex;gap:20px;overflow-x:auto;position:relative}
+/* 窄屏导航可横滑：右缘渐隐提示还有更多页签，滚到底自动消失 */
+.navscrollhint{display:none}
+@media(max-width:1100px){
+  .navscrollhint{display:block;position:absolute;right:0;top:0;bottom:0;width:46px;pointer-events:none;z-index:2;
+    background:linear-gradient(90deg,transparent,var(--bg) 62%);
+    color:var(--gold2);font-size:14px;letter-spacing:1px;text-align:right;padding-right:6px;line-height:44px;
+    transition:opacity .2s}
+  .navscrollhint.off{opacity:0}
+}
 .navgroup{display:flex;align-items:stretch;gap:2px;position:relative}
 .navgroup+.navgroup{padding-left:20px}
 .navgroup+.navgroup::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--line)}
@@ -688,6 +697,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
       <button data-tab="model" title="公式与数据：乘区定义、模型假设与数据来源">公式与数据</button>
       <button data-tab="agent" title="智能问答：本地知识库 + 引擎计算，不联网">智能问答</button>
     </div>
+    <div class="navscrollhint" id="navScrollHint" aria-hidden="true">→</div>
   </nav>
   <div class="statusbar">
     <span class="scope-wrap">
@@ -1009,7 +1019,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
             <div class="calibcard">
               <b class="gold">单跳伤害</b>
               <p>不算覆盖率，直接看「这一发命中时目标处于什么状态」。目标带易伤就吃满 30%，没带就是 0，不存在 45%。</p>
-              <span class="dim">技能轴页的「单跳乘区验算」可以切到「条件全开」看上限。</span>
+              <span class="dim">「伤害计算」页切到「这一发（单跳）」，默认全开即上限参照，再逐项取消不成立的状态。</span>
             </div>
           </div>
         </div>
@@ -1606,8 +1616,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
           <div class="lockbody">
             <div class="field"><label>场景预设</label><div class="val"><select id="cmpEnc" style="max-width:170px"></select></div></div>
             <div class="field"><label>时长（秒）</label><div class="val"><input type="number" id="cmpDur" min="20" max="180" step="10" style="width:74px"></div></div>
-            <div class="field"><label>口径</label><div class="val"><select id="cmpScope"><option value="cycle">周期期望</option><option value="single">单跳（只看这一发）</option></select></div></div>
-            <div class="note" style="margin-top:8px">锁定的目的是防止偷换变量：A 与 B 只在被比较的那一项上不同。</div>
+            <div class="field"><label>口径</label><div class="val"><span class="badge">周期期望 · 固定</span></div></div>
+            <div class="note" style="margin-top:8px">锁定的目的是防止偷换变量：A 与 B 只在被比较的那一项上不同。<br>本页固定周期口径——配装取舍要看长期平均，单跳那一发无法指导换装；验算单跳请到「伤害计算」页逐项确认状态。</div>
           </div>
         </details>
         <div id="cmpInput"></div>
@@ -6715,7 +6725,6 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     enemy: { hp: 2400000, baseHp: 2400000, armor: 0, mr: 0, count: 1, elite: true, distant: 5, vuln: 45, slow: 10, immob: 25, healthy: 20, injured: 20, critdr: 0, name: '区域首领 (L70)' },
     encounter: null,
     diff: 6,
-    vulnUptime: 0.45,
     slot: 'weapon',
     duration: 60,
     gcd: 0.45,
@@ -6786,16 +6795,18 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     catch (e) { showError(label, e); return null; }
   }
 
-  /** 重计算按钮的轻量 busy 反馈：先让浏览器画出禁用态，再执行耗时逻辑 */
+  /** 重计算按钮的轻量 busy 反馈：先让浏览器画出禁用态，再执行耗时逻辑。
+      不用 requestAnimationFrame——后台标签页 rAF 会被暂停，按钮会卡在「载入中…」永不执行。
+      改用 setTimeout，后台也能正常完成。 */
   function withBusy(btn, label, fn) {
     if (!btn || btn.disabled) return;
     const old = btn.innerHTML;
     btn.disabled = true; btn.classList.add('busy');
     if (label) btn.textContent = label + '…';
-    requestAnimationFrame(() => setTimeout(() => {
+    setTimeout(() => {
       try { if (fn) fn(); }
       finally { btn.disabled = false; btn.classList.remove('busy'); btn.innerHTML = old; }
-    }, 140));
+    }, 60);
   }
 
   let draftTimer = null;
@@ -6910,7 +6921,12 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       if (!btn) return;
       const key = btn.dataset.ct;
       $$('#charTabs button').forEach(x => x.classList.toggle('on', x === btn));
-      $$('.ctpane').forEach(p => p.classList.toggle('on', p.id === 'ct-' + key));
+      $$('.ctpane').forEach(p => {
+        const on = p.id === 'ct-' + key;
+        p.classList.toggle('on', on);
+        // 与 .on 同步 hidden，避免隐藏态残留与 UA 的 [hidden]{display:none} 冲突
+        if (on) p.removeAttribute('hidden'); else p.setAttribute('hidden', '');
+      });
       if (key === 'leg') safeRun('传奇列表', renderLegendaries);
       if (key === 'enemy') safeRun('对敌折算', renderEnemyCalc);
     });
@@ -7125,7 +7141,6 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
         if (!isFinite(v)) v = lo;
         v = Math.min(hi, Math.max(lo, v));
         state.enemy[key] = v;
-        if (key === 'vuln') state.vulnUptime = v / 100;
         state._cache = {}; recomputeAll();
       });
       node.addEventListener('blur', e => {
@@ -7433,7 +7448,6 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     state.enemy.vuln = v.vuln;
     state.enemy.slow = v.slow;
     state.enemy.immob = v.immob;
-    state.vulnUptime = v.vuln / 100;
     state._cache = {}; state._gearKey = null; state._affixCache = null;
     safeRun('同步控件', syncAllInputs);
     recomputeAll();
@@ -7934,7 +7948,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
         <span class="zx num">${x.id === 'base' ? '×1' : '×' + x.mult.toFixed(3)}</span>
         <span class="zv num">${fmt2(acc)}</span></div>`;
     });
-    html += `<div class="zrow sum"><span class="zn">${single ? '单跳（条件全开）' : '单跳期望（按覆盖率）'}（×${z.hits} 段）</span><span class="zx num">—</span><span class="zv num gold">${fmt2(z.total)}</span></div>`;
+    html += `<div class="zrow sum"><span class="zn">${single ? '单跳（已确认状态）' : '每跳期望（按覆盖率）'}（×${z.hits} 段）</span><span class="zx num">—</span><span class="zv num gold">${fmt2(z.total)}</span></div>`;
     html += '</div>';
     box.innerHTML = html;
 
@@ -8575,8 +8589,6 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       });
       enc.addEventListener('change', e => { if (e.target.value) safeRun('场景预设', () => applyEncounter(e.target.value, true)); });
     }
-    const scope = $('#cmpScope');
-    if (scope) scope.addEventListener('change', () => txt('#cmpBadge', scope.value === 'single' ? '单跳（只看这一发）' : '周期期望 · 按场景加权'));
     const run = $('#cmpRun');
     if (run) run.onclick = () => withBusy(run, '对比中', () => safeRun('装备取舍', runCompare));
     const apply = $('#cmpApply'); if (apply) apply.onclick = () => safeRun('应用优者', applyCompareWinner);
@@ -8596,21 +8608,15 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
   function cmpCfg() {
     const c = cfg();
     const dur = clampInt(($('#cmpDur') || {}).value, 20, 180, state.duration);
-    const scope = ($('#cmpScope') || {}).value || 'cycle';
-    if (scope === 'single') {
-      c.vulnUptime = 1;
-      c.enemy = Object.assign({}, c.enemy, {
-        elite: true, distant: 1, healthyUptime: 1, injuredUptime: 1, slowedUptime: 1, immobilizedUptime: 1
-      });
-    }
-    return { cfg: c, duration: dur, scope: scope };
+    // 固定周期口径：配装取舍看长期平均。单跳那一发需逐项确认状态，没有配装意义，
+    // 已收敛到「伤害计算」页；这里绝不用覆盖率=100% 伪装单跳（那既不确认状态也不是单跳）。
+    return { cfg: c, duration: dur, scope: 'cycle' };
   }
 
   function renderCompare() {
     const enc = $('#cmpEnc'); if (enc && document.activeElement !== enc) enc.value = state.encounter || '';
     const dur = $('#cmpDur'); if (dur && document.activeElement !== dur) dur.value = state.duration;
-    const scope = $('#cmpScope');
-    txt('#cmpBadge', scope && scope.value === 'single' ? '单跳（只看这一发）' : '周期期望 · 按场景加权');
+    txt('#cmpBadge', '周期期望 · 按场景加权');
     renderCompareInput();
   }
 
@@ -8706,7 +8712,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     const verdict = $('#cmpVerdict'), out = $('#cmpResult'), applyBtn = $('#cmpApply');
     if (applyBtn) applyBtn.style.display = '';
     _cmpPayload = null;
-    const warn = base.scope === 'single' ? '<span class="badge warn">单跳：只看这一发，别用它下整场结论</span> ' : '';
+    const warn = '';
     if (_cmpMode === 'gear') {
       if (!AF) { verdict.textContent = '装备数值模块未加载，无法计算。'; return; }
       const gbA = readGearBuild('A'), gbB = readGearBuild('B');
@@ -8717,7 +8723,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       } catch (e) { showError('装备 A/B', e); return; }
       const d = rA.dps > 0 ? (rB.dps / rA.dps - 1) * 100 : 0;
       if (verdict) verdict.innerHTML = warn + `B 比 A <b>${signPct(d)} DPS</b>（${fmt(rB.dps - rA.dps)} 秒伤）` +
-        `<span class="sub">${Math.abs(d) < 0.5 ? '差距在误差内，不建议为它换装' : (d > 0 ? '建议换 B' : '建议留 A')} · 本页口径：${base.scope === 'single' ? '单跳瞬时' : '周期期望'}</span>`;
+        `<span class="sub">${Math.abs(d) < 0.5 ? '差距在误差内，不建议为它换装' : (d > 0 ? '建议换 B' : '建议留 A')} · 本页口径：周期期望</span>`;
       if (out) out.innerHTML = cmpTable([
         ['DPS', fmt(rA.dps), fmt(rB.dps), signPct(d)],
         ['总伤', fmt(rA.total), fmt(rB.total), rA.total ? signPct((rB.total / rA.total - 1) * 100) : '—'],
@@ -8765,7 +8771,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       if (out) out.innerHTML = h;
       if (applyBtn) applyBtn.style.display = 'none';
     }
-    txt('#cmpStamp', new Date().toLocaleTimeString() + ' · ' + (base.scope === 'single' ? '单跳' : '周期') + ' · ' + base.duration + 's');
+    txt('#cmpStamp', new Date().toLocaleTimeString() + ' · 周期期望 · ' + base.duration + 's');
   }
 
   function applyCompareWinner() {
@@ -9732,7 +9738,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
         html: `<b>${skill.name}</b> 在当前面板 + 已确认状态下，单跳期望 <b>${fmt2(z.total)}</b>，约 <code>×${(z.total / agg.weaponDamage).toFixed(1)}</code> 武器伤害。${z.hits > 1 ? `（${z.hits} 段合计）` : ''}
           <div class="kv">${rows}</div>
           口径：单跳瞬时——命中瞬间成立的状态：<b>${hitStateNames()}</b>；其余按 0 计，<b>不摊覆盖率</b>。要算平均秒伤请用总览。
-          <div class="src">状态可在「伤害构成 → 单跳条件」区逐项勾选修改</div>`,
+          <div class="src">状态可在「伤害计算 → 单跳状态确认」区逐项勾选修改</div>`,
         trace
       };
     }
@@ -10394,7 +10400,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       const diag = (Store.diagnose && Store.diagnose()) || { available: Store.available };
       if (!diag.available) toast('本地存储不可用：配置仅本次会话有效，请用「导出 JSON」保存', true);
       if (diag.draftCorrupt) toast('自动保存的数据已损坏，已按默认配置继续', true);
-      if (diag.savesCorrupt) toast('存档数据已损坏，请到存档管理检查', true);
+      if (diag.savesCorrupt) toast('存档数据已损坏，请点右上角「配置」检查', true);
     });
 
     // 1) 默认流派（战士 / 中配 / 推荐天赋）
@@ -10471,10 +10477,23 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       save: (name) => Store.save(snapshot(), { name: name || autoName(), dps: state._result ? state._result.dps : 0 })
     };
 
+    // 窄屏导航横滑提示：还有未显示的页签时显示右缘箭头，滚到底自动隐藏
+    const navEl = $('#nav'), navHint = $('#navScrollHint');
+    function updateNavHint() {
+      if (!navEl || !navHint) return;
+      const more = navEl.scrollWidth - navEl.clientWidth - navEl.scrollLeft > 6;
+      navHint.classList.toggle('off', !more);
+    }
+    if (navEl) {
+      navEl.addEventListener('scroll', updateNavHint, { passive: true });
+      updateNavHint();
+    }
+
     let rz = null;
     window.addEventListener('resize', () => {
       clearTimeout(rz);
       rz = setTimeout(() => {
+        updateNavHint();
         if (!state._result) return;
         safeRun('秒伤曲线', () => drawDpsChart(state._result));
         if (onPage('rotation')) safeRun('技能轴图表', () => { drawCastTimeline(state._result); drawMana(state._result); });

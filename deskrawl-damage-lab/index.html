@@ -60,7 +60,16 @@ header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,rgba(8
 .savepill{font-size:10px;letter-spacing:.6px;padding:2px 8px;border:1px solid var(--line2);color:var(--dim)}
 .savepill.dirty{color:var(--gold2);border-color:var(--gold3)}
 .savepill.ok{color:#8fb28f;border-color:#38513a}
-nav{max-width:1560px;margin:0 auto;padding:0 22px;display:flex;gap:20px;overflow-x:auto}
+nav{max-width:1560px;margin:0 auto;padding:0 22px;display:flex;gap:20px;overflow-x:auto;position:relative}
+/* 窄屏导航可横滑：右缘渐隐提示还有更多页签，滚到底自动消失 */
+.navscrollhint{display:none}
+@media(max-width:1100px){
+  .navscrollhint{display:block;position:absolute;right:0;top:0;bottom:0;width:46px;pointer-events:none;z-index:2;
+    background:linear-gradient(90deg,transparent,var(--bg) 62%);
+    color:var(--gold2);font-size:14px;letter-spacing:1px;text-align:right;padding-right:6px;line-height:44px;
+    transition:opacity .2s}
+  .navscrollhint.off{opacity:0}
+}
 .navgroup{display:flex;align-items:stretch;gap:2px;position:relative}
 .navgroup+.navgroup{padding-left:20px}
 .navgroup+.navgroup::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--line)}
@@ -688,6 +697,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
       <button data-tab="model" title="公式与数据：乘区定义、模型假设与数据来源">公式与数据</button>
       <button data-tab="agent" title="智能问答：本地知识库 + 引擎计算，不联网">智能问答</button>
     </div>
+    <div class="navscrollhint" id="navScrollHint" aria-hidden="true">→</div>
   </nav>
   <div class="statusbar">
     <span class="scope-wrap">
@@ -1009,7 +1019,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
             <div class="calibcard">
               <b class="gold">单跳伤害</b>
               <p>不算覆盖率，直接看「这一发命中时目标处于什么状态」。目标带易伤就吃满 30%，没带就是 0，不存在 45%。</p>
-              <span class="dim">技能轴页的「单跳乘区验算」可以切到「条件全开」看上限。</span>
+              <span class="dim">「伤害计算」页切到「这一发（单跳）」，默认全开即上限参照，再逐项取消不成立的状态。</span>
             </div>
           </div>
         </div>
@@ -1606,8 +1616,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
           <div class="lockbody">
             <div class="field"><label>场景预设</label><div class="val"><select id="cmpEnc" style="max-width:170px"></select></div></div>
             <div class="field"><label>时长（秒）</label><div class="val"><input type="number" id="cmpDur" min="20" max="180" step="10" style="width:74px"></div></div>
-            <div class="field"><label>口径</label><div class="val"><select id="cmpScope"><option value="cycle">周期期望</option><option value="single">单跳（只看这一发）</option></select></div></div>
-            <div class="note" style="margin-top:8px">锁定的目的是防止偷换变量：A 与 B 只在被比较的那一项上不同。</div>
+            <div class="field"><label>口径</label><div class="val"><span class="badge">周期期望 · 固定</span></div></div>
+            <div class="note" style="margin-top:8px">锁定的目的是防止偷换变量：A 与 B 只在被比较的那一项上不同。<br>本页固定周期口径——配装取舍要看长期平均，单跳那一发无法指导换装；验算单跳请到「伤害计算」页逐项确认状态。</div>
           </div>
         </details>
         <div id="cmpInput"></div>
