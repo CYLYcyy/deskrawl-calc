@@ -303,6 +303,13 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   gb4.slots.find(s => s.key === 'weapon').base = { damage: 0, speed: 1.0 };
   const zeroed = E.aggregate(Object.assign(base(), { gearBuild: gb4 }));
   ok('武器伤害 0 视为未填（DPS 不归零）', zeroed.gear.dps > 0, `dps ${zeroed.gear.dps}, wd ${zeroed.weaponDamage}`);
+
+  // 求解缓存 key 必须覆盖所有影响 DPS 的输入：符文/套装/宝石漏码会命中过时结果
+  const skBase = Object.assign(base(), { runeSlots: [null,null,null,null,null,null], equippedSets: {}, gems: {} });
+  const sk0 = S.solveKey(skBase, 'quick');
+  ok('solveKey 覆盖符文六槽', sk0 !== S.solveKey(Object.assign({}, skBase, { runeSlots: [{id:'r1',level:6},null,null,null,null,null] }), 'quick'));
+  ok('solveKey 覆盖符文套装', sk0 !== S.solveKey(Object.assign({}, skBase, { equippedSets: { whirlwind: 4 } }), 'quick'));
+  ok('solveKey 覆盖宝石', sk0 !== S.solveKey(Object.assign({}, skBase, { gems: { 1: [{fam:'fire',lv:6}] } }), 'quick'));
 }
 
 /* ---------- 输出 ---------- */

@@ -6733,6 +6733,11 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
         en.distant, en.vuln, en.slow, en.immob, en.healthy, en.injured, en.bleeding, en.poisoned, en.burning, en.critdr,
         en.healthyUptime, en.injuredUptime, en.slowedUptime, en.immobilizedUptime, c.vulnUptime]),
       JSON.stringify(c.legendaries || []),
+      // 符文六槽 / 套装 / 宝石都直接影响 DPS：漏进 key 会让改完符文或宝石后
+      // 仍命中旧缓存，给出与当前构筑不符的"最优解"（与装备/传奇漏码同类 bug）。
+      JSON.stringify(c.runeSlots || []),
+      JSON.stringify(c.equippedSets || {}),
+      JSON.stringify(c.gems || {}),
       JSON.stringify([g.dps, g.speed, g.main, g.cc, g.cd, g.as, g.ele, g.type, g.all,
         g.vsElite, g.vsVuln, g.manaMax, g.regen, g.costRed, g.flat, g.cdr, g.weaponDamage, g.name,
         g.eleBonus, g.typeBonus, g.vsBonus]),
