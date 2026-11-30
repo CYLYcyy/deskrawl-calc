@@ -693,7 +693,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
       <span class="scopepop" id="scopePop" role="dialog" aria-label="口径说明">
         <button class="popx" id="scopePopX" aria-label="关闭说明">×</button>
         <p><b>周期期望</b>：按场景时间占比加权（易伤、健康/受伤、减速定身等覆盖率都摊进去），得到长期平均每秒伤害。用于评估整套构筑、配装与升级取舍。</p>
-        <p><b>单跳瞬时</b>：只看这一发，假设命中瞬间所有可达状态成立，按 100% 计、不摊覆盖率。用于看技能上限与乘区结构，<b>不能当平均秒伤</b>。</p>
+        <p><b>单跳瞬时</b>：只看这一发，命中瞬间每个状态是否成立<b>由你逐项勾选确认</b>（0/1），不摊任何覆盖率。用于看具体某一发的伤害与乘区结构，<b>不能当平均秒伤</b>。</p>
         <p><b>口径硬隔离</b>：切换后两套结果互不混用；装备取舍页也有自己的口径选择。</p>
       </span>
     </span>
@@ -980,7 +980,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
         </div>
 
         <div class="panel">
-          <div class="ph"><h3>状态覆盖率</h3><div class="hint">条件伤按占比折算</div></div>
+          <div class="ph"><h3>状态覆盖率 <span class="badge">仅周期口径</span></h3><div class="hint">条件伤按时间占比折算，不用于单跳</div></div>
           <div class="pb">
             <div class="fgrid">
               <label class="fitem">远处覆盖 %<input type="number" id="eDistant" step="5" max="100" min="0"><em class="fwhy" id="whyDistant"></em></label>
@@ -1525,7 +1525,26 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
               <div class="field"><label>静电 × 易伤结构</label><div class="val"><span class="badge" id="dmTaken">—</span>
                 <button class="btn ghost" data-open-pending style="padding:3px 8px;font-size:10.5px">裁决</button>
               </div></div>
-              <div class="note" style="margin-top:10px">假设这一发命中时目标带易伤、是精英、处于健康/受伤段、被减速与定身、且在远处，全部按 100% 计。<b>这是上限参照，不是平均；不要用群怪 AOE 的这一发去比单体 Boss。</b></div>
+              <div class="field"><label>这一发是否暴击</label><div class="val"><select id="hsCrit" style="max-width:170px">
+                <option value="-1">未判定（用暴击期望）</option>
+                <option value="1">这一发确实暴击</option>
+                <option value="0">这一发未暴击</option>
+              </select></div></div>
+              <div class="grouphead" style="margin-top:12px">单跳状态确认 <span class="badge single">命中瞬间 0/1</span></div>
+              <div class="note" style="margin:5px 0 8px;font-size:10.5px">逐项确认<b>这一发命中瞬间目标是否真的处于该状态</b>：勾选=成立，不勾=不成立。这里<b>没有覆盖率</b>，不要用场景页的百分比替代；静电与脆裂填实际层数。</div>
+              <div class="fgrid narrow" id="dmHitStates">
+                <label class="fitem"><span>易伤（×1.3）</span><input type="checkbox" id="hsVuln" checked></label>
+                <label class="fitem"><span>精英 / Boss</span><input type="checkbox" id="hsElite" checked></label>
+                <label class="fitem"><span>健康段</span><input type="checkbox" id="hsHealthy" checked></label>
+                <label class="fitem"><span>受伤段</span><input type="checkbox" id="hsInjured" checked></label>
+                <label class="fitem"><span>减速</span><input type="checkbox" id="hsSlow" checked></label>
+                <label class="fitem"><span>定身</span><input type="checkbox" id="hsImmob" checked></label>
+                <label class="fitem"><span>远处</span><input type="checkbox" id="hsDistant" checked></label>
+                <label class="fitem"><span>流血</span><input type="checkbox" id="hsBleed" checked></label>
+                <label class="fitem"><span>中毒</span><input type="checkbox" id="hsPoison" checked></label>
+                <label class="fitem"><span>燃烧</span><input type="checkbox" id="hsBurn" checked></label>
+              </div>
+              <div class="note" style="margin-top:8px;font-size:10.5px">脆裂层数与归属见下方「目标状态 · 脆裂」；静电层数见上方。<b>默认全勾只是上限参照</b>，实战请按当时情况取消不成立的状态。</div>
             </div>
             <div class="grouphead" style="margin-top:12px">目标状态 · 脆裂</div>
             <div class="fgrid narrow">

@@ -1,5 +1,19 @@
 # Changelog
 
+## Unreleased（状态口径硬隔离 · P1）
+
+### 重构
+- **统一状态视图**：`engine.js` 新增 `makeStateView(raw,{mode})` → `ctx._state`；`stateWeight`/`critChance`/`critDamage`/`takenMultiplier`/`vsMultiplier` 全部只读这一个来源，不再散读 `cfg.*Uptime`。`instant`=用户逐项确认的 0/1，`coverage`=对敌模型简化覆盖率，两条通路彻底分开。
+- **暴击判定通路**：单跳可确认「这发暴击 / 没暴击 / 不判定用期望」。`critHit=1/0` 按 0/1 结算，`null` 用暴击期望。CLI `--crit yes|no`，前端三选一。
+- **前端状态区/覆盖率区分离**：单跳条件区新增 10 项状态勾选（易伤/精英/健康/受伤/减速/定身/远处/流血/中毒/燃烧）+ 暴击三选一；场景页「状态覆盖率」明确标注「仅周期口径」。两者都进存档与分享码（`singleMask`/`singleCrit` 位掩码）。
+- **CLI 单跳状态确认**：`--states vuln,elite,...`（支持 `all`/`none` 与别名）；未带时输出显著告警「按全开上限参照，不能当实战单跳」，JSON 带 `statesConfirmed`/`statesOn`/`critHit`。
+- **SKILL.md 强制流程**：单跳问题必须先向用户逐项提问确认状态与暴击，再换算成 `--states` 命令；未确认（`statesConfirmed:false`）不得给数。
+
+### 验证
+- `calc --check` PASS（DPS 183541 不变）、`test-brittle` 全通过、四职业 DPS 不变、baseline diff 仍为 44 项（均为 P0 预期改动，无新增）。
+- 单跳三档实测：同一技能期望 85349 / 未暴击 51415 / 暴击 164529；`--states none` 裸目标 34554。
+- 存档/分享码往返：`singleMask` 与 `singleCrit` 各档位均不丢。
+
 ## Unreleased（Skill 工具命令路径修复）
 
 ### 修复

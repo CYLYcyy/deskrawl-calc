@@ -70,7 +70,10 @@ if (has('help') || argv.length === 0) {
 --gems       JSON 宝石镶嵌 '{"槽位":[{"fam":"家族","lv":1-7}]}'；家族 diamond/ruby/sapphire/topaz/emerald/amethyst；槽位1武器/2头/3胸/7戒/8链
 --gem-solve  自动求解最优镶嵌（逐孔试算 DPS）；--gem-grade N 限制最高品级；可配 --json
 --affix      部位（weapon/helm/ring…）输出词条 Top8
---hit        技能 id，输出单跳乘区（默认瞬时口径：条件项按命中瞬间 0/1）
+--hit        技能 id，输出单跳乘区（瞬时口径：条件项按命中瞬间 0/1，禁止覆盖率）
+--states     单跳状态确认，逗号分隔：all|none|vuln,elite,healthy,injured,slow,immob,distant,bleed,poison,burn
+             例：--hit s_bolt --states vuln,elite  （不带时按 all 上限参照，输出会标注未确认）
+--crit       yes|no  单跳这一发是否暴击（不填=暴击期望；周期口径忽略）
 --hit-coverage  --hit 改用周期口径（易伤/健康/受伤等按覆盖率加权，非单跳瞬时）
 --json       机器可读输出
 --check      自洽校验（乘区连乘 vs 引擎单跳，误差应为 0）`);
@@ -281,35 +284,66 @@ if (arg('hit')) {
   const ab = [...cls.basics, ...cls.strongs, ...cls.specials].find(a => a.id === abId || a.name === abId);
   if (!ab) { console.error('找不到技能：' + abId); process.exit(1); }
   const agg = E.aggregate(c);
-  // 口径硬隔离（红线三）：--hit 默认瞬时口径，条件项按命中瞬间 0/1 计，不摊覆盖率；
-  // 只有显式 --hit-coverage 才用周期权重（易伤覆盖/健康/受伤/远处）。禁止混用。
+  // 口径硬隔离：单跳瞬时（0/1，必须用户确认）与周期覆盖率绝不混用。
   const hitCoverage = has('hit-coverage');
-  const c2 = hitCoverage ? {
-    elite: enemy.elite, armor: enemy.armor, mr: enemy.mr, enemyLevel: 70, critDR: 0,
-    healthyUptime: 0.2, injuredUptime: 0.2, slowedUptime: 0, immobilizedUptime: 0,
-    distant: false, count: enemy.count, vulnUptime: c.vulnUptime,
-    takenMode: c.takenMode,
-    electroStacks: c.electroStacks != null ? c.electroStacks : (agg.flags.static ? 6 : 0),
-    brittleStacks: c.brittleStacks || 0,
-    brittleZone: c.brittleZone || 'crit'
-  } : {
-    // 单跳瞬时：目标此刻处于全部可达状态（与 engine simulate{singleHit:true} 一致）
-    elite: true, armor: enemy.armor, mr: enemy.mr, enemyLevel: 70, critDR: 0,
-    healthyUptime: 1, injuredUptime: 1, slowedUptime: 1, immobilizedUptime: 1,
-    distant: 1, count: enemy.count, vulnUptime: 1,
-    takenMode: c.takenMode,
+  const common = {
+    armor: enemy.armor, mr: enemy.mr, enemyLevel: 70, critDR: 0,
+    count: enemy.count, takenMode: c.takenMode,
     electroStacks: c.electroStacks != null ? c.electroStacks : (agg.flags.static ? 6 : 0),
     brittleStacks: c.brittleStacks || 0,
     brittleZone: c.brittleZone || 'crit'
   };
+  // 单跳状态确认：--states 显式列出命中瞬间成立的状态（0/1）。
+  // 未带 --states 时按 all 上限参照，但输出标注"未确认"，禁止当作实战单跳直接给数。
+  const ST_ALIAS = {
+    vuln: 'vulnerable', vulnerable: 'vulnerable', elite: 'elite',
+    healthy: 'healthy', injured: 'injured', slow: 'slowed', slowed: 'slowed',
+    immob: 'immobilized', immobilized: 'immobilized', distant: 'distant', far: 'distant',
+    bleed: 'bleeding', bleeding: 'bleeding', poison: 'poisoned', poisoned: 'poisoned',
+    burn: 'burning', burning: 'burning'
+  };
+  const statesRaw = arg('states');
+  const requested = typeof statesRaw === 'string'
+    ? statesRaw.split(',').map(s => s.trim().toLowerCase()).filter(Boolean) : [];
+  const statesConfirmed = !hitCoverage && requested.length > 0;
+  let statesOn = [];
+  if (requested.includes('all')) statesOn = E.STATE_KEYS.slice();
+  else if (requested.length && !requested.includes('none')) statesOn = requested.map(s => ST_ALIAS[s]).filter(Boolean);
+  const c2 = Object.assign({}, common, hitCoverage ? {
+    elite: enemy.elite, vulnUptime: c.vulnUptime,
+    healthyUptime: 0.2, injuredUptime: 0.2, slowedUptime: 0, immobilizedUptime: 0, distant: false
+  } : {
+    elite: statesOn.includes('elite'), distant: statesOn.includes('distant') ? 1 : 0,
+    bleeding: statesOn.includes('bleeding'), poisoned: statesOn.includes('poisoned'), burning: statesOn.includes('burning')
+  });
+  if (!hitCoverage) {
+    const critArg = arg('crit');
+    const critHit = critArg === 'yes' ? 1 : (critArg === 'no' ? 0 : null);
+    const st = Object.fromEntries(statesOn.map(k => [k, 1]));
+    if (critHit != null) st.critHit = critHit;
+    c2._state = E.makeStateView(c2, {
+      mode: 'instant', states: st,
+      confirmed: statesConfirmed || critHit != null,
+      defaultAll: !requested.length
+    });
+  }
   const z = E.hitZones(agg, ab, c2);
   const lv = c.skillLevels && c.skillLevels[ab.id];
   const lvNote = lv != null ? ` @${lv}级` : '';
   const shownPct = lv != null ? +(ab.pct + (lv - 10) * (ab.perLevel || 0)).toFixed(2) : ab.pct;
   const zoneLabel = hitCoverage ? '周期口径（覆盖率加权，非单跳瞬时）' : '瞬时口径（条件项按命中瞬间 0/1）';
-  if (has('json')) { console.log(JSON.stringify({ skill: ab.name, pct: shownPct, zoneMode: hitCoverage ? 'coverage' : 'instant', hits: z.hits, total: z.total, zones: z.zones, parts: z.parts }, null, 1)); process.exit(0); }
+  const critHit = hitCoverage ? null : c2._state.critHit;
+  const critLabel = hitCoverage ? '' : (critHit === 1 ? ' · 这一发暴击' : critHit === 0 ? ' · 这一发未暴击' : ' · 暴击期望');
+  const warnLine = hitCoverage ? '' : (statesConfirmed
+    ? `  状态确认：${statesOn.length ? statesOn.join(', ') : '全部不成立'}${critLabel}\n`
+    : '  ⚠ 未逐项确认状态——当前按【全开上限参照】计算，不能当实战单跳。请用 --states 指定命中瞬间成立的状态。' + critLabel + '\n');
+  if (has('json')) {
+    console.log(JSON.stringify({ skill: ab.name, pct: shownPct, zoneMode: hitCoverage ? 'coverage' : 'instant', statesConfirmed, statesOn, critHit, hits: z.hits, total: z.total, zones: z.zones, parts: z.parts }, null, 1)); process.exit(0);
+  }
   console.log(`\n${ab.name}${lvNote} · ${shownPct}%${z.hits > 1 ? ' × ' + z.hits + ' 段' : ''} · ${c.element}`);
-  console.log(`  口径：${zoneLabel}\n`);
+  console.log(`  口径：${zoneLabel}`);
+  if (warnLine) process.stdout.write(warnLine);
+  console.log('');
   const ELE_NAME = { physical: '物理', fire: '火焰', cold: '冰霜', lightning: '闪电', poison: '毒素', arcane: '奥术' };
   const parts = z.parts && z.parts.length ? z.parts : [];
   // 多元素/分段技能：每一段独立跳字、独立元素乘区，逐段打印

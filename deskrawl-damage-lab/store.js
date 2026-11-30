@@ -428,6 +428,10 @@
       brittleStacks: int(s.brittleStacks != null ? s.brittleStacks : s.bs, 0, 0, 100),
       brittleZone: pick(s.brittleZone || s.bz, ['crit', 'taken', 'off'], 'crit'),
       reckoningStacks: int(s.reckoningStacks != null ? s.reckoningStacks : s.rk, 0, 0, 30),
+      // 单跳状态确认位掩码：bit 顺序 = Engine.STATE_KEYS（vulnerable/elite/immob/slow/healthy/injured/bleed/poison/burn/distant）
+      // 默认全 1（1023）= 上限参照；用户逐项取消后按实际 0/1 计，不摊覆盖率。
+      singleMask: int(s.singleMask != null ? s.singleMask : s.sm, 1023, 0, 1023),
+      singleCrit: int(s.singleCrit != null ? s.singleCrit : s.sk, -1, -1, 1), // -1=期望 0=这发未暴击 1=这发暴击
       gems: sanitizeGems(s.gems || s.gm),
       enemy: sanitizeEnemy(s.enemy || s.en, s.diff != null ? s.diff : s.df, encDef ? encDef.name : null),
       encounter: encounter,
@@ -445,7 +449,7 @@
     classKey: 'c', element: 'e', primaryType: 't', gear: 'g', skills: 's', talents: 'tl',
     setId: 'si', setCount: 'sc', legendaries: 'lg', minionId: 'mi', minionLevel: 'ml',
     minionReins: 'mr', minionGear: 'mg', minionGearGate: 'm13g', minionGearBuild: 'm13', minionStars: 'ms', minionSynergy: 'mSyn',
-    electroStacks: 'es', encounter: 'ec', brittleStacks: 'bs', brittleZone: 'bz', reckoningStacks: 'rk', gems: 'gm',
+    electroStacks: 'es', encounter: 'ec', brittleStacks: 'bs', brittleZone: 'bz', reckoningStacks: 'rk', gems: 'gm', singleMask: 'sm', singleCrit: 'sk',
     gearBuild: 'gb', runeSlots: 'rs',
     enemy: 'en', diff: 'df', duration: 'du', gcd: 'gc', preset: 'pr', slot: 'sl', decisions: 'dj'
   };

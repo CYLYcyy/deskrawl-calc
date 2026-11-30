@@ -528,20 +528,69 @@ window.Engine = (function () {
     if (b.flag) s.flags['set_' + b.flag] = true;
   }
 
-  /* 单个技能的一次命中期望（不含 DoT） */
+  /* ------------------------------------------------------------ 状态视图（口径硬隔离）
+     用户口径纪律（2026-11-30 拍板，最高优先级）：
+       · 单跳 instant：命中瞬间 0/1，必须由用户逐项确认，禁止乘任何覆盖率；
+       · 周期 coverage：按对敌模型取简化覆盖率，所有状态一视同仁。
+     所有消费函数只读 ctx._state 这一个来源，不再散读 cfg.*Uptime / enemy.*Uptime。
+     外部直接调 hitZones/perHitTable 传旧格式 ctx 时，会懒构造 coverage 视图兜底（向后兼容）。 */
+  const STATE_KEYS = ['vulnerable', 'elite', 'immobilized', 'slowed', 'healthy', 'injured', 'bleeding', 'poisoned', 'burning', 'distant'];
+
+  function makeStateView(raw, opts) {
+    if (raw && raw._state) return raw._state;
+    const r = raw || {};
+    const o = opts || {};
+    const instant = o.mode === 'instant';
+    const explicit = o.states || {};
+    const one = v => (typeof v === 'boolean' ? (v ? 1 : 0) : Math.max(0, Math.min(1, Number(v) || 0)));
+    const pick = (key, field, def) => {
+      if (instant) return explicit[key] != null ? one(explicit[key]) : (o.defaultAll ? 1 : 0);
+      return r[field] != null ? one(r[field]) : one(def);
+    };
+    return {
+      mode: instant ? 'instant' : 'coverage',
+      confirmed: instant ? !!o.confirmed : true,
+      vulnerable: pick('vulnerable', 'vulnUptime', 0.25),
+      elite: instant ? (explicit.elite != null ? one(explicit.elite) : (o.defaultAll ? 1 : 0)) : one(r.elite),
+      immobilized: pick('immobilized', 'immobilizedUptime', 0),
+      slowed: pick('slowed', 'slowedUptime', 0),
+      healthy: pick('healthy', 'healthyUptime', 0.2),
+      injured: pick('injured', 'injuredUptime', 0.2),
+      bleeding: instant ? (explicit.bleeding != null ? one(explicit.bleeding) : (o.defaultAll ? 1 : 0)) : one(r.bleeding),
+      poisoned: instant ? (explicit.poisoned != null ? one(explicit.poisoned) : (o.defaultAll ? 1 : 0)) : one(r.poisoned),
+      burning: instant ? (explicit.burning != null ? one(explicit.burning) : (o.defaultAll ? 1 : 0)) : one(r.burning),
+      distant: pick('distant', 'distant', 0),
+      electroStacks: r.electroStacks != null ? r.electroStacks : (o.staticFlag ? 6 : 0),
+      electroPerStack: r.electroPerStack,
+      brittleStacks: r.brittleStacks != null ? r.brittleStacks : 0,
+      brittleZone: r.brittleZone || 'crit',
+      takenMode: r.takenMode,
+      // 单跳暴击判定：null=未判定（用暴击期望，周期口径恒为此）；1=这一发确实暴击；0=这一发没暴击
+      critHit: instant && explicit.critHit != null ? one(explicit.critHit) : null,
+      buffCc: r.buffCc || 0,
+      buffCd: r.buffCd || 0
+    };
+  }
+
+  function stateOf(ctx) {
+    if (!ctx._state) ctx._state = makeStateView(ctx, { mode: 'coverage' });
+    return ctx._state;
+  }
+
   /* 条件状态权重：暴击类条件按覆盖率折算，而不是"条件存在就给满" */
   function stateWeight(state, ctx) {
+    const s = stateOf(ctx);
     switch (state) {
-      case 'vulnerable': return ctx.vulnUptime || 0;
-      case 'elite': return ctx.elite ? 1 : 0;
-      case 'immobilized': return ctx.immobilizedUptime || 0;
-      case 'slowed': return Math.max(ctx.slowedUptime || 0, ctx.immobilizedUptime || 0);
-      case 'healthy': return ctx.healthyUptime || 0;
-      case 'injured': return ctx.injuredUptime || 0;
-      case 'bleeding': return ctx.bleeding ? 1 : 0;
-      case 'poisoned': return ctx.poisoned ? 1 : 0;
-      case 'burning': return ctx.burning ? 1 : 0;
-      case 'distant': return Math.min(1, typeof ctx.distant === 'number' ? ctx.distant : (ctx.distant ? 1 : 0));
+      case 'vulnerable': return s.vulnerable;
+      case 'elite': return s.elite;
+      case 'immobilized': return s.immobilized;
+      case 'slowed': return Math.max(s.slowed, s.immobilized);
+      case 'healthy': return s.healthy;
+      case 'injured': return s.injured;
+      case 'bleeding': return s.bleeding;
+      case 'poisoned': return s.poisoned;
+      case 'burning': return s.burning;
+      case 'distant': return s.distant;
       default: return 0;
     }
   }
@@ -569,7 +618,7 @@ window.Engine = (function () {
       const v = agg.ccVs[k];
       v.states.forEach(st => { cc += v.value * stateWeight(st, ctx); });
     }
-    return Math.min(MED.caps.cc, cc + (ctx.buffCc || 0));
+    return Math.min(MED.caps.cc, cc + stateOf(ctx).buffCc);
   }
 
   function critDamage(agg, ab, ele, ctx) {
@@ -585,23 +634,25 @@ window.Engine = (function () {
     // 1.0.4 真源：脆裂增伤来自传奇戒指 LegendaryRing8CritDamage 的 ConditionalCritDamage
     // （进暴伤池：暴伤 += 0.05×层数，ScaleByStatusStacks）。仅在 crit 归属时并入 cd。
     // cd 为百分点单位（200=200%），故 0.05×stacks 换算为 5×stacks 百分点。
-    if ((ctx.brittleZone || 'crit') === 'crit' && (ctx.brittleStacks || 0)) {
-      cd += MED.status.brittle.perStackCD * ctx.brittleStacks;
+    const s = stateOf(ctx);
+    if ((s.brittleZone || 'crit') === 'crit' && (s.brittleStacks || 0)) {
+      cd += MED.status.brittle.perStackCD * s.brittleStacks;
     }
-    return cd + (ctx.buffCd || 0);
+    return cd + s.buffCd;
   }
 
   /* 目标"受到伤害增加"通道：易伤固定 30%，静电按层只加闪电
      默认加算（与旧版完全一致）；cfg.takenMode==='multiplicative' 时改为相乘 */
   function takenMultiplier(agg, ele, ctx) {
     const ST = MED.status;
-    const vuln = (ST.vulnerable.taken / 100) * (ctx.vulnUptime || 0);
+    const s = stateOf(ctx);
+    const vuln = (ST.vulnerable.taken / 100) * s.vulnerable;
     // 静电系数：1.0.4 真源默认 10%/层；前端未决项 electroPerStack 可覆盖（用户一手实测/旧口径对照）
-    const perStack = ctx.electroPerStack != null ? ctx.electroPerStack : ST.electrostatic.perStack;
-    const elec = ele === 'lightning' ? (perStack / 100) * (ctx.electroStacks || 0) : 0;
+    const perStack = s.electroPerStack != null ? s.electroPerStack : ST.electrostatic.perStack;
+    const elec = ele === 'lightning' ? (perStack / 100) * (s.electroStacks || 0) : 0;
     // 脆裂若被裁决进"受伤区"，则与易伤/静电同通道加算（层数0时不生效）
-    const brit = (ctx.brittleZone === 'taken') ? (ST.brittle.perStackCD / 100) * (ctx.brittleStacks || 0) : 0;
-    if (ctx.takenMode === 'multiplicative') return (1 + vuln) * (1 + elec) * (1 + brit);
+    const brit = (s.brittleZone === 'taken') ? (ST.brittle.perStackCD / 100) * (s.brittleStacks || 0) : 0;
+    if (s.takenMode === 'multiplicative') return (1 + vuln) * (1 + elec) * (1 + brit);
     return 1 + vuln + elec + brit;
   }
 
@@ -614,11 +665,17 @@ window.Engine = (function () {
 
   /* 单元素部分的乘区集合 */
   function zoneSet(agg, ab, ctx, ele, pct) {
+    const s = stateOf(ctx);
     const cc = critChance(agg, ab, ele, ctx);
     const cd = critDamage(agg, ab, ele, ctx);
     const bcrit = brittleCritMult(ctx);
-    // 脆裂(crit区)只放大"暴击命中那部分"，不放大非暴击的基础期望
-    const crit = 1 + (cc / 100) * (cd / 100) * bcrit * (1 - (agg.critDR || 0));
+    // 单跳且用户确认了这一发是否暴击 → 按 0/1 结算（脆裂只放大暴击那一下）。
+    // 未确认暴击或周期口径 → 用暴击期望，两者绝不混用。
+    const crit = s.critHit === 1
+      ? 1 + (cd / 100) * bcrit * (1 - (agg.critDR || 0))
+      : s.critHit === 0
+        ? 1
+        : 1 + (cc / 100) * (cd / 100) * bcrit * (1 - (agg.critDR || 0));
     const attr = 1 + attrOf(agg) / 100;
     const eleM = eleMultOf(agg, ele);
     const vs = vsMultiplier(agg, ctx);
@@ -634,7 +691,7 @@ window.Engine = (function () {
         { id: 'ability', name: '技能倍率', mult: pct / 100, value: pct / 100, note: (ab.name || '') + ' ' + pct + '%' },
         { id: 'attr', name: '主属性', mult: attr, value: attr, note: '1 + 主属性/100' },
         { id: 'element', name: '元素 + 全伤', mult: eleM, value: eleM, note: '加算：1 + 元素伤% + 全伤%' },
-        { id: 'crit', name: '暴击期望', mult: crit, value: crit, note: '1 + 暴率×(暴伤+脆裂' + ((ctx.brittleStacks||0) && (ctx.brittleZone||'crit')==='crit' ? '+' + (MED.status.brittle.perStackCD*ctx.brittleStacks).toFixed(0) : '0') + ')×(1-暴伤减免)｜' + cc.toFixed(1) + '% / ' + cd.toFixed(0) + '%' },
+        { id: 'crit', name: '暴击期望', mult: crit, value: crit, note: '1 + 暴率×(暴伤+脆裂' + ((s.brittleStacks||0) && (s.brittleZone||'crit')==='crit' ? '+' + (MED.status.brittle.perStackCD*s.brittleStacks).toFixed(0) : '0') + ')×(1-暴伤减免)｜' + cc.toFixed(1) + '% / ' + cd.toFixed(0) + '%' },
         { id: 'vs', name: '条件伤', mult: vs, value: vs, note: '对精英/健康/减速等，内部加算' },
         { id: 'type', name: '类型伤', mult: type, value: type, note: '普通/强力/特殊' },
         { id: 'abilityMod', name: '技能专属加成', mult: abm, value: abm, note: '只作用于该技能' },
@@ -724,33 +781,27 @@ window.Engine = (function () {
 
   function vsMultiplier(agg, ctx) {
     const v = agg.vs;
+    const s = stateOf(ctx);
     let m = 1;
-    if (ctx.elite) m += (v.elite || 0) / 100;
-    m += (v.vulnerable || 0) / 100 * (ctx.vulnUptime || 0);
-    if (ctx.bleeding) m += (v.bleeding || 0) / 100;
-    if (ctx.poisoned) m += (v.poisoned || 0) / 100;
-    if (ctx.burning) m += (v.burning || 0) / 100;
-    m += (v.healthy || 0) / 100 * (ctx.healthyUptime || 0);
-    m += (v.injured || 0) / 100 * (ctx.injuredUptime || 0);
-    m += (v.slowed || 0) / 100 * (ctx.slowedUptime || 0);
-    m += (v.immobilized || 0) / 100 * (ctx.immobilizedUptime || 0);
-    if (ctx.distant) m += (v.distant || 0) / 100 * (typeof ctx.distant === 'number' ? Math.min(1, ctx.distant) : 1);
+    if (s.elite) m += (v.elite || 0) / 100;
+    m += (v.vulnerable || 0) / 100 * s.vulnerable;
+    if (s.bleeding) m += (v.bleeding || 0) / 100;
+    if (s.poisoned) m += (v.poisoned || 0) / 100;
+    if (s.burning) m += (v.burning || 0) / 100;
+    m += (v.healthy || 0) / 100 * s.healthy;
+    m += (v.injured || 0) / 100 * s.injured;
+    m += (v.slowed || 0) / 100 * s.slowed;
+    m += (v.immobilized || 0) / 100 * s.immobilized;
+    if (s.distant) m += (v.distant || 0) / 100 * s.distant;
     return m;
   }
 
   /* ------------------------------------------------------------ 模拟 */
   function simulate(cfg, opts) {
     opts = opts || {};
-    if (opts.singleHit) {
-      // 单跳口径：目标此刻处于全部可达状态，条件项按 100% 计入
-      cfg = JSON.parse(JSON.stringify(cfg));
-      cfg.vulnUptime = 1;
-      cfg.enemy = Object.assign({}, cfg.enemy, {
-        elite: true, distant: 1,
-        healthyUptime: 1, injuredUptime: 1,
-        slowedUptime: 1, immobilizedUptime: 1
-      });
-    }
+    // 单跳口径：状态一律走 ctx._state 的 instant 视图，由调用方逐项确认 0/1。
+    // 不再复制 cfg 并静默把覆盖率写成 1（那等于让覆盖率混进单跳）。
+    const single = !!opts.singleHit;
     const c = CLASSES[cfg.classKey];
     const agg = aggregate(cfg);
     const dt = 0.05;
@@ -786,6 +837,15 @@ window.Engine = (function () {
       brittleZone: cfg.brittleZone || 'crit',
       bleeding: false, poisoned: false, burning: false
     };
+    // 唯一状态来源：单跳 = 用户逐项确认的 0/1（未确认时 defaultAll 仅作上限参照）；
+    // 周期 = 对敌模型的简化覆盖率。两者构造方式不同，消费函数只读 _state。
+    ctx._state = makeStateView(ctx, single ? {
+      mode: 'instant',
+      states: opts.states || {},
+      confirmed: !!opts.statesConfirmed,
+      defaultAll: opts.defaultAll !== false,
+      staticFlag: !!agg.flags.static
+    } : { mode: 'coverage', staticFlag: !!agg.flags.static });
     agg.electroStacks = ctx.electroStacks;
 
     const st = {
@@ -839,6 +899,10 @@ window.Engine = (function () {
       ctx.bleeding = st.dots.some(d => d.ele === 'physical' && d.bleed);
       ctx.poisoned = st.dots.some(d => d.ele === 'poison');
       ctx.burning = st.dots.some(d => d.ele === 'fire');
+      // 动态 DoT 状态同步进统一视图，所有消费函数只读 _state
+      ctx._state.bleeding = ctx.bleeding ? 1 : 0;
+      ctx._state.poisoned = ctx.poisoned ? 1 : 0;
+      ctx._state.burning = ctx.burning ? 1 : 0;
       return ctx;
     }
 
@@ -1362,5 +1426,5 @@ window.Engine = (function () {
     };
   }
 
-  return { GEAR_PRESETS, FLEX_SLOTS, MECHANICS: MED, aggregate, simulate, perHitTable, rankAffixes, autoTalents, solveGems, hitDamage, hitZones, zoneSet, takenMultiplier, findAb };
+  return { GEAR_PRESETS, FLEX_SLOTS, MECHANICS: MED, STATE_KEYS, makeStateView, aggregate, simulate, perHitTable, rankAffixes, autoTalents, solveGems, hitDamage, hitZones, zoneSet, takenMultiplier, findAb };
 })();

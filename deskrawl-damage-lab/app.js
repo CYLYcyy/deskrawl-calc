@@ -45,6 +45,8 @@
     brittleStacks: 0,
     brittleZone: 'crit',
     reckoningStacks: 0,   // 清算锤叠层数（1.0.4 真源，暴击触发动态层，用户录入）
+    singleMask: 1023,     // 单跳状态确认位掩码（默认全开=上限参照），bit 顺序 = HIT_STATE_IDS
+    singleCrit: -1,       // 单跳暴击判定：-1=期望 0=这发未暴击 1=这发暴击
     gems: {},             // 宝石镶嵌 { [数字槽位]: [{ fam, lv }, ...] }，真源 GemData
     enemy: { hp: 2400000, baseHp: 2400000, armor: 0, mr: 0, count: 1, elite: true, distant: 5, vuln: 45, slow: 10, immob: 25, healthy: 20, injured: 20, critdr: 0, name: '区域首领 (L70)' },
     encounter: null,
@@ -76,7 +78,7 @@
 
   const PERSIST_KEYS = ['classKey', 'element', 'primaryType', 'gear', 'gearBuild', 'skills', 'talents', 'setId', 'setCount', 'runeSlots',
     'legendaries', 'minionId', 'minionLevel', 'minionReins', 'minionGear', 'minionGearGate', 'minionGearBuild', 'minionStars', 'minionSynergy',
-    'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'gems', 'enemy', 'encounter', 'diff', 'duration', 'gcd', 'preset', 'slot', 'decisions'];
+    'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'singleMask', 'singleCrit', 'gems', 'enemy', 'encounter', 'diff', 'duration', 'gcd', 'preset', 'slot', 'decisions'];
 
   function snapshot() { return Store.normalize(Object.assign({}, state, { preset: state._preset })); }
 
@@ -1608,6 +1610,29 @@
     if (onPage('damage')) safeRun('伤害计算页', renderDamage);
   }
 
+  /* 单跳状态确认：bit 顺序与 Engine.STATE_KEYS 完全一致。
+     默认 1023（10 位全 1）= 上限参照；用户逐项取消后按实际 0/1 计，绝不摊覆盖率。 */
+  const HIT_STATE_IDS = ['vulnerable', 'elite', 'immobilized', 'slowed', 'healthy', 'injured', 'bleeding', 'poisoned', 'burning', 'distant'];
+  const HIT_STATE_LABEL = { vulnerable: '易伤', elite: '精英', immobilized: '定身', slowed: '减速', healthy: '健康', injured: '受伤', bleeding: '流血', poisoned: '中毒', burning: '燃烧', distant: '远处' };
+  const HIT_STATE_INPUT = { hsVuln: 'vulnerable', hsElite: 'elite', hsImmob: 'immobilized', hsSlow: 'slowed', hsHealthy: 'healthy', hsInjured: 'injured', hsBleed: 'bleeding', hsPoison: 'poisoned', hsBurn: 'burning', hsDistant: 'distant' };
+  function hitStates() {
+    const mask = state.singleMask == null ? 1023 : state.singleMask;
+    const out = {};
+    HIT_STATE_IDS.forEach((k, i) => { out[k] = (mask >> i) & 1; });
+    return out;
+  }
+  function setHitState(key, on) {
+    const i = HIT_STATE_IDS.indexOf(key);
+    if (i < 0) return;
+    const mask = state.singleMask == null ? 1023 : state.singleMask;
+    state.singleMask = on ? (mask | (1 << i)) : (mask & ~(1 << i));
+  }
+  function hitStateNames() {
+    const s = hitStates();
+    const on = HIT_STATE_IDS.filter(k => s[k]).map(k => HIT_STATE_LABEL[k]);
+    return on.length ? on.join('、') : '全部不成立';
+  }
+
   function bindDamage() {
     const seg = $('#dmScope');
     if (seg) seg.addEventListener('click', e => {
@@ -1644,6 +1669,20 @@
       toast('静电层数回到自动推算');
       safeRun('单跳结果', renderDamageSingle);
     };
+    Object.keys(HIT_STATE_INPUT).forEach(id => {
+      const box = $('#' + id);
+      if (!box) return;
+      box.addEventListener('change', () => {
+        setHitState(HIT_STATE_INPUT[id], box.checked);
+        safeRun('单跳状态', renderDamageSingle);
+      });
+    });
+    const hc = $('#hsCrit');
+    if (hc) hc.addEventListener('change', () => {
+      state.singleCrit = parseInt(hc.value, 10);
+      if (!isFinite(state.singleCrit)) state.singleCrit = -1;
+      safeRun('单跳暴击', renderDamageSingle);
+    });
   }
 
   function renderDamage() {
@@ -1653,7 +1692,7 @@
     if (pc) pc.style.display = single ? 'none' : '';
     if (ps) ps.style.display = single ? '' : 'none';
     txt('#dmRedline', single
-      ? '单跳口径：只看这一发，假设命中瞬间所有可达状态成立。不要用群怪 AOE 的这一发去比单体 Boss；这里不显示任何每秒平均数字。'
+      ? '单跳口径：只看这一发，命中瞬间每个状态是否成立由你逐项勾选（0/1），不摊任何覆盖率。这里不显示任何每秒平均数字。'
       : '周期期望：按场景时间占比加权，得到长期平均每秒伤害。结果里不出现单跳瞬时数字。');
     txt('#dmInputTitle', single ? '单跳条件' : '周期条件');
     txt('#dmInputHint', single ? '手动选技能与这一发的静电层数' : '沿用角色页的敌人与场景');
@@ -1664,6 +1703,13 @@
     const dur = $('#dmDur'); if (dur && document.activeElement !== dur) dur.value = state.duration;
     const sk = $('#dmSkill'); if (sk && !sk.value) sk.value = (allAbilities()[0] || {}).id || '';
     const ie = $('#dmElectro'); if (ie && document.activeElement !== ie) ie.value = state._singleStacks == null ? '' : state._singleStacks;
+    const hs = hitStates();
+    Object.keys(HIT_STATE_INPUT).forEach(id => {
+      const box = $('#' + id);
+      if (box) box.checked = !!hs[HIT_STATE_INPUT[id]];
+    });
+    const hc = $('#hsCrit');
+    if (hc && document.activeElement !== hc) hc.value = String(state.singleCrit == null ? -1 : state.singleCrit);
     const tm = pendingMeta('takenMode'), badge = $('#dmTaken');
     if (badge) { badge.textContent = tm.label; badge.className = 'badge ' + (tm.source === 'default' ? 'warn' : tm.source === 'me' ? 'me' : 'good'); }
     if (single) renderDamageSingle(); else renderDamageCycle();
@@ -1693,36 +1739,40 @@
     if (!ab) return;
     const raw = state._singleStacks;
     const sc = JSON.parse(JSON.stringify(c));
-    sc.vulnUptime = 1;
-    sc.enemy = Object.assign({}, sc.enemy, {
-      elite: true, distant: 1, healthyUptime: 1, injuredUptime: 1, slowedUptime: 1, immobilizedUptime: 1
-    });
+    // 单跳不再改写 cfg 的覆盖率字段：所有状态只走 makeStateView 的 instant 视图（0/1）
     if (raw != null) sc.electroStacks = raw;
     let agg;
     try { agg = E.aggregate(sc); } catch (e) { showError('单跳汇总', e); return; }
     const stacks = raw != null ? raw : ((agg.flags && agg.flags.static) ? 6 : 0);
     const ctx = {
-      elite: true, armor: sc.enemy.armor || 0, mr: sc.enemy.mr || 0, enemyLevel: 70, critDR: (sc.enemy.critDR || 0),
-      healthyUptime: 1, injuredUptime: 1, slowedUptime: 1, immobilizedUptime: 1,
-      distant: 1, count: sc.enemy.count || 1, vulnUptime: 1,
-      electroStacks: stacks, takenMode: sc.takenMode, bleeding: true, poisoned: true, burning: true
+      armor: sc.enemy.armor || 0, mr: sc.enemy.mr || 0, enemyLevel: 70, critDR: (sc.enemy.critDR || 0),
+      count: sc.enemy.count || 1, takenMode: sc.takenMode,
+      electroStacks: stacks, brittleStacks: sc.brittleStacks || 0, brittleZone: sc.brittleZone || 'crit'
     };
+    const stConf = hitStates();
+    if (state.singleCrit != null && state.singleCrit >= 0) stConf.critHit = state.singleCrit;
+    ctx._state = E.makeStateView(ctx, {
+      mode: 'instant', states: stConf, confirmed: true,
+      staticFlag: !!(agg.flags && agg.flags.static)
+    });
     let hz;
     try { hz = E.hitZones(agg, ab, ctx); } catch (e) { showError('单跳乘区', e); return; }
     txt('#dmBig', fmt(hz.total)); txt('#dmUnit', '这一发');
-    txt('#dmBigLabel', ab.name + ' · 全状态成立');
+    txt('#dmBigLabel', ab.name + ' · 状态已确认');
     const box = $('#dmMeta');
     if (box) box.innerHTML = fieldHtml([
       ['技能', ab.name], ['命中段数', hz.hits + ' 段'],
       ['等效倍率', ((hz.total / Math.max(1, agg.weaponDamage)) * 100).toFixed(0) + '%'],
-      ['静电层数', stacks + ' 层'], ['结构口径', pendingMeta('takenMode').label]
+      ['静电层数', stacks + ' 层'], ['结构口径', pendingMeta('takenMode').label],
+      ['确认状态', hitStateNames()],
+      ['暴击判定', state.singleCrit === 1 ? '这发暴击' : state.singleCrit === 0 ? '这发未暴击' : '暴击期望']
     ]);
     renderZones(null, { zones: hz, box: '#dmZoneTable', hint: '#dmZoneHint', note: '#dmNote', mode: 'single' });
     const note = $('#dmNote');
-    if (note) note.innerHTML = `<div style="margin-bottom:6px;color:#e8cd8a">单跳口径（上限参照）</div>
+    if (note) note.innerHTML = `<div style="margin-bottom:6px;color:#e8cd8a">单跳口径（已确认：${hitStateNames()}）</div>
       <div class="dim" style="font-size:10.5px;line-height:1.7">
-        假设这一发命中时目标带易伤、是精英、处于健康/受伤段、被减速与定身、且在远处，全部按 100% 计。
-        静电 ${stacks} 层 × ${pendingVal('electroCoef')}%/层，静电 × 易伤按「${pendingMeta('takenMode').label}」计。这是上限参照，不是平均。
+        命中瞬间成立的状态：${hitStateNames()}；其余状态一律按 0 计，不摊任何覆盖率。
+        静电 ${stacks} 层 × ${pendingVal('electroCoef')}%/层，静电 × 易伤按「${pendingMeta('takenMode').label}」计。
       </div>`;
   }
 
@@ -2995,14 +3045,18 @@
     /* 1) 单跳 */
     if (skill && (hitWord || qq.includes('伤害'))) {
       const c2 = {
-        elite: state.enemy.elite, armor: state.enemy.armor, mr: state.enemy.mr,
+        armor: state.enemy.armor, mr: state.enemy.mr,
         enemyLevel: 70, critDR: state.enemy.critdr / 100,
-        healthyUptime: 1, injuredUptime: 1,
-        slowedUptime: 1, immobilizedUptime: 1,
-        distant: 1, count: state.enemy.count,
-        vulnUptime: 1,
-        electroStacks: state.electroStacks != null ? state.electroStacks : cur.electroStacks
+        count: state.enemy.count,
+        takenMode: pendingVal('takenMode'),
+        electroStacks: state.electroStacks != null ? state.electroStacks : cur.electroStacks,
+        brittleStacks: state.brittleStacks || 0,
+        brittleZone: pendingVal('brittleZone') || 'crit'
       };
+      // 单跳：用用户逐项确认的 0/1 视图，不读场景覆盖率
+      const stConf = hitStates();
+      if (state.singleCrit != null && state.singleCrit >= 0) stConf.critHit = state.singleCrit;
+      c2._state = E.makeStateView(c2, { mode: 'instant', states: stConf, confirmed: true });
       const z = E.hitZones(agg, skill, c2);
       const rows = z.zones.map((x, i) => {
         const acc = z.zones.slice(0, i + 1).reduce((a, y, j) => (j === 0 ? y.value : a * y.mult), 1);
@@ -3010,10 +3064,10 @@
       }).join('');
       trace.push({ t: '调用 hitZones()', b: `${skill.name} · ${skill.pct}%${z.hits > 1 ? ' × ' + z.hits + ' 段' : ''} → ${fmt2(z.total)}`, k: 'engine.js · zoneSet' });
       return {
-        html: `<b>${skill.name}</b> 在当前面板 + 当前对敌模型下，单跳期望 <b>${fmt2(z.total)}</b>，约 <code>×${(z.total / agg.weaponDamage).toFixed(1)}</code> 武器伤害。${z.hits > 1 ? `（${z.hits} 段合计）` : ''}
+        html: `<b>${skill.name}</b> 在当前面板 + 已确认状态下，单跳期望 <b>${fmt2(z.total)}</b>，约 <code>×${(z.total / agg.weaponDamage).toFixed(1)}</code> 武器伤害。${z.hits > 1 ? `（${z.hits} 段合计）` : ''}
           <div class="kv">${rows}</div>
-          口径：单跳瞬时——假设这一发命中时目标带易伤且条件成立，<b>不摊覆盖率</b>。要算平均秒伤请用总览。
-          <div class="src">技能页的「单发期望」用的就是这个函数</div>`,
+          口径：单跳瞬时——命中瞬间成立的状态：<b>${hitStateNames()}</b>；其余按 0 计，<b>不摊覆盖率</b>。要算平均秒伤请用总览。
+          <div class="src">状态可在「伤害构成 → 单跳条件」区逐项勾选修改</div>`,
         trace
       };
     }

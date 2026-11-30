@@ -66,13 +66,29 @@ agent_created: true
 | 单跳伤害 | "这一发/这一段打多少" | **禁止乘任何覆盖率**。所有对敌状态（易伤/健康/受伤/减速/定身/远距/精英）、所有状态层数（静电/脆裂）、暴击与否，一律取命中瞬间 0/1，且**必须由用户逐个确认** | 必须主动提问确认；不得静默用默认全开 |
 | 周期期望 / 秒伤 | "这套构筑打这个场景平均每秒多少" | 基于对敌模型，所有状态按实际情况与游戏机制取**简化覆盖率**（易伤/健康/受伤/减速/定身/远距/静电层数/脆裂层数…全部同样处理），不是只处理易伤 | 覆盖率由用户可见、可改 |
 
-- 单跳口径：`--hit` 输出默认瞬时（`stateWeight` 各项置 1），但**回答前必须向用户确认目标当时实际带哪些状态**，未确认不得直接给数。
+- 单跳口径：`--hit` 走 `makeStateView(..., {mode:'instant'})`；不带 `--states` 时按全开上限参照并显式告警。**回答前必须向用户逐项确认状态与暴击判定**，未确认不得直接给数（完整流程见本节末）。
 - 周期口径：`simulate` 用 `cfg.*Uptime` / `enemy.*Uptime`；这些字段必须在前端**状态区**与**覆盖率区**分开显眼展示、均可修改。`simulate` 返回 `vulnUptimeActual`（技能轴实际打出的易伤时间占比）与 `vulnUptimeModel`（模型假设值）供校准；`vulnUptimeActual` **仅供诊断，不参与伤害计算**，周期侧易伤恒取模型值。
 - 不说"45% 易伤覆盖 = 这发吃 45% 易伤"，也不说"这发暴击所以秒伤翻倍"。
 - **分段伤害**：多段技能各段独立跳字，元素乘区按各段自身元素分开算；`hitZones.parts[].zones` 逐段完整乘区链，`--hit` 文本面板逐段打印。**禁止把同目标双元素与周围溅射混为一个字段**：`extraElement`=同目标副元素（无条件生效、各元素独立乘区），`splash`=周围溅射（主目标不吃）。
 - **引导技能**：`resolveHits(ab)` 纯函数从 `channel.dur/interval` 推导段数，不写回 data 对象（旧 `findAb._prep` 副作用已移除）。每跳独立判暴击、独立叠静电；**易伤为整次施法判定一次**（用户 2026-11-30 拍板）。
 - **多目标与多段**：`spread:true`=分布型（闪电风暴 3 下随机分布，对单集中 3 下、对多分散到不同目标，总伤害不随目标数放大）；默认=每目标型（AOE 每目标各吃满 hits）。禁止把"多目标"存成 `hits` 造成双计数。飞刀弹幕/奥术箭雨是否属分布型**待实测**，暂保持默认。
+- **状态唯一来源**：`engine.js` 的 `makeStateView(raw, {mode})` 生成 `ctx._state`，`stateWeight` / `critChance` / `critDamage` / `takenMultiplier` / `vsMultiplier` 全部只读它，不再散读 `cfg.*Uptime`。`instant`=用户逐项确认的 0/1（含 `critHit` 暴击判定），`coverage`=对敌模型简化覆盖率。外部调用旧格式 ctx 会懒构造 coverage 视图兜底。
 - **回归纪律**：改引擎前后跑 `node agent/tools/baseline.mjs --compare baseline-before.json`，逐项确认 diff 均在预期内。
+
+### 单跳状态确认流程（强制：先问后算）
+
+凡用户问「这一发 / 单跳 / 每段 / 打多少 / 倍率」，**先提问、后计算**，不得静默给数：
+
+1. **提问**（把这段发给用户，请逐项答是/否）：
+   > 这一发命中瞬间，目标是否处于：易伤(×1.3)、精英/Boss、健康段、受伤段、减速、定身、远处、流血、中毒、燃烧？
+   > 静电层数 __ / 脆裂层数 __ / 这一发是否暴击（暴击 / 未暴击 / 不判定用期望）？
+   > 若懒得逐项，可说「按上限全开」，我会明确标注那是上限参照、不是实战值。
+2. **换算成命令**：用户答「是」的项拼进 `--states`（别名见 `--help`）；静电 `--electro N`、脆裂 `--brittle N`、暴击 `--crit yes|no`。例（仅易伤+精英、静电 8 层、这一发暴击）：
+   `node deskrawl-damage-lab/agent/tools/calc.mjs --class sorcerer --hit s_storm --states vuln,elite --electro 8 --crit yes`
+3. **校验**：JSON 的 `statesConfirmed` 必须为 `true`，`statesOn` / `critHit` 与用户答复一致。若为 `false`（未带 `--states`），工具输出会写「⚠ 未逐项确认状态——按全开上限参照」——**此时不得把数值当成实战单跳回答**。
+4. **回答**：先复述确认结果（如「按你确认：易伤✓、精英✓、其余✗、这发暴击」），再给数值与逐段乘区。
+
+周期 DPS 不走此流程：它按对敌模型的简化覆盖率直接算，但必须在回答里写明用了哪些覆盖率假设。`--hit-coverage` 是敏感性对照，**不是单跳口径**；禁止拿场景覆盖率代入 `--hit`。
 
 ## 五、算数优先用工具
 
@@ -80,7 +96,7 @@ agent_created: true
 
 ```bash
 node deskrawl-damage-lab/agent/tools/calc.mjs --class sorcerer --element lightning --enemy boss --diff 6   # 秒伤+伤害构成
-node deskrawl-damage-lab/agent/tools/calc.mjs --class warrior --hit w_flame --electro 0                    # 单跳逐乘区
+node deskrawl-damage-lab/agent/tools/calc.mjs --class warrior --hit w_flame --states vuln,elite --crit no   # 单跳逐乘区（先问用户确认状态！）
 node deskrawl-damage-lab/agent/tools/calc.mjs --gear 840,legendary                                          # 装分×稀有度数值
 node deskrawl-damage-lab/agent/tools/calc.mjs --class warrior --skill-level w_val:20                       # 技能等级倍率
 node deskrawl-damage-lab/agent/tools/calc.mjs --class warrior --runes RareRune_WarriorBasicAttack:6        # 符文加成

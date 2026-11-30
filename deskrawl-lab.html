@@ -693,7 +693,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
       <span class="scopepop" id="scopePop" role="dialog" aria-label="口径说明">
         <button class="popx" id="scopePopX" aria-label="关闭说明">×</button>
         <p><b>周期期望</b>：按场景时间占比加权（易伤、健康/受伤、减速定身等覆盖率都摊进去），得到长期平均每秒伤害。用于评估整套构筑、配装与升级取舍。</p>
-        <p><b>单跳瞬时</b>：只看这一发，假设命中瞬间所有可达状态成立，按 100% 计、不摊覆盖率。用于看技能上限与乘区结构，<b>不能当平均秒伤</b>。</p>
+        <p><b>单跳瞬时</b>：只看这一发，命中瞬间每个状态是否成立<b>由你逐项勾选确认</b>（0/1），不摊任何覆盖率。用于看具体某一发的伤害与乘区结构，<b>不能当平均秒伤</b>。</p>
         <p><b>口径硬隔离</b>：切换后两套结果互不混用；装备取舍页也有自己的口径选择。</p>
       </span>
     </span>
@@ -980,7 +980,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
         </div>
 
         <div class="panel">
-          <div class="ph"><h3>状态覆盖率</h3><div class="hint">条件伤按占比折算</div></div>
+          <div class="ph"><h3>状态覆盖率 <span class="badge">仅周期口径</span></h3><div class="hint">条件伤按时间占比折算，不用于单跳</div></div>
           <div class="pb">
             <div class="fgrid">
               <label class="fitem">远处覆盖 %<input type="number" id="eDistant" step="5" max="100" min="0"><em class="fwhy" id="whyDistant"></em></label>
@@ -1525,7 +1525,26 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
               <div class="field"><label>静电 × 易伤结构</label><div class="val"><span class="badge" id="dmTaken">—</span>
                 <button class="btn ghost" data-open-pending style="padding:3px 8px;font-size:10.5px">裁决</button>
               </div></div>
-              <div class="note" style="margin-top:10px">假设这一发命中时目标带易伤、是精英、处于健康/受伤段、被减速与定身、且在远处，全部按 100% 计。<b>这是上限参照，不是平均；不要用群怪 AOE 的这一发去比单体 Boss。</b></div>
+              <div class="field"><label>这一发是否暴击</label><div class="val"><select id="hsCrit" style="max-width:170px">
+                <option value="-1">未判定（用暴击期望）</option>
+                <option value="1">这一发确实暴击</option>
+                <option value="0">这一发未暴击</option>
+              </select></div></div>
+              <div class="grouphead" style="margin-top:12px">单跳状态确认 <span class="badge single">命中瞬间 0/1</span></div>
+              <div class="note" style="margin:5px 0 8px;font-size:10.5px">逐项确认<b>这一发命中瞬间目标是否真的处于该状态</b>：勾选=成立，不勾=不成立。这里<b>没有覆盖率</b>，不要用场景页的百分比替代；静电与脆裂填实际层数。</div>
+              <div class="fgrid narrow" id="dmHitStates">
+                <label class="fitem"><span>易伤（×1.3）</span><input type="checkbox" id="hsVuln" checked></label>
+                <label class="fitem"><span>精英 / Boss</span><input type="checkbox" id="hsElite" checked></label>
+                <label class="fitem"><span>健康段</span><input type="checkbox" id="hsHealthy" checked></label>
+                <label class="fitem"><span>受伤段</span><input type="checkbox" id="hsInjured" checked></label>
+                <label class="fitem"><span>减速</span><input type="checkbox" id="hsSlow" checked></label>
+                <label class="fitem"><span>定身</span><input type="checkbox" id="hsImmob" checked></label>
+                <label class="fitem"><span>远处</span><input type="checkbox" id="hsDistant" checked></label>
+                <label class="fitem"><span>流血</span><input type="checkbox" id="hsBleed" checked></label>
+                <label class="fitem"><span>中毒</span><input type="checkbox" id="hsPoison" checked></label>
+                <label class="fitem"><span>燃烧</span><input type="checkbox" id="hsBurn" checked></label>
+              </div>
+              <div class="note" style="margin-top:8px;font-size:10.5px">脆裂层数与归属见下方「目标状态 · 脆裂」；静电层数见上方。<b>默认全勾只是上限参照</b>，实战请按当时情况取消不成立的状态。</div>
             </div>
             <div class="grouphead" style="margin-top:12px">目标状态 · 脆裂</div>
             <div class="fgrid narrow">
@@ -3145,20 +3164,69 @@ window.Engine = (function () {
     if (b.flag) s.flags['set_' + b.flag] = true;
   }
 
-  /* 单个技能的一次命中期望（不含 DoT） */
+  /* ------------------------------------------------------------ 状态视图（口径硬隔离）
+     用户口径纪律（2026-11-30 拍板，最高优先级）：
+       · 单跳 instant：命中瞬间 0/1，必须由用户逐项确认，禁止乘任何覆盖率；
+       · 周期 coverage：按对敌模型取简化覆盖率，所有状态一视同仁。
+     所有消费函数只读 ctx._state 这一个来源，不再散读 cfg.*Uptime / enemy.*Uptime。
+     外部直接调 hitZones/perHitTable 传旧格式 ctx 时，会懒构造 coverage 视图兜底（向后兼容）。 */
+  const STATE_KEYS = ['vulnerable', 'elite', 'immobilized', 'slowed', 'healthy', 'injured', 'bleeding', 'poisoned', 'burning', 'distant'];
+
+  function makeStateView(raw, opts) {
+    if (raw && raw._state) return raw._state;
+    const r = raw || {};
+    const o = opts || {};
+    const instant = o.mode === 'instant';
+    const explicit = o.states || {};
+    const one = v => (typeof v === 'boolean' ? (v ? 1 : 0) : Math.max(0, Math.min(1, Number(v) || 0)));
+    const pick = (key, field, def) => {
+      if (instant) return explicit[key] != null ? one(explicit[key]) : (o.defaultAll ? 1 : 0);
+      return r[field] != null ? one(r[field]) : one(def);
+    };
+    return {
+      mode: instant ? 'instant' : 'coverage',
+      confirmed: instant ? !!o.confirmed : true,
+      vulnerable: pick('vulnerable', 'vulnUptime', 0.25),
+      elite: instant ? (explicit.elite != null ? one(explicit.elite) : (o.defaultAll ? 1 : 0)) : one(r.elite),
+      immobilized: pick('immobilized', 'immobilizedUptime', 0),
+      slowed: pick('slowed', 'slowedUptime', 0),
+      healthy: pick('healthy', 'healthyUptime', 0.2),
+      injured: pick('injured', 'injuredUptime', 0.2),
+      bleeding: instant ? (explicit.bleeding != null ? one(explicit.bleeding) : (o.defaultAll ? 1 : 0)) : one(r.bleeding),
+      poisoned: instant ? (explicit.poisoned != null ? one(explicit.poisoned) : (o.defaultAll ? 1 : 0)) : one(r.poisoned),
+      burning: instant ? (explicit.burning != null ? one(explicit.burning) : (o.defaultAll ? 1 : 0)) : one(r.burning),
+      distant: pick('distant', 'distant', 0),
+      electroStacks: r.electroStacks != null ? r.electroStacks : (o.staticFlag ? 6 : 0),
+      electroPerStack: r.electroPerStack,
+      brittleStacks: r.brittleStacks != null ? r.brittleStacks : 0,
+      brittleZone: r.brittleZone || 'crit',
+      takenMode: r.takenMode,
+      // 单跳暴击判定：null=未判定（用暴击期望，周期口径恒为此）；1=这一发确实暴击；0=这一发没暴击
+      critHit: instant && explicit.critHit != null ? one(explicit.critHit) : null,
+      buffCc: r.buffCc || 0,
+      buffCd: r.buffCd || 0
+    };
+  }
+
+  function stateOf(ctx) {
+    if (!ctx._state) ctx._state = makeStateView(ctx, { mode: 'coverage' });
+    return ctx._state;
+  }
+
   /* 条件状态权重：暴击类条件按覆盖率折算，而不是"条件存在就给满" */
   function stateWeight(state, ctx) {
+    const s = stateOf(ctx);
     switch (state) {
-      case 'vulnerable': return ctx.vulnUptime || 0;
-      case 'elite': return ctx.elite ? 1 : 0;
-      case 'immobilized': return ctx.immobilizedUptime || 0;
-      case 'slowed': return Math.max(ctx.slowedUptime || 0, ctx.immobilizedUptime || 0);
-      case 'healthy': return ctx.healthyUptime || 0;
-      case 'injured': return ctx.injuredUptime || 0;
-      case 'bleeding': return ctx.bleeding ? 1 : 0;
-      case 'poisoned': return ctx.poisoned ? 1 : 0;
-      case 'burning': return ctx.burning ? 1 : 0;
-      case 'distant': return Math.min(1, typeof ctx.distant === 'number' ? ctx.distant : (ctx.distant ? 1 : 0));
+      case 'vulnerable': return s.vulnerable;
+      case 'elite': return s.elite;
+      case 'immobilized': return s.immobilized;
+      case 'slowed': return Math.max(s.slowed, s.immobilized);
+      case 'healthy': return s.healthy;
+      case 'injured': return s.injured;
+      case 'bleeding': return s.bleeding;
+      case 'poisoned': return s.poisoned;
+      case 'burning': return s.burning;
+      case 'distant': return s.distant;
       default: return 0;
     }
   }
@@ -3186,7 +3254,7 @@ window.Engine = (function () {
       const v = agg.ccVs[k];
       v.states.forEach(st => { cc += v.value * stateWeight(st, ctx); });
     }
-    return Math.min(MED.caps.cc, cc + (ctx.buffCc || 0));
+    return Math.min(MED.caps.cc, cc + stateOf(ctx).buffCc);
   }
 
   function critDamage(agg, ab, ele, ctx) {
@@ -3202,23 +3270,25 @@ window.Engine = (function () {
     // 1.0.4 真源：脆裂增伤来自传奇戒指 LegendaryRing8CritDamage 的 ConditionalCritDamage
     // （进暴伤池：暴伤 += 0.05×层数，ScaleByStatusStacks）。仅在 crit 归属时并入 cd。
     // cd 为百分点单位（200=200%），故 0.05×stacks 换算为 5×stacks 百分点。
-    if ((ctx.brittleZone || 'crit') === 'crit' && (ctx.brittleStacks || 0)) {
-      cd += MED.status.brittle.perStackCD * ctx.brittleStacks;
+    const s = stateOf(ctx);
+    if ((s.brittleZone || 'crit') === 'crit' && (s.brittleStacks || 0)) {
+      cd += MED.status.brittle.perStackCD * s.brittleStacks;
     }
-    return cd + (ctx.buffCd || 0);
+    return cd + s.buffCd;
   }
 
   /* 目标"受到伤害增加"通道：易伤固定 30%，静电按层只加闪电
      默认加算（与旧版完全一致）；cfg.takenMode==='multiplicative' 时改为相乘 */
   function takenMultiplier(agg, ele, ctx) {
     const ST = MED.status;
-    const vuln = (ST.vulnerable.taken / 100) * (ctx.vulnUptime || 0);
+    const s = stateOf(ctx);
+    const vuln = (ST.vulnerable.taken / 100) * s.vulnerable;
     // 静电系数：1.0.4 真源默认 10%/层；前端未决项 electroPerStack 可覆盖（用户一手实测/旧口径对照）
-    const perStack = ctx.electroPerStack != null ? ctx.electroPerStack : ST.electrostatic.perStack;
-    const elec = ele === 'lightning' ? (perStack / 100) * (ctx.electroStacks || 0) : 0;
+    const perStack = s.electroPerStack != null ? s.electroPerStack : ST.electrostatic.perStack;
+    const elec = ele === 'lightning' ? (perStack / 100) * (s.electroStacks || 0) : 0;
     // 脆裂若被裁决进"受伤区"，则与易伤/静电同通道加算（层数0时不生效）
-    const brit = (ctx.brittleZone === 'taken') ? (ST.brittle.perStackCD / 100) * (ctx.brittleStacks || 0) : 0;
-    if (ctx.takenMode === 'multiplicative') return (1 + vuln) * (1 + elec) * (1 + brit);
+    const brit = (s.brittleZone === 'taken') ? (ST.brittle.perStackCD / 100) * (s.brittleStacks || 0) : 0;
+    if (s.takenMode === 'multiplicative') return (1 + vuln) * (1 + elec) * (1 + brit);
     return 1 + vuln + elec + brit;
   }
 
@@ -3231,11 +3301,17 @@ window.Engine = (function () {
 
   /* 单元素部分的乘区集合 */
   function zoneSet(agg, ab, ctx, ele, pct) {
+    const s = stateOf(ctx);
     const cc = critChance(agg, ab, ele, ctx);
     const cd = critDamage(agg, ab, ele, ctx);
     const bcrit = brittleCritMult(ctx);
-    // 脆裂(crit区)只放大"暴击命中那部分"，不放大非暴击的基础期望
-    const crit = 1 + (cc / 100) * (cd / 100) * bcrit * (1 - (agg.critDR || 0));
+    // 单跳且用户确认了这一发是否暴击 → 按 0/1 结算（脆裂只放大暴击那一下）。
+    // 未确认暴击或周期口径 → 用暴击期望，两者绝不混用。
+    const crit = s.critHit === 1
+      ? 1 + (cd / 100) * bcrit * (1 - (agg.critDR || 0))
+      : s.critHit === 0
+        ? 1
+        : 1 + (cc / 100) * (cd / 100) * bcrit * (1 - (agg.critDR || 0));
     const attr = 1 + attrOf(agg) / 100;
     const eleM = eleMultOf(agg, ele);
     const vs = vsMultiplier(agg, ctx);
@@ -3251,7 +3327,7 @@ window.Engine = (function () {
         { id: 'ability', name: '技能倍率', mult: pct / 100, value: pct / 100, note: (ab.name || '') + ' ' + pct + '%' },
         { id: 'attr', name: '主属性', mult: attr, value: attr, note: '1 + 主属性/100' },
         { id: 'element', name: '元素 + 全伤', mult: eleM, value: eleM, note: '加算：1 + 元素伤% + 全伤%' },
-        { id: 'crit', name: '暴击期望', mult: crit, value: crit, note: '1 + 暴率×(暴伤+脆裂' + ((ctx.brittleStacks||0) && (ctx.brittleZone||'crit')==='crit' ? '+' + (MED.status.brittle.perStackCD*ctx.brittleStacks).toFixed(0) : '0') + ')×(1-暴伤减免)｜' + cc.toFixed(1) + '% / ' + cd.toFixed(0) + '%' },
+        { id: 'crit', name: '暴击期望', mult: crit, value: crit, note: '1 + 暴率×(暴伤+脆裂' + ((s.brittleStacks||0) && (s.brittleZone||'crit')==='crit' ? '+' + (MED.status.brittle.perStackCD*s.brittleStacks).toFixed(0) : '0') + ')×(1-暴伤减免)｜' + cc.toFixed(1) + '% / ' + cd.toFixed(0) + '%' },
         { id: 'vs', name: '条件伤', mult: vs, value: vs, note: '对精英/健康/减速等，内部加算' },
         { id: 'type', name: '类型伤', mult: type, value: type, note: '普通/强力/特殊' },
         { id: 'abilityMod', name: '技能专属加成', mult: abm, value: abm, note: '只作用于该技能' },
@@ -3341,33 +3417,27 @@ window.Engine = (function () {
 
   function vsMultiplier(agg, ctx) {
     const v = agg.vs;
+    const s = stateOf(ctx);
     let m = 1;
-    if (ctx.elite) m += (v.elite || 0) / 100;
-    m += (v.vulnerable || 0) / 100 * (ctx.vulnUptime || 0);
-    if (ctx.bleeding) m += (v.bleeding || 0) / 100;
-    if (ctx.poisoned) m += (v.poisoned || 0) / 100;
-    if (ctx.burning) m += (v.burning || 0) / 100;
-    m += (v.healthy || 0) / 100 * (ctx.healthyUptime || 0);
-    m += (v.injured || 0) / 100 * (ctx.injuredUptime || 0);
-    m += (v.slowed || 0) / 100 * (ctx.slowedUptime || 0);
-    m += (v.immobilized || 0) / 100 * (ctx.immobilizedUptime || 0);
-    if (ctx.distant) m += (v.distant || 0) / 100 * (typeof ctx.distant === 'number' ? Math.min(1, ctx.distant) : 1);
+    if (s.elite) m += (v.elite || 0) / 100;
+    m += (v.vulnerable || 0) / 100 * s.vulnerable;
+    if (s.bleeding) m += (v.bleeding || 0) / 100;
+    if (s.poisoned) m += (v.poisoned || 0) / 100;
+    if (s.burning) m += (v.burning || 0) / 100;
+    m += (v.healthy || 0) / 100 * s.healthy;
+    m += (v.injured || 0) / 100 * s.injured;
+    m += (v.slowed || 0) / 100 * s.slowed;
+    m += (v.immobilized || 0) / 100 * s.immobilized;
+    if (s.distant) m += (v.distant || 0) / 100 * s.distant;
     return m;
   }
 
   /* ------------------------------------------------------------ 模拟 */
   function simulate(cfg, opts) {
     opts = opts || {};
-    if (opts.singleHit) {
-      // 单跳口径：目标此刻处于全部可达状态，条件项按 100% 计入
-      cfg = JSON.parse(JSON.stringify(cfg));
-      cfg.vulnUptime = 1;
-      cfg.enemy = Object.assign({}, cfg.enemy, {
-        elite: true, distant: 1,
-        healthyUptime: 1, injuredUptime: 1,
-        slowedUptime: 1, immobilizedUptime: 1
-      });
-    }
+    // 单跳口径：状态一律走 ctx._state 的 instant 视图，由调用方逐项确认 0/1。
+    // 不再复制 cfg 并静默把覆盖率写成 1（那等于让覆盖率混进单跳）。
+    const single = !!opts.singleHit;
     const c = CLASSES[cfg.classKey];
     const agg = aggregate(cfg);
     const dt = 0.05;
@@ -3403,6 +3473,15 @@ window.Engine = (function () {
       brittleZone: cfg.brittleZone || 'crit',
       bleeding: false, poisoned: false, burning: false
     };
+    // 唯一状态来源：单跳 = 用户逐项确认的 0/1（未确认时 defaultAll 仅作上限参照）；
+    // 周期 = 对敌模型的简化覆盖率。两者构造方式不同，消费函数只读 _state。
+    ctx._state = makeStateView(ctx, single ? {
+      mode: 'instant',
+      states: opts.states || {},
+      confirmed: !!opts.statesConfirmed,
+      defaultAll: opts.defaultAll !== false,
+      staticFlag: !!agg.flags.static
+    } : { mode: 'coverage', staticFlag: !!agg.flags.static });
     agg.electroStacks = ctx.electroStacks;
 
     const st = {
@@ -3456,6 +3535,10 @@ window.Engine = (function () {
       ctx.bleeding = st.dots.some(d => d.ele === 'physical' && d.bleed);
       ctx.poisoned = st.dots.some(d => d.ele === 'poison');
       ctx.burning = st.dots.some(d => d.ele === 'fire');
+      // 动态 DoT 状态同步进统一视图，所有消费函数只读 _state
+      ctx._state.bleeding = ctx.bleeding ? 1 : 0;
+      ctx._state.poisoned = ctx.poisoned ? 1 : 0;
+      ctx._state.burning = ctx.burning ? 1 : 0;
       return ctx;
     }
 
@@ -3979,7 +4062,7 @@ window.Engine = (function () {
     };
   }
 
-  return { GEAR_PRESETS, FLEX_SLOTS, MECHANICS: MED, aggregate, simulate, perHitTable, rankAffixes, autoTalents, solveGems, hitDamage, hitZones, zoneSet, takenMultiplier, findAb };
+  return { GEAR_PRESETS, FLEX_SLOTS, MECHANICS: MED, STATE_KEYS, makeStateView, aggregate, simulate, perHitTable, rankAffixes, autoTalents, solveGems, hitDamage, hitZones, zoneSet, takenMultiplier, findAb };
 })();
 
 </script>
@@ -5471,6 +5554,10 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       brittleStacks: int(s.brittleStacks != null ? s.brittleStacks : s.bs, 0, 0, 100),
       brittleZone: pick(s.brittleZone || s.bz, ['crit', 'taken', 'off'], 'crit'),
       reckoningStacks: int(s.reckoningStacks != null ? s.reckoningStacks : s.rk, 0, 0, 30),
+      // 单跳状态确认位掩码：bit 顺序 = Engine.STATE_KEYS（vulnerable/elite/immob/slow/healthy/injured/bleed/poison/burn/distant）
+      // 默认全 1（1023）= 上限参照；用户逐项取消后按实际 0/1 计，不摊覆盖率。
+      singleMask: int(s.singleMask != null ? s.singleMask : s.sm, 1023, 0, 1023),
+      singleCrit: int(s.singleCrit != null ? s.singleCrit : s.sk, -1, -1, 1), // -1=期望 0=这发未暴击 1=这发暴击
       gems: sanitizeGems(s.gems || s.gm),
       enemy: sanitizeEnemy(s.enemy || s.en, s.diff != null ? s.diff : s.df, encDef ? encDef.name : null),
       encounter: encounter,
@@ -5488,7 +5575,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     classKey: 'c', element: 'e', primaryType: 't', gear: 'g', skills: 's', talents: 'tl',
     setId: 'si', setCount: 'sc', legendaries: 'lg', minionId: 'mi', minionLevel: 'ml',
     minionReins: 'mr', minionGear: 'mg', minionGearGate: 'm13g', minionGearBuild: 'm13', minionStars: 'ms', minionSynergy: 'mSyn',
-    electroStacks: 'es', encounter: 'ec', brittleStacks: 'bs', brittleZone: 'bz', reckoningStacks: 'rk', gems: 'gm',
+    electroStacks: 'es', encounter: 'ec', brittleStacks: 'bs', brittleZone: 'bz', reckoningStacks: 'rk', gems: 'gm', singleMask: 'sm', singleCrit: 'sk',
     gearBuild: 'gb', runeSlots: 'rs',
     enemy: 'en', diff: 'df', duration: 'du', gcd: 'gc', preset: 'pr', slot: 'sl', decisions: 'dj'
   };
@@ -6560,6 +6647,8 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     brittleStacks: 0,
     brittleZone: 'crit',
     reckoningStacks: 0,   // 清算锤叠层数（1.0.4 真源，暴击触发动态层，用户录入）
+    singleMask: 1023,     // 单跳状态确认位掩码（默认全开=上限参照），bit 顺序 = HIT_STATE_IDS
+    singleCrit: -1,       // 单跳暴击判定：-1=期望 0=这发未暴击 1=这发暴击
     gems: {},             // 宝石镶嵌 { [数字槽位]: [{ fam, lv }, ...] }，真源 GemData
     enemy: { hp: 2400000, baseHp: 2400000, armor: 0, mr: 0, count: 1, elite: true, distant: 5, vuln: 45, slow: 10, immob: 25, healthy: 20, injured: 20, critdr: 0, name: '区域首领 (L70)' },
     encounter: null,
@@ -6591,7 +6680,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
 
   const PERSIST_KEYS = ['classKey', 'element', 'primaryType', 'gear', 'gearBuild', 'skills', 'talents', 'setId', 'setCount', 'runeSlots',
     'legendaries', 'minionId', 'minionLevel', 'minionReins', 'minionGear', 'minionGearGate', 'minionGearBuild', 'minionStars', 'minionSynergy',
-    'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'gems', 'enemy', 'encounter', 'diff', 'duration', 'gcd', 'preset', 'slot', 'decisions'];
+    'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'singleMask', 'singleCrit', 'gems', 'enemy', 'encounter', 'diff', 'duration', 'gcd', 'preset', 'slot', 'decisions'];
 
   function snapshot() { return Store.normalize(Object.assign({}, state, { preset: state._preset })); }
 
@@ -8123,6 +8212,29 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     if (onPage('damage')) safeRun('伤害计算页', renderDamage);
   }
 
+  /* 单跳状态确认：bit 顺序与 Engine.STATE_KEYS 完全一致。
+     默认 1023（10 位全 1）= 上限参照；用户逐项取消后按实际 0/1 计，绝不摊覆盖率。 */
+  const HIT_STATE_IDS = ['vulnerable', 'elite', 'immobilized', 'slowed', 'healthy', 'injured', 'bleeding', 'poisoned', 'burning', 'distant'];
+  const HIT_STATE_LABEL = { vulnerable: '易伤', elite: '精英', immobilized: '定身', slowed: '减速', healthy: '健康', injured: '受伤', bleeding: '流血', poisoned: '中毒', burning: '燃烧', distant: '远处' };
+  const HIT_STATE_INPUT = { hsVuln: 'vulnerable', hsElite: 'elite', hsImmob: 'immobilized', hsSlow: 'slowed', hsHealthy: 'healthy', hsInjured: 'injured', hsBleed: 'bleeding', hsPoison: 'poisoned', hsBurn: 'burning', hsDistant: 'distant' };
+  function hitStates() {
+    const mask = state.singleMask == null ? 1023 : state.singleMask;
+    const out = {};
+    HIT_STATE_IDS.forEach((k, i) => { out[k] = (mask >> i) & 1; });
+    return out;
+  }
+  function setHitState(key, on) {
+    const i = HIT_STATE_IDS.indexOf(key);
+    if (i < 0) return;
+    const mask = state.singleMask == null ? 1023 : state.singleMask;
+    state.singleMask = on ? (mask | (1 << i)) : (mask & ~(1 << i));
+  }
+  function hitStateNames() {
+    const s = hitStates();
+    const on = HIT_STATE_IDS.filter(k => s[k]).map(k => HIT_STATE_LABEL[k]);
+    return on.length ? on.join('、') : '全部不成立';
+  }
+
   function bindDamage() {
     const seg = $('#dmScope');
     if (seg) seg.addEventListener('click', e => {
@@ -8159,6 +8271,20 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       toast('静电层数回到自动推算');
       safeRun('单跳结果', renderDamageSingle);
     };
+    Object.keys(HIT_STATE_INPUT).forEach(id => {
+      const box = $('#' + id);
+      if (!box) return;
+      box.addEventListener('change', () => {
+        setHitState(HIT_STATE_INPUT[id], box.checked);
+        safeRun('单跳状态', renderDamageSingle);
+      });
+    });
+    const hc = $('#hsCrit');
+    if (hc) hc.addEventListener('change', () => {
+      state.singleCrit = parseInt(hc.value, 10);
+      if (!isFinite(state.singleCrit)) state.singleCrit = -1;
+      safeRun('单跳暴击', renderDamageSingle);
+    });
   }
 
   function renderDamage() {
@@ -8168,7 +8294,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     if (pc) pc.style.display = single ? 'none' : '';
     if (ps) ps.style.display = single ? '' : 'none';
     txt('#dmRedline', single
-      ? '单跳口径：只看这一发，假设命中瞬间所有可达状态成立。不要用群怪 AOE 的这一发去比单体 Boss；这里不显示任何每秒平均数字。'
+      ? '单跳口径：只看这一发，命中瞬间每个状态是否成立由你逐项勾选（0/1），不摊任何覆盖率。这里不显示任何每秒平均数字。'
       : '周期期望：按场景时间占比加权，得到长期平均每秒伤害。结果里不出现单跳瞬时数字。');
     txt('#dmInputTitle', single ? '单跳条件' : '周期条件');
     txt('#dmInputHint', single ? '手动选技能与这一发的静电层数' : '沿用角色页的敌人与场景');
@@ -8179,6 +8305,13 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     const dur = $('#dmDur'); if (dur && document.activeElement !== dur) dur.value = state.duration;
     const sk = $('#dmSkill'); if (sk && !sk.value) sk.value = (allAbilities()[0] || {}).id || '';
     const ie = $('#dmElectro'); if (ie && document.activeElement !== ie) ie.value = state._singleStacks == null ? '' : state._singleStacks;
+    const hs = hitStates();
+    Object.keys(HIT_STATE_INPUT).forEach(id => {
+      const box = $('#' + id);
+      if (box) box.checked = !!hs[HIT_STATE_INPUT[id]];
+    });
+    const hc = $('#hsCrit');
+    if (hc && document.activeElement !== hc) hc.value = String(state.singleCrit == null ? -1 : state.singleCrit);
     const tm = pendingMeta('takenMode'), badge = $('#dmTaken');
     if (badge) { badge.textContent = tm.label; badge.className = 'badge ' + (tm.source === 'default' ? 'warn' : tm.source === 'me' ? 'me' : 'good'); }
     if (single) renderDamageSingle(); else renderDamageCycle();
@@ -8208,36 +8341,40 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     if (!ab) return;
     const raw = state._singleStacks;
     const sc = JSON.parse(JSON.stringify(c));
-    sc.vulnUptime = 1;
-    sc.enemy = Object.assign({}, sc.enemy, {
-      elite: true, distant: 1, healthyUptime: 1, injuredUptime: 1, slowedUptime: 1, immobilizedUptime: 1
-    });
+    // 单跳不再改写 cfg 的覆盖率字段：所有状态只走 makeStateView 的 instant 视图（0/1）
     if (raw != null) sc.electroStacks = raw;
     let agg;
     try { agg = E.aggregate(sc); } catch (e) { showError('单跳汇总', e); return; }
     const stacks = raw != null ? raw : ((agg.flags && agg.flags.static) ? 6 : 0);
     const ctx = {
-      elite: true, armor: sc.enemy.armor || 0, mr: sc.enemy.mr || 0, enemyLevel: 70, critDR: (sc.enemy.critDR || 0),
-      healthyUptime: 1, injuredUptime: 1, slowedUptime: 1, immobilizedUptime: 1,
-      distant: 1, count: sc.enemy.count || 1, vulnUptime: 1,
-      electroStacks: stacks, takenMode: sc.takenMode, bleeding: true, poisoned: true, burning: true
+      armor: sc.enemy.armor || 0, mr: sc.enemy.mr || 0, enemyLevel: 70, critDR: (sc.enemy.critDR || 0),
+      count: sc.enemy.count || 1, takenMode: sc.takenMode,
+      electroStacks: stacks, brittleStacks: sc.brittleStacks || 0, brittleZone: sc.brittleZone || 'crit'
     };
+    const stConf = hitStates();
+    if (state.singleCrit != null && state.singleCrit >= 0) stConf.critHit = state.singleCrit;
+    ctx._state = E.makeStateView(ctx, {
+      mode: 'instant', states: stConf, confirmed: true,
+      staticFlag: !!(agg.flags && agg.flags.static)
+    });
     let hz;
     try { hz = E.hitZones(agg, ab, ctx); } catch (e) { showError('单跳乘区', e); return; }
     txt('#dmBig', fmt(hz.total)); txt('#dmUnit', '这一发');
-    txt('#dmBigLabel', ab.name + ' · 全状态成立');
+    txt('#dmBigLabel', ab.name + ' · 状态已确认');
     const box = $('#dmMeta');
     if (box) box.innerHTML = fieldHtml([
       ['技能', ab.name], ['命中段数', hz.hits + ' 段'],
       ['等效倍率', ((hz.total / Math.max(1, agg.weaponDamage)) * 100).toFixed(0) + '%'],
-      ['静电层数', stacks + ' 层'], ['结构口径', pendingMeta('takenMode').label]
+      ['静电层数', stacks + ' 层'], ['结构口径', pendingMeta('takenMode').label],
+      ['确认状态', hitStateNames()],
+      ['暴击判定', state.singleCrit === 1 ? '这发暴击' : state.singleCrit === 0 ? '这发未暴击' : '暴击期望']
     ]);
     renderZones(null, { zones: hz, box: '#dmZoneTable', hint: '#dmZoneHint', note: '#dmNote', mode: 'single' });
     const note = $('#dmNote');
-    if (note) note.innerHTML = `<div style="margin-bottom:6px;color:#e8cd8a">单跳口径（上限参照）</div>
+    if (note) note.innerHTML = `<div style="margin-bottom:6px;color:#e8cd8a">单跳口径（已确认：${hitStateNames()}）</div>
       <div class="dim" style="font-size:10.5px;line-height:1.7">
-        假设这一发命中时目标带易伤、是精英、处于健康/受伤段、被减速与定身、且在远处，全部按 100% 计。
-        静电 ${stacks} 层 × ${pendingVal('electroCoef')}%/层，静电 × 易伤按「${pendingMeta('takenMode').label}」计。这是上限参照，不是平均。
+        命中瞬间成立的状态：${hitStateNames()}；其余状态一律按 0 计，不摊任何覆盖率。
+        静电 ${stacks} 层 × ${pendingVal('electroCoef')}%/层，静电 × 易伤按「${pendingMeta('takenMode').label}」计。
       </div>`;
   }
 
@@ -9510,14 +9647,18 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     /* 1) 单跳 */
     if (skill && (hitWord || qq.includes('伤害'))) {
       const c2 = {
-        elite: state.enemy.elite, armor: state.enemy.armor, mr: state.enemy.mr,
+        armor: state.enemy.armor, mr: state.enemy.mr,
         enemyLevel: 70, critDR: state.enemy.critdr / 100,
-        healthyUptime: 1, injuredUptime: 1,
-        slowedUptime: 1, immobilizedUptime: 1,
-        distant: 1, count: state.enemy.count,
-        vulnUptime: 1,
-        electroStacks: state.electroStacks != null ? state.electroStacks : cur.electroStacks
+        count: state.enemy.count,
+        takenMode: pendingVal('takenMode'),
+        electroStacks: state.electroStacks != null ? state.electroStacks : cur.electroStacks,
+        brittleStacks: state.brittleStacks || 0,
+        brittleZone: pendingVal('brittleZone') || 'crit'
       };
+      // 单跳：用用户逐项确认的 0/1 视图，不读场景覆盖率
+      const stConf = hitStates();
+      if (state.singleCrit != null && state.singleCrit >= 0) stConf.critHit = state.singleCrit;
+      c2._state = E.makeStateView(c2, { mode: 'instant', states: stConf, confirmed: true });
       const z = E.hitZones(agg, skill, c2);
       const rows = z.zones.map((x, i) => {
         const acc = z.zones.slice(0, i + 1).reduce((a, y, j) => (j === 0 ? y.value : a * y.mult), 1);
@@ -9525,10 +9666,10 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       }).join('');
       trace.push({ t: '调用 hitZones()', b: `${skill.name} · ${skill.pct}%${z.hits > 1 ? ' × ' + z.hits + ' 段' : ''} → ${fmt2(z.total)}`, k: 'engine.js · zoneSet' });
       return {
-        html: `<b>${skill.name}</b> 在当前面板 + 当前对敌模型下，单跳期望 <b>${fmt2(z.total)}</b>，约 <code>×${(z.total / agg.weaponDamage).toFixed(1)}</code> 武器伤害。${z.hits > 1 ? `（${z.hits} 段合计）` : ''}
+        html: `<b>${skill.name}</b> 在当前面板 + 已确认状态下，单跳期望 <b>${fmt2(z.total)}</b>，约 <code>×${(z.total / agg.weaponDamage).toFixed(1)}</code> 武器伤害。${z.hits > 1 ? `（${z.hits} 段合计）` : ''}
           <div class="kv">${rows}</div>
-          口径：单跳瞬时——假设这一发命中时目标带易伤且条件成立，<b>不摊覆盖率</b>。要算平均秒伤请用总览。
-          <div class="src">技能页的「单发期望」用的就是这个函数</div>`,
+          口径：单跳瞬时——命中瞬间成立的状态：<b>${hitStateNames()}</b>；其余按 0 计，<b>不摊覆盖率</b>。要算平均秒伤请用总览。
+          <div class="src">状态可在「伤害构成 → 单跳条件」区逐项勾选修改</div>`,
         trace
       };
     }
