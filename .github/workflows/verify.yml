@@ -5,39 +5,109 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+# 一次提交常同时触发 branch push 与 tag push（历史上有两条同根因的失败 run）。
+# 同一 sha 只保留最后一次运行。
+concurrency:
+  group: verify-${{ github.sha }}
+  cancel-in-progress: true
+
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
 
+      # 全部步骤统一在仓库根执行。旧 CI 给构建/自检设了 working-directory:
+      # deskrawl-damage-lab，恰好掩盖了 SKILL.md 里子目录视角的裸命令——
+      # CI 绿不等于 Skill 被加载后可用（见 POSTMORTEM-skill-path.md）。
       - name: Rebuild generated artifacts
-        working-directory: deskrawl-damage-lab
         run: |
-          node agent/tools/build-kb.mjs
-          node build-standalone.mjs
+          node deskrawl-damage-lab/agent/tools/build-kb.mjs
+          node deskrawl-damage-lab/build-standalone.mjs
+
+      - name: Generated single-file HTML is self-contained
+        # 单文件分发的立项目的就是消除 <script src> 相对路径加载失败导致 app 不初始化。
+        # 断言「index.html 里每个外部脚本都被内联」，而不是只检查能重建。
+        run: |
+          if grep -q '<script src=' deskrawl-lab.html; then
+            echo "ERROR: 单文件仍含外部脚本引用"
+            exit 1
+          fi
+          expected=$(grep -o '<script src=' deskrawl-damage-lab/index.html | wc -l)
+          actual=$(grep -o 'data-src=' deskrawl-lab.html | wc -l)
+          if [ "$actual" -ne "$expected" ] || [ "$expected" -lt 1 ]; then
+            echo "ERROR: 内联脚本数 $actual ≠ index.html 引用数 $expected"
+            exit 1
+          fi
+          echo "OK: $actual 个脚本全部内联，无外部依赖"
+
+      - name: Generated knowledge base has no unresolved values
+        # d18833d 曾因 build-kb 读取已删除字段，把 undefined 写进知识库与 kb.json。
+        # 只扫纯数据产物；单文件内含 JS 源码，undefined/NaN 是合法字面量，不扫。
+        run: |
+          if grep -nE 'undefined|NaN|\[object Object\]' \
+            deskrawl-damage-lab/agent/knowledge/*.md \
+            deskrawl-damage-lab/agent/kb.json \
+            deskrawl-damage-lab/agent/kb-data.js; then
+            echo "ERROR: 生成物含未解析值（真源字段被删或读取路径失效）"
+            exit 1
+          fi
+          echo "OK: 知识库 / kb.json / kb-data.js 无未解析值"
+
+      - name: All frontend and tool scripts parse cleanly
+        # 前端逻辑改动占提交历史大半，此前没有任何语法门禁。
+        run: |
+          for f in deskrawl-damage-lab/*.js deskrawl-damage-lab/agent/*.js deskrawl-damage-lab/agent/tools/*.mjs; do
+            node --check "$f" || { echo "ERROR: 语法错误 $f"; exit 1; }
+          done
+          echo "OK: 全部脚本语法通过"
 
       - name: Self-check damage model
-        working-directory: deskrawl-damage-lab
-        run: node agent/tools/calc.mjs --check
+        # calc.mjs --check 过去无论 PASS/FAIL 都 exit 0，CI 只能发现「进程崩了」；
+        # 现在工具侧在 selfCheck=FAIL 时给非零退出码，这一步才真正把关。
+        run: node deskrawl-damage-lab/agent/tools/calc.mjs --check
+
+      - name: Invariants (wired-but-unread fields and model contracts)
+        # 历史上反复出现「字段写进 s 但没人消费」的死写入（荆棘链路、奥术暴露、
+        # 传奇条件等），--check 只验同一公式算两次一样，抓不到；这层专抓它。
+        run: node deskrawl-damage-lab/agent/tools/invariants.mjs
+
+      - name: Adjudicated multiplicative structure
+        run: node deskrawl-damage-lab/agent/tools/test-brittle.mjs
 
       - name: Skill entrypoints work from repo root (loaded-skill cwd)
-        # 复刻 Skill 被加载后的真实 cwd（仓库根），防止命令路径写成子目录视角
+        # POSTMORTEM 防回归规则要求：--check + 一次秒伤 + 一次单跳，
+        # 全部直接在 skill 根目录（= 仓库根）执行，不先 cd。
         run: |
           node deskrawl-damage-lab/agent/tools/calc.mjs --check
           node deskrawl-damage-lab/agent/tools/calc.mjs --class monk --json >/dev/null
+          node deskrawl-damage-lab/agent/tools/calc.mjs --class warrior --hit w_flame --states vuln,elite --crit no --json >/dev/null
 
-      - name: SKILL.md uses repo-root-relative tool paths
-        # SKILL.md 里不应再有裸的 agent/ 或 build-standalone 前缀（cwd 假设已证伪，见 POSTMORTEM-skill-path.md）
+      - name: Root-facing docs use repo-root-relative tool paths
+        # SKILL.md:86 曾漏改 baseline 命令，让这条断言 exit 1（52ab7b0）。
+        # CONTRIBUTING.md 同样以仓库根为 cwd，一并纳入；README / 生成的
+        # knowledge 是子目录视角，合法，不扫。
         run: |
-          if grep -nE '(node|python3) (agent/|build-standalone|solver)' SKILL.md; then
-            echo "ERROR: SKILL.md 含子目录视角的裸命令；应统一带 deskrawl-damage-lab/ 前缀"
+          if grep -nE '(node|python3) (agent/|build-standalone|solver)' SKILL.md CONTRIBUTING.md; then
+            echo "ERROR: 根视角文档含子目录裸命令；应统一带 deskrawl-damage-lab/ 前缀"
             exit 1
           fi
-          echo "OK: SKILL.md 工具命令均为仓库根相对路径"
+          echo "OK: SKILL.md / CONTRIBUTING.md 工具命令均为仓库根相对路径"
 
-      - name: Fail if committed artifacts are stale
-        run: git diff --exit-code
+      - name: Fail if generated artifacts are stale or untracked
+        # git diff --exit-code 看不到新增的未跟踪生成物（如新增一篇 knowledge），
+        # 历史上有「知识库滞后」事故；改用 status --porcelain 一并覆盖。
+        run: |
+          if [ -n "$(git status --porcelain)" ]; then
+            git status --short
+            echo "ERROR: 构建产物与源码不同步，或新增生成物未提交"
+            exit 1
+          fi
+          echo "OK: 工作区干净，产物与源码一致"

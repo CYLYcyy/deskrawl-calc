@@ -260,6 +260,9 @@ if (has('check')) {
       if (Math.abs((p50 - p20) - 30 * ab.perLevel) > 1e-9) levelCheckError++;
     }
   }
+  /* selfCheck 为 FAIL 时必须给非零退出码：只打印 JSON 而恒 exit 0，
+     会让 CI / 调用方把「自洽性失败」读成「命令跑通了」（假绿）。 */
+  const pass = err < 1e-9 && levelCheckError === 0;
   console.log(JSON.stringify({
     version: D.VERSION,
     classes: Object.keys(D.CLASSES).length,
@@ -270,9 +273,9 @@ if (has('check')) {
     levelCheckError,
     levelChecked,
     dps: Math.round(r.dps),
-    selfCheck: (err < 1e-9 && levelCheckError === 0) ? 'PASS' : 'FAIL'
+    selfCheck: pass ? 'PASS' : 'FAIL'
   }, null, 1));
-  process.exit(0);
+  process.exit(pass ? 0 : 1);
 }
 
 if (has('gem-solve')) {

@@ -109,3 +109,22 @@ git diff --exit-code                                    # 产物没同步会有�
 
 高风险改动（`engine.js` 的 `simulate`/`aggregate`、`rankAffixes`、`findAb` 副作用、求解器评分）
 前后必须跑 `baseline.mjs --compare baseline-before.json`，逐项确认 diff 在预期内。
+
+## CI 覆盖（`.github/workflows/verify.yml`）
+
+CI 在**仓库根 cwd** 执行上面的必跑清单（重建产物 / `--check` / `invariants` / `test-brittle` / 产物同步），
+并额外守住四类历史事故：
+
+| 检查 | 守的是哪次坑 |
+| --- | --- |
+| 单文件无 `<script src=` 且内联数 = `index.html` 引用数 | 受限预览里相对路径加载失败，app 不初始化 |
+| 知识库 / `kb.json` / `kb-data.js` 无 `undefined`/`NaN` | `d18833d` 生成物读到已删除字段 |
+| 全部前端与工具脚本 `node --check` | 前端逻辑改动占提交历史大半，此前零语法门禁 |
+| 根视角文档命令路径 + 三条 Skill 冒烟（自洽/秒伤/单跳） | `1ea80db` / `52ab7b0` 的 cwd 假设 |
+| `git status --porcelain`（含未跟踪文件） | `git diff --exit-code` 看不到新增生成物 |
+
+`baseline.mjs --compare` **不进 CI**：它只打印 diffs、不做通过判定，而 `baseline-before.json`
+是历史快照，正常改动也会带来预期 diff，当门槛会长期误报。高风险改动仍按要求人工逐项确认。
+
+> 新增校验工具时必须同时做两件事：写进上面的必跑清单、**加进 `verify.yml`**。
+> `invariants.mjs` / `test-brittle.mjs` 都曾「工具早就有、CI 一直没跑」。

@@ -37,8 +37,14 @@ const hasBrittle = !!(critZone && /脆裂/.test(critZone.note));
 console.log('单跳乘区表显示脆裂:', hasBrittle ? '✓ ' + critZone.note : '✗ 缺失');
 if (!hasBrittle) ok = false;
 
-const checkOut = execFileSync('node', [calc, '--check'], { encoding: 'utf8' });
-const chk = JSON.parse(checkOut);
+/* --check 现在在 selfCheck=FAIL 时非零退出；这里转成可读的失败项而不是让
+   execFileSync 抛栈（CI 里两种都是红，但这条能直接看到「自检 FAIL」）。 */
+let chk;
+try {
+  chk = JSON.parse(execFileSync('node', [calc, '--check'], { encoding: 'utf8' }));
+} catch (e) {
+  chk = { selfCheck: 'FAIL', dps: '(未输出)' };
+}
 console.log('自检:', chk.selfCheck, chk.dps, chk.selfCheck === 'PASS' ? '✓' : '✗');
 if (chk.selfCheck !== 'PASS') ok = false;
 

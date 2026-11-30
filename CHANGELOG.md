@@ -1,5 +1,23 @@
 # Changelog
 
+## Unreleased（CI 按提交历史补覆盖）
+
+通读 31 次提交与 `verify.yml` 的演变（建库 `e6c7118` 至今只被补丁式改过一次 `1ea80db`），
+按反复出事的模式重建 CI，而不是照搬通用模板。
+
+### 修掉一处假绿
+`calc.mjs --check` 过去把 `selfCheck` 打印成 JSON 后**恒 `exit(0)`**——`FAIL` 时 CI 也照样绿。
+现在 `selfCheck=FAIL` 给非零退出码；`test-brittle.mjs` 同步改为把异常转成可读的失败项。
+
+### CI 新增门禁（全部在仓库根 cwd 执行）
+- 撤掉 `working-directory: deskrawl-damage-lab`：POSTMORTEM 明写过「CI 的 working-directory 掩盖了真实运行 cwd」，构建器本身用 `import.meta.url` 定位，cwd 无关。
+- 补跑 `invariants.mjs`（38 条，专抓「写了但没人读」的死字段）与 `test-brittle.mjs`——两者早已列在 CONTRIBUTING 必跑清单，CI 一直没跑。
+- Skill 冒烟补成三条（自洽 / 秒伤 / 单跳），兑现 POSTMORTEM 的防回归规则；路径断言从 `SKILL.md` 扩到 `CONTRIBUTING.md`。
+- 产物门禁：单文件必须无 `<script src=` 且内联数等于 `index.html` 引用数；知识库 / `kb.json` / `kb-data.js` 不得含 `undefined`/`NaN`；全部前端与工具脚本 `node --check`；`git diff --exit-code` 换成 `git status --porcelain`（能抓到新增未提交的生成物）。
+- `permissions: contents: read`、`timeout-minutes`、按 sha 的 `concurrency`（一次提交同时触发 branch + tag 两条重复 run）。
+
+`baseline.mjs --compare` 不进 CI：它只打印 diffs、不做判定，且基线快照允许预期 diff。理由写进 CONTRIBUTING。
+
 ## Unreleased（装备主词条：部位自带的伤害/速度/护甲）
 
 装备除了 4+1 条**随机词缀**，部位本身还有**主词条**：武器自带伤害/速度/DPS（用户一手事实：**速度和 DPS 不参与单跳伤害**），防具自带护甲（供护甲转荆棘等逻辑读取）。项链/戒指/披风没有主词条。真源没有给出基准值（唯一锚点：神圣头盔 840 护甲 @ 850 装分），所以不编默认数——未填就不参与，界面标「待实测」允许逐件手填，另提供「按装分填护甲」批量推算。
