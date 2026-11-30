@@ -370,14 +370,16 @@ if (arg('hit')) {
       console.log('');
     });
     console.log(`  各段合计（每次施法） ${fmt(z.total)}　（约 ×${(z.total / agg.weaponDamage).toFixed(1)} 武器伤害）`);
-    console.log(`  注：多段按各自元素独立结算乘区；此处为期望值，实际逐跳独立判定暴击与静电。`);
+    console.log(`  注：多段按各自元素独立结算乘区；${!hitCoverage && (statesConfirmed || critHit != null) ? '此处按你确认的瞬时状态结算（不是期望值）' : '此处为上限参照期望值'}，周期口径下逐跳独立判定暴击与静电。`);
   } else {
     let acc = z.zones[0].value;
     z.zones.forEach((x, i) => {
       if (i) acc *= x.mult;
       console.log(`  ${x.name.padEnd(12, '　')} ×${x.mult.toFixed(3).padStart(7)}　${fmt(acc).padStart(12)}   ${x.note}`);
     });
-    console.log(`\n  单跳期望 ${fmt(z.total)}　（约 ×${(z.total / agg.weaponDamage).toFixed(1)} 武器伤害）`);
+    // 已逐项确认的瞬时值不是"期望"：叫期望会让用户误以为又乘了覆盖率。
+    const instantLabel = !hitCoverage && (statesConfirmed || critHit != null) ? '单跳伤害' : '单跳期望';
+    console.log(`\n  ${instantLabel} ${fmt(z.total)}　（约 ×${(z.total / agg.weaponDamage).toFixed(1)} 武器伤害）`);
   }
   if (c.takenMode === 'multiplicative') console.log('  口径：静电 × 易伤【相乘】（敏感性对照，非系统默认）');
   console.log('');

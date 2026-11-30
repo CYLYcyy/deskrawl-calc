@@ -3925,6 +3925,9 @@ window.Engine = (function () {
     const bcrit = brittleCritMult(ctx);
     // 单跳且用户确认了这一发是否暴击 → 按 0/1 结算（脆裂只放大暴击那一下）。
     // 未确认暴击或周期口径 → 用暴击期望，两者绝不混用。
+    // 乘区名必须跟着口径走：已确认 0/1 时还叫"暴击期望"，会让用户误以为这发吃的是平均值。
+    const critName = s.mode === 'instant' && s.critHit === 1 ? '这一发暴击'
+      : s.mode === 'instant' && s.critHit === 0 ? '这一发未暴击' : '暴击期望';
     const crit = s.critHit === 1
       ? 1 + (cd / 100) * bcrit * (1 - (agg.critDR || 0))
       : s.critHit === 0
@@ -3945,7 +3948,9 @@ window.Engine = (function () {
         { id: 'ability', name: '技能倍率', mult: pct / 100, value: pct / 100, note: (ab.name || '') + ' ' + pct + '%' },
         { id: 'attr', name: '主属性', mult: attr, value: attr, note: '1 + 主属性/100' },
         { id: 'element', name: '元素 + 全伤', mult: eleM, value: eleM, note: '加算：1 + 元素伤% + 全伤%' },
-        { id: 'crit', name: '暴击期望', mult: crit, value: crit, note: '1 + 暴率×(暴伤+脆裂' + ((s.brittleStacks||0) && (s.brittleZone||'crit')==='crit' ? '+' + (MED.status.brittle.perStackCD*s.brittleStacks).toFixed(0) : '0') + ')×(1-暴伤减免)｜' + cc.toFixed(1) + '% / ' + cd.toFixed(0) + '%' },
+        { id: 'crit', name: critName, mult: crit, value: crit, note: s.mode === 'instant' && s.critHit != null
+          ? (s.critHit === 1 ? '命中瞬间暴击：1 + 暴伤×脆裂×(1−暴伤减免)' : '命中瞬间未暴击：不乘暴击区')
+          : '1 + 暴率×(暴伤+脆裂' + ((s.brittleStacks||0) && (s.brittleZone||'crit')==='crit' ? '+' + (MED.status.brittle.perStackCD*s.brittleStacks).toFixed(0) : '0') + ')×(1-暴伤减免)｜' + cc.toFixed(1) + '% / ' + cd.toFixed(0) + '%' },
         { id: 'vs', name: '条件伤', mult: vs, value: vs, note: '对精英/健康/减速等，内部加算' },
         { id: 'type', name: '类型伤', mult: type, value: type, note: '普通/强力/特殊' },
         { id: 'abilityMod', name: '技能专属加成', mult: abm, value: abm, note: '只作用于该技能' },

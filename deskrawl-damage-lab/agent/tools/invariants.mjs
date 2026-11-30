@@ -310,6 +310,26 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   ok('solveKey 覆盖符文六槽', sk0 !== S.solveKey(Object.assign({}, skBase, { runeSlots: [{id:'r1',level:6},null,null,null,null,null] }), 'quick'));
   ok('solveKey 覆盖符文套装', sk0 !== S.solveKey(Object.assign({}, skBase, { equippedSets: { whirlwind: 4 } }), 'quick'));
   ok('solveKey 覆盖宝石', sk0 !== S.solveKey(Object.assign({}, skBase, { gems: { 1: [{fam:'fire',lv:6}] } }), 'quick'));
+
+  // 单跳暴击 0/1 必须由用户确认，且乘区名不能叫"暴击期望"（否则用户误以为又乘了覆盖率）
+  const hitCtx = ch => {
+    const ctx = { armor: 0, mr: 0, enemyLevel: 70, critDR: 0, count: 1, electroStacks: 0 };
+    ctx._state = E.makeStateView(ctx, { mode: 'instant', confirmed: true,
+      states: { vulnerable: 1, elite: 1, critHit: ch } });
+    return ctx;
+  };
+  const abHit = { id: 'w_half', name: '半月斩', ele: 'fire', pct: 213, type: 'strong' };
+  const cfgHit = base();
+  const aggHit = E.aggregate(cfgHit);
+  const zExp = E.hitZones(aggHit, abHit, hitCtx(null));
+  const zYes = E.hitZones(aggHit, abHit, hitCtx(1));
+  const zNo = E.hitZones(aggHit, abHit, hitCtx(0));
+  const critZone = z => (z.parts && z.parts.length ? z.parts[0].zones : z.zones).find(x => x.id === 'crit');
+  ok('未确认暴击=期望，乘区名为暴击期望', critZone(zExp).name === '暴击期望');
+  ok('确认暴击=这一发暴击，不叫期望', critZone(zYes).name === '这一发暴击' && critZone(zYes).mult > 1);
+  ok('确认未暴击=这一发未暴击，乘区恒 1', critZone(zNo).name === '这一发未暴击' && Math.abs(critZone(zNo).mult - 1) < 1e-9);
+  ok('暴击 1/0  strictly 夹住期望', zNo.total < zExp.total && zExp.total < zYes.total,
+    `${Math.round(zNo.total)} < ${Math.round(zExp.total)} < ${Math.round(zYes.total)}`);
 }
 
 /* ---------- 输出 ---------- */
