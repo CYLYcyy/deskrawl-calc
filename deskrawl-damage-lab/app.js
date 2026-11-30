@@ -29,8 +29,8 @@
     gearBuild: null,            // 目标装分生成的装备词条（存在时引擎优先于 gear 预设）
     skills: { basic: 'w_val', strong: 'w_flame', special1: 'w_hook', special2: 'w_molten' },
     talents: {},
-    setId: 'w_eye',
-    setCount: 4,
+    setId: null,   // 旧简化模式字段，仅存档兼容读取，不参与计算
+    setCount: 0,
     runeSlots: [null, null, null, null, null, null],  // 6 槽逐槽自由配置 { id, level } | null
     legendaries: ['vigor', 'draught', 'serrated', 'kabuto'],
     minionId: 'raptor',
@@ -201,8 +201,11 @@
     state.classKey = key;
     state.element = ui.element;
     state.skills = { basic: ui.skills[0], strong: ui.skills[1], special1: ui.skills[2], special2: ui.skills[3] };
-    state.setId = ui.set;
-    state.setCount = 4;
+    // 符文套装走真源六槽：职业默认装对应套装前 4 枚符文（每枚属性都计入）。
+    // 旧 setId/setCount 仅保留字段兼容读取，不参与计算。
+    state.runeSlots = Store.legacySetToRuneSlots(ui.set, 4, key) || [null, null, null, null, null, null];
+    state.setId = null;
+    state.setCount = 0;
     state.primaryType = ui.type;
     state.talents = Object.assign({}, DEFAULT_TALENTS[key]);
     state.legendaries = ui.legs.slice();
@@ -300,18 +303,7 @@
     setVal('#reckoningStacks', state.reckoningStacks || 0);
     $$('#gearPreset button').forEach(b => b.classList.toggle('on', b.dataset.p === state._preset));
 
-    const sel = $('#setSelect');
-    if (sel) {
-      sel.innerHTML = '';
-      (c.sets || []).forEach(s => {
-        const o = el('option'); o.value = s.id; o.textContent = s.name; o.selected = s.id === state.setId; sel.appendChild(o);
-      });
-    }
-    $$('#setCount button').forEach(b => b.classList.toggle('on', +b.dataset.n === state.setCount));
     $$('#diffSeg button').forEach(b => b.classList.toggle('on', +b.dataset.m === state.diff));
-    const set = (c.sets || []).find(s => s.id === state.setId);
-    const sn = $('#setNote');
-    if (sn) sn.innerHTML = set ? set.text.replace(/(\d):/g, '<b class="gold">$1 件</b>：') : '—';
 
     const es = $('#enemySelect');
     if (es) {
@@ -430,16 +422,6 @@
       state.gearBuild = null;   // 切回预设装备时清掉目标装分覆盖
       state._cache = {}; state._gearKey = null;
       syncAllInputs(); recomputeAll();
-    });
-    const ss = $('#setSelect');
-    if (ss) ss.addEventListener('change', e => { state.setId = e.target.value; state._cache = {}; recomputeAll(); });
-    $$('#setCount button').forEach(b => b.onclick = () => {
-      state.setCount = +b.dataset.n;
-      $$('#setCount button').forEach(x => x.classList.toggle('on', x === b));
-      const set = ((D.CLASSES[state.classKey] || {}).sets || []).find(s => s.id === state.setId);
-      const sn = $('#setNote');
-      if (sn) sn.innerHTML = set ? set.text.replace(/(\d):/g, '<b class="gold">$1 件</b>：') : '—';
-      state._cache = {}; recomputeAll();
     });
     const es = $('#enemySelect');
     if (es) es.addEventListener('change', e => {
@@ -692,7 +674,7 @@
         const active = [2, 4, 6].filter(t => n >= t).join('/');
         return `${set ? set.name : k} ×${n}${active ? '（触发 ' + active + ' 件）' : ''}`;
       });
-      sum.innerHTML = parts.length ? '已装符文套装：' + parts.join('；') : '尚未配置符文六槽（使用下方简化模式）。';
+      sum.innerHTML = parts.length ? '已装符文套装：' + parts.join('；') + '。每枚符文自带属性均已计入，套装 2/4/6 件效果自动触发。' : '尚未配置符文六槽。套装效果与符文属性都从这里逐槽计算。';
     }
   }
 
@@ -908,10 +890,9 @@
   }
 
   /* ------------------------------------------------------------ config for engine */
-  function cfg() {
-    // 符文六槽 -> cfg.runes（单件属性/技能等级）+ cfg.equippedSets（套装件数自动统计）
-    const runeSlots = state.runeSlots || [];
-    const runes = runeSlots.filter(Boolean).map(x => ({ id: x.id, level: x.level }));
+  // 符文六槽 -> cfg.runes（单件属性/技能等级）+ cfg.equippedSets（套装件数自动统计）
+  function runeDerived(slots) {
+    const runes = (slots || []).filter(Boolean).map(x => ({ id: x.id, level: x.level }));
     const equippedSets = [];
     if (runes.length && window.RuneData && window.RuneData.RUNES) {
       const byId = {}; window.RuneData.RUNES.forEach(r => { byId[r.id] = r; });
@@ -919,8 +900,12 @@
       runes.forEach(r => { const def = byId[r.id]; if (def && def.setId) cnt[def.setId] = (cnt[def.setId] || 0) + 1; });
       Object.keys(cnt).forEach(setId => equippedSets.push({ setId, count: cnt[setId] }));
     }
-    // 用了逐槽符文时，职业套装位（旧 setId/setCount）置空，避免两套套装叠加双计
-    const useSlots = runes.length > 0;
+    return { runes, equippedSets };
+  }
+  function cfg() {
+    const rd = runeDerived(state.runeSlots || []);
+    // 符文套装只走真源六槽：setId/setCount 是旧简化模式字段，仅保留存档兼容读取，
+    // 永不进入计算（引擎已删除 c.sets 分支）。套装效果由 equippedSets 从逐槽符文统计。
     return {
       classKey: state.classKey,
       element: state.element,
@@ -929,10 +914,8 @@
       gearBuild: state.gearBuild || null,
       skills: state.skills,
       talents: state.talents,
-      runes,
-      equippedSets,
-      setId: useSlots ? null : state.setId,
-      setCount: useSlots ? 0 : state.setCount,
+      runes: rd.runes,
+      equippedSets: rd.equippedSets,
       legendaries: state.legendaries,
       minionId: state.minionId,
       minionReins: state.minionReins,
@@ -993,8 +976,8 @@
     txt('#hdDps', r ? fmt(r.dps) : '—');
     updateScopeBadge();
     txt('#pcCls', c.name || '—');
-    const set = ((c.sets) || []).find(x => x.id === state.setId);
-    txt('#pcSet', set ? set.name : '无');
+    const eqTop = equippedSetSummary();
+    txt('#pcSet', eqTop.length ? eqTop[0].name + ' ' + eqTop[0].count + '件' : '无');
     txt('#pcLeg', state.legendaries.length + ' 件');
     if (!r) return;
     txt('#phCycle', (r.cycle || 0).toFixed(1) + 's');
@@ -1110,7 +1093,9 @@
     else tips.push(`强力技能循环 <b>${r.cycle.toFixed(2)}s</b>，处于健康区间；继续堆攻速只会让基础攻击占比上升。`);
     const tp = Object.values(state.talents).reduce((a, b) => a + b, 0);
     if (tp < 70) tips.push(`天赋仅投入 <b>${tp}/70</b> 点，还有 ${70 - tp} 点未分配，通常还能再拿 20%–60% 输出。`);
-    if (state.setCount < 6) tips.push(`符文套装 <b>${state.setCount}/6</b> 件，6 件效果往往是整套构筑的核心机制，优先补齐。`);
+    const eqSets = equippedSetSummary();
+    if (!eqSets.length) tips.push(`尚未装备符文套装。套装的 2/4/6 件效果往往是构筑核心，可在「角色 → 符文六槽」逐槽配置（每枚符文的属性也会计入）。`);
+    else if (eqSets[0].count < 6) tips.push(`符文套装 <b>${eqSets[0].name} ${eqSets[0].count}/6</b> 件，6 件效果往往是整套构筑的核心机制，优先补齐。`);
     const aff = state._affixCache ? state._affixCache.slice(0, 3).map(x => x.name + ' +' + x.delta.toFixed(1) + '%').join('、') : '—';
     tips.push(`当前单位词条收益最高：<b class="gold">${aff}</b>。条件伤词条（对精英/对易伤）只在对应目标模型下生效，刷图与打 Boss 需要分开配装。`);
     const steady = r.dps > 0 ? state.enemy.hp / r.dps : Infinity;
@@ -1195,15 +1180,25 @@
     if (!list.length) box.innerHTML = '<div class="dim">—</div>';
   }
 
+  // 从逐槽符文统计真源套装：返回 [{ name, count }]（按件数降序）
+  function equippedSetSummary() {
+    const byId = {}; (window.RuneData && window.RuneData.RUNES || []).forEach(r => { byId[r.id] = r; });
+    const cnt = {};
+    (state.runeSlots || []).forEach(s => { const def = s && byId[s.id]; if (def && def.setId) cnt[def.setId] = (cnt[def.setId] || 0) + 1; });
+    return Object.keys(cnt).map(k => {
+      const set = (window.RuneData && window.RuneData.SETS || []).find(x => x.id === k);
+      return { name: set ? set.name : k, count: cnt[k] };
+    }).sort((a, b) => b.count - a.count);
+  }
   function renderBuildSummary(r) {
-    const c = D.CLASSES[state.classKey];
-    const set = (c.sets || []).find(s => s.id === state.setId);
-    $('#ovSetName').textContent = (set ? set.name : '无套装') + ' · ' + state.setCount + ' 件';
+    const sets = equippedSetSummary();
+    const setLabel = sets.length ? sets.map(s => s.name + ' ' + s.count + '件').join('、') : '无套装';
+    $('#ovSetName').textContent = setLabel;
     const tp = Object.values(state.talents).reduce((a, b) => a + b, 0);
     const min = D.MINIONS.find(m => m.id === state.minionId);
     const rows = [
       ['技能轴', [state.skills.basic, state.skills.strong, state.skills.special1, state.skills.special2].map(id => abName(id)).filter(Boolean).join(' → ') || '（全部留空）'],
-      ['符文', `${set ? set.name : '—'} ${state.setCount} 件`],
+      ['符文', setLabel],
       ['天赋', `${tp} / 70 点`],
       ['仆从', min ? min.name : '—'],
       ['传奇', state.legendaries.length ? state.legendaries.map(id => (D.LEGENDARIES.find(l => l.id === id) || {}).name).filter(Boolean).join('、') : '—'],
@@ -1525,7 +1520,7 @@
     txt('#phSlot', slotName);
 
     const key = state.classKey + state.slot + state.element + state.primaryType + JSON.stringify(state.gear)
-      + JSON.stringify(state.talents) + state.setId + state.setCount + state.legendaries.join();
+      + JSON.stringify(state.talents) + JSON.stringify(state.runeSlots) + state.legendaries.join();
     if (state._gearKey !== key) {
       try {
         const base = E.simulate(cfg(), { duration: 40, lite: true });
@@ -2269,41 +2264,41 @@
     warrior: [
       { id: 'w_forge', name: '火焰强力 · 熔炉', element: 'fire', primaryType: 'strong',
         skills: { basic: 'w_val', strong: 'w_flame', special1: 'w_hook', special2: 'w_molten' },
-        setId: 'w_eye', setCount: 4, specPins: { 60: 'forge' },
+        set: ['w_eye', 4], specPins: { 60: 'forge' },
         desc: '烈焰打击主输出，夺命钩铺易伤，熔火之力回蓝增伤；专精锁定「熔炉之心」。' },
       { id: 'w_bleed', name: '流血旋风 · 荆棘', element: 'physical', primaryType: 'strong',
         skills: { basic: 'w_blood', strong: 'w_whirl', special1: 'w_thorn', special2: 'w_shout' },
-        setId: 'w_eye', setCount: 6, specPins: { 60: 'bloodlust' },
+        set: ['w_eye', 6], specPins: { 60: 'bloodlust' },
         desc: '旋风斩 + 铁荆棘持续流血，风暴之眼 6 件允许旋转中施法；专精锁定「嗜血」。' }
     ],
     sorcerer: [
       { id: 's_lightning', name: '闪电风暴 · 静电', element: 'lightning', primaryType: 'strong',
         skills: { basic: 's_electro', strong: 's_storm', special1: 's_cloud', special2: 's_elemental' },
-        setId: 's_storm', setCount: 4, specPins: { 30: 'static' },
+        set: ['s_storm', 4], specPins: { 30: 'static' },
         desc: '电弧叠层 + 闪电风暴多段，闪电云补足命中数；专精锁定「静电充能」。' },
       { id: 's_fire', name: '火焰陨石 · 点燃', element: 'fire', primaryType: 'strong',
         skills: { basic: 's_fireball', strong: 's_breath', special1: 's_meteor', special2: 's_aura' },
-        setId: 's_infernal', setCount: 2, specPins: { 30: 'ignite' },
+        set: ['s_infernal', 2], specPins: { 30: 'ignite' },
         desc: '吐息铺垫点燃，陨石爆发，光环补暴击；专精锁定「点燃」。' }
     ],
     hunter: [
       { id: 'h_poison', name: '毒伤陷阱', element: 'poison', primaryType: 'strong',
         skills: { basic: 'h_poison', strong: 'h_venom', special1: 'h_trap', special2: 'h_flare' },
-        setId: 'h_venom', setCount: 2, specPins: { 60: 'injection' },
+        set: ['h_venom', 2], specPins: { 60: 'injection' },
         desc: '毒射与毒液弩矢叠毒，陷阱爆发；专精锁定「致命注射」。' },
       { id: 'h_physical', name: '物理速射 · 孤猎', element: 'physical', primaryType: 'strong',
         skills: { basic: 'h_twin', strong: 'h_rapid', special1: 'h_steady', special2: 'h_phantom' },
-        setId: 'h_deadeye', setCount: 6, specPins: { 60: 'lone' },
+        set: ['h_deadeye', 6], specPins: { 60: 'lone' },
         desc: '双箭 + 快速射击高频输出，神射手 6 件翻倍；专精锁定「孤猎」。' }
     ],
     monk: [
       { id: 'm_orbs', name: '雷电法球 · 凝聚', element: 'lightning', primaryType: 'strong',
         skills: { basic: 'm_fist', strong: 'm_judgment', special1: 'm_orbs', special2: 'm_twin' },
-        setId: 'm_hundred', setCount: 4, specPins: { 30: 'gathered' },
+        set: ['m_hundred', 4], specPins: { 30: 'gathered' },
         desc: '怒拳叠攻速，裁决与法球吃闪电乘区；专精锁定「凝聚之力」。' },
       { id: 'm_palms', name: '金掌物理 · 链劲', element: 'physical', primaryType: 'strong',
         skills: { basic: 'm_three', strong: 'm_palms', special1: 'm_charge', special2: 'm_twin' },
-        setId: 'm_hundred', setCount: 6, specPins: { 10: 'chain' },
+        set: ['m_hundred', 6], specPins: { 10: 'chain' },
         desc: '三连击起手，金掌穿透，冲锋控场；专精锁定「链劲」。' }
     ]
   };
@@ -2335,12 +2330,13 @@
   }
 
   function templateCfg(t) {
+    const slots = t.set ? (Store.legacySetToRuneSlots(t.set[0], t.set[1], state.classKey) || state.runeSlots) : state.runeSlots;
+    const rd = runeDerived(slots);
     return Object.assign({}, cfg(), {
       element: t.element,
       primaryType: t.primaryType,
       skills: Object.assign({}, t.skills),
-      setId: t.setId,
-      setCount: t.setCount
+      runeSlots: slots, runes: rd.runes, equippedSets: rd.equippedSets
     });
   }
   function templatePins(t) {
@@ -2441,8 +2437,7 @@
       state.element = t.element;
       state.primaryType = t.primaryType;
       state.skills = Object.assign({}, t.skills);
-      state.setId = t.setId;
-      state.setCount = t.setCount;
+      if (t.set) state.runeSlots = Store.legacySetToRuneSlots(t.set[0], t.set[1], state.classKey) || state.runeSlots;
     }
     state._cache = {}; state._gearKey = null; state._affixCache = null;
     safeRun('同步控件', () => syncAllInputs());
@@ -3269,9 +3264,9 @@
 
   function autoName() {
     const c = D.CLASSES[state.classKey] || {};
-    const set = ((c.sets) || []).find(x => x.id === state.setId);
+    const eq = equippedSetSummary();
     const preset = { starter: '起步', mid: '中配', end: '毕业' }[state._preset] || '中配';
-    return [c.name, set ? set.name : '', preset].filter(Boolean).join(' · ').slice(0, 40);
+    return [c.name, eq.length ? eq[0].name + ' ' + eq[0].count + '件' : '', preset].filter(Boolean).join(' · ').slice(0, 40);
   }
 
   /* 构筑指纹：比裸 DPS 更有意义的存档标记——脱离场景也稳定。
@@ -3283,13 +3278,17 @@
     const c = D.CLASSES[s.classKey] || {};
     const all = [...(c.basics || []), ...(c.strongs || []), ...(c.specials || [])];
     const nm = id => { const a = all.find(x => x.id === id); return a ? a.name : null; };
-    const set = ((c.sets) || []).find(x => x.id === s.setId);
+    const byId = {}; (window.RuneData && window.RuneData.RUNES || []).forEach(r => { byId[r.id] = r; });
+    const cnt = {};
+    (s.runeSlots || []).forEach(sl => { const def = sl && byId[sl.id]; if (def && def.setId) cnt[def.setId] = (cnt[def.setId] || 0) + 1; });
+    const topSet = Object.keys(cnt).sort((a, b) => cnt[b] - cnt[a])[0];
+    const setObj = topSet && (window.RuneData && window.RuneData.SETS || []).find(x => x.id === topSet);
     const sk = s.skills || {};
     const core = [nm(sk.basic), nm(sk.strong)].filter(Boolean).slice(0, 2).join('/') || '无技能';
     const tp = Object.values(s.talents || {}).reduce((a, b) => a + (Number(b) || 0), 0);
     const preset = ({ starter: '起步', mid: '中配', end: '毕业' })[s.preset] || '中配';
     const bits = [c.name || s.classKey || '—'];
-    if (set) bits.push(set.name + (s.setCount ? s.setCount + '件' : ''));
+    if (setObj) bits.push(setObj.name + cnt[topSet] + '件');
     bits.push(core, tp + '点', preset);
     return bits.filter(Boolean).join(' · ').slice(0, 52);
   }
@@ -3318,7 +3317,7 @@
     switch (kind) {
       case 'skills': return { skills: JSON.parse(JSON.stringify(state.skills)) };
       case 'effects': return { legendaries: state.legendaries.slice() };
-      case 'affix': return { gear: JSON.parse(JSON.stringify(state.gear)), setId: state.setId, setCount: state.setCount, preset: state._preset, gearBuild: state.gearBuild || null };
+      case 'affix': return { gear: JSON.parse(JSON.stringify(state.gear)), preset: state._preset, gearBuild: state.gearBuild || null };
       case 'gems': return { gems: JSON.parse(JSON.stringify(state.gems || {})) };
       case 'minion': return {
         minionId: state.minionId, minionLevel: state.minionLevel, minionReins: state.minionReins,
@@ -3338,7 +3337,7 @@
       case 'skills': set('skills', data.skills); break;
       case 'effects': set('legendaries', data.legendaries); break;
       case 'affix':
-        set('gear', data.gear); set('setId', data.setId); set('setCount', data.setCount); set('gearBuild', data.gearBuild);
+        set('gear', data.gear); set('gearBuild', data.gearBuild);
         if (data.preset) state._preset = data.preset; break;
       case 'gems': set('gems', data.gems); break;
       case 'minion':

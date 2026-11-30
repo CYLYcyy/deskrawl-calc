@@ -918,24 +918,10 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
             <div class="ph"><h3>符文六槽</h3><div class="hint">真源 RuneSlotUnlockLevels · 6 槽逐槽自由配置</div></div>
             <div class="pb">
               <div class="note" style="font-size:10.5px;line-height:1.7;margin-bottom:10px">
-                每槽独立选符文与等级；同套装符文按件数自动触发 <b>2/4/6</b> 件效果。留空即不装。
-                <b>启用六槽后</b>，下方"符文套装"简化模式不叠加（避免双计）。
+                每槽独立选符文与等级；<b>每枚符文自带的属性（主属性/暴击/元素伤/技能等级等）都会计入</b>，同套装符文按件数自动触发 <b>2/4/6</b> 件效果。留空即不装。
               </div>
               <div id="runeSlotsBox"></div>
               <div class="note" id="runeSlotsSummary" style="font-size:10.5px;line-height:1.7;margin-top:10px">—</div>
-            </div>
-          </div>
-
-          <div class="panel" style="margin-bottom:16px">
-            <div class="ph"><h3>符文套装（简化模式）</h3><div class="hint">不配六槽时生效 · 2/4/6 件</div></div>
-            <div class="pb">
-              <div class="field"><label>套装</label><select id="setSelect"></select></div>
-              <div class="field"><label>件数</label>
-                <div class="seg" id="setCount" style="max-width:240px">
-                  <button data-n="0">0</button><button data-n="2">2</button><button data-n="4">4</button><button data-n="6">6</button>
-                </div>
-              </div>
-              <div class="note" id="setNote" style="margin-top:12px">—</div>
             </div>
           </div>
 

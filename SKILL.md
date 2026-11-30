@@ -78,6 +78,7 @@ agent_created: true
 - **多目标与多段**：`spread:true`=分布型（闪电风暴 3 下随机分布，对单集中 3 下、对多分散到不同目标，总伤害不随目标数放大）；默认=每目标型（AOE 每目标各吃满 hits）。禁止把"多目标"存成 `hits` 造成双计数。飞刀弹幕/奥术箭雨是否属分布型**待实测**，暂保持默认。
 - **状态唯一来源**：`engine.js` 的 `makeStateView(raw, {mode})` 生成 `ctx._state`，`stateWeight` / `critChance` / `critDamage` / `takenMultiplier` / `vsMultiplier` 全部只读它，不再散读 `cfg.*Uptime`。`instant`=用户逐项确认的 0/1（含 `critHit` 暴击判定），`coverage`=对敌模型简化覆盖率。外部调用旧格式 ctx 会懒构造 coverage 视图兜底。
 - **回归纪律**：改引擎前后跑 `node agent/tools/baseline.mjs --compare baseline-before.json`，逐项确认 diff 均在预期内。
+- **符文套装无简化模式**（用户 2026-11-30 拍板："每个符文都有属性的"）：符文套装效果**只能**由逐槽符文统计得出——每枚符文的自身属性（str/dex/cd/元素伤/技能等级授予）由 `applyRunes` 注入，同套装件数触发 2/4/6 件效果。**禁止**用"选套装 + 件数"直接套效果的旧简化模式（`data.js` 的 `c.sets` / `cfg.setId`+`cfg.setCount`），它丢弃每件符文属性、系统性低估套装构筑。引擎已删除该分支，`cfg()` 的 `setId/setCount` 恒不进入计算；它们只作为旧存档字段由 `store.js` 的 `legacySetToRuneSlots()` 自动迁移为真源符文槽。前端只有「符文六槽」一个入口。新增/调整示例构筑或最优解模板时，套装一律写 `Store.legacySetToRuneSlots(旧套装名, 件数)` 得到的真源符文 id，不得再填 setId/setCount。
 
 ### 单跳状态确认流程（强制：先问后算）
 

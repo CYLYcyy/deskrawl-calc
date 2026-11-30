@@ -297,6 +297,33 @@
     return out;
   }
 
+  /* 旧「符文套装简化模式」迁移：旧存档只有 setId + setCount（data.js 编造套装），
+     没有逐槽符文，且简化模式只套 2/4/6 件效果、丢弃每件符文自身属性。
+     这里把旧字段映射为真源 RuneData 套装的前 N 枚符文，让老存档打开后
+     既有套装件数效果、也算上每枚符文自带属性（str/dex/cd/物理伤/技能等级授予）。
+     映射依据 data.js 编造套装的效果文本与 runes.js 真源套装逐条对应。 */
+  const LEGACY_SET_MAP = {
+    w_eye: 'WarriorSetRune2', w_harvest: 'WarriorSetRune4', w_weight: 'WarriorSetRune3',
+    w_atheron: 'WarriorSetRune1', s_storm: 'SorcererSetRune3', s_infernal: 'SorcererSetRune1',
+    s_frozen: 'SorcererSetRune2', h_deadeye: 'HunterSetRune2', h_venom: 'HunterSetRune3',
+    h_trapper: 'HunterSetRune1', m_hundred: 'MonkSetRune1', m_wheel: 'MonkSetRune2',
+    m_serpent: 'MonkSetRune3'
+  };
+  function legacySetToRuneSlots(setId, setCount, fallbackCls) {
+    const n = int(setCount, 0, 0, 6);
+    const real = LEGACY_SET_MAP[setId];
+    if (!real || !n || !window.RuneData || !Array.isArray(window.RuneData.RUNES)) return null;
+    const ids = window.RuneData.RUNES.filter(r => r.setId === real)
+      .sort((a, b) => {
+        const k = x => parseInt(String(x.id).split('_').pop(), 10) || 0;
+        return k(a) - k(b);
+      }).slice(0, n).map(r => r.id);
+    if (ids.length !== n) return null;
+    const slots = [null, null, null, null, null, null];
+    ids.forEach((id, i) => { slots[i] = { id, level: 1 }; });
+    return slots;
+  }
+
   /* 协同被动槽：{ slave: 真源英文名, stat: Stat id }，需主仆从 10 星 */
   function sanitizeSynergy(v) {
     if (!v || typeof v !== 'object' || v.stat == null) return null;
@@ -396,9 +423,18 @@
     const encounter = encIds.indexOf(encRaw) >= 0 ? encRaw : null;
     const encDef = (D.ENCOUNTERS || []).find(x => x.id === encounter);
 
-    const setIds = (c.sets || []).map(x => x.id);
-    const setId = setIds.indexOf(s.setId || s.si) >= 0 ? (s.setId || s.si) : (setIds[0] || null);
+    // 旧简化模式字段：仅用于迁移与展示兼容，不再参与计算。不再用 setIds[0] 兜底，
+    // 否则新存档（无这些字段）会被误判为旧存档、凭空迁移出一套默认符文。
+    const rawSetId = s.setId != null ? s.setId : s.si;
+    const setId = rawSetId || null;
     const setCount = int(s.setCount != null ? s.setCount : s.sc, 0, 0, 6);
+
+    // 旧存档迁移：有旧套装字段、但没有逐槽符文 → 转成真源符文槽（含每枚符文属性）
+    let runeSlots = sanitizeRuneSlots(s.runeSlots || s.rs);
+    if (!runeSlots.some(Boolean) && setCount > 0) {
+      const migrated = legacySetToRuneSlots(setId, setCount, classKey);
+      if (migrated) runeSlots = migrated;
+    }
 
     const minionIds = (D.MINIONS || []).map(m => m.id);
     const minionId = minionIds.indexOf(s.minionId || s.mi) >= 0 ? (s.minionId || s.mi) : base.minionId;
@@ -414,7 +450,7 @@
       talents: sanitizeTalents(classKey, s.talents || s.tl),
       setId: setId,
       setCount: setCount,
-      runeSlots: sanitizeRuneSlots(s.runeSlots || s.rs),
+      runeSlots: runeSlots,
       legendaries: sanitizeLegendaries(classKey, s.legendaries || s.lg),
       minionId: minionId,
       minionLevel: int(s.minionLevel != null ? s.minionLevel : s.ml, 10, 1, 10),
@@ -737,7 +773,7 @@
   }
 
   window.Store = {
-    normalize, defaults, save, remove, rename, activate, readSaves,
+    normalize, defaults, legacySetToRuneSlots, LEGACY_SET_MAP, save, remove, rename, activate, readSaves,
     saveDraft, readDraft, clearDraft,
     loadPending, savePending, clearPending,
     solveKey, getSolve, putSolve, clearSolve,

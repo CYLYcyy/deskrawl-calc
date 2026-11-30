@@ -255,14 +255,9 @@ window.Engine = (function () {
     s.ccLightning += (s.flags.lightcc_rank || 0) * 2.5;
     s.aoe += (s.flags.aoe_rank || 0) * 10;
 
-    // 符文套装（原数据层套装，保持兼容）
-    const setCount = cfg.setCount || 0;
-    const set = (c.sets || []).find(x => x.id === cfg.setId);
-    if (set) {
-      [2, 4, 6].forEach(n => {
-        if (setCount >= n && set.b[n]) applySetBonus(s, set.b[n], n, cfg, c);
-      });
-    }
+    // 符文套装只走真源路径：cfg.equippedSets 由逐槽符文统计得出，每件符文自身属性
+    // 由 applyRunes 注入。旧简化模式（cfg.setId + cfg.setCount 套 data.js 的 c.sets）
+    // 已移除——它只套 2/4/6 件效果、丢弃每件符文自带属性，会系统性低估套装构筑。
 
     // B3: 符文模块（runes.js）注入。cfg 无符文字段或模块缺席时完全跳过
     const RD = getRuneData();
