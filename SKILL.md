@@ -70,7 +70,11 @@ agent_created: true
 - 周期口径：`simulate` 用 `cfg.*Uptime` / `enemy.*Uptime`；这些字段必须在前端**状态区**与**覆盖率区**分开显眼展示、均可修改。`simulate` 返回 `vulnUptimeActual`（技能轴实际打出的易伤时间占比）与 `vulnUptimeModel`（模型假设值）供校准；`vulnUptimeActual` **仅供诊断，不参与伤害计算**，周期侧易伤恒取模型值。
 - 不说"45% 易伤覆盖 = 这发吃 45% 易伤"，也不说"这发暴击所以秒伤翻倍"。
 - **分段伤害**：多段技能各段独立跳字，元素乘区按各段自身元素分开算；`hitZones.parts[].zones` 逐段完整乘区链，`--hit` 文本面板逐段打印。**禁止把同目标双元素与周围溅射混为一个字段**：`extraElement`=同目标副元素（无条件生效、各元素独立乘区），`splash`=周围溅射（主目标不吃）。
-- **引导技能**：`resolveHits(ab)` 纯函数从 `channel.dur/interval` 推导段数，不写回 data 对象（旧 `findAb._prep` 副作用已移除）。每跳独立判暴击、独立叠静电；**易伤为整次施法判定一次**（用户 2026-11-30 拍板）。
+- **引导技能 / 技能轴（P2）**：`resolveHits(ab)` 纯函数从 `channel.dur/interval` 推导段数，不写回 data 对象（旧 `findAb._prep` 副作用已移除）。`simulate` 不再在施法瞬间一次性结算 N 跳，而是把每跳按 `channel.interval` 排入时间轴、在各自时刻以 `dealMultiHit(oneHit)` 结算，**首跳落在施法瞬间第 0 秒**；事件 `kind:'channelTick'` 逐跳入轴，前端施放节奏图底部浅点绘制，`channelTickCount` 暴露为诊断值。
+  - **易伤**：施法瞬间快照一次、整次施法所有跳共享该值（用户拍板「整次施法判定一次」，不是逐跳）。
+  - **静电**：闪电且点出静电充能时，层数按跳序号 `min(max, 起始层+i)` 独立递增（用户拍板「叠静电独立」）；当前 4 个引导技能均物理/冰霜，此机制对现有 DPS 基线零影响。
+  - **暴击**：周期期望模型下「每跳独立判暴击」的期望＝逐跳都乘暴击期望，数学等价且可复现，不引入随机数；单跳口径的 0/1 由 `--crit` 用户确认，两口径绝不混用。逐跳独立判定的实现点为 `doHit` 的 `opts.overrides`（可临时覆盖静电层数/暴击判定），结算后还原，不污染后续跳。
+  - **回归证据**：改动前后 `baseline.mjs --compare` diffs=0（DPS/伤害构成/单跳/多目标全不变），`--check` PASS 183541。这是纯技能轴精度提升，不改变任何总量口径。
 - **多目标与多段**：`spread:true`=分布型（闪电风暴 3 下随机分布，对单集中 3 下、对多分散到不同目标，总伤害不随目标数放大）；默认=每目标型（AOE 每目标各吃满 hits）。禁止把"多目标"存成 `hits` 造成双计数。飞刀弹幕/奥术箭雨是否属分布型**待实测**，暂保持默认。
 - **状态唯一来源**：`engine.js` 的 `makeStateView(raw, {mode})` 生成 `ctx._state`，`stateWeight` / `critChance` / `critDamage` / `takenMultiplier` / `vsMultiplier` 全部只读它，不再散读 `cfg.*Uptime`。`instant`=用户逐项确认的 0/1（含 `critHit` 暴击判定），`coverage`=对敌模型简化覆盖率。外部调用旧格式 ctx 会懒构造 coverage 视图兜底。
 - **回归纪律**：改引擎前后跑 `node agent/tools/baseline.mjs --compare baseline-before.json`，逐项确认 diff 均在预期内。

@@ -873,6 +873,9 @@ window.Engine = (function () {
       timeline: [],
       manaTimeline: [],
       events: [],
+      // P2 技能轴：引导技能按 interval 排入的待结算跳，每跳在自身时刻结算并单独入轴
+      channelTicks: [],
+      channelTickCount: 0,
       targetHp: enemy.hp,
       targetMax: enemy.hp
     };
@@ -906,21 +909,39 @@ window.Engine = (function () {
       return ctx;
     }
 
-    function doHit(ab, mult, pctOverride) {
+    /* P2 技能轴：单次跳结算。opts.oneHit=true 时只算「一跳」而不是整段：
+       hitZones.perHit 是单跳期望（已含多段/双元素按 hits 分摊前的一次命中），
+       供引导技能逐跳落时间轴时复用同一乘区链。opts 还可带 instant 状态覆盖
+       （暴击是否命中 / 静电层数），用于逐跳独立判定；不传则走模型覆盖率。 */
+    function doHit(ab, mult, pctOverride, opts) {
+      opts = opts || {};
       const c2 = enemyState();
       c2.buffCc = buffSum('cc');
       c2.buffCd = buffSum('cd');
-      let d = hitDamage(agg, ab, c2, pctOverride) * (mult || 1);
+      // 逐跳独立覆盖：临时改写 _state 的静电层数/暴击判定，结算后还原，避免污染后续跳
+      let restore = null;
+      if (opts.overrides) {
+        restore = {};
+        for (const k in opts.overrides) { restore[k] = c2._state[k]; c2._state[k] = opts.overrides[k]; }
+      }
+      let d;
+      try {
+        d = (opts.oneHit ? hitZones(agg, ab, c2, pctOverride).perHit : hitDamage(agg, ab, c2, pctOverride)) * (mult || 1);
 
-      // 附加元素伤害（如北境巨人之斧：每次基础攻击附带 50% 冰霜）
-      if (ab.type === 'basic' && agg.basicExtra) {
-        d += hitDamage(agg, { id: ab.id, name: ab.name, ele: agg.basicExtra.ele, pct: agg.basicExtra.pct }, c2);
+        // 附加元素伤害（如北境巨人之斧：每次基础攻击附带 50% 冰霜）
+        if (ab.type === 'basic' && agg.basicExtra) {
+          d += hitDamage(agg, { id: ab.id, name: ab.name, ele: agg.basicExtra.ele, pct: agg.basicExtra.pct }, c2);
+        }
+      } finally {
+        if (restore) for (const k in restore) c2._state[k] = restore[k];
       }
 
       if ((ab.type === 'basic' || ab.type === 'strong') && buffSum('mirror')) d *= 1 + buffSum('mirror');
       st.total += d;
       const info = abInfo(ab.id);
-      info.dmg += d; info.hits += resolveHits(ab);
+      info.dmg += d;
+      // 逐跳模式下调用方每跳累加 1；整段模式下沿用 resolveHits，口径完全一致
+      info.hits += opts.oneHit ? 1 : resolveHits(ab);
       st.targetHp -= d;
       if (st.targetHp <= 0) st.targetHp = 0;
 
@@ -952,23 +973,23 @@ window.Engine = (function () {
          对多=分散到多个目标，**总伤害不随目标数放大**。例：闪电风暴 3 下。
        - 默认「每目标型」：每个目标各吃满 hits 段（AOE 每个敌人都受全套伤害）。
        spread 分支只调一次 doHit，命中段数由 ab.hits 决定，不乘 targets。 */
-    function dealMultiHit(ab, mult) {
+    function dealMultiHit(ab, mult, opts) {
       const targets = targetsFor(ab);
       if (ab.spread) {
         // 分布型：固定总段数，不随目标数放大
-        doHit(ab, mult || 1);
+        doHit(ab, mult || 1, null, opts);
         return;
       }
       if (ab.splash) {
         // 溅射型：主目标吃主倍率，周围目标吃 splash 倍率（主目标不吃 splash）。
         // tags=single 的技能 targetsFor 返回 1，但溅射仍按敌人数量波及周围目标。
-        doHit(ab, mult || 1);
+        doHit(ab, mult || 1, null, opts);
         const sp = pctAtLevel(ab.splash, cfg, ab.id);
         const splashTargets = Math.max(targets, Math.min(enemy.count, 6));
-        for (let i = 1; i < splashTargets; i++) doHit(ab, mult || 1, sp);
+        for (let i = 1; i < splashTargets; i++) doHit(ab, mult || 1, sp, opts);
         return;
       }
-      for (let i = 0; i < targets; i++) doHit(ab, mult || 1);
+      for (let i = 0; i < targets; i++) doHit(ab, mult || 1, null, opts);
     }
 
     function applyDot(ab, dotOverride) {
@@ -1050,7 +1071,27 @@ window.Engine = (function () {
       st.events.push({ t: st.t, id: ab.id, kind: 'strong' });
       abInfo(ab.id).casts++;
       if (pctAtLevel(ab, cfg, ab.id)) { // B2
-        dealMultiHit(ab, 1);
+        if (ab.channel && ab.channel.interval > 0) {
+          // P2 技能轴：引导技能不再在施法瞬间一次性结算 N 跳，而是按 channel.interval
+          // 排入时间轴，每跳在自身时刻独立结算。两条用户裁定在此落实：
+          //   · 易伤「整次施法判定一次」→ 快照施法瞬间的易伤值，整次施法所有跳共享。
+          //   · 静电「每跳独立叠层」→ 闪电且点出静电充能时，层数按跳序号递增（封顶 max）。
+          // 暴击保持周期期望（独立伯努利 trials 的期望＝逐跳期望），与单跳 0/1 口径严格隔离；
+          // 不引入随机数，保证 DPS 可复现、基线总量不变（N × perHit === 原 hits × perHit）。
+          const castVuln = ctx._state.vulnerable;
+          const castElectro = ctx._state.electroStacks || 0;
+          const n = resolveHits(ab);
+          const isLightning = ab.ele === 'lightning';
+          const staticOn = !!agg.flags.static;
+          const maxStacks = MED.status.electrostatic.max;
+          for (let i = 0; i < n; i++) {
+            const overrides = { vulnerable: castVuln };
+            if (isLightning && staticOn) overrides.electroStacks = Math.min(maxStacks, castElectro + i);
+            st.channelTicks.push({ at: st.t + i * ab.channel.interval, ab, i, n, overrides });
+          }
+        } else {
+          dealMultiHit(ab, 1);
+        }
       }
       if (ab.dot) applyDot(ab);
       if (ab.vuln) st.vulnUntil = st.t + ab.vuln.dur;
@@ -1132,6 +1173,24 @@ window.Engine = (function () {
       // 强力攻击
       if (st.castLock <= 0) castStrong();
 
+      // P2 技能轴：结算到期的引导跳。放在施法判定之后，让施法瞬间的第 0 跳
+      // 当步就落地（at===st.t）。每跳走 dealMultiHit(oneHit) 只算一段，
+      // 但该跳的易伤取施法快照、静电按跳序号独立叠层（见 castStrong 排程）。
+      // 事件 kind='channelTick' 让前端施放节奏轴能逐跳绘制。
+      if (st.channelTicks.length) {
+        const due = st.channelTicks.filter(t => t.at <= st.t + 1e-9);
+        if (due.length) {
+          const dueSet = new Set(due);
+          st.channelTicks = st.channelTicks.filter(t => !dueSet.has(t));
+          due.sort((a, b) => a.at - b.at || a.i - b.i);
+          for (const t of due) {
+            dealMultiHit(t.ab, 1, { oneHit: true, overrides: t.overrides });
+            st.channelTickCount++;
+            st.events.push({ t: st.t, id: t.ab.id, kind: 'channelTick', tick: t.i, ticks: t.n });
+          }
+        }
+      }
+
       // 基础攻击：自动攻击，与动作条并行（仅被引导类技能打断）
       // 允许留空：basic 为 null 时不普攻、不回蓝，只靠法力自然回复。
       if (basic && st.t >= (st.channelUntil || 0)) {
@@ -1195,6 +1254,8 @@ window.Engine = (function () {
       vulnUptimeModel: cfg.vulnUptime != null ? cfg.vulnUptime : 0.25,
       breakdown: st.byAb,
       casts: st.strongCasts,
+      // P2 技能轴诊断：引导技能实际落轴的跳数（施法次数 × resolveHits）
+      channelTickCount: st.channelTickCount,
       cycle,
       dmgPerCycle,
       perCyclePct: (dmgPerCycle / agg.weaponDamage) * 100,

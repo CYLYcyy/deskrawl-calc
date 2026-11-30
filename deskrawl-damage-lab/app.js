@@ -1369,13 +1369,15 @@
       ctx.strokeStyle = 'rgba(255,255,255,.05)';
       ctx.beginPath(); ctx.moveTo(padL, y + 6); ctx.lineTo(w - padR, y + 6); ctx.stroke();
       events.filter(e => e.id === id).forEach(e => {
-        ctx.fillStyle = e.kind === 'strong' ? col : e.kind === 'basic' ? col + '77' : col + 'cc';
-        const bw = e.kind === 'strong' ? 3 : e.kind === 'basic' ? 1.5 : 2;
-        ctx.fillRect(x(e.t) - bw / 2, y + 2, bw, 9);
+        // P2 引导逐跳：channelTick 画成极细的浅色点，能看出一次施法后按 interval 展开的每一跳
+        const isTick = e.kind === 'channelTick';
+        ctx.fillStyle = isTick ? col + '55' : e.kind === 'strong' ? col : e.kind === 'basic' ? col + '77' : col + 'cc';
+        const bw = isTick ? 1 : e.kind === 'strong' ? 3 : e.kind === 'basic' ? 1.5 : 2;
+        ctx.fillRect(x(e.t) - bw / 2, y + (isTick ? 9 : 2), bw, isTick ? 5 : 9);
       });
     });
     ctx.textAlign = 'left'; ctx.fillStyle = '#655c4e'; ctx.font = '9px sans-serif';
-    ctx.fillText('前 30 秒施放节奏 · 粗线＝强力攻击，中线＝特殊技能，细线＝基础攻击', padL, h - 4);
+    ctx.fillText('前 30 秒施放节奏 · 粗线＝强力攻击，中线＝特殊技能，细线＝基础攻击，底部浅点＝引导逐跳', padL, h - 4);
   }
 
   /* ------------------------------------------------------------ gear */
