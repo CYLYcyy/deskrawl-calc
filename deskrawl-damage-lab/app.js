@@ -30,11 +30,47 @@
     const base = (E && E.BASE_GEAR) ? JSON.parse(JSON.stringify(E.BASE_GEAR)) : {};
     return withGearMaps(base);
   }
-  function defaultGearBuild(key) {
+  /* 传奇是「这件装备的身份证」：leg 写在 gearBuild 的每一件上。
+     穿上这件 → 数值与特效同时生效；换掉/卸下 → 两者一起消失。
+     state.legendaries 只是它派生出来的只读视图（引擎/分享码仍按数组读）。 */
+  function attachLegs(gb, ids) {
+    const AF = window.AffixMath;
+    if (!gb || !Array.isArray(gb.slots) || !AF) return gb;
+    const order = AF.SLOT_ORDER_FULL || [];
+    const byId = {};
+    (D.LEGENDARIES || []).forEach(L => { byId[L.id] = L; });
+    const used = {};
+    (ids || []).forEach(id => {
+      const L = byId[id];
+      if (!L) return;
+      const cap = L.slot === '戒指' ? 2 : 1;
+      if ((used[L.slot] || 0) >= cap) return;
+      const cands = order.filter(d => String(d.name).replace(/\s*[①②]/g, '') === L.slot);
+      const hit = cands.map(d => gb.slots.find(s => s && s.key === d.key))
+        .find(s => s && !s.leg && s.slot !== 11 && s.rarity !== 'divine' && s.rarity !== 'ancientDivine');
+      if (!hit) return;
+      hit.leg = L.id;
+      used[L.slot] = (used[L.slot] || 0) + 1;
+    });
+    return gb;
+  }
+
+  /* 把一串传奇重新穿回对应部位（求解器/快照/模板回写时用） */
+  function applyLegsToBuild(ids) {
+    const b = state.gearBuild;
+    if (!b || !Array.isArray(b.slots)) return;
+    b.slots.forEach(s => { if (s) s.leg = ''; });
+    attachLegs(b, ids);
+    eqSyncLegs();
+  }
+
+  function defaultGearBuild(key, withLegs) {
     const ui = CLASS_UI[key] || CLASS_UI.warrior;
     const AF = window.AffixMath;
     if (!AF || typeof AF.buildFullGear !== 'function') return null;
-    return AF.buildFullGear(700, 'legendary', key, ui.element, ui.type, 1).gearBuild;
+    const gb = AF.buildFullGear(700, 'legendary', key, ui.element, ui.type, 1).gearBuild;
+    // withLegs === false：只出一套空身份的裸装备（重掷/换稀有度时用，避免把用户换过的传奇重置）
+    return withLegs === false ? gb : attachLegs(gb, ui.legs);
   }
 
   const DEFAULT_TALENTS = {
@@ -234,9 +270,10 @@
     state.setCount = 0;
     state.primaryType = ui.type;
     state.talents = Object.assign({}, DEFAULT_TALENTS[key]);
-    state.legendaries = ui.legs.slice();
     state.gear = basePanel();
-    state.gearBuild = defaultGearBuild(key); // 换职业重置为该职业默认 12 件
+    state.gearBuild = defaultGearBuild(key); // 换职业重置为该职业默认 12 件（含默认传奇身份）
+    state.legendaries = [];                  // 由 gearBuild 派生，见 eqSyncLegs
+    eqSyncLegs();
     state.electroStacks = null;   // 静电是推算值，换职业重新推
     state._preset = 'mid';
     state.slot = 'weapon';
@@ -496,38 +533,80 @@
   }
 
   const CONF_LABEL = { official: '官方数值', modeled: '需覆盖率折算', none: '无被动' };
-  const LEG_SLOT_ORDER = ['武器', '头盔', '肩甲', '胸甲', '手套', '腰带', '护腿', '靴子', '项链', '戒指', '披风', '仆从装备'];
   const legEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const legById = id => (D.LEGENDARIES || []).find(L => L.id === id);
   const legOn = L => !!L && state.legendaries.indexOf(L.id) >= 0;
-  const legCap = slot => slot === '戒指' ? 2 : 1;
-  const legSameSlot = slot => state.legendaries.filter(id => {
-    const x = legById(id);
-    return x && x.slot === slot;
-  });
-  const legSlotIndex = slot => {
-    const i = LEG_SLOT_ORDER.indexOf(slot);
-    return i < 0 ? LEG_SLOT_ORDER.length : i;
-  };
-
-  /* 装备页唯一的传奇入口：选中部位的详情面板里一页「传奇特效」 */
-  function setLegendary(L, on) {
-    if (!L) return;
-    if (on) {
-      if (legOn(L)) return;
-      const same = legSameSlot(L.slot);
-      if (same.length >= legCap(L.slot)) state.legendaries = state.legendaries.filter(id => id !== same[0]);
-      state.legendaries.push(L.id);
-    } else {
-      state.legendaries = state.legendaries.filter(id => id !== L.id);
-    }
-    state._cache = {}; state._gearKey = null; state._affixCache = null; state._eqContrib = null; state._eqGain = null;
-    if (onPage('gear')) recomputeAll();
-    else { safeRun('传奇特效', renderLegendPane); recomputeAll(); }
-  }
 
   /* 传奇部位名与 12 件 key 对齐：戒指 ①② 都归「戒指」 */
   function legSlotName(def) { return String((def && def.name) || '').replace(/\s*[①②]/g, ''); }
+
+  /* 从装备台账派生「当前生效的传奇」：装备是唯一真源，数组是它的投影。
+     部位不符、职业不符、同部位超上限的一律不认，防止手改存档造出幽灵特效。 */
+  function eqLegIdsFromBuild() {
+    const b = state.gearBuild;
+    if (!b || !Array.isArray(b.slots)) return [];
+    const out = [];
+    b.slots.forEach(sl => {
+      if (!sl || !sl.leg) return;
+      const L = legById(sl.leg);
+      if (!L) return;
+      if (L.cls && L.cls.indexOf(state.classKey) < 0) return;
+      const def = EQ_DEFS.find(d => d.key === sl.key);
+      if (!def || legSlotName(def) !== L.slot) return;
+      if (out.indexOf(L.id) >= 0) return;
+      const cap = L.slot === '戒指' ? 2 : 1;
+      if (out.filter(id => (legById(id) || {}).slot === L.slot).length >= cap) return;
+      out.push(L.id);
+    });
+    return out;
+  }
+
+  /* 幂等同步：任何改完 gearBuild 的路径（含载入存档/分享码/快照）都调它 */
+  function eqSyncLegs() {
+    const ids = eqLegIdsFromBuild();
+    if (ids.join(',') === state.legendaries.join(',')) return;
+    state.legendaries = ids;
+    state._cache = {}; state._eqContrib = null; state._eqGain = null;
+  }
+
+  /* 给这一件换传奇身份：穿上传奇 = 数值与特效一起进来，传 '' 或 null = 变回普通件 */
+  function eqSetLeg(key, legId) {
+    const item = eqItem(key);
+    if (!item) return false;
+    const def = eqDef(key);
+    const L = legId ? legById(legId) : null;
+    if (legId && !L) return false;
+    if (L) {
+      if (def.key === 'back') return false;                        // 披风纯外观，没有传奇
+      if (legSlotName(def) !== L.slot) return false;               // 部位不符
+      if (L.cls && L.cls.indexOf(state.classKey) < 0) return false; // 职业限定
+      const rar = item.rarity || 'legendary';
+      if (rar === 'divine' || rar === 'ancientDivine') return false; // 神圣走固定表，不叠传奇
+      // 同一件传奇不能同时穿在两个部位（两枚戒指可各戴一件不同的）
+      const held = (state.gearBuild.slots || []).find(s => s && s !== item && s.leg === L.id);
+      if (held && L.slot !== '戒指') held.leg = '';
+      if (held && L.slot === '戒指' && held.slot === def.slot) held.leg = '';
+    }
+    item.leg = L ? L.id : '';
+    eqSyncLegs();
+    state._cache = {}; state._gearKey = null; state._affixCache = null;
+    state._eqContrib = null; state._eqGain = null;
+    return true;
+  }
+
+  /* 兼容旧调用点：语义已改为「换这一件装备」，而不是开关一个独立特效 */
+  function setLegendary(L, on) {
+    if (!L) return;
+    const key = (state._equipSlot && legSlotName(eqDef(state._equipSlot)) === L.slot)
+      ? state._equipSlot
+      : (EQ_DEFS.find(d => legSlotName(d) === L.slot) || {}).key;
+    if (!key) return;
+    if (on && !(state._equipSlot === key)) state._equipSlot = key;
+    eqSetLeg(key, on ? L.id : '');
+    safeRun('装备栏', renderEquipBoard);
+    safeRun('单件详情', renderEquipDetail);
+    recomputeAll();
+  }
 
   function legOfSlot(def) {
     const slotName = legSlotName(def);
@@ -536,30 +615,43 @@
       .sort((a, b) => (legOn(b) ? 1 : 0) - (legOn(a) ? 1 : 0) || String(a.name || '').localeCompare(String(b.name || ''), 'zh'));
   }
 
+  /* 这一件的「传奇身份」：不是特效开关，是换装。
+     换上 = 这件装备变成那件传奇（数值与特效一起生效）；卸下 = 变回普通件（两者一起没了）。 */
   function renderLegendPane() {
     const box = $('#eqp-legend');
     txt('#phLegCount', state.legendaries.length + ' 件');
     if (!box) return;
     if (!hasGearBuild()) {
-      box.innerHTML = '<div class="note" style="line-height:1.8">先在上方生成 12 件装备，再按部位挑传奇特效。</div>';
+      box.innerHTML = '<div class="note" style="line-height:1.8">先在上方生成 12 件装备，再来给部位换传奇。</div>';
       return;
     }
-    const def = eqDef(state._equipSlot || 'weapon');
+    const key = state._equipSlot || 'weapon';
+    const def = eqDef(key);
+    const item = eqItem(key) || {};
     const slotName = legSlotName(def);
-    const worn = (D.LEGENDARIES || []).filter(L => legOn(L) && L.slot === slotName);
+    const cur = item.leg ? legById(item.leg) : null;
+    const rar = item.rarity || eqBuild().rarity || 'legendary';
+    const canLeg = def.key !== 'back' && rar !== 'divine' && rar !== 'ancientDivine';
     let html = `<div class="eqd-sec">
-      <div class="eqd-sec-h"><span>${legEsc(slotName)}传奇</span><em>${worn.length ? '已佩戴 ' + worn.length + ' / ' + legCap(slotName) : '未佩戴'}</em></div>
+      <div class="eqd-sec-h"><span>${legEsc(def.name)} · 传奇身份</span><em>${cur ? legEsc(cur.name) : '普通装备'}</em></div>
+      <div class="note" style="font-size:10px;line-height:1.7;margin-bottom:8px">
+        传奇是<b>这一件装备本身</b>，不是单独的开关：穿上它，数值和特效一起生效；换成别的件或卸下，特效一起消失。
+      </div>
       <input type="search" id="legSearch" class="eq-search" placeholder="搜名称或效果，如 暴击、火焰、护胫" value="${legEsc(state._legQuery || '')}">
     </div>`;
-    if (worn.length) {
-      html += '<div class="eqd-sec"><div class="eqd-sec-h"><span>当前生效</span></div>' + worn.map(L => `
+    if (cur) {
+      html += `<div class="eqd-sec"><div class="eqd-sec-h"><span>这件装备的特效</span><em>${legEsc(CONF_LABEL[cur.conf] || '')}</em></div>
         <div class="legrow on">
-          <span class="lb"><span class="ln">${legEsc(L.name || L.id)}<span class="lc ${L.conf || 'none'}">${legEsc(CONF_LABEL[L.conf] || '')}</span></span>
-          <span class="ld">${legEsc(L.text || '—')}</span></span>
-          <button type="button" class="lact" data-leg-id="${legEsc(L.id)}">卸下</button>
-        </div>`).join('') + '</div>';
+          <span class="lb"><span class="ln">${legEsc(cur.name || cur.id)}</span><span class="ld">${legEsc(cur.text || '—')}</span></span>
+          <button type="button" class="lact" data-leg-clear="1">卸下</button>
+        </div></div>`;
+    } else if (!canLeg) {
+      html += `<div class="eqd-sec"><div class="note" style="line-height:1.8">${
+        def.key === 'back' ? '披风是纯外观部位，没有传奇，也不进计算。'
+          : '这件当前是神圣装备，走固定词条表，不叠加传奇特效。改回传奇稀有度后才能换传奇。'}</div></div>`;
     }
-    html += '<div class="eqd-sec"><div class="eqd-sec-h"><span>可选</span><em id="legCnt">—</em></div><div class="leglist" id="legList" style="max-height:400px"></div></div>';
+    html += `<div class="eqd-sec"><div class="eqd-sec-h"><span>${canLeg ? '换成这件' : '该部位可选传奇'}</span><em id="legCnt">—</em></div>
+      <div class="leglist" id="legList" style="max-height:400px"></div></div>`;
     box.innerHTML = html;
     renderLegendList();
   }
@@ -569,8 +661,10 @@
     if (!box) return;
     const def = eqDef(state._equipSlot || 'weapon');
     const slotName = legSlotName(def);
+    const item = eqItem(state._equipSlot || 'weapon') || {};
+    const rar = item.rarity || eqBuild().rarity || 'legendary';
+    const canLeg = def.key !== 'back' && rar !== 'divine' && rar !== 'ancientDivine';
     const q = String(state._legQuery || '').trim().toLowerCase();
-    const full = legSameSlot(slotName).length >= legCap(slotName);
     const list = legOfSlot(def).filter(L => !q || (String(L.name || '') + ' ' + String(L.text || '')).toLowerCase().indexOf(q) >= 0);
     txt('#legCnt', list.length + ' 件');
     if (!list.length) {
@@ -578,13 +672,13 @@
       return;
     }
     box.innerHTML = list.map(L => {
-      const on = legOn(L);
-      const label = on ? '卸下' : (full ? '替换' : '佩戴');
+      const on = item.leg === L.id;
+      const label = on ? '当前' : (canLeg ? '换成这件' : '不可用');
       return `<div class="legrow${on ? ' on' : ''}">
         <span class="lb"><span class="ln">${legEsc(L.name || L.id)}${L.lvl > 1 ? '<em>Lv' + L.lvl + '</em>' : ''}
         <span class="lc ${L.conf || 'none'}">${legEsc(CONF_LABEL[L.conf] || '')}</span></span>
         <span class="ld">${legEsc(L.text || '—')}</span></span>
-        <button type="button" class="lact" data-leg-id="${legEsc(L.id)}">${label}</button></div>`;
+        <button type="button" class="lact" data-leg-id="${legEsc(L.id)}"${on || !canLeg ? ' disabled' : ''}>${label}</button></div>`;
     }).join('');
   }
 
@@ -1074,6 +1168,7 @@
   }
 
   function recomputeAll() {
+    eqSyncLegs();   // 永远以装备台账为准：特效不可能脱离装备存在
     state._affixCache = null;
     state._gearKey = null;
     let r = null;
@@ -1620,7 +1715,9 @@
     const rar = rarity || b.rarity || 'legendary';
     const lv = ilvl || b.ilvl || 700;
     const rl = (rar === 'ancient' || rar === 'blackMist') ? 1.15 : (roll == null ? (b.roll || 1) : roll);
-    const built = defaultGearBuild(state.classKey);
+    const prev = eqItem(key);
+    // 裸件（不带默认传奇身份）：重掷/换稀有度只该重算数值，不能把用户换过的传奇重置回默认
+    const built = defaultGearBuild(state.classKey, false);
     let base = built && (built.slots || []).find(s => s.key === key);
     if (!base || rar !== 'legendary') {
       try {
@@ -1630,6 +1727,9 @@
     }
     const item = Object.assign({ key, slot: def.slot, rarity: rar, ilvl: lv, roll: rl, main: [], secondary: [] }, base || {});
     item.key = key; item.slot = def.slot; item.rarity = rar; item.ilvl = lv; item.roll = rl;
+    // 身份跟着一件装备走：传奇/远古/黑雾之间切换保留原传奇；神圣与披风没有传奇身份
+    const keepLeg = (def.key !== 'back' && rar !== 'divine' && rar !== 'ancientDivine') ? (prev && prev.leg) : '';
+    item.leg = keepLeg || '';
     return item;
   }
 
@@ -1637,6 +1737,7 @@
     const b = eqBuild();
     const i = b.slots.findIndex(s => s.key === key);
     if (i >= 0) b.slots[i] = item; else b.slots.push(item);
+    eqSyncLegs();   // 传奇身份随装备一起换，state.legendaries 立刻跟上
     state._cache = {}; state._gearKey = null; state._affixCache = null; state._eqContrib = null; state._eqGain = null;
   }
 
@@ -1745,10 +1846,10 @@
     let html = EQ_DEFS.map(def => {
       const item = eqItem(def.key) || { slot: def.slot, rarity: b.rarity || 'legendary', main: [], secondary: [] };
       const rar = item.rarity || b.rarity || 'legendary';
-      const worn = (D.LEGENDARIES || []).filter(L => legOn(L) && L.slot === legSlotName(def));
+      const legItem = item.leg ? legById(item.leg) : null;
       const fixed = (item.divineId && window.AffixMath && window.AffixMath.DIVINE_FIXED[item.divineId])
         ? window.AffixMath.DIVINE_FIXED[item.divineId].name : '';
-      const name = worn[0] ? worn[0].name : (fixed || item.type || (def.key === 'back' ? '纯外观' : eqRarityLabel(rar) + def.name));
+      const name = legItem ? legItem.name : (fixed || item.type || (def.key === 'back' ? '纯外观' : eqRarityLabel(rar) + ' · ' + def.name));
       const main = item.main || [], sub = item.secondary || [];
       let affix = '';
       if (def.key === 'back') {
@@ -1763,7 +1864,7 @@
         <span class="es-top"><span class="es-slot">${legEsc(def.name)}</span><span class="es-il">${def.key === 'back' ? '—' : (item.ilvl || b.ilvl || 700)}</span></span>
         <span class="es-name">${legEsc(name)}</span>
         <span class="es-aff">${affix}</span>
-        ${worn.length ? '<span class="es-badge">传奇特效</span>' : ''}
+        ${legItem ? '<span class="es-badge">传奇</span>' : ''}
       </button>`;
     }).join('');
 
@@ -1799,7 +1900,7 @@
     const key = state._equipSlot || 'weapon';
     const def = eqDef(key);
     const b = eqBuild();
-    const worn = (D.LEGENDARIES || []).filter(L => legOn(L) && L.slot === legSlotName(def));
+    const worn = (() => { const it = eqItem(key); const L = it && it.leg ? legById(it.leg) : null; return L ? [L] : []; })();
     txt('#eqDetailTitle', def.name + (worn.length ? ' · ' + worn.map(L => L.name).join(' / ') : ''));
     const rar = (eqItem(key) || {}).rarity || b.rarity || 'legendary';
     const model = RARITY_MODEL[rar] || {};
@@ -1830,9 +1931,9 @@
     const AF = window.AffixMath;
     const baseSlot = legSlotName(def);
     const divinePool = Object.keys((AF && AF.DIVINE_FIXED) || {}).filter(id => AF.DIVINE_FIXED[id].slot === baseSlot);
-    const worn = (D.LEGENDARIES || []).filter(L => legOn(L) && L.slot === baseSlot);
+    const worn = (() => { const L = item.leg ? legById(item.leg) : null; return L ? [L] : []; })();
     const fixed = (item.divineId && AF && AF.DIVINE_FIXED[item.divineId]) ? AF.DIVINE_FIXED[item.divineId].name : '';
-    const name = worn[0] ? worn[0].name : (fixed || item.type || (def.key === 'back' ? '披风 · 纯外观' : eqRarityLabel(rar) + def.name));
+    const name = worn[0] ? worn[0].name : (fixed || item.type || (def.key === 'back' ? '披风 · 纯外观' : eqRarityLabel(rar) + ' · ' + def.name));
 
     const rarBtns = ['legendary', 'ancient', 'blackMist'].concat(divinePool.length ? ['divine', 'ancientDivine'] : [])
       .map(r => `<button type="button" data-eqrar="${r}"${r === rar ? ' class="on"' : ''}>${eqRarityLabel(r)}</button>`).join('');
@@ -2198,7 +2299,17 @@
         return;
       }
       const legBtn = t.closest('[data-leg-id]');
-      if (legBtn) { const L = legById(legBtn.dataset.legId); if (L) setLegendary(L, !legOn(L)); return; }
+      if (legBtn) {
+        const ok = eqSetLeg(state._equipSlot || 'weapon', legBtn.dataset.legId);
+        if (ok) { renderEquipBoard(); renderEquipDetail(); recomputeAll(); }
+        else toast('这件装不了该传奇：部位 / 职业 / 稀有度不符');
+        return;
+      }
+      if (t.closest('[data-leg-clear]')) {
+        eqSetLeg(state._equipSlot || 'weapon', '');
+        renderEquipBoard(); renderEquipDetail(); recomputeAll();
+        return;
+      }
       if (t.classList.contains('gem-clr')) { setGem(+t.dataset.slot, +t.dataset.idx, null, null, true); return; }
       const act = t.closest('[data-eqact]');
       if (act) {
@@ -3281,17 +3392,18 @@
       const r = _comboResult;
       // 把结果 cfg 的相关字段写回 state
       const c = r.cfg;
-      if (c.legendaries) state.legendaries = c.legendaries.slice();
+      if (c.gearBuild && state._comboUnlock && state._comboUnlock.indexOf('affix') >= 0) {
+        state.gearBuild = c.gearBuild;
+        if (c.targetIlvl) state.gear = Object.assign(state.gear, { name: '目标装分 ' + c.targetIlvl });
+      }
+      // 传奇身份必须落在装备上：先写装备，再把这串传奇穿回去（否则会被 eqSyncLegs 纠正掉）
+      if (c.legendaries) applyLegsToBuild(c.legendaries);
       if (c.gems) state.gems = c.gems;
       if (c.minionId !== undefined) state.minionId = c.minionId;
       if (c.minionSynergy !== undefined) state.minionSynergy = c.minionSynergy;
       if (c.runeSlots) state.runeSlots = c.runeSlots;
       if (c.runes !== undefined) { /* runeSlots 已含，cfg 会重建 */ }
       if (c.talents && state._comboUnlock && state._comboUnlock.indexOf('talents') >= 0) state.talents = c.talents;
-      if (c.gearBuild && state._comboUnlock && state._comboUnlock.indexOf('affix') >= 0) {
-        state.gearBuild = c.gearBuild;
-        if (c.targetIlvl) state.gear = Object.assign(state.gear, { name: '目标装分 ' + c.targetIlvl });
-      }
       // 技能仅当未锁定时应用
       if (c.skills && !(($('#comboKeepSkills') || {}).checked)) state.skills = c.skills;
       syncAllInputs(); safeRun('技能槽', renderSlots); safeRun('符文六槽', renderRuneSlots); safeRun('仆从', renderMinions);
@@ -3825,6 +3937,11 @@
     /* 6) 具体传奇 */
     if (leg) {
       const on = state.legendaries.includes(leg.id);
+      const wearKey = (() => {
+        const sl = ((eqBuild().slots) || []).find(s => s && s.leg === leg.id);
+        const def = sl && EQ_DEFS.find(d => d.key === sl.key);
+        return def ? def.name : '';
+      })();
       const same = state.legendaries.filter(id => { const x = D.LEGENDARIES.find(y => y.id === id); return x && x.slot === leg.slot && id !== leg.id; });
       const conf = { official: '数值可直接用', modeled: '需要覆盖率折算，不是实测', none: '该基底没有被动' }[leg.conf];
       trace.push({ t: '查询传奇', b: `${leg.name} · ${leg.slot} · ${leg.conf}`, k: 'data.js · LEGENDARIES' });
@@ -3832,11 +3949,11 @@
         html: `<b>${leg.name}</b>（${leg.slot}${leg.lvl > 1 ? ` · Lv${leg.lvl}` : ''}${leg.cls ? ' · ' + leg.cls.map(k => D.CLASSES[k].name).join('/') : ' · 通用'}）<br>${leg.text}
           <div class="kv">
             <span>数值口径</span><span>${conf}</span>
-            <span>当前状态</span><span>${on ? '已装备' : '未装备'}</span>
+            <span>当前状态</span><span>${on ? '已穿在' + wearKey : '未穿'}</span>
             <span>同部位占用</span><span>${same.length ? same.map(x => (D.LEGENDARIES.find(y => y.id === x) || {}).name).join('、') : '无'}</span>
           </div>
           ${leg.conf === 'modeled' ? '这件需要假设覆盖率（击杀后、站定、喝药），实际收益取决于你的战斗节奏，别把这里的数字当实测。' : ''}
-          想确认净值，勾上它看总览秒伤变化，再和同部位替代品比。
+          它的数值和特效是同一件装备：要穿/脱，去「装备 → 换传奇」把那个部位换成它。
           <div class="src">同部位只能带 1 件，戒指 2 件</div>`,
         trace
       };
@@ -4011,7 +4128,12 @@
   function captureBlock(kind) {
     switch (kind) {
       case 'skills': return { skills: JSON.parse(JSON.stringify(state.skills)) };
-      case 'effects': return { legendaries: state.legendaries.slice() };
+      case 'effects': {
+        // 传奇身份长在装备上，快照也存「哪件装备戴了什么」，而不是一串漂浮的特效 id
+        const legMap = {};
+        ((state.gearBuild && state.gearBuild.slots) || []).forEach(s => { if (s && s.leg) legMap[s.key] = s.leg; });
+        return { legendaries: state.legendaries.slice(), legMap };
+      }
       case 'affix': return { gear: JSON.parse(JSON.stringify(state.gear)), preset: state._preset, gearBuild: state.gearBuild || null };
       case 'gems': return { gems: JSON.parse(JSON.stringify(state.gems || {})) };
       case 'minion': return {
@@ -4030,7 +4152,26 @@
     const set = (k, v) => { if (v !== undefined) state[k] = v; };
     switch (kind) {
       case 'skills': set('skills', data.skills); break;
-      case 'effects': set('legendaries', data.legendaries); break;
+      case 'effects': {
+        // 快照恢复 = 把这些传奇重新穿到对应部位的装备上（数值与特效一起回来）
+        if (!hasGearBuild()) break;
+        const b = eqBuild();
+        b.slots.forEach(s => { if (s) s.leg = ''; });
+        const map = data.legMap;
+        if (map) {
+          Object.keys(map).forEach(k => { const it = b.slots.find(s => s && s.key === k); if (it) it.leg = map[k]; });
+        } else {
+          // 旧快照只有 id 列表：按部位落到该部位第一件
+          (data.legendaries || []).forEach(id => {
+            const L = legById(id); if (!L) return;
+            const def = EQ_DEFS.find(d => legSlotName(d) === L.slot && d.key !== 'back');
+            const it = def && b.slots.find(s => s && s.key === def.key);
+            if (it && !it.leg) it.leg = id;
+          });
+        }
+        eqSyncLegs();
+        break;
+      }
       case 'affix':
         set('gear', data.gear); set('gearBuild', data.gearBuild);
         if (data.preset) state._preset = data.preset; break;

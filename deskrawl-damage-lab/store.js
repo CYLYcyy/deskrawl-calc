@@ -145,6 +145,53 @@
     return out;
   }
 
+  /* 数字部位 → 中文部位名（与 data.js LEGENDARIES.slot 对齐；披风 slot 11 无传奇） */
+  const SLOT_ZH = { 1: '武器', 2: '头盔', 3: '胸甲', 4: '护腿', 5: '靴子', 6: '腰带', 7: '戒指', 8: '项链', 9: '手套', 10: '肩甲', 11: '披风' };
+
+  /* 传奇身份属于装备：从 12 件台账派生「当前生效的传奇」。
+     部位不符 / 职业不符 / 同部位超上限 / 重复的一律不认，防止手改存档造出幽灵特效。 */
+  function legsFromGearBuild(gb, classKey) {
+    if (!gb || !Array.isArray(gb.slots)) return [];
+    const byId = {};
+    (D.LEGENDARIES || []).forEach(L => { byId[L.id] = L; });
+    const out = [];
+    gb.slots.forEach(sl => {
+      if (!sl || !sl.leg) return;
+      const L = byId[sl.leg];
+      if (!L) return;
+      if (L.cls && L.cls.indexOf(classKey) < 0) return;
+      if (SLOT_ZH[sl.slot] !== L.slot) return;
+      if (out.indexOf(L.id) >= 0) return;
+      const cap = L.slot === '戒指' ? 2 : 1;
+      if (out.filter(id => byId[id].slot === L.slot).length >= cap) return;
+      out.push(L.id);
+    });
+    return out;
+  }
+
+  /* 旧档迁移：以前传奇是一串独立特效 id，现在必须落到具体那一件装备上 */
+  function migrateLegsToGear(gb, ids, classKey) {
+    if (!gb || !Array.isArray(gb.slots) || !ids.length) return gb;
+    const byId = {};
+    (D.LEGENDARIES || []).forEach(L => { byId[L.id] = L; });
+    const cnt = {};
+    ids.forEach(id => {
+      const L = byId[id];
+      if (!L) return;
+      if (L.cls && L.cls.indexOf(classKey) < 0) return;
+      if (L.slot === '披风' || L.slot === '仆从装备') return;
+      const cap = L.slot === '戒指' ? 2 : 1;
+      if ((cnt[L.slot] || 0) >= cap) return;
+      const hit = gb.slots.find(s => s && !s.leg && s.slot !== 11
+        && SLOT_ZH[s.slot] === L.slot
+        && s.rarity !== 'divine' && s.rarity !== 'ancientDivine');
+      if (!hit) return;
+      hit.leg = id;
+      cnt[L.slot] = (cnt[L.slot] || 0) + 1;
+    });
+    return gb;
+  }
+
   function sanitizeLegendaries(classKey, v) {
     const list = arr(v);
     const byId = {};
@@ -185,7 +232,8 @@
           roll: num(item.roll, out.roll, 0.5, 1.15),
           ilvl: item.ilvl != null ? int(item.ilvl, out.ilvl, 100, 1200) : undefined,
           blackMist: !!item.blackMist,
-          ancient: !!item.ancient
+          ancient: !!item.ancient,
+          leg: typeof item.leg === 'string' ? item.leg.slice(0, 40) : ''   // 传奇身份（合法性与部位校验在 normalize）
         };
       }).filter(s => s.slot >= 1);
     }
@@ -459,7 +507,25 @@
     gear.dps = num(gear.dps, 200, 1);
     gear.speed = num(gear.speed, 1, 0.2, 4);
       gear.name = typeof g.name === 'string' ? g.name : gear.name;
-      const gearBuild = sanitizeGearBuild(s.gearBuild || s.gb);
+      // 传奇身份长在装备上：gearBuild 的 leg 字段是唯一真源，legendaries 是派生视图。
+      // srcHasLeg 用来区分「新存档（leg 全空 = 真的没传奇）」和「旧存档（压根没这个字段）」。
+      const srcGb = s.gearBuild || s.gb;
+      const srcHasLeg = !!(srcGb && Array.isArray(srcGb.slots)
+        && srcGb.slots.some(x => x && typeof x === 'object' && 'leg' in x));
+      let gearBuild = sanitizeGearBuild(srcGb);
+      const rawLegs = sanitizeLegendaries(classKey, s.legendaries || s.lg);
+      if (gearBuild) {
+        if (!srcHasLeg && rawLegs.length) gearBuild = migrateLegsToGear(gearBuild, rawLegs, classKey);
+        // 只保留真正能生效的身份：部位不符、职业不符、同部位超上限、重复的 leg 一律清空
+        const live = legsFromGearBuild(gearBuild, classKey);
+        const seen = {};
+        gearBuild.slots = gearBuild.slots.map(s2 => {
+          const keep = s2.leg && live.indexOf(s2.leg) >= 0 && !seen[s2.leg];
+          if (keep) seen[s2.leg] = 1;
+          return Object.assign({}, s2, { leg: keep ? s2.leg : '' });
+        });
+      }
+      const legendaries = gearBuild ? legsFromGearBuild(gearBuild, classKey) : rawLegs;
 
       const encIds = (D.ENCOUNTERS || []).map(x => x.id);
     const encRaw = s.encounter !== undefined ? s.encounter : s.ec;
@@ -494,7 +560,7 @@
       setId: setId,
       setCount: setCount,
       runeSlots: runeSlots,
-      legendaries: sanitizeLegendaries(classKey, s.legendaries || s.lg),
+      legendaries: legendaries,
       minionId: minionId,
       minionLevel: int(s.minionLevel != null ? s.minionLevel : s.ml, 10, 1, 10),
       minionReins: bool(s.minionReins != null ? s.minionReins : s.mr, false),
@@ -820,6 +886,7 @@
 
   window.Store = {
     normalize, defaults, legacySetToRuneSlots, LEGACY_SET_MAP, save, remove, rename, activate, readSaves,
+    legsFromGearBuild, migrateLegsToGear, SLOT_ZH,
     saveDraft, readDraft, clearDraft,
     loadPending, savePending, clearPending,
     solveKey, getSolve, putSolve, clearSolve,

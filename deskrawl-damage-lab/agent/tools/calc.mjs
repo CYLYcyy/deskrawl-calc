@@ -202,7 +202,13 @@ const c = {
   gems,
   skills, talents,
   setId: null, setCount: 0,
-  legendaries: arg('legendaries') ? String(arg('legendaries')).split(',').filter(Boolean) : [],
+  // 传奇身份随装备：--item 里的 gearBuild.slots[].leg 与 --legendaries 合并（去重）
+  legendaries: (() => {
+    const fromArg = arg('legendaries') ? String(arg('legendaries')).split(',').map(x => x.trim()).filter(Boolean) : [];
+    const fromGear = (gearBuild && Array.isArray(gearBuild.slots))
+      ? gearBuild.slots.map(s => s && s.leg).filter(Boolean) : [];
+    return Array.from(new Set(fromArg.concat(fromGear)));
+  })(),
   minionId: arg('minion', null),
   minionLevel: parseInt(arg('minion-level', 10), 10) || 10,
   minionReins: has('reins'),
