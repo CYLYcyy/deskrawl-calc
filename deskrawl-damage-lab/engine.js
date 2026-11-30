@@ -465,8 +465,8 @@ window.Engine = (function () {
     // 上限（数值取自 MECHANICS.caps，版本改动只改数据层）
     s.cc = Math.min(MED.caps.cc, s.cc);
     s.cdr = Math.min(MED.caps.cdr, s.cdr);
-    s.costRed = Math.min(85, s.costRed);
-    s.dodge = Math.min(85, s.dodge);
+    s.costRed = Math.min(MED.caps.costRed, s.costRed);
+    s.dodge = Math.min(MED.caps.dodge, s.dodge);
     s.critDR = cfg.enemy.critDR || 0;
     s.takenDR = Math.min(MED.caps.dr, s.takenDR || 0);
 

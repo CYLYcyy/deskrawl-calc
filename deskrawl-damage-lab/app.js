@@ -441,7 +441,10 @@
       gDps: ['dps'], gSpeed: ['speed'], gMain: ['main'], gCc: ['cc'], gCd: ['cd'], gAs: ['as'],
       gAll: ['all'], gMana: ['manaMax'], gRegen: ['regen'], gCost: ['costRed'], gFlat: ['flat']
     };
-    const LIMIT = { gSpeed: [0.2, 4], gCc: [0, 100], gCost: [0, 85], gAs: [-50, 300], gDps: [1, 1e7] };
+    // 上限必须与引擎 MECHANICS.caps 一致：暴击率填 90 时 UI 显示 90、引擎按 85 算，
+    // 就是「显示与计算不一致」的自带矛盾（与易伤覆盖率的口径纪律同源）。
+    const caps = (D.MECHANICS || {}).caps || {};
+    const LIMIT = { gSpeed: [0.2, 4], gCc: [0, caps.cc || 85], gCost: [0, caps.costRed || 85], gAs: [-50, 300], gDps: [1, 1e7] };
     Object.keys(map).forEach(id => {
       const key = map[id][0];
       bindNum(id, () => state.gear[key], v => { state.gear[key] = v; }, LIMIT[id]);

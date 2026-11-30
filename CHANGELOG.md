@@ -1,5 +1,16 @@
 # Changelog
 
+## Unreleased（数值上限统一真源 + UI 与引擎口径对齐）
+
+角色页暴击率输入框上限曾是 100，引擎 `MECHANICS.caps.cc` 却是 85：填 95 时 UI 显示 95、
+引擎按 85 算，属于「显示与计算不一致」的自带矛盾。
+
+- `data.js`：`caps` 补 `costRed:85 / dodge:85`（原硬编码在 engine.js），五个上限集中数据层。
+- `engine.js`：`costRed` / `dodge` 改读 `MED.caps`，不再硬编码。
+- `app.js` / `index.html`：`#gCc` 上限改从 caps 读（85），HTML `max` 同步。
+- 验证：浏览器实测填 95 → `state.cc=85`、聚合 `cc=85`；`baseline --compare` diff 逐行不变；
+  `invariants.mjs` +2 条（caps 完整、引擎按 caps 钳制），53→55 全过。
+
 ## Unreleased（符文套装累积触发：兑现 UI 承诺）
 
 符文页一直写「装 n 件触发 2/4/6 件效果」（`[2,4,6].filter(t => n >= t)`），但 `engine.js` 的

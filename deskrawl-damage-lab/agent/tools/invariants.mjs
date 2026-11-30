@@ -375,6 +375,16 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   ok('符文套装 2 件档生效（物理伤 +50）', (r2.physical || 0) >= 50);
   ok('4 件时保留 2 件档（不倒退）', (r4.physical || 0) >= (r2.physical || 0));
   ok('6 件时保留 2/4 档', (r6.physical || 0) >= (r4.physical || 0) && !!(r6.flags && r6.flags.set_set_whirlwind_faster));
+
+  // 上限唯一真源：引擎钳制值必须来自 MECHANICS.caps，UI 才能读同一份数据（避免显示 95/按 85 算）
+  const caps = (D.MECHANICS || {}).caps || {};
+  ok('caps 含全部 5 个上限键', ['cc','cdr','dr','costRed','dodge'].every(k => typeof caps[k] === 'number'),
+    JSON.stringify(caps));
+  const capped = E.aggregate(Object.assign(base(), {
+    gear: Object.assign({}, E.BASE_GEAR, { cc: 999, costRed: 999, cdr: 999 })
+  }));
+  ok('引擎按 caps 钳制 cc/costRed/cdr', capped.cc === caps.cc && capped.costRed === caps.costRed && capped.cdr === caps.cdr,
+    `cc=${capped.cc} cost=${capped.costRed} cdr=${capped.cdr}`);
 }
 
 /* ---------- 输出 ---------- */

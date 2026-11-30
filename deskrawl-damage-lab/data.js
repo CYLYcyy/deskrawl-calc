@@ -556,7 +556,7 @@ window.DESKRAWL_DATA = (function () {
       source: 'Deskrawl-Reverse 1.0.4 SlaveData/ItemData + 用户实测 2026-11-30'
     },
 
-    caps: { cc: 85, cdr: 80, dr: 90 },
+    caps: { cc: 85, cdr: 80, dr: 90, costRed: 85, dodge: 85 },
     spread: { min: 0.9, max: 1.1, note: '直伤有 ±10% 随机浮动，DoT 没有' }
   };
 
