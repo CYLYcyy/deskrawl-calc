@@ -61,13 +61,32 @@ jobs:
           fi
           echo "OK: 知识库 / kb.json / kb-data.js 无未解析值"
 
-      - name: All frontend and tool scripts parse cleanly
-        # 前端逻辑改动占提交历史大半，此前没有任何语法门禁。
+      - name: All frontend, tool and desktop scripts parse cleanly
+        # 前端逻辑改动占提交历史大半，此前没有任何语法门禁；desktop/ 同样纳入。
         run: |
-          for f in deskrawl-damage-lab/*.js deskrawl-damage-lab/agent/*.js deskrawl-damage-lab/agent/tools/*.mjs; do
+          for f in deskrawl-damage-lab/*.js deskrawl-damage-lab/agent/*.js deskrawl-damage-lab/agent/tools/*.mjs desktop/*.js desktop/*.mjs; do
             node --check "$f" || { echo "ERROR: 语法错误 $f"; exit 1; }
           done
           echo "OK: 全部脚本语法通过"
+
+      - name: Desktop shell wiring is valid (no Electron download)
+        # 桌面壳加载根目录单文件。extraResources 路径写错时开发能跑、打包出的 exe 白屏，
+        # 这类「开发路径 ≠ 打包路径」正是历史上反复出事的 cwd/路径假设问题的变体。
+        run: |
+          grep -q 'deskrawl-lab.html' desktop/main.js || { echo "ERROR: 主进程没有引用单文件分发物"; exit 1; }
+          node -e '
+            const fs = require("node:fs"), path = require("node:path");
+            const p = require("./desktop/package.json");
+            const base = path.join(process.cwd(), "desktop");
+            if (p.main !== "main.js") throw new Error("main 入口错误");
+            for (const f of ["main.js", "preload.js", "bootstrap.js", "start.js", "smoke.mjs", "smoke-browser.mjs"]) {
+              if (!fs.existsSync(path.join(base, f))) throw new Error("缺少 " + f);
+            }
+            for (const r of (p.build.extraResources || [])) {
+              if (!fs.existsSync(path.resolve(base, r.from))) throw new Error("打包资源不存在: " + r.from);
+            }
+            console.log("OK: 桌面壳入口与打包资源路径有效");
+          '
 
       - name: Self-check damage model
         # calc.mjs --check 过去无论 PASS/FAIL 都 exit 0，CI 只能发现「进程崩了」；

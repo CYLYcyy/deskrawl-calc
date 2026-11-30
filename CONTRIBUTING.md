@@ -122,9 +122,12 @@ CI 在**仓库根 cwd** 执行上面的必跑清单（重建产物 / `--check` /
 | 全部前端与工具脚本 `node --check` | 前端逻辑改动占提交历史大半，此前零语法门禁 |
 | 根视角文档命令路径 + 三条 Skill 冒烟（自洽/秒伤/单跳） | `1ea80db` / `52ab7b0` 的 cwd 假设 |
 | `git status --porcelain`（含未跟踪文件） | `git diff --exit-code` 看不到新增生成物 |
+| `desktop/*.js` 语法 + 桌面壳入口/打包资源路径 | 开发路径 ≠ 打包路径时 exe 会白屏（路径假设类事故的变体） |
 
 `baseline.mjs --compare` **不进 CI**：它只打印 diffs、不做通过判定，而 `baseline-before.json`
 是历史快照，正常改动也会带来预期 diff，当门槛会长期误报。高风险改动仍按要求人工逐项确认。
+`desktop/` 同理只做零依赖的静态校验（语法 + 入口/资源路径），CI 不下载 Electron、不跑 GUI；
+真机启动与打包由本地 `npm start` / `npm run build` 验证，说明见 `desktop/README.md`。
 
 > 新增校验工具时必须同时做两件事：写进上面的必跑清单、**加进 `verify.yml`**。
 > `invariants.mjs` / `test-brittle.mjs` 都曾「工具早就有、CI 一直没跑」。

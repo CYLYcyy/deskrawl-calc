@@ -1,5 +1,32 @@
 # Changelog
 
+## Unreleased（新增 `desktop/` 子项目：Electron 桌面版）
+
+用户确认「本仓库内子项目 + 伤害计算器桌面版 + Electron」。选型对比过纯静态 PWA、Tauri、
+C#/WPF（参考 MaaAssistantArknights 的 `MaaWpfGui`）后定为 Electron：现有 UI 与算法已在
+`deskrawl-lab.html` 单文件里完整实现，Electron 是唯一不用重写一行界面就能给原生窗口 +
+本地文件 IO 的方案。
+
+- `desktop/main.js`：BrowserWindow + 应用菜单（文件/视图/帮助）、文件对话框与受限文件 IO；
+  `app.isPackaged` 切换开发路径与打包后的 `resources/deskrawl-lab.html`。
+- `desktop/preload.js`：`contextBridge` 白名单桥，页面拿不到 Node；开 `contextIsolation` /
+  `sandbox` / 关 `nodeIntegration`。
+- `desktop/bootstrap.js`：由主进程注入页面主 world，复用 `window.__lab.snapshot()/load()`、
+  `window.Store.parseFile()` 与 `window.DESKRAWL_DATA.VERSION`；导出格式与网页版「导出 JSON」
+  完全一致，两边可互相导入。**根目录单文件一行未改**，网页版更新后桌面版同步生效。
+- `desktop/start.js`：统一启动器，清掉 Electron 宿主注入的 `ELECTRON_RUN_AS_NODE=1`
+  （不清会退化成纯 Node、不开窗口）与 `NODE_OPTIONS=--require=<host shim>`。
+- `desktop/smoke.mjs` / `smoke-browser.mjs`：前者真机 CDP 冒烟 9 项（页面/bootstrap/隔离/IPC/
+  文件 IO/导出格式互通），后者 Chrome headless + 模拟桥验证 bootstrap 导出/导入闭环 6 项。
+  CI 只做静态校验、不下载 Electron、不跑 GUI。
+- **版本与验证环境**：选 `electron@37.10.3`（与本机已验证可运行的 Electron 宿主同版本）。曾试
+  45.5.0，两者在 agent 进程上下文里启动 Chromium 均 `STATUS_BREAKPOINT`（`--version` 即崩，
+  脱离沙箱同样，而非 headless Chrome 可正常启动）→ 属**验证环境限制，不是项目代码问题**；
+  真机窗口需在你自己的桌面终端跑 `npm run smoke`。当前环境 `smoke:browser` 6/6 通过。
+- 文件读写只接受绝对路径 `.json`、上限 2 MB；配置目录为 `userData/configs`。
+- CI 把 `desktop/*.js` 纳入语法门禁，并新增零依赖的「桌面壳入口 / 打包资源路径」校验
+  （防开发能跑、打包 exe 白屏），不下载 Electron；`CONTRIBUTING.md` 同步记录。
+
 ## Unreleased（CI 按提交历史补覆盖）
 
 通读 31 次提交与 `verify.yml` 的演变（建库 `e6c7118` 至今只被补丁式改过一次 `1ea80db`），
