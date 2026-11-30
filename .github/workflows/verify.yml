@@ -85,7 +85,13 @@ jobs:
             for (const r of (p.build.extraResources || [])) {
               if (!fs.existsSync(path.resolve(base, r.from))) throw new Error("打包资源不存在: " + r.from);
             }
-            console.log("OK: 桌面壳入口与打包资源路径有效");
+            const b = p.build;
+            if (!b.win || !b.win.target.includes("portable")) throw new Error("exe 入口丢失: win.target 必须含 portable");
+            const exeName = (b.portable && b.portable.artifactName) || b.artifactName || "";
+            if (!/\.exe$/i.test(exeName)) throw new Error("exe 产物必须以 .exe 结尾: " + exeName);
+            if (!b.electronDist) throw new Error("缺少 electronDist，CI 之外的打包会联网下载 Electron");
+            if (!/\.js$/.test(p.main || "")) throw new Error("主进程入口必须是 js");
+            console.log("OK: 桌面壳入口、exe 产物配置与打包资源路径有效");
           '
 
       - name: Self-check damage model

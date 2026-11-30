@@ -1,5 +1,24 @@
 # Changelog
 
+## Unreleased（前端 exe 入口：portable 单文件）
+
+用户确认 exe 入口走 **A 方案**（独立窗口应用，不是轻量启动器）。把 `desktop/` 的 Electron 壳
+真正打成可双击的 `desktop/dist/DeskrawlLab.exe`：双击即开原生窗口，不需要 Node / npm /
+命令行，界面与算法仍是根目录 `deskrawl-lab.html`，**一行 UI 未改**。
+
+- `desktop/package.json`：补 `author`；`build.artifactName` 与 `portable.artifactName` 固定为
+  `DeskrawlLab.exe`；`build.electronDist = node_modules/electron/dist` 让打包直接用本地已解压的
+  Electron 37.10.3，**不联网下载运行时**；删掉 `win.arch`——架构是 CLI 参数不是配置字段，
+  写进 `win` 会被 electron-builder 的 schema 整段拒绝（这份配置此前从未真正执行过打包，
+  所以一直没暴露）；`npm run exe` 从 `electron-builder --win portable`（`portable` 会被当成
+  项目目录）改成 `--win --x64`。
+- `.github/workflows/verify.yml`：桌面壳 wiring 校验补 3 条——`win.target` 含 `portable`、
+  产物名以 `.exe` 结尾、`electronDist` 已配置，防「exe 入口配置漂移」这类路径事故重演。
+- `desktop/README.md`：新增「exe 入口」章节（生成命令、离线打包、前端更新后重新构建再打 exe、
+  未签名 / SmartScreen、重复打包撞批量删除保护时的处理）。
+- 产物 `dist/` 已 gitignore，exe 与 `win-unpacked/` 不进版本库；CI 只做零依赖静态校验，
+  不打包、不下载 Electron。
+
 ## Unreleased（新增 `desktop/` 子项目：Electron 桌面版）
 
 用户确认「本仓库内子项目 + 伤害计算器桌面版 + Electron」。选型对比过纯静态 PWA、Tauri、

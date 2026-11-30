@@ -3,6 +3,7 @@
   "version": "1.1.0",
   "private": true,
   "description": "Deskrawl 伤害实验室 · Electron 桌面壳（复用仓库根目录单文件分发物）",
+  "author": "CYLYcyy",
   "main": "main.js",
   "engines": {
     "node": ">=22.12.0"
@@ -12,7 +13,8 @@
     "check": "node --check main.js && node --check preload.js && node --check bootstrap.js && node --check start.js",
     "smoke": "node smoke.mjs",
     "smoke:browser": "node smoke-browser.mjs",
-    "build": "electron-builder --win"
+    "build": "electron-builder --win",
+    "exe": "electron-builder --win --x64"
   },
   "devDependencies": {
     "electron": "^37.10.3",
@@ -21,7 +23,9 @@
   "build": {
     "appId": "cn.cylycyy.deskrawl-lab",
     "productName": "Deskrawl Damage Lab",
+    "artifactName": "DeskrawlLab.exe",
     "asar": true,
+    "electronDist": "node_modules/electron/dist",
     "files": [
       "main.js",
       "preload.js",
@@ -37,10 +41,11 @@
     "win": {
       "target": [
         "portable"
-      ],
-      "arch": [
-        "x64"
       ]
+    },
+    "portable": {
+      "artifactName": "DeskrawlLab.exe",
+      "unicode": true
     },
     "directories": {
       "output": "dist"

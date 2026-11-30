@@ -13,7 +13,8 @@ npm start            # 打开窗口（走 start.js，清掉宿主注入的 ELECT
 npm run smoke        # 真实 Electron 窗口 + CDP 9 项冒烟（需 Node 22+，跑完自动关窗口）
 npm run smoke:browser # 无 GUI 时的业务逻辑冒烟（Chrome headless + 模拟桥，6 项）
 
-npm run build        # 打包 Windows 便携版 exe 到 desktop/dist/
+npm run exe          # 产出可双击的 desktop/dist/DeskrawlLab.exe
+npm run build        # 同 exe（build 的 win.target 就是 portable）
 npm run check        # 全部 JS 语法检查
 ```
 
@@ -22,6 +23,29 @@ npm run check        # 全部 JS 语法检查
 ```bash
 node deskrawl-damage-lab/build-standalone.mjs
 ```
+
+## exe 入口（前端的双击启动）
+
+`npm run exe` 在 `desktop/dist/` 生成 **`DeskrawlLab.exe`**：单个 portable 文件，双击即开
+原生窗口，**不要求装 Node / npm、不联网、不需要命令行**。里面装的是根目录
+`deskrawl-lab.html`（前端与算法）+ `main.js` / `preload.js` / `bootstrap.js`，界面与网页版
+逐位一致。前端更新后，先重新构建单文件再打一次 exe 即可：
+
+```bash
+node deskrawl-damage-lab/build-standalone.mjs   # 仓库根
+npm run exe                                    # desktop/
+```
+
+- **离线打包**：`build.electronDist = node_modules/electron/dist` 直接用本地已解压的
+  Electron 37.10.3，不再联网下载运行时。`npm install` 的 postinstall 已把二进制备好。
+- **配置**：`build.win.target = ["portable"]`、产物名固定 `DeskrawlLab.exe`，
+  `build.extraResources` 把单文件放进 `resources/`，`main.js` 用 `app.isPackaged` 读它。
+  `electron-builder` 对配置做 schema 校验，`win.arch` 这类字段属于 CLI 参数不是配置项，
+  写进去会被整段拒绝（这份配置在首次真正执行打包前一直没暴露过该问题）。
+- `dist/` 已 gitignore，exe 与 `win-unpacked/` 都不进版本库；CI 在无 `node_modules` 的
+  环境里只校验「入口 + 产物配置 + 资源路径」，不打包、不下载 Electron。
+- 便携版首次启动会自解压到系统临时目录，比 `npm start` 稍慢；**未签名**，
+  Windows SmartScreen 提示「未知发布者」属预期。
 
 ## 目录
 
@@ -62,6 +86,9 @@ node deskrawl-damage-lab/build-standalone.mjs
   多存档」会退化为内存态（`Store.available === false`），此时请用菜单的文件导入导出来持久化。
 - 没有自动更新、代码签名与崩溃上报；`npm run build` 产出的是未签名便携版。
 - 打包只配了 Windows x64 `portable`。macOS / Linux 需自行扩展 `build` 字段。
+- 重复执行 `npm run exe` 时 electron-builder 会清空 `dist/win-unpacked`；在带**批量删除保护**的
+  agent 终端里这会撞上 `SAFE_DELETE_BULK_CONFIRM_REQUIRED`（要一次删 67 个 `locales/*.pak`）。
+  不必绕过保护，把 `desktop/dist/win-unpacked` 重命名挪走再打包即可（`dist/` 已 gitignore）。
 - 菜单命令依赖 `did-finish-load` 时注入的 bootstrap；页面完全加载前点菜单可能无响应，重载即可。
 - `npm run smoke` 验证的是菜单所依赖的底层能力（页面初始化、`__lab`、桥、隔离、文件 IO、
   导出格式互通），**不包含真实点击菜单**；菜单交互需在窗口里手动确认一次。
