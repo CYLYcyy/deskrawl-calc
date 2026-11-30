@@ -1614,7 +1614,8 @@ tr:hover td{background:rgba(201,162,77,.045)}
             <label>装分 <input type="number" id="eqIlvl" min="100" max="1200" step="10" style="width:84px"></label>
             <label>掷骰 <select id="eqRoll"><option value="1">中值</option><option value="1.15">满掷</option></select></label>
             <button type="button" class="btn gold" id="eqBatchApply">应用到全部 12 件</button>
-            <button type="button" class="btn ghost" id="eqReset">恢复默认 12 件</button>
+            <button type="button" class="btn ghost" id="eqBatchArmor">按装分填护甲</button>
+          <button type="button" class="btn ghost" id="eqReset">恢复默认 12 件</button>
             <span class="dim" id="eqSummary">—</span>
           </div>
           <div class="note" style="margin-top:10px;font-size:10.5px">批量只改「装分 / 掷骰」，不动词条选择；单件仍可在「装备栏」里单独设。</div>
@@ -1650,7 +1651,7 @@ tr:hover td{background:rgba(201,162,77,.045)}
             <div>
               <div class="field"><label>该词条数值</label><span class="num gold" id="agValue" style="font-size:20px">—</span></div>
               <div class="field"><label>中值 / 满掷</label><span class="num" id="agRange">—</span></div>
-              <div class="field"><label>4 主 + 1 副（同档）</label><span class="num" id="agSum">—</span></div>
+              <div class="field"><label>5 条随机词缀（同档）</label><span class="num" id="agSum">—</span></div>
               <div class="note" style="margin-top:10px">百分比类词条显示的是游戏面板单位（如暴伤 67.2 即 67.2%）。</div>
             </div>
           </div>

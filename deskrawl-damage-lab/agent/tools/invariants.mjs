@@ -252,6 +252,58 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   ok(`无关元素(${foreign})宝石不加成`, Math.abs(bad - none) < 1, `${Math.round(none)} → ${Math.round(bad)}`);
 }
 
+/* ---------- 15. 主词条（部位自带）：速度不参与单跳，DPS 是派生值 ---------- */
+{
+  const withBase = base => {
+    const gb2 = JSON.parse(JSON.stringify(gearBuild));
+    gb2.slots.find(s => s.key === 'weapon').base = base;
+    return gb2;
+  };
+  const one = gb => {
+    const cfg = Object.assign(base(), { gearBuild: gb });
+    const agg = E.aggregate(cfg);
+    const ctx2 = { elite: true, armor: 0, mr: 0, enemyLevel: 70, critDR: 0, vulnUptime: .45, count: 1 };
+    ctx2._state = E.makeStateView(ctx2, { mode: 'coverage' });
+    const ab = { id: 'w_half', name: '半月斩', ele: 'physical', pct: 200, type: 'strong' };
+    return { perHit: E.hitZones(agg, ab, ctx2).perHit, dps: E.simulate(cfg, { duration: 20 }).dps, wd: agg.weaponDamage, spd: agg.gear.speed, panelDps: agg.gear.dps };
+  };
+  const a = one(withBase(null));
+  const b = one(withBase({ speed: 2 }));
+  const c = one(withBase({ damage: 300 }));
+  ok('只改武器速度：单跳不变', Math.abs(b.perHit - a.perHit) < 1e-6, `${Math.round(a.perHit)} vs ${Math.round(b.perHit)}`);
+  ok('只改武器速度：DPS 上升', b.dps > a.dps * 1.2, `${Math.round(a.dps)} → ${Math.round(b.dps)}`);
+  ok('只改武器速度：伤害不被 DPS 反推', Math.abs(b.wd - a.wd) < 1e-6, `wd ${a.wd} → ${b.wd}`);
+  ok('改武器伤害：单跳按比例上升', Math.abs(c.perHit / a.perHit - 300 / a.wd) < 0.02, `${Math.round(a.perHit)} → ${Math.round(c.perHit)}`);
+  ok('面板 DPS = 伤害 × 速度', Math.abs(c.panelDps - c.wd * c.spd) < 1e-6, `${c.panelDps}`);
+
+  // 防具护甲：进展示桶，并被"护甲转荆棘"读到
+  const gb2 = JSON.parse(JSON.stringify(gearBuild));
+  gb2.slots.find(s => s.key === 'chest').base = { armor: 700 };
+  const withArmor = E.aggregate(Object.assign(base(), { gearBuild: gb2, legendaries: ['shellspike'] }));
+  const noArmor = E.aggregate(Object.assign(base(), { legendaries: ['shellspike'] }));
+  ok('防具主词条护甲进聚合', withArmor.gear.other['护甲'] > noArmor.gear.other['护甲'], `${noArmor.gear.other['护甲']} → ${withArmor.gear.other['护甲']}`);
+  ok('护甲主词条喂给荆棘', withArmor.thorns > noArmor.thorns, `${noArmor.thorns} → ${withArmor.thorns}`);
+
+  // 存档往返
+  const n = S.normalize({ gearBuild: gb2 });
+  const kept = n.gearBuild.slots.find(s => s.key === 'chest').base;
+  ok('存档保留主词条', kept && kept.armor === 700, JSON.stringify(kept));
+
+  // 神圣件固定表自带护甲（8:840），buildGear 不读它的 base（填了也不许双计）
+  const gb3 = JSON.parse(JSON.stringify(gearBuild));
+  const helm = gb3.slots.find(s => s.key === 'helm') || gb3.slots[0];
+  helm.rarity = 'divine'; helm.divineId = 'GloriousGladiatorHelmet'; delete helm.blackMist; delete helm.ancient;
+  const withDiv = E.aggregate(Object.assign(base(), { gearBuild: (() => { const g = JSON.parse(JSON.stringify(gb3)); g.slots.find(s => s.key === helm.key).base = { armor: 9999 }; return g; })() }));
+  const noDiv = E.aggregate(Object.assign(base(), { gearBuild: gb3 }));
+  ok('神圣件不读 base 主词条（不双计）', (withDiv.gear.other['护甲'] || 0) === (noDiv.gear.other['护甲'] || 0), `${noDiv.gear.other['护甲'] || 0} vs ${withDiv.gear.other['护甲'] || 0}`);
+
+  // 伤害填 0 是脏数据不是「伤害真的是 0」：必须走面板兜底，绝不让 DPS 归零
+  const gb4 = JSON.parse(JSON.stringify(gearBuild));
+  gb4.slots.find(s => s.key === 'weapon').base = { damage: 0, speed: 1.0 };
+  const zeroed = E.aggregate(Object.assign(base(), { gearBuild: gb4 }));
+  ok('武器伤害 0 视为未填（DPS 不归零）', zeroed.gear.dps > 0, `dps ${zeroed.gear.dps}, wd ${zeroed.weaponDamage}`);
+}
+
 /* ---------- 输出 ---------- */
 const fail = P.filter(x => !x.pass);
 P.forEach(x => console.log((x.pass ? '  ok  ' : '  FAIL') + ' ' + x.name + (x.detail ? '  · ' + x.detail : '')));

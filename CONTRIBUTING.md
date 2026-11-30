@@ -84,6 +84,13 @@
 4. **仆从装备没有"面板"这一层。** 用 `AF.buildGear({ gearBuild: 仆从装备, gear: {} })` 拼；
    带着玩家 `gear` 拼会把面板算两遍。另外 `addMods` 不能相加乘法恒等字段
    （`emptyMods().weaponDamageMult` 默认 1，1+1=2 会让武器伤害翻倍）。
+5. **主词条（`slots[].base`）与随机词缀是两套东西，术语不许混用。** 部位自带主词条 =
+   武器 伤害/速度（DPS=伤害×速度 是派生值，不进单跳）、防具 护甲（进 `other['护甲']`，
+   供荆棘类逻辑读）；随机词缀才是那 4+1 条。UI/文案里「主词条」只许指前者。
+   神圣件走固定表自带护甲，`buildGear` 提前 return **不读 base**——UI 对神圣件不许显示
+   可填的主词条输入框。`weaponDamage` 是三态字段：null=未指定（按 DPS÷速度兜底）、
+   >0=确定值；**0 一律当未填清掉**，否则整站 DPS 归零。
+6. **改 UI 文案时搜一遍旧措辞。** 「4 主 + 1 副」这类旧口径残留会让新模型看起来自相矛盾。
 
 ## 改动后必跑
 
@@ -91,7 +98,7 @@
 node deskrawl-damage-lab/agent/tools/build-kb.mjs       # 重建知识库
 node deskrawl-damage-lab/build-standalone.mjs           # 重建单文件
 node deskrawl-damage-lab/agent/tools/calc.mjs --check   # 自洽校验（必须 PASS）
-node deskrawl-damage-lab/agent/tools/invariants.mjs      # 不变量体检（必须 28/28）
+node deskrawl-damage-lab/agent/tools/invariants.mjs      # 不变量体检（必须 38/38）
 node deskrawl-damage-lab/agent/tools/test-brittle.mjs    # 已裁决的乘法结构
 git diff --exit-code                                    # 产物没同步会有输出
 ```

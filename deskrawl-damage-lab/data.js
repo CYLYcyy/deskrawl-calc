@@ -660,7 +660,7 @@ window.DESKRAWL_DATA = (function () {
 
     /* ---- 肩甲 5 ---- */
     { id: 'reapers', name: '收割者肩甲', slot: '肩甲', lvl: 1, conf: 'none',
-      text: '该基底没有传奇被动，只有 4 主 1 副词条。', fx: {} },
+      text: '该基底没有传奇被动，词条就是 4+1 条随机词缀。', fx: {} },
     { id: 'shellspike', name: '甲壳尖刺肩甲', slot: '肩甲', lvl: 30, conf: 'official',
       text: '你 10% 的护甲同时计入荆棘。', fx: { thornsFromArmor: 0.1 } },
     { id: 'spiritbound', name: '缚灵肩甲', slot: '肩甲', lvl: 40, cls: ['monk'], conf: 'official',

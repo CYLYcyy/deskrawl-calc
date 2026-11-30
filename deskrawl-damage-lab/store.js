@@ -241,11 +241,30 @@
           ilvl: item.ilvl != null ? int(item.ilvl, out.ilvl, 100, 1200) : undefined,
           blackMist: !!item.blackMist,
           ancient: !!item.ancient,
-          leg: typeof item.leg === 'string' ? item.leg.slice(0, 40) : ''   // 传奇身份（合法性与部位校验在 normalize）
+          leg: typeof item.leg === 'string' ? item.leg.slice(0, 40) : '',  // 传奇身份（合法性与部位校验在 normalize）
+          // 部位自带主词条（武器 伤害/速度、防具 护甲）。没有这个键 = 未填，不参与计算。
+          base: sanitizeItemBase(item.base)
         };
       }).filter(s => s.slot >= 1);
     }
     return out;
+  }
+
+  /* 单件装备的主词条：只认 damage/speed/armor 三个键，其余一律丢掉。
+     0 / 负数一律清掉——「伤害 0」会让引擎把整站 DPS 归零，必须当未填处理。
+     空对象 / 全空 → undefined（存档里不写无意义的 {}）。 */
+  function sanitizeItemBase(v) {
+    if (!v || typeof v !== 'object') return undefined;
+    const o = {};
+    const put = (k, raw, lo, hi) => {
+      if (raw == null) return;
+      const n = num(raw, 0, lo, hi);
+      if (n > 0) o[k] = n;
+    };
+    put('damage', v.damage, 0, 1e6);
+    put('speed', v.speed, 0.2, 4);
+    put('armor', v.armor, 0, 1e6);
+    return Object.keys(o).length ? o : undefined;
   }
 
   /* 仆从装备：独立单槽、不分部位、没有主词条；只有稀有(2 条) / 传奇(3 条) / 远古(满掷 3 条)。
@@ -509,6 +528,13 @@
     const g = gRaw && typeof gRaw === 'object' ? gRaw : {};
     const gear = defaultGear(s.preset || s.pr || 'mid');
     GEAR_KEYS.forEach(k => { if (k in g) gear[k] = num(g[k], gear[k], 0); });
+    /* weaponDamage 是三态字段：null/undefined = 未指定（由武器 DPS ÷ 速度兜底），
+       >0 = 确定值。num() 会把 null 压成 0，那等于宣称「武器伤害真的是 0」，
+       整站 DPS 会归零（刷新后崩掉的根因）。这里保留 null 语义。 */
+    if ('weaponDamage' in g) {
+      const wd = g.weaponDamage;
+      gear.weaponDamage = (typeof wd === 'number' && isFinite(wd) && wd > 0) ? wd : null;
+    }
     // 旧存档的单一元素/类型/易伤精英值迁移到全量映射，避免继续被下拉框语义限制
     const eleFallback = {}; ELEMENTS.forEach((k, i) => { eleFallback[k] = i === ELEMENTS.indexOf(element) ? gear.ele : 0; });
     gear.eleBonus = sanitizeMap(g.eleBonus || g.eb || s.eleBonus || s.eb, ELEMENTS, eleFallback);
@@ -585,6 +611,10 @@
       // 默认全 1（1023）= 上限参照；用户逐项取消后按实际 0/1 计，不摊覆盖率。
       singleMask: int(s.singleMask != null ? s.singleMask : s.sm, 1023, 0, 1023),
       singleCrit: int(s.singleCrit != null ? s.singleCrit : s.sk, -1, -1, 1), // -1=期望 0=这发未暴击 1=这发暴击
+      // 单跳看哪个技能（空 = 用第一个可用技能）；单跳静电层数覆盖（null = 自动推算）；计算口径
+      singleSkill: typeof (s.singleSkill != null ? s.singleSkill : s.ss) === 'string' ? String(s.singleSkill != null ? s.singleSkill : s.ss) : '',
+      singleStacks: (s.singleStacks !== undefined ? s.singleStacks : s.st) == null ? null : int(s.singleStacks !== undefined ? s.singleStacks : s.st, 0, 0, 10),
+      scopeMode: pick(s.scopeMode != null ? s.scopeMode : s.mo, ['cycle', 'single'], 'cycle'),
       gems: sanitizeGems(s.gems || s.gm),
       enemy: sanitizeEnemy(s.enemy || s.en, s.diff != null ? s.diff : s.df, encDef ? encDef.name : null),
       encounter: encounter,
@@ -603,6 +633,7 @@
     setId: 'si', setCount: 'sc', legendaries: 'lg', minionId: 'mi', minionLevel: 'ml',
     minionReins: 'mr', minionGearBuild: 'm13', minionSynergy: 'mSyn',
     electroStacks: 'es', encounter: 'ec', brittleStacks: 'bs', brittleZone: 'bz', reckoningStacks: 'rk', gems: 'gm', singleMask: 'sm', singleCrit: 'sk',
+    singleSkill: 'ss', singleStacks: 'st', scopeMode: 'mo',
     gearBuild: 'gb', runeSlots: 'rs',
     enemy: 'en', diff: 'df', duration: 'du', gcd: 'gc', preset: 'pr', slot: 'sl', decisions: 'dj'
   };

@@ -103,6 +103,9 @@
     reckoningStacks: 0,   // 清算锤叠层数（1.0.4 真源，暴击触发动态层，用户录入）
     singleMask: 1023,     // 单跳状态确认位掩码（默认全开=上限参照），bit 顺序 = HIT_STATE_IDS
     singleCrit: -1,       // 单跳暴击判定：-1=期望 0=这发未暴击 1=这发暴击
+    singleSkill: '',      // 单跳看哪个技能（空 = 用第一个可用技能）
+    singleStacks: null,   // 单跳静电层数覆盖（null = 自动推算）
+    scopeMode: 'cycle',   // 计算口径：'cycle' 周期 / 'single' 单跳（持久化：刷新/分享后保持同一口径）
     gems: {},             // 宝石镶嵌 { [数字槽位]: [{ fam, lv }, ...] }，真源 GemData
     enemy: { hp: 2400000, baseHp: 2400000, armor: 0, mr: 0, count: 1, elite: true, distant: 5, vuln: 45, slow: 10, immob: 25, healthy: 20, injured: 20, critdr: 0, name: '区域首领 (L70)' },
     encounter: null,
@@ -114,7 +117,6 @@
     duration: 60,
     gcd: 0.45,
     decisions: {},          // 未决项裁决：{ [itemId]: { mode, value, measured, ts } }
-    _zoneMode: 'cycle',     // 伤害计算口径：'cycle' 周期 / 'single' 单跳（硬隔离）
     _cache: {}
   };
 
@@ -136,7 +138,8 @@
 
   const PERSIST_KEYS = ['classKey', 'element', 'primaryType', 'gear', 'gearBuild', 'skills', 'talents', 'setId', 'setCount', 'runeSlots',
     'legendaries', 'minionId', 'minionLevel', 'minionReins', 'minionGearBuild', 'minionSynergy',
-    'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'singleMask', 'singleCrit', 'gems', 'enemy', 'encounter', 'diff', 'duration', 'gcd', 'preset', 'slot', 'decisions'];
+    'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'singleMask', 'singleCrit', 'singleSkill', 'singleStacks', 'scopeMode',
+    'gems', 'enemy', 'encounter', 'diff', 'duration', 'gcd', 'preset', 'slot', 'decisions'];
 
   function snapshot() { return Store.normalize(Object.assign({}, state, { preset: state._preset })); }
 
@@ -1178,7 +1181,7 @@
   }
 
   function updateScopeBadge() {
-    const single = state._zoneMode === 'single';
+    const single = state.scopeMode === 'single';
     const b = $('#hdScope');
     if (b) { b.textContent = single ? '单跳瞬时' : '周期期望'; b.classList.toggle('single', single); }
     txt('#hdScopeHint', single ? '逐项确认命中瞬间状态 · 不摊覆盖率' : '按场景时间占比加权');
@@ -1567,7 +1570,7 @@
     opt = opt || {};
     const box = $(opt.box || '#zoneTable');
     if (!box) return;
-    const single = opt.mode ? opt.mode === 'single' : state._zoneMode === 'single';
+    const single = opt.mode ? opt.mode === 'single' : state.scopeMode === 'single';
     let z = opt.zones || (r && r.zones);
     if (single && !opt.zones) {
       try {
@@ -1872,6 +1875,8 @@
     // 身份跟着一件装备走：传奇/远古/黑雾之间切换保留原传奇；神圣与披风没有传奇身份
     const keepLeg = (def.key !== 'back' && rar !== 'divine' && rar !== 'ancientDivine') ? (prev && prev.leg) : '';
     item.leg = keepLeg || '';
+    // 主词条是这件装备自带的属性：重掷词缀/换稀有度只该重算随机词缀，不该把用户填的伤害/速度/护甲清掉
+    if (prev && prev.base && Object.keys(prev.base).length) item.base = Object.assign({}, prev.base);
     return item;
   }
 
@@ -2075,7 +2080,7 @@
     const model = RARITY_MODEL[rar] || {};
     let hint = wornOff ? '卸下状态：这件不给数值、不给特效、宝石也不生效'
       : eqRarityLabel(rar) + ' · '
-        + (model.fixed ? '固定词条表' : (model.main != null ? model.main + ' 主 + ' + model.secondary + ' 副' : '词条数待真源'));
+        + (model.fixed ? '固定词条表' : (model.main != null ? (model.main + (model.secondary || 0)) + ' 条随机词缀' : '词条数待真源'));
     const contrib = eqContribution(key);
     if (contrib != null) hint += ' · 这一件 ' + (contrib >= 0 ? '+' : '') + contrib.toFixed(1) + '% 秒伤';
     txt('#eqDetailHint', hint);
@@ -2123,8 +2128,8 @@
     const rarBtns = ['legendary', 'ancient', 'blackMist'].concat(divinePool.length ? ['divine', 'ancientDivine'] : [])
       .map(r => `<button type="button" data-eqrar="${r}"${r === rar ? ' class="on"' : ''}>${eqRarityLabel(r)}</button>`).join('');
 
-    const affixRow = (kind, i, st) => {
-      const label = (kind === 'main' ? '主 ' : '副 ') + (i + 1);
+    const affixRow = (kind, i, st, num) => {
+      const label = '词缀 ' + (num != null ? num : i + 1);
       const sub = kind === 'sub' ? ' sub' : '';
       if (st == null) {
         return `<button type="button" class="eq-aff empty${sub}" data-pick="${kind}" data-i="${i}">
@@ -2134,6 +2139,55 @@
         <span class="ea-i">${label}</span><span class="ea-n">${legEsc(eqAffixName(st))}</span>
         <span class="ea-v">+${eqValueText(st, item)}</span><span class="ea-e">改</span></button>`;
     };
+
+    /* 主词条（部位自带）：武器 伤害/速度（DPS 是派生值），防具 护甲。
+       和下面那 4+1 条「随机词缀」不是一回事，也不共用「主/副」这个词。
+       真源没有基准值 → 未填就是不参与，界面上标待实测，允许逐件手填。 */
+    const baseSpec = (AF && AF.BASE_SLOTS && AF.BASE_SLOTS[def.slot]) || null;
+    let baseHtml = '';
+    if (baseSpec && def.key !== 'back' && model.fixed) {
+      // 神圣固定表自带护甲（如神圣头盔 840 @ 850 装分），buildGear 对神圣件不读 base——
+      // 这里绝不能摆一个能填数的输入框，否则就是"填了没人读"。
+      baseHtml = `<div class="eqd-sec">
+        <div class="eqd-sec-h"><span>主词条</span><em>固定表已含（见下方固定属性）</em></div>
+        <div class="note" style="line-height:1.7">神圣装备的部位主词条走固定词条表，数值见下，无需也不可另填。</div>
+      </div>`;
+    } else if (baseSpec && def.key !== 'back') {
+      const bb = item.base || {};
+      const panel = state.gear || {};
+      const panelSpd = Math.max(0.2, Number(panel.speed) || 1);
+      const panelWd = panel.weaponDamage != null
+        ? Number(panel.weaponDamage)
+        : (Number(panel.dps) || 200) / panelSpd;
+      if (def.slot === 1) {
+        const dmg = bb.damage != null ? bb.damage : null;
+        const spd = bb.speed != null ? bb.speed : null;
+        const effD = dmg != null ? dmg : panelWd;
+        const effS = spd != null ? spd : panelSpd;
+        baseHtml = `<div class="eqd-sec">
+          <div class="eqd-sec-h"><span>主词条（武器自带）</span><em>速度只改出手频率 · DPS 不进单跳</em></div>
+          <div class="eqd-fields">
+            <label>武器伤害<input type="number" data-eqbase="damage" min="0" max="100000" step="1" value="${dmg == null ? '' : dmg}" placeholder="继承面板 ${Math.round(panelWd)}"></label>
+            <label>武器速度<input type="number" data-eqbase="speed" min="0.2" max="4" step="0.05" value="${spd == null ? '' : spd}" placeholder="继承面板 ${panelSpd.toFixed(2)}"></label>
+          </div>
+          <div class="eq-chips" style="margin-top:8px">
+            <span class="eq-chip">DPS（派生 = 伤害×速度）<b>${Math.round(effD * effS)}</b></span>
+            <span class="eq-chip">单跳只吃伤害<b>${Math.round(effD)}</b></span>
+            ${(dmg != null || spd != null) ? '<button type="button" class="eq-chip" data-eqact="clearbase" style="cursor:pointer">改回继承面板</button>' : ''}
+          </div>
+        </div>`;
+      } else {
+        const armor = bb.armor != null ? bb.armor : null;
+        baseHtml = `<div class="eqd-sec">
+          <div class="eqd-sec-h"><span>主词条（防具自带）</span><em>护甲 · 真源无数值，未填不参与</em></div>
+          <div class="eqd-fields">
+            <label>护甲<input type="number" data-eqbase="armor" min="0" max="100000" step="10" value="${armor == null ? '' : armor}" placeholder="待实测（可留空）"></label>
+            <label>&nbsp;<button type="button" class="btn ghost" data-eqact="fillbase" style="width:100%">按装分推算</button></label>
+          </div>
+          <div class="dhint" style="font-size:9.5px;margin-top:6px">推算 = 装分 × 1.0，锚点是神圣头盔 840 护甲 @ 850 装分。推算值同样可手改。</div>
+        </div>`;
+      }
+    }
 
     let body;
     if (def.key === 'back') {
@@ -2151,12 +2205,12 @@
           }).join('') : '<span class="dim">该件只有属性名，数值待实测</span>'}</div>
         </div>`;
     } else if (model.supported === false) {
-      body = '<div class="note" style="line-height:1.8">该稀有度的词条数量还没有可靠真源，<b>暂不参与计算</b>。<br>可精确计算的：传奇（4 主 + 1 副）、远古传奇 / 黑雾（满掷）、神圣（固定表）。</div>';
+      body = '<div class="note" style="line-height:1.8">该稀有度的词条数量还没有可靠真源，<b>暂不参与计算</b>。<br>可精确计算的：传奇（4+1 条随机词缀）、远古传奇 / 黑雾（满掷）、神圣（固定表）。</div>';
     } else {
       const rows = [];
-      for (let i = 0; i < (model.main || 0); i++) rows.push(affixRow('main', i, (item.main || [])[i]));
-      for (let i = 0; i < (model.secondary || 0); i++) rows.push(affixRow('sub', i, (item.secondary || [])[i]));
-      body = `<div class="eqd-sec"><div class="eqd-sec-h"><span>词条</span><em>点一条换词条 · 数值随装分/掷骰联动</em></div>${rows.join('')}</div>`;
+      for (let i = 0; i < (model.main || 0); i++) rows.push(affixRow('main', i, (item.main || [])[i], i + 1));
+      for (let i = 0; i < (model.secondary || 0); i++) rows.push(affixRow('sub', i, (item.secondary || [])[i], (model.main || 0) + i + 1));
+      body = `<div class="eqd-sec"><div class="eqd-sec-h"><span>随机词缀</span><em>点一条换词缀 · 数值随装分/掷骰联动</em></div>${rows.join('')}</div>`;
     }
 
     box.innerHTML = `
@@ -2174,6 +2228,7 @@
             <option value="1"${(item.roll || 1) === 1 ? ' selected' : ''}>中值</option>
             <option value="1.15"${(item.roll || 1) > 1 ? ' selected' : ''}>满掷</option></select></label>
         </div></div>`}
+      ${baseHtml}
       ${body}
       <div class="eqd-foot">
         <button type="button" data-eqact="reroll">按当前稀有度重掷本件</button>
@@ -2195,9 +2250,13 @@
     const item = eqItem(state._equipSlot || 'weapon');
     const arr = item ? ((kind === 'main' ? item.main : item.secondary) || []) : [];
     const cur = arr[idx];
+    // 序号按「4+1 条随机词缀」连续编号，避免与部位自带的主词条撞名
+    const pickRar = (item && item.rarity) || eqBuild().rarity || 'legendary';
+    const pickModel = RARITY_MODEL[pickRar] || {};
+    const pickNum = kind === 'main' ? idx + 1 : (pickModel.main || 0) + idx + 1;
     wrap.hidden = false;
     wrap.innerHTML = `<div class="eqpick-card" role="dialog" aria-label="选择词条">
-      <div class="eqpick-h"><b>${legEsc(def.name)} · ${kind === 'main' ? '主词条' : '副词条'} ${idx + 1}${cur != null ? ' · 当前 ' + legEsc(eqAffixName(cur)) : ''}</b>
+      <div class="eqpick-h"><b>${legEsc(def.name)} · 随机词缀 ${pickNum}${cur != null ? ' · 当前 ' + legEsc(eqAffixName(cur)) : ''}</b>
         <button type="button" data-pickclose aria-label="关闭">×</button></div>
       <input type="search" id="eqPickSearch" placeholder="搜词条名，如 暴击、火焰、精英、护甲" autocomplete="off">
       <div class="eqpick-body" id="eqPickList"></div>
@@ -2581,6 +2640,21 @@
       if (act) {
         if (act.dataset.eqact === 'wear') { eqWear(state._equipSlot || 'weapon', true); return; }
         if (act.dataset.eqact === 'unwear') { eqWear(state._equipSlot || 'weapon', false); return; }
+        if (act.dataset.eqact === 'fillbase' || act.dataset.eqact === 'clearbase') {
+          const it = eqItem(state._equipSlot || 'weapon');
+          if (!it) return;
+          if (act.dataset.eqact === 'clearbase') {
+            it.base = {};
+          } else {
+            // 推算：装分 × 1.0（锚点 神圣头盔 840 护甲 @ 850 装分）。推算值同样可手改。
+            const lv = it.ilvl || eqBuild().ilvl || 700;
+            it.base = Object.assign({}, it.base || {}, { armor: Math.round(lv) });
+          }
+          eqReplaceItem(state._equipSlot || 'weapon', it);
+          renderEquipDetail();
+          recomputeAll();
+          return;
+        }
         const item = eqItem(state._equipSlot || 'weapon');
         if (!item || item.none) return;
         if (act.dataset.eqact === 'reroll') {
@@ -2606,6 +2680,25 @@
         renderEquipBoard(); renderEquipDetail();
         recomputeAll();
         toast(`12 件已设为装分 ${v} · ${r > 1 ? '满掷' : '中值'}`);
+        return;
+      }
+      if (t.id === 'eqBatchArmor') {
+        const b = eqBuild();
+        const AFm = window.AffixMath;
+        let n = 0;
+        b.slots.forEach(sl => {
+          // 卸下件不参与计算；神圣件的护甲在固定表里（buildGear 不读它的 base），填了也没人读
+          const rr = (sl && sl.rarity) || b.rarity || 'legendary';
+          if (!sl || sl.none || sl.unequipped || rr === 'divine' || rr === 'ancientDivine') return;
+          if (!sl.slot || sl.slot === 1 || !(AFm && AFm.BASE_SLOTS[sl.slot])) return;
+          const lv = sl.ilvl || b.ilvl || 700;
+          sl.base = Object.assign({}, sl.base || {}, { armor: Math.round(lv) });
+          n++;
+        });
+        state._cache = {}; state._gearKey = null; state._eqContrib = null; state._eqGain = null;
+        renderEquipBoard(); renderEquipDetail();
+        recomputeAll();
+        toast(`已给 ${n} 件防具按装分填上护甲（推算值，可逐件改）`);
         return;
       }
       if (t.id === 'eqReset') {
@@ -2634,6 +2727,20 @@
       if (t.id === 'eqIlvl' || t.id === 'eqRoll') return;   // 批量输入只改草稿，点按钮才应用
       const item = eqItem(state._equipSlot || 'weapon');
       if (!item) return;
+      if (t.dataset && t.dataset.eqbase) {
+        const k = t.dataset.eqbase;
+        const raw = String(t.value || '').trim();
+        const v = parseFloat(raw);
+        item.base = Object.assign({}, item.base || {});
+        // 0 / 负数 / 非法输入一律视为「清空」：伤害 0 会把整站 DPS 归零，绝不能存进档
+        if (raw === '' || !isFinite(v) || v <= 0) delete item.base[k];
+        else item.base[k] = v;
+        if (!Object.keys(item.base).length) delete item.base;
+        eqReplaceItem(state._equipSlot || 'weapon', item);
+        renderEquipDetail();
+        recomputeAll();
+        return;
+      }
       if (t.id === 'eqItemName') {
         item.type = String(t.value || '').trim().slice(0, 16);
       } else if (t.id === 'eqDivine') {
@@ -2658,7 +2765,7 @@
   /* ------------------------------------------------------------ 伤害计算（一期） */
   function dmSkillId() {
     const all = allAbilities();
-    const cur = state._dmSkill;
+    const cur = state.singleSkill;
     if (cur && all.some(a => a.id === cur)) return cur;
     return (all[0] || {}).id || '';
   }
@@ -2679,20 +2786,22 @@
         { name: '特殊技能', items: mk(c.specials) }
       ],
       onPick: id => {
-        state._dmSkill = id;
+        state.singleSkill = id;
         const a = allAbilities().find(x => x.id === id);
         txt('#dmSkillBtn', a ? a.name : '—');
         safeRun('单跳结果', renderDamageSingle);
+        scheduleDraft();
       }
     });
   }
 
   function setZoneMode(mode) {
     if (mode !== 'cycle' && mode !== 'single') return;
-    state._zoneMode = mode;
+    state.scopeMode = mode;
     $$('#dmScope button').forEach(x => x.classList.toggle('on', x.dataset.dm === mode));
     updateScopeBadge();
     if (onPage('damage')) safeRun('伤害计算页', renderDamage);
+    scheduleDraft();
   }
 
   /* 单跳状态确认：bit 顺序与 Engine.STATE_KEYS 完全一致。
@@ -2741,12 +2850,13 @@
     const ie = $('#dmElectro');
     if (ie) ie.addEventListener('input', e => {
       const n = parseInt(e.target.value, 10);
-      state._singleStacks = isFinite(n) ? Math.max(0, Math.min(10, n)) : null;
+      state.singleStacks = isFinite(n) ? Math.max(0, Math.min(10, n)) : null;
       safeRun('单跳结果', renderDamageSingle);
+      scheduleDraft();
     });
     const auto = $('#dmElectroAuto');
     if (auto) auto.onclick = () => {
-      state._singleStacks = null;
+      state.singleStacks = null;
       const i = $('#dmElectro'); if (i) i.value = '';
       toast('静电层数回到自动推算');
       safeRun('单跳结果', renderDamageSingle);
@@ -2768,8 +2878,8 @@
   }
 
   function renderDamage() {
-    const single = state._zoneMode === 'single';
-    $$('#dmScope button').forEach(x => x.classList.toggle('on', x.dataset.dm === state._zoneMode));
+    const single = state.scopeMode === 'single';
+    $$('#dmScope button').forEach(x => x.classList.toggle('on', x.dataset.dm === state.scopeMode));
     const pc = $('#dmPaneCycle'), ps = $('#dmPaneSingle');
     if (pc) pc.style.display = single ? 'none' : '';
     if (ps) ps.style.display = single ? '' : 'none';
@@ -2786,7 +2896,7 @@
     const curAb = allAbilities().find(a => a.id === dmSkillId());
     txt('#dmSkillBtn', curAb ? curAb.name : '—');
     const confBar = $('#dmConf'); if (confBar) confBar.style.display = single ? '' : 'none';
-    const ie = $('#dmElectro'); if (ie && document.activeElement !== ie) ie.value = state._singleStacks == null ? '' : state._singleStacks;
+    const ie = $('#dmElectro'); if (ie && document.activeElement !== ie) ie.value = state.singleStacks == null ? '' : state.singleStacks;
     const hs = hitStates();
     Object.keys(HIT_STATE_INPUT).forEach(id => {
       const box = $('#' + id);
@@ -2821,7 +2931,7 @@
     const skillId = dmSkillId();
     const ab = allAbilities().find(a => a.id === skillId) || allAbilities()[0];
     if (!ab) return;
-    const raw = state._singleStacks;
+    const raw = state.singleStacks;
     const sc = JSON.parse(JSON.stringify(c));
     // 单跳不再改写 cfg 的覆盖率字段：所有状态只走 makeStateView 的 instant 视图（0/1）
     if (raw != null) sc.electroStacks = raw;
@@ -3058,8 +3168,8 @@
         <div class="field"><label>装分</label><div class="val"><input type="number" data-side="${side}" data-field="ilvl" min="100" max="1200" step="10" value="${ilvl}" style="width:70px"></div></div>
         <div class="field"><label>稀有度</label><div class="val"><select data-side="${side}" data-field="rarity">${RARITIES.map(([v, n]) => `<option value="${v}" ${v === rarity ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
         <div class="field"><label>掷骰档</label><div class="val"><select data-side="${side}" data-field="roll"><option value="1" ${roll === 1 ? 'selected' : ''}>中值</option><option value="1.15" ${roll === 1.15 ? 'selected' : ''}>满掷</option></select></div></div>
-        ${[0, 1, 2, 3].map(i => `<div class="field"><label>主词条 ${i + 1}</label><div class="val">${affixSelect(side, 'm' + i, [0, 4, 5, 2][i])}</div></div>`).join('')}
-        <div class="field"><label>副词条</label><div class="val">${affixSelect(side, 'sub', 32)}</div></div>
+        ${[0, 1, 2, 3].map(i => `<div class="field"><label>随机词缀 ${i + 1}</label><div class="val">${affixSelect(side, 'm' + i, [0, 4, 5, 2][i])}</div></div>`).join('')}
+        <div class="field"><label>随机词缀 5</label><div class="val">${affixSelect(side, 'sub', 32)}</div></div>
       </div>`;
       h = `<div class="note" style="margin-bottom:12px">在<b>当前 12 件装备</b>的基础上，只替换所选部位的 A / B 两件各跑一次 simulate——这样差异只来自这一件，不会被“整套换掉”放大。仆从装备在仆从页配置。</div>
         <div class="field" style="max-width:260px;margin-bottom:12px"><label>替换部位</label><div class="val"><select id="cmpGearSlot">${EQ_DEFS.map(d => `<option value="${d.key}" ${d.key === (state._equipSlot || 'weapon') ? 'selected' : ''}>${d.name}</option>`).join('')}</select></div></div>
@@ -4972,7 +5082,7 @@
     if (!D.CLASSES[cls]) { toast('该职业示例暂不可用', true); return; }
     applyClass(cls);
     state._preset = 'mid';
-    state._singleStacks = null;
+    state.singleStacks = null;
     state.enemy.baseHp = 2400000;
     state.enemy.hp = Math.round(state.enemy.baseHp * state.diff);
     safeRun('示例场景', () => applyEncounter('boss', true));
@@ -4985,7 +5095,7 @@
     if (!window.confirm('重置当前构筑为默认推荐配置？\n未决项裁决会保留，当前配置草稿会被覆盖。')) return;
     applyClass('warrior');
     state._preset = 'mid';
-    state._singleStacks = null;
+    state.singleStacks = null;
     state.enemy.baseHp = 2400000;
     state.enemy.hp = Math.round(state.enemy.baseHp * state.diff);
     safeRun('默认场景', () => applyEncounter('boss', true));

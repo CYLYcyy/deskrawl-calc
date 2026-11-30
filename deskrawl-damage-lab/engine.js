@@ -474,8 +474,15 @@ window.Engine = (function () {
     //   故玩家侧固定项为 0，口径上记 s.baseDamage=0，不参与计算；数值零差异，TODO 关闭。
     //   若将来版本出现非零 BaseDamage，在攻击伤害合成处加 `baseDamage + 倍率×(F20+F3)` 即可。
     s.baseDamage = 0;
-    // fallback 仅兼容只有 dps/speed 的旧 preset 链路；新链路（gearBuild stat20）直接给 weaponDamage。
-    s.weaponDamage = gear.weaponDamage != null ? gear.weaponDamage : (gear.dps / Math.max(0.2, gear.speed));
+    /* 武器伤害（stat20）三态语义：
+         null/undefined = 未指定 → 用「武器 DPS ÷ 武器速度」兜底（游戏内面板口径）
+         > 0            = 面板或装备词条给的确定值
+         <= 0           = 无效值（老存档被 num() 压零的脏数据）→ 同样走兜底，
+                          绝不能当成「武器伤害真的等于 0」，否则整站 DPS 归零。 */
+    const wdRaw = gear.weaponDamage;
+    s.weaponDamage = (typeof wdRaw === 'number' && isFinite(wdRaw) && wdRaw > 0)
+      ? wdRaw
+      : (gear.dps / Math.max(0.2, gear.speed));
     s.manaMax = Math.max(50, s.manaMax);
     s.electroStacks = cfg.electroStacks != null ? cfg.electroStacks : 0;
     s.minion = minionInfo;

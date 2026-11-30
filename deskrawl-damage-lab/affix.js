@@ -25,11 +25,11 @@ const RARITY_MODEL = {
   common:       { name: '普通', main: 0, secondary: 0, formula: true,  supported: false, note: '待真源' },
   uncommon:     { name: '优秀', main: null, secondary: null, formula: true, supported: false, note: '蓝装俗称；词条数待真源' },
   rare:         { name: '稀有', main: null, secondary: null, formula: true, supported: false, note: '金装俗称；词条数待真源' },
-  legendary:    { name: '传奇', main: 4, secondary: 1, formula: true,  supported: true,  note: '4 主 + 1 副' },
-  ancient:      { name: '远古传奇', main: 4, secondary: 1, formula: true, supported: true, note: '4 主 + 1 副；满掷' },
-  blackMist:    { name: '黑雾', main: 4, secondary: 1, formula: true,  supported: true,  note: '可重铸基底；4 主 + 1 副' },
-  divine:       { name: '神圣', fixed: true, supported: true, note: '固定词条表，不是 4 主 + 1 副' },
-  ancientDivine:{ name: '远古神圣', fixed: true, supported: true, note: '固定词条表，不是 4 主 + 1 副' }
+  legendary:    { name: '传奇', main: 4, secondary: 1, formula: true,  supported: true,  note: '4 + 1 条随机词缀' },
+  ancient:      { name: '远古传奇', main: 4, secondary: 1, formula: true, supported: true, note: '4 + 1 条随机词缀；满掷' },
+  blackMist:    { name: '黑雾', main: 4, secondary: 1, formula: true,  supported: true,  note: '可重铸基底；4 + 1 条随机词缀' },
+  divine:       { name: '神圣', fixed: true, supported: true, note: '固定词条表，不是 4 + 1 随机词缀' },
+  ancientDivine:{ name: '远古神圣', fixed: true, supported: true, note: '固定词条表，不是 4 + 1 随机词缀' }
 };
 
 /* 12 部位真源顺序：戒指两枚用同一 affix slot 7，披风 slot 11 无词条。
@@ -225,6 +225,20 @@ for (const k in SLOT_POOLS) {
 // 结构化的完整池（含主/副/孔），供不需要数组兼容写法的调用方使用
 const SLOT_POOLS_DETAIL = JSON.parse(JSON.stringify(SLOT_POOLS));
 
+/* 部位自带的「主词条」——和 4 主 1 副那套随机词缀是两码事：
+     - 武器：伤害 / 速度；DPS = 伤害 × 速度，只是面板派生值，**不参与单跳伤害**；
+     - 防具（头盔/肩甲/胸甲/手套/腰带/护腿/靴子）：护甲；
+     - 项链 / 戒指 / 披风：没有主词条。
+   真源里没有给出基准值（只有神圣固定表里的 840 护甲 @ 850 装分这一个锚点），
+   所以这里**不编默认数**：item.base 里没有这个键 = 未填 / 不参与。
+   界面按「待实测」呈现，允许逐件手填；一键推算的值同样标成推算。 */
+const BASE_SLOTS = {
+  1: ['damage', 'speed'],
+  2: ['armor'], 3: ['armor'], 4: ['armor'], 5: ['armor'],
+  6: ['armor'], 9: ['armor'], 10: ['armor']
+};
+const BASE_LABEL = { damage: '武器伤害', speed: '武器速度', armor: '护甲' };
+
 /* 仆从装备（真源 ItemData：RareMinionGear1–3 / LegendaryMinionGear1）
    - 独立单槽，不分部位；
    - **没有主词条**：所有词条同权，从合并池随机（无主/副之分，仅用于计算平伤/回复之类的落桶）；
@@ -279,7 +293,7 @@ const CLASS_BITS = { barbarian:1, warrior:1, mage:2, sorcerer:2, hunter:4, monk:
 /* 由 gearBuild 生成 engine.js 所用 gear 聚合对象。
    cfg.gearBuild = { ilvl, rarity, slots:[{key,slot,rarity|divineId,main:[stat...],secondary:[stat...],roll}],
                      classKey?, element?, blackMist?, ancient?, dps?, speed?, divineId? }
-   每件装备可单独指定 rarity/divineId；神圣走固定词条表，不走 4 主 1 副公式。
+   每件装备可单独指定 rarity/divineId；神圣走固定词条表，不走 4+1 随机词缀公式。
    职业过滤：CLASS_EXCLUDE[stat] & classBit 则跳过（次级池不过滤）。
    黑雾：rarity=blackMist -> legendary 基底、roll 1.15。
    cfg.gear 是「装备之外」的面板加成（基础值 + 天赋/符文/增益等非装备来源），
@@ -296,7 +310,9 @@ function buildGear(cfg) {
     main:0, cc:0, cd:0, as:0, ele:0, type:0, all:0, vsElite:0, vsVuln:0,
     manaMax:0, regen:0, costRed:0, flat:0, cdr:0, dot:0,
     eleBonus: {}, typeBonus: {}, vsBonus: {},
-    weaponDamage: typeof panel.weaponDamage === "number" ? panel.weaponDamage : null,
+    // weaponDamage 三态：null/undefined = 未指定（引擎按 DPS÷速度 兜底）；>0 = 确定值。
+    // 0 视为「未指定」而不是「真的是 0」——否则武器白字归零会让整站 DPS 变 0。
+    weaponDamage: (typeof panel.weaponDamage === "number" && isFinite(panel.weaponDamage) && panel.weaponDamage > 0) ? panel.weaponDamage : null,
     // 面板武器 DPS/速度优先：它们是玩家在角色页填的输入，gearBuild 里的旧值只作兜底
     dps: panel.dps || gb.dps || 200,
     speed: panel.speed || gb.speed || 1.0,
@@ -369,7 +385,7 @@ function buildGear(cfg) {
     if (sl.slot == null && !sl.minion) return;
     const rar = sl.rarity || baseRarity;
     const ilvl = sl.ilvl != null ? Number(sl.ilvl) : baseIlvl;
-    // 神圣：每件独立查固定表，固定词条数按表，绝不是 4 主 + 1 副
+    // 神圣：每件独立查固定表，固定词条数按表，绝不是 4+1 随机词缀
     if (rar === "divine" || rar === "ancientDivine") {
       const id = sl.divineId || sl.item || sl.name;
       const fixed = DIVINE_FIXED[id];
@@ -404,12 +420,38 @@ function buildGear(cfg) {
     }
     // 次级词缀不做职业过滤（反编译 gu.dxf）
     (sl.secondary || []).forEach(st => addStat(st, true));
+
+    /* 部位自带主词条：武器伤害进单跳基项，速度只影响出手频率（DPS 是派生值），
+       防具护甲进展示桶（荆棘类特效会读它）。未填就不参与，不拿公式硬凑。 */
+    const bk = BASE_SLOTS[sl.slot];
+    if (bk && sl.base && typeof sl.base === 'object') {
+      const b = sl.base;
+      if (sl.slot === 1) {
+        // 0 / 负数 = 无效输入，不是「武器伤害真的是 0」——否则整站 DPS 归零
+        const hasD = b.damage != null && isFinite(Number(b.damage)) && Number(b.damage) > 0;
+        const hasS = b.speed != null && isFinite(Number(b.speed)) && Number(b.speed) > 0;
+        // 面板那一份「伤害」要按面板自己的速度换算，别用改造后的 out.speed——
+        // 否则只改速度会把伤害一起除下去（等于让 DPS 反过来决定单跳，正好是错的）
+        const panelSpd = Math.max(0.2, Number(panel.speed) || 1);
+        const panelWd = panel.weaponDamage != null ? Number(panel.weaponDamage)
+          : (Number(panel.dps) || 200) / panelSpd;
+        if (hasD) out.weaponDamage = Number(b.damage);
+        else if (hasS && out.weaponDamage == null) out.weaponDamage = panelWd;  // 只改速度：伤害不动
+        if (hasS) out.speed = Number(b.speed);
+        if (hasD || hasS) {
+          const wd = out.weaponDamage != null ? out.weaponDamage : panelWd;
+          out.dps = wd * out.speed;   // DPS 永远是派生值，不是独立词条
+        }
+      } else if (b.armor != null && isFinite(Number(b.armor)) && Number(b.armor) > 0) {
+        out.other['护甲'] = (out.other['护甲'] || 0) + Number(b.armor);
+      }
+    }
   });
   return out;
 }
 
 /* 由「目标装分」生成默认 12 部位 gearBuild：武器/头盔/肩甲/胸甲/手套/腰带/护腿/靴子/项链/戒指×2/披风。
-   各部位词条数由 RARITY_MODEL 决定（传奇 4 主 + 1 副，神圣不走公式），披风无词条。
+   各部位随机词缀数由 RARITY_MODEL 决定（传奇 4+1，神圣不走公式），披风无词缀。
    主词条按职业/流派优先级从真源主池挑选；数值随 ilvl 联动。
    返回 { gearBuild, parts:[{key,slot,name,main,secondary,values}] }。 */
 function buildFullGear(targetIlvl, rarity, cls, element, primaryType, roll) {
@@ -466,7 +508,7 @@ function buildFullGear(targetIlvl, rarity, cls, element, primaryType, roll) {
   return { gearBuild, parts };
 }
 
-const API = { RARITY_BONUS, RARITY_MODEL, SLOT_ORDER_FULL, PER_LEVEL, PERCENT_STATS, STAT_NAMES, affixValue, CLASS_EXCLUDE, SLOT_POOLS, SLOT_POOLS_DETAIL, DIVINE_FIXED, CLASS_BITS, buildGear, buildFullGear,
+const API = { RARITY_BONUS, RARITY_MODEL, SLOT_ORDER_FULL, PER_LEVEL, PERCENT_STATS, STAT_NAMES, affixValue, CLASS_EXCLUDE, SLOT_POOLS, SLOT_POOLS_DETAIL, DIVINE_FIXED, CLASS_BITS, BASE_SLOTS, BASE_LABEL, buildGear, buildFullGear,
   MINION_GEAR, MINION_POOL, MINION_PRIMARY, MINION_SECONDARY };
 if (typeof window !== "undefined") window.AffixMath = API;
 else globalThis.AffixMath = API;

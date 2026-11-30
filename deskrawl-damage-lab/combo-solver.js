@@ -24,7 +24,8 @@
       cfg.legendaries 里写、optAffix 用 buildFullGear 把 12 件整套覆盖掉 →
       试算时装备上没有传奇、应用时又被 applyLegsToBuild 补回去，两边不是
       同一个构筑。现在：改 .leg 的地方一律同步重算 legendaries（withBuild）。
-   2) 装备词条在**用户当前 12 件台账上逐件搜索主词条**，保留稀有度/装分/
+   2) 装备词条在**用户当前 12 件台账上逐件搜索随机词缀**（sl.main 的主位 4 条；
+      「部位自带主词条」sl.base = 武器伤害/速度/护甲不参与搜索），保留稀有度/装分/
       掷骰/卸下位/传奇身份；不再整套重建（旧版会静默抹掉卸下状态与传奇）。
    3) 符文从用户当前六槽起步（不再从全空开始）、搜索每枚等级 1–6，并且只对
       rarity 5 的套装符文施加"全游戏只能装一枚"（真源 AllowDuplicateEquip）。
@@ -130,8 +131,8 @@
 
   /* 装备（12 件 + 传奇）：两个阶段，全部在用户当前台账上就地改。
      阶段 1 传奇身份：逐个候选传奇试"穿到同部位空位 / 顶掉同部位已有传奇"。
-     阶段 2 主词条：逐件、逐条贪心——按部位池里"下一条最赚的词条"填满 N 条主词条。
-     不动的：稀有度 / 装分 / 掷骰 / 卸下位(none) / 神圣固定表(divineId) / 副词条。 */
+     阶段 2 随机词缀：逐件、逐条贪心——按部位池里"下一条最赚的词条"填满 N 条主位词缀。
+     不动的：稀有度 / 装分 / 掷骰 / 卸下位(none) / 神圣固定表(divineId) / 副位词缀 / sl.base 主词条。 */
   function* optAffixGen(cfg, dur) {
     if (!AF || !slotsOf(cfg.gearBuild).length) return null;   // 没有逐件台账 → 无从优化
     const t0 = TRIALS;
@@ -174,7 +175,7 @@
       if (!improved) break;
     }
 
-    /* --- 阶段 2：主词条逐件贪心（神圣件走固定词条表，跳过） --- */
+    /* --- 阶段 2：随机词缀逐件贪心（神圣件走固定词条表，跳过） --- */
     const cbit = (AF.CLASS_BITS || {})[String(cfg.classKey || '').toLowerCase()] || 0;
     const order = AF.SLOT_ORDER_FULL || [];
     let affixSlots = 0;
@@ -475,7 +476,7 @@
       cfg: curCfg, startDps, dps: curDps, gainPct: startDps ? (curDps / startDps - 1) * 100 : 0,
       unlock, locked, rounds, history, trials: TRIALS,
       approximate: true,
-      note: '交替坐标上升的近似最优解：每个系统都在**你当前构筑**上做黑盒候选试算，交替优化至收敛；非严格全局最优。装备只动主词条与传奇身份（不动稀有度/装分/卸下位），符文等级按满级 L6 取'
+      note: '交替坐标上升的近似最优解：每个系统都在**你当前构筑**上做黑盒候选试算，交替优化至收敛；非严格全局最优。装备只动随机词缀与传奇身份（不动稀有度/装分/卸下位/部位自带主词条），符文等级按满级 L6 取'
     };
   }
 
