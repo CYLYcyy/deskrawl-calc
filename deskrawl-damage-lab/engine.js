@@ -475,7 +475,9 @@ window.Engine = (function () {
     //   若将来版本出现非零 BaseDamage，在攻击伤害合成处加 `baseDamage + 倍率×(F20+F3)` 即可。
     s.baseDamage = 0;
     /* 武器伤害（stat20）三态语义：
-         null/undefined = 未指定 → 用「武器 DPS ÷ 武器速度」兜底（游戏内面板口径）
+         null/undefined = 未指定 → 用「武器 DPS ÷ 武器速度」兜底
+                          ⚠ 该换算是模型假设，真源只给 stat20 白字、没有 DPS/Speed 换算
+                          （见 SKILL.md「未决项」）；预设 speed=1.0 时与 dps 恒等。
          > 0            = 面板或装备词条给的确定值
          <= 0           = 无效值（老存档被 num() 压零的脏数据）→ 同样走兜底，
                           绝不能当成「武器伤害真的等于 0」，否则整站 DPS 归零。 */

@@ -310,7 +310,9 @@ function buildGear(cfg) {
     main:0, cc:0, cd:0, as:0, ele:0, type:0, all:0, vsElite:0, vsVuln:0,
     manaMax:0, regen:0, costRed:0, flat:0, cdr:0, dot:0,
     eleBonus: {}, typeBonus: {}, vsBonus: {},
-    // weaponDamage 三态：null/undefined = 未指定（引擎按 DPS÷速度 兜底）；>0 = 确定值。
+    // weaponDamage 三态：null/undefined = 未指定（走 DPS÷速度 兜底）；>0 = 确定值。
+    // 注意：DPS÷速度 是按常见 ARPG 面板惯例做的模型假设，真源只给了 stat20 白字，
+    // 没有 DPS/Speed 字段或换算（见 SKILL.md「未决项」）。预设 speed=1.0 时恒等。
     // 0 视为「未指定」而不是「真的是 0」——否则武器白字归零会让整站 DPS 变 0。
     weaponDamage: (typeof panel.weaponDamage === "number" && isFinite(panel.weaponDamage) && panel.weaponDamage > 0) ? panel.weaponDamage : null,
     // 面板武器 DPS/速度优先：它们是玩家在角色页填的输入，gearBuild 里的旧值只作兜底
@@ -440,7 +442,7 @@ function buildGear(cfg) {
         if (hasS) out.speed = Number(b.speed);
         if (hasD || hasS) {
           const wd = out.weaponDamage != null ? out.weaponDamage : panelWd;
-          out.dps = wd * out.speed;   // DPS 永远是派生值，不是独立词条
+          out.dps = wd * out.speed;   // 模型假设（无真源）：DPS = 伤害×速度，见 SKILL.md 未决项
         }
       } else if (b.armor != null && isFinite(Number(b.armor)) && Number(b.armor) > 0) {
         out.other['护甲'] = (out.other['护甲'] || 0) + Number(b.armor);

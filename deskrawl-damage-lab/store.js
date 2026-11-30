@@ -528,8 +528,8 @@
     const g = gRaw && typeof gRaw === 'object' ? gRaw : {};
     const gear = defaultGear(s.preset || s.pr || 'mid');
     GEAR_KEYS.forEach(k => { if (k in g) gear[k] = num(g[k], gear[k], 0); });
-    /* weaponDamage 是三态字段：null/undefined = 未指定（由武器 DPS ÷ 速度兜底），
-       >0 = 确定值。num() 会把 null 压成 0，那等于宣称「武器伤害真的是 0」，
+    /* weaponDamage 是三态字段：null/undefined = 未指定（由 DPS÷速度 兜底，该换算无真源依据，
+       见 SKILL.md 未决项），>0 = 确定值。num() 会把 null 压成 0，那等于宣称「武器伤害真的是 0」，
        整站 DPS 会归零（刷新后崩掉的根因）。这里保留 null 语义。 */
     if ('weaponDamage' in g) {
       const wd = g.weaponDamage;

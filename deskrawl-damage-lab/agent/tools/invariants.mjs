@@ -274,7 +274,8 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   ok('只改武器速度：DPS 上升', b.dps > a.dps * 1.2, `${Math.round(a.dps)} → ${Math.round(b.dps)}`);
   ok('只改武器速度：伤害不被 DPS 反推', Math.abs(b.wd - a.wd) < 1e-6, `wd ${a.wd} → ${b.wd}`);
   ok('改武器伤害：单跳按比例上升', Math.abs(c.perHit / a.perHit - 300 / a.wd) < 0.02, `${Math.round(a.perHit)} → ${Math.round(c.perHit)}`);
-  ok('面板 DPS = 伤害 × 速度', Math.abs(c.panelDps - c.wd * c.spd) < 1e-6, `${c.panelDps}`);
+  // 只验模型自洽，不验真源：DPS = 伤害×速度 本身是待实测假设（SKILL.md 未决项）
+  ok('模型自洽：面板 DPS = 伤害 × 速度', Math.abs(c.panelDps - c.wd * c.spd) < 1e-6, `${c.panelDps}`);
 
   // 防具护甲：进展示桶，并被"护甲转荆棘"读到
   const gb2 = JSON.parse(JSON.stringify(gearBuild));

@@ -3633,7 +3633,9 @@ window.Engine = (function () {
     //   若将来版本出现非零 BaseDamage，在攻击伤害合成处加 `baseDamage + 倍率×(F20+F3)` 即可。
     s.baseDamage = 0;
     /* 武器伤害（stat20）三态语义：
-         null/undefined = 未指定 → 用「武器 DPS ÷ 武器速度」兜底（游戏内面板口径）
+         null/undefined = 未指定 → 用「武器 DPS ÷ 武器速度」兜底
+                          ⚠ 该换算是模型假设，真源只给 stat20 白字、没有 DPS/Speed 换算
+                          （见 SKILL.md「未决项」）；预设 speed=1.0 时与 dps 恒等。
          > 0            = 面板或装备词条给的确定值
          <= 0           = 无效值（老存档被 num() 压零的脏数据）→ 同样走兜底，
                           绝不能当成「武器伤害真的等于 0」，否则整站 DPS 归零。 */
@@ -5065,7 +5067,9 @@ function buildGear(cfg) {
     main:0, cc:0, cd:0, as:0, ele:0, type:0, all:0, vsElite:0, vsVuln:0,
     manaMax:0, regen:0, costRed:0, flat:0, cdr:0, dot:0,
     eleBonus: {}, typeBonus: {}, vsBonus: {},
-    // weaponDamage 三态：null/undefined = 未指定（引擎按 DPS÷速度 兜底）；>0 = 确定值。
+    // weaponDamage 三态：null/undefined = 未指定（走 DPS÷速度 兜底）；>0 = 确定值。
+    // 注意：DPS÷速度 是按常见 ARPG 面板惯例做的模型假设，真源只给了 stat20 白字，
+    // 没有 DPS/Speed 字段或换算（见 SKILL.md「未决项」）。预设 speed=1.0 时恒等。
     // 0 视为「未指定」而不是「真的是 0」——否则武器白字归零会让整站 DPS 变 0。
     weaponDamage: (typeof panel.weaponDamage === "number" && isFinite(panel.weaponDamage) && panel.weaponDamage > 0) ? panel.weaponDamage : null,
     // 面板武器 DPS/速度优先：它们是玩家在角色页填的输入，gearBuild 里的旧值只作兜底
@@ -5195,7 +5199,7 @@ function buildGear(cfg) {
         if (hasS) out.speed = Number(b.speed);
         if (hasD || hasS) {
           const wd = out.weaponDamage != null ? out.weaponDamage : panelWd;
-          out.dps = wd * out.speed;   // DPS 永远是派生值，不是独立词条
+          out.dps = wd * out.speed;   // 模型假设（无真源）：DPS = 伤害×速度，见 SKILL.md 未决项
         }
       } else if (b.armor != null && isFinite(Number(b.armor)) && Number(b.armor) > 0) {
         out.other['护甲'] = (out.other['护甲'] || 0) + Number(b.armor);
@@ -6490,8 +6494,8 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     const g = gRaw && typeof gRaw === 'object' ? gRaw : {};
     const gear = defaultGear(s.preset || s.pr || 'mid');
     GEAR_KEYS.forEach(k => { if (k in g) gear[k] = num(g[k], gear[k], 0); });
-    /* weaponDamage 是三态字段：null/undefined = 未指定（由武器 DPS ÷ 速度兜底），
-       >0 = 确定值。num() 会把 null 压成 0，那等于宣称「武器伤害真的是 0」，
+    /* weaponDamage 是三态字段：null/undefined = 未指定（由 DPS÷速度 兜底，该换算无真源依据，
+       见 SKILL.md 未决项），>0 = 确定值。num() 会把 null 压成 0，那等于宣称「武器伤害真的是 0」，
        整站 DPS 会归零（刷新后崩掉的根因）。这里保留 null 语义。 */
     if ('weaponDamage' in g) {
       const wd = g.weaponDamage;
