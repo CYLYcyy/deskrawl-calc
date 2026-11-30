@@ -1314,6 +1314,10 @@
     if (onPage('minions')) safeRun('仆从详情', renderMinionPanel);
     if (onPage('runes')) safeRun('符文六槽', renderRuneSlots);
     if (onPage('character')) { safeRun('对敌折算', renderEnemyCalc); }
+    // 求解器页的「当前秒伤」必须跟随构筑变化：一键应用最优解后 recomputeAll 会刷新总览，
+    // 但求解器页不在按需渲染列表里，漏掉这行会让它一直显示应用前的旧值（用户误以为没生效）。
+    // 只更新这一个数字，不整页重渲染——否则缓存 key 含 talents，会把刚算出的求解结果冲掉。
+    if (onPage('solver')) txt('#svCurDps', r ? fmt(r.dps) : '—');
     const ze = $('#zElectro');
     if (ze && state.electroStacks == null) ze.value = r.electroStacks;
     scheduleDraft();
