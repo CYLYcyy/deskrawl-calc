@@ -250,7 +250,7 @@
 
   /* ------------------------------------------------------------ nav */
   const RENDER_ON_ENTER = {
-    gear: () => { safeRun('传奇特效', renderLegendaries); safeRun('装备页', renderGear); },
+    gear: renderGear,
     talents: renderTalents, solver: renderSolver, minions: renderMinions,
     model: renderModel, rotation: renderRotation, agent: renderAgent,
     runes: renderRuneSlots, damage: renderDamage, compare: renderCompare, character: () => { }, builder: renderBuilder
@@ -259,6 +259,7 @@
   function goto(tab) {
     const page = $('#page-' + tab);
     if (!page) return;
+    if (state._eqPick) closePick();   // 词条库是浮层，离开装备页时收起
     $$('#nav button').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
     $$('.page').forEach(p => p.classList.remove('on'));
     page.classList.add('on');
@@ -509,7 +510,7 @@
     return i < 0 ? LEG_SLOT_ORDER.length : i;
   };
 
-  /* 装备页唯一的传奇入口：当前佩戴总览 + 按部位的可读选择列表 */
+  /* 装备页唯一的传奇入口：选中部位的详情面板里一页「传奇特效」 */
   function setLegendary(L, on) {
     if (!L) return;
     if (on) {
@@ -520,152 +521,75 @@
     } else {
       state.legendaries = state.legendaries.filter(id => id !== L.id);
     }
-    state._cache = {}; state._gearKey = null; state._affixCache = null;
-    safeRun('传奇特效', renderLegendaries);
-    recomputeAll();
+    state._cache = {}; state._gearKey = null; state._affixCache = null; state._eqContrib = null; state._eqGain = null;
+    if (onPage('gear')) recomputeAll();
+    else { safeRun('传奇特效', renderLegendPane); recomputeAll(); }
   }
 
-  function renderLegWorn(allSlots) {
-    const box = $('#legWornList');
+  /* 传奇部位名与 12 件 key 对齐：戒指 ①② 都归「戒指」 */
+  function legSlotName(def) { return String((def && def.name) || '').replace(/\s*[①②]/g, ''); }
+
+  function legOfSlot(def) {
+    const slotName = legSlotName(def);
+    return (D.LEGENDARIES || [])
+      .filter(L => L.slot === slotName && (!L.cls || L.cls.includes(state.classKey)))
+      .sort((a, b) => (legOn(b) ? 1 : 0) - (legOn(a) ? 1 : 0) || String(a.name || '').localeCompare(String(b.name || ''), 'zh'));
+  }
+
+  function renderLegendPane() {
+    const box = $('#eqp-legend');
+    txt('#phLegCount', state.legendaries.length + ' 件');
     if (!box) return;
-    const worn = state.legendaries.map(legById).filter(Boolean).sort((a, b) =>
-      legSlotIndex(a.slot) - legSlotIndex(b.slot) || String(a.name || '').localeCompare(String(b.name || ''), 'zh'));
-    const cnt = $('#legWornCount');
-    if (cnt) cnt.textContent = worn.length + ' 件';
-    if (!worn.length) {
-      box.innerHTML = '<div class="legwornitem empty">尚未佩戴传奇特效<br>从右侧列表点「佩戴」</div>';
+    if (!hasGearBuild()) {
+      box.innerHTML = '<div class="note" style="line-height:1.8">先在上方生成 12 件装备，再按部位挑传奇特效。</div>';
       return;
     }
-    let html = worn.map(L => `
-      <div class="legwornitem">
-        <div class="wi">
-          <span class="ws">${legEsc(L.slot)}${L.lvl > 1 ? ' · Lv' + L.lvl : ''}</span>
-          <span class="wc ${L.conf || 'none'}">${legEsc(CONF_LABEL[L.conf] || '')}</span>
-        </div>
-        <div class="wn"><b>${legEsc(L.name || L.id)}</b></div>
-        <div class="we" title="${legEsc(L.text || '')}">${legEsc(L.text || '—')}</div>
-        <button type="button" class="wact" data-leg-off="${legEsc(L.id)}">卸下</button>
-      </div>`).join('');
-    const emptySlots = allSlots.filter(s => !worn.some(L => L.slot === s));
-    if (emptySlots.length) html += `<div class="legwornempty">空部位：${legEsc(emptySlots.join('、'))}</div>`;
+    const def = eqDef(state._equipSlot || 'weapon');
+    const slotName = legSlotName(def);
+    const worn = (D.LEGENDARIES || []).filter(L => legOn(L) && L.slot === slotName);
+    let html = `<div class="eqd-sec">
+      <div class="eqd-sec-h"><span>${legEsc(slotName)}传奇</span><em>${worn.length ? '已佩戴 ' + worn.length + ' / ' + legCap(slotName) : '未佩戴'}</em></div>
+      <input type="search" id="legSearch" class="eq-search" placeholder="搜名称或效果，如 暴击、火焰、护胫" value="${legEsc(state._legQuery || '')}">
+    </div>`;
+    if (worn.length) {
+      html += '<div class="eqd-sec"><div class="eqd-sec-h"><span>当前生效</span></div>' + worn.map(L => `
+        <div class="legrow on">
+          <span class="lb"><span class="ln">${legEsc(L.name || L.id)}<span class="lc ${L.conf || 'none'}">${legEsc(CONF_LABEL[L.conf] || '')}</span></span>
+          <span class="ld">${legEsc(L.text || '—')}</span></span>
+          <button type="button" class="lact" data-leg-id="${legEsc(L.id)}">卸下</button>
+        </div>`).join('') + '</div>';
+    }
+    html += '<div class="eqd-sec"><div class="eqd-sec-h"><span>可选</span><em id="legCnt">—</em></div><div class="leglist" id="legList" style="max-height:400px"></div></div>';
     box.innerHTML = html;
+    renderLegendList();
   }
 
-  function renderLegSlotTabs(slots, avail) {
-    const box = $('#legSlotTabs');
-    if (!box) return;
-    const active = state._legSlot || 'all';
-    let html = `<button type="button" class="legslotbtn${active === 'all' ? ' on' : ''}" data-ls="all">全部部位<span class="cnt">${avail.length}</span></button>`;
-    slots.forEach(s => {
-      const n = avail.filter(L => L.slot === s).length;
-      html += `<button type="button" class="legslotbtn${active === s ? ' on' : ''}" data-ls="${legEsc(s)}">${legEsc(s)}<span class="cnt">${n}</span></button>`;
-    });
-    box.innerHTML = html;
-  }
-
-  function renderLegendaries() {
+  function renderLegendList() {
     const box = $('#legList');
     if (!box) return;
-    const qRaw = String(state._legQuery || '');
-    const q = qRaw.trim().toLowerCase();
-    const f = state._legFilter || 'all';
-    $$('#legFilter button').forEach(b => b.classList.toggle('on', b.dataset.lf === f));
-    // 仆从装备在「仆从」页配置，装备页不重复出现
-    const avail = (D.LEGENDARIES || []).filter(L => L.slot !== '仆从装备' && (!L.cls || L.cls.includes(state.classKey)));
-    const slots = LEG_SLOT_ORDER.filter(s => s !== '仆从装备' && avail.some(L => L.slot === s));
-    avail.forEach(L => { if (slots.indexOf(L.slot) < 0) slots.push(L.slot); });
-    if (state._legSlot && state._legSlot !== 'all' && slots.indexOf(state._legSlot) < 0) state._legSlot = 'all';
-    renderLegSlotTabs(slots, avail);
-    renderLegWorn(slots);
-
-    const list = avail.filter(L => {
-      if (state._legSlot !== 'all' && L.slot !== state._legSlot) return false;
-      if (f === 'on' && !legOn(L)) return false;
-      if (f === 'official' && L.conf !== 'official') return false;
-      if (f === 'modeled' && L.conf !== 'modeled') return false;
-      if (q && (L.name + ' ' + L.slot + ' ' + (L.text || '')).toLowerCase().indexOf(q) < 0) return false;
-      return true;
-    });
-    list.sort((a, b) => {
-      const ao = legOn(a) ? 0 : 1, bo = legOn(b) ? 0 : 1;
-      if (ao !== bo) return ao - bo;
-      const sa = slots.indexOf(a.slot), sb = slots.indexOf(b.slot);
-      if (sa !== sb) return sa - sb;
-      return String(a.name || '').localeCompare(String(b.name || ''), 'zh');
-    });
-
-    const cnt = $('#legIconCount');
-    if (cnt) cnt.textContent = `已佩戴 ${state.legendaries.length} 件 · 列表 ${list.length} / ${avail.length} 件`;
-    const ph = $('#phLegCount');
-    if (ph) ph.textContent = state.legendaries.length + ' 件';
-    box.innerHTML = '';
+    const def = eqDef(state._equipSlot || 'weapon');
+    const slotName = legSlotName(def);
+    const q = String(state._legQuery || '').trim().toLowerCase();
+    const full = legSameSlot(slotName).length >= legCap(slotName);
+    const list = legOfSlot(def).filter(L => !q || (String(L.name || '') + ' ' + String(L.text || '')).toLowerCase().indexOf(q) >= 0);
+    txt('#legCnt', list.length + ' 件');
     if (!list.length) {
-      const empty = el('div', 'empty');
-      empty.textContent = q ? `没有匹配「${qRaw.trim()}」的传奇` : '该筛选下没有条目';
-      box.appendChild(empty);
+      box.innerHTML = `<div class="empty">${q ? '没有匹配「' + legEsc(state._legQuery.trim()) + '」的传奇' : '该部位暂无可选传奇'}</div>`;
       return;
     }
-    list.forEach(L => {
+    box.innerHTML = list.map(L => {
       const on = legOn(L);
-      const full = legSameSlot(L.slot).length >= legCap(L.slot);
       const label = on ? '卸下' : (full ? '替换' : '佩戴');
-      const row = el('div', 'legrow' + (on ? ' on' : ''));
-      row.title = `${L.name || L.id} · ${L.slot}${L.lvl > 1 ? ' · Lv' + L.lvl : ''}\n${L.text || ''}\n${CONF_LABEL[L.conf] || ''}`;
-      row.innerHTML = `
-        <span class="lb">
-          <span class="ln">${legEsc(L.name || L.id)}<em>${legEsc(L.slot)}${L.lvl > 1 ? ' · Lv' + L.lvl : ''}</em>
-          <span class="lc ${L.conf || 'none'}">${legEsc(CONF_LABEL[L.conf] || '')}</span></span>
-          <span class="ld">${legEsc(L.text || '—')}</span>
-        </span>
-        <button type="button" class="lact" data-leg-id="${legEsc(L.id)}" title="${on ? '卸下当前传奇' : label + L.slot + '传奇'}">${label}</button>`;
-      box.appendChild(row);
-    });
+      return `<div class="legrow${on ? ' on' : ''}">
+        <span class="lb"><span class="ln">${legEsc(L.name || L.id)}${L.lvl > 1 ? '<em>Lv' + L.lvl + '</em>' : ''}
+        <span class="lc ${L.conf || 'none'}">${legEsc(CONF_LABEL[L.conf] || '')}</span></span>
+        <span class="ld">${legEsc(L.text || '—')}</span></span>
+        <button type="button" class="lact" data-leg-id="${legEsc(L.id)}">${label}</button></div>`;
+    }).join('');
   }
 
-  function bindLegTools() {
-    const q = $('#legSearch');
-    if (q) {
-      let t = null;
-      q.addEventListener('input', e => {
-        clearTimeout(t);
-        t = setTimeout(() => {
-          state._legQuery = e.target.value;
-          if (state._legQuery.trim()) state._legSlot = 'all';
-          safeRun('传奇特效', renderLegendaries);
-        }, 140);
-      });
-    }
-    const f = $('#legFilter');
-    if (f) f.addEventListener('click', e => {
-      const b = e.target.closest('button[data-lf]');
-      if (!b) return;
-      state._legFilter = b.dataset.lf;
-      if (state._legFilter !== 'all') state._legSlot = 'all';
-      safeRun('传奇特效', renderLegendaries);
-    });
-    const tabs = $('#legSlotTabs');
-    if (tabs) tabs.addEventListener('click', e => {
-      const b = e.target.closest('button[data-ls]');
-      if (!b) return;
-      state._legSlot = b.dataset.ls;
-      safeRun('传奇特效', renderLegendaries);
-    });
-    const list = $('#legList');
-    if (list) list.addEventListener('click', e => {
-      const b = e.target.closest('button[data-leg-id]');
-      if (!b) return;
-      const L = legById(b.dataset.legId);
-      if (L) setLegendary(L, !legOn(L));
-    });
-    const worn = $('#legWornList');
-    if (worn) worn.addEventListener('click', e => {
-      const b = e.target.closest('button[data-leg-off]');
-      if (!b) return;
-      const L = legById(b.dataset.legOff);
-      if (L) setLegendary(L, false);
-    });
-  }
-
+  /* 兼容旧调用点（recomputeAll / 进入装备页） */
+  function renderLegendaries() { renderLegendPane(); }
   function renderSlots() {
     const c = D.CLASSES[state.classKey];
     $('#slotBox').innerHTML = '';
@@ -1170,7 +1094,7 @@
     if (onPage('rotation')) safeRun('技能轴', renderRotation);
     if (onPage('damage')) safeRun('伤害计算页', renderDamage);
     if (onPage('talents')) safeRun('天赋页', renderTalents);
-    if (onPage('gear')) { safeRun('传奇特效', renderLegendaries); safeRun('装备页', renderGear); }
+    if (onPage('gear')) safeRun('装备页', renderGear);
     if (onPage('minions')) safeRun('仆从详情', renderMinionPanel);
     if (onPage('character')) { safeRun('符文六槽', renderRuneSlots); safeRun('对敌折算', renderEnemyCalc); }
     const ze = $('#zElectro');
@@ -1542,51 +1466,43 @@
   ];
 
   /* 宝石镶嵌面板（真源 GemData）：按数字槽位渲染孔位选择器 + 贡献汇总 */
-  function renderGems() {
-    const G = D.GEMS;
-    const host = $('#gemSlots');
-    if (!host || !G) return;
-    host.innerHTML = '';
-    // 有孔槽位（按数字序），映射回中文名
-    const slotNames = { 1:'武器', 2:'头盔', 3:'胸甲', 4:'护腿', 7:'戒指', 8:'项链' };
-    const famKeys = Object.keys(G.FAMILIES);
-    const gemList = state.gems || (state.gems = {});
-    Object.keys(slotNames).map(Number).sort((a,b)=>a-b).forEach(slot => {
-      const cap = G.SLOT_CAP[slot] || 0;
-      const type = G.SLOT_TYPE[slot];
-      const typeLabel = type === 'weapon' ? '元素伤' : (type === 'armor' ? '主属性/防御' : '元素减伤');
-      const card = el('div', 'panel');
-      card.style.cssText = 'padding:10px;background:var(--panel2)';
-      let h = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
-        <span style="color:var(--gold2);font-size:12.5px">${slotNames[slot]}</span>
-        <span style="font-size:10px;color:var(--dim)">${cap} 孔 · ${typeLabel}</span></div>`;
-      const arr = Array.isArray(gemList[slot]) ? gemList[slot] : [];
-      for (let i = 0; i < cap; i++) {
-        const g = arr[i] || null;
-        const famSel = famKeys.map(fk => `<option value="${fk}" ${g && g.fam===fk?'selected':''}>${G.FAMILIES[fk].name}</option>`).join('');
-        const lvSel = G.GRADES.map((gr,gi) => `<option value="${gi+1}" ${g && g.lv===(gi+1)?'selected':''}>${gr.lv} · ${gr.prefix}${gr.shape}</option>`).join('');
-        h += `<div style="display:flex;gap:5px;align-items:center;margin-bottom:5px">
-          <span style="font-size:10px;color:var(--dim);width:22px">孔${i+1}</span>
-          <select class="gem-fam" data-slot="${slot}" data-idx="${i}" style="flex:1;max-width:110px">${g?'':'<option value="">— 空 —</option>'}${famSel}</select>
-          <select class="gem-lv" data-slot="${slot}" data-idx="${i}" style="flex:1">${g?lvSel:'<option value="">—</option>'}</select>
-          <button class="gem-clr" data-slot="${slot}" data-idx="${i}" title="取下宝石" aria-label="取下${slotNames[slot]}第 ${i + 1} 孔宝石" style="padding:2px 7px">×</button>
-        </div>`;
-      }
-      card.innerHTML = h;
-      host.appendChild(card);
-    });
+  /* 宝石按部位编辑：装备栏「宝石」页签与这里共用同一份 state.gems */
+  const GEM_SLOT_LABEL = { weapon: '元素伤', armor: '主属性 / 防御', accessory: '元素减伤（不进 DPS）' };
 
-    // 事件接线（每次重渲染重新绑定）
-    host.querySelectorAll('.gem-fam').forEach(sel => sel.addEventListener('change', e => {
-      setGem(+e.target.dataset.slot, +e.target.dataset.idx, e.target.value || null);
-    }));
-    host.querySelectorAll('.gem-lv').forEach(sel => sel.addEventListener('change', e => {
-      setGem(+e.target.dataset.slot, +e.target.dataset.idx, null, +e.target.value);
-    }));
-    host.querySelectorAll('.gem-clr').forEach(btn => btn.onclick = () => {
-      setGem(+btn.dataset.slot, +btn.dataset.idx, null, null, true);
-    });
-    renderGemSummary();
+  function renderGemPane() {
+    const box = $('#eqp-gem');
+    if (!box || !D.GEMS) return;
+    if (!hasGearBuild()) {
+      box.innerHTML = '<div class="note" style="line-height:1.8">先在上方生成 12 件装备，再按部位镶宝石。</div>';
+      return;
+    }
+    const G = D.GEMS;
+    const def = eqDef(state._equipSlot || 'weapon');
+    const slot = def.slot;
+    const cap = G.SLOT_CAP[slot] || 0;
+    if (!cap) {
+      box.innerHTML = `<div class="note" style="line-height:1.8">${legEsc(legSlotName(def))}没有宝石孔。<br>有孔部位：武器 3 · 头盔 1 · 胸甲 2 · 护腿 2 · 戒指 1 · 项链 1。</div>`;
+      return;
+    }
+    const type = G.SLOT_TYPE[slot];
+    const arr = Array.isArray((state.gems || {})[slot]) ? state.gems[slot] : [];
+    const famKeys = Object.keys(G.FAMILIES);
+    let html = `<div class="eqd-sec">
+      <div class="eqd-sec-h"><span>${legEsc(legSlotName(def))} · ${cap} 孔</span><em>${GEM_SLOT_LABEL[type] || ''}</em></div>`;
+    if (slot === 7) html += '<div class="note" style="font-size:9.5px;margin-bottom:8px">两枚戒指共用这 1 个孔（游戏内按部位计）。</div>';
+    for (let i = 0; i < cap; i++) {
+      const g = arr[i] || null;
+      const famSel = famKeys.map(fk => `<option value="${fk}"${g && g.fam === fk ? ' selected' : ''}>${G.FAMILIES[fk].name}</option>`).join('');
+      const lvSel = G.GRADES.map((gr, gi) => `<option value="${gi + 1}"${g && g.lv === (gi + 1) ? ' selected' : ''}>${gr.lv} · ${gr.prefix}${gr.shape}</option>`).join('');
+      html += `<div class="eq-gem">
+        <span class="eg-i">孔 ${i + 1}</span>
+        <select class="gem-fam" data-slot="${slot}" data-idx="${i}">${g ? '' : '<option value="">— 空 —</option>'}${famSel}</select>
+        <select class="gem-lv" data-slot="${slot}" data-idx="${i}">${g ? lvSel : '<option value="">—</option>'}</select>
+        <button type="button" class="gem-clr" data-slot="${slot}" data-idx="${i}" title="取下这颗" aria-label="取下第 ${i + 1} 孔宝石">×</button>
+      </div>`;
+    }
+    html += '</div><div class="note" style="font-size:9.5px;line-height:1.7">改完即时重算；全套汇总与「一键最优镶嵌」在「批量与换算」。</div>';
+    box.innerHTML = html;
   }
 
   function setGem(slot, idx, fam, lv, clear) {
@@ -1602,9 +1518,9 @@
     while (arr.length > cap) arr.pop();
     state.gems[slot] = arr;
     state._cache = {}; state._gearKey = null;
-    // recomputeAll 会在 gear 页触发 renderGear → renderGems（含汇总），避免双重渲染与读到旧 agg
+    // recomputeAll 在装备页会经 renderGear → renderGemPane 重绘，这里不重复渲染
     recomputeAll();
-    if (!onPage('gear')) { renderGems(); }
+    if (!onPage('gear')) { safeRun('宝石面板', renderGemPane); }
   }
 
   function renderGemSummary() {
@@ -1661,7 +1577,7 @@
     };
   }
 
-  /* ------------------------------------------------------------ 装备页：12 部位棋盘 + 逐件词条编辑 */
+  /* ------------------------------------------------------------ 装备页：装备栏 + 单件详情 + 词条库 */
   const EQ_DEFS = ((window.AffixMath && window.AffixMath.SLOT_ORDER_FULL) || [
     { key: 'weapon', slot: 1, name: '武器' }, { key: 'helm', slot: 2, name: '头盔' },
     { key: 'shoulder', slot: 10, name: '肩甲' }, { key: 'chest', slot: 3, name: '胸甲' },
@@ -1671,12 +1587,15 @@
     { key: 'ring2', slot: 7, name: '戒指 ②' }, { key: 'back', slot: 11, name: '披风' }
   ]).map(d => Object.assign({}, d));
   const RARITY_MODEL = (window.AffixMath && window.AffixMath.RARITY_MODEL) || {};
-  const RARITY_ORDER = ['legendary', 'ancient', 'blackMist', 'divine', 'ancientDivine', 'uncommon', 'rare', 'common'];
   const eqDef = key => EQ_DEFS.find(d => d.key === key) || EQ_DEFS[0];
   const eqRarityLabel = r => (RARITY_MODEL[r] && RARITY_MODEL[r].name) || r || '传奇';
   const eqAffixName = st => (window.AffixMath && window.AffixMath.STAT_NAMES[st]) || ('词条 ' + st);
+  const eqIsPct = st => !!(window.AffixMath && window.AffixMath.PERCENT_STATS && window.AffixMath.PERCENT_STATS.has(+st));
 
-  /* 旧存档没有 gearBuild 时，不静默改造：先让用户确认，避免面板总值被当成装备再叠加一次 */
+  const ELE_LABEL = { physical: '物理', fire: '火焰', cold: '冰霜', lightning: '闪电', poison: '毒素', arcane: '奥术' };
+  const TYPE_LABEL = { basic: '普攻', strong: '强力', special: '特殊' };
+
+  /* 旧存档没 gearBuild 时不静默改造：面板总值含装备，直接叠加会双计 */
   function hasGearBuild() {
     return !!(state.gearBuild && Array.isArray(state.gearBuild.slots) && state.gearBuild.slots.length);
   }
@@ -1718,7 +1637,7 @@
     const b = eqBuild();
     const i = b.slots.findIndex(s => s.key === key);
     if (i >= 0) b.slots[i] = item; else b.slots.push(item);
-    state._cache = {}; state._gearKey = null; state._affixCache = null;
+    state._cache = {}; state._gearKey = null; state._affixCache = null; state._eqContrib = null; state._eqGain = null;
   }
 
   function eqValue(stat, item) {
@@ -1729,297 +1648,420 @@
     return window.AffixMath.affixValue(lv, eff, stat, item.roll == null ? 1 : item.roll);
   }
 
-  function eqLegendaryOf(slotName) {
-    return (D.LEGENDARIES || []).find(L => state.legendaries.indexOf(L.id) >= 0 && L.slot === slotName) || null;
+  function eqValueText(stat, item) {
+    const v = eqValue(stat, item);
+    if (eqIsPct(stat)) return (Math.abs(v % 1) < 0.05 ? v.toFixed(0) : v.toFixed(1)) + '%';
+    if (v >= 100) return String(Math.round(v));
+    return v >= 10 ? String(Math.round(v)) : v.toFixed(1);
   }
 
-  /* 装备合计：让用户能和游戏内面板对账（面板合计 = 角色页基础 + 这里） */
+  /* 部位词条池：主池按职业掩码过滤，副池不过滤（与反编译 gu.dxf 一致） */
+  function eqPools(def) {
+    const pool = (window.AffixMath && window.AffixMath.SLOT_POOLS[def.slot]) || [];
+    const cbit = { warrior: 1, sorcerer: 2, hunter: 4, monk: 8 }[state.classKey] || 1;
+    const excl = (window.AffixMath && window.AffixMath.CLASS_EXCLUDE) || {};
+    return {
+      main: (pool || []).filter(st => !(excl[st] && (excl[st] & cbit))),
+      sub: (pool && pool.secondary) || []
+    };
+  }
+
+  /* 装备合计：面板（角色页）+ 这 12 件 = 游戏内总面板，让用户能对账 */
   function eqTotals() {
     const b = eqBuild();
-    const t = { main: 0, cc: 0, cd: 0, as: 0, all: 0, ele: {}, type: {}, vs: {}, weapon: 0 };
+    const t = { main: 0, cc: 0, cd: 0, as: 0, all: 0, hp: 0, armor: 0, ele: {}, type: {}, vs: {}, weapon: 0 };
     try {
       const g = window.AffixMath.buildGear({ gearBuild: b, gear: basePanel(), classKey: state.classKey, element: state.element, primaryType: state.primaryType });
       t.main = g.main; t.cc = g.cc; t.cd = g.cd; t.as = g.as; t.all = g.all;
       t.ele = Object.assign({}, g.eleBonus); t.type = Object.assign({}, g.typeBonus); t.vs = Object.assign({}, g.vsBonus);
       t.weapon = g.dps;
-    } catch (e) { /* 忽略：仅展示 */ }
+      t.hp = g.other['最大生命'] || 0;
+      t.armor = g.other['护甲'] || 0;
+    } catch (e) { /* 仅展示 */ }
     return t;
   }
+
+  /* 试算缓存的指纹：这一件 + 整套构筑（天赋/符文/传奇都会改变边际） */
+  function eqBuildStamp(key) {
+    return key + '|' + state.classKey + state.element + state.primaryType
+      + '|' + JSON.stringify(state.gearBuild) + '|' + JSON.stringify(state.talents)
+      + '|' + JSON.stringify(state.runeSlots) + '|' + state.legendaries.join(',');
+  }
+
+  /* 这一件值多少：把这件词条拿掉后重算秒伤，给出真实边际（缓存到装备内容变化为止） */
+  function eqContribution(key) {
+    if (!hasGearBuild() || !E || typeof E.simulate !== 'function') return null;
+    const item = eqItem(key);
+    if (!item) return null;
+    const stamp = eqBuildStamp(key);
+    if (state._eqContrib && state._eqContrib.stamp === stamp) return state._eqContrib.pct;
+    try {
+      const full = cfg();
+      if (!full.gearBuild) return null;
+      const a = E.simulate(full, { duration: 20, lite: true }).dps;
+      const cut = JSON.parse(JSON.stringify(full));
+      cut.gearBuild.slots = (cut.gearBuild.slots || []).map(s => s.key === key ? Object.assign({}, s, { main: [], secondary: [] }) : s);
+      const d = E.simulate(cut, { duration: 20, lite: true }).dps;
+      const pct = (a > 0 && d > 0) ? (a / d - 1) * 100 : 0;
+      state._eqContrib = { stamp, pct };
+      return pct;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  /* 词条库分组：按乘区排，避免 40+ 项一锅原生下拉 */
+  const STAT_CATS = [
+    { id: 'core', name: '主属性', stats: [0, 1, 2] },
+    { id: 'crit', name: '暴击与攻速', stats: [4, 5, 6] },
+    { id: 'dmg', name: '直接增伤', stats: [3, 65, 20] },
+    { id: 'ele', name: '元素伤害', stats: [23, 24, 25, 26, 27, 28] },
+    { id: 'type', name: '技能类型', stats: [33, 34, 61, 62] },
+    { id: 'vs', name: '条件增伤', stats: [32, 40, 29, 30, 31, 43, 45, 46, 58, 63] },
+    { id: 'def', name: '防御与减伤', stats: [7, 42, 8, 44, 9, 60, 51, 52, 53, 54, 49, 55, 22, 13, 57] },
+    { id: 'res', name: '回复与资源', stats: [11, 12, 36, 35, 14, 37] },
+    { id: 'util', name: '掉落与功能', stats: [15, 16, 17, 41, 39, 38] }
+  ];
+  const statCatOf = st => (STAT_CATS.find(c => c.stats.indexOf(+st) >= 0) || { id: 'other', name: '其他' });
 
   function renderEquipBoard() {
     const board = $('#equipBoard');
     if (!board) return;
     if (!hasGearBuild()) {
-      board.innerHTML = `<div class="gear-init">
+      board.innerHTML = `<div class="gear-init" style="grid-column:1/-1">
         <b>当前存档用的是旧版汇总面板，还没有逐件装备。</b>
-        <p>生成 12 件传奇后，装备词条会真正逐件参与计算；角色页的面板会重置为「基础面板」（暴伤 150%、暴击率 5%），
+        <p>生成 12 件传奇后，每件词条都会真正参与计算；角色页面板会重置为「基础面板」（暴击 5%、暴伤 150%），
         因为你原来填的是含装备的总值，继续叠加会重复计算。</p>
         <button type="button" class="btn gold" id="eqInit">按当前职业生成 12 件传奇</button>
       </div>`;
-      const sum = $('#eqSummary'); if (sum) sum.textContent = '旧版汇总面板 · 未接入逐件装备';
-      const hint = $('#equipBoardHint'); if (hint) hint.textContent = '生成后可按件改稀有度与词条';
+      txt('#eqTotals', '');
+      txt('#equipBoardHint', '生成后可按件改稀有度与词条');
       return;
     }
     const b = eqBuild();
-    if (state._equipSlot == null || !EQ_DEFS.some(d => d.key === state._equipSlot)) state._equipSlot = 'weapon';
-    const totals = eqTotals();
-    let html = '';
-    EQ_DEFS.forEach(def => {
+    if (!EQ_DEFS.some(d => d.key === state._equipSlot)) state._equipSlot = 'weapon';
+    const sel = state._equipSlot;
+    const c = D.CLASSES[state.classKey] || {};
+    let html = EQ_DEFS.map(def => {
       const item = eqItem(def.key) || { slot: def.slot, rarity: b.rarity || 'legendary', main: [], secondary: [] };
-      const leg = eqLegendaryOf(def.name);
       const rar = item.rarity || b.rarity || 'legendary';
-      const n = (item.main || []).length + (item.secondary || []).length;
-      const isDivine = rar === 'divine' || rar === 'ancientDivine';
-      const fixedName = isDivine && item.divineId && window.AffixMath.DIVINE_FIXED[item.divineId]
+      const worn = (D.LEGENDARIES || []).filter(L => legOn(L) && L.slot === legSlotName(def));
+      const fixed = (item.divineId && window.AffixMath && window.AffixMath.DIVINE_FIXED[item.divineId])
         ? window.AffixMath.DIVINE_FIXED[item.divineId].name : '';
-      const top = (item.main || []).slice(0, 3).map(st => eqAffixName(st)).join(' · ');
-      const sub = `${def.name}${n ? ' · ' + n + ' 条' : (def.key === 'back' ? ' · 纯外观' : ' · 无词条')}`;
-      html += `<button type="button" class="gear-slot r-${rar}${state._equipSlot === def.key ? ' on' : ''}" data-eq-key="${def.key}">
-        <span class="gs-slot">${def.name}</span>
-        <span class="gs-name">${leg ? legEsc(leg.name) : (fixedName || (item.type ? legEsc(item.type) : (eqRarityLabel(rar) + def.name)))}</span>
-        <span class="gs-affix">${leg ? (leg.conf === 'official' ? '官方特效' : '折算特效') : (top || (def.key === 'back' ? '无属性' : '待选词条'))}</span>
-        <span class="gs-meta">${sub}${item.ilvl ? ' · ' + item.ilvl : ''}</span>
-        ${leg ? '<span class="gs-dot" title="已佩戴该部位传奇"></span>' : ''}
+      const name = worn[0] ? worn[0].name : (fixed || item.type || (def.key === 'back' ? '纯外观' : eqRarityLabel(rar) + def.name));
+      const main = item.main || [], sub = item.secondary || [];
+      let affix = '';
+      if (def.key === 'back') {
+        affix = '<i class="more">纯外观 · 无属性</i>';
+      } else if (!main.length && !sub.length) {
+        affix = `<i class="more">${RARITY_MODEL[rar] && RARITY_MODEL[rar].fixed ? '固定词条表（数值见详情）' : '未选词条'}</i>`;
+      } else {
+        affix = main.map(st => `<i>${legEsc(eqAffixName(st))}<b>+${eqValueText(st, item)}</b></i>`).join('')
+          + sub.map(st => `<i class="sub">${legEsc(eqAffixName(st))}<b>+${eqValueText(st, item)}</b></i>`).join('');
+      }
+      return `<button type="button" class="eq-slot${sel === def.key ? ' on' : ''}" data-eq-key="${def.key}" data-rar="${rar}">
+        <span class="es-top"><span class="es-slot">${legEsc(def.name)}</span><span class="es-il">${def.key === 'back' ? '—' : (item.ilvl || b.ilvl || 700)}</span></span>
+        <span class="es-name">${legEsc(name)}</span>
+        <span class="es-aff">${affix}</span>
+        ${worn.length ? '<span class="es-badge">传奇特效</span>' : ''}
       </button>`;
-    });
-    board.innerHTML = html;
-    const sum = $('#eqSummary');
-    if (sum) {
-      const eleMax = Math.max(0, ...Object.keys(totals.ele || {}).map(k => Number(totals.ele[k]) || 0));
-      sum.textContent = `基础+装备 主属性 ${Math.round(Number(totals.main) || 0)} · 暴击 ${(Number(totals.cc) || 0).toFixed(1)}% · `
-        + `暴伤 ${Math.round(Number(totals.cd) || 0)}% · 元素最高 +${Math.round(eleMax)}%`;
-    }
-    const hint = $('#equipBoardHint');
-    if (hint) hint.textContent = '传奇 4 主 + 1 副 · 神圣按固定词条表 · 披风纯外观 · 点卡片改这一件';
-    const ilvlNode = $('#eqIlvl'), rollNode = $('#eqRoll');
-    if (ilvlNode && document.activeElement !== ilvlNode) ilvlNode.value = b.ilvl || 700;
-    if (rollNode && document.activeElement !== rollNode) rollNode.value = String(b.roll || 1);
-  }
-
-  function eqSelectOptions(pool, current, used, rarity, item) {
-    return (pool || []).map(st => {
-      const n = eqAffixName(st);
-      const v = eqValue(st, item);
-      const taken = used.indexOf(st) >= 0 && st !== current;
-      return `<option value="${st}"${st === current ? ' selected' : ''}${taken ? ' disabled' : ''}>${n} +${v}${taken ? '（已选）' : ''}</option>`;
     }).join('');
+
+    const avgIl = Math.round(EQ_DEFS.reduce((a, d) => {
+      const it = eqItem(d.key);
+      return a + ((it && it.ilvl) || b.ilvl || 700);
+    }, 0) / EQ_DEFS.length);
+    html += `<div class="eq-figure">${crestSVG(c.crest)}<span class="fg-cls">${legEsc(c.name || '')}</span>
+      <span class="fg-meta">装分均值 ${avgIl}<br>传奇 ${state.legendaries.length} 件</span></div>`;
+    board.innerHTML = html;
+    txt('#equipBoardHint', '传奇 4 主 + 1 副 · 神圣按固定表 · 披风纯外观');
+
+    const t = eqTotals();
+    const tx = $('#eqTotals');
+    if (tx) {
+      const rows = [
+        ['主属性', '+' + Math.round(Number(t.main) || 0)],
+        ['暴击率', (Number(t.cc) || 0).toFixed(1) + '%'],
+        ['暴击伤害', Math.round(Number(t.cd) || 0) + '%'],
+        ['攻速', (Number(t.as) || 0).toFixed(1) + '%'],
+        ['全伤', Math.round(Number(t.all) || 0) + '%'],
+        [(ELE_LABEL[state.element] || '元素') + '伤', '+' + Math.round(Number(t.ele[state.element]) || 0) + '%'],
+        [(TYPE_LABEL[state.primaryType] || '类型') + '伤', '+' + Math.round(Number(t.type[state.primaryType]) || 0) + '%'],
+        ['生命', '+' + Math.round(Number(t.hp) || 0)],
+        ['护甲', '+' + Math.round(Number(t.armor) || 0)]
+      ];
+      tx.innerHTML = rows.map(([k, v]) => `<span>${k}<b>${v}</b></span>`).join('')
+        + '<span class="dim" style="margin-left:auto">角色页面板 + 这 12 件 = 游戏内面板</span>';
+    }
   }
 
-  function renderEquipEditor() {
-    const box = $('#equipEditor');
+  function renderEquipDetail() {
+    const key = state._equipSlot || 'weapon';
+    const def = eqDef(key);
+    const b = eqBuild();
+    const worn = (D.LEGENDARIES || []).filter(L => legOn(L) && L.slot === legSlotName(def));
+    txt('#eqDetailTitle', def.name + (worn.length ? ' · ' + worn.map(L => L.name).join(' / ') : ''));
+    const rar = (eqItem(key) || {}).rarity || b.rarity || 'legendary';
+    const model = RARITY_MODEL[rar] || {};
+    let hint = eqRarityLabel(rar) + ' · '
+      + (model.fixed ? '固定词条表' : (model.main != null ? model.main + ' 主 + ' + model.secondary + ' 副' : '词条数待真源'));
+    const contrib = eqContribution(key);
+    if (contrib != null) hint += ' · 这一件 ' + (contrib >= 0 ? '+' : '') + contrib.toFixed(1) + '% 秒伤';
+    txt('#eqDetailHint', hint);
+    setEqPane(state._eqPane || 'affix');
+    safeRun('词条编辑', renderAffixPane);
+    safeRun('传奇特效', renderLegendPane);
+    safeRun('宝石', renderGemPane);
+  }
+
+  function renderAffixPane() {
+    const box = $('#eqp-affix');
     if (!box) return;
-    if (!hasGearBuild()) { box.innerHTML = '<div class="note">先生成 12 件装备，再逐件编辑词条。</div>'; return; }
+    if (!hasGearBuild()) {
+      box.innerHTML = '<div class="note" style="line-height:1.8">当前存档还没有逐件装备。先在上方生成 12 件，之后每件的词条都会真正参与计算。</div>';
+      return;
+    }
     const key = state._equipSlot || 'weapon';
     const def = eqDef(key);
     const b = eqBuild();
     const item = eqItem(key) || eqMakeItem(key, b.rarity || 'legendary');
     const rar = item.rarity || b.rarity || 'legendary';
     const model = RARITY_MODEL[rar] || {};
-    const leg = eqLegendaryOf(def.name);
-    const baseSlot = String(def.name).replace(/\s*[①②]/g, '');
-    const divinePool = Object.keys((window.AffixMath && window.AffixMath.DIVINE_FIXED) || {})
-      .filter(id => window.AffixMath.DIVINE_FIXED[id].slot === baseSlot);
-    if (!divinePool.length && model.fixed) {
-      // 神圣在无固定表的部位不存在，回落到传奇
-      item.rarity = rar === 'ancientDivine' ? 'ancient' : 'legendary';
-      eqReplaceItem(key, item);
-    }
-    const pool = (window.AffixMath && window.AffixMath.SLOT_POOLS[def.slot]) || [];
-    const secPool = (pool && pool.secondary) || [];
-    const cbit = { warrior: 1, sorcerer: 2, hunter: 4, monk: 8 }[state.classKey] || 1;
-    const excl = (window.AffixMath && window.AffixMath.CLASS_EXCLUDE) || {};
-    const allowed = pool.filter(st => !(excl[st] && (excl[st] & cbit)));
-    const used = (item.main || []).concat(item.secondary || []);
-    const rarityOpts = RARITY_ORDER.map(r => {
-      const m = RARITY_MODEL[r] || {};
-      const unsupported = m.supported === false;
-      const noDivine = (r === 'divine' || r === 'ancientDivine') && !divinePool.length;
-      const dis = unsupported || noDivine;
-      const why = unsupported ? '（词条数待真源）' : (noDivine ? '（该部位无神圣）' : '');
-      return `<option value="${r}"${r === item.rarity ? ' selected' : ''}${dis ? ' disabled' : ''}>${m.name || r}${why}</option>`;
-    }).join('');
+    const AF = window.AffixMath;
+    const baseSlot = legSlotName(def);
+    const divinePool = Object.keys((AF && AF.DIVINE_FIXED) || {}).filter(id => AF.DIVINE_FIXED[id].slot === baseSlot);
+    const worn = (D.LEGENDARIES || []).filter(L => legOn(L) && L.slot === baseSlot);
+    const fixed = (item.divineId && AF && AF.DIVINE_FIXED[item.divineId]) ? AF.DIVINE_FIXED[item.divineId].name : '';
+    const name = worn[0] ? worn[0].name : (fixed || item.type || (def.key === 'back' ? '披风 · 纯外观' : eqRarityLabel(rar) + def.name));
+
+    const rarBtns = ['legendary', 'ancient', 'blackMist'].concat(divinePool.length ? ['divine', 'ancientDivine'] : [])
+      .map(r => `<button type="button" data-eqrar="${r}"${r === rar ? ' class="on"' : ''}>${eqRarityLabel(r)}</button>`).join('');
+
+    const affixRow = (kind, i, st) => {
+      const label = (kind === 'main' ? '主 ' : '副 ') + (i + 1);
+      const sub = kind === 'sub' ? ' sub' : '';
+      if (st == null) {
+        return `<button type="button" class="eq-aff empty${sub}" data-pick="${kind}" data-i="${i}">
+          <span class="ea-i">${label}</span><span class="ea-n">＋ 选一条词条</span><span class="ea-v">—</span><span class="ea-e">选</span></button>`;
+      }
+      return `<button type="button" class="eq-aff${sub}" data-pick="${kind}" data-i="${i}">
+        <span class="ea-i">${label}</span><span class="ea-n">${legEsc(eqAffixName(st))}</span>
+        <span class="ea-v">+${eqValueText(st, item)}</span><span class="ea-e">改</span></button>`;
+    };
 
     let body;
-    if (model.fixed) {
+    if (def.key === 'back') {
+      body = '<div class="note" style="line-height:1.8">披风是纯外观部位：没有直属属性、没有词条池、也没有宝石孔，数值不进计算。</div>';
+    } else if (model.fixed) {
+      const stats = (item.divineId && AF && AF.DIVINE_FIXED[item.divineId]) ? AF.DIVINE_FIXED[item.divineId].stats : null;
       body = `
-        <div class="ge-row">
-          <label>神圣装备</label>
-          <select id="eqDivine">${divinePool.map(id => {
-            const d = window.AffixMath.DIVINE_FIXED[id];
-            return `<option value="${id}"${item.divineId === id ? ' selected' : ''}>${legEsc(d.name)}</option>`;
-          }).join('')}</select>
+        <div class="eqd-sec"><div class="eqd-sec-h"><span>神圣装备</span><em>固定词条表，不能增删</em></div>
+          <select id="eqDivine" class="eq-select">${divinePool.map(id => `<option value="${id}"${item.divineId === id ? ' selected' : ''}>${legEsc(AF.DIVINE_FIXED[id].name)}</option>`).join('')}</select>
         </div>
-        <div class="note" style="margin-top:8px;line-height:1.7">神圣装备的附加属性是<b>固定词条表</b>，不是 4 主 + 1 副，不能自行增删词条。</div>`;
+        <div class="eqd-sec"><div class="eqd-sec-h"><span>固定属性</span><em>真源原值</em></div>
+          <div class="eq-chips">${stats ? Object.keys(stats).map(st => {
+            const v = stats[st];
+            return `<span class="eq-chip">${legEsc(eqAffixName(st))} <b>${v == null ? '待实测' : (eqIsPct(st) ? (+v).toFixed(1) + '%' : Math.round(v))}</b></span>`;
+          }).join('') : '<span class="dim">该件只有属性名，数值待实测</span>'}</div>
+        </div>`;
     } else if (model.supported === false) {
-      body = `<div class="note" style="line-height:1.8">该稀有度的词条数量还没有可靠真源，<b>暂不参与计算</b>。<br>目前可精确计算：传奇（4 主 + 1 副）、远古传奇（满掷）、黑雾（4 主 + 1 副 + 满掷）、神圣（固定表）。</div>`;
+      body = '<div class="note" style="line-height:1.8">该稀有度的词条数量还没有可靠真源，<b>暂不参与计算</b>。<br>可精确计算的：传奇（4 主 + 1 副）、远古传奇 / 黑雾（满掷）、神圣（固定表）。</div>';
     } else {
-      const mainCount = model.main || 0;
-      const subCount = model.secondary || 0;
-      const slotsHtml = [];
-      for (let i = 0; i < mainCount; i++) {
-        const cur = (item.main || [])[i];
-        slotsHtml.push(`<div class="ge-row"><label>主词条 ${i + 1}</label>
-          <select data-eq-main="${i}">
-            <option value="">— 空 —</option>
-            ${eqSelectOptions(allowed, cur, item.main || [], rar, item)}
-          </select></div>`);
-      }
-      for (let i = 0; i < subCount; i++) {
-        const cur = (item.secondary || [])[i];
-        slotsHtml.push(`<div class="ge-row"><label>副词条 ${i + 1}</label>
-          <select data-eq-sub="${i}">
-            <option value="">— 空 —</option>
-            ${eqSelectOptions(secPool, cur, item.secondary || [], rar, item)}
-          </select></div>`);
-      }
-      body = slotsHtml.join('') || `<div class="note">该部位没有词条池，纯外观。</div>`;
+      const rows = [];
+      for (let i = 0; i < (model.main || 0); i++) rows.push(affixRow('main', i, (item.main || [])[i]));
+      for (let i = 0; i < (model.secondary || 0); i++) rows.push(affixRow('sub', i, (item.secondary || [])[i]));
+      body = `<div class="eqd-sec"><div class="eqd-sec-h"><span>词条</span><em>点一条换词条 · 数值随装分/掷骰联动</em></div>${rows.join('')}</div>`;
     }
 
     box.innerHTML = `
-      <div class="ge-h">
-        <b>${def.name}${leg ? ' · ' + legEsc(leg.name) : ''}</b>
-        <span>词条数值随装分与掷骰实时换算</span>
+      <div class="eqd-sec">
+        <div class="eqd-name">${legEsc(name)}</div>
+        <div class="eqd-sub">${legEsc(def.name)} · ${eqRarityLabel(rar)}${model.note ? ' · ' + legEsc(model.note) : ''}</div>
       </div>
-      <div class="ge-grid">
-        <div>
-          <div class="ge-row"><label>稀有度</label><select id="eqRarity">${rarityOpts}</select></div>
-          <div class="ge-row"><label>类型/基底</label><input type="text" id="eqItemName" maxlength="16" placeholder="例如：双手斧（仅作标识）" value="${legEsc(item.type || '')}"></div>
-          <div class="ge-row"><label>装分</label><input type="number" id="eqIlvlItem" min="100" max="1200" step="10" value="${item.ilvl || b.ilvl || 700}"></div>
-          <div class="ge-row"><label>掷骰</label><select id="eqRollItem">
+      <div class="eqd-sec"><div class="eqd-sec-h"><span>稀有度</span><em>普通 / 优秀 / 稀有 词条数待真源</em></div>
+        <div class="eqrars">${rarBtns}</div></div>
+      ${def.key === 'back' ? '' : `<div class="eqd-sec"><div class="eqd-sec-h"><span>基础</span></div>
+        <div class="eqd-fields">
+          <label>类型 / 基底<input type="text" id="eqItemName" maxlength="16" placeholder="如 双手斧（仅作标识）" value="${legEsc(item.type || '')}"></label>
+          <label>装分<input type="number" id="eqIlvlItem" min="100" max="1200" step="10" value="${item.ilvl || b.ilvl || 700}"></label>
+          <label>掷骰<select id="eqRollItem">
             <option value="1"${(item.roll || 1) === 1 ? ' selected' : ''}>中值</option>
-            <option value="1.15"${(item.roll || 1) > 1 ? ' selected' : ''}>满掷</option></select></div>
-          <div class="ge-row"><label>传奇特效</label><div class="ge-inline">
-            <span class="dim">${leg ? legEsc(leg.name) : '未佩戴'}</span>
-            <button type="button" class="btn ghost" id="eqJumpLeg" style="padding:2px 8px;font-size:10.5px">去选</button>
-            ${leg ? `<button type="button" class="btn ghost" id="eqDropLeg" style="padding:2px 8px;font-size:10.5px">卸下</button>` : ''}
-          </div></div>
-        </div>
-        <div>${body}</div>
-      </div>
-      <div class="ge-foot">
-        <button type="button" class="btn ghost" id="eqItemReset">按当前稀有度重掷本件</button>
-        <span class="dim">${model.note ? '稀有度模型：' + model.note : ''}</span>
+            <option value="1.15"${(item.roll || 1) > 1 ? ' selected' : ''}>满掷</option></select></label>
+        </div></div>`}
+      ${body}
+      <div class="eqd-foot">
+        <button type="button" data-eqact="reroll">按当前稀有度重掷本件</button>
+        <button type="button" data-eqact="clearaffix">清空词条</button>
+        <button type="button" data-eqpgo="legend">传奇特效 →</button>
+        <button type="button" data-eqpgo="gem">宝石 →</button>
       </div>`;
   }
 
-  function bindEquipBoard() {
-    const board = $('#equipBoard');
-    if (board) board.addEventListener('click', e => {
-      if (e.target.id === 'eqInit') {
-        state.gearBuild = defaultGearBuild(state.classKey);
-        state.gear = basePanel();
-        state._cache = {}; state._gearKey = null; state._affixCache = null;
-        safeRun('同步控件', syncAllInputs);
-        safeRun('装备棋盘', renderEquipBoard); safeRun('装备编辑', renderEquipEditor);
-        recomputeAll(); toast('已生成 12 件传奇，面板已重置为基础值');
-        return;
-      }
-      const b = e.target.closest('[data-eq-key]');
-      if (!b) return;
-      state._equipSlot = b.dataset.eqKey;
-      // 词条边际收益跟着同一部位走（戒指两枚共用 ring）
-      const m = { ring1: 'ring', ring2: 'ring' };
-      state.slot = m[b.dataset.eqKey] || b.dataset.eqKey;
-      state._gearKey = null;
-      safeRun('装备棋盘', renderEquipBoard);
-      safeRun('装备编辑', renderEquipEditor);
-      safeRun('装备页', renderGear);
-    });
-    const box = $('#equipEditor');
-    if (!box) return;
-    box.addEventListener('change', e => {
-      const item = eqItem(state._equipSlot);
-      if (!item) return;
-      const t = e.target;
-      if (t.id === 'eqRarity') {
-        const next = eqMakeItem(state._equipSlot, t.value, item.ilvl, item.roll);
-        eqReplaceItem(state._equipSlot, next);
-      } else if (t.id === 'eqItemName') {
-        item.type = String(t.value || '').trim().slice(0, 16); eqReplaceItem(state._equipSlot, item);
-      } else if (t.id === 'eqDivine') {
-        item.divineId = t.value; eqReplaceItem(state._equipSlot, item);
-      } else if (t.id === 'eqRollItem') {
-        item.roll = parseFloat(t.value) || 1; eqReplaceItem(state._equipSlot, item);
-      } else if (t.id === 'eqIlvlItem') {
-        item.ilvl = Math.max(100, Math.min(1200, parseInt(t.value, 10) || 700)); eqReplaceItem(state._equipSlot, item);
-      } else if (t.dataset.eqMain != null) {
-        const i = +t.dataset.eqMain;
-        const arr = (item.main || []).slice();
-        while (arr.length <= i) arr.push(null);
-        arr[i] = t.value ? parseInt(t.value, 10) : null;
-        item.main = arr.filter(x => x != null);
-        eqReplaceItem(state._equipSlot, item);
-      } else if (t.dataset.eqSub != null) {
-        const i = +t.dataset.eqSub;
-        const arr = (item.secondary || []).slice();
-        while (arr.length <= i) arr.push(null);
-        arr[i] = t.value ? parseInt(t.value, 10) : null;
-        item.secondary = arr.filter(x => x != null);
-        eqReplaceItem(state._equipSlot, item);
-      } else return;
-      safeRun('装备棋盘', renderEquipBoard); safeRun('装备编辑', renderEquipEditor);
-      recomputeAll();
-    });
-    box.addEventListener('click', e => {
-      if (e.target.id === 'eqItemReset') {
-        const item = eqItem(state._equipSlot) || {};
-        eqReplaceItem(state._equipSlot, eqMakeItem(state._equipSlot, item.rarity, item.ilvl, item.roll));
-        safeRun('装备棋盘', renderEquipBoard); safeRun('装备编辑', renderEquipEditor); recomputeAll();
-      } else if (e.target.id === 'eqJumpLeg') {
-        const def = eqDef(state._equipSlot);
-        state._legSlot = def.name; state._legFilter = 'all';
-        safeRun('传奇特效', renderLegendaries);
-        const panel = $('#legList');
-        if (panel && panel.scrollIntoView) panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      } else if (e.target.id === 'eqDropLeg') {
-        const def = eqDef(state._equipSlot);
-        const L = eqLegendaryOf(def.name);
-        if (L) setLegendary(L, false);
-      }
-    });
-    const bar = document.querySelector('.gear-toolbar');
-    if (bar) bar.addEventListener('change', e => {
-      const b = eqBuild();
-      if (e.target.id === 'eqIlvl') {
-        const v = Math.max(100, Math.min(1200, parseInt(e.target.value, 10) || 700));
-        b.ilvl = v; b.slots.forEach(s => { s.ilvl = v; });
-        state._cache = {}; state._gearKey = null;
-        safeRun('装备棋盘', renderEquipBoard); safeRun('装备编辑', renderEquipEditor); recomputeAll();
-      } else if (e.target.id === 'eqRoll') {
-        const v = parseFloat(e.target.value) || 1;
-        b.roll = v; b.slots.forEach(s => { s.roll = v; });
-        state._cache = {}; state._gearKey = null;
-        safeRun('装备棋盘', renderEquipBoard); safeRun('装备编辑', renderEquipEditor); recomputeAll();
-      }
-    });
-    if (bar) bar.addEventListener('click', e => {
-      if (e.target.id !== 'eqReset') return;
-      state.gearBuild = defaultGearBuild(state.classKey);
-      state._cache = {}; state._gearKey = null; state._affixCache = null;
-      safeRun('装备棋盘', renderEquipBoard); safeRun('装备编辑', renderEquipEditor); recomputeAll();
-    });
+  /* ---------- 词条库浮层：搜索 + 按乘区分组，点一下就换 ---------- */
+  function openAffixPicker(kind, idx) {
+    if (!hasGearBuild()) return;
+    state._eqPick = { kind, idx };
+    state._eqPickQ = '';
+    const wrap = $('#eqPicker');
+    if (!wrap) return;
+    const def = eqDef(state._equipSlot || 'weapon');
+    const item = eqItem(state._equipSlot || 'weapon');
+    const arr = item ? ((kind === 'main' ? item.main : item.secondary) || []) : [];
+    const cur = arr[idx];
+    wrap.hidden = false;
+    wrap.innerHTML = `<div class="eqpick-card" role="dialog" aria-label="选择词条">
+      <div class="eqpick-h"><b>${legEsc(def.name)} · ${kind === 'main' ? '主词条' : '副词条'} ${idx + 1}${cur != null ? ' · 当前 ' + legEsc(eqAffixName(cur)) : ''}</b>
+        <button type="button" data-pickclose aria-label="关闭">×</button></div>
+      <input type="search" id="eqPickSearch" placeholder="搜词条名，如 暴击、火焰、精英、护甲" autocomplete="off">
+      <div class="eqpick-body" id="eqPickList"></div>
+      <div class="eqpick-f"><button type="button" data-pickclear>移除这条词条</button><span class="dim">数值按本件装分 × 稀有度 × 掷骰实时换算</span></div>
+    </div>`;
+    renderAffixPickList();
+    const q = $('#eqPickSearch');
+    if (q && q.focus) { try { q.focus(); } catch (e) { } }
   }
 
-  function renderGear() {
-    safeRun('装备棋盘', renderEquipBoard);
-    safeRun('装备编辑', renderEquipEditor);
-    safeRun('装备数值面板', renderAffixLab);
-    safeRun('宝石镶嵌', renderGems);
+  /* 逐词条收益：把候选词条真的加到这一件上试算，得到“选它值多少” */
+  function eqStatGains() {
+    if (!hasGearBuild() || !E || typeof E.simulate !== 'function') return {};
+    const key = state._equipSlot || 'weapon';
+    const item = eqItem(key);
+    if (!item) return {};
+    const stamp = eqBuildStamp(key);
+    if (state._eqGain && state._eqGain.stamp === stamp) return state._eqGain.map;
+    const pools = eqPools(eqDef(key));
+    const stats = pools.main.concat(pools.sub.filter(st => pools.main.indexOf(st) < 0));
+    const out = {};
+    try {
+      const baseCfg = cfg();
+      const base = E.simulate(baseCfg, { duration: 20, lite: true }).dps;
+      stats.forEach(st => {
+        if ((item.main || []).indexOf(st) >= 0 || (item.secondary || []).indexOf(st) >= 0) { out[st] = null; return; }
+        const clone = JSON.parse(JSON.stringify(baseCfg));
+        const it = (clone.gearBuild && clone.gearBuild.slots || []).find(s => s.key === key);
+        if (!it) { out[st] = null; return; }
+        it.main = (it.main || []).concat([st]);
+        const d = E.simulate(clone, { duration: 20, lite: true }).dps;
+        out[st] = base > 0 ? (d / base - 1) * 100 : 0;
+      });
+    } catch (e) { return {}; }
+    state._eqGain = { stamp, map: out };
+    return out;
+  }
+
+  function renderAffixPickList() {
+    const box = $('#eqPickList');
+    const pick = state._eqPick;
+    if (!box || !pick) return;
+    const def = eqDef(state._equipSlot || 'weapon');
+    const item = eqItem(state._equipSlot || 'weapon') || eqMakeItem(state._equipSlot || 'weapon', eqBuild().rarity);
+    const pools = eqPools(def);
+    const pool = pick.kind === 'main' ? pools.main : pools.sub;
+    const arr = (pick.kind === 'main' ? item.main : item.secondary) || [];
+    const cur = arr[pick.idx];
+    const q = String(state._eqPickQ || '').trim().toLowerCase();
+    const gains = eqStatGains();
+    const ranked = Object.keys(gains).filter(k => gains[k] != null && gains[k] > 0)
+      .sort((a, b) => gains[b] - gains[a]).slice(0, 3).map(Number);
+
+    const groups = [];
+    pool.forEach(st => {
+      const nm = eqAffixName(st);
+      if (q && nm.toLowerCase().indexOf(q) < 0) return;
+      const cat = statCatOf(st);
+      let g = groups.find(x => x.id === cat.id);
+      if (!g) { g = { id: cat.id, name: cat.name, stats: [] }; groups.push(g); }
+      g.stats.push(st);
+    });
+    const order = STAT_CATS.map(c => c.id).concat(['other']);
+    groups.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
+
+    let html = '';
+    groups.forEach(g => {
+      html += `<div class="eqpg"><div class="eqpg-h">${g.name}</div><div class="eqpg-grid">`;
+      g.stats.forEach(st => {
+        const taken = arr.indexOf(st) >= 0 && st !== cur;
+        const nm = eqAffixName(st);
+        html += `<button type="button" class="eqopt${st === cur ? ' on' : ''}" data-pickstat="${st}"${taken ? ' disabled' : ''}>
+          <span>${legEsc(nm)}${ranked.indexOf(+st) >= 0 ? '<i class="rec">推荐</i>' : ''}</span>
+          <b>${taken ? '已选' : '+' + eqValueText(st, item) + (gains[st] != null && gains[st] > 0 ? ' ↑' + gains[st].toFixed(1) + '%' : '')}</b></button>`;
+      });
+      html += '</div></div>';
+    });
+    if (!html) html = '<div class="empty" style="padding:14px 0">没有匹配的词条</div>';
+    box.innerHTML = html;
+  }
+
+  function closePick() {
+    state._eqPick = null; state._eqPickQ = '';
+    const w = $('#eqPicker');
+    if (w) { w.hidden = true; w.innerHTML = ''; }
+  }
+
+  function applyPick(stat) {
+    const pick = state._eqPick;
+    if (!pick) return;
+    const item = eqItem(state._equipSlot || 'weapon');
+    if (!item) { closePick(); return; }
+    const src = ((pick.kind === 'main' ? item.main : item.secondary) || []).slice();
+    src[pick.idx] = stat;
+    const cleaned = [];
+    for (let i = 0; i < src.length; i++) if (src[i] != null) cleaned.push(src[i]);
+    if (pick.kind === 'main') item.main = cleaned; else item.secondary = cleaned;
+    eqReplaceItem(state._equipSlot || 'weapon', item);
+    closePick();
+    renderEquipBoard(); renderEquipDetail();
+    recomputeAll();
+  }
+
+  /* ---------- 视图 / 页签 ---------- */
+  function setEqPane(pane) {
+    state._eqPane = pane || 'affix';
+    $$('#eqDetailTabs [data-eqp]').forEach(b => b.classList.toggle('on', b.dataset.eqp === state._eqPane));
+    $$('#page-gear .eqpane').forEach(p => p.classList.toggle('on', p.id === 'eqp-' + state._eqPane));
+  }
+
+  function setEqView(view) {
+    state._eqView = view || 'board';
+    $$('#eqTabs [data-eqview]').forEach(b => b.classList.toggle('on', b.dataset.eqview === state._eqView));
+    $$('#page-gear .eqview').forEach(v => v.classList.toggle('on', v.id === 'eqview-' + state._eqView));
+    if (state._eqView === 'gains') safeRun('词条收益', renderGearGains);
+    if (state._eqView === 'tools') {
+      safeRun('宝石汇总', renderGemSummary);
+      safeRun('换算器', renderAffixLab);
+    }
+  }
+
+  function selectEqSlot(key) {
+    state._equipSlot = key;
+    const map = { ring1: 'ring', ring2: 'ring' };
+    state.slot = map[key] || key;
+    state._gearKey = null;
+    state._eqContrib = null; state._eqGain = null;
+    state._legQuery = '';
+    txt('#phSlot', eqDef(key).name);
+    renderEquipBoard();
+    renderEquipDetail();
+  }
+
+  /* ---------- 词条收益（重活，只在打开这个视图时算） ---------- */
+  function renderGearGains() {
     const tabs = $('#slotTabs');
     if (tabs) {
-      tabs.innerHTML = '';
       const seen = {};
+      tabs.innerHTML = '';
       SLOTS.forEach(([k, n]) => {
         if (seen[k]) return; seen[k] = 1;
-        const label = k === 'ring' ? '戒指' : n;
-        const b = el('button', 'subtab' + (state.slot === k ? ' on' : ''), label);
-        b.onclick = () => { state.slot = k; safeRun('装备页', renderGear); };
+        const b = el('button', 'subtab' + (state.slot === k ? ' on' : ''), k === 'ring' ? '戒指' : n);
+        b.onclick = () => {
+          state.slot = k;
+          state._equipSlot = k === 'ring' ? 'ring1' : k;   // 与装备栏选中保持一致
+          state._gearKey = null;
+          safeRun('词条收益', renderGearGains);
+        };
         tabs.appendChild(b);
       });
     }
-    const eqSel = eqDef(state._equipSlot || 'weapon');
-    txt('#phSlot', hasGearBuild() ? eqSel.name : '旧版汇总');
-
     const key = state.classKey + state.slot + state.element + state.primaryType + JSON.stringify(state.gear)
       + JSON.stringify(state.talents) + JSON.stringify(state.runeSlots) + state.legendaries.join();
     if (state._gearKey !== key) {
@@ -2034,7 +2076,6 @@
           if (sl === 'back') return;   // 披风纯外观，不参与词条
           const rr = E.rankAffixes(Object.assign(cfg(), { slot: sl }), { duration: 40, lite: true });
           perSlot[sl] = rr.list[0];
-          if (sl === 'ring') state._ringTop = rr.list.slice(0, 2);
         });
         state._slotBest = perSlot;
         state._gearKey = key;
@@ -2058,7 +2099,18 @@
       $('#affixRank').innerHTML = html;
     }
     txt('#phBestAffix', list[0] ? list[0].name + ' +' + list[0].delta.toFixed(2) + '%' : '—');
-    txt('#gearHint', '点击上方部位切换 · 每次只加一条 ilvl700 传奇中值词条');
+    txt('#gearHint', '在 ' + (state.slot === 'ring' ? '戒指' : (SLOTS.find(s => s[0] === state.slot) || [])[1] || state.slot)
+      + ' 部位追加一条 ilvl700 传奇中值词条');
+
+    const labels = {};
+    SLOTS.forEach(([k, n]) => { if (!labels[k]) labels[k] = k === 'ring' ? '戒指' : n; });
+    const best = $('#slotBest');
+    if (best) {
+      best.innerHTML = Object.keys(labels).filter(k => k !== 'back').map(k => {
+        const top = (state._slotBest || {})[k];
+        return `<div><span>${labels[k]}</span><b>${top ? legEsc(top.name) + ' +' + top.delta.toFixed(2) + '%' : '—'}</b></div>`;
+      }).join('');
+    }
 
     const agg = (state._gearBase || (state._result || {})).agg || {};
     if ($('#gearSummary')) {
@@ -2071,6 +2123,155 @@
         <div class="field"><label>对易伤</label><span class="num">${(1 + (vs.vulnerable || 0) / 100).toFixed(2)}×</span></div>
         <div class="note" style="margin-top:10px">当前最欠的乘区决定下一条词条的价值。若某项已超过 3×，同数值的边际收益会明显下降。</div>`;
     }
+  }
+
+  function renderGear() {
+    if (!state._eqView) state._eqView = 'board';
+    if (!state._eqPane) state._eqPane = 'affix';
+    $$('#eqTabs [data-eqview]').forEach(b => b.classList.toggle('on', b.dataset.eqview === state._eqView));
+    $$('#page-gear .eqview').forEach(v => v.classList.toggle('on', v.id === 'eqview-' + state._eqView));
+    txt('#phSlot', hasGearBuild() ? eqDef(state._equipSlot || 'weapon').name : '旧版汇总');
+
+    safeRun('装备栏', renderEquipBoard);
+    safeRun('单件详情', renderEquipDetail);
+    safeRun('宝石汇总', renderGemSummary);
+    safeRun('换算器', renderAffixLab);
+
+    if (hasGearBuild()) {
+      const b = eqBuild();
+      const il = $('#eqIlvl'), ro = $('#eqRoll');
+      if (il && document.activeElement !== il) il.value = b.ilvl || 700;
+      if (ro && document.activeElement !== ro) ro.value = String(b.roll || 1);
+      const sum = $('#eqSummary');
+      if (sum) {
+        const t = eqTotals();
+        const eleMax = Math.max(0, ...Object.keys(t.ele || {}).map(k => Number(t.ele[k]) || 0));
+        sum.textContent = `主属性 ${Math.round(Number(t.main) || 0)} · 暴击 ${(Number(t.cc) || 0).toFixed(1)}% · `
+          + `暴伤 ${Math.round(Number(t.cd) || 0)}% · 元素最高 +${Math.round(eleMax)}%`;
+      }
+    }
+
+    if (state._eqView === 'gains') safeRun('词条收益', renderGearGains);
+    else {
+      const top = (state._slotBest || {})[state.slot];
+      txt('#phBestAffix', top ? top.name + ' +' + top.delta.toFixed(2) + '%' : '—');
+    }
+  }
+
+  /* 装备页统一事件：视图、部位、页签、词条库、稀有度、传奇、宝石、批量 */
+  function bindGearPage() {
+    const page = $('#page-gear');
+    if (!page) return;
+
+    page.addEventListener('click', e => {
+      const t = e.target;
+      const viewBtn = t.closest('[data-eqview]');
+      if (viewBtn) { setEqView(viewBtn.dataset.eqview); return; }
+      const paneBtn = t.closest('[data-eqp]');
+      if (paneBtn) { setEqPane(paneBtn.dataset.eqp); return; }
+      const goBtn = t.closest('[data-eqpgo]');
+      if (goBtn) { setEqPane(goBtn.dataset.eqpgo); return; }
+      if (t.closest('[data-pickclose]') || t.id === 'eqPicker') { closePick(); return; }
+      if (t.closest('[data-pickclear]')) { applyPick(null); return; }
+      const opt = t.closest('[data-pickstat]');
+      if (opt) { applyPick(opt.dataset.pickstat === '' ? null : +opt.dataset.pickstat); return; }
+      const aff = t.closest('[data-pick]');
+      if (aff) { openAffixPicker(aff.dataset.pick, +aff.dataset.i); return; }
+      if (t.id === 'eqInit') {
+        state.gearBuild = defaultGearBuild(state.classKey);
+        state.gear = basePanel();
+        state._cache = {}; state._gearKey = null; state._affixCache = null; state._eqContrib = null; state._eqGain = null;
+        safeRun('同步控件', syncAllInputs);
+        recomputeAll();
+        toast('已生成 12 件传奇，角色页面板已重置为基础值');
+        return;
+      }
+      const slotBtn = t.closest('[data-eq-key]');
+      if (slotBtn) { selectEqSlot(slotBtn.dataset.eqKey); return; }
+      const rarBtn = t.closest('[data-eqrar]');
+      if (rarBtn) {
+        const item = eqItem(state._equipSlot || 'weapon');
+        if (!item) return;
+        eqReplaceItem(state._equipSlot || 'weapon', eqMakeItem(state._equipSlot || 'weapon', rarBtn.dataset.eqrar, item.ilvl, item.roll));
+        renderEquipBoard(); renderEquipDetail();
+        recomputeAll();
+        return;
+      }
+      const legBtn = t.closest('[data-leg-id]');
+      if (legBtn) { const L = legById(legBtn.dataset.legId); if (L) setLegendary(L, !legOn(L)); return; }
+      if (t.classList.contains('gem-clr')) { setGem(+t.dataset.slot, +t.dataset.idx, null, null, true); return; }
+      const act = t.closest('[data-eqact]');
+      if (act) {
+        const item = eqItem(state._equipSlot || 'weapon');
+        if (!item) return;
+        if (act.dataset.eqact === 'reroll') {
+          eqReplaceItem(state._equipSlot || 'weapon', eqMakeItem(state._equipSlot || 'weapon', item.rarity, item.ilvl, item.roll));
+        } else {
+          item.main = []; item.secondary = [];
+          eqReplaceItem(state._equipSlot || 'weapon', item);
+        }
+        renderEquipBoard(); renderEquipDetail();
+        recomputeAll();
+        return;
+      }
+      if (t.id === 'eqBatchApply') {
+        const b = eqBuild();
+        const v = Math.max(100, Math.min(1200, parseInt(($('#eqIlvl') || {}).value, 10) || 700));
+        const r = parseFloat(($('#eqRoll') || {}).value) || 1;
+        b.ilvl = v; b.roll = r;
+        b.slots.forEach(s => {
+          s.ilvl = v;
+          s.roll = (s.rarity === 'ancient' || s.rarity === 'blackMist') ? 1.15 : r;
+        });
+        state._cache = {}; state._gearKey = null; state._eqContrib = null; state._eqGain = null;
+        renderEquipBoard(); renderEquipDetail();
+        recomputeAll();
+        toast(`12 件已设为装分 ${v} · ${r > 1 ? '满掷' : '中值'}`);
+        return;
+      }
+      if (t.id === 'eqReset') {
+        state.gearBuild = defaultGearBuild(state.classKey);
+        state._cache = {}; state._gearKey = null; state._affixCache = null; state._eqContrib = null; state._eqGain = null;
+        renderEquipBoard(); renderEquipDetail();
+        recomputeAll();
+        toast('已恢复默认 12 件传奇');
+      }
+    });
+
+    page.addEventListener('input', e => {
+      if (e.target.id === 'eqPickSearch') {
+        state._eqPickQ = e.target.value;
+        renderAffixPickList();
+      } else if (e.target.id === 'legSearch') {
+        state._legQuery = e.target.value;
+        renderLegendList();
+      }
+    });
+
+    page.addEventListener('change', e => {
+      const t = e.target;
+      if (t.classList.contains('gem-fam')) { setGem(+t.dataset.slot, +t.dataset.idx, t.value || null); return; }
+      if (t.classList.contains('gem-lv')) { setGem(+t.dataset.slot, +t.dataset.idx, null, +t.value); return; }
+      if (t.id === 'eqIlvl' || t.id === 'eqRoll') return;   // 批量输入只改草稿，点按钮才应用
+      const item = eqItem(state._equipSlot || 'weapon');
+      if (!item) return;
+      if (t.id === 'eqItemName') {
+        item.type = String(t.value || '').trim().slice(0, 16);
+      } else if (t.id === 'eqDivine') {
+        item.divineId = t.value;
+      } else if (t.id === 'eqRollItem') {
+        item.roll = parseFloat(t.value) || 1;
+      } else if (t.id === 'eqIlvlItem') {
+        item.ilvl = Math.max(100, Math.min(1200, parseInt(t.value, 10) || 700));
+      } else return;
+      eqReplaceItem(state._equipSlot || 'weapon', item);
+      renderEquipBoard(); renderEquipDetail();
+      recomputeAll();
+    });
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && state._eqPick) closePick();
+    });
   }
 
   /* ------------------------------------------------------------ 伤害计算（一期） */
@@ -4233,8 +4434,7 @@
     // 2) 绑定交互（绑定早于恢复，恢复后控件自然同步）
     safeRun('角色面板', bindCharacter);
     safeRun('角色子标签', bindCharTabs);
-    safeRun('传奇筛选', bindLegTools);
-    safeRun('装备棋盘事件', bindEquipBoard);
+    safeRun('装备页事件', bindGearPage);
     safeRun('符文工具', bindRuneTools);
     safeRun('天赋', bindTalents);
     safeRun('最优解', bindSolver);

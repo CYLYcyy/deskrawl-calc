@@ -147,36 +147,6 @@ main{padding-top:22px}
 .bcard .bops button:hover{color:var(--gold2);border-color:var(--gold3)}
 .bcard .bops button.del{flex:none;padding:4px 8px}
 .bcard .bops button.del:hover{color:var(--red2);border-color:#7a3226}
-/* 传奇特效：当前佩戴总览 + 可读选择列表 */
-.legpicker{display:grid;grid-template-columns:300px 1fr;gap:14px;align-items:start}
-@media(max-width:1100px){.legpicker{grid-template-columns:1fr}}
-.legworn{border:1px solid var(--line);background:#0f0d0a;padding:10px 11px;position:sticky;top:8px}
-@media(max-width:1100px){.legworn{position:static}}
-.legwornhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:9px}
-.legwornhead b{font-size:11.5px;color:var(--gold2);font-weight:600;letter-spacing:.6px}
-.legwornhead span{font-size:10px;color:var(--dim)}
-.legwornlist{display:flex;flex-direction:column;gap:6px;max-height:560px;overflow:auto;padding-right:3px}
-.legwornitem{border:1px solid var(--line);background:#0a0806;padding:7px 9px}
-.legwornitem.empty{color:var(--dim);font-size:10.5px;line-height:1.8;text-align:center;border-style:dashed}
-.legwornitem .wi{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.legwornitem .ws{font-size:9.5px;color:var(--dim);letter-spacing:.5px}
-.legwornitem .wc{font-size:9px;letter-spacing:.3px}
-.legwornitem .wc.official{color:#7ba05b}
-.legwornitem .wc.modeled{color:#c9a24d}
-.legwornitem .wc.none{color:#6b6255}
-.legwornitem .wn{font-size:11.5px;color:var(--text);line-height:1.5;margin-top:2px;word-break:break-all}
-.legwornitem .wn b{font-weight:600;color:var(--gold2)}
-.legwornitem .we{font-size:10px;color:var(--muted);line-height:1.5;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.legwornitem .wact{margin-top:6px;background:none;border:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:10px;padding:2px 8px;cursor:pointer;transition:.14s}
-.legwornitem .wact:hover{color:var(--red2);border-color:#7a3226}
-.legwornempty{font-size:10px;color:var(--dim);line-height:1.7;border-top:1px dashed var(--line);padding-top:8px;margin-top:2px}
-.legchoose{min-width:0}
-.legslottabs{display:flex;gap:4px;flex-wrap:wrap;margin:9px 0 8px}
-.legslotbtn{background:#0d0b08;border:1px solid var(--line);color:var(--muted);font-family:inherit;font-size:10.5px;padding:4px 8px;cursor:pointer;transition:.14s}
-.legslotbtn:hover{border-color:var(--gold3);color:var(--gold2)}
-.legslotbtn.on{border-color:var(--gold3);color:var(--gold2);background:rgba(201,162,77,.08)}
-.legslotbtn .cnt{font-size:9px;color:var(--dim);margin-left:4px}
-.legslotbtn.on .cnt{color:var(--gold3)}
 .saveitem .ops{position:absolute;top:8px;right:8px;display:flex;gap:4px;opacity:.3;transition:.14s}
 .saveitem:hover .ops{opacity:1}
 .saveitem .ops button{background:#0a0806;border:1px solid var(--line2);color:var(--muted);font-size:10px;padding:2px 6px;cursor:pointer;font-family:inherit}
@@ -693,48 +663,143 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .rune-option .ro-b{font-size:9px;color:var(--gold3);border:1px solid var(--line2);padding:0 4px;white-space:nowrap}
 .rune-option .ro-d{font-size:9.5px;color:var(--muted);line-height:1.5;margin-top:3px;min-height:29px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
-/* ---- 装备页：游戏式 12 部位面板 ---- */
-.gear-toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px;padding-bottom:10px;border-bottom:1px dashed var(--line)}
-.gear-toolbar label{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted)}
-.gear-toolbar .dim{font-size:10px;margin-left:auto}
-.gear-toolbar input,.gear-toolbar select{background:#0c0a08;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:11px;padding:4px 6px;outline:none}
-.gear-toolbar input:focus,.gear-toolbar select:focus{border-color:var(--gold3)}
-.gear-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-@media(max-width:1100px){.gear-board{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:700px){.gear-board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ---- 装备页：装备栏 + 单件详情 + 词条库 ---- */
+.eqtabs{display:flex;gap:2px;border:1px solid var(--line);background:#0b0906;padding:3px;margin-bottom:14px;width:max-content;max-width:100%;overflow:auto}
+.eqtabs button{background:none;border:1px solid transparent;color:var(--muted);font-family:inherit;font-size:11.5px;padding:6px 16px;cursor:pointer;transition:.14s;white-space:nowrap}
+.eqtabs button:hover{color:var(--gold2)}
+.eqtabs button.on{background:linear-gradient(150deg,#241b0f,#14100a);border-color:var(--gold3);color:var(--gold2)}
+.eqview{display:none}
+.eqview.on{display:block}
+.eq-wrap{display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:16px;align-items:start}
+@media(max-width:1180px){.eq-wrap{grid-template-columns:1fr}}
+.eq-detail{position:sticky;top:10px}
+@media(max-width:1180px){.eq-detail{position:static}}
+
+.eq-doll{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
+  grid-template-areas:"helm weapon neck" "shoulder figure ring1" "chest figure ring2" "gloves figure back" "belt pants boots"}
+@media(max-width:900px){.eq-doll{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-areas:none}}
+.eq-figure{grid-area:figure;border:1px solid var(--line);background:radial-gradient(circle at 50% 32%,rgba(201,162,77,.11),#0a0806 72%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;padding:10px 8px}
+@media(max-width:900px){.eq-figure{display:none}}
+.eq-figure svg{width:58px;height:58px;opacity:.9}
+.eq-figure .fg-cls{font-size:13px;color:var(--gold2);letter-spacing:2px}
+.eq-figure .fg-meta{font-size:9.5px;color:var(--dim);line-height:1.7}
+
+.eq-slot{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;cursor:pointer;font-family:inherit;color:var(--text);
+  border:1px solid var(--line);border-left:2px solid var(--line2);background:linear-gradient(150deg,#141009,#0b0906);padding:8px 9px 7px;min-height:112px;transition:.14s}
+.eq-slot:hover{border-color:var(--line2);transform:translateY(-1px)}
+.eq-slot.on{border-color:var(--gold3);background:linear-gradient(150deg,#241b0e,#100c08);box-shadow:0 0 0 1px rgba(201,162,77,.15) inset}
+.eq-slot[data-eq-key="helm"]{grid-area:helm}.eq-slot[data-eq-key="weapon"]{grid-area:weapon}.eq-slot[data-eq-key="neck"]{grid-area:neck}
+.eq-slot[data-eq-key="shoulder"]{grid-area:shoulder}.eq-slot[data-eq-key="ring1"]{grid-area:ring1}.eq-slot[data-eq-key="ring2"]{grid-area:ring2}
+.eq-slot[data-eq-key="chest"]{grid-area:chest}.eq-slot[data-eq-key="gloves"]{grid-area:gloves}.eq-slot[data-eq-key="back"]{grid-area:back}
+.eq-slot[data-eq-key="belt"]{grid-area:belt}.eq-slot[data-eq-key="pants"]{grid-area:pants}.eq-slot[data-eq-key="boots"]{grid-area:boots}
+@media(max-width:900px){.eq-slot{grid-area:auto!important}}
+.eq-slot[data-rar="legendary"],.eq-slot[data-rar="ancient"]{border-left-color:#c9a24d}
+.eq-slot[data-rar="blackMist"]{border-left-color:#8a5fc0}
+.eq-slot[data-rar="divine"],.eq-slot[data-rar="ancientDivine"]{border-left-color:#6f9a72}
+.eq-slot .es-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+.eq-slot .es-slot{font-size:9px;letter-spacing:1.2px;color:var(--dim)}
+.eq-slot .es-il{font-size:9px;color:var(--dim);font-variant-numeric:tabular-nums}
+.eq-slot .es-name{font-size:11.5px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eq-slot[data-rar="legendary"] .es-name,.eq-slot[data-rar="ancient"] .es-name{color:var(--gold2)}
+.eq-slot .es-aff{display:flex;flex-direction:column;gap:1px;margin-top:2px}
+.eq-slot .es-aff i{font-style:normal;display:flex;justify-content:space-between;gap:6px;font-size:9.5px;color:var(--muted);line-height:1.5}
+.eq-slot .es-aff i b{font-weight:600;color:#cbb37a;font-variant-numeric:tabular-nums}
+.eq-slot .es-aff i.sub{color:#8a8071}
+.eq-slot .es-aff i.more{color:var(--dim);justify-content:flex-start}
+.eq-slot .es-empty{font-size:9.5px;color:var(--dim);line-height:1.6;margin-top:2px}
+.eq-slot .es-badge{position:absolute;right:7px;bottom:6px;font-size:8.5px;letter-spacing:.6px;color:#d8b766;border:1px solid #5c4826;background:#1b1509;padding:0 4px;line-height:1.5}
+.eq-totals{display:flex;flex-wrap:wrap;gap:5px 18px;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line)}
+.eq-totals span{font-size:10px;color:var(--dim)}
+.eq-totals b{color:var(--gold2);font-weight:600;font-variant-numeric:tabular-nums;margin-left:3px}
+.eq-totals .dim{font-size:10px}
+
+.eqdtabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:12px}
+.eqdtabs button{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-family:inherit;font-size:11px;padding:6px 12px;cursor:pointer;transition:.14s}
+.eqdtabs button:hover{color:var(--gold2)}
+.eqdtabs button.on{color:var(--gold2);border-bottom-color:var(--gold3)}
+.eqpane{display:none}
+.eqpane.on{display:block}
+
+.eqd-sec{margin-bottom:14px}
+.eqd-sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:7px}
+.eqd-sec-h span{font-size:9.5px;letter-spacing:1px;color:var(--dim)}
+.eqd-sec-h em{font-style:normal;font-size:9.5px;color:var(--dim)}
+.eqd-name{font-size:13px;color:var(--gold2);line-height:1.4;word-break:break-all}
+.eqd-sub{font-size:10px;color:var(--muted);line-height:1.75;margin-top:3px}
+.eqd-sub b{color:var(--gold2);font-variant-numeric:tabular-nums}
+.eqrars{display:flex;flex-wrap:wrap;gap:4px}
+.eqrars button{background:#0c0a07;border:1px solid var(--line);color:var(--muted);font-family:inherit;font-size:10.5px;padding:4px 9px;cursor:pointer;transition:.12s}
+.eqrars button:hover{border-color:var(--gold3);color:var(--gold2)}
+.eqrars button.on{border-color:var(--gold3);color:var(--gold2);background:rgba(201,162,77,.09)}
+.eqd-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.eqd-fields label{display:flex;flex-direction:column;gap:4px;font-size:9.5px;color:var(--dim)}
+.eqd-fields input,.eqd-fields select{background:#0c0a08;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:11px;padding:5px 7px;outline:none;width:100%}
+.eqd-fields input:focus,.eqd-fields select:focus{border-color:var(--gold3)}
+.eq-select{width:100%;background:#0c0a08;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:11px;padding:6px 8px;outline:none}
+.eq-select:focus{border-color:var(--gold3)}
+.eq-gem{display:flex;align-items:center;gap:6px;margin-bottom:6px}
+.eq-gem .eg-i{flex:none;width:34px;font-size:9px;color:var(--dim)}
+.eq-gem select{flex:1;min-width:0;background:#0c0a08;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:10.5px;padding:4px 6px;outline:none}
+.eq-gem select:focus{border-color:var(--gold3)}
+.eq-gem .gem-clr{flex:none;background:#0c0a07;border:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:11px;padding:2px 7px;cursor:pointer}
+.eq-gem .gem-clr:hover{color:var(--red2);border-color:#7a3226}
+.eq-aff{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font-family:inherit;cursor:pointer;
+  border:1px solid var(--line);background:#0c0a07;color:var(--text);padding:7px 9px;margin-bottom:5px;transition:.12s}
+.eq-aff:hover{border-color:var(--gold3);background:#14100a}
+.eq-aff .ea-i{flex:none;width:32px;font-size:9px;letter-spacing:.6px;color:var(--dim)}
+.eq-aff .ea-n{flex:1;min-width:0;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eq-aff .ea-v{flex:none;font-size:11.5px;color:var(--gold2);font-variant-numeric:tabular-nums}
+.eq-aff .ea-e{flex:none;font-size:9px;color:var(--dim);border-left:1px solid var(--line);padding-left:7px}
+.eq-aff.sub .ea-n{color:var(--muted)}
+.eq-aff.empty .ea-n{color:var(--dim)}
+.eq-chips{display:flex;flex-wrap:wrap;gap:5px}
+.eq-chip{border:1px solid var(--line);background:#0c0a07;padding:3px 7px;font-size:10px;color:var(--muted)}
+.eq-chip b{color:#cbb37a;font-weight:600;font-variant-numeric:tabular-nums}
+.eqd-foot{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px dashed var(--line)}
+.eqd-foot button{background:#0c0a07;border:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:10.5px;padding:4px 10px;cursor:pointer;transition:.12s}
+.eqd-foot button:hover{border-color:var(--gold3);color:var(--gold2)}
+
+.eqpick{position:fixed;inset:0;z-index:120;background:rgba(4,3,2,.74);display:flex;align-items:center;justify-content:center;padding:24px}
+.eqpick[hidden]{display:none}
+.eqpick-card{width:min(720px,100%);max-height:min(80vh,760px);display:flex;flex-direction:column;background:#0e0b08;border:1px solid var(--gold3);box-shadow:0 24px 60px rgba(0,0,0,.65)}
+.eqpick-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
+.eqpick-h b{font-size:12px;color:var(--gold2);font-weight:600}
+.eqpick-h button{background:none;border:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:12px;width:22px;height:22px;cursor:pointer;line-height:1}
+.eqpick-h button:hover{border-color:var(--gold3);color:var(--gold2)}
+.eqpick input[type=search]{margin:11px 14px 2px;background:#0a0806;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:12px;padding:7px 9px;outline:none}
+.eqpick input[type=search]:focus{border-color:var(--gold3)}
+.eqpick-body{overflow:auto;padding:6px 14px 12px}
+.eqpg{margin-bottom:9px}
+.eqpg-h{font-size:9.5px;letter-spacing:1px;color:var(--dim);margin:8px 0 5px}
+.eqpg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:5px}
+.eqopt{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--line);background:#0c0a07;color:var(--muted);
+  font-family:inherit;font-size:11px;padding:6px 8px;cursor:pointer;text-align:left;transition:.12s}
+.eqopt:hover{border-color:var(--gold3);color:var(--gold2)}
+.eqopt.on{border-color:var(--gold3);background:#1c150b;color:var(--gold2)}
+.eqopt[disabled]{opacity:.38;cursor:not-allowed}
+.eqopt b{font-weight:600;color:#cbb37a;font-variant-numeric:tabular-nums}
+.eqopt .rec{font-size:8.5px;color:#7ba05b;margin-left:4px}
+.eqpick-f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line)}
+.eqpick-f button{background:#0c0a07;border:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:10.5px;padding:4px 10px;cursor:pointer}
+.eqpick-f button:hover{border-color:#7a3226;color:var(--red2)}
+.eqpick-f .dim{font-size:9.5px}
+
+.eq-search{width:100%;background:#0a0806;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:11px;padding:6px 8px;outline:none;margin-bottom:6px}
+.eq-search:focus{border-color:var(--gold3)}
+.eq-best{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
+.eq-best>div{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--line);background:#0c0a07;padding:6px 9px;font-size:10.5px;color:var(--muted)}
+.eq-best b{color:var(--gold2);font-weight:600;font-variant-numeric:tabular-nums}
+
+.eq-batch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.eq-batch label{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted)}
+.eq-batch input,.eq-batch select{background:#0c0a08;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:11px;padding:4px 6px;outline:none}
+.eq-batch input:focus,.eq-batch select:focus{border-color:var(--gold3)}
+.eq-batch .dim{font-size:10px;color:var(--dim)}
+
 .gear-init{border:1px dashed var(--gold3);background:rgba(201,162,77,.05);padding:16px 18px;line-height:1.8}
 .gear-init b{display:block;font-size:12.5px;color:var(--gold2);margin-bottom:6px}
 .gear-init p{font-size:11px;color:var(--muted);margin:0 0 12px;max-width:720px}
-.gear-slot{position:relative;display:flex;flex-direction:column;gap:3px;text-align:left;border:1px solid var(--line);
-  border-left:2px solid var(--line2);background:linear-gradient(150deg,#141009,#0b0906);padding:9px 10px;min-height:104px;
-  cursor:pointer;font-family:inherit;color:var(--text);transition:.14s}
-.gear-slot:hover{border-color:var(--line2);transform:translateY(-1px)}
-.gear-slot.on{border-color:var(--gold3);background:linear-gradient(150deg,#221a0e,#100c08);box-shadow:0 0 0 1px rgba(201,162,77,.12) inset}
-.gear-slot.r-legendary,.gear-slot.r-ancient{border-left-color:#c9a24d}
-.gear-slot.r-blackMist{border-left-color:#8a5fc0}
-.gear-slot.r-divine,.gear-slot.r-ancientDivine{border-left-color:#6f9a72}
-.gear-slot.r-uncommon{border-left-color:#5a7fa8}.gear-slot.r-rare{border-left-color:#a8912f}.gear-slot.r-common{border-left-color:#6b6255}
-.gear-slot .gs-slot{font-size:9px;letter-spacing:1.4px;color:var(--dim)}
-.gear-slot .gs-name{font-size:12px;line-height:1.4;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gear-slot.r-legendary .gs-name,.gear-slot.r-ancient .gs-name{color:var(--gold2)}
-.gear-slot .gs-affix{font-size:9.5px;color:var(--muted);line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.gear-slot .gs-meta{font-size:9px;color:var(--dim);margin-top:auto}
-.gear-slot .gs-dot{position:absolute;right:8px;top:9px;width:5px;height:5px;border-radius:50%;background:var(--gold);box-shadow:0 0 6px rgba(201,162,77,.9)}
-.gear-editor{margin-top:12px;border:1px solid var(--line);background:#0f0d0a;padding:12px 13px}
-.gear-editor .ge-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
-.gear-editor .ge-h b{font-size:12px;color:var(--gold2);letter-spacing:1px}
-.gear-editor .ge-h span{font-size:10px;color:var(--dim)}
-.gear-editor .ge-grid{display:grid;grid-template-columns:280px 1fr;gap:18px}
-@media(max-width:820px){.gear-editor .ge-grid{grid-template-columns:1fr;gap:10px}}
-.ge-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
-.ge-row label{width:62px;flex:none;font-size:10.5px;color:var(--dim)}
-.ge-row select,.ge-row input{flex:1;min-width:0;background:#0c0a08;border:1px solid var(--line2);color:var(--text);
-  font-family:inherit;font-size:11px;padding:5px 7px;outline:none}
-.ge-row select:focus,.ge-row input:focus{border-color:var(--gold3)}
-.ge-inline{display:flex;align-items:center;gap:8px;flex:1;min-width:0;font-size:10.5px}
-.ge-inline .dim{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ge-foot{display:flex;align-items:center;gap:12px;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line);flex-wrap:wrap}
-.ge-foot .dim{font-size:9.5px;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -1221,101 +1286,126 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   <section class="page" id="page-gear">
     <div class="pagehead">
       <h2>装备</h2>
-      <div class="desc">12 部位默认装满 · 逐件选稀有度与词条 · 传奇特效按部位佩戴</div>
+      <div class="desc">左边点部位，右边改这一件：词条、传奇特效、宝石都在同一张卡里</div>
       <div class="aside">
         <span class="kv"><span class="k">当前部位</span><span class="v" id="phSlot">—</span></span>
         <span class="kv"><span class="k">传奇</span><span class="v" id="phLegCount">—</span></span>
         <span class="kv"><span class="k">最高收益</span><span class="v" id="phBestAffix">—</span></span>
       </div>
     </div>
-    <div class="panel" style="margin-bottom:16px">
-      <div class="ph"><h3>12 部位装备</h3><div class="hint" id="equipBoardHint">默认传奇 · 4 主 + 1 副 · 披风纯外观</div></div>
-      <div class="pb">
-        <div class="gear-toolbar">
-          <label>全局装分 <input type="number" id="eqIlvl" min="100" max="1200" step="10" style="width:80px"></label>
-          <label>全局掷骰 <select id="eqRoll"><option value="1">中值</option><option value="1.15">满掷</option></select></label>
-          <button class="btn ghost" id="eqReset">恢复默认 12 件</button>
-          <span class="dim" id="eqSummary">—</span>
+
+    <div class="eqtabs" id="eqTabs" role="tablist" aria-label="装备页分区">
+      <button type="button" data-eqview="board" class="on" role="tab">装备栏</button>
+      <button type="button" data-eqview="gains" role="tab">词条收益</button>
+      <button type="button" data-eqview="tools" role="tab">批量与换算</button>
+    </div>
+
+    <!-- ---------- 装备栏 ---------- -->
+    <div class="eqview on" id="eqview-board">
+      <div class="eq-wrap">
+        <div class="panel">
+          <div class="ph"><h3>12 部位</h3><div class="hint" id="equipBoardHint">默认传奇装满 · 点部位改这一件</div></div>
+          <div class="pb">
+            <div class="eq-doll" id="equipBoard"></div>
+            <div class="eq-totals" id="eqTotals"></div>
+          </div>
         </div>
-        <div class="gear-board" id="equipBoard"></div>
-        <div class="gear-editor" id="equipEditor"></div>
+        <div class="panel eq-detail">
+          <div class="ph"><h3 id="eqDetailTitle">—</h3><div class="hint" id="eqDetailHint">—</div></div>
+          <div class="pb">
+            <div class="eqdtabs" id="eqDetailTabs">
+              <button type="button" data-eqp="affix" class="on">词条</button>
+              <button type="button" data-eqp="legend">传奇特效</button>
+              <button type="button" data-eqp="gem">宝石</button>
+            </div>
+            <div class="eqpane on" id="eqp-affix"></div>
+            <div class="eqpane" id="eqp-legend"></div>
+            <div class="eqpane" id="eqp-gem"></div>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="panel" style="margin-bottom:16px">
-      <div class="ph"><h3>传奇特效</h3><div class="hint" id="legIconCount">按部位佩戴 · 名称与效果直接核对</div></div>
-      <div class="pb">
-        <div class="legpicker">
-          <div class="legworn">
-            <div class="legwornhead"><b>当前佩戴</b><span id="legWornCount">—</span></div>
-            <div class="legwornlist" id="legWornList"></div>
-          </div>
-          <div class="legchoose">
-            <div class="legtools">
-              <input type="search" id="legSearch" placeholder="搜索名称或效果，如 暴击、护胫、火焰">
-              <div class="seg" id="legFilter" style="max-width:330px">
-                <button data-lf="all" class="on">全部</button>
-                <button data-lf="on">已佩戴</button>
-                <button data-lf="official">官方</button>
-                <button data-lf="modeled">折算</button>
+
+    <!-- ---------- 词条收益 ---------- -->
+    <div class="eqview" id="eqview-gains">
+      <div class="panel" style="margin-bottom:16px">
+        <div class="ph"><h3>这个词条值多少</h3><div class="hint" id="gearHint">在当前面板下，追加一条 ilvl700 传奇中值词条的提升</div></div>
+        <div class="pb">
+          <div class="subtabs" id="slotTabs"></div>
+          <div class="grid2" style="grid-template-columns:1fr 340px">
+            <div id="affixRank"></div>
+            <div>
+              <div class="note" style="margin-bottom:12px">
+                伤害是乘法结构：<b>主属性 × 元素 × 类型 × 暴击 × 条件</b>。
+                收益最高的词条，永远是当前乘区里最“欠”的那一项。堆到同一条上会稀释。
               </div>
+              <div id="gearSummary"></div>
             </div>
-            <div class="legslottabs" id="legSlotTabs"></div>
-            <div id="legList" class="leglist gear-leglist"></div>
           </div>
-        </div>
-        <div class="note" style="font-size:10.5px;line-height:1.7;margin-top:10px">绿色=官方数值，金色=需覆盖率折算；同部位只能带 1 件（戒指 2 件），点「替换」会顶掉该部位旧件。已佩戴条目始终排在最前。</div>
-      </div>
-    </div>
-    <div class="panel" style="margin-bottom:16px">
-      <div class="ph"><h3>词条边际收益</h3><div class="hint" id="gearHint">在当前面板下，追加一条 ilvl700 传奇中值词条的提升</div></div>
-      <div class="pb">
-        <div class="subtabs" id="slotTabs"></div>
-        <div class="grid2" style="grid-template-columns:1fr 340px">
-          <div id="affixRank"></div>
-          <div>
-            <div class="note" style="margin-bottom:12px">
-              伤害是乘法结构：<b>主属性 × 元素 × 类型 × 暴击 × 条件</b>。
-              收益最高的词条，永远是当前乘区里最“欠”的那一项。堆到同一条上会稀释。
-            </div>
-            <div id="gearSummary"></div>
-          </div>
+          <div class="note" style="margin-top:12px;font-size:10.5px">单条孤立试算，未计部位竞争；数值取 ilvl700 传奇中值。要按你自己的装分 × 稀有度算，去「批量与换算」。</div>
         </div>
       </div>
-    </div>
-    <div class="panel" style="margin-bottom:16px" id="gemPanel">
-      <div class="ph"><h3>宝石镶嵌</h3><div class="hint">真源 GemData：武器槽元素伤进元素加算池 · 护甲槽主属性 · 饰品槽减伤（不进 DPS）· L30 开放
-        <button id="gemSolve" class="hbtn" style="margin-left:10px;padding:3px 10px" title="按当前构筑逐孔试算 DPS，自动选最优家族与品级">⚡ 一键最优镶嵌</button>
-        <span id="gemSolveHint" style="margin-left:6px"></span></div></div>
-      <div class="pb">
-        <div id="gemSlots" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px"></div>
-        <div id="gemSummary" style="margin-top:14px"></div>
+      <div class="panel">
+        <div class="ph"><h3>各部位最优词条</h3><div class="hint">一个部位只能装一条同名词条时，优先补哪个</div></div>
+        <div class="pb"><div class="eq-best" id="slotBest"></div></div>
       </div>
     </div>
-    <div class="panel" style="margin-bottom:16px">
-      <div class="ph"><h3>装分 × 稀有度 → 词条数值</h3><div class="hint">按 AffixMath 反编译系数实时换算<span class="minispin" id="agBusy"></span></div></div>
-      <div class="pb">
-        <div class="grid2" style="grid-template-columns:1fr 320px">
-          <div>
-            <div class="fieldgrid">
-              <div class="field"><label>装分（ilvl）</label><div class="val"><input type="number" id="agIlvl" min="100" max="1200" step="10" style="width:80px"></div></div>
-              <div class="field"><label>稀有度</label><div class="val"><select id="agRarity" style="max-width:130px">
-                <option value="common">普通</option><option value="uncommon">优秀</option><option value="rare">稀有</option>
-                <option value="legendary" selected>传奇</option><option value="blackMist">黑雾（850/满掷）</option><option value="divine">神圣（固定表）</option>
-              </select></div></div>
-              <div class="field"><label>掷骰档</label><div class="val"><select id="agRoll" style="max-width:110px"><option value="1">中值</option><option value="1.15">满掷</option></select></div></div>
-              <div class="field"><label>词条</label><div class="val"><select id="agStat" style="max-width:150px"></select></div></div>
-            </div>
-            <div class="note" style="margin-top:10px" id="agFormula">—</div>
+
+    <!-- ---------- 批量与换算 ---------- -->
+    <div class="eqview" id="eqview-tools">
+      <div class="panel" style="margin-bottom:16px">
+        <div class="ph"><h3>批量设置 12 件</h3><div class="hint">一次改全套，再逐件微调</div></div>
+        <div class="pb">
+          <div class="eq-batch">
+            <label>装分 <input type="number" id="eqIlvl" min="100" max="1200" step="10" style="width:84px"></label>
+            <label>掷骰 <select id="eqRoll"><option value="1">中值</option><option value="1.15">满掷</option></select></label>
+            <button type="button" class="btn gold" id="eqBatchApply">应用到全部 12 件</button>
+            <button type="button" class="btn ghost" id="eqReset">恢复默认 12 件</button>
+            <span class="dim" id="eqSummary">—</span>
           </div>
-          <div>
-            <div class="field"><label>该词条数值</label><span class="num gold" id="agValue" style="font-size:20px">—</span></div>
-            <div class="field"><label>中值 / 满掷</label><span class="num" id="agRange">—</span></div>
-            <div class="field"><label>4 主 + 1 副（同档）</label><span class="num" id="agSum">—</span></div>
-            <div class="note" style="margin-top:10px">百分比类词条显示的是游戏面板单位（如暴伤 67.2 即 67.2%）。</div>
+          <div class="note" style="margin-top:10px;font-size:10.5px">批量只改「装分 / 掷骰」，不动词条选择；单件仍可在「装备栏」里单独设。</div>
+        </div>
+      </div>
+      <div class="panel" style="margin-bottom:16px">
+        <div class="ph"><h3>宝石</h3><div class="hint">按部位镶嵌 · 武器槽元素伤进 DPS · 护甲槽主属性 · 饰品槽减伤（不进 DPS）</div></div>
+        <div class="pb">
+          <div class="inlinebtns" style="margin-bottom:12px">
+            <button type="button" class="btn gold" id="gemSolve" title="按当前构筑逐孔试算 DPS，自动选最优家族与品级">⚡ 一键最优镶嵌</button>
+            <span class="dim" id="gemSolveHint"></span>
+          </div>
+          <div id="gemSummary"></div>
+          <div class="note" style="margin-top:10px;font-size:10.5px">想逐孔改宝石，回「装备栏」选中对应部位，切到「宝石」页签。</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="ph"><h3>装分 × 稀有度 → 词条数值</h3><div class="hint">按 AffixMath 反编译系数实时换算<span class="minispin" id="agBusy"></span></div></div>
+        <div class="pb">
+          <div class="grid2" style="grid-template-columns:1fr 320px">
+            <div>
+              <div class="fieldgrid">
+                <div class="field"><label>装分（ilvl）</label><div class="val"><input type="number" id="agIlvl" min="100" max="1200" step="10" style="width:80px"></div></div>
+                <div class="field"><label>稀有度</label><div class="val"><select id="agRarity" style="max-width:150px">
+                  <option value="common">普通</option><option value="uncommon">优秀</option><option value="rare">稀有</option>
+                  <option value="legendary" selected>传奇</option><option value="blackMist">黑雾（850/满掷）</option><option value="divine">神圣（固定表）</option>
+                </select></div></div>
+                <div class="field"><label>掷骰档</label><div class="val"><select id="agRoll" style="max-width:110px"><option value="1">中值</option><option value="1.15">满掷</option></select></div></div>
+                <div class="field"><label>词条</label><div class="val"><select id="agStat" style="max-width:150px"></select></div></div>
+              </div>
+              <div class="note" style="margin-top:10px" id="agFormula">—</div>
+            </div>
+            <div>
+              <div class="field"><label>该词条数值</label><span class="num gold" id="agValue" style="font-size:20px">—</span></div>
+              <div class="field"><label>中值 / 满掷</label><span class="num" id="agRange">—</span></div>
+              <div class="field"><label>4 主 + 1 副（同档）</label><span class="num" id="agSum">—</span></div>
+              <div class="note" style="margin-top:10px">百分比类词条显示的是游戏面板单位（如暴伤 67.2 即 67.2%）。</div>
+            </div>
           </div>
         </div>
       </div>
     </div>
+
+    <!-- ---------- 词条选择器（浮层） ---------- -->
+    <div class="eqpick" id="eqPicker" hidden></div>
   </section>
 
   <!-- ================= 天赋 ================= -->
