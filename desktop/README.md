@@ -46,6 +46,17 @@ npm run exe                                    # desktop/
   环境里只校验「入口 + 产物配置 + 资源路径」，不打包、不下载 Electron。
 - 便携版首次启动会自解压到系统临时目录，比 `npm start` 稍慢；**未签名**，
   Windows SmartScreen 提示「未知发布者」属预期。
+- **重复打包务必校验前端版本**：前端更新后直接重打，electron-builder 可能输出
+  `skipped archiving — Archive file is up to date` 并复用旧的 `dist/*.nsis.7z`，把**上一版**
+  `deskrawl-lab.html` 打进 exe（本次就撞上了）。稳妥做法是先删掉 `dist/*.nsis.7z` 与旧 exe
+  再 `npm run exe`，生成后把 exe 里的前端提出来比对：
+
+  ```bash
+  7za e -so dist/DeskrawlLab.exe 'resources\deskrawl-lab.html' 2>/dev/null | sha256sum
+  sha256sum ../deskrawl-lab.html    # 两个 hash 必须一致
+  ```
+
+  `7za` 可用系统 7-Zip，或 `%LOCALAPPDATA%\electron-builder\Cache\7zip@1.0.0\*\bin\7za.exe`。
 
 ## 目录
 

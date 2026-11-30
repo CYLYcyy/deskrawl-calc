@@ -18,6 +18,11 @@
   未签名 / SmartScreen、重复打包撞批量删除保护时的处理）。
 - 产物 `dist/` 已 gitignore，exe 与 `win-unpacked/` 不进版本库；CI 只做零依赖静态校验，
   不打包、不下载 Electron。
+- **验收（实跑）**：`dist/DeskrawlLab.exe` 89 MB，PE 头 `MZ`/`PE` 有效；7z 归档 78 个文件
+  CRC 全过；`resources/app.asar` 含 `main.js` / `preload.js` / `bootstrap.js` / `package.json`；
+  用 7za 从 exe 提取 `resources/deskrawl-lab.html` 与当时根目录单文件 SHA-256 **逐位一致**。
+  中途发现 `skipped archiving` 会复用旧归档把旧前端打进 exe，已强制重建归档，并把
+  「重复打包必须校验 exe 内前端 hash」写进 README。
 
 ## Unreleased（新增 `desktop/` 子项目：Electron 桌面版）
 
