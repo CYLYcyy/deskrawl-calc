@@ -380,14 +380,6 @@
       const v = isFinite(raw) ? Math.max(0, Math.min(10, raw)) : 0;
       state.electroStacks = v; state._cache = {}; recomputeAll();
     });
-    const zm = $('#zoneMode');
-    if (zm) zm.addEventListener('click', e => {
-      const b = e.target.closest('button[data-zm]');
-      if (!b) return;
-      state._zoneMode = b.dataset.zm;
-      $$('#zoneMode button').forEach(x => x.classList.toggle('on', x === b));
-      if (state._result) safeRun('乘区面板', () => renderZones(state._result));
-    });
     const zr = $('#zElectroReset');
     if (zr) zr.onclick = () => { state.electroStacks = null; state._cache = {}; syncAllInputs(); recomputeAll(); toast('静电层数已回到自动推算'); };
     const bs = $('#brittleStacks');
@@ -904,7 +896,7 @@
     const single = state._zoneMode === 'single';
     const b = $('#hdScope');
     if (b) { b.textContent = single ? '单跳瞬时' : '周期期望'; b.classList.toggle('single', single); }
-    txt('#hdScopeHint', single ? '假设命中瞬间条件全开 · 不摊覆盖率' : '按场景时间占比加权');
+    txt('#hdScopeHint', single ? '逐项确认命中瞬间状态 · 不摊覆盖率' : '按场景时间占比加权');
     const n = pendingUnresolved();
     txt('#hdPendingCount', n);
     const pb = $('#btnPending');
@@ -1248,7 +1240,8 @@
 
     drawCastTimeline(r);
     drawMana(r);
-    renderZones(r);
+    // 技能轴页固定展示周期期望乘区，不受伤害计算页口径切换影响（单一验算入口在伤害计算页）
+    renderZones(r, { mode: 'cycle' });
   }
 
   /* ------------------------------------------------------------ 乘区验算 */
@@ -1759,8 +1752,9 @@
     });
     let hz;
     try { hz = E.hitZones(agg, ab, ctx); } catch (e) { showError('单跳乘区', e); return; }
+    const untouched = (state.singleMask == null || state.singleMask === 1023) && (state.singleCrit == null || state.singleCrit < 0);
     txt('#dmBig', fmt(hz.total)); txt('#dmUnit', '这一发');
-    txt('#dmBigLabel', ab.name + ' · 状态已确认');
+    txt('#dmBigLabel', ab.name + (untouched ? ' · 全开上限参照，请逐项核对' : ' · 按你确认的状态'));
     const box = $('#dmMeta');
     if (box) box.innerHTML = fieldHtml([
       ['技能', ab.name], ['命中段数', hz.hits + ' 段'],
@@ -1771,8 +1765,13 @@
     ]);
     renderZones(null, { zones: hz, box: '#dmZoneTable', hint: '#dmZoneHint', note: '#dmNote', mode: 'single' });
     const note = $('#dmNote');
-    if (note) note.innerHTML = `<div style="margin-bottom:6px;color:#e8cd8a">单跳口径（已确认：${hitStateNames()}）</div>
-      <div class="dim" style="font-size:10.5px;line-height:1.7">
+    if (note) note.innerHTML = (untouched
+      ? `<div style="margin-bottom:6px;color:#e6a23c">⚠ 当前为「全部条件全开」的上限参照——这不是你确认过的状态</div>
+         <div class="dim" style="font-size:10.5px;line-height:1.7;margin-bottom:8px">
+           请在左侧「单跳状态确认」里逐项核对：这一发命中瞬间，目标<b>真的</b>带易伤、处于精英/健康/受伤段吗？不成立的<b>取消勾选</b>，数字会随之变化。这里没有覆盖率。
+         </div>`
+      : `<div style="margin-bottom:6px;color:#e8cd8a">单跳口径（已确认：${hitStateNames()}）</div>`) +
+      `<div class="dim" style="font-size:10.5px;line-height:1.7">
         命中瞬间成立的状态：${hitStateNames()}；其余状态一律按 0 计，不摊任何覆盖率。
         静电 ${stacks} 层 × ${pendingVal('electroCoef')}%/层，静电 × 易伤按「${pendingMeta('takenMode').label}」计。
       </div>`;
@@ -3694,7 +3693,7 @@
       if (close) close.onclick = () => {
         bar.hidden = true;
         try { Store.setPref(PREF_ONBOARD, true); } catch (e) { }
-        toast('引导已关闭，需要时可从顶部「示例构筑」重新体验');
+        toast('引导已关闭，需要时可从顶部「上手引导」重新打开');
       };
       // 常驻示例入口：引导关闭后仍能从状态栏重新打开（兑现关闭提示的承诺）
       const demoBtn = $('#btnDemo');
@@ -3716,8 +3715,6 @@
       document.addEventListener('keydown', e => { if (e.key === 'Escape') pop.classList.remove('on'); });
     }
 
-    const sm = $('#btnSaveMgr'); if (sm) sm.onclick = () => safeRun('存档管理', openDrawer);
-    const sh = $('#btnShare'); if (sh) sh.onclick = () => copyShare();
     const rs = $('#btnReset'); if (rs) rs.onclick = () => withBusy(rs, '重置中', resetBuild);
   }
 

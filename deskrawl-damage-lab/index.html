@@ -665,20 +665,23 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   </div>
   <nav id="nav">
     <div class="navgroup">
-      <span class="nglabel">计算</span>
+      <span class="nglabel">配装</span>
+      <button data-tab="character" title="角色：选职业、填面板、配技能和对敌模型——从这里开始">角色</button>
+      <button data-tab="gear" title="装备：词条收益、宝石镶嵌与 12 部位推荐">装备</button>
+      <button data-tab="talents" title="天赋：按门槛解锁，每点收益用引擎实测">天赋</button>
+      <button data-tab="minions" title="仆从：星级、装备槽与被动成长">仆从</button>
+      <button data-tab="builder" title="方案：像游戏一样分板块保存配置，自由组合成总方案">方案</button>
+    </div>
+    <div class="navgroup">
+      <span class="nglabel">结果</span>
       <button data-tab="overview" class="on" title="总览：期望秒伤、伤害构成与提升方向">总览</button>
-      <button data-tab="damage" title="伤害计算：单跳瞬时 / 周期期望两套口径硬隔离">伤害计算</button>
-      <button data-tab="compare" title="装备取舍：A/B 对比装备、天赋或单条词条">装备取舍</button>
+      <button data-tab="damage" title="伤害计算：单跳瞬时 / 周期期望两套口径硬隔离，验算就看这一页">伤害计算</button>
       <button data-tab="rotation" title="技能轴：逐帧模拟冷却、法力与动作锁">技能轴</button>
     </div>
     <div class="navgroup">
-      <span class="nglabel">构筑</span>
-      <button data-tab="builder" title="方案：像游戏一样分板块保存配置，自由组合成总方案">方案</button>
-      <button data-tab="character" title="角色：面板、对敌模型与传奇特效">角色</button>
-      <button data-tab="gear" title="装备：词条边际收益与 12 部位推荐">装备</button>
-      <button data-tab="talents" title="天赋：按门槛解锁，每点收益用引擎实测">天赋</button>
+      <span class="nglabel">优化</span>
+      <button data-tab="compare" title="装备取舍：A/B 对比装备、天赋或单条词条">装备取舍</button>
       <button data-tab="solver" title="最优解：黑盒实测候选分配，近似最优">最优解</button>
-      <button data-tab="minions" title="仆从：星级、装备槽与被动成长">仆从</button>
     </div>
     <div class="navgroup">
       <span class="nglabel">资料</span>
@@ -699,10 +702,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
     </span>
     <span id="hdScopeHint">按场景时间占比加权</span>
     <span class="spacer"></span>
-    <button class="stbtn" id="btnDemo" title="重新打开示例构筑：一键载入战士/法师推荐配置">示例构筑</button>
-    <button class="stbtn" id="btnShare" title="把整套配置编码成链接并复制到剪贴板">复制分享码</button>
+    <button class="stbtn" id="btnDemo" title="重新打开上方的上手引导与示例按钮">上手引导</button>
     <button class="stbtn" id="btnReset" title="把当前构筑恢复到默认推荐配置（需确认）">重置构筑</button>
-    <button class="stbtn" id="btnSaveMgr" title="打开存档管理：载入 / 改名 / 导出 / 导入">存档管理</button>
     <button class="pendbtn" id="btnPending" title="打开未决项裁决：选择口径或录入自己的实测">未决项 <b id="hdPendingCount">0</b> 条，点此裁决</button>
   </div>
 </header>
@@ -710,7 +711,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 <div class="shell">
 <div class="onboard" id="onboard" role="note" aria-label="新手引导">
   <div class="ob-mark">?</div>
-  <div class="ob-body"><b>3 步上手</b><span class="ob-step">① 角色页选职业/技能/装备 → ② 总览看秒伤 → ③ 未决项去裁决</span></div>
+  <div class="ob-body"><b>4 步上手</b><span class="ob-step">① 角色页选职业、填面板 → ② 总览看秒伤 → ③ 伤害计算选口径（单跳须逐项确认状态）→ ④ 未决项去裁决</span></div>
   <div class="ob-acts">
     <button class="ob-btn" id="obDemoWarrior" title="一键载入战士推荐构筑（职业/技能/天赋/装备/传奇已配好）">战士示例</button>
     <button class="ob-btn" id="obDemoMage" title="一键载入法师推荐构筑（职业/技能/天赋/装备/传奇已配好）">法师示例</button>
@@ -1080,24 +1081,24 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 
     <div class="panel" style="margin-top:16px">
       <div class="ph">
-        <h3>单跳乘区验算</h3>
-        <div class="seg" id="zoneMode" style="max-width:230px;margin-left:auto">
-          <button data-zm="cycle" class="on">周期期望</button>
-          <button data-zm="single">单跳瞬时</button>
-        </div>
-        <div class="hint" id="zoneHint">逐乘区连乘</div>
+        <h3>乘区拆解</h3>
+        <div class="hint" id="zoneHint">周期期望口径 · 逐乘区连乘</div>
       </div>
       <div class="pb">
         <div class="grid2" style="grid-template-columns:1fr 300px;gap:20px">
           <div id="zoneTable"></div>
           <div>
-            <div class="field" title="静电层数：仅闪电伤害，1.0.4 真源每层 +10%，最多 10 层；与易伤加算进同一括号"><label>静电层数（0–10）</label>
+            <div class="field" title="周期静电层数：仅闪电伤害，每层 +10%，最多 10 层；留空＝按构筑自动推算。单跳口径的静电请在「伤害计算」页设置"><label>周期静电层数（0–10）</label>
               <div class="val">
                 <input type="number" id="zElectro" step="1" min="0" max="10" style="width:74px">
                 <button class="btn ghost" id="zElectroReset" style="padding:3px 8px;font-size:10.5px">自动</button>
               </div>
             </div>
-            <div class="note" style="margin-top:12px" id="zoneNote"></div>
+            <div class="note" style="margin-top:10px" id="zoneNote"></div>
+            <div class="note" style="margin-top:10px;padding:9px 11px;border-left:2px solid var(--gold3);background:rgba(201,162,77,.06)">
+              这里固定展示<b>周期期望</b>乘区，供技能轴调试用。<br>
+              要看<b>单跳这一发</b>、逐项确认命中状态或切口径，请到左侧「<b>伤害计算</b>」页——那里是唯一的验算入口。
+            </div>
           </div>
         </div>
       </div>

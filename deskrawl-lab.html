@@ -665,20 +665,23 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   </div>
   <nav id="nav">
     <div class="navgroup">
-      <span class="nglabel">计算</span>
+      <span class="nglabel">配装</span>
+      <button data-tab="character" title="角色：选职业、填面板、配技能和对敌模型——从这里开始">角色</button>
+      <button data-tab="gear" title="装备：词条收益、宝石镶嵌与 12 部位推荐">装备</button>
+      <button data-tab="talents" title="天赋：按门槛解锁，每点收益用引擎实测">天赋</button>
+      <button data-tab="minions" title="仆从：星级、装备槽与被动成长">仆从</button>
+      <button data-tab="builder" title="方案：像游戏一样分板块保存配置，自由组合成总方案">方案</button>
+    </div>
+    <div class="navgroup">
+      <span class="nglabel">结果</span>
       <button data-tab="overview" class="on" title="总览：期望秒伤、伤害构成与提升方向">总览</button>
-      <button data-tab="damage" title="伤害计算：单跳瞬时 / 周期期望两套口径硬隔离">伤害计算</button>
-      <button data-tab="compare" title="装备取舍：A/B 对比装备、天赋或单条词条">装备取舍</button>
+      <button data-tab="damage" title="伤害计算：单跳瞬时 / 周期期望两套口径硬隔离，验算就看这一页">伤害计算</button>
       <button data-tab="rotation" title="技能轴：逐帧模拟冷却、法力与动作锁">技能轴</button>
     </div>
     <div class="navgroup">
-      <span class="nglabel">构筑</span>
-      <button data-tab="builder" title="方案：像游戏一样分板块保存配置，自由组合成总方案">方案</button>
-      <button data-tab="character" title="角色：面板、对敌模型与传奇特效">角色</button>
-      <button data-tab="gear" title="装备：词条边际收益与 12 部位推荐">装备</button>
-      <button data-tab="talents" title="天赋：按门槛解锁，每点收益用引擎实测">天赋</button>
+      <span class="nglabel">优化</span>
+      <button data-tab="compare" title="装备取舍：A/B 对比装备、天赋或单条词条">装备取舍</button>
       <button data-tab="solver" title="最优解：黑盒实测候选分配，近似最优">最优解</button>
-      <button data-tab="minions" title="仆从：星级、装备槽与被动成长">仆从</button>
     </div>
     <div class="navgroup">
       <span class="nglabel">资料</span>
@@ -699,10 +702,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
     </span>
     <span id="hdScopeHint">按场景时间占比加权</span>
     <span class="spacer"></span>
-    <button class="stbtn" id="btnDemo" title="重新打开示例构筑：一键载入战士/法师推荐配置">示例构筑</button>
-    <button class="stbtn" id="btnShare" title="把整套配置编码成链接并复制到剪贴板">复制分享码</button>
+    <button class="stbtn" id="btnDemo" title="重新打开上方的上手引导与示例按钮">上手引导</button>
     <button class="stbtn" id="btnReset" title="把当前构筑恢复到默认推荐配置（需确认）">重置构筑</button>
-    <button class="stbtn" id="btnSaveMgr" title="打开存档管理：载入 / 改名 / 导出 / 导入">存档管理</button>
     <button class="pendbtn" id="btnPending" title="打开未决项裁决：选择口径或录入自己的实测">未决项 <b id="hdPendingCount">0</b> 条，点此裁决</button>
   </div>
 </header>
@@ -710,7 +711,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 <div class="shell">
 <div class="onboard" id="onboard" role="note" aria-label="新手引导">
   <div class="ob-mark">?</div>
-  <div class="ob-body"><b>3 步上手</b><span class="ob-step">① 角色页选职业/技能/装备 → ② 总览看秒伤 → ③ 未决项去裁决</span></div>
+  <div class="ob-body"><b>4 步上手</b><span class="ob-step">① 角色页选职业、填面板 → ② 总览看秒伤 → ③ 伤害计算选口径（单跳须逐项确认状态）→ ④ 未决项去裁决</span></div>
   <div class="ob-acts">
     <button class="ob-btn" id="obDemoWarrior" title="一键载入战士推荐构筑（职业/技能/天赋/装备/传奇已配好）">战士示例</button>
     <button class="ob-btn" id="obDemoMage" title="一键载入法师推荐构筑（职业/技能/天赋/装备/传奇已配好）">法师示例</button>
@@ -1080,24 +1081,24 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 
     <div class="panel" style="margin-top:16px">
       <div class="ph">
-        <h3>单跳乘区验算</h3>
-        <div class="seg" id="zoneMode" style="max-width:230px;margin-left:auto">
-          <button data-zm="cycle" class="on">周期期望</button>
-          <button data-zm="single">单跳瞬时</button>
-        </div>
-        <div class="hint" id="zoneHint">逐乘区连乘</div>
+        <h3>乘区拆解</h3>
+        <div class="hint" id="zoneHint">周期期望口径 · 逐乘区连乘</div>
       </div>
       <div class="pb">
         <div class="grid2" style="grid-template-columns:1fr 300px;gap:20px">
           <div id="zoneTable"></div>
           <div>
-            <div class="field" title="静电层数：仅闪电伤害，1.0.4 真源每层 +10%，最多 10 层；与易伤加算进同一括号"><label>静电层数（0–10）</label>
+            <div class="field" title="周期静电层数：仅闪电伤害，每层 +10%，最多 10 层；留空＝按构筑自动推算。单跳口径的静电请在「伤害计算」页设置"><label>周期静电层数（0–10）</label>
               <div class="val">
                 <input type="number" id="zElectro" step="1" min="0" max="10" style="width:74px">
                 <button class="btn ghost" id="zElectroReset" style="padding:3px 8px;font-size:10.5px">自动</button>
               </div>
             </div>
-            <div class="note" style="margin-top:12px" id="zoneNote"></div>
+            <div class="note" style="margin-top:10px" id="zoneNote"></div>
+            <div class="note" style="margin-top:10px;padding:9px 11px;border-left:2px solid var(--gold3);background:rgba(201,162,77,.06)">
+              这里固定展示<b>周期期望</b>乘区，供技能轴调试用。<br>
+              要看<b>单跳这一发</b>、逐项确认命中状态或切口径，请到左侧「<b>伤害计算</b>」页——那里是唯一的验算入口。
+            </div>
           </div>
         </div>
       </div>
@@ -7043,14 +7044,6 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       const v = isFinite(raw) ? Math.max(0, Math.min(10, raw)) : 0;
       state.electroStacks = v; state._cache = {}; recomputeAll();
     });
-    const zm = $('#zoneMode');
-    if (zm) zm.addEventListener('click', e => {
-      const b = e.target.closest('button[data-zm]');
-      if (!b) return;
-      state._zoneMode = b.dataset.zm;
-      $$('#zoneMode button').forEach(x => x.classList.toggle('on', x === b));
-      if (state._result) safeRun('乘区面板', () => renderZones(state._result));
-    });
     const zr = $('#zElectroReset');
     if (zr) zr.onclick = () => { state.electroStacks = null; state._cache = {}; syncAllInputs(); recomputeAll(); toast('静电层数已回到自动推算'); };
     const bs = $('#brittleStacks');
@@ -7567,7 +7560,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     const single = state._zoneMode === 'single';
     const b = $('#hdScope');
     if (b) { b.textContent = single ? '单跳瞬时' : '周期期望'; b.classList.toggle('single', single); }
-    txt('#hdScopeHint', single ? '假设命中瞬间条件全开 · 不摊覆盖率' : '按场景时间占比加权');
+    txt('#hdScopeHint', single ? '逐项确认命中瞬间状态 · 不摊覆盖率' : '按场景时间占比加权');
     const n = pendingUnresolved();
     txt('#hdPendingCount', n);
     const pb = $('#btnPending');
@@ -7911,7 +7904,8 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
 
     drawCastTimeline(r);
     drawMana(r);
-    renderZones(r);
+    // 技能轴页固定展示周期期望乘区，不受伤害计算页口径切换影响（单一验算入口在伤害计算页）
+    renderZones(r, { mode: 'cycle' });
   }
 
   /* ------------------------------------------------------------ 乘区验算 */
@@ -8422,8 +8416,9 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     });
     let hz;
     try { hz = E.hitZones(agg, ab, ctx); } catch (e) { showError('单跳乘区', e); return; }
+    const untouched = (state.singleMask == null || state.singleMask === 1023) && (state.singleCrit == null || state.singleCrit < 0);
     txt('#dmBig', fmt(hz.total)); txt('#dmUnit', '这一发');
-    txt('#dmBigLabel', ab.name + ' · 状态已确认');
+    txt('#dmBigLabel', ab.name + (untouched ? ' · 全开上限参照，请逐项核对' : ' · 按你确认的状态'));
     const box = $('#dmMeta');
     if (box) box.innerHTML = fieldHtml([
       ['技能', ab.name], ['命中段数', hz.hits + ' 段'],
@@ -8434,8 +8429,13 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
     ]);
     renderZones(null, { zones: hz, box: '#dmZoneTable', hint: '#dmZoneHint', note: '#dmNote', mode: 'single' });
     const note = $('#dmNote');
-    if (note) note.innerHTML = `<div style="margin-bottom:6px;color:#e8cd8a">单跳口径（已确认：${hitStateNames()}）</div>
-      <div class="dim" style="font-size:10.5px;line-height:1.7">
+    if (note) note.innerHTML = (untouched
+      ? `<div style="margin-bottom:6px;color:#e6a23c">⚠ 当前为「全部条件全开」的上限参照——这不是你确认过的状态</div>
+         <div class="dim" style="font-size:10.5px;line-height:1.7;margin-bottom:8px">
+           请在左侧「单跳状态确认」里逐项核对：这一发命中瞬间，目标<b>真的</b>带易伤、处于精英/健康/受伤段吗？不成立的<b>取消勾选</b>，数字会随之变化。这里没有覆盖率。
+         </div>`
+      : `<div style="margin-bottom:6px;color:#e8cd8a">单跳口径（已确认：${hitStateNames()}）</div>`) +
+      `<div class="dim" style="font-size:10.5px;line-height:1.7">
         命中瞬间成立的状态：${hitStateNames()}；其余状态一律按 0 计，不摊任何覆盖率。
         静电 ${stacks} 层 × ${pendingVal('electroCoef')}%/层，静电 × 易伤按「${pendingMeta('takenMode').label}」计。
       </div>`;
@@ -10357,7 +10357,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       if (close) close.onclick = () => {
         bar.hidden = true;
         try { Store.setPref(PREF_ONBOARD, true); } catch (e) { }
-        toast('引导已关闭，需要时可从顶部「示例构筑」重新体验');
+        toast('引导已关闭，需要时可从顶部「上手引导」重新打开');
       };
       // 常驻示例入口：引导关闭后仍能从状态栏重新打开（兑现关闭提示的承诺）
       const demoBtn = $('#btnDemo');
@@ -10379,8 +10379,6 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       document.addEventListener('keydown', e => { if (e.key === 'Escape') pop.classList.remove('on'); });
     }
 
-    const sm = $('#btnSaveMgr'); if (sm) sm.onclick = () => safeRun('存档管理', openDrawer);
-    const sh = $('#btnShare'); if (sh) sh.onclick = () => copyShare();
     const rs = $('#btnReset'); if (rs) rs.onclick = () => withBusy(rs, '重置中', resetBuild);
   }
 
