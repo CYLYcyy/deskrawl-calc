@@ -89,6 +89,10 @@ npm run exe                                    # desktop/
 - 重复执行 `npm run exe` 时 electron-builder 会清空 `dist/win-unpacked`；在带**批量删除保护**的
   agent 终端里这会撞上 `SAFE_DELETE_BULK_CONFIRM_REQUIRED`（要一次删 67 个 `locales/*.pak`）。
   不必绕过保护，把 `desktop/dist/win-unpacked` 重命名挪走再打包即可（`dist/` 已 gitignore）。
+- 打包工具包（`7zip` / `nsis` / `nsis-resources` / `winCodeSign`）默认从 GitHub releases 下载。
+  若报 `Client network socket disconnected before secure TLS connection was established`，
+  给打包命令加 `ELECTRON_BUILDER_BINARIES_MIRROR=https://npmmirror.com/mirrors/electron-builder-binaries/`
+  走国内镜像即可；已下载的工具会缓存在 `%LOCALAPPDATA%\electron-builder\Cache`。
 - 菜单命令依赖 `did-finish-load` 时注入的 bootstrap；页面完全加载前点菜单可能无响应，重载即可。
 - `npm run smoke` 验证的是菜单所依赖的底层能力（页面初始化、`__lab`、桥、隔离、文件 IO、
   导出格式互通），**不包含真实点击菜单**；菜单交互需在窗口里手动确认一次。
