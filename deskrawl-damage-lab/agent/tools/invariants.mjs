@@ -330,6 +330,26 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   ok('确认未暴击=这一发未暴击，乘区恒 1', critZone(zNo).name === '这一发未暴击' && Math.abs(critZone(zNo).mult - 1) < 1e-9);
   ok('暴击 1/0  strictly 夹住期望', zNo.total < zExp.total && zExp.total < zYes.total,
     `${Math.round(zNo.total)} < ${Math.round(zExp.total)} < ${Math.round(zYes.total)}`);
+
+  // 多目标语义（SKILL.md 红线）：spread 分布型总伤不随目标数放大；普通 AOE 每目标各吃满。
+  // 混为一谈会让 s_storm 在 count=3 时双计数（历史 baseline 曾出现 -50%/-66% diff）。
+  const singleSkillDps = (cls, skillId, count) => {
+    const c = base();
+    c.classKey = cls; c.element = 'lightning'; c.primaryType = 'strong';
+    // 把被测技能放进它真实的槽位，其余槽留空；否则技能组非法 → DPS=0
+    c.skills = { basic: '', strong: '', special1: '', special2: '' };
+    for (const t of ['basics', 'strongs', 'specials']) {
+      if ((D.CLASSES[cls][t] || []).some(a => a.id === skillId)) { c.skills[t === 'basics' ? 'basic' : t === 'strongs' ? 'strong' : 'special1'] = skillId; break; }
+    }
+    c.enemy = Object.assign({}, c.enemy, { count, hp: 1e9 });
+    return E.simulate(c, { duration: 20, lite: true }).dps;
+  };
+  const storm1 = singleSkillDps('sorcerer', 's_storm', 1);
+  const storm3 = singleSkillDps('sorcerer', 's_storm', 3);
+  ok('分布型 s_storm 总伤不随目标数放大', Math.abs(storm3 / storm1 - 1) < 0.02, `${Math.round(storm1)} vs ${Math.round(storm3)}`);
+  const aoe1 = singleSkillDps('warrior', 'w_half', 1);
+  const aoe3 = singleSkillDps('warrior', 'w_half', 3);
+  ok('普通 AOE w_half 随目标数放大', aoe3 > aoe1 * 2, `${Math.round(aoe1)} → ${Math.round(aoe3)}`);
 }
 
 /* ---------- 输出 ---------- */
