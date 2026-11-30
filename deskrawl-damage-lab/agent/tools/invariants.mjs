@@ -1,0 +1,262 @@
+/* ==========================================================================
+   不变量体检（性质测试）
+   --------------------------------------------------------------------------
+   目的：抓「代码跑得通、数字算错了」这类 bug——它们不会让任何页面报错，
+   也不会让 --check 失败，但会让用户拿着错数字做配装决策。
+
+   与 test-brittle.mjs 的分工：
+     - test-brittle：已知的乘法结构不能被改坏（脆裂/静电/易伤的口径）
+     - 本文件     ：不需要知道答案也能验的性质（单调性、卸下必降、词条真实生效、
+                    字段必须有人消费、存档规范化不许产生 NaN）
+   新加词条/传奇/天赋时，先让这里全绿，再看具体数值。
+
+   用法：node agent/tools/invariants.mjs
+   ========================================================================== */
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const root = path.join(here, '..', '..');
+const ctx = { console };
+vm.createContext(ctx);
+vm.runInContext('var window = globalThis;', ctx);
+for (const f of ['data.js', 'affix.js', 'runes.js', 'minion-data.js', 'engine.js', 'store.js']) {
+  vm.runInContext(fs.readFileSync(path.join(root, f), 'utf8'), ctx, { filename: f });
+}
+const W = ctx.window, E = W.Engine, D = W.DESKRAWL_DATA, AF = W.AffixMath, S = W.Store;
+
+const CLS = 'warrior';
+const { gearBuild } = AF.buildFullGear(700, 'legendary', CLS, 'physical', 'strong', 1);
+const c0 = D.CLASSES[CLS];
+const base = () => ({
+  classKey: CLS, element: 'physical', primaryType: 'strong',
+  gear: Object.assign({}, E.BASE_GEAR), gearBuild: JSON.parse(JSON.stringify(gearBuild)),
+  legendaries: [],
+  skills: { basic: c0.basics[0].id, strong: c0.strongs[0].id, special1: c0.specials[0].id, special2: c0.specials[1].id },
+  talents: {}, runes: [], runeSlots: [null, null, null, null, null, null], equippedSets: [], setId: null, setCount: 0,
+  gems: {}, minionId: null, minionLevel: 10, minionGearBuild: null, minionSynergy: null,
+  enemy: {
+    hp: 14400000, armor: 0, mr: 0, count: 1, elite: true, distant: 0,
+    healthyUptime: .2, injuredUptime: .2, slowedUptime: 0, immobilizedUptime: 0, critDR: 0
+  },
+  vulnUptime: .45, gcd: .45
+});
+const dps = extra => E.simulate(Object.assign(base(), extra || {}), { duration: 20 }).dps;
+
+const P = [];
+const ok = (name, cond, detail) => P.push({ name, pass: !!cond, detail: detail || '' });
+
+/* ---------- 1. 单调性：每一类增伤都必须真的提高 DPS ---------- */
+for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900], ['all', 0, 120], ['as', 0, 40]]) {
+  const a = dps({ gear: Object.assign({}, E.BASE_GEAR, { [key]: from }) });
+  const b = dps({ gear: Object.assign({}, E.BASE_GEAR, { [key]: to }) });
+  ok(`单调 ${key} ${from}→${to}`, b > a * 1.001, `${Math.round(a)} → ${Math.round(b)}`);
+}
+{
+  // 元素伤只对同元素技能生效，所以用技能自己的元素来测
+  const ele = c0.strongs[0].ele || 'physical';
+  const mk = v => {
+    const e = Object.assign({}, E.BASE_GEAR.eleBonus); e[ele] = v;
+    return { element: ele, gear: Object.assign({}, E.BASE_GEAR, { eleBonus: e }) };
+  };
+  const a = dps(mk(0)), b = dps(mk(100));
+  ok(`单调 ${ele} 伤 +100（技能元素）`, b > a * 1.1, `${Math.round(a)} → ${Math.round(b)}`);
+}
+
+/* ---------- 2. 卸下语义：卸下任一件都不许让 DPS 上升 ---------- */
+{
+  const d0 = dps({});
+  const rises = [];
+  let drops = 0;
+  for (const it of gearBuild.slots) {
+    if (it.slot === 11) continue;
+    const gb2 = JSON.parse(JSON.stringify(gearBuild));
+    gb2.slots.find(s => s.key === it.key).none = true;
+    const d = dps({ gearBuild: gb2 });
+    if (d > d0 + 1e-6) rises.push(`${it.key} ${Math.round(d0)}→${Math.round(d)}`);
+    if (d < d0 - 1e-6) drops++;
+  }
+  ok('卸下任一件都不让 DPS 上升', rises.length === 0, rises.join(' / ') || '全部下降或持平');
+  ok('卸下穿着件应当降', drops >= 10, drops + ' 件下降');
+}
+
+/* ---------- 3. 主词条必须真实生效 ---------- */
+{
+  const gb2 = JSON.parse(JSON.stringify(gearBuild));
+  const helm = gb2.slots.find(s => s.key === 'helm');
+  const stats = (helm.main || []).slice();
+  const full = dps({ gearBuild: gb2 });
+  const bad = [];
+  for (let i = 0; i < stats.length; i++) {
+    const t = JSON.parse(JSON.stringify(gb2));
+    const h = t.slots.find(s => s.key === 'helm');
+    const before = h.main[i];
+    h.main.splice(i, 1);
+    if (dps({ gearBuild: t }) > full + 1e-6) bad.push(`stat${before} 摘掉后反而涨了`);
+  }
+  ok('主词条摘掉不该让 DPS 上升', bad.length === 0, bad.join(' / ') || `${stats.length} 条都正常`);
+}
+
+/* ---------- 4. 护甲 / 魔抗 ---------- */
+{
+  const phys = { skills: { basic: 'w_val', strong: 'w_half', special1: 'w_hook', special2: 'w_earth' } };
+  const a = dps(phys);
+  const b = dps(Object.assign({}, phys, { enemy: Object.assign({}, base().enemy, { armor: 50 * 70 * 9 }) }));
+  const c = dps(Object.assign({}, phys, { enemy: Object.assign({}, base().enemy, { mr: 50 * 70 * 9 }) }));
+  ok('护甲 90% 减免（全物理组）', b < a * 0.2, `${Math.round(a)} → ${Math.round(b)}`);
+  ok('魔抗对全物理组无效', Math.abs(c - a) < 1e-6, `${Math.round(a)} vs ${Math.round(c)}`);
+}
+
+/* ---------- 5. 多目标：单体不该被目标数放大 ---------- */
+{
+  const one = dps({});
+  const three = dps({ enemy: Object.assign({}, base().enemy, { count: 3 }) });
+  ok('单体技能 count=3 不放大', three <= one * 1.01, `${Math.round(one)} vs ${Math.round(three)}`);
+}
+
+/* ---------- 6. 传奇特效必须落到引擎真正读的字段 ---------- */
+{
+  // 荆棘增伤：旧版写 s.flags.thornsPct，消费点读 agg.thornsPct → 完全失效
+  const LT = D.LEGENDARIES.find(x => x.fx && x.fx.thornsPct);
+  if (LT) {
+    const a = E.aggregate(Object.assign(base(), { legendaries: [LT.id] }));
+    ok(`「${LT.name}」荆棘增伤进了 agg.thornsPct`, (a.thornsPct || 0) > 0, `thornsPct=${a.thornsPct}`);
+  }
+  // 护甲转荆棘：旧版只写系数，没人读
+  const LA = D.LEGENDARIES.find(x => x.fx && x.fx.thornsFromArmor);
+  if (LA) {
+    const a = E.aggregate(Object.assign(base(), { legendaries: [LA.id] }));
+    ok(`「${LA.name}」护甲计入荆棘`, (a.thorns || 0) > 500, `thorns=${a.thorns}`);
+  }
+  // 装备词条上的荆棘 / 闪避要并进计算字段，而不是只躺在展示桶
+  {
+    const gb2 = JSON.parse(JSON.stringify(gearBuild));
+    gb2.slots.find(s => s.key === 'chest').main = [0, 4, 39];
+    const a = E.aggregate(Object.assign(base(), { gearBuild: gb2 }));
+    ok('装备荆棘词条计入 thorns', a.thorns > 500, `thorns=${a.thorns}`);
+  }
+}
+
+/* ---------- 7. 条件特效：条件不成立必须整条失效 ---------- */
+{
+  const LV = D.LEGENDARIES.find(x => x.fx && x.fx.cond === 'healthy');
+  if (LV) {
+    const on = E.aggregate(Object.assign(base(), { legendaries: [LV.id] }));
+    const off = E.aggregate(Object.assign(base(), {
+      legendaries: [LV.id],
+      enemy: Object.assign({}, base().enemy, { healthyUptime: 0 })
+    }));
+    ok(`「${LV.name}」条件不成立时收益归零`, on.all > 0 && off.all === 0, `on=${on.all} off=${off.all}`);
+  }
+  const LE = D.LEGENDARIES.find(x => x.fx && x.fx.cond === 'elite');
+  if (LE) {
+    const off = E.aggregate(Object.assign(base(), {
+      legendaries: [LE.id],
+      enemy: Object.assign({}, base().enemy, { elite: false })
+    }));
+    const k = Object.keys(LE.fx.dmg || {})[0];
+    ok(`「${LE.name}」非精英时不生效`, !k || !(off[k] > 0), `${k}=${k ? off[k] : '-'}`);
+  }
+}
+
+/* ---------- 8. 职业限定：别的职业的传奇不能生效 ---------- */
+{
+  const other = D.LEGENDARIES.find(L => L.cls && L.cls.indexOf('warrior') < 0 && L.fx && L.fx.dmg);
+  if (other) {
+    const k = Object.keys(other.fx.dmg)[0];
+    const no = E.aggregate(base());
+    const yes = E.aggregate(Object.assign(base(), { legendaries: [other.id] }));
+    ok(`跨职业传奇「${other.name}」被拦住`, Math.abs((yes[k] || 0) - (no[k] || 0)) < 1e-6,
+      `不带 ${no[k]} / 带了 ${yes[k]}`);
+  }
+}
+
+/* ---------- 9. 奥术暴露：覆盖率加成要真的抬上去，且报告值==实际值 ---------- */
+{
+  const sc = D.CLASSES.sorcerer;
+  const sor = {
+    classKey: 'sorcerer', element: 'lightning', primaryType: 'strong',
+    skills: { basic: sc.basics[0].id, strong: sc.strongs[0].id, special1: sc.specials[0].id, special2: '' }
+  };
+  const m0 = E.simulate(Object.assign(base(), sor, { talents: {} }), { duration: 20 });
+  const m1 = E.simulate(Object.assign(base(), sor, { talents: { exposure: 1 } }), { duration: 20 });
+  ok('奥术暴露提高易伤覆盖率', m1.vulnUptimeModel > m0.vulnUptimeModel + 0.3,
+    `${m0.vulnUptimeModel.toFixed(2)} → ${m1.vulnUptimeModel.toFixed(2)}`);
+  ok('奥术暴露同时提高 DPS', m1.dps > m0.dps, `${Math.round(m0.dps)} → ${Math.round(m1.dps)}`);
+}
+
+/* ---------- 10. 单发表 == 单跳乘区（两条展示路径不许各算一套） ---------- */
+{
+  const cfg = base();
+  const t = E.perHitTable(cfg).find(x => x.id === cfg.skills.strong);
+  const r = E.simulate(cfg, { duration: 20 });
+  const same = t && r.zones
+    ? Math.abs(t.pct - (r.zones.parts[0].value / r.agg.weaponDamage) * 100) < 1e-6
+    : false;
+  ok('perHitTable 单发 == simulate 单跳', same,
+    t && r.zones ? `${t.pct.toFixed(2)} vs ${((r.zones.parts[0].value / r.agg.weaponDamage) * 100).toFixed(2)}` : '缺数据');
+}
+
+/* ---------- 11. 存档规范化：部分字段不许产生 NaN ---------- */
+{
+  const n = S.normalize({ gear: { vsBonus: { elite: 20 } } });
+  const bad = Object.entries(n.gear.vsBonus).filter(([, v]) => typeof v !== 'number' || !isFinite(v));
+  ok('normalize 部分 vsBonus 不产生 NaN', bad.length === 0, JSON.stringify(bad));
+  const n2 = S.normalize({});
+  const bad2 = Object.entries(n2.gear.vsBonus).filter(([, v]) => typeof v !== 'number' || !isFinite(v));
+  ok('normalize 空存档 vsBonus 完整', bad2.length === 0, JSON.stringify(Object.keys(n2.gear.vsBonus)));
+}
+
+/* ---------- 12. 纯函数：simulate 不许改调用方 cfg ---------- */
+{
+  const cfg = base();
+  const before = JSON.stringify(cfg);
+  E.simulate(cfg, { duration: 20 });
+  E.simulate(cfg, { duration: 20 });
+  ok('simulate 不改调用方 cfg', JSON.stringify(cfg) === before, '');
+}
+
+/* ---------- 13. 符文：等级递增 / 数据键必须是引擎认识的字段 ---------- */
+{
+  const rd = W.RuneData.RUNES.find(r => r.cls === 1 && r.stat && Object.keys(r.stat).length);
+  if (rd) {
+    const mk = lv => ({
+      runeSlots: [{ id: rd.id, level: lv }, null, null, null, null, null],
+      runes: [{ id: rd.id, level: lv }], equippedSets: []
+    });
+    const a = dps(mk(1)), b = dps(mk(6));
+    ok(`符文「${rd.name}」L1→L6 不下降`, b >= a, `${Math.round(a)} → ${Math.round(b)}`);
+  }
+  // statNN 这类机器键说明生成器漏映射（旧版 stat22 实为闪避，界面上直接写 stat22）
+  const machine = [];
+  W.RuneData.RUNES.forEach(r => Object.keys(r.stat || {}).forEach(k => {
+    if (/^stat\d+$/.test(k)) machine.push(r.id + ':' + k);
+  }));
+  ok('符文没有 statNN 机器键', machine.length === 0, machine.slice(0, 4).join(' '));
+}
+
+/* ---------- 14. 宝石：只对同元素生效 ---------- */
+{
+  const ele = c0.strongs[0].ele || 'physical';
+  const fam = { physical: 'diamond', fire: 'ruby', cold: 'sapphire', lightning: 'topaz', poison: 'emerald', arcane: 'amethyst' }[ele];
+  const FAM = { physical: 'diamond', fire: 'ruby', cold: 'sapphire', lightning: 'topaz', poison: 'emerald', arcane: 'amethyst' };
+  // 只用"四个技能都不吃"的元素做反面，才能说明宝石是按元素结算的
+  const used = new Set([c0.basics[0], c0.strongs[0], c0.specials[0], c0.specials[1]].map(a => a && a.ele).filter(Boolean));
+  const foreign = Object.keys(FAM).find(k => k !== ele && !used.has(k)) || (ele === 'fire' ? 'cold' : 'fire');
+  const none = dps({});
+  const good = dps({ gems: { 1: [{ fam, lv: 7 }] } });
+  const bad = dps({ gems: { 1: [{ fam: FAM[foreign], lv: 7 }] } });
+  ok(`武器槽 ${ele} 宝石生效`, good > none * 1.02, `${Math.round(none)} → ${Math.round(good)}`);
+  ok(`无关元素(${foreign})宝石不加成`, Math.abs(bad - none) < 1, `${Math.round(none)} → ${Math.round(bad)}`);
+}
+
+/* ---------- 输出 ---------- */
+const fail = P.filter(x => !x.pass);
+P.forEach(x => console.log((x.pass ? '  ok  ' : '  FAIL') + ' ' + x.name + (x.detail ? '  · ' + x.detail : '')));
+console.log('\n' + (P.length - fail.length) + '/' + P.length + ' 通过');
+if (fail.length) {
+  console.log('\n不变量被破坏：这些不是"数值偏差"，是某个字段没人消费 / 某条路径算错。');
+  process.exit(1);
+}

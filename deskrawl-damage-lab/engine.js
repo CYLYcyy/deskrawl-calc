@@ -219,6 +219,12 @@ window.Engine = (function () {
     const s = gearToMods(g, cfg);
     s.thorns = cfg.thorns != null ? cfg.thorns : 500;
     s.dodge = cfg.dodge || 0;
+    /* 荆棘(39) / 闪避(22) 这两条词条在 affix.applyValue 里落进了展示桶 g.other，
+       而引擎其实有对应的计算字段：荆棘是「铁荆棘」类技能与荆棘增伤的基数，
+       闪避会被「无形」天赋转成暴伤。不并进来 = 这两条词条白写。 */
+    const o = (g && g.other) || {};
+    s.thorns += Number(o['荆棘']) || 0;
+    s.dodge += Number(o['闪避']) || 0;
     return s;
   }
 
@@ -322,10 +328,22 @@ window.Engine = (function () {
     }
 
     // 传奇特效（声明式 fx，由 applyLegendary 解释）
+    // 职业限定在这里再拦一道：store/UI 已经过滤过，但外部 cfg（CLI --legendaries、手改分享码）
+    // 可能带进别的职业的传奇，引擎不能照单全收。
     (cfg.legendaries || []).forEach(id => {
       const L = D.LEGENDARIES.find(x => x.id === id);
-      if (L) applyLegendary(s, L, cfg);
+      if (!L) return;
+      if (L.cls && L.cls.indexOf(cfg.classKey) < 0) return;
+      applyLegendary(s, L, cfg);
     });
+
+    /* 甲壳尖刺肩甲「你 10% 的护甲同时计入荆棘」：引擎没有独立的护甲层，
+       取装备词条汇总出的护甲（与装备页「护甲」同源）。旧版只把系数写进
+       s.thornsFromArmor 就再没人读，等于这条特效不存在。 */
+    if (s.thornsFromArmor) {
+      const armor = (gear.other && gear.other['护甲']) || 0;
+      if (armor > 0) s.thorns = (s.thorns || 0) + armor * s.thornsFromArmor;
+    }
 
     /* 仆从（1.0.4 真源重构）：
        - 只有召唤中的那一只生效；它的【被动】随技能等级成长（Base+PerLevel×(L-1)），
@@ -468,11 +486,36 @@ window.Engine = (function () {
     return s;
   }
 
+  /* 传奇 fx 的生效条件：条件不成立 = 整条失效（不是按覆盖率打折）。
+     只有「结构上确定不成立」才算 miss——敌人数量、精英与否是硬条件；
+     状态类条件只有在调用方显式把覆盖率设成 0 时才判 miss，避免旧 cfg（没带这些字段）
+     被静默判死。 */
+  function legendCondMiss(cond, cfg) {
+    if (!cond) return false;
+    const en = (cfg && cfg.enemy) || {};
+    switch (cond) {
+      case 'elite': return !en.elite;
+      case 'single': return (en.count || 1) > 1;
+      case 'healthy': return en.healthyUptime === 0;
+      case 'injured': return en.injuredUptime === 0;
+      case 'slowed': return en.slowedUptime === 0 && en.immobilizedUptime === 0;
+      case 'immobilized': return en.immobilizedUptime === 0;
+      case 'bleeding': return en.bleedingUptime === 0;
+      case 'poisoned': return en.poisonedUptime === 0;
+      case 'burning': return en.burningUptime === 0;
+      case 'distant': return en.distant === 0;
+      default: return false;   // 没见过的条件不擅自失效，但也不假装它生效（见 data 校验脚本）
+    }
+  }
+
   /* 传奇 fx 解释器：把数据层的声明式增量落到属性对象上 */
   function applyLegendary(s, L, cfg) {
     const fx = L.fx || {};
     if (!fx || !Object.keys(fx).length) return;
-    const up = fx.uptime != null ? fx.uptime : 1;
+    /* 条件不满足 → 整条条件收益归零（不是按覆盖率折算，是直接失效）。
+       判定放在最前面：旧版是「先加后减」，且只减了 stat/dmg/ele 三个通道，
+       type/vs/dot/ability 都不会被退掉，等于条件形同虚设。 */
+    const up = legendCondMiss(fx.cond, cfg) ? 0 : (fx.uptime != null ? fx.uptime : 1);
     const add = (k, v) => { s[k] = (s[k] || 0) + v; };
     if (fx.stat) for (const k in fx.stat) add(k, fx.stat[k] * up);
     if (fx.dmg) for (const k in fx.dmg) add(k, fx.dmg[k] * up);
@@ -488,7 +531,9 @@ window.Engine = (function () {
     if (fx.cdVs) s.cdVs[fx.cdVs.states.join('+')] = { states: fx.cdVs.states.slice(), value: fx.cdVs.value };
     if (fx.ccVs) s.ccVs[fx.ccVs.states.join('+')] = { states: fx.ccVs.states.slice(), value: fx.ccVs.value };
     if (fx.ability) for (const k in fx.ability) s.ability[k] = (s.ability[k] || 0) + fx.ability[k];
-    if (fx.thornsPct) s.flags.thornsPct = (s.flags.thornsPct || 0) + fx.thornsPct;
+    /* 荆棘增伤要写到 agg.thornsPct——DoT 结算读的是 agg.thornsPct（engine.js 的 thorns 分支），
+       写进 flags 等于把这条特效丢进黑洞（旧版 500% / 100% 两件传奇因此完全没生效）。 */
+    if (fx.thornsPct) s.thornsPct = (s.thornsPct || 0) + fx.thornsPct;
     if (fx.thornsFromArmor) s.thornsFromArmor += fx.thornsFromArmor;
     if (fx.hpPct) s.hpPct += fx.hpPct;
     if (fx.takenDR) s.takenDR += fx.takenDR;
@@ -510,15 +555,6 @@ window.Engine = (function () {
       const stacks = Math.max(0, Math.min(w.maxStacks || 50, rawStacks));
       s.weaponDamageMult = (s.weaponDamageMult || 1) * Math.pow(1 + per, stacks);
       s._reckoning = { per, stacks, max: w.maxStacks || 50 };
-    }
-
-    // 条件不满足时整条回退（不是按覆盖率，而是直接失效）
-    const miss = (fx.cond === 'elite' && !cfg.enemy.elite) ||
-                 (fx.cond === 'single' && (cfg.enemy.count || 1) > 1);
-    if (miss) {
-      if (fx.stat) for (const k in fx.stat) s[k] -= fx.stat[k] * up;
-      if (fx.dmg) for (const k in fx.dmg) s[k] -= fx.dmg[k] * up;
-      if (fx.ele) s[cfg.element] -= fx.ele * up;
     }
   }
 
@@ -876,7 +912,9 @@ window.Engine = (function () {
       slowedUptime: enemy.slowedUptime || 0,
       immobilizedUptime: enemy.immobilizedUptime || 0,
       distant: typeof enemy.distant === 'number' ? enemy.distant : (enemy.distant ? 1 : 0), count: enemy.count || 1,
-      vulnUptime: cfg.vulnUptime != null ? cfg.vulnUptime : 0.25,
+      // 奥术暴露（每 4 次强力攻击施易伤）：条件收益里写的是「易伤覆盖率 +35 个百分点」，
+      // 这里真正加到模型覆盖率上（封顶 1），否则那条 s.vulnBonus 只是死写入。
+      vulnUptime: Math.min(1, (cfg.vulnUptime != null ? cfg.vulnUptime : 0.25) + (agg.vulnBonus || 0)),
       // 静电：点出静电充能后闪电命中必定叠层，按"平均 6 层"给默认值，
       // 用户可以手动覆盖（0–10），UI 里是滑块
       electroStacks: cfg.electroStacks != null ? cfg.electroStacks : (agg.flags.static ? 6 : 0),
@@ -1303,9 +1341,12 @@ window.Engine = (function () {
       agg, duration: elapsed, total: st.total, dps,
       dotDmg: st.dotDmg,
       // 诊断值：技能轴实际打出的易伤时间占比（0~1）。仅用于校准对敌模型的假设覆盖率，
-      // 不参与伤害计算——周期侧易伤仍取 cfg.vulnUptime，遵守"单跳禁覆盖率/周期用模型覆盖率"口径。
+      // 不参与伤害计算——周期侧易伤取「对敌模型覆盖率 + 奥术暴露加成」，遵守
+      // "单跳禁覆盖率 / 周期用模型覆盖率"的口径。
       vulnUptimeActual: st.vulnActiveTime / elapsed,
-      vulnUptimeModel: cfg.vulnUptime != null ? cfg.vulnUptime : 0.25,
+      // 报告值取 ctx 上真正用于计算的那个（含奥术暴露的覆盖率加成），
+      // 避免出现「显示 45%、实际按 80% 算」这种自带矛盾的数字
+      vulnUptimeModel: ctx.vulnUptime,
       breakdown: st.byAb,
       casts: st.strongCasts,
       // P2 技能轴诊断：引导技能实际落轴的跳数（施法次数 × resolveHits）
@@ -1349,7 +1390,8 @@ window.Engine = (function () {
       enemyLevel: 70, critDR: enemy.critDR || 0,
       healthyUptime: enemy.healthyUptime || 0, injuredUptime: enemy.injuredUptime || 0,
       slowedUptime: enemy.slowedUptime || 0, immobilizedUptime: enemy.immobilizedUptime || 0,
-      distant: typeof enemy.distant === 'number' ? enemy.distant : (enemy.distant ? 1 : 0), vulnUptime: cfg.vulnUptime || 0,
+      distant: typeof enemy.distant === 'number' ? enemy.distant : (enemy.distant ? 1 : 0),
+      vulnUptime: Math.min(1, (cfg.vulnUptime || 0) + (agg.vulnBonus || 0)),
       count: enemy.count || 1,
       electroStacks: cfg.electroStacks != null ? cfg.electroStacks : (agg.flags.static ? 6 : 0),
       electroPerStack: cfg.electroPerStack,

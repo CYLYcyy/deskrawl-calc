@@ -586,6 +586,9 @@
   function eqSetLeg(key, legId) {
     const item = eqItem(key);
     if (!item) return false;
+    // 卸下的件不是"角色身上的一件装备"：给它挂传奇只会造出一个看得见、算不到的幽灵特效
+    // （eqLegIdsFromBuild 会跳过 none），所以先把这件穿上再说。
+    if (legId && item.none) return false;
     const def = eqDef(key);
     const L = legId ? legById(legId) : null;
     if (legId && !L) return false;
@@ -819,14 +822,22 @@
     basic: '普攻伤害', strong: '强力伤害', special: '特殊伤害', aoe: '范围伤害',
     maxHealth: '生命上限', hpPct: '生命 %', armor: '护甲', armorPct: '护甲 %',
     magicResist: '魔抗', magicResistPct: '魔抗 %', moveSpeed: '移速', potionFind: '药水掉落',
-    lifeOnHit: '击中回复', healingReceived: '受疗效果', thorns: '荆棘'
+    lifeOnHit: '击中回复', healingReceived: '受疗效果', thorns: '荆棘', dodge: '闪避',
+    critDR: '暴击减免', goldFind: '金币获取', magicFind: '魔法装备'
   };
   const RUNE_VS_LABEL = { elite: '精英', vulnerable: '易伤', healthy: '健康', injured: '受伤', slowed: '减速',
     immobilized: '定身', bleeding: '流血', poisoned: '中毒', burning: '燃烧', distant: '远处' };
   function runeStatLabel(k) {
     if (RUNE_STAT_LABEL[k]) return RUNE_STAT_LABEL[k];
     if (k.indexOf('vs.') === 0) return '对' + (RUNE_VS_LABEL[k.slice(3)] || k.slice(3));
-    return k; // 未收录词条保留原键，绝不猜含义
+    // 数据里偶尔会漏出 StatType 数字键（如 stat22）。用真源词条名兜底，
+    // 别把机器键直接甩到用户脸上（旧版 stat22 就是"闪避"，界面上写着 stat22 2）。
+    const m = /^stat(\d+)$/.exec(k);
+    if (m) {
+      const nm = (window.AffixMath && window.AffixMath.STAT_NAMES || {})[m[1]];
+      if (nm) return nm;
+    }
+    return k; // 仍未收录的保留原键，绝不猜含义
   }
   function runeDesc(r, lv) {
     if (!r) return '';
@@ -5140,6 +5151,7 @@
 
     window.__lab = {
       state, cfg, engine: E, pendingVal, setZoneMode, openPending,
+      recompute: () => recomputeAll(), applyClass: k => applyClass(k),
       snapshot: () => snapshot(),
       load: s => applySnapshot(s),
       combo: () => _comboResult,

@@ -91,8 +91,14 @@
 node deskrawl-damage-lab/agent/tools/build-kb.mjs       # 重建知识库
 node deskrawl-damage-lab/build-standalone.mjs           # 重建单文件
 node deskrawl-damage-lab/agent/tools/calc.mjs --check   # 自洽校验（必须 PASS）
+node deskrawl-damage-lab/agent/tools/invariants.mjs      # 不变量体检（必须 28/28）
+node deskrawl-damage-lab/agent/tools/test-brittle.mjs    # 已裁决的乘法结构
 git diff --exit-code                                    # 产物没同步会有输出
 ```
+
+`invariants.mjs` 是与 `calc --check` 互补的一层：`--check` 验"同一条公式两次算得一样"，
+它验"这条公式有没有人消费、方向对不对"。加新词条/传奇/天赋时，字段写进 `s` 但没人读
+（旧版 `flags.thornsPct` / `thornsFromArmor` 就是这样）只有这一层能抓到。
 
 高风险改动（`engine.js` 的 `simulate`/`aggregate`、`rankAffixes`、`findAb` 副作用、求解器评分）
 前后必须跑 `baseline.mjs --compare baseline-before.json`，逐项确认 diff 在预期内。

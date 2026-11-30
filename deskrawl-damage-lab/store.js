@@ -23,7 +23,12 @@
   const sanitizeMap = (v, keys, fallback) => {
     const out = Object.assign({}, fallback || zeroMap(keys));
     if (!v || typeof v !== 'object') return out;
-    keys.forEach(k => { out[k] = num(v[k], out[k], 0, 100000); });
+    // 缺键时 num() 会拿 undefined 当默认值，算出 NaN（旧档只有部分 vsBonus 就会让
+    // 8 个条件伤变成 NaN，一路流到角色页输入框与引擎）。缺键按 0 补。
+    keys.forEach(k => {
+      const d = (typeof out[k] === 'number' && isFinite(out[k])) ? out[k] : 0;
+      out[k] = num(v[k], d, 0, 100000);
+    });
     return out;
   };
 

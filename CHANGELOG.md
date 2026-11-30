@@ -1,5 +1,29 @@
 # Changelog
 
+## Unreleased（通读找 bug：三条"写了但没人读"的字段）
+
+通读 `engine/affix/store/solver/combo-solver/app` 一遍，重点找「代码跑得通、数字算错」这一类。
+共同病根是**字段写进去了，但没有消费者**——页面不报错、`--check` 也全绿，只有拿数字做决策时才会发现。
+
+### 修复
+- **荆棘增伤完全没生效**：`applyLegendary` 把 `thornsPct` 写进 `s.flags.thornsPct`，而荆棘结算读的是 `agg.thornsPct`。棘心胸甲（+500%）、铁棘战腰带（+100%）三件传奇的这条特效**一直是空转**。实测修正后：单 `w_thorn` 的荆棘伤害 5500 → 33000。
+- **护甲转荆棘没生效**：甲壳尖刺肩甲「你 10% 的护甲同时计入荆棘」只把系数写进 `s.thornsFromArmor`，全仓库没有第二个地方读它。现在在 `aggregate` 里按装备护甲结算（500 → 724 荆棘）。
+- **装备上的荆棘/闪避词条白写**：`affix.applyValue` 把 stat 39/22 落进展示桶 `g.other`，而引擎的 `s.thorns` / `s.dodge` 只认 `cfg.thorns` / `cfg.dodge`。荆棘是「铁荆棘」类技能的基数，闪避会被「无形」天赋转暴伤——两条都因此失效。现在在 `statsFromCfg` 里并入。
+- **奥术暴露的「易伤覆盖率 +35 点」是死写入**：`s.vulnBonus` 写了没人读。现在真正加到模型覆盖率上（封顶 1），`vulnUptimeModel` 也改成回报实际使用的值，避免「显示 45%、按 80% 算」。实测该天赋：覆盖率 0.45 → 0.80，裸装法师 DPS 6238 → 14993。
+- **传奇条件只支持 elite/single，且回退不干净**：旧版是「先加后减」，只减 `stat/dmg/ele` 三个通道，`type/vs/dot/ability` 永远不会被退回，条件形同虚设。改为进函数就判定，不成立则整条归零；补齐 healthy/injured/slowed/immobilized/bleeding/poisoned/burning/distant（只在调用方显式把覆盖率设 0 时判失效，避免旧 cfg 被静默判死）。
+- **引擎不过滤职业限定**：`cfg.legendaries` 里塞别的职业的传奇（CLI `--legendaries`、手改分享码）会照单全收。`aggregate` 补了一道职业校验，与 store/UI 同口径。
+- **符文 `stat22`**：九天轮 (II) / 蛇信 (II) 两条符文的关键字是机器键 `stat22`（实为闪避），界面上直接显示成 `stat22 2`，数值也没进 `s.dodge`。数据改成 `dodge`，`runeStatLabel` 加 `statNN → 真源词条名` 兜底。
+- **旧档部分 `vsBonus` 会变 NaN**：`sanitizeMap` 在缺键时把 `undefined` 当默认值算出 NaN，8 个条件伤一路流到角色页输入框。缺键按 0 补。
+- **给卸下的装备挂传奇会造幽灵**：`eqSetLeg` 没检查 `none`，传奇身份挂在一件不参与计算的件上，界面上看得见、引擎里不存在。现在先穿上再说。
+
+### 新增
+- **`agent/tools/invariants.mjs`（28 条性质测试）**：不需要知道正确答案也能验的性质——单调性、卸下必降、主词条摘掉必降、护甲/魔抗只对该吃的伤害生效、条件不成立必归零、跨职业被拦、`perHitTable` 与 `simulate` 口径一致、`simulate` 不改入参、存档规范化不产 NaN、符文不许出现 `statNN` 机器键。已加入 `CONTRIBUTING.md` 必跑清单。
+
+### 口径影响
+- 带奥术暴露的构筑会变高（易伤覆盖率抬了 35 个百分点）；荆棘流会变高。
+- `baseline --compare` 仍是 44 项旧 diff（先前多轮口径变更），本轮**没有新增**——默认基线不触发这两条路径。
+- `calc --check` 183541 不变；`test-brittle` 全过。
+
 ## Unreleased（视觉校准 · 参照 ArkDPS 的对齐纪律）
 
 对标 https://ark-dps.com/zh/ 做的不是配色，是它那三条排版规矩：**用细线分区不靠边框**、**数字等宽右对齐**、**选中用左侧色条**。
