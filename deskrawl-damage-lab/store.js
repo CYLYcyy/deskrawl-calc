@@ -839,8 +839,15 @@
   function parseFile(text) {
     const o = parse(text);
     if (!o || typeof o !== 'object') return { ok: false, error: '不是合法的 JSON 文件' };
-    const snapSrc = o.snapshot || o.snap || o;
+    // 必须显式带 snapshot/snap 才认：否则 {"app":"deskrawl-damage-lab"} 这种残片
+    // 会被当成空配置导入，一键覆盖用户当前构筑（且 normalize 填空后毫无提示）。
+    // 裸配置对象（用户直接编辑 JSON 的场景）仍兼容，但至少要含一个已知字段。
+    const hasWrap = o.snapshot != null || o.snap != null;
+    const snapSrc = hasWrap ? (o.snapshot || o.snap) : o;
     if (!snapSrc || typeof snapSrc !== 'object') return { ok: false, error: '文件里没有配置数据' };
+    if (!hasWrap && !['classKey','gear','gearBuild','skills','enemy'].some(k => k in snapSrc)) {
+      return { ok: false, error: '文件里没有配置数据（缺少 snapshot 或构筑字段）' };
+    }
     if (o.app && o.app !== 'deskrawl-damage-lab') return { ok: false, error: '这个文件不是本工具导出的（app 标识不符）' };
     const snap = normalize(snapSrc);
     const warnings = [];

@@ -350,6 +350,17 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   const aoe1 = singleSkillDps('warrior', 'w_half', 1);
   const aoe3 = singleSkillDps('warrior', 'w_half', 3);
   ok('普通 AOE w_half 随目标数放大', aoe3 > aoe1 * 2, `${Math.round(aoe1)} → ${Math.round(aoe3)}`);
+
+  // 损坏/残缺存档必须被拒绝，不能当成空配置覆盖用户当前构筑
+  ok('缺 snapshot 的残片被拒绝', S.parseFile(JSON.stringify({app:'deskrawl-damage-lab'})).ok === false);
+  ok('显式空 snapshot 仍可接受（用户清空配置）', S.parseFile(JSON.stringify({app:'deskrawl-damage-lab',snapshot:{}})).ok === true);
+  ok('导出→导入往返不丢字段', (() => {
+    const snap = S.normalize(base());
+    const payload = JSON.stringify({app:'deskrawl-damage-lab',schema:2,snapshot:snap});
+    const back = S.parseFile(payload);
+    return back.ok && Object.keys(snap).filter(k => !k.startsWith('_'))
+      .every(k => JSON.stringify(snap[k]) === JSON.stringify(back.snap[k]));
+  })());
 }
 
 /* ---------- 输出 ---------- */
