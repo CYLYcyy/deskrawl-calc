@@ -196,7 +196,8 @@ if (has('gems')) {
 const c = {
   classKey,
   element, primaryType,
-  gear: Object.assign({}, E.GEAR_PRESETS[E.GEAR_PRESETS[gearArg] ? gearArg : 'mid']),
+  // gearBuild 生效时，cfg.gear 只提供「装备之外」的基础面板；预设档仅在无 gearBuild 时使用
+  gear: Object.assign({}, gearBuild ? E.BASE_GEAR : E.GEAR_PRESETS[E.GEAR_PRESETS[gearArg] ? gearArg : 'mid']),
   gearBuild,
   gems,
   skills, talents,

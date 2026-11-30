@@ -32,6 +32,18 @@ window.Engine = (function () {
     }
   };
 
+  /* 角色页「基础面板」= 装备之外的面板来源（基础值 + 天赋/符文/增益等）。
+     装备页逐件词条在此基础上【加算】；两处都不重复计算对方。
+     暴伤基础 150% 与暴击率基础 5% 是引擎既有的暴击公式口径（见伤害计算页说明）。 */
+  const BASE_GEAR = {
+    name: '基础面板（非装备）', main: 0, cc: 5, cd: 150, as: 0,
+    all: 0, manaMax: 0, regen: 0, costRed: 0, flat: 0, cdr: 0, dot: 0,
+    dps: 200, speed: 1.0, weaponDamage: null,
+    eleBonus: { physical: 0, fire: 0, cold: 0, lightning: 0, poison: 0, arcane: 0 },
+    typeBonus: { basic: 0, strong: 0, special: 0 },
+    vsBonus: { elite: 0, vulnerable: 0, healthy: 0, injured: 0, slowed: 0, immobilized: 0, bleeding: 0, poisoned: 0, burning: 0, distant: 0 }
+  };
+
   const MED = window.DESKRAWL_DATA.MECHANICS;
 
   /* 并行模块优雅降级：affix.js / runes.js 可能尚未加载 */
@@ -111,10 +123,20 @@ window.Engine = (function () {
     const s = emptyMods();
     s[CLASSES[cfg.classKey].stat] = g.main || 0;
     s.cc = g.cc || 0; s.cd = g.cd || 0; s.as = g.as || 0;
-    s.all = g.all || 0; s[cfg.element] = (s[cfg.element] || 0) + (g.ele || 0);
-    s[cfg.primaryType || 'strong'] += g.type || 0;
-    s.vs.elite = g.vsElite || 0;
-    s.vs.vulnerable = g.vsVuln || 0;
+    s.all = g.all || 0;
+    // 元素伤/类型伤可并存：优先读全量映射（角色页六元素 + 三类型），旧标量字段仅作兼容兜底。
+    if (g.eleBonus) {
+      for (const k in g.eleBonus) if (k in s && k !== 'all') s[k] += g.eleBonus[k] || 0;
+    } else s[cfg.element] = (s[cfg.element] || 0) + (g.ele || 0);
+    if (g.typeBonus) {
+      ['basic', 'strong', 'special'].forEach(k => { s[k] += g.typeBonus[k] || 0; });
+    } else s[cfg.primaryType || 'strong'] += g.type || 0;
+    if (g.vsBonus) {
+      for (const k in g.vsBonus) if (k in s.vs) s.vs[k] += g.vsBonus[k] || 0;
+    } else {
+      s.vs.elite = g.vsElite || 0;
+      s.vs.vulnerable = g.vsVuln || 0;
+    }
     s.manaMax = g.manaMax || 0; s.manaRegen = g.regen || 0; s.costRed = g.costRed || 0;
     s.cdr = g.cdr || 0;
     s.dot = g.dot || 0;
@@ -830,7 +852,10 @@ window.Engine = (function () {
       // 归属 brittleZone: 'crit'(暴击区，默认/文案方向) | 'taken'(受伤区) | 'off'(不启用)。
       brittleStacks: cfg.brittleStacks != null ? cfg.brittleStacks : 0,
       brittleZone: cfg.brittleZone || 'crit',
-      bleeding: false, poisoned: false, burning: false
+      // 周期状态覆盖率：流血/中毒/燃烧与其余条件一样走对敌模型；模拟中会被实际 DoT 覆盖。
+      bleeding: enemy.bleedingUptime || 0,
+      poisoned: enemy.poisonedUptime || 0,
+      burning: enemy.burningUptime || 0
     };
     // 唯一状态来源：单跳 = 用户逐项确认的 0/1（未确认时 defaultAll 仅作上限参照）；
     // 周期 = 对敌模型的简化覆盖率。两者构造方式不同，消费函数只读 _state。
@@ -1482,5 +1507,5 @@ window.Engine = (function () {
     };
   }
 
-  return { GEAR_PRESETS, FLEX_SLOTS, MECHANICS: MED, STATE_KEYS, makeStateView, aggregate, simulate, perHitTable, rankAffixes, autoTalents, solveGems, hitDamage, hitZones, zoneSet, takenMultiplier, findAb };
+  return { GEAR_PRESETS, BASE_GEAR, FLEX_SLOTS, MECHANICS: MED, STATE_KEYS, makeStateView, aggregate, simulate, perHitTable, rankAffixes, autoTalents, solveGems, hitDamage, hitZones, zoneSet, takenMultiplier, findAb };
 })();

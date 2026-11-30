@@ -18,6 +18,31 @@
 
 const RARITY_BONUS = { common: 0.2, uncommon: 0.4, rare: 0.5, legendary: 0.6, divine: 0, runeSet: 0 };
 
+/* 游戏内官方稀有度名（白色普通 / 蓝色优秀 / 金色稀有 / 橙色传奇 / 绿色神圣）。
+   "金装/蓝装"只是玩家俗称，界面一律显示官方名。
+   supported=false 的稀有度词条数尚无真源，前端禁用，禁止猜数。 */
+const RARITY_MODEL = {
+  common:       { name: '普通', main: 0, secondary: 0, formula: true,  supported: false, note: '待真源' },
+  uncommon:     { name: '优秀', main: null, secondary: null, formula: true, supported: false, note: '蓝装俗称；词条数待真源' },
+  rare:         { name: '稀有', main: null, secondary: null, formula: true, supported: false, note: '金装俗称；词条数待真源' },
+  legendary:    { name: '传奇', main: 4, secondary: 1, formula: true,  supported: true,  note: '4 主 + 1 副' },
+  ancient:      { name: '远古传奇', main: 4, secondary: 1, formula: true, supported: true, note: '4 主 + 1 副；满掷' },
+  blackMist:    { name: '黑雾', main: 4, secondary: 1, formula: true,  supported: true,  note: '可重铸基底；4 主 + 1 副' },
+  divine:       { name: '神圣', fixed: true, supported: true, note: '固定词条表，不是 4 主 + 1 副' },
+  ancientDivine:{ name: '远古神圣', fixed: true, supported: true, note: '固定词条表，不是 4 主 + 1 副' }
+};
+
+/* 12 部位真源顺序：戒指两枚用同一 affix slot 7，披风 slot 11 无词条。
+   key 用于界面区分两枚戒指。 */
+const SLOT_ORDER_FULL = [
+  { key: 'weapon', slot: 1, name: '武器' }, { key: 'helm', slot: 2, name: '头盔' },
+  { key: 'shoulder', slot: 10, name: '肩甲' }, { key: 'chest', slot: 3, name: '胸甲' },
+  { key: 'gloves', slot: 9, name: '手套' }, { key: 'belt', slot: 6, name: '腰带' },
+  { key: 'pants', slot: 4, name: '护腿' }, { key: 'boots', slot: 5, name: '靴子' },
+  { key: 'neck', slot: 8, name: '项链' }, { key: 'ring1', slot: 7, name: '戒指 ①' },
+  { key: 'ring2', slot: 7, name: '戒指 ②' }, { key: 'back', slot: 11, name: '披风' }
+];
+
 // 55 项原始系数（key = StatType 数字，value = AffixRollTable.PerLevel）
 const PER_LEVEL = {
   0: 0.05, // 力量
@@ -219,146 +244,184 @@ const DIVINE_FIXED = {
 const CLASS_BITS = { barbarian:1, warrior:1, mage:2, sorcerer:2, hunter:4, monk:8, wizard:2 };
 
 /* 由 gearBuild 生成 engine.js 所用 gear 聚合对象。
-   cfg.gearBuild = { ilvl, rarity, slots:[{slot, main:[stat...], secondary:[stat...], roll}],
+   cfg.gearBuild = { ilvl, rarity, slots:[{key,slot,rarity|divineId,main:[stat...],secondary:[stat...],roll}],
                      classKey?, element?, blackMist?, ancient?, dps?, speed?, divineId? }
-   分类：0/1/2->main；4->cc；5->cd；6->as；23-28->ele(仅当前元素)；33/34/61->type；
-         65->all；32->vsElite；40->vsVuln；3->flat；14->manaMax；35/36->regen；13->cdr；62->dot。
+   每件装备可单独指定 rarity/divineId；神圣走固定词条表，不走 4 主 1 副公式。
    职业过滤：CLASS_EXCLUDE[stat] & classBit 则跳过（次级池不过滤）。
-   Divine：rarity=divine/ancientDivine 且给 divineId 时直接查 DIVINE_FIXED，不走公式。
-   黑雾：rarity=blackMist 或 blackMist:true -> legendary 基底、ilvl 850、roll 1.15。 */
+   黑雾：rarity=blackMist -> legendary 基底、roll 1.15。
+   cfg.gear 是「装备之外」的面板加成（基础值 + 天赋/符文/增益等非装备来源），
+   与逐件词条【加算】后才是游戏内面板总值——这样角色页的手填数值不会被 gearBuild 覆盖。 */
 function buildGear(cfg) {
   const gb = (cfg && cfg.gearBuild) || {};
-  const out = { name: gb.name || (cfg && cfg.gearBuild && cfg.gearBuild.name) || "自定义装备",
+  const panel = (cfg && cfg.gear) || {};
+  const ELE_KEYS = ["physical", "fire", "cold", "lightning", "poison", "arcane"];
+  const TYPE_KEYS = ["basic", "strong", "special"];
+  const VS_KEYS = ["elite", "vulnerable", "healthy", "injured", "slowed", "immobilized", "bleeding", "poisoned", "burning", "distant"];
+  const element = gb.element || (cfg && cfg.element) || "";
+  const primaryType = cfg && cfg.primaryType || "strong";
+  const out = { name: gb.name || "自定义装备",
     main:0, cc:0, cd:0, as:0, ele:0, type:0, all:0, vsElite:0, vsVuln:0,
     manaMax:0, regen:0, costRed:0, flat:0, cdr:0, dot:0,
-    weaponDamage: null,
-    dps: gb.dps != null ? gb.dps : ((cfg.gear && cfg.gear.dps) || 200),
-    speed: gb.speed != null ? gb.speed : ((cfg.gear && cfg.gear.speed) || 1.0),
+    eleBonus: {}, typeBonus: {}, vsBonus: {},
+    weaponDamage: typeof panel.weaponDamage === "number" ? panel.weaponDamage : null,
+    // 面板武器 DPS/速度优先：它们是玩家在角色页填的输入，gearBuild 里的旧值只作兜底
+    dps: panel.dps || gb.dps || 200,
+    speed: panel.speed || gb.speed || 1.0,
     typeExtra:{}, vsExtra:{}, other:{} };
-  const rarity = gb.blackMist ? "blackMist" : (gb.rarity || "legendary");
-  const blackMist = (rarity === "blackMist" || rarity === "legendary" && gb.blackMist === true);
-  const ancient = !!gb.ancient;
-  let ilvl = Number(gb.ilvl) || 700;
-  if (blackMist && !gb.ilvl) ilvl = 850;
-  const effRarity = (rarity === "blackMist" || ancient || rarity === "ancient") ? "legendary" : rarity;
-  const effRoll = (blackMist || ancient) ? 1.15 : 1.0;
+  ELE_KEYS.forEach(k => { out.eleBonus[k] = 0; });
+  TYPE_KEYS.forEach(k => { out.typeBonus[k] = 0; });
+  VS_KEYS.forEach(k => { out.vsBonus[k] = 0; });
+
+  // 面板基数（非装备来源）先入池，装备词条在其上累加
+  ["main", "cc", "cd", "as", "all", "flat", "manaMax", "regen", "costRed", "cdr", "dot"].forEach(k => {
+    const v = Number(panel[k]);
+    if (isFinite(v)) out[k] += v;
+  });
+  if (panel.eleBonus) ELE_KEYS.forEach(k => { out.eleBonus[k] += Number(panel.eleBonus[k]) || 0; });
+  else if (panel.ele) out.eleBonus[element] = (out.eleBonus[element] || 0) + Number(panel.ele) || 0;
+  if (panel.typeBonus) TYPE_KEYS.forEach(k => { out.typeBonus[k] += Number(panel.typeBonus[k]) || 0; });
+  else if (panel.type) out.typeBonus[primaryType] = (out.typeBonus[primaryType] || 0) + Number(panel.type) || 0;
+  if (panel.vsBonus) VS_KEYS.forEach(k => { out.vsBonus[k] += Number(panel.vsBonus[k]) || 0; });
+  out.vsBonus.elite += Number(panel.vsElite) || 0;
+  out.vsBonus.vulnerable += Number(panel.vsVuln) || 0;
+  // ele/type 标量仅作兼容展示，真值以两张映射为准
+  out.ele = out.eleBonus[element] || 0;
+  out.type = out.typeBonus[primaryType] || 0;
+
+  const baseRarity = gb.blackMist ? "blackMist" : (gb.rarity || "legendary");
+  const baseIlvl = Number(gb.ilvl) || 700;
   const ckey = gb.classKey || (cfg && cfg.classKey) || "";
   const cbit = typeof ckey === "number" ? ckey : (CLASS_BITS[String(ckey).toLowerCase()] || 0);
-  const element = gb.element || (cfg && cfg.element) || "";
-  if (rarity === "divine" || rarity === "ancientDivine") {
-    const id = gb.divineId || gb.item || gb.name;
-    const D = DIVINE_FIXED[id];
-    if (D) {
-      out.name = D.name + (rarity === "ancientDivine" ? "（远古）" : "");
-      for (const k in D.stats) {
-        const v = D.stats[k];
-        if (v == null) { out.other["divine_todo_" + k] = null; continue; } // TODO(D) 缺数值
-        const sk = STAT_NAMES[k] || ("stat" + k);
-        switch (Number(k)) {
-          case 0: case 1: case 2: out.main += v; break;
-          case 4: out.cc += v; break; case 5: out.cd += v; break; case 6: out.as += v; break;
-          case 14: out.manaMax += v; break; case 13: out.cdr += v; break;
-          case 3: out.flat += v; break; case 65: out.all += v; break;
-          case 32: out.vsElite += v; break; case 40: out.vsVuln += v; break;
-          case 33: case 34: case 61: out.type += v; break; case 62: out.dot += v; break;
-          case 35: case 36: out.regen += v; break; case 37: out.costRed += v; break;
-          case 20: out.weaponDamage = v; out.dps = v * out.speed; break; // stat20 = 武器伤害真源值；dps 仅作显示派生量
-          case 23: case 24: case 25: case 26: case 27: case 28: {
-            const el = {23:"physical",24:"fire",25:"cold",26:"lightning",27:"poison",28:"arcane"}[Number(k)];
-            if (el === element) out.ele += v; else out.other["ele_" + el] = v; break; }
-          default: out.other[sk] = (out.other[sk] || 0) + v;
-        }
-      }
-      return out;
-    }
-    out.other.divine_unknown = id || "未指定 divineId"; // 查不到固定表则原样返回（不套公式）
-    return out;
-  }
   const ELE = {23:"physical",24:"fire",25:"cold",26:"lightning",27:"poison",28:"arcane"};
   const VS = {29:"healthy",30:"injured",31:"slowed",43:"immobilized",45:"bleeding",46:"poisoned",58:"distant",63:"burning"};
-  const addStat = (stat, roll) => {
-    if (stat == null || PER_LEVEL[stat] == null) return;
-    if (cbit && CLASS_EXCLUDE[stat] && (CLASS_EXCLUDE[stat] & cbit)) return;
-    const v = affixValue(ilvl, effRarity, stat, roll);
+  const TYPE = {33:"basic",34:"strong",61:"special"};
+
+  /* 数值落桶：神圣固定表与公式词条共用，确保神圣固定词条也真正进引擎 */
+  const applyValue = (stat, v) => {
+    if (v == null) { out.other["divine_todo_" + stat] = null; return; }
     switch (Number(stat)) {
       case 0: case 1: case 2: out.main += v; break;
-      case 4: out.cc += v; break;
-      case 5: out.cd += v; break;
-      case 6: out.as += v; break;
-      case 14: out.manaMax += v; break;
-      case 13: out.cdr += v; break;
-      case 3: out.flat += v; break;
-      case 65: out.all += v; break;
-      case 32: out.vsElite += v; break;
-      case 40: out.vsVuln += v; break;
-      case 33: case 34: case 61: out.type += v; break;
+      case 4: out.cc += v; break; case 5: out.cd += v; break; case 6: out.as += v; break;
+      case 14: out.manaMax += v; break; case 13: out.cdr += v; break;
+      case 3: out.flat += v; break; case 65: out.all += v; break;
+      case 32: out.vsElite += v; out.vsBonus.elite += v; break;
+      case 40: out.vsVuln += v; out.vsBonus.vulnerable += v; break;
+      case 33: case 34: case 61:
+        out.typeBonus[TYPE[stat]] += v;
+        if (TYPE[stat] === primaryType) out.type += v;
+        break;
       case 62: out.dot += v; break;
-      case 35: case 36: out.regen += v; break;
-      case 37: out.costRed += v; break;
-      case 20: out.weaponDamage = v; out.dps = v * out.speed; break; // stat20 = 武器伤害真源值；dps 仅作显示派生量
+      case 35: case 36: out.regen += v; break; case 37: out.costRed += v; break;
+      case 20: out.weaponDamage = v; out.dps = v * out.speed; break;
       default:
-        if (ELE[stat]) { if (ELE[stat] === element) out.ele += v; else out.other["ele_" + ELE[stat]] = (out.other["ele_" + ELE[stat]] || 0) + v; }
-        else if (VS[stat]) out.vsExtra[VS[stat]] = (out.vsExtra[VS[stat]] || 0) + v;
-        else out.other[STAT_NAMES[stat] || ("stat" + stat)] = (out.other[STAT_NAMES[stat] || ("stat" + stat)] || 0) + v;
+        if (ELE[stat]) {
+          out.eleBonus[ELE[stat]] += v;
+          if (ELE[stat] === element) out.ele += v;
+        } else if (VS[stat]) out.vsBonus[VS[stat]] += v;
+        else { const sk = STAT_NAMES[stat] || ("stat" + stat); out.other[sk] = (out.other[sk] || 0) + v; }
     }
   };
-  for (const sl of (gb.slots || [])) {
-    const roll = sl.roll != null ? sl.roll : effRoll;
-    // 主池合法性校验（仅提示，不强制；允许调用方显式指定跨池词条）
-    if (sl.slot != null && SLOT_POOLS[sl.slot]) {
-      const pool = SLOT_POOLS[sl.slot];
-      (sl.main || []).forEach(st => { if (pool.indexOf(st) < 0) out.other.poolWarning = (out.other.poolWarning || "") + "slot" + sl.slot + ":" + st + " "; });
+
+  (gb.slots || []).forEach(sl => {
+    if (!sl || sl.slot == null) return;
+    const rar = sl.rarity || baseRarity;
+    const ilvl = sl.ilvl != null ? Number(sl.ilvl) : baseIlvl;
+    // 神圣：每件独立查固定表，固定词条数按表，绝不是 4 主 + 1 副
+    if (rar === "divine" || rar === "ancientDivine") {
+      const id = sl.divineId || sl.item || sl.name;
+      const fixed = DIVINE_FIXED[id];
+      if (fixed) {
+        for (const k in fixed.stats) applyValue(k, fixed.stats[k]);
+        out.other.divineItems = (out.other.divineItems || []).concat([fixed.name]);
+      } else out.other.divine_unknown = id || "未指定 divineId";
+      return;
     }
-    (sl.main || []).forEach(st => addStat(st, roll));
-    // 次级词缀不做职业过滤（反编译 gu.dxf）
+    const black = rar === "blackMist" || (rar === "legendary" && sl.blackMist === true);
+    const ancient = rar === "ancient" || sl.ancient === true;
+    const effRarity = (black || ancient) ? "legendary" : rar;
+    const roll = sl.roll != null ? sl.roll : ((black || ancient) ? 1.15 : 1.0);
+    const pool = SLOT_POOLS[sl.slot];
+    const addStat = (stat, secondary) => {
+      if (stat == null || PER_LEVEL[stat] == null) return;
+      if (!secondary && cbit && CLASS_EXCLUDE[stat] && (CLASS_EXCLUDE[stat] & cbit)) return;
+      applyValue(stat, affixValue(ilvl, effRarity, stat, roll));
+    };
+    if (pool && pool.length) {
+      (sl.main || []).forEach(st => {
+        if (pool.indexOf(st) < 0) out.other.poolWarning = (out.other.poolWarning || "") + "slot" + sl.slot + ":" + st + " ";
+        addStat(st, false);
+      });
+    }
+    // 次级词缀不做职业过滤（反编译 gu.dxf）；11/12 是平伤，15-17/41 仅展示
     (sl.secondary || []).forEach(st => {
       const v = affixValue(ilvl, effRarity, st, roll);
       if (st === 11 || st === 12) out.flat += v;
-      else if (st === 15 || st === 16 || st === 17 || st === 41) out.other[STAT_NAMES[st]] = (out.other[STAT_NAMES[st]] || 0) + v;
-      else addStat(st, roll);
+      else if (st === 15 || st === 16 || st === 17 || st === 41) {
+        const sk = STAT_NAMES[st]; out.other[sk] = (out.other[sk] || 0) + v;
+      } else addStat(st, true);
     });
-  }
+  });
   return out;
 }
 
-/* 由「目标装分（毕业程度）」生成 12 部位的 gearBuild。
-   每个部位 4 主 + 1 副，主词条按职业/流派优先级从真源主池挑选；数值随 ilvl 联动。
-   - primaryType: 'basic'|'strong'|'special'|'dot' 决定类型伤主词条优先（33/34/61/62）
-   - element: 决定元素伤主词条优先（23火/24? 见 ELE）
-   返回 { gearBuild, parts:[{slot,name,main:[statId],secondary:[statId],values}] }
-   供装备页"目标装分旋钮"、词条 UI 与第三轮词条最优解共用。 */
+/* 由「目标装分」生成默认 12 部位 gearBuild：武器/头盔/肩甲/胸甲/手套/腰带/护腿/靴子/项链/戒指×2/披风。
+   各部位词条数由 RARITY_MODEL 决定（传奇 4 主 + 1 副，神圣不走公式），披风无词条。
+   主词条按职业/流派优先级从真源主池挑选；数值随 ilvl 联动。
+   返回 { gearBuild, parts:[{key,slot,name,main,secondary,values}] }。 */
 function buildFullGear(targetIlvl, rarity, cls, element, primaryType, roll) {
   const ilvl = Number(targetIlvl) || 700;
   const rar = rarity || 'legendary';
+  const model = RARITY_MODEL[rar] || RARITY_MODEL.legendary;
   const cbit = typeof cls === 'number' ? cls : (CLASS_BITS[String(cls || '').toLowerCase()] || 0);
   const TYPE_STAT = { basic: 33, strong: 34, special: 61, dot: 62 };
   const ELE_STAT = { physical: 23, fire: 24, cold: 25, lightning: 26, poison: 27, arcane: 28 };
-  const PREF_MAIN = [0, 1, 2]; // 主属性占位，buildGear 会按职业掩码过滤
+  const MAIN_STAT = { warrior: 0, sorcerer: 2, hunter: 1, monk: 1 };
+  const mainStat = MAIN_STAT[String(cls || '').toLowerCase()];
   const prefer = [];
+  if (mainStat != null) prefer.push(mainStat);   // 主属性是每个部位都常见的核心词条，默认必带
   if (TYPE_STAT[primaryType]) prefer.push(TYPE_STAT[primaryType]);
   if (ELE_STAT[element]) prefer.push(ELE_STAT[element]);
-  prefer.push(65, 5, 4, 6, 3, 32, 40, 13, 7); // 全伤/暴伤/暴率/攻速/flat/精英/易伤/CDR/生命
+  // 默认四主：主属性 → 暴率 → 暴伤 → 元素/类型（池里有才拿）；剩下按全伤/攻速/精英等补
+  prefer.push(4, 5, 65, 6, 3, 32, 40, 13, 7);
   const slots = [];
   const parts = [];
-  const slotsOrder = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-  slotsOrder.forEach(slot => {
+  const fixedUsed = {};   // 两枚戒指不能默认成同一件神圣
+  const mainCount = model.main || 0;
+  const subCount = model.secondary || 0;
+  SLOT_ORDER_FULL.forEach(({ key, slot, name }) => {
     const pool = SLOT_POOLS[slot];
-    if (!pool || !pool.length) return; // 背部无词条
-    const available = pool.filter(st => !(cbit && CLASS_EXCLUDE[st] && (CLASS_EXCLUDE[st] & cbit)));
-    // 选 4 条主：优先表顺序，不足则用池中靠前词条补齐
-    const picked = [];
-    prefer.concat(available).forEach(st => { if (picked.length < 4 && available.indexOf(st) >= 0 && picked.indexOf(st) < 0) picked.push(st); });
-    available.forEach(st => { if (picked.length < 4 && picked.indexOf(st) < 0) picked.push(st); });
-    const secondary = (SLOT_POOLS[slot].secondary || []).slice(0, 1);
-    slots.push({ slot, main: picked, secondary });
+    // 远古/黑雾是满掷基底，掷骰不跟中值走
+    const baseRoll = (rar === 'ancient' || rar === 'blackMist') ? 1.15 : (roll == null ? 1 : roll);
+    const item = { key, slot, rarity: rar, roll: baseRoll, main: [], secondary: [] };
+    if (model.fixed) {
+      // 神圣：该部位有固定表才给 divineId，没有固定表的部位留空（不伪造词条）
+      const baseSlotName = String(name).replace(/\s*[①②]/g, '');
+      const pool = Object.keys(DIVINE_FIXED).filter(id => DIVINE_FIXED[id].slot === baseSlotName);
+      const n = fixedUsed[baseSlotName] || 0;
+      const fixedId = pool[n] || pool[0];
+      fixedUsed[baseSlotName] = n + 1;
+      if (fixedId) item.divineId = fixedId;
+    } else if (pool && pool.length && mainCount) {
+      const available = pool.filter(st => !(cbit && CLASS_EXCLUDE[st] && (CLASS_EXCLUDE[st] & cbit)));
+      const picked = [];
+      prefer.concat(available).forEach(st => { if (picked.length < mainCount && available.indexOf(st) >= 0 && picked.indexOf(st) < 0) picked.push(st); });
+      available.forEach(st => { if (picked.length < mainCount && picked.indexOf(st) < 0) picked.push(st); });
+      item.main = picked;
+      item.secondary = (SLOT_POOLS[slot].secondary || []).slice(0, subCount);
+    }
+    slots.push(item);
     const values = {};
-    picked.concat(secondary).forEach(st => { values[STAT_NAMES[st] || ('stat' + st)] = affixValue(ilvl, rar, st, roll == null ? 1 : roll); });
-    parts.push({ slot, name: SLOT_POOLS[slot].name || ('槽' + slot), main: picked, secondary, values });
+    item.main.concat(item.secondary).forEach(st => {
+      values[STAT_NAMES[st] || ('stat' + st)] = affixValue(ilvl, model.fixed ? 'legendary' : rar, st, item.roll);
+    });
+    parts.push({ key, slot, name, rarity: rar, main: item.main, secondary: item.secondary, values });
   });
-  const gearBuild = { name: '目标装分 ' + ilvl, ilvl, rarity: rar, roll: roll == null ? 1 : roll,
-    classKey: cls, element, slots, dps: ELE_STAT[element] ? 230 : 230 };
+  // 武器 DPS/速度不写死：由角色页面板（cfg.gear）提供；只有 stat20 到手才覆盖
+  const gearBuild = { name: '默认 12 件 · ' + (model.name || rar), ilvl, rarity: rar, roll: roll == null ? 1 : roll,
+    classKey: cls, element, slots };
   return { gearBuild, parts };
 }
 
-if (typeof window !== "undefined") window.AffixMath = { RARITY_BONUS, PER_LEVEL, PERCENT_STATS, STAT_NAMES, affixValue, CLASS_EXCLUDE, SLOT_POOLS, SLOT_POOLS_DETAIL, DIVINE_FIXED, CLASS_BITS, buildGear, buildFullGear };
-else globalThis.AffixMath = { RARITY_BONUS, PER_LEVEL, PERCENT_STATS, STAT_NAMES, affixValue, CLASS_EXCLUDE, SLOT_POOLS, SLOT_POOLS_DETAIL, DIVINE_FIXED, CLASS_BITS, buildGear, buildFullGear };
+const API = { RARITY_BONUS, RARITY_MODEL, SLOT_ORDER_FULL, PER_LEVEL, PERCENT_STATS, STAT_NAMES, affixValue, CLASS_EXCLUDE, SLOT_POOLS, SLOT_POOLS_DETAIL, DIVINE_FIXED, CLASS_BITS, buildGear, buildFullGear };
+if (typeof window !== "undefined") window.AffixMath = API;
+else globalThis.AffixMath = API;

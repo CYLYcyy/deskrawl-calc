@@ -18,6 +18,14 @@
   const CLASS_KEYS = Object.keys(D.CLASSES || {});
   const ELEMENTS = Object.keys(D.ELEMENTS || {});
   const TYPES = ['basic', 'strong', 'special'];
+  const VS_KEYS = ['elite', 'vulnerable', 'healthy', 'injured', 'slowed', 'immobilized', 'bleeding', 'poisoned', 'burning', 'distant'];
+  const zeroMap = keys => keys.reduce((o, k) => (o[k] = 0, o), {});
+  const sanitizeMap = (v, keys, fallback) => {
+    const out = Object.assign({}, fallback || zeroMap(keys));
+    if (!v || typeof v !== 'object') return out;
+    keys.forEach(k => { out[k] = num(v[k], out[k], 0, 100000); });
+    return out;
+  };
 
   /* ---------------------------------------------------------------- storage */
   function probe() {
@@ -68,12 +76,20 @@
   const arr = (v) => (Array.isArray(v) ? v : []);
 
   const PRESETS = (window.Engine && window.Engine.GEAR_PRESETS) || {};
+  const BASE_GEAR = (window.Engine && window.Engine.BASE_GEAR) || PRESETS.mid || {};
 
   function defaultGear(preset) {
-    const p = PRESETS[preset] || PRESETS.mid || {};
+    // 旧 preset（起步/中配/毕业）已废弃：默认只给「装备之外」的基础面板，
+    // 装备本体由 gearBuild 的 12 件逐件词条提供，两者在 affix.buildGear 中加算。
+    const p = BASE_GEAR;
     const g = {};
     GEAR_KEYS.forEach(k => { g[k] = typeof p[k] === 'number' ? p[k] : 0; });
-    g.name = p.name || '中配';
+    g.name = p.name || '基础面板（非装备）';
+    g.weaponDamage = typeof p.weaponDamage === 'number' ? p.weaponDamage : null;
+    // 元素/类型/条件伤不再互斥：标量字段仅兼容旧档，真正使用这三张映射
+    g.eleBonus = Object.assign(zeroMap(ELEMENTS), p.eleBonus || {});
+    g.typeBonus = Object.assign(zeroMap(TYPES), p.typeBonus || {});
+    g.vsBonus = Object.assign(zeroMap(VS_KEYS), p.vsBonus || {});
     return g;
   }
 
@@ -155,7 +171,23 @@
     out.ilvl = int(out.ilvl, 700, 100, 1200);
     out.rarity = pick(out.rarity, ['common', 'uncommon', 'rare', 'legendary', 'divine', 'blackMist', 'ancient', 'ancientDivine'], 'legendary');
     out.roll = num(out.roll, 1, 0.5, 1.15);
-    if (Array.isArray(out.slots)) out.slots = out.slots.slice(0, 11);
+    if (Array.isArray(out.slots)) {
+      out.slots = out.slots.slice(0, 12).map(s => {
+        const item = s && typeof s === 'object' ? s : {};
+        return {
+          key: typeof item.key === 'string' ? item.key : '',
+          slot: int(item.slot, 1, 1, 11),
+          rarity: item.rarity ? pick(item.rarity, ['common', 'uncommon', 'rare', 'legendary', 'divine', 'blackMist', 'ancient', 'ancientDivine'], out.rarity) : out.rarity,
+          divineId: typeof item.divineId === 'string' ? item.divineId : '',
+          main: arr(item.main).slice(0, 6).map(x => int(x, 0, 0, 70)),
+          secondary: arr(item.secondary).slice(0, 4).map(x => int(x, 0, 0, 70)),
+          roll: num(item.roll, out.roll, 0.5, 1.15),
+          ilvl: item.ilvl != null ? int(item.ilvl, out.ilvl, 100, 1200) : undefined,
+          blackMist: !!item.blackMist,
+          ancient: !!item.ancient
+        };
+      }).filter(s => s.slot >= 1);
+    }
     return out;
   }
 
@@ -207,6 +239,9 @@
       immob: num(e.immob, 25, 0, 100),
       healthy: num(e.healthy, 20, 0, 100),
       injured: num(e.injured, 20, 0, 100),
+      bleeding: num(e.bleeding, 0, 0, 100),
+      poisoned: num(e.poisoned, 0, 0, 100),
+      burning: num(e.burning, 0, 0, 100),
       critdr: num(e.critdr, 0, 0, 90)
     };
   }
@@ -413,6 +448,13 @@
     const g = gRaw && typeof gRaw === 'object' ? gRaw : {};
     const gear = defaultGear(s.preset || s.pr || 'mid');
     GEAR_KEYS.forEach(k => { if (k in g) gear[k] = num(g[k], gear[k], 0); });
+    // 旧存档的单一元素/类型/易伤精英值迁移到全量映射，避免继续被下拉框语义限制
+    const eleFallback = {}; ELEMENTS.forEach((k, i) => { eleFallback[k] = i === ELEMENTS.indexOf(element) ? gear.ele : 0; });
+    gear.eleBonus = sanitizeMap(g.eleBonus || g.eb || s.eleBonus || s.eb, ELEMENTS, eleFallback);
+    const typeFallback = {}; TYPES.forEach(k => { typeFallback[k] = k === primaryType ? gear.type : 0; });
+    gear.typeBonus = sanitizeMap(g.typeBonus || g.tb || s.typeBonus || s.tb, TYPES, typeFallback);
+    gear.vsBonus = sanitizeMap(g.vsBonus || g.vb || s.vsBonus || s.vb, VS_KEYS, { elite: gear.vsElite, vulnerable: gear.vsVuln });
+    gear.ele = 0; gear.type = 0; gear.vsElite = 0; gear.vsVuln = 0;
     gear.dps = num(gear.dps, 200, 1);
     gear.speed = num(gear.speed, 1, 0.2, 4);
       gear.name = typeof g.name === 'string' ? g.name : gear.name;
@@ -498,6 +540,8 @@
       o[SHORT[k]] = snap[k];
     });
     o.g = {}; GEAR_KEYS.forEach(k => { o.g[k] = snap.gear[k]; });
+    // 三张映射随 gear 一起编码，避免分享码丢元素/类型/条件伤
+    o.g.eb = snap.gear.eleBonus; o.g.tb = snap.gear.typeBonus; o.g.vb = snap.gear.vsBonus;
     if (o.en && o.en.name && snap.encounter) { o.en = Object.assign({}, o.en); delete o.en.name; }
     return o;
   }
@@ -614,11 +658,12 @@
       JSON.stringify(c.skills || {}),
       c.setId || '', c.setCount || 0,
       JSON.stringify([en.name, en.hp, en.baseHp, en.armor, en.mr, en.count, en.elite,
-        en.distant, en.vuln, en.slow, en.immob, en.healthy, en.injured, en.critdr,
+        en.distant, en.vuln, en.slow, en.immob, en.healthy, en.injured, en.bleeding, en.poisoned, en.burning, en.critdr,
         en.healthyUptime, en.injuredUptime, en.slowedUptime, en.immobilizedUptime, c.vulnUptime]),
       JSON.stringify(c.legendaries || []),
       JSON.stringify([g.dps, g.speed, g.main, g.cc, g.cd, g.as, g.ele, g.type, g.all,
-        g.vsElite, g.vsVuln, g.manaMax, g.regen, g.costRed, g.flat, g.cdr, g.weaponDamage, g.name]),
+        g.vsElite, g.vsVuln, g.manaMax, g.regen, g.costRed, g.flat, g.cdr, g.weaponDamage, g.name,
+        g.eleBonus, g.typeBonus, g.vsBonus]),
       JSON.stringify([c.minionId, c.minionLevel, c.minionReins, c.minionGear]),
       JSON.stringify(c.decisions || {}),
       JSON.stringify(c.gearBuild || null),
