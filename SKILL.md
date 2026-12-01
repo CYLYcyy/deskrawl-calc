@@ -1,6 +1,6 @@
 ---
 name: deskrawl-damage-analyst
-description: Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）伤害与配装分析。当用户问某个技能打多少、为什么伤害低、装备/词条怎么选、天赋怎么点、仆从怎么带、符文与技能等级怎么算、宝石怎么镶、某件传奇值不值、来源冲突信谁、某未明项怎么实测，或需要跨构筑比较时使用。基于本仓库的计算器：70 件传奇、四职业 56 技能、天赋树、39 仆从、241 符文与 20 套、宝石 6 家族×7 级×3 部位、装备数值函数（任意装分×稀有度）。数据版本 1.0.4（= Steam 1.1.11a，SO dump buildid 26606215）。
+description: Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）伤害与配装分析。当用户问某个技能打多少、为什么伤害低、装备/词条怎么选、天赋怎么点、仆从怎么带、符文与技能等级怎么算、宝石怎么镶、某件传奇值不值、来源冲突信谁、某未明项怎么实测，或需要跨构筑比较时使用。基于本仓库的计算器：70 件传奇、四职业 56 技能、天赋树、39 仆从、241 符文与 20 套、宝石 6 家族×7 级×3 部位、装备数值函数（任意装分×稀有度）。数据版本 1.0.5（= Steam 1.2.0，SO dump buildid 27046220）。
 agent_created: true
 ---
 
@@ -26,13 +26,13 @@ agent_created: true
 3. **未明项给选项卡**：先说当前口径与证据等级，再给"系统默认 / 另一口径 / 我实测过"三选一与可行实测步骤；用户一手实测覆盖系统默认。不静默采用默认值。
 4. **过时即删除**：不留兼容分支、不写"旧值仍可选"。
 
-## 三、当前有效真源结论（1.0.4 = Steam 1.1.11a）
+## 三、当前有效真源结论（1.0.5 = Steam 1.2.0）
 
 ### 已实证，直接用
 
 | 项 | 值 | 证据 |
 | --- | --- | --- |
-| 版本口径 | Steam 1.1.11a = 内部补丁 1.0.4（同日同补丁） | buildid 26606215，2026-11-12 |
+| 版本口径 | Steam 1.2.0 = 内部补丁 1.0.5（同日同补丁） | buildid 27046220，2026-12-01 |
 | 静电 | 每层 **10%**、最多 10 层、**只加闪电** | `StaticElectricity` pathid 64917：`AmplificationPercent.Base=0.10`、`FilterByDamageType=true`、`AffectedDamageType=3` |
 | 易伤 | 固定 **×1.3** + VulnerableDamage 进条件池 | `VulnerableBehavior` pathid 64929；步骤8 `dmg=round(dmg×1.3)` |
 | 脆裂 | 状态本身不增伤；**+5%/层来自传奇戒指** `LegendaryRing8CritDamage`，进**暴伤池** `crit=1+cc×(cd+0.05×层数)×(1−critDR)` | pathid 5184 `BonusCritDamage=0.05, ScaleByStatusStacks=true` |
@@ -45,7 +45,7 @@ agent_created: true
 | 宝石 | 6 家族×7 级；武器槽元素伤 10/15/20/25/35/50/70%（按家族元素）、护甲槽主属性/CDR/生命%/荆棘、饰品槽元素减伤；孔位武器3/胸甲2/护腿2/头戒链各1，L30 开放 | `GemData.json` 42 条 |
 | 仆从被动成长 | `Value(L)=Base+PerLevel×(L−1)`；83 个被动 PerLevel≠0，多数 ratio 0.10 | `SlaveData.json` Passives.Modifier.Value |
 | 仆从主动技能 | 16 只有 Abilities，Effects 未展开倍率，**不计 DPS**，只作机制标注 | `minion-data.js` |
-| 仆从装备 | **独立单槽**，不分部位、没有主/副词条之分；**只有稀有 / 传奇两档**（真源 ItemData：RareMinionGear1–3、LegendaryMinionGear1，无普通/优秀/神圣）。传奇 **3 条**词条（用户游戏内实测），稀有 **2 条**（按档位推算，待实测） | 用户一手 + ItemData 1.0.4 |
+| 仆从装备 | **独立单槽**，不分部位、没有主/副词条之分；**只有稀有 / 传奇两档**（真源 ItemData：RareMinionGear1–3、LegendaryMinionGear1，无普通/优秀/神圣）。传奇 **3 条**词条（用户游戏内实测），稀有 **2 条**（按档位推算，待实测） | 用户一手 + ItemData 1.0.5 |
 | 仆从解锁 | 仆从装备 **5 星**、协同被动槽 **10 星**，只看训练星级；**传奇缰绳 +5 级只加技能/被动数值，不解锁任何槽位** | 用户游戏内实测（2026-11-30 纠正） |
 
 ### 结构已核实（不改引擎）

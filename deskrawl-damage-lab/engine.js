@@ -845,8 +845,26 @@ window.Engine = (function () {
     const wd = wdOf(agg);
     const dps = wd * (pct / 100) / Math.max(0.1, dot.dur);
     let d = dps * (1 + attrOf(agg) / 100);
-    d *= eleMultOf(agg, dot.ele);
-    d *= 1 + (agg.dot || 0) / 100;
+    /* 真源（docs/04 §6.2.7 DamageOverTimeBehavior.TickDamage）：
+         tick = base × ( Final(DamageOverTime=62) + 元素乘区 )
+       62 与元素乘区是 **addsd 同池加算**，不是相乘；且 62 不进直击链路、
+       技能类型乘区 33/34/61 也不参与 DoT（tick 的 vtable+0x228 是条件池）。
+       旧实现写成 (1+元素/100) × (1+dot/100) 相乘，会把两池叠成两倍。 */
+    d *= 1 + ((agg[dot.ele] || 0) + agg.all + (agg.dot || 0)) / 100;
+    /* 暴击：真源 CanCrit 逐状态判定（Bleeding/Burn/HunterPoison 全为 false，
+       只有 CrowAttack 等少数为 true）。旧实现一律不暴击，属漏接；
+       但也不能一律暴击——那会把不暴击的 DoT 高估。 */
+    if (dot.canCrit) {
+      const st = stateOf(ctx);
+      const cc = Math.min(MED.caps.cc, agg.cc + (agg.ccEle[dot.ele] || 0));
+      const cd = agg.cd + (agg.cdEle[dot.ele] || 0);
+      const crit = st.mode === 'instant' && st.critHit === 1 ? 1 + (cd / 100) * (1 - (ctx.critDR || 0))
+        : st.mode === 'instant' && st.critHit === 0 ? 1
+          : 1 + (cc / 100) * (cd / 100) * (1 - (ctx.critDR || 0));
+      d *= crit;
+    }
+    /* 叠层：真源 max(1, 叠层) 相乘，叠层 = min(MaxStacks, 施放频率 × 持续)。 */
+    if (dot.stacks > 1) d *= dot.stacks;
     d *= vsMultiplier(agg, ctx) * takenMultiplier(agg, dot.ele, ctx);
     d *= 1 - mitigation(agg, dot.ele, ctx);
     return d;
@@ -880,7 +898,10 @@ window.Engine = (function () {
   }
 
   function mitigation(agg, ele, ctx) {
-    const lvl = ctx.enemyLevel || 70;
+    /* 真源（docs/04 §6.2.4 bkt）：armorResist = resist / (resist + 50 × max(1, attackerLevel))
+       —— 分母是**攻击方等级**，不是受击方等级。旧实现读 ctx.enemyLevel，
+       在敌人等级被改动时会算错；玩家恒为当前等级，故此处置为 attackerLevel。 */
+    const lvl = Math.max(1, ctx.attackerLevel || (MED && MED.playerLevel) || 70);
     if (ele === 'physical') return (ctx.armor || 0) / ((ctx.armor || 0) + 50 * lvl);
     return (ctx.mr || 0) / ((ctx.mr || 0) + 50 * lvl);
   }
@@ -925,6 +946,7 @@ window.Engine = (function () {
       armor: enemy.armor || 0,
       mr: enemy.mr || 0,
       enemyLevel: 70,
+      attackerLevel: MED.playerLevel || 70,
       critDR: enemy.critDR || 0,
       healthyUptime: enemy.healthyUptime != null ? enemy.healthyUptime : 0.2,
       injuredUptime: enemy.injuredUptime != null ? enemy.injuredUptime : 0.2,
@@ -1112,9 +1134,15 @@ window.Engine = (function () {
         existing.until = st.t + dot.dur;
         existing.pct = dot.pct;
         existing.ele = dot.ele;
+        existing.canCrit = !!dot.canCrit;
+        existing.stacks = dot.stacks || 1;
         existing.bleed = (ab.tags || []).includes('bleed');
       } else {
-        st.dots.push({ src: ab.id, pct: dot.pct, dur: dot.dur, ele: dot.ele, until: st.t + dot.dur, bleed: (ab.tags || []).includes('bleed') });
+        st.dots.push({
+          src: ab.id, pct: dot.pct, dur: dot.dur, ele: dot.ele,
+          canCrit: !!dot.canCrit, stacks: dot.stacks || 1,
+          until: st.t + dot.dur, bleed: (ab.tags || []).includes('bleed')
+        });
       }
     }
 
@@ -1406,7 +1434,7 @@ window.Engine = (function () {
     const enemy = cfg.enemy;
     const ctx = {
       elite: !!enemy.elite, armor: enemy.armor || 0, mr: enemy.mr || 0,
-      enemyLevel: 70, critDR: enemy.critDR || 0,
+      enemyLevel: 70, attackerLevel: MED.playerLevel || 70, critDR: enemy.critDR || 0,
       healthyUptime: enemy.healthyUptime || 0, injuredUptime: enemy.injuredUptime || 0,
       slowedUptime: enemy.slowedUptime || 0, immobilizedUptime: enemy.immobilizedUptime || 0,
       distant: typeof enemy.distant === 'number' ? enemy.distant : (enemy.distant ? 1 : 0),

@@ -2949,7 +2949,7 @@
     try { agg = E.aggregate(sc); } catch (e) { showError('单跳汇总', e); return; }
     const stacks = raw != null ? raw : ((agg.flags && agg.flags.static) ? 6 : 0);
     const ctx = {
-      armor: sc.enemy.armor || 0, mr: sc.enemy.mr || 0, enemyLevel: 70, critDR: (sc.enemy.critDR || 0),
+      armor: sc.enemy.armor || 0, mr: sc.enemy.mr || 0, enemyLevel: 70, attackerLevel: D.MECHANICS.playerLevel || 70, critDR: (sc.enemy.critDR || 0),
       count: sc.enemy.count || 1, takenMode: sc.takenMode,
       electroStacks: stacks, brittleStacks: sc.brittleStacks || 0, brittleZone: sc.brittleZone || 'crit'
     };
@@ -4488,7 +4488,7 @@
     if (skill && (hitWord || qq.includes('伤害'))) {
       const c2 = {
         armor: state.enemy.armor, mr: state.enemy.mr,
-        enemyLevel: 70, critDR: state.enemy.critdr / 100,
+        enemyLevel: 70, attackerLevel: D.MECHANICS.playerLevel || 70, critDR: state.enemy.critdr / 100,
         count: state.enemy.count,
         takenMode: pendingVal('takenMode'),
         electroStacks: state.electroStacks != null ? state.electroStacks : cur.electroStacks,

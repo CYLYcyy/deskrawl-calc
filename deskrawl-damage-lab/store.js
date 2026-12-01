@@ -780,11 +780,13 @@
   }
   function solveKey(cfg, tier) {
     const c = cfg || {}, en = c.enemy || {}, g = c.gear || {};
-    const game = (D.VERSION && D.VERSION.game) || '';
+    const V = D.VERSION || {};
+    // 缓存键要跟"数据修订"走，而不是只跟 Steam 展示号走：同一个展示版本下
+    // 修了真源数值（本次 DoT/易伤/脆裂就属这类），也必须让旧缓存失效。
+    const game = [V.game || '', V.patch || ''].join('/');
     return [
       game, c.classKey || '', c.element || '', c.primaryType || '', tier || 'quick',
       JSON.stringify(c.skills || {}),
-      c.setId || '', c.setCount || 0,
       JSON.stringify([en.name, en.hp, en.baseHp, en.armor, en.mr, en.count, en.elite,
         en.distant, en.vuln, en.slow, en.immob, en.healthy, en.injured, en.bleeding, en.poisoned, en.burning, en.critdr,
         en.healthyUptime, en.injuredUptime, en.slowedUptime, en.immobilizedUptime, c.vulnUptime]),

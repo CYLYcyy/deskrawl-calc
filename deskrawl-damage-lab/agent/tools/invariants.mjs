@@ -397,6 +397,50 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   ok('solveKey 仍能区分符文变化', S.solveKey(t1, 'quick') !== S.solveKey(cRaw, 'quick'));
 }
 
+/* ---------- 6. DoT 口径：不吃暴击、62 与元素同池加算、层数与真源一致 ----------
+   1.0.5 真源：Bleeding/Burn/HunterPoison 的 CanCrit 全是 false，tick 公式是
+   base × (Final(62) + 元素乘区)，62 与元素/全伤**加算**而不是再乘一层。
+   这两条都极易被"顺手加个暴击""顺手改成相乘"破坏，且破坏后界面不报错。 */
+{
+  const mkDot = over => Object.assign(base(), {
+    skills: { basic: 'w_blood', strong: c0.strongs[0].id, special1: '', special2: '' }
+  }, over || {});
+  const dA = E.simulate(mkDot({ gear: Object.assign({}, E.BASE_GEAR, { cd: 150 }) }), { duration: 20 });
+  const dB = E.simulate(mkDot({ gear: Object.assign({}, E.BASE_GEAR, { cd: 500 }) }), { duration: 20 });
+  ok('不暴击的 DoT 不吃暴伤', Math.abs(dA.dotDmg - dB.dotDmg) < 1e-6 && dB.dotDmg > 0,
+    `cd150=${Math.round(dA.dotDmg)} cd500=${Math.round(dB.dotDmg)}`);
+
+  // 同池加算要用「没有装备词条污染」的面板来测：base() 带 700 装传奇词条，
+  // 全伤/持续伤本来就非零，再各加 100 只会得到 1.4 倍，看不出加算还是相乘。
+  const mkPlain = over => Object.assign(mkDot(), {
+    gearBuild: null, gear: Object.assign({}, E.BASE_GEAR), legendaries: []
+  }, over || {});
+  const z = E.simulate(mkPlain(), { duration: 20 }).dotDmg;
+  const t = E.simulate(mkPlain({ gear: Object.assign({}, E.BASE_GEAR, { all: 100, dot: 100 }) }), { duration: 20 }).dotDmg;
+  const ratio = t / z;
+  ok('DoT 的 62 与元素/全伤同池加算', ratio > 2.9 && ratio < 3.1,
+    `倍数 ${ratio.toFixed(3)}（若相乘会得 4.000）`);
+
+  const dotOf = id => {
+    for (const k of ['warrior', 'sorcerer', 'hunter', 'monk']) {
+      const cl = D.CLASSES[k];
+      for (const grp of ['basics', 'strongs', 'specials']) for (const ab of (cl[grp] || [])) if (ab.id === id) return ab.dot;
+    }
+    return null;
+  };
+  const want = {
+    w_blood: [250, 5, 1], w_rend: [250, 5, 1],
+    h_poison: [300, 6, 1], h_venom: [300, 6, 2], h_trap: [300, 6, 3],
+    s_breath: [240, 4, 1], s_meteor: [240, 4, 1]
+  };
+  const bad = [];
+  for (const id in want) {
+    const d = dotOf(id), [pct, dur, st] = want[id];
+    if (!d || d.pct !== pct || d.dur !== dur || (d.stacks || 1) !== st || d.canCrit !== false) bad.push(id + '=' + JSON.stringify(d));
+  }
+  ok('DoT 数值与 1.0.5 真源一致（含 Stacks / canCrit）', bad.length === 0, bad.join(' '));
+}
+
 /* ---------- 输出 ---------- */
 const fail = P.filter(x => !x.pass);
 P.forEach(x => console.log((x.pass ? '  ok  ' : '  FAIL') + ' ' + x.name + (x.detail ? '  · ' + x.detail : '')));

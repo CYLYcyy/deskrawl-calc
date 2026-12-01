@@ -1,19 +1,21 @@
 /* ==========================================================================
    桌面破坏神 · 伤害计算专家  —  数据集
-   游戏版本: 1.1.11a (2026-11-12) = 内部补丁 1.0.4   数据校对: 2026-11-25
-   数据来源: Deskrawl-Reverse 1.0.4 SO dump（字节级真源，buildid 26606215）+ 官方补丁公告
-   说明: 技能数值为技能等级 10/10、角色 70 级。2026-11-25 全面对齐 1.0.4 真源：
+   游戏版本: 1.2.0 (2026-12-01) = 内部补丁 1.0.5   数据校对: 2026-12-01
+   数据来源: Deskrawl-Reverse 1.0.5 SO dump（字节级真源，buildid 27046220）+ 官方补丁公告
+   说明: 技能数值为技能等级 10/10、角色 70 级。2026-12-01 对齐 1.0.5 真源：
          44 个技能倍率按 AttackScaling.value 重灌、静电 5%→10%（真源实锤）。
          标注 approx 的为社区推算值（真源未覆盖部分）。
    更新方式: 只改本文件，engine.js 与界面无需改动。
    ========================================================================== */
 window.DESKRAWL_DATA = (function () {
   const VERSION = {
-    game: '1.1.11a',
-    gameDate: '2026-11-12',
-    dataDate: '2026-11-25',
-    trueSource: 'Deskrawl-Reverse 1.0.4（buildid 26606215，Steam展示号 1.1.11a = 内部补丁 1.0.4）',
-    note: '技能 10/10、等级 70、物品等级 700 基准；2026-11-25 全面对齐 1.0.4 SO 真源'
+    game: '1.2.0',
+    gameDate: '2026-12-01',
+    dataDate: '2026-12-01',
+    patch: '1.0.5',
+    buildId: '27046220',
+    trueSource: 'Deskrawl-Reverse 1.0.5（buildid 27046220，Steam展示号 1.2.0 = 内部补丁 1.0.5）',
+    note: '技能 10/10、等级 70、物品等级 700 基准；2026-12-01 对齐 1.0.5 SO 真源 + 官方 1.2.0 公告'
   };
 
   const ELEMENTS = {
@@ -113,14 +115,14 @@ window.DESKRAWL_DATA = (function () {
     basics: [
       { id: 'w_val', name: '英勇打击', ele: 'physical', pct: 107, perLevel: 3.0, mana: 8, vuln: { chance: 20, dur: 3 }, tags: ['single'], text: '单体重击，20% 概率施加易伤。' },
       { id: 'w_cleave', name: '横扫', ele: 'physical', pct: 97, perLevel: 3.0, mana: 6, tags: ['aoe'], text: '横扫前方所有敌人。1.1.11 基础值 70%，每级 +3%（基准 pct=97 为 10 级值，待游戏面板实测 97/100/75 定稿）。' },
-      { id: 'w_blood', name: '血刃', ele: 'physical', pct: 72, perLevel: 2.5, mana: 7, dot: { pct: 250, dur: 5, ele: 'physical' }, tags: ['single', 'bleed'], text: '直伤 + 5 秒流血 250%。' },
+      { id: 'w_blood', name: '血刃', ele: 'physical', pct: 72, perLevel: 2.5, mana: 7, dot: { pct: 250, dur: 5, ele: 'physical', canCrit: false, so: 'Bleeding 66326' }, tags: ['single', 'bleed'], text: '直伤 + 5 秒流血 250%（真源 Bleeding：0.5 倍武器伤害/秒 × 5 秒，不暴击）。' },
       { id: 'w_steady', name: '稳固重击', ele: 'physical', pct: 82, perLevel: 2.5, mana: 6, tags: ['single'], text: '叠加壁垒，偏防御。' }
     ],
     strongs: [
       { id: 'w_flame', name: '烈焰打击', ele: 'fire', pct: 340, perLevel: 10.0, mana: 35, tags: ['single'], text: '单体火焰爆发，战士最高单发。' },
       { id: 'w_half', name: '半月斩', ele: 'physical', pct: 213, perLevel: 7.0, mana: 55, tags: ['aoe', 'pierce'], text: '穿透所有敌人。' },
       { id: 'w_whirl', name: '旋风斩', ele: 'physical', pct: 145, perLevel: 5.0, mana: 85, channel: { dur: 3, interval: 0.4 }, tags: ['aoe', 'channel'], text: '持续旋转，每 0.4 秒一跳。' },
-      { id: 'w_rend', name: '撕裂猛击', ele: 'physical', pct: 127, perLevel: 3.0, hits: 3, mana: 28, dot: { pct: 250, dur: 5, ele: 'physical' }, tags: ['aoe', 'bleed'], text: '三段斩击，每段附带流血。' }
+      { id: 'w_rend', name: '撕裂猛击', ele: 'physical', pct: 127, perLevel: 3.0, hits: 3, mana: 28, dot: { pct: 250, dur: 5, ele: 'physical', canCrit: false, so: 'Bleeding 66326' }, tags: ['aoe', 'bleed'], text: '三段斩击，每段附带流血（真源 Bleeding：0.5 倍/跳、TickRate 1、5 秒，不暴击）。' }
     ],
     specials: [
       { id: 'w_shout', name: '狂暴怒吼', perLevel: 1, cd: 25, buff: { as: 35, dur: 4 }, tags: ['warcry'], text: '攻速 +35%，持续 4 秒。' },
@@ -151,7 +153,7 @@ window.DESKRAWL_DATA = (function () {
       { id: 's_flamelight', name: '烈焰闪电', ele: 'lightning', pct: 88, perLevel: 2.5, extraElement: { ele: 'fire', pct: 80 }, mana: 9, tags: ['single'], text: '同一目标同时造成 88% 闪电 + 80% 火焰，各自元素乘区独立结算、分开跳字（用户 2026-11-30 裁定）。' }
     ],
     strongs: [
-      { id: 's_breath', name: '烈焰吐息', ele: 'fire', pct: 234, perLevel: 6.0, mana: 65, cd: 1.5, tags: ['aoe'], text: '直线火焰并点燃。' },
+      { id: 's_breath', name: '烈焰吐息', ele: 'fire', pct: 234, perLevel: 6.0, mana: 65, cd: 1.5, dot: { pct: 240, dur: 4, ele: 'fire', canCrit: false, so: 'Burn 66328' }, tags: ['aoe'], text: '直线火焰并点燃（真源 Burn：0.3 倍/跳、TickRate 0.5、4 秒共 8 跳 = 240%，不暴击）。' },
       { id: 's_icemeteor', name: '冰陨石', ele: 'cold', pct: 83, perLevel: 2.0, mana: 80, cd: 4, channel: { dur: 3, interval: 0.5 }, tags: ['aoe', 'field'], text: '留下 3 秒冰霜领域，每 0.5 秒一跳。' },
       { id: 's_storm', name: '闪电风暴', ele: 'lightning', pct: 217, perLevel: 7.5, hits: 3, spread: true, mana: 50, tags: ['aoe'], text: '随机打击 3 个敌人。3 下随机分布：对单集中 3 下，对多分散到不同目标，总伤害不随目标数放大（用户 2026-11-30 实测裁定）。' },
       { id: 's_frostbeam', name: '寒冰射线', ele: 'cold', pct: 78, perLevel: 2.0, mana: 45, cd: 3.3, channel: { dur: 3, interval: 0.5 }, tags: ['aoe', 'channel'], text: '引导 3 秒，每 0.5 秒一跳。' }
@@ -160,7 +162,7 @@ window.DESKRAWL_DATA = (function () {
       { id: 's_nova', name: '冰霜新星', ele: 'cold', pct: 39, perLevel: 1.0, cd: 22, tags: ['aoe', 'freeze'], text: '冻结周围敌人。' },
       { id: 's_elemental', name: '火焰元素', perLevel: 3, cd: 30, summon: { pct: 110, dur: 12, interval: 1 }, tags: ['summon'], text: '召唤火元素持续攻击。' },
       { id: 's_iceblock', name: '寒冰屏障', perLevel: 10, cd: 30, tags: ['def'], text: '5 秒无敌但无法行动。' },
-      { id: 's_meteor', name: '火焰陨石', ele: 'fire', pct: 535, perLevel: 15.0, cd: 24, tags: ['aoe', 'burn'], text: '大范围爆发并点燃。' },
+      { id: 's_meteor', name: '火焰陨石', ele: 'fire', pct: 535, perLevel: 15.0, cd: 24, dot: { pct: 240, dur: 4, ele: 'fire', canCrit: false, so: 'Burn 66328' }, tags: ['aoe', 'burn'], text: '大范围爆发并点燃（真源 Burn：240% 火伤、4 秒、不暴击）。' },
       { id: 's_aura', name: '烈焰光环', perLevel: 10, cd: 21, buff: { cc: 10, cd: 150, dur: 5 }, tags: ['buff'], text: '5 秒内暴击率 +10%、暴伤 +150%。' },
       { id: 's_cloud', name: '闪电云', ele: 'lightning', pct: 68, perLevel: 2.0, hits: 8, cd: 24, tags: ['aoe', 'field'], text: '4 秒内 8 道闪电。' }
     ],
@@ -178,7 +180,7 @@ window.DESKRAWL_DATA = (function () {
     tagline: '远程物理 · 速射与陷阱',
     weapon: { name: '黑鸦反曲弓', dps: 230, speed: 1.0 },
     basics: [
-      { id: 'h_poison', name: '毒液射击', ele: 'poison', pct: 132, perLevel: 3.5, mana: 8, dot: { pct: 400, dur: 8, ele: 'poison' }, tags: ['single', 'poison'], text: '每 2 秒 100% 武器伤害，持续 8 秒（共 400%）。1.1.11 毒跳 75%→100%。' },
+      { id: 'h_poison', name: '毒液射击', ele: 'poison', pct: 132, perLevel: 3.5, mana: 8, dot: { pct: 300, dur: 6, ele: 'poison', canCrit: false, stacks: 1, so: 'HunterPoison 66367' }, tags: ['single', 'poison'], text: '每 2 秒 100% 武器伤害，持续 6 秒（共 300%）。真源 HunterPoison：1.0 倍/跳、TickRate 2、持续 6 秒、不暴击；命中后 30% 几率挂上（10 级）。' },
       { id: 'h_bomb', name: '奥术炸弹', ele: 'arcane', pct: 88, perLevel: 2.0, mana: 10, tags: ['aoe'], text: '小范围爆炸。' },
       { id: 'h_knife', name: '飞刀弹幕', ele: 'physical', pct: 117, perLevel: 3.0, hits: 3, mana: 7, tags: ['aoe'], text: '同时打 3 个目标，单体时集中。' },
       { id: 'h_twin', name: '双箭', ele: 'physical', pct: 88, perLevel: 2.0, hits: 2, mana: 9, tags: ['single'], text: '单体时两箭都命中同一目标。' }
@@ -187,10 +189,10 @@ window.DESKRAWL_DATA = (function () {
       { id: 'h_steady', name: '稳固射击', ele: 'physical', pct: 322, perLevel: 8.0, mana: 55, cd: 0.8, tags: ['pierce'], text: '穿透直线。' },
       { id: 'h_multi', name: '多重射击', ele: 'arcane', pct: 258, perLevel: 6.5, mana: 65, cd: 0.6, tags: ['aoe'], text: '宽锥形 AOE。' },
       { id: 'h_rapid', name: '快速射击', ele: 'physical', pct: 59, perLevel: 1.6, mana: 70, cd: 2.5, channel: { dur: 2, interval: 0.25 }, tags: ['channel'], text: '引导 2 秒，每 0.25 秒一箭。' },
-      { id: 'h_venom', name: '毒液弩矢', ele: 'poison', pct: 205, perLevel: 5.0, mana: 80, cd: 0.8, dot: { pct: 800, dur: 8, ele: 'poison' }, tags: ['aoe', 'poison'], text: '范围爆发并叠 2 层中毒（按 2 层计）。' }
+      { id: 'h_venom', name: '毒液弩矢', ele: 'poison', pct: 205, perLevel: 5.0, mana: 80, cd: 0.8, dot: { pct: 300, dur: 6, ele: 'poison', canCrit: false, stacks: 2, so: 'HunterPoison 66367' }, tags: ['aoe', 'poison'], text: '范围爆发并叠 2 层中毒（真源 Stacks=2：2 × 300% = 600%）。10 级命中必挂。' }
     ],
     specials: [
-      { id: 'h_trap', name: '毒陷阱', ele: 'poison', pct: 340, perLevel: 10.0, cd: 30, tags: ['aoe', 'trap'], dot: { pct: 1200, dur: 8, ele: 'poison' }, text: '3 层中毒，每 2 秒 100%，持续 8 秒。' },
+      { id: 'h_trap', name: '毒陷阱', ele: 'poison', pct: 340, perLevel: 10.0, cd: 30, tags: ['aoe', 'trap'], dot: { pct: 300, dur: 6, ele: 'poison', canCrit: false, stacks: 3, so: 'HunterPoison 66367' }, text: '3 层中毒（真源 Stacks=3）：每层 2 秒 100%、持续 6 秒，合计 3 × 300% = 900%。命中必挂。' },
       { id: 'h_shock', name: '震荡波', ele: 'physical', pct: 127, perLevel: 3.0, cd: 20, tags: ['aoe'] },
       { id: 'h_flare', name: '照明弹', perLevel: 0, cd: 25, vuln: { chance: 100, dur: 3 }, tags: ['aoe'], text: '施加易伤与眩晕 3 秒。' },
       { id: 'h_arrowstorm', name: '奥术箭雨', ele: 'arcane', pct: 205, perLevel: 5.0, hits: 6, cd: 24, tags: ['aoe', 'field'] },
@@ -213,7 +215,7 @@ window.DESKRAWL_DATA = (function () {
     basics: [
       { id: 'm_three', name: '三连击', ele: 'physical', pct: 380, perLevel: 20.0, mana: 9, tags: ['single'], text: '125/125/400，平均 216.7%，此处按均摊 200% 计。' },
       { id: 'm_fist', name: '怒拳', ele: 'physical', pct: 107, perLevel: 3.0, mana: 5, selfBuff: { as: 5, max: 20, dur: 4 }, tags: ['single'], text: '每层 +5% 攻速，最多 20 层。' },
-      { id: 'm_seismic', name: '震地击', ele: 'physical', pct: 108, perLevel: 2.5, mana: 7, tags: ['aoe'], text: '每第三击 180% 溅射，均摊 133%。' },
+      { id: 'm_seismic', name: '震地击', ele: 'physical', pct: 174, perLevel: 6, mana: 7, tags: ['aoe'], text: '每第三击 180% 溅射，均摊 133%。1.0.5 SO 真值 MonkBasicAttack3 主 DamageEffect：Base 1.2 + 0.06/级 → 10 级 174%（旧值 108/2.5 已过期）；另有溅射 DamageEffect Base 0.85 + 0.025/级 → 10 级 107.5%。' },
       { id: 'm_chi', name: '真气弹', ele: 'physical', pct: 117, perLevel: 3.0, mana: 7, tags: ['single'], text: '第三发回血。' }
     ],
     strongs: [
@@ -523,9 +525,9 @@ window.DESKRAWL_DATA = (function () {
        - 脆裂 Brittle 真源 SO Behaviors:[] 无数值，5%/层仅见于本地化文案、SO max=100；
          乘区归属无实证（文案方向=暴击乘区）。本地维持 5%/层 max10，标为文案级。 */
     status: {
-      vulnerable:      { taken: 30, dur: 4, note: 'Take 30% more damage；真源 ×1.3 硬编码实证，真源 dur=3s' },
+      vulnerable:      { taken: 30, dur: 3, note: 'Take 30% more damage；真源 ×1.3 硬编码实证；1.0.5 真源 dur=3s（1.0.4 起本地曾用 4s，已按真源改回）' },
       electrostatic:   { perStack: 10, perStackOld: 5, max: 10, dur: 4, ele: 'lightning', note: '1.0.4 真源 SO 实锤：StaticElectricity DamageAmplificationBehavior AmplificationPercent=0.10 → 每层 10%（仅闪电、10层）。旧版 5% 为用户早期推断值，已按真源对齐' },
-      brittle:         { perStackCD: 5, max: 10, source: 'LegendaryRing8CritDamage', note: '1.0.4 真源实锤：脆裂本身无伤害行为（Brittle SO Behaviors=[]，MaxStacks=100）；+5%/层来自传奇戒指 LegendaryRing8CritDamage 的 ConditionalCritDamage（进暴伤池：暴伤 += 0.05×层数）。max10 为本地模拟上限，真源戒指逻辑无层数上限' },
+      brittle:         { perStackCD: 5, max: 100, source: 'LegendaryRing8CritDamage', note: '1.0.4 真源实锤：脆裂本身无伤害行为（Brittle SO Behaviors=[]，MaxStacks=100）；+5%/层来自传奇戒指 LegendaryRing8CritDamage 的 ConditionalCritDamage（进暴伤池：暴伤 += 0.05×层数）。1.0.5 起 max 按真源 MaxStacks=100' },
       exposed:         { stacks: 5, note: '5 层破绽 → 易伤' },
       chill:           { as: -25, ms: -35 },
       numbingCold:     { dealt: -30 },
@@ -557,6 +559,11 @@ window.DESKRAWL_DATA = (function () {
     },
 
     caps: { cc: 85, cdr: 80, dr: 90, costRed: 85, dodge: 85 },
+
+    /* 角色等级：护甲/魔抗曲线的分母用 **攻击方** 等级（真源 docs/04 §6.2.4：
+       armorResist = resist / (resist + 50 × max(1, attackerLevel))），不是受击方等级。
+       计算器里玩家恒为满级，故此值只影响减伤曲线的陡峭度。 */
+    playerLevel: 70,
     spread: { min: 0.9, max: 1.1, note: '直伤有 ±10% 随机浮动，DoT 没有' }
   };
 
@@ -608,7 +615,7 @@ window.DESKRAWL_DATA = (function () {
   ];
 
   /* ---------------------------------------------------------------- 传奇装备
-     共 70 件（含 1.0.4 新增的 6 件）。披风为纯外观，无属性、无被动。
+     共 75 件（含 1.0.4 新增的 6 件、1.2.0 新增的 5 件）。披风为纯外观，无属性、无被动。
      fx 是"给引擎的声明式增量"，text 是官方原文，conf 标注数值可信度：
        official = 官方数字可直接用
        modeled  = 官方文本可用，但需要覆盖率/折算假设
@@ -806,7 +813,31 @@ window.DESKRAWL_DATA = (function () {
     { id: 'ancientdivinemace2', name: '远古·魔翼之锤', slot: '武器', lvl: 1, cls: ['warrior', 'sorcerer', 'monk'], conf: 'modeled',
       text: '1.0.4 真源：直接暴击时获得 1 层「武器伤害 +1.25%」，最多 50 层、持续 3 秒（AncientReckoning pathid 5757）。每层乘算 (1.0125)^层数。',
       fx: { weaponDamageMult: { perStack: 0.0125, maxStacks: 50 } },
-      note: '真源 pathid 5110 → AncientReckoning(5757) Stat20 Type:2 Value=0.0125。层数由 reckoningStacks 录入，0 层时无效果' }
+      note: '真源 pathid 5110 → AncientReckoning(5757) Stat20 Type:2 Value=0.0125。层数由 reckoningStacks 录入，0 层时无效果' },
+
+    /* ---- 1.2.0（内部 1.0.5）新增传奇：赛季 3 / 深渊利维坦掉落 ----
+       来源：官方 2026-12-01 公告。特效文本按公告原文落库；
+       fx 只在能折算成固定增量时才填，做不到就留机制说明（conf:'mechanism'），不硬编数字。 */
+    { id: 'calderasignet', name: '火山口印戒', slot: '戒指', lvl: 70, cls: ['warrior'], conf: 'modeled',
+      text: '烈焰斩暴击时额外造成 +200% 伤害。',
+      fx: { cdAbility: { w_flame: 200 } },
+      note: '1.2.0 公告原文。按「该技能暴伤 +200 个百分点」进暴伤池处理；仅在烈焰斩为当前技能时生效。' },
+    { id: 'cinderheart', name: '烬心束带', slot: '腰带', lvl: 70, cls: ['warrior'], conf: 'mechanism',
+      text: '烈焰斩暴击时 60% 几率（1.2.0 起，旧 50%）点燃地面 3 秒（旧 2 秒），每秒造成该次暴击伤害的 75%（旧为 300% 武器伤害）。',
+      fx: {},
+      note: '1.2.0 把「固定 300% 武器伤害」改成「该次暴击伤害的 75% × 3 跳」，伤害随暴击实际数值浮动、不是武器伤害的固定倍数，无法折算成常量 fx。手动估算：约等于 0.6 × 0.75 × 3 = 每次暴击再乘 1.35 倍（不含暴击本体的重复计）。' },
+    { id: 'shatterfrost', name: '碎霜护手', slot: '手套', lvl: 70, cls: ['sorcerer'], conf: 'mechanism',
+      text: '冰霜新星命中时施加[碎霜]，使目标受到的冰霜伤害 +25%，持续 3 秒。',
+      fx: {},
+      note: '1.2.0 新增。属于「目标受到冰霜伤害 +25%」的易伤型 debuff，进的是受击方乘区，不是自身增伤；本计算器没有按元素拆分的受击乘区，故不折算。' },
+    { id: 'thunderbrand', name: '雷印手套', slot: '手套', lvl: 70, cls: ['monk'], conf: 'mechanism',
+      text: '神圣法球暴击时必定施加[易伤]。',
+      fx: {},
+      note: '1.2.0 新增。效果是稳定挂易伤状态，进的是「目标受伤」乘区；是否吃到取决于技能轴里神圣法球的暴击频率，属状态覆盖率问题，单跳口径下应由用户手动勾选易伤。' },
+    { id: 'trueflight', name: '神射肩甲', slot: '肩甲', lvl: 70, cls: ['hunter'], conf: 'modeled',
+      text: '多重射击沿中轴线额外造成 +60% 伤害。',
+      fx: { ability: { h_barrage: 60 } },
+      note: '1.2.0 新增。按「多重射击技能伤害 +60%」处理（公告原文即为中轴线 +60%）。' }
   ];
 
   /* ---------------------------------------------------------------- 词缀表 (ilvl 700 传奇) */
@@ -940,6 +971,19 @@ window.DESKRAWL_DATA = (function () {
   ];
 
   const PATCHES = [
+    { v: '1.2.0', d: '2026-12-01', items: [
+      '赛季 3：深渊利维坦世界首领（普通/噩梦/地狱难度，至 12-15）+ 4 件新传奇（每职业 1 件）+ 新仆从',
+      '新英雄图「塔赞荒漠」（精英 L70 波次 + 沙暴鹰后与恐惧沙曼提科拉 2 BOSS），取代王者之林',
+      '魔方新增附魔（48 小时长时增益，占战斗/辅助药水位）：狩猎 +70% 精英与 BOSS 伤害、威能 +80% 强力攻击伤害、猛击 +35% 攻速、洞察 +40% 经验、财富 +50% 金币、发现 +50% 物品掉落',
+      '魔方新配方：3 件远古神圣合成 1 件远古神圣；符文套装转化 9→6 件；转化金币 10 万→8 万 / 20 万→15 万 / 50 万→45 万',
+      '神器：火山口印戒（烈焰斩暴击 +200% 伤害）、烬心束带（触发率 50%→60%，地面燃烧 2s→3s，每秒 75% 触发暴击伤害而非 300% 武器伤害）、碎霜护手（冰霜新星叠碎霜，目标受冰霜伤 +25%/3s）、雷印手套（神圣法球暴击必挂易伤）、神射肩甲（多重射击中轴线 +60%）',
+      '战士：火山之怒 2 件强力攻击 +100%→+50%；4 件灼烧目标 +100%→+250% 更多伤害；6 件怒气护盾暴伤 +50%→+250%；山岳之重 4 件裂地击 CD -0.8s→-1s；6 件碎骨暴伤 +250%→+350%；熔岩之力强力加成改独立乘区（+25%，每级 +4.67%）',
+      '猎人：星界箭袋 6 件每第 3 次多重射击发射星界箭矢（暴击伤害 3 倍→4 倍）；毒伤重复施加改取最强一次',
+      '法师：冰陨浩劫 6 件冰陨石 2 倍→2.5 倍伤害；秘法冰霜新星施加碎霜',
+      '武僧：九天轮 6 件神圣法球爆发 300%→450% 武器伤害并施加[恍惚]；天穹汇聚 4 件引导减伤 25%→35%、6 件每脉冲耗蓝 65→30、每 1% 剩余法力伤害 +2%→+4%；玉脉 6 件气功弹 +400%→+550% 伤害',
+      '狂暴：闪电暴击 50% 几率叠 1 层静电，或 50% 几率消耗 1 层引落落雷（造成该次暴击伤害 300% 的闪电伤害）',
+      '旋风：引导类技能每跳可获得 1 层清算'
+    ] },
     { v: '1.1.11a', d: '2026-11-12', items: ['修复材料/统计页签与祖母之弓描述'] },
     { v: '1.1.11', d: '2026-11-12', items: ['蓄势待发 +30%→+80%', '横扫基础 50%→70%，每级 2.5%→3%', '出血重做：每点 +10% 流血伤害', '毒伤每跳 75%→100%', '新增 7 套符文、8 件传奇、3 件神圣', '仆从强化：+5 技能等级（48 小时）'] },
     { v: '1.1.0', d: '2026-10-29', items: ['世界首领系统', '仆从养成', '护体真气重做：每 3 秒 500% 法力护盾', '破绽连击：5 层破绽→易伤'] },

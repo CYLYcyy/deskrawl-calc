@@ -12,6 +12,14 @@
    1.0.4 变更：套装由 13 → 20 套，新增 HunterSetRune4 放血者之誓 / HunterSetRune5 星界箭袋 /
      MonkSetRune4 天穹汇聚 / MonkSetRune5 玉脉 / SorcererSetRune4 冰陨浩劫 /
      SorcererSetRune5 绝对零度 / WarriorSetRune5 火山之怒。
+   1.0.5 变更（SO 真值 + 官方中文描述对齐）：HunterSetRune5 6 件 = 每 3 次多重射击、必暴、4 倍暴伤
+     （旧每 4 次三倍）；MonkSetRune2 6 件 = 法球爆炸 450%（DamageEffect Base 4.5+0.1/级）并施加[恍惚]；
+     MonkSetRune4 4 件 = 引导时受伤 -35%（旧 25%）、6 件 = 每次脉冲耗蓝 30、每 1% 法力 +4%（旧 65/+2%）；
+     MonkSetRune5 6 件 = +550%（DamageMultiplier 6.5，旧 +400%）；
+     SorcererSetRune4 6 件 = 冰陨石命中 2.5 倍（Base 1.625+0.05/级，旧「双倍」）；
+     WarriorSetRune1 6 件 = 怒气护盾 +20% 暴率 / +250% 暴伤（旧 50%）；
+     WarriorSetRune3 4 件 = 裂地击 CD -1 秒（旧 0.8）、6 件 = 碎骨暴伤 +350%（旧 250%）；
+     WarriorSetRune5 2 件 = 强力攻击 +50%（旧 +100%）、4 件 = 灼烧目标 +250% 独立乘区（旧 +100% 加算）。
    三处版本冲突按 1.0.4 新 SO 重新裁决（新 SO 均与 AFK Meta 一致）：
      炼狱盟约 2 件 = +90%（旧 SO +65%）；唤雷者 6 件 = 50%×3（旧 SO 75%×3）；
      蛇信 6 件 = CD -0.5 秒（旧 SO -1 秒）。
@@ -56,7 +64,7 @@ const SETS = [
   { id: "HunterSetRune5", name: "星界箭袋", cls: 4, bonus: {
     2: { dmg: {"arcane":50}, text: "奥术伤害提高50%。" },
     4: { flag: "set_multi_arcane_double", text: "多重射击获得双倍的奥术伤害加成。", note: "机制：多重射击获得双倍奥术伤害加成（需技能乘区建模）" },
-    6: { flag: "set_astral_arrow_crit3x", text: "每第4次多重射击发射星界箭矢，命中必定暴击，并获得三倍暴击伤害加成。", note: "机制：每第 4 次多重射击发射必暴星界箭矢 + 三倍暴伤" },
+    6: { flag: "set_astral_arrow_crit3x", text: "每第3次多重射击发射星界箭矢，命中必定暴击，并获得四倍暴击伤害加成。", note: "机制（1.0.5 SO CastSequenceDamage）：每 3 次多重射击发射必暴星界箭矢，GuaranteedCritBonusMultiplier=4 → 四倍暴伤（旧值每 4 次三倍已过期）" },
   } },
   { id: "MonkSetRune1", name: "百手", cls: 8, bonus: {
     2: { dmg: {"basic":100}, text: "普通攻击伤害 +100%。" },
@@ -66,7 +74,7 @@ const SETS = [
   { id: "MonkSetRune2", name: "九天轮", cls: 8, bonus: {
     2: { dmg: {"special":100}, text: "特殊技能伤害 +100%。" },
     4: { flag: "set_extra_sacred_orb", text: "神圣法球将额外召唤一颗法球。", note: "机制：圣光法球额外 +1 颗" },
-    6: { flag: "set_orb_burst_300", text: "神圣法球持续时间结束时不再消散，而是脱离轨道飞向最近的敌人，在3米范围内爆开，造成相当于300%武器伤害的闪电伤害。", note: "机制：法球到期追踪爆炸 300% 武器伤害（SO 文本）" },
+    6: { flag: "set_orb_burst_300", text: "神圣法球持续时间结束时不再消散，而是脱离轨道飞向最近的敌人，在3米范围内爆开，造成相当于450%武器伤害的闪电伤害，并对命中的敌人施加[恍惚]。", note: "机制（1.0.5 SO AbilityEffectOverride）：法球到期追踪爆炸，DamageEffect Base 4.5 + 0.1/级（游戏文本按 1 级写 450%，10 级为 540%）；并施加[恍惚]（旧值 300% 已过期）" },
   } },
   { id: "MonkSetRune3", name: "蛇信", cls: 8, bonus: {
     2: { dmg: {"strong":50}, text: "强力攻击伤害 +50%。" },
@@ -75,13 +83,13 @@ const SETS = [
   } },
   { id: "MonkSetRune4", name: "天穹汇聚", cls: 8, bonus: {
     2: { dmg: {"lightning":100}, text: "闪电伤害 +100%。" },
-    4: { flag: "set_thunder_pulse_fast", text: "神圣雷霆的脉冲速度提高50%。引导神圣雷霆时，受到的伤害降低25%。", note: "机制：神圣雷霆脉冲速度 +50%；引导时受伤 -25%（非全程）" },
-    6: { flag: "set_thunder_mana_scaling", text: "神圣雷霆每次脉冲消耗65点法力，每剩余1%法力，造成的伤害额外提高2%。", note: "机制：每次脉冲耗蓝 65，每剩余 1% 法力伤害 +2%（需蓝量建模）" },
+    4: { flag: "set_thunder_pulse_fast", text: "神圣雷霆的脉冲速度提高50%。引导神圣雷霆时，受到的伤害降低35%。", note: "机制：神圣雷霆脉冲速度 +50%；引导时受伤 -35%（Stat64=0.35，非全程）" },
+    6: { flag: "set_thunder_mana_scaling", text: "神圣雷霆每次脉冲消耗30点法力，每剩余1%法力，造成的伤害额外提高4%。", note: "机制（1.0.5 SO）：每次脉冲耗蓝 30，每剩余 1% 法力伤害 +4%（旧值 65/+2% 已过期；需蓝量建模）" },
   } },
   { id: "MonkSetRune5", name: "玉脉", cls: 8, bonus: {
     2: { dmg: {"basic":100}, text: "普通攻击伤害 +100%。" },
     4: { flag: "set_chi_heal_shield", text: "你的[气术]技能产生的治疗还会赋予[灵气护体]，吸收相当于该次治疗量50%的伤害，最多为最大生命值的40%，持续3秒。", note: "机制：气术治疗赋予灵气护体，吸收治疗量 50%、上限最大生命 40%、持续 3s" },
-    6: { flag: "set_chi_infusion_bounce", text: "施放气弹以外的[气术]技能会获得[灵气注入]。下一次气弹消耗灵气注入，使弹体变大，造成400%更多伤害，并在首次命中后最多弹跳10次。", note: "机制：灵气注入使下一次气弹变大、+400% 伤害、最多弹跳 10 次" },
+    6: { flag: "set_chi_infusion_bounce", text: "施放气弹以外的[气术]技能会获得[灵气注入]。下一次气弹消耗灵气注入，使弹体变大，造成550%更多伤害，并在首次命中后最多弹跳10次。", note: "机制（1.0.5 SO ChiBoltResonance）：DamageMultiplier=6.5 → 650% 即 +550%（旧值 +400% 已过期）" },
   } },
   { id: "SorcererSetRune1", name: "炼狱盟约", cls: 2, bonus: {
     2: { vs: {"burning":90}, text: "对灼烧敌人的伤害 +90%。", note: "1.0.4 新 SO 裁决：对灼烧敌人 +90%（旧 SO +65% / AFK Meta +90%，新 SO 与 Meta 一致）" },
@@ -101,7 +109,7 @@ const SETS = [
   { id: "SorcererSetRune4", name: "冰陨浩劫", cls: 2, bonus: {
     2: { vs: {"slowed":65}, text: "对减速敌人的伤害 +65%。" },
     4: { dmg: {"cold":50}, flag: "set_frost_bonus_amp", text: "获得的冰霜伤害加成提高50%。", note: "机制：获得的冰霜伤害加成提高 50%（PercentAdd 入 dmg.cold）" },
-    6: { flag: "set_icemeteor_double_splash", text: "冰陨石灌注深寒之力。冰陨石每次命中造成两倍伤害，并溅射至2单位范围内的敌人。", note: "机制：冰陨石每次命中双倍伤害并溅射 2 单位范围" },
+    6: { flag: "set_icemeteor_double_splash", text: "冰陨石灌注深寒之力。冰陨石每次命中造成2.5倍伤害，并溅射至2单位范围内的敌人。", note: "机制（1.0.5 SO AbilityEffectOverride）：冰陨石命中 DamageEffect Base 1.625 + 0.05/级 → 10 级 2.075 倍；官方文本按 1 级写 2.5 倍（旧值'双倍伤害'已过期）" },
   } },
   { id: "SorcererSetRune5", name: "绝对零度", cls: 2, bonus: {
     2: { dmg: {"strong":50}, text: "强力攻击伤害 +50%。" },
@@ -111,7 +119,7 @@ const SETS = [
   { id: "WarriorSetRune1", name: "阿瑟隆的坚盾", cls: 1, bonus: {
     2: { stat: {"cc":10}, text: "+10%暴击几率。" },
     4: { flag: "set_crit_heal_5hp", text: "暴击时回复5%的最大生命值。", note: "机制：暴击回复 5% 最大生命（治疗，不进伤害乘区）" },
-    6: { flag: "set_rageshield_cc_cd", text: "怒气护盾额外提供20%暴击几率和50%暴击伤害。", note: "条件：狂怒护盾期间 +20% 暴率 / +50% 暴伤（非全程）" },
+    6: { flag: "set_rageshield_cc_cd", text: "怒气护盾额外提供20%暴击几率和250%暴击伤害。", note: "条件（1.0.5 SO StatModifier Stat4=+0.2 / Stat5=+2.5）：狂怒护盾期间 +20% 暴率 / +250% 暴伤（非全程；旧值暴伤 50% 已过期）" },
   } },
   { id: "WarriorSetRune2", name: "风暴之眼", cls: 1, bonus: {
     2: { dmg: {"physical":50}, text: "物理伤害 +50%。" },
@@ -120,8 +128,8 @@ const SETS = [
   } },
   { id: "WarriorSetRune3", name: "山岳之重", cls: 1, bonus: {
     2: { dmg: {"special":100}, text: "特殊技能伤害 +100%。" },
-    4: { flag: "set_basic_reduce_earth_cd", text: "每次施放[普通攻击]使裂地击的冷却时间减少0.8秒。", note: "机制：每次普攻使大地震击 CD -0.8 秒" },
-    6: { flag: "set_fracture_cd250", text: "你施加的[眩晕]结束或被你再次施加时，敌人陷入[碎骨]状态8秒，受到你的暴击伤害提高250%。", note: "机制：碎骨 8 秒，受到你的暴伤 +250%（需状态条件，未全程加算）" },
+    4: { flag: "set_basic_reduce_earth_cd", text: "每次施放[普通攻击]使裂地击的冷却时间减少1秒。", note: "机制（1.0.5 SO ReductionSeconds=1）：每次普攻使裂地击 CD -1 秒（旧值 -0.8 已过期）" },
+    6: { flag: "set_fracture_cd250", text: "你施加的[眩晕]结束或被你再次施加时，敌人陷入[碎骨]状态8秒，受到你的暴击伤害提高350%。", note: "机制（1.0.5 SO ConditionalCritDamage BonusCritDamage=3.5）：碎骨 8 秒，受到你的暴伤 +350%（需状态条件，未全程加算；旧值 250% 已过期）" },
   } },
   { id: "WarriorSetRune4", name: "秋收之月", cls: 1, bonus: {
     2: { dmg: {"strong":50}, text: "强力攻击伤害 +50%。" },
@@ -129,8 +137,8 @@ const SETS = [
     6: { flag: "set_halfmoon_homing", text: "半月斩的刃不再飞掠而过，而是在瞄准处追猎周围的敌人，持续3秒。", note: "机制：半月斩飞刃追踪目标附近 3 秒" },
   } },
   { id: "WarriorSetRune5", name: "火山之怒", cls: 1, bonus: {
-    2: { dmg: {"strong":100}, text: "强力攻击伤害 +100%。" },
-    4: { flag: "set_flame_burn_bonus", text: "烈焰斩施加[灼烧]，对受到[灼烧]影响的敌人造成100%更多伤害。", note: "机制：烈焰斩施加灼烧，对灼烧目标 +100% 伤害（状态条件乘区）" },
+    2: { dmg: {"strong":50}, text: "强力攻击伤害 +50%。", note: "1.0.5 SO Stat34=+0.5（旧值 +100% 已过期）" },
+    4: { flag: "set_flame_burn_bonus", text: "烈焰斩施加[灼烧]，对受到[灼烧]影响的敌人造成250%更多伤害。", note: "机制（1.0.5 SO ConditionalDamage BonusDamage=2.5, Multiplicative=true）：灼烧目标 +250% 独立乘区（旧值 +100% 加算已过期）" },
     6: { flag: "set_flame_sweep", text: "烈焰斩变为横向挥砍，命中前方所有敌人。", note: "机制：烈焰斩变为横向挥砍，命中前方所有敌人" },
   } },
 ];

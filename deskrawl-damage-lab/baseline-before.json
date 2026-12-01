@@ -1,5 +1,5 @@
 {
-  "version": "1.1.11a",
+  "version": "1.2.0",
   "classes": {
     "warrior": {
       "dps": 128915.751667,
@@ -56,7 +56,7 @@
       }
     },
     "hunter": {
-      "dps": 40354.691928,
+      "dps": 40023.745541,
       "cycle": 2.312,
       "casts": 26,
       "breakdown": {
@@ -71,7 +71,7 @@
           "casts": 26
         },
         "h_trap": {
-          "dmg": 116784.361115,
+          "dmg": 96927.577883,
           "hits": 2,
           "casts": 2
         },
@@ -120,9 +120,11 @@
         "interval": 0.4
       },
       "extra": null,
-      "hits": 1,
+      "extraElement": null,
+      "splash": null,
+      "hits": 8,
       "perHit": 26443.888923,
-      "total": 26443.888923,
+      "total": 211551.111383,
       "parts": [
         {
           "ele": "physical",
@@ -137,6 +139,8 @@
       "dataHits": 3,
       "channel": null,
       "extra": null,
+      "extraElement": null,
+      "splash": null,
       "hits": 3,
       "perHit": 23161.199263,
       "total": 69483.59779,
@@ -153,18 +157,25 @@
       "name": "烈焰闪电",
       "dataHits": null,
       "channel": null,
-      "extra": {
+      "extra": null,
+      "extraElement": {
         "ele": "fire",
         "pct": 80
       },
+      "splash": null,
       "hits": 1,
-      "perHit": 30335.323392,
-      "total": 30335.323392,
+      "perHit": 38440.729958,
+      "total": 38440.729958,
       "parts": [
         {
           "ele": "lightning",
           "pct": 88,
           "value": 30335.323392
+        },
+        {
+          "ele": "fire",
+          "pct": 80,
+          "value": 8105.406566
         }
       ]
     },
@@ -177,9 +188,11 @@
         "interval": 0.5
       },
       "extra": null,
-      "hits": 1,
+      "extraElement": null,
+      "splash": null,
+      "hits": 6,
       "perHit": 15136.846763,
-      "total": 15136.846763,
+      "total": 90821.080577,
       "parts": [
         {
           "ele": "cold",
@@ -194,6 +207,8 @@
       "dataHits": 3,
       "channel": null,
       "extra": null,
+      "extraElement": null,
+      "splash": null,
       "hits": 3,
       "perHit": 134647.46951,
       "total": 403942.408531,
@@ -214,9 +229,11 @@
         "interval": 0.5
       },
       "extra": null,
-      "hits": 1,
+      "extraElement": null,
+      "splash": null,
+      "hits": 6,
       "perHit": 14224.988524,
-      "total": 14224.988524,
+      "total": 85349.931144,
       "parts": [
         {
           "ele": "cold",
@@ -231,6 +248,8 @@
       "dataHits": 8,
       "channel": null,
       "extra": null,
+      "extraElement": null,
+      "splash": null,
       "hits": 8,
       "perHit": 23440.931712,
       "total": 187527.453696,
@@ -248,6 +267,8 @@
       "dataHits": 3,
       "channel": null,
       "extra": null,
+      "extraElement": null,
+      "splash": null,
       "hits": 3,
       "perHit": 22796.455968,
       "total": 68389.367904,
@@ -265,6 +286,8 @@
       "dataHits": 2,
       "channel": null,
       "extra": null,
+      "extraElement": null,
+      "splash": null,
       "hits": 2,
       "perHit": 17146.052352,
       "total": 34292.104704,
@@ -285,9 +308,11 @@
         "interval": 0.25
       },
       "extra": null,
-      "hits": 1,
+      "extraElement": null,
+      "splash": null,
+      "hits": 8,
       "perHit": 20692.167725,
-      "total": 20692.167725,
+      "total": 165537.341798,
       "parts": [
         {
           "ele": "physical",
@@ -302,6 +327,8 @@
       "dataHits": 6,
       "channel": null,
       "extra": null,
+      "extraElement": null,
+      "splash": null,
       "hits": 6,
       "perHit": 20770.104326,
       "total": 124620.625958,
@@ -318,7 +345,9 @@
       "name": "神圣裁决",
       "dataHits": null,
       "channel": null,
-      "extra": {
+      "extra": null,
+      "extraElement": null,
+      "splash": {
         "ele": "lightning",
         "pct": 140
       },
@@ -339,6 +368,8 @@
       "dataHits": 2,
       "channel": null,
       "extra": null,
+      "extraElement": null,
+      "splash": null,
       "hits": 2,
       "perHit": 16778.191592,
       "total": 33556.383185,
@@ -356,6 +387,8 @@
       "dataHits": 4,
       "channel": null,
       "extra": null,
+      "extraElement": null,
+      "splash": null,
       "hits": 4,
       "perHit": 34471.9584,
       "total": 137887.8336,
@@ -379,7 +412,7 @@
     },
     "s_flamelight": {
       "hits": 1,
-      "total": 30335.323392
+      "total": 38440.729958
     },
     "s_icemeteor": {
       "hits": 6,
@@ -433,11 +466,11 @@
         "casts": 14
       },
       "2": {
-        "dps": 57772.699836,
+        "dps": 28886.349918,
         "casts": 14
       },
       "3": {
-        "dps": 86659.049753,
+        "dps": 28886.349918,
         "casts": 14
       }
     },
@@ -471,7 +504,7 @@
     }
   },
   "metadata": {
-    "createdAt": "2026-11-30T00:44:27.210Z",
+    "createdAt": "2026-12-01T13:35:19.128Z",
     "dt": 0.05,
     "duration": 60,
     "note": "冷启动单跳使用独立 vm 上下文，避免 _prep 全局副作用；预热后为同上下文 simulate 后再查。"
