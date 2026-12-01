@@ -14,7 +14,8 @@
     "smoke": "node smoke.mjs",
     "smoke:browser": "node smoke-browser.mjs",
     "build": "electron-builder --win",
-    "exe": "electron-builder --win --x64"
+    "exe": "electron-builder --win --x64",
+    "green": "electron-builder --win --dir"
   },
   "devDependencies": {
     "electron": "^37.10.3",

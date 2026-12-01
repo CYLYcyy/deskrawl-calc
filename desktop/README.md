@@ -58,12 +58,96 @@ npm run exe                                    # desktop/
 
   `7za` 可用系统 7-Zip，或 `%LOCALAPPDATA%\electron-builder\Cache\7zip@1.0.0\*\bin\7za.exe`。
 
+## 被 Windows Defender / SmartScreen 拦下时
+
+双击 `DeskrawlLab.exe` 弹「Windows 已保护你的电脑」是**预期行为，不是中毒**。2026-12-01 在本机
+实测排查：`Get-AuthenticodeSignature` = `NotSigned`；Defender 近 3 天没有针对该 exe 的 1116/1117
+查杀事件（12/1 只有配置变更 5007）；文件也没有 `Zone.Identifier`（本机生成，不是下载来的）。
+日志里仅有的两条 `Trojan:Win32/SuspExec.SE` 是 11/30 针对**调试用 `node -e` 命令行**
+（spawn Electron / headless Chrome）的启发式判定，与本 exe 无关。
+
+| 看到的提示 | 判定 | 怎么处理 |
+| --- | --- | --- |
+| 蓝框「Windows 已保护你的电脑」、发行者未知 | SmartScreen 应用信誉拦截（未签名 + 首次出现） | 点「更多信息」→「仍要运行」；**portable 版可能放行后仍无窗口**，见下一节 |
+| 病毒和威胁防护通知、报出威胁名 / 文件被隔离 | Defender 启发式误报（portable 自解压壳常见） | 保护历史 → 该项 →「在设备上允许」；并到 Microsoft 安全情报提交误报 |
+| 双击无反应、文件仍在 | portable 自解压出的第二个 exe 被静默拦 | 用 `desktop/run.cmd`，见下一节 |
+| 双击无反应、文件消失 | 已隔离 | 保护历史里恢复，或改用下面的绿色目录版 |
+
+**为什么会拦**
+
+- 没有代码签名证书。SmartScreen 对每个「新出现、无下载信誉」的 exe 都会拦；**自签名证书不能**
+  消除提示，需要受信任 CA 签发的 OV/EV（或 Azure Trusted Signing）+ 时间戳，新证书还有信誉积累期。
+- `win.target = portable` 产物是 7z 自解压壳：运行时解压到 `%TEMP%` 再拉起子进程，
+  正是 `SuspExec.SE` 这类「可疑执行」启发式最容易误判的形态。
+
+### 点了「仍要运行」却没窗口（2026-12-01 复现）
+
+不是没放行成功，而是 portable 的**双层 exe** 结构：`DeskrawlLab.exe` = 7z 自解压 stub
+（外层 50,528 字节）+ 归档 + 288KB 尾部，运行时把 `Deskrawl Damage Lab.exe` 解压到 `%TEMP%`
+再拉起。外层被 SmartScreen 放行后，**内层那个同样未签名、又位于临时目录的 exe 会被静默拦掉**，
+表现为：无病毒告警、无崩溃日志、无进程残留、无窗口。
+
+本机取证（15:07 之后）：Defender 无 1116/1117/1121/1122 新事件，Application 日志无 1000/1001
+崩溃，AppLocker 无阻止记录，Smart App Control = Off，User/Machine 级均无
+`ELECTRON_RUN_AS_NODE`（只有 agent 宿主进程里有），任务管理器无残留进程。所以既不是查杀，
+也不是应用崩溃。
+
+> 在 agent 宿主里跑绿色目录版 exe 会 `exit 3` 且写不出 Chromium 日志（`STATUS_BREAKPOINT`
+> 低字节），这是已知的宿主环境限制，**不代表用户桌面的结果**；真机判据只能由本机双击给出。
+
+**不被拦的备用入口（推荐）**：双击仓库里的 **`desktop/run.cmd`**。它从脚本（而非资源管理器
+ShellExecute）启动绿色目录版主程序，清掉宿主注入的 `ELECTRON_RUN_AS_NODE` / `NODE_OPTIONS`，
+并把启动结果写进 `dist/launch.log`（4 秒后检查进程是否存活）。命令行启动不弹应用信誉提示，
+因此绕开了 portable 自解压壳的二次拦截：
+
+```
+desktop\run.cmd   ->   dist\win-unpacked\Deskrawl Damage Lab.exe
+```
+
+`dist/win-unpacked/` 本身是同一份程序的绿色目录版，主程序是 Electron 官方原版二进制、
+**没有自解压壳**，整个目录复制到任意位置都能用，不需要安装或 Node。需要重建目录跑
+`npm run green`（`electron-builder --win --dir`，会覆盖 `dist/win-unpacked`；带批量删除保护的
+agent 终端先按上文把旧目录挪走）。
+
+注意：**快捷方式（.lnk）不能绕过 SmartScreen** —— 它最终仍由 Shell 启动同一个未签名 exe，
+该弹的还会弹；真正不弹的是 `run.cmd` 这种命令行启动。若 `run.cmd` 之后仍无窗口，把
+`dist/launch.log` 发回来，里面会写明 4 秒后进程是否存活。
+
+只想用计算器、不关心桌面菜单的话，直接双击仓库根目录 `deskrawl-lab.html` 用浏览器打开即可：
+零 exe、零拦截，前端与算法完全一致，只是少了「文件 → 导入/导出配置」菜单。
+
+**本机排查命令**（判断到底是信誉拦截还是真查杀，别混为一谈）：
+
+```powershell
+Get-AuthenticodeSignature .\dist\DeskrawlLab.exe | Select-Object Status
+Get-MpThreatDetection | Select-Object -First 5 InitialDetectionTime,ThreatID,Resources
+Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Windows Defender/Operational';
+  StartTime=(Get-Date).AddDays(-3); Id=@(1116,1117)} | Select-Object TimeCreated,Id,Message
+```
+
+**若坚持用单文件 exe**：一次性放行是「更多信息 → 仍要运行」，按文件哈希记录，重打包后要再
+放行一次；但 portable 的双层 exe 放行外层后内层仍可能静默被拦（见上一节），所以它不是可靠
+入口。长期方案是给 portable exe 与目录内主程序都做代码签名，
+在 electron-builder 配 `win.certificateFile` / `certificatePassword`（或 `signtoolOptions`），
+这一步需要证书，仓库不内置。管理员权限下给目录加 Defender 排除项也可行，但属于降低本机防护，
+不建议作为默认做法。
+
+> 顺带一条验证环境坑：在 agent 终端里用 `node -e` 拼长命令行拉起 Chrome / Electron，会被
+> Defender 的 `SuspExec.SE` 启发式当作可疑执行处理（11/30 那两条就是）。真机验证走
+> `npm run smoke`，不要在宿主里拼 `node -e`。
+>
+> **版本一致性**：当前 `dist/DeskrawlLab.exe` 与 `dist/win-unpacked/resources/deskrawl-lab.html`
+> 内嵌的是 2026-12-01 00:43 的单文件（SHA-256 `e935241f…`）；仓库根目录 `deskrawl-lab.html`
+> 在 01:25 被改过且未提交（`769d146a…`）。根目录单文件定稿后按上一节重建，两个分发形态才会
+> 同步带上新前端。
+
 ## 目录
 
 | 文件 | 职责 |
 | --- | --- |
 | `main.js` | 主进程：BrowserWindow、应用菜单、文件对话框、受限文件 IO、把 bootstrap 注入页面 |
 | `start.js` | 开发启动器：清掉宿主 Electron 注入的 `ELECTRON_RUN_AS_NODE` 再拉起窗口 |
+| `run.cmd` | 双击入口：从脚本启动绿色目录版、清环境变量、写 `dist/launch.log`（绕开 portable 自解压壳的二次 SmartScreen 拦截） |
 | `preload.js` | 隔离 world 桥：`contextBridge` 暴露白名单 API，页面拿不到 Node / ipcRenderer |
 | `bootstrap.js` | 注入页面主 world：调用 `window.__lab.snapshot()/load()` 与 `window.Store.parseFile()` 处理菜单命令 |
 | `smoke.mjs` | 真机冒烟：CDP 断言页面 / 桥 / 隔离 / IPC / 文件 IO / 导出格式互通，自动清理进程 |
