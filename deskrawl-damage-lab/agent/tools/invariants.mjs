@@ -385,6 +385,16 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   }));
   ok('引擎按 caps 钳制 cc/costRed/cdr', capped.cc === caps.cc && capped.costRed === caps.costRed && capped.cdr === caps.cdr,
     `cc=${capped.cc} cost=${capped.costRed} cdr=${capped.cdr}`);
+
+  // 求解缓存 sig 必须对「UI 原始 gearBuild」与「normalize 后 gearBuild」稳定，
+  // 否则求解结果写完缓存、刷新后 sig 漂移永不命中（用户被迫重跑 5~42 秒）。
+  const rawGb = JSON.parse(JSON.stringify(gearBuild));
+  const normGb = S.normalize({ gearBuild: rawGb }).gearBuild;
+  const cRaw = Object.assign(base(), { gearBuild: rawGb });
+  const cNorm = Object.assign(base(), { gearBuild: normGb });
+  ok('solveKey 对 normalize 前后 gearBuild 稳定', S.solveKey(cRaw, 'quick') === S.solveKey(cNorm, 'quick'));
+  const t1 = Object.assign({}, cRaw, { runeSlots: [{id:'WarriorSetRune2_1',level:1},null,null,null,null,null] });
+  ok('solveKey 仍能区分符文变化', S.solveKey(t1, 'quick') !== S.solveKey(cRaw, 'quick'));
 }
 
 /* ---------- 输出 ---------- */

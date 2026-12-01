@@ -5274,6 +5274,8 @@
       // 对外 API 必须自洽：applyClass 只重置状态，内部 UI 调用点随后各自重算；
       // 外部脚本直接调 __lab.applyClass 若不重算，__lab.state._result 会停留在旧职业的 DPS。
       recompute: () => recomputeAll(),
+      templateCfg: t => templateCfg(t || activeTemplate()),
+      solveSig: (t, tier) => Store.solveKey(templateCfg(t || activeTemplate()), tier || svTier),
       applyClass: k => { applyClass(k); recomputeAll(); },
       snapshot: () => snapshot(),
       load: s => applySnapshot(s),

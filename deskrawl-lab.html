@@ -6736,6 +6736,28 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
   /* ---------------------------------------------------------------- 最优解缓存 */
   /* key = 职业 + 技能组 + 元素 + 套装 + 敌模型 + 数据版本 + 档位
      （额外纳入装备/传奇/仆从/裁决，避免口径不同时误命中旧结果） */
+  /* gearBuild 稳定投影：solveKey 必须把「UI 原始对象」和「normalize 后的存档」
+     映射到同一个 key。normalize 会给每个槽补 type:''/none:false/divineId:'' 等默认字段，
+     旧实现直接 JSON.stringify(c.gearBuild)，导致求解时写的缓存刷新后永远不命中
+     （用户被迫重跑 5~42 秒）。这里固定字段顺序与缺省值，只留影响 DPS 的内容。 */
+  function stableGearBuild(gb) {
+    if (!gb || typeof gb !== 'object') return null;
+    const slot = s => ({
+      key: String(s.key || ''), slot: Number(s.slot) || 0, rarity: String(s.rarity || ''),
+      ilvl: Number(s.ilvl) || 0, roll: s.roll == null ? 1 : Number(s.roll) || 1,
+      main: Array.isArray(s.main) ? s.main : [], secondary: Array.isArray(s.secondary) ? s.secondary : [],
+      base: s.base && typeof s.base === 'object' ? s.base : null,
+      divineId: String(s.divineId || ''), blackMist: !!s.blackMist, ancient: !!s.ancient,
+      leg: String(s.leg || ''), none: !!s.none, type: String(s.type || '')
+    });
+    return {
+      ilvl: Number(gb.ilvl) || 0, rarity: String(gb.rarity || ''),
+      roll: gb.roll == null ? 1 : Number(gb.roll) || 1,
+      classKey: String(gb.classKey || ''), element: String(gb.element || ''),
+      blackMist: !!gb.blackMist, ancient: !!gb.ancient, divineId: String(gb.divineId || ''),
+      slots: (Array.isArray(gb.slots) ? gb.slots : []).map(s => slot(s || {}))
+    };
+  }
   function solveKey(cfg, tier) {
     const c = cfg || {}, en = c.enemy || {}, g = c.gear || {};
     const game = (D.VERSION && D.VERSION.game) || '';
@@ -6757,8 +6779,8 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
         g.eleBonus, g.typeBonus, g.vsBonus]),
       JSON.stringify([c.minionId, c.minionLevel, c.minionReins]),
       JSON.stringify(c.decisions || {}),
-      JSON.stringify(c.gearBuild || null),
-      JSON.stringify(c.minionGearBuild || null)
+      JSON.stringify(stableGearBuild(c.gearBuild)),
+      JSON.stringify(stableGearBuild(c.minionGearBuild))
     ].join('|');
   }
   function hashSig(sig) {
@@ -13173,6 +13195,8 @@ window.DESKRAWL_KB = {"version":{"game":"1.1.11a","gameDate":"2026-11-12","dataD
       // 对外 API 必须自洽：applyClass 只重置状态，内部 UI 调用点随后各自重算；
       // 外部脚本直接调 __lab.applyClass 若不重算，__lab.state._result 会停留在旧职业的 DPS。
       recompute: () => recomputeAll(),
+      templateCfg: t => templateCfg(t || activeTemplate()),
+      solveSig: (t, tier) => Store.solveKey(templateCfg(t || activeTemplate()), tier || svTier),
       applyClass: k => { applyClass(k); recomputeAll(); },
       snapshot: () => snapshot(),
       load: s => applySnapshot(s),
