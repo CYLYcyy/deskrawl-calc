@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>DeskrawlLab.App</RootNamespace>
+    <AssemblyName>DeskrawlLab</AssemblyName>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>1.2.0</Version>
+    <AssemblyVersion>1.2.0.0</AssemblyVersion>
+    <FileVersion>1.2.0.0</FileVersion>
+    <Product>Deskrawl 伤害实验室</Product>
+    <Company>deskrawl-damage-calc-beta</Company>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <!-- 引擎随包：把 deskrawl-damage-lab 的 JS 拷到输出目录 core\，桌面端只认这一份算法 -->
+  <ItemGroup>
+    <CoreScripts Include="..\..\..\deskrawl-damage-lab\data.js;..\..\..\deskrawl-damage-lab\affix.js;..\..\..\deskrawl-damage-lab\runes.js;..\..\..\deskrawl-damage-lab\minion-data.js;..\..\..\deskrawl-damage-lab\engine.js;..\..\..\deskrawl-damage-lab\bridge.mjs" />
+    <None Include="@(CoreScripts)" CopyToOutputDirectory="PreserveNewest" LinkBase="core" />
+  </ItemGroup>
+
+</Project>

@@ -478,6 +478,197 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   ok('不带 buffs 字段与两头皆空等价', noBuffs.strong === none.strong && noBuffs.vs.elite === none.vs.elite);
 }
 
+/* ---------- 16. 单跳口径（singleShot）：覆盖率隔离 / 暴击 0-1 / 状态 0-1 / 两条路径同源 ----------
+   用户 2026-11-30 红线：单跳只取命中瞬间的 0/1，禁止摊任何覆盖率；状态由调用方逐项确认，
+   缺省全开只是「上限参照」。这一组不验具体数值，只验单跳这条路径没有把周期口径的字段读进来。 */
+{
+  const sid = c0.strongs[0].id;
+  const relErr = (a, b) => Math.abs(a - b) / Math.max(1, Math.abs(a));
+
+  /* 16.1 覆盖率字段改成 0/1，singleShot 必须逐位不变（红线的直接守门人） */
+  {
+    const ref = E.singleShot(base(), sid);
+    const bad = [];
+    const variants = [
+      ['vulnUptime=0', c => { c.vulnUptime = 0; }],
+      ['vulnUptime=1', c => { c.vulnUptime = 1; }],
+      ['healthyUptime=0', c => { c.enemy.healthyUptime = 0; }],
+      ['healthyUptime=1', c => { c.enemy.healthyUptime = 1; }],
+      ['slowedUptime=0', c => { c.enemy.slowedUptime = 0; }],
+      ['slowedUptime=1', c => { c.enemy.slowedUptime = 1; }],
+      ['injuredUptime=0', c => { c.enemy.injuredUptime = 0; }],
+      ['injuredUptime=1', c => { c.enemy.injuredUptime = 1; }],
+      ['immobilizedUptime=1', c => { c.enemy.immobilizedUptime = 1; }]
+    ];
+    for (const [label, mut] of variants) {
+      const c = base(); mut(c);
+      const s = E.singleShot(c, sid);
+      const same = relErr(ref.hz.total, s.hz.total) <= 1e-9
+        && relErr(ref.hz.perHit, s.hz.perHit) <= 1e-9
+        && ref.hz.hits === s.hz.hits
+        && ref.untouched === s.untouched
+        && ref.critHit === s.critHit
+        && ref.statesOn.join(',') === s.statesOn.join(',');
+      if (!same) bad.push(`${label}: ${Math.round(ref.hz.total)} → ${Math.round(s.hz.total)}`);
+    }
+    ok('单跳不吃覆盖率（覆盖率字段 0/1 改不动 total）', bad.length === 0,
+      bad.join(' / ') || `${variants.length} 种改法逐位不变`);
+  }
+
+  /* 16.2 条件传奇必须按「这一发」判定，不许从覆盖率通道漏进来。
+     曾经的 bug：aggregate() 的 legendCondMiss 用 cfg.enemy.healthyUptime 判定「生命高于 80%」类传奇，
+     于是单跳也被平均覆盖率打折，opts.states 里 healthy=1 一票否决救不回来（=两条口径混用）。
+     现在 _singlePrepare 在 aggregate 之前把 uptime 全部对齐成 0/1，所以：
+       · states.healthy=1 时，cfg 里覆盖率是 0.2 还是 0 都不该影响这一发的数字；
+       · states.healthy=0 时，条件收益必须整条消失。 */
+  {
+    const LV = D.LEGENDARIES.find(x => x.fx && x.fx.cond === 'healthy');
+    if (LV) {
+      const cA = base(); cA.legendaries = [LV.id];
+      const cB = JSON.parse(JSON.stringify(cA)); cB.enemy.healthyUptime = 0;
+      const a = E.singleShot(cA, sid, { states: { healthy: 1 } });
+      const b = E.singleShot(cB, sid, { states: { healthy: 1 } });
+      const relErr = Math.abs(a.hz.total - b.hz.total) / Math.max(1, a.hz.total);
+      ok(`「${LV.name}」不吃覆盖率：单跳只看这一发`, relErr <= 1e-9,
+        `healthyUptime .2→0：${Math.round(a.hz.total)} → ${Math.round(b.hz.total)}（${(relErr * 100).toFixed(1)}%）`);
+
+      const off = E.singleShot(cA, sid, { states: { healthy: 0 } });
+      ok(`「${LV.name}」状态关掉时整条失效`,
+        off.hz.total < a.hz.total - 1e-6,
+        `healthy 1→0：${Math.round(a.hz.total)} → ${Math.round(off.hz.total)}`);
+    }
+  }
+
+  /* 16.3 暴击三态：1 > 期望 > 0 > 0 */
+  {
+    const yes = E.singleShot(base(), sid, { critHit: 1 });
+    const no = E.singleShot(base(), sid, { critHit: 0 });
+    const exp = E.singleShot(base(), sid);
+    ok('暴击三态单调：暴击 > 期望 > 不暴击 > 0',
+      no.hz.total > 0 && exp.hz.total > no.hz.total && yes.hz.total > exp.hz.total,
+      `${Math.round(no.hz.total)} < ${Math.round(exp.hz.total)} < ${Math.round(yes.hz.total)}`);
+  }
+
+  /* 16.4 这个「更疼」的量必须就是乘区面板里 crit 那一格的倍率，不能另算一套 */
+  {
+    const yes = E.singleShot(base(), sid, { critHit: 1 });
+    const no = E.singleShot(base(), sid, { critHit: 0 });
+    const critMult = s => {
+      const list = (s.hz.parts && s.hz.parts[0] && s.hz.parts[0].zones) || s.hz.zones || [];
+      const z = list.find(x => x.id === 'crit');
+      return z ? z.mult : NaN;
+    };
+    const ratio = yes.hz.total / no.hz.total;
+    const cm = critMult(yes) / critMult(no);
+    ok('暴击倍率 == 乘区面板 crit 倍率', cm > 1 && Math.abs(ratio / cm - 1) <= 1e-9,
+      `total ×${ratio.toFixed(4)} / 乘区 ×${cm.toFixed(4)}`);
+  }
+
+  /* 16.5 状态 1→0 只能不变或变小。base 装备没有条件伤词条，先给状态挂 vs 加成，
+     才能证明状态通道真的被消费（否则关不关都是 0 差，测了等于没测）。 */
+  {
+    const withVs = () => Object.assign(base(), {
+      gear: Object.assign({}, E.BASE_GEAR, { vsBonus: { vulnerable: 50, healthy: 40, elite: 30 } })
+    });
+    const bad = [], detail = [];
+    for (const st of ['vulnerable', 'healthy', 'elite']) {
+      const on = E.singleShot(withVs(), sid, { states: { [st]: 1 } });
+      const off = E.singleShot(withVs(), sid, { states: { [st]: 0 } });
+      detail.push(`${st} ${Math.round(on.hz.total)}→${Math.round(off.hz.total)}`);
+      if (!(off.hz.total < on.hz.total) || off.untouched !== false) bad.push(st);
+    }
+    ok('状态 1→0 只能变小（vulnerable/healthy/elite）', bad.length === 0,
+      bad.length ? `未下降: ${bad.join(',')}` : detail.join(' / '));
+  }
+
+  /* 16.6 / 16.7 只读入参：求解器要反复打分，写回会让数值一路往上飘（禁区 6） */
+  {
+    const c = base();
+    const before = JSON.stringify(c);
+    E.singleShot(c, sid, { states: { elite: 0, vulnerable: 0 }, critHit: 0, stacks: 4 });
+    E.singleShot(c, sid);
+    ok('singleShot 不写回入参', JSON.stringify(c) === before,
+      JSON.stringify(c) === before ? '' : 'cfg 被改写');
+  }
+  {
+    const c = base();
+    const before = JSON.stringify(c);
+    E.singleShotAll(c, { states: { healthy: 0 }, critHit: 1, stacks: 2 });
+    ok('singleShotAll 不写回入参', JSON.stringify(c) === before,
+      JSON.stringify(c) === before ? '' : 'cfg 被改写');
+  }
+
+  /* 16.8 untouched 只在「状态全开 + 未判暴击」时为 true */
+  {
+    const on = E.singleShot(base(), sid).untouched;
+    const empty = E.singleShot(base(), sid, { states: {} }).untouched;
+    const allOne = E.singleShot(base(), sid, { states: { elite: 1, vulnerable: 1 } }).untouched;
+    const c0flag = E.singleShot(base(), sid, { critHit: 0 }).untouched;
+    const c1flag = E.singleShot(base(), sid, { critHit: 1 }).untouched;
+    const oneOff = E.singleShot(base(), sid, { states: { elite: 0 } }).untouched;
+    ok('untouched 只在状态全开且未判暴击时为 true',
+      on === true && empty === true && allOne === true
+      && c0flag === false && c1flag === false && oneOff === false,
+      `缺省=${on} states:{} =${empty} 关elite=${oneOff} critHit0=${c0flag} critHit1=${c1flag}`);
+  }
+
+  /* 16.9 批量表不许另算一套：每行 total/hits/perHit 必须等于同参数单独 singleShot */
+  {
+    const bad = [];
+    const optionSets = [
+      ['缺省', undefined],
+      ['暴击', { critHit: 1 }],
+      ['未暴击', { critHit: 0 }],
+      ['部分状态+层数', { states: { elite: 0, vulnerable: 1, healthy: 0 }, stacks: 2 }]
+    ];
+    let rowCount = 0;
+    for (const [label, opts] of optionSets) {
+      const all = E.singleShotAll(base(), opts);
+      if (!all.rows.length) { bad.push(label + ': 空表'); continue; }
+      for (const row of all.rows) {
+        rowCount++;
+        const one = E.singleShot(base(), row.id, opts);
+        if (relErr(row.total, one.hz.total) > 1e-9
+          || relErr(row.perHit, one.hz.perHit) > 1e-9
+          || row.hits !== one.hz.hits) {
+          bad.push(`${label}/${row.id} ${Math.round(row.total)} vs ${Math.round(one.hz.total)}`);
+        }
+      }
+    }
+    ok('全技能表的每行 == 单独 singleShot（不许另算一套）', bad.length === 0,
+      bad.slice(0, 3).join(' / ') || `${optionSets.length} 组口径 × 每职业技能，共 ${rowCount} 行一致`);
+  }
+
+  /* 16.10 技能清单完备：四职业各 14 条、id 唯一、每个 id 都能算出有限结果 */
+  {
+    const bad = [];
+    for (const cls of ['warrior', 'sorcerer', 'hunter', 'monk']) {
+      const list = E.skillList(cls);
+      const ids = list.map(x => x.id);
+      if (list.length !== 14) bad.push(`${cls} 条数 ${list.length}`);
+      if (new Set(ids).size !== ids.length) bad.push(`${cls} id 重复`);
+      const c = D.CLASSES[cls];
+      const cfg = Object.assign(base(), {
+        classKey: cls,
+        element: (c.strongs[0] && c.strongs[0].ele) || 'physical',
+        primaryType: (c.strongs[0] && c.strongs[0].type) || 'strong',
+        skills: { basic: c.basics[0].id, strong: c.strongs[0].id, special1: c.specials[0].id, special2: c.specials[1].id }
+      });
+      for (const it of list) {
+        try {
+          const s = E.singleShot(cfg, it.id);
+          if (!isFinite(s.hz.total) || s.hz.total < 0) bad.push(`${cls}/${it.id} 结果非有限`);
+        } catch (e) {
+          bad.push(`${cls}/${it.id} 抛错: ${e.message}`);
+        }
+      }
+      if (E.singleShotAll(cfg).rows.length !== list.length) bad.push(`${cls} 批量表行数 != 清单`);
+    }
+    ok('技能清单完备（四职业各 14 条、id 唯一、全部可算）', bad.length === 0,
+      bad.join(' / ') || 'warrior/sorcerer/hunter/monk 各 14');
+  }
+}
+
 /* ---------- 输出 ---------- */
 const fail = P.filter(x => !x.pass);
 P.forEach(x => console.log((x.pass ? '  ok  ' : '  FAIL') + ' ' + x.name + (x.detail ? '  · ' + x.detail : '')));

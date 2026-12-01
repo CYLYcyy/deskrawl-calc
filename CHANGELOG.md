@@ -1,5 +1,27 @@
 # Changelog
 
+## v1.2.0-desktop — 桌面端重做（WPF）
+
+Electron 那套「把 `deskrawl-lab.html` 装进浏览器窗口」的纯套壳不做了：界面仍是网页，
+桌面端能加的只有一层窗口和文件对话框，前端一改就要重打一个 89 MB 的包。桌面端改为
+**C# WPF**，界面重排，算法一行不重写。
+
+- **移除**：整目录删除 `desktop/`（Electron 主进程 / preload / bootstrap / 打包脚本 / 冒烟脚本）。
+  历史版本仍在 git 里，`v1.2.0` 之前的条目保留原样。
+- **新增 `src/Desktop/`**：`DeskrawlLab.sln` + `DeskrawlLab.App`，`net8.0-windows`，WinExe，
+  工程版本 1.2.0，标题与状态栏显示引擎返回的 `VERSION.game`。`src/Desktop/build.cmd` / `run.cmd`
+  负责构建与分离启动（本机 SDK 在用户级目录，脚本优先用 `%LOCALAPPDATA%\dotnet\dotnet.exe`）。
+- **算法复用走子进程桥**：新增 `deskrawl-damage-lab/bridge.mjs`，桌面端起 node 子进程跑它，
+  通过 stdin/stdout 一行一条 JSON-RPC 取数（`meta` / `skills` / `calc` / `allSkills` / `ping`）。
+  选子进程而不是把引擎翻成 C#，是因为两套实现必然漂移——数值红线要求网页端、桌面端、命令行
+  给出同一个数，只能共享同一份 `engine.js`。
+- **单跳口径下沉为引擎函数**：`Engine.singleShot` / `Engine.singleShotAll` 成为「这一发打多少」的
+  唯一落点，网页端与桌面端共用；`bridge.mjs` 只负责组装 cfg 与整形返回，WPF 只负责排版。
+- **页面**：桌面端已有「单跳计算」「全技能单发」「关于与证据」三页，共用一份当前构筑状态
+  （`LabSession`），改一次三页同步；状态缺省全开并在界面上标为上限参照，与网页端口径一致。
+- 架构、桥协议、新增页面的接法见新增的 `src/Desktop/ARCHITECTURE.md`；本机踩到的 PowerShell / WPF 坑
+  记进 `CONTRIBUTING.md` → §取证与调试手册 8。
+
 ## v1.2.0 — 对齐游戏 1.0.5（Steam 展示号 1.2.0）真源
 
 游戏侧 2026-12-01 上线赛季 3（内部补丁 1.0.5，buildid 27046220）。本次把计算器的数据层

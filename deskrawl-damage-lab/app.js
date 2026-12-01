@@ -2983,29 +2983,16 @@
   function renderDamageSingle() {
     const c = cfg();
     const skillId = dmSkillId();
-    const ab = allAbilities().find(a => a.id === skillId) || allAbilities()[0];
-    if (!ab) return;
-    const raw = state.singleStacks;
-    const sc = JSON.parse(JSON.stringify(c));
-    // 单跳不再改写 cfg 的覆盖率字段：所有状态只走 makeStateView 的 instant 视图（0/1）
-    if (raw != null) sc.electroStacks = raw;
-    let agg;
-    try { agg = E.aggregate(sc); } catch (e) { showError('单跳汇总', e); return; }
-    const stacks = raw != null ? raw : ((agg.flags && agg.flags.static) ? 6 : 0);
-    const ctx = {
-      armor: sc.enemy.armor || 0, mr: sc.enemy.mr || 0, enemyLevel: 70, attackerLevel: D.MECHANICS.playerLevel || 70, critDR: (sc.enemy.critDR || 0),
-      count: sc.enemy.count || 1, takenMode: sc.takenMode,
-      electroStacks: stacks, brittleStacks: sc.brittleStacks || 0, brittleZone: sc.brittleZone || 'crit'
-    };
-    const stConf = hitStates();
-    if (state.singleCrit != null && state.singleCrit >= 0) stConf.critHit = state.singleCrit;
-    ctx._state = E.makeStateView(ctx, {
-      mode: 'instant', states: stConf, confirmed: true,
-      staticFlag: !!(agg.flags && agg.flags.static)
-    });
-    let hz;
-    try { hz = E.hitZones(agg, ab, ctx); } catch (e) { showError('单跳乘区', e); return; }
-    const untouched = (state.singleMask == null || state.singleMask === 1023) && (state.singleCrit == null || state.singleCrit < 0);
+    /* 单跳口径只在引擎里实现一次（E.singleShot），本页只负责把结果排版。 */
+    let r;
+    try {
+      r = E.singleShot(c, skillId, {
+        states: hitStates(),
+        critHit: (state.singleCrit != null && state.singleCrit >= 0) ? state.singleCrit : undefined,
+        stacks: state.singleStacks == null ? undefined : state.singleStacks
+      });
+    } catch (e) { showError('单跳口径', e); return; }
+    const ab = r.ab, agg = r.agg, hz = r.hz, stacks = r.stacks, stConf = r.states, untouched = r.untouched;
     /* 状态横幅：放在大数字正上方，替用户回答「现在这个数是什么档」。
        勾选即视为确认（用户 2026-11-30 拍板），所以不再强制额外确认按钮，但必须一眼看出是全开还是已按实际勾选。 */
     const conf = $('#dmConf');

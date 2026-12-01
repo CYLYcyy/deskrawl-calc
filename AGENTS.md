@@ -13,6 +13,7 @@ Deskrawl 伤害计算器。纯 ES 模块 + 单文件产物，**没有构建系�
 | 数值、词条、传奇、符文、仆从、敌人 | `CONTRIBUTING.md` → §数据扩展 |
 | 引擎、求解器、乘区、DoT | `CONTRIBUTING.md` → §数值口径红线，再读 `SKILL.md` → §四 |
 | 前端交互、页面布局 | `CONTRIBUTING.md` → §前端约定 |
+| 桌面端（WPF）任何改动 | `src/Desktop/ARCHITECTURE.md`，再读 `CONTRIBUTING.md` → §8 桌面端开发 |
 | 回答用户「这一发打多少」 | `SKILL.md` → §四 §五（**必须先问后算**） |
 
 ## 二、数据分层（唯一真源）
@@ -20,7 +21,8 @@ Deskrawl 伤害计算器。纯 ES 模块 + 单文件产物，**没有构建系�
 | 层 | 文件 | 规则 |
 | --- | --- | --- |
 | 数值真源 | `deskrawl-damage-lab/data.js`、`affix.js`、`runes.js`、`minion-data.js` | 改数值只改这里 |
-| 算法 | `deskrawl-damage-lab/engine.js`、`solver.js`、`combo-solver.js` | 机制变了才改，改动前后跑回归 |
+| 算法 | `deskrawl-damage-lab/engine.js`、`solver.js`、`combo-solver.js` | 机制变了才改，改动前后跑回归。**单跳口径的唯一落点是 `engine.js` 的 `singleShot`/`singleShotAll`** |
+| 桌面桥 | `deskrawl-damage-lab/bridge.mjs` | 只是 stdio JSON-RPC 的薄封装，**不许在这里写任何计算**；桌面端（`src/Desktop/`）同样不许实现算法 |
 | 生成物 | `deskrawl-damage-lab/agent/knowledge/*.md`、`agent/kb.json`、`agent/kb-data.js`、根目录 `deskrawl-lab.html` | **禁止手改**，只能由脚本生成 |
 | 产品文档 | `README.md`、`CHANGELOG.md` | 面向玩家，不是给 AI 的规则 |
 
@@ -37,7 +39,7 @@ git status --porcelain                                       # 必须干净
 
 **不要拿 `git diff --exit-code` 判断产物是否同步。** 在「产物已改、还没提交」时它必然非零，会把真问题淹掉。可靠判据是幂等性：对四个产物取 SHA256 → 重跑生成 → 再取 SHA256，必须逐字节相同。
 
-`CONTRIBUTING.md:101` 写的 `invariants 必须 38/38` 已经过期（现在 60 条），以实际输出为准，只要求全通过。
+`CONTRIBUTING.md` 里写的条数（曾经是 38/38、67）会过期，以实际输出为准，只要求全通过（当前 78 条）。改完引擎或数据还要顺手跑一次 C# 构建：`cmd /c "src\Desktop\build.cmd"`。
 
 ## 四、高风险改动
 

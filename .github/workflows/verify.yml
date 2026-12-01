@@ -61,37 +61,50 @@ jobs:
           fi
           echo "OK: 知识库 / kb.json / kb-data.js 无未解析值"
 
-      - name: All frontend, tool and desktop scripts parse cleanly
-        # 前端逻辑改动占提交历史大半，此前没有任何语法门禁；desktop/ 同样纳入。
+      - name: All frontend, tool and desktop-bridge scripts parse cleanly
+        # 前端逻辑改动占提交历史大半，此前没有任何语法门禁。
+        # 旧 Electron 壳（desktop/，12 个文件）已整目录删除，桌面端改为 src/Desktop 的 C#/WPF，
+        # 那里没有 JS 可校验；桌面端唯一的 JS 落点是引擎桥 deskrawl-damage-lab/bridge.mjs，
+        # 所以把语法门禁的「桌面」覆盖面挪到这里（bridge.mjs 是 WPF 进程拉起的唯一入口）。
         run: |
-          for f in deskrawl-damage-lab/*.js deskrawl-damage-lab/agent/*.js deskrawl-damage-lab/agent/tools/*.mjs desktop/*.js desktop/*.mjs; do
+          for f in deskrawl-damage-lab/*.js deskrawl-damage-lab/*.mjs deskrawl-damage-lab/agent/*.js deskrawl-damage-lab/agent/tools/*.mjs; do
             node --check "$f" || { echo "ERROR: 语法错误 $f"; exit 1; }
           done
           echo "OK: 全部脚本语法通过"
 
-      - name: Desktop shell wiring is valid (no Electron download)
-        # 桌面壳加载根目录单文件。extraResources 路径写错时开发能跑、打包出的 exe 白屏，
-        # 这类「开发路径 ≠ 打包路径」正是历史上反复出事的 cwd/路径假设问题的变体。
+      - name: Desktop app wiring is valid (no .NET build)
+        # 旧 Electron 壳的「开发路径 ≠ 打包路径」事故（extraResources 写错 → 打包出的 exe 白屏）
+        # 换了载体但仍然存在：WPF 端 CoreClient 只认 core\bridge.mjs（打包形态）或向上找到
+        # deskrawl-damage-lab\bridge.mjs（开发形态），而「引擎随包」靠 csproj 的 CoreScripts
+        # 相对路径 + LinkBase=core 拷过去。路径写错时本地能跑、装完的 exe 直接没有引擎。
+        # 这里只做零依赖静态校验（文件结构 / sln 引用 / 每个随包文件真实存在 / 拷到 core\），
+        # 不跑 dotnet build：CI 保持 ubuntu + 10 分钟预算，C# 编译留给本地与发布流程。
         run: |
-          grep -q 'deskrawl-lab.html' desktop/main.js || { echo "ERROR: 主进程没有引用单文件分发物"; exit 1; }
           node -e '
             const fs = require("node:fs"), path = require("node:path");
-            const p = require("./desktop/package.json");
-            const base = path.join(process.cwd(), "desktop");
-            if (p.main !== "main.js") throw new Error("main 入口错误");
-            for (const f of ["main.js", "preload.js", "bootstrap.js", "start.js", "smoke.mjs", "smoke-browser.mjs"]) {
-              if (!fs.existsSync(path.join(base, f))) throw new Error("缺少 " + f);
+            const base = path.join(process.cwd(), "src", "Desktop");
+            const app = path.join(base, "DeskrawlLab.App");
+            const slnPath = path.join(base, "DeskrawlLab.sln");
+            const csprojPath = path.join(app, "DeskrawlLab.App.csproj");
+            for (const f of [slnPath, csprojPath]) {
+              if (!fs.existsSync(f)) throw new Error("缺少 " + f);
             }
-            for (const r of (p.build.extraResources || [])) {
-              if (!fs.existsSync(path.resolve(base, r.from))) throw new Error("打包资源不存在: " + r.from);
+            const csproj = fs.readFileSync(csprojPath, "utf8");
+            if (!/<UseWPF>\s*true\s*<\/UseWPF>/i.test(csproj)) throw new Error("csproj 未启用 <UseWPF>true</UseWPF>");
+            if (!/<TargetFramework>\s*net8\.0-windows\s*<\/TargetFramework>/i.test(csproj)) throw new Error("TargetFramework 必须是 net8.0-windows");
+            const sln = fs.readFileSync(slnPath, "utf8");
+            if (!sln.includes("DeskrawlLab.App\\DeskrawlLab.App.csproj")) throw new Error("sln 未引用 App csproj（入口路径写错）");
+            const m = csproj.match(/<CoreScripts\s+Include="([^"]+)"/);
+            if (!m) throw new Error("csproj 缺少 CoreScripts 引擎文件清单");
+            const names = [];
+            for (const rel of m[1].split(";").map((s) => s.trim()).filter(Boolean)) {
+              const p = path.resolve(app, rel.replace(/\\/g, "/"));
+              if (!fs.existsSync(p)) throw new Error("引擎随包路径不存在: " + rel);
+              names.push(path.basename(p));
             }
-            const b = p.build;
-            if (!b.win || !b.win.target.includes("portable")) throw new Error("exe 入口丢失: win.target 必须含 portable");
-            const exeName = (b.portable && b.portable.artifactName) || b.artifactName || "";
-            if (!/\.exe$/i.test(exeName)) throw new Error("exe 产物必须以 .exe 结尾: " + exeName);
-            if (!b.electronDist) throw new Error("缺少 electronDist，CI 之外的打包会联网下载 Electron");
-            if (!/\.js$/.test(p.main || "")) throw new Error("主进程入口必须是 js");
-            console.log("OK: 桌面壳入口、exe 产物配置与打包资源路径有效");
+            if (!names.includes("bridge.mjs")) throw new Error("CoreScripts 必须含 bridge.mjs（CoreClient 只找 core\\bridge.mjs）");
+            if (!/<None\s+Include="@\(CoreScripts\)"[^>]*CopyToOutputDirectory="PreserveNewest"[^>]*LinkBase="core"/.test(csproj)) throw new Error("引擎文件未拷到 core\\（与 CoreClient 的查找路径不一致）");
+            console.log("OK: WPF 桌面端结构、sln 引用与 " + names.length + " 个引擎随包路径有效");
           '
 
       - name: Self-check damage model

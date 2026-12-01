@@ -1485,6 +1485,124 @@ window.Engine = (function () {
     });
   }
 
+  /* 单跳口径（「这一发打多少」）——全站唯一落点。
+     规则（用户 2026-11-30 拍板）：对敌状态与暴击一律取命中瞬间的 0/1，禁止摊任何覆盖率；
+     状态由调用方逐个确认后传入，缺省 = 全开（上限参照，不是实战值）。
+     web 页与桌面端都调这里，不要在 UI 层各写一份。 */
+  function _singlePrepare(cfg, opts) {
+    const o = opts || {};
+    if (!cfg || !cfg.classKey) throw new Error('singleShot: 缺少 classKey');
+    if (!CLASSES[cfg.classKey]) throw new Error('singleShot: 未知职业 ' + cfg.classKey);
+
+    // 只读入参：一律深拷贝后再改（simulate/aggregate 不得写回，AGENTS.md 禁区 6）
+    const sc = JSON.parse(JSON.stringify(cfg));
+    const raw = (o.stacks == null || o.stacks === '') ? null : Number(o.stacks);
+    if (raw != null && isFinite(raw)) sc.electroStacks = raw;   // 必须在 aggregate 之前，与 web 页一致
+    // 单跳不许摊覆盖率：把「对敌状态覆盖率」字段全部对齐成命中瞬间的 0/1。
+    // 条件传奇（legendCondMiss）与条件词条目前只认这些 uptime 字段，
+    // 不先对齐的话 aggregate 会把「这一发」按平均覆盖率打折——两条口径就混了。
+    // 对齐成 0/1 后，覆盖率的乘积恰好退化成 0 或 1，与 instant 视图等价。
+    const stConf = {};
+    STATE_KEYS.forEach(k => {
+      stConf[k] = (o.states && k in o.states) ? (o.states[k] ? 1 : 0) : 1;
+    });
+    if (o.critHit === 0 || o.critHit === 1) stConf.critHit = o.critHit;
+
+    sc.enemy = sc.enemy || {};
+    sc.vulnUptime = stConf.vulnerable;
+    sc.enemy.healthyUptime = stConf.healthy;
+    sc.enemy.injuredUptime = stConf.injured;
+    sc.enemy.slowedUptime = stConf.slowed;
+    sc.enemy.immobilizedUptime = stConf.immobilized;
+    sc.enemy.bleedingUptime = stConf.bleeding;
+    sc.enemy.poisonedUptime = stConf.poisoned;
+    sc.enemy.burningUptime = stConf.burning;
+    sc.enemy.distant = stConf.distant;
+
+    const agg = aggregate(sc);
+    const stacks = (raw != null && isFinite(raw)) ? raw : ((agg.flags && agg.flags.static) ? 6 : 0);
+
+    const enemy = sc.enemy || {};
+    const ctx = {
+      armor: enemy.armor || 0, mr: enemy.mr || 0,
+      enemyLevel: 70, attackerLevel: MED.playerLevel || 70, critDR: (enemy.critDR || 0),
+      count: enemy.count || 1, takenMode: sc.takenMode,
+      electroStacks: stacks,
+      brittleStacks: sc.brittleStacks || 0,
+      brittleZone: sc.brittleZone || 'crit'
+    };
+
+    ctx._state = makeStateView(ctx, {
+      mode: 'instant', states: stConf, confirmed: true,
+      staticFlag: !!(agg.flags && agg.flags.static)
+    });
+    const allOn = STATE_KEYS.every(k => stConf[k] === 1);
+    const critUnset = !(o.critHit === 0 || o.critHit === 1);
+    return {
+      agg: agg, ctx: ctx, stacks: stacks, states: stConf,
+      critHit: critUnset ? null : o.critHit,
+      untouched: allOn && critUnset,
+      statesOn: STATE_KEYS.filter(k => stConf[k] === 1)
+    };
+  }
+
+  function _singleFind(cls, skillId) {
+    for (const g of ['basics', 'strongs', 'specials']) {
+      const hit = (cls[g] || []).find(x => x.id === skillId);
+      if (hit) return hit;
+    }
+    return null;
+  }
+
+  function singleShot(cfg, skillId, opts) {
+    const o = opts || {};
+    const prep = _singlePrepare(cfg, o);
+    const c = CLASSES[cfg.classKey];
+    let ab = _singleFind(c, skillId);
+    if (!ab) { for (const k in CLASSES) { ab = _singleFind(CLASSES[k], skillId); if (ab) break; } }
+    if (!ab) throw new Error('singleShot: 未知技能 ' + skillId);
+    const hz = hitZones(prep.agg, ab, prep.ctx);
+    return Object.assign({ ab: ab, hz: hz }, prep);
+  }
+
+  /* 同一套状态口径跑遍该职业全部技能（「全技能单发」表用；只做一次 aggregate） */
+  function singleShotAll(cfg, opts) {
+    const o = opts || {};
+    const prep = _singlePrepare(cfg, o);
+    const c = CLASSES[cfg.classKey];
+    const rows = [];
+    ['basics', 'strongs', 'specials'].forEach(g => {
+      (c[g] || []).forEach(ab => {
+        const hz = hitZones(prep.agg, ab, prep.ctx);
+        rows.push({
+          id: ab.id, name: ab.name, group: g, type: ab.type || g.slice(0, -1),
+          ele: ab.ele, mana: ab.mana || 0, cd: ab.cd || 0,
+          total: hz.total, hits: hz.hits, perHit: hz.perHit,
+          pct: (hz.parts && hz.parts.length) ? hz.parts[0].pct : 0
+        });
+      });
+    });
+    return {
+      agg: prep.agg, rows: rows, stacks: prep.stacks, states: prep.states,
+      critHit: prep.critHit, untouched: prep.untouched, statesOn: prep.statesOn,
+      weaponDamage: prep.agg.weaponDamage
+    };
+  }
+
+  /* 单跳技能清单（桌面端下拉用，按职业分组） */
+  function skillList(classKey) {
+    const c = CLASSES[classKey];
+    if (!c) return [];
+    const out = [];
+    [['basics', '普通攻击'], ['strongs', '强力攻击'], ['specials', '特殊技能']].forEach(([g, label]) => {
+      (c[g] || []).forEach(a => out.push({
+        id: a.id, name: a.name, group: g, groupLabel: label,
+        ele: a.ele, type: a.type || g.slice(0, -1), mana: a.mana || 0, cd: a.cd || 0
+      }));
+    });
+    return out;
+  }
+
   /* 黑雾（Black Mist）基底：护腿/肩甲/披风 三格可在工坊重铸任意词条 */
   // 黑雾可重铸基底：护腿、肩甲（披风虽也是黑雾基底，但无属性）
   const FLEX_SLOTS = ['pants', 'shoulder'];
@@ -1657,5 +1775,5 @@ window.Engine = (function () {
     };
   }
 
-  return { GEAR_PRESETS, BASE_GEAR, FLEX_SLOTS, MECHANICS: MED, STATE_KEYS, makeStateView, aggregate, simulate, perHitTable, rankAffixes, autoTalents, solveGems, hitDamage, hitZones, zoneSet, takenMultiplier, findAb };
+  return { GEAR_PRESETS, BASE_GEAR, FLEX_SLOTS, MECHANICS: MED, STATE_KEYS, makeStateView, aggregate, simulate, perHitTable, singleShot, singleShotAll, skillList, rankAffixes, autoTalents, solveGems, hitDamage, hitZones, zoneSet, takenMultiplier, findAb };
 })();

@@ -1,0 +1,58 @@
+<UserControl x:Class="DeskrawlLab.App.Views.AboutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="20,18,20,20" MaxWidth="900" HorizontalAlignment="Left">
+
+      <Border Style="{StaticResource Card}">
+        <StackPanel>
+          <TextBlock Text="这个程序在算什么" FontSize="15" FontWeight="SemiBold"/>
+          <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="20">
+            一句话：任何技能「这一发」打多少。<LineBreak/>
+            界面上的数字由 deskrawl-damage-lab/engine.js 算出来，桌面端不重写任何算法 ——
+            它起一个 node 子进程，通过标准输入输出收发 JSON。所以你在网页版和桌面版看到的是同一份口径。
+          </TextBlock>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+        <StackPanel>
+          <TextBlock Text="两条口径，绝不混用" FontSize="14" FontWeight="SemiBold"/>
+          <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="20">
+            <Run FontWeight="SemiBold" Foreground="#D8B36A">单跳口径</Run>（本程序的主力）：对敌状态与暴击一律取命中瞬间的 0/1，
+            禁止乘任何覆盖率。默认全部勾上 = 理论上限参照，取消不成立的勾选才变成实战值。<LineBreak/>
+            <Run FontWeight="SemiBold" Foreground="#8A91A4">周期口径</Run>（秒伤，下一步）：按对敌模型取简化覆盖率。
+            易伤 / 健康 / 受伤 / 减速 / 定身 / 远距 / 静电层数 / 脆裂层数一视同仁。
+          </TextBlock>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+        <StackPanel>
+          <TextBlock Text="版本与数据来源" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+          <StackPanel x:Name="VerPanel"/>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+        <StackPanel>
+          <TextBlock Text="证据等级（回答数值时必须带）" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+          <TextBlock TextWrapping="Wrap" LineHeight="20">
+            官方公告 &gt; 游戏本体逆向（SO 直出）&gt; 社区数据库 &gt; 推断 &gt; 查不到（不编造）。<LineBreak/>
+            冲突时说清取了谁、弃了谁、依据是什么。<LineBreak/>
+            已证伪的旧值不会写回来：静电 5%/层、闪电风暴 225%、仆从被动不成长、旧 199 符文 / 13 套 / 64 传奇。
+          </TextBlock>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+        <StackPanel>
+          <TextBlock Text="已知边界" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+          <TextBlock x:Name="GapText" TextWrapping="Wrap" LineHeight="20" FontSize="12"
+                     Foreground="{StaticResource Muted}"/>
+        </StackPanel>
+      </Border>
+
+    </StackPanel>
+  </ScrollViewer>
+</UserControl>

@@ -1,0 +1,120 @@
+using System;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using DeskrawlLab.App.Services;
+using DeskrawlLab.App.Views;
+
+namespace DeskrawlLab.App;
+
+public partial class MainWindow : Window
+{
+    private CoreClient? _core;
+    private LabSession? _session;
+    private SingleShotView? _single;
+    private AllSkillsView? _all;
+    private AboutView? _about;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        Loaded += OnLoaded;
+        Closed += (_, _) => _core?.Dispose();
+        SourceInitialized += (_, _) => DarkTitleBar.Apply(this);
+    }
+
+    private async void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            _core = CoreClient.Create();
+            _core.Log += msg => Dispatcher.Invoke(() => StatusText.Text = msg);
+            await _core.StartAsync();
+            _session = new LabSession(_core);
+            await _session.LoadMetaAsync();
+
+            var v = _session.Meta.Version;
+            VerText.Text = $"游戏 {v?.Game} · 数据 {v?.DataDate}";
+            Title = $"Deskrawl 伤害实验室 — 游戏 {v?.Game}";
+            StatusText.Text = $"引擎 {_core.EngineVersion} 就绪";
+
+            _single = new SingleShotView(_session);
+            _all = new AllSkillsView(_session);
+            _about = new AboutView(_session);
+            Splash.Visibility = Visibility.Collapsed;
+            ShowPage(StartPage());
+        }
+        catch (Exception ex)
+        {
+            SplashMsg.Text = ex.Message;
+            StatusText.Text = "引擎启动失败";
+        }
+
+        NavSingle.Checked += (_, _) => ShowPage(0);
+        NavAll.Checked += (_, _) => ShowPage(1);
+        NavAbout.Checked += (_, _) => ShowPage(2);
+
+        // --shot=<png> ：把窗口自己渲染成图片再退出。
+        // 为什么不用屏幕截图：这台机器上常有别的窗口盖在前面，CopyFromScreen 抓到的是别人的界面；
+        // RenderTargetBitmap 走的是 WPF 自己的渲染管线，窗口在后台也能拿到正确像素。
+        var shot = ArgValue("--shot=");
+        if (shot != null)
+        {
+            await Task.Delay(700);
+            try { CaptureTo(shot); }
+            catch (Exception ex) { Console.Error.WriteLine(ex); }
+            finally { Close(); }
+        }
+    }
+
+    private void CaptureTo(string path)
+    {
+        var root = Content as Visual ?? this;
+        var fw = (FrameworkElement)root;
+        var w = (int)Math.Ceiling(fw.ActualWidth <= 0 ? ActualWidth : fw.ActualWidth);
+        var h = (int)Math.Ceiling(fw.ActualHeight <= 0 ? ActualHeight : fw.ActualHeight);
+        var rtb = new RenderTargetBitmap(Math.Max(1, w), Math.Max(1, h), 96, 96, PixelFormats.Pbgra32);
+        rtb.Render(root);
+        var enc = new PngBitmapEncoder();
+        enc.Frames.Add(BitmapFrame.Create(rtb));
+        var dir = System.IO.Path.GetDirectoryName(path);
+        if (!string.IsNullOrEmpty(dir)) System.IO.Directory.CreateDirectory(dir);
+        using var fs = System.IO.File.Create(path);
+        enc.Save(fs);
+    }
+
+    private static string? ArgValue(string prefix)
+    {
+        foreach (var a in Environment.GetCommandLineArgs())
+            if (a.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                return a.Substring(prefix.Length);
+        return null;
+    }
+
+    private void ShowPage(int i)
+    {
+        Host.Content = i switch
+        {
+            1 => _all,
+            2 => _about,
+            _ => _single
+        };
+        if (i == 1) NavAll.IsChecked = true;
+        else if (i == 2) NavAbout.IsChecked = true;
+        else NavSingle.IsChecked = true;
+    }
+
+    /// <summary>支持 --page=N 指定首屏（截图与自动化验证用）</summary>
+    private static int StartPage()
+    {
+        foreach (var a in Environment.GetCommandLineArgs())
+        {
+            if (a.StartsWith("--page=", StringComparison.OrdinalIgnoreCase)
+                && int.TryParse(a.Substring(7), out var n) && n >= 0 && n <= 2)
+                return n;
+        }
+        return 0;
+    }
+}

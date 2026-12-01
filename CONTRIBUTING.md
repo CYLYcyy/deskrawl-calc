@@ -118,7 +118,7 @@
 - **PowerShell 输出中文会乱码**（`Get-Content` 默认编码问题）。读文件用
   `[IO.File]::ReadAllText($p, [Text.Encoding]::UTF8)`，或干脆写 node 脚本。
 - **`Get-ChildItem -Recurse` 遇到 `node_modules` 会刷出几万行。**
-  `desktop/` 下有完整 Electron 依赖，列目录一律限定层级或跳过 `node_modules`。
+  `src/Desktop/**/bin` 与 `obj`、以及 `node_modules/` 都会刷出几万行，列目录一律限定层级或跳过它们。
 - **前端脚本在 node 里跑要补 window 壳**：`vm.runInContext('var window = globalThis;')`，
   然后按 `data.js → affix.js → runes.js → minion-data.js → engine.js` 顺序注入（`store.js` 只有测试才需要）。
 
@@ -167,13 +167,50 @@
 可靠做法是幂等性：对 `deskrawl-lab.html` / `kb.json` / `kb-data.js` / `knowledge/*.md`
 取 SHA256 → 重跑生成 → 再取一次 → 必须逐字节相同。
 
+### 8. 桌面端（WPF）开发
+
+桌面端在 `src/Desktop/`（工程 `DeskrawlLab.App`，`net8.0-windows`，WinExe）。它**不含任何算法**，
+起一个 node 子进程跑 `deskrawl-damage-lab/bridge.mjs`，用 stdio 上的一行一条 JSON 取数。
+架构与桥协议见 `src/Desktop/ARCHITECTURE.md`。以下每条都是 2026-12-02 重做桌面端时真踩到的。
+
+- **禁止用 shell 文本管道改写含中文的源码文件。** 本机默认 shell 是 **Windows PowerShell 5.1**，
+  它把无 BOM 的 UTF-8 当 GBK 解码：`Get-Content -Raw` 读进来已经是乱码，再用
+  `Set-Content -Encoding utf8` 写回就是「乱码 + 可能吃掉引号」的双重损坏，中文源码立刻语法错误。
+  本次就是这么把 `engine.js` 写坏、最后从 git 恢复的。**改文件一律用编辑器/补丁工具做字面替换**，
+  临时校验用 `node --check` 而不是肉眼比对。必须走 shell 时用
+  `[IO.File]::ReadAllText($p, [Text.Encoding]::UTF8)` / `WriteAllText` 显式指定编码。
+- **`.ps1` 不能直接 `&` 运行。** 执行策略是 Restricted，报「无法加载文件，因为在此系统上禁止运行脚本」。
+  用 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File xxx.ps1` 显式绕过（只对本次进程生效，
+  不要改机器策略）。
+- **本机 .NET SDK 是用户级安装，不在 PATH 默认位置。** `dotnet.exe` 在 `%LOCALAPPDATA%\dotnet\`，
+  系统 `C:\Program Files\dotnet` 只有运行时、**没有 SDK**，直接调 `dotnet` 可能命中运行时而报
+  「找不到可用于构建的 SDK」。脚本里要优先 `%LOCALAPPDATA%\dotnet\dotnet.exe`、找不到再退回 PATH
+  （`src/Desktop/build.cmd` 就是这么写的）。反过来，只装了运行时的机器能**运行**已编译的 exe，
+  所以「本机能跑」不等于「本机能构建」。
+- **WPF 是 WinExe，崩溃时没有任何控制台输出。** 启动失败的表现是「进程在、窗口没有」，异常要么在
+  `InitializeComponent()` 里被吞、要么随笔误退出。排查必须显式拿退出码与 stderr：
+  `cmd /c "...\DeskrawlLab.exe > out.log 2> err.log & echo EXIT=%ERRORLEVEL%"`。只盯窗口是否出现，
+  会把「XAML 解析失败」误判成「引擎没起来」。
+- **XAML 的 `ResourceDictionary` key 不能重名。** 笔刷 `x:Key="Muted"` 与样式 `x:Key="Muted"` 同时存在，
+  `InitializeComponent()` 会抛 `XamlParseException: Item has already been added`——再叠上一条，
+  界面上什么都不显示，看起来像白屏。给资源起名时按「笔刷 / 样式 / 模板」加前缀，改完先跑一遍构建 +
+  真机启动看窗口。
+- **从自动化 shell 里 `Start-Process` 启动 GUI 会让 shell 一直等子进程退出**（命令卡死十几分钟）。
+  要分离启动：`cmd /c start "" "...\DeskrawlLab.exe"`，然后另起命令查进程/截图。
+  截图验证用 Win32 `GetWindowRect` + `Graphics.CopyFromScreen`，并且**先 `SetProcessDPIAware()`**，
+  否则 125% 缩放下截到的是窗口左上角的一块错位区域。
+- **桌面端不许实现任何算法。** `Engine.singleShot` / `Engine.singleShotAll` 是单跳口径的唯一落点，
+  `bridge.mjs` 只做「组装 cfg / 取数 / 整形」，WPF 只做排版。加新页面时先问「这个数引擎里有没有现成
+  函数」，有就加一个桥方法，没有就改引擎并跑回归——**绝不能**在 C# 里重写一遍乘区。
+  理由很直接：两份实现必然漂移，而数值红线要求网页端、桌面端、命令行给出同一个数。
+
 ## 改动后必跑
 
 ```bash
 node deskrawl-damage-lab/agent/tools/build-kb.mjs       # 重建知识库
 node deskrawl-damage-lab/build-standalone.mjs           # 重建单文件
 node deskrawl-damage-lab/agent/tools/calc.mjs --check   # 自洽校验（必须 PASS）
-node deskrawl-damage-lab/agent/tools/invariants.mjs      # 不变量体检（必须全通过，当前 67 条）
+node deskrawl-damage-lab/agent/tools/invariants.mjs      # 不变量体检（必须全通过，当前 78 条）
 node deskrawl-damage-lab/agent/tools/test-brittle.mjs    # 已裁决的乘法结构
 git status --porcelain                                   # 产物没同步会有输出（含未跟踪文件）
 ```
@@ -188,7 +225,7 @@ git status --porcelain                                   # 产物没同步会有
 ## CI 覆盖（`.github/workflows/verify.yml`）
 
 CI 在**仓库根 cwd** 执行上面的必跑清单（重建产物 / `--check` / `invariants` / `test-brittle` / 产物同步），
-并额外守住四类历史事故：
+并额外守住六类历史事故：
 
 | 检查 | 守的是哪次坑 |
 | --- | --- |
@@ -197,12 +234,13 @@ CI 在**仓库根 cwd** 执行上面的必跑清单（重建产物 / `--check` /
 | 全部前端与工具脚本 `node --check` | 前端逻辑改动占提交历史大半，此前零语法门禁 |
 | 根视角文档命令路径 + 三条 Skill 冒烟（自洽/秒伤/单跳） | `1ea80db` / `52ab7b0` 的 cwd 假设 |
 | `git status --porcelain`（含未跟踪文件） | `git diff --exit-code` 看不到新增生成物 |
-| `desktop/*.js` 语法 + 桌面壳入口/打包资源路径 | 开发路径 ≠ 打包路径时 exe 会白屏（路径假设类事故的变体） |
+| `bridge.mjs` 语法 + WPF 工程结构 / 引擎随包路径 | 开发路径 ≠ 打包路径时，装完的 exe 找不到 `core\bridge.mjs`（路径假设类事故的变体） |
 
 `baseline.mjs --compare` **不进 CI**：它只打印 diffs、不做通过判定，而 `baseline-before.json`
 是历史快照，正常改动也会带来预期 diff，当门槛会长期误报。高风险改动仍按要求人工逐项确认。
-`desktop/` 同理只做零依赖的静态校验（语法 + 入口/资源路径），CI 不下载 Electron、不跑 GUI；
-真机启动与打包由本地 `npm start` / `npm run build` 验证，说明见 `desktop/README.md`。
+`src/Desktop/` 同理只做零依赖的**静态**校验（sln/csproj 结构、`<CoreScripts>` 里每个引擎文件真实存在、
+`bridge.mjs` 在清单里、`LinkBase="core"` 使它能被拷进产物），CI 不装 .NET SDK、不编译、不跑 GUI；
+WPF 的编译错误由本地 `src/Desktop/build.cmd` 立刻暴露（那份脚本会自己探 `%LOCALAPPDATA%\dotnet\`）。
 
 > 新增校验工具时必须同时做两件事：写进上面的必跑清单、**加进 `verify.yml`**。
 > `invariants.mjs` / `test-brittle.mjs` 都曾「工具早就有、CI 一直没跑」。

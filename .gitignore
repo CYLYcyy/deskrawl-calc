@@ -15,3 +15,8 @@ Thumbs.db
 __pycache__/
 *.pyc
 node_modules/
+
+# .NET / WPF 桌面端构建产物
+src/Desktop/**/bin/
+src/Desktop/**/obj/
+*.user
