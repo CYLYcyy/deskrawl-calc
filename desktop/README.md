@@ -92,29 +92,40 @@ npm run exe                                    # desktop/
 `ELECTRON_RUN_AS_NODE`（只有 agent 宿主进程里有），任务管理器无残留进程。所以既不是查杀，
 也不是应用崩溃。
 
-> 在 agent 宿主里跑绿色目录版 exe 会 `exit 3` 且写不出 Chromium 日志（`STATUS_BREAKPOINT`
-> 低字节），这是已知的宿主环境限制，**不代表用户桌面的结果**；真机判据只能由本机双击给出。
+> **15:26 复查更正**：用户真机双击 `run.cmd` 后，`dist/launch.log` 同样记录「4 秒后进程不存在」；
+> agent 宿主里绿色目录版 exe 无参数是 `exit 3`、加 `--no-sandbox --disable-gpu` 是 `exit 139`
+> （段错误），都写不出 Chromium 日志。所以**不只是宿主环境限制，本机 Electron/Chromium 运行时
+> 本身启动即退出**，绿色目录版不能当可靠入口。根因待 `run.cmd debug` 的真机退出码。
 
-**不被拦的备用入口（推荐）**：双击仓库里的 **`desktop/run.cmd`**。它从脚本（而非资源管理器
-ShellExecute）启动绿色目录版主程序，清掉宿主注入的 `ELECTRON_RUN_AS_NODE` / `NODE_OPTIONS`，
-并把启动结果写进 `dist/launch.log`（4 秒后检查进程是否存活）。命令行启动不弹应用信誉提示，
-因此绕开了 portable 自解压壳的二次拦截：
+### 现在能用的双击入口：`run-browser.cmd`
+
+桌面壳暂时跑不起来时，用这个替代：**双击 `desktop/run-browser.cmd`**，它会用系统自带的
+Edge（或 Chrome）以 `--app` 模式打开根目录 `deskrawl-lab.html` —— 独立窗口、无地址栏，
+看起来和桌面应用一样。浏览器已签名，零 SmartScreen、零 Electron 运行时、零安装。
+专用 `--user-data-dir` 放在 `dist/browser-profile/`，保证弹出的是独立窗口而不是复用日常
+浏览器的标签页；网页版的「配置 → 导出/导入 JSON」仍可用。
+
+```
+desktop\run-browser.cmd  ->  Edge/Chrome --app=file:///.../deskrawl-lab.html
+```
+
+唯一差别是没有桌面版「文件」菜单里的导入/导出（网页版自带同格式按钮，功能等价）。
+想更省事，直接双击根目录 `deskrawl-lab.html` 也行。
+
+**仍要试 Electron 原生窗口**：双击 `desktop/run.cmd`（从脚本启动绿色目录版、清掉宿主注入的
+`ELECTRON_RUN_AS_NODE` / `NODE_OPTIONS`、把结果写进 `dist/launch.log`，4 秒后查进程存活），
+或跑 `run.cmd debug` 同步运行并把 Electron 的退出码写进日志——把那个码发回来才能继续定位。
+命令行启动不弹应用信誉提示，因此绕开了 portable 自解压壳的二次拦截：
 
 ```
 desktop\run.cmd   ->   dist\win-unpacked\Deskrawl Damage Lab.exe
 ```
 
-`dist/win-unpacked/` 本身是同一份程序的绿色目录版，主程序是 Electron 官方原版二进制、
-**没有自解压壳**，整个目录复制到任意位置都能用，不需要安装或 Node。需要重建目录跑
-`npm run green`（`electron-builder --win --dir`，会覆盖 `dist/win-unpacked`；带批量删除保护的
-agent 终端先按上文把旧目录挪走）。
+`dist/win-unpacked/` 是同一份程序的绿色目录版，主程序是 Electron 官方原版二进制、
+**没有自解压壳**，整个目录复制到任意位置都能用。需要重建目录跑 `npm run green`。
 
 注意：**快捷方式（.lnk）不能绕过 SmartScreen** —— 它最终仍由 Shell 启动同一个未签名 exe，
-该弹的还会弹；真正不弹的是 `run.cmd` 这种命令行启动。若 `run.cmd` 之后仍无窗口，把
-`dist/launch.log` 发回来，里面会写明 4 秒后进程是否存活。
-
-只想用计算器、不关心桌面菜单的话，直接双击仓库根目录 `deskrawl-lab.html` 用浏览器打开即可：
-零 exe、零拦截，前端与算法完全一致，只是少了「文件 → 导入/导出配置」菜单。
+该弹的还会弹；真正不弹的是 `run.cmd` / `run-browser.cmd` 这种命令行启动。
 
 **本机排查命令**（判断到底是信誉拦截还是真查杀，别混为一谈）：
 
@@ -147,7 +158,8 @@ Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Windows Defender/Oper
 | --- | --- |
 | `main.js` | 主进程：BrowserWindow、应用菜单、文件对话框、受限文件 IO、把 bootstrap 注入页面 |
 | `start.js` | 开发启动器：清掉宿主 Electron 注入的 `ELECTRON_RUN_AS_NODE` 再拉起窗口 |
-| `run.cmd` | 双击入口：从脚本启动绿色目录版、清环境变量、写 `dist/launch.log`（绕开 portable 自解压壳的二次 SmartScreen 拦截） |
+| `run.cmd` | Electron 双击入口：从脚本启动绿色目录版、清环境变量、写 `dist/launch.log`；`run.cmd debug` 可抓退出码 |
+| `run-browser.cmd` | **当前推荐入口**：Edge/Chrome `--app` 模式打开单文件，独立窗口、无签名/无 Electron 依赖 |
 | `preload.js` | 隔离 world 桥：`contextBridge` 暴露白名单 API，页面拿不到 Node / ipcRenderer |
 | `bootstrap.js` | 注入页面主 world：调用 `window.__lab.snapshot()/load()` 与 `window.Store.parseFile()` 处理菜单命令 |
 | `smoke.mjs` | 真机冒烟：CDP 断言页面 / 桥 / 隔离 / IPC / 文件 IO / 导出格式互通，自动清理进程 |
@@ -198,5 +210,8 @@ Get-WinEvent -FilterHashtable @{LogName='Microsoft-Windows-Windows Defender/Oper
   （`--version` 即崩，脱离沙箱同样；非 headless Chrome 却能正常起），属**验证环境限制而非项目代码问题**。
   因此在你自己的桌面终端执行 `npm run smoke` 才是真机判据；本仓库用 `npm run smoke:browser`
   覆盖页面侧全部逻辑（当前环境 6/6 通过）。
+  **2026-12-01 15:26 更正**：真机双击打包产物也启动即退出（`dist/launch.log` 记录 4 秒后
+  进程不存在），所以这不只是 agent 宿主限制；在定位出 Electron 运行时问题之前，
+  请用 `run-browser.cmd` 作为实际入口，`run.cmd debug` 抓真机退出码。
 - `npm install` 报告若干 moderate 级告警，全部来自 `electron-builder` 的构建期传递依赖，
   不进入运行时代码；未跑 `npm audit fix`，避免悄悄改动已锁定的版本。

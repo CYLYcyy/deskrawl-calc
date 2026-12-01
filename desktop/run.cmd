@@ -19,8 +19,12 @@ if not exist "%APP%" (
   exit /b 1
 )
 
+if /I "%~1"=="debug" goto :debug
+
 > "%LOG%" echo [%date% %time%] starting: "%APP%"
-start "" /D "%BASE%dist\win-unpacked" "%APP%" >> "%LOG%" 2>&1
+rem No redirection on start: cmd would pass the log handle to the child process,
+rem which then causes "another program is using this file" on the next write.
+start "" /D "%BASE%dist\win-unpacked" "%APP%"
 >> "%LOG%" echo [info] starter exit code: %errorlevel%
 
 timeout /t 4 /nobreak > nul
@@ -29,11 +33,22 @@ tasklist /FI "IMAGENAME eq Deskrawl Damage Lab.exe" >> "%LOG%" 2>&1
 
 tasklist /FI "IMAGENAME eq Deskrawl Damage Lab.exe" /NH | find /I "Deskrawl Damage Lab.exe" > nul
 if errorlevel 1 (
-  >> "%LOG%" echo [WARN] process not alive - window did not open.
+  >> "%LOG%" echo [WARN] Electron exited immediately on this machine.
   echo.
-  echo [WARN] The window did not open. See "%LOG%".
+  echo [WARN] Electron exits immediately here. Use run-browser.cmd instead.
+  echo        Log: "%LOG%"
+  echo        To capture the exit code: run.cmd debug
   pause
 ) else (
   >> "%LOG%" echo [OK] process alive - window should be visible.
 )
+endlocal
+exit /b 0
+
+:debug
+> "%LOG%" echo [%date% %time%] debug: running "%APP%" synchronously
+"%APP%" >> "%LOG%" 2>&1
+>> "%LOG%" echo [info] electron exit code: %errorlevel%
+echo [info] electron exit code: %errorlevel%  ^(see "%LOG%"^)
+pause
 endlocal
