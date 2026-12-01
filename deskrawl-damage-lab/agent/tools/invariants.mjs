@@ -441,6 +441,43 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   ok('DoT 数值与 1.0.5 真源一致（含 Stacks / canCrit）', bad.length === 0, bad.join(' '));
 }
 
+/* ---------- 药水 / 附魔（1.2.0 真源 CONSUMABLES） ----------
+   四条性质：
+   1. 威能只加强力攻击池，普攻技能的自有类型池不能被带动；
+   2. 槽位错放（把战斗位 id 塞进辅助位）必须被忽略，不能白拿；
+   3. 未知 id / 空串不得影响任何数值；
+   4. aggregate 不得写回入参（求解器反复打分的前提）。 */
+{
+  const aggOf = b => E.aggregate(Object.assign(base(), { buffs: b }));
+  const none = aggOf({ combat: '', util: '' });
+
+  const might = aggOf({ combat: 'ench_might' });
+  ok('附魔·威能只加强力攻击池', might.strong === none.strong + 80 && might.basic === none.basic && might.special === none.special,
+    `strong ${none.strong}→${might.strong} basic ${none.basic}→${might.basic}`);
+
+  const hunt = aggOf({ combat: 'ench_hunt' });
+  ok('附魔·狩猎只加对精英', hunt.vs.elite === none.vs.elite + 70 && hunt.strong === none.strong,
+    `vsElite ${none.vs.elite}→${hunt.vs.elite}`);
+
+  const crit = aggOf({ combat: 'pot_crit2' });
+  ok('药剂·暴击率进 cc 且不溢出其它池', crit.cc === none.cc + 10 && crit.as === none.as,
+    `cc ${none.cc}→${crit.cc}`);
+
+  const wrongSlot = aggOf({ util: 'ench_might', combat: '' });
+  ok('槽位错放的增益被忽略', wrongSlot.strong === none.strong, `strong ${wrongSlot.strong}（应为 ${none.strong}）`);
+
+  const bogus = aggOf({ combat: 'no_such_id', util: '' });
+  ok('未知增益 id 不影响数值', bogus.strong === none.strong && bogus.cc === none.cc && bogus.vs.elite === none.vs.elite);
+
+  const probe = Object.assign(base(), { buffs: { combat: 'ench_hunt', util: 'pot_cdr' } });
+  const before = JSON.stringify(probe.buffs);
+  E.aggregate(probe);
+  ok('aggregate 不写回 cfg.buffs', JSON.stringify(probe.buffs) === before);
+
+  const noBuffs = E.aggregate(base());
+  ok('不带 buffs 字段与两头皆空等价', noBuffs.strong === none.strong && noBuffs.vs.elite === none.vs.elite);
+}
+
 /* ---------- 输出 ---------- */
 const fail = P.filter(x => !x.pass);
 P.forEach(x => console.log((x.pass ? '  ok  ' : '  FAIL') + ' ' + x.name + (x.detail ? '  · ' + x.detail : '')));

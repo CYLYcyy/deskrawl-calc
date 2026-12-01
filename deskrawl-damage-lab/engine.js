@@ -118,6 +118,30 @@ window.Engine = (function () {
     return target;
   }
 
+  /* 药水 / 附魔（1.2.0 真源 CONSUMABLES）。cfg.buffs = { combat: id|null, util: id|null }。
+     StatusEffectData 里是 StatModifierBehavior(Stat, Type:0 加法)，所以直接并进同名加算池：
+       6 AttackSpeed → s.as        4 CritChance → s.cc
+       32 DamageVsElite → s.vs.elite   34 StrongAttackDamage → s.strong（与 33/61 同池）
+       13 CDR → s.cdr   37 ManaCostReduction → s.costRed   22 Dodge → s.dodge
+     护甲%/生命%/魔抗% 不进伤害链路，只在角色页展示，故不写 mods。
+     一个槽位只挂一条：游戏里战斗位/辅助位各一格，附魔与药剂互斥占位。 */
+  function consumablesToMods(cfg, s) {
+    const list = D.CONSUMABLES;
+    if (!list || !cfg || !cfg.buffs) return;
+    const MAP = { cc: 'cc', as: 'as', strong: 'strong', cdr: 'cdr', costRed: 'costRed', dodge: 'dodge' };
+    for (const slot of ['combat', 'util']) {
+      const id = cfg.buffs[slot];
+      if (!id) continue;
+      const item = list.find(x => x.id === id && x.slot === slot);
+      if (!item) continue;
+      for (const k in item.stats) {
+        if (k === 'vs.elite') s.vs.elite += item.stats[k];
+        else if (MAP[k]) s[MAP[k]] += item.stats[k];
+      }
+      (s.buffs = s.buffs || []).push(item.id);
+    }
+  }
+
   /* 一件 gear 对象 -> 基础属性 mods（与原 statsFromCfg 的装备段等价） */
   function gearToMods(g, cfg) {
     const s = emptyMods();
@@ -288,6 +312,9 @@ window.Engine = (function () {
 
     // 宝石镶嵌（真源 GemData）：武器元素伤进元素加算池、护甲主属性/CDR/生命/荆棘、饰品减伤仅展示
     gemsToMods(cfg, s);
+
+    // 药水 / 附魔（真源 ItemData+StatusEffectData）：与装备词条同为加法，并进同一批加算池
+    consumablesToMods(cfg, s);
 
     // 天赋
     const ranks = cfg.talents || {};

@@ -1360,6 +1360,16 @@ tr:hover td{background:rgba(201,162,77,.045)}
             </div>
           </details>
 
+      <div class="panel" style="margin-top:16px">
+        <div class="ph"><h3>药水 / 附魔 <span class="badge">1.2.0</span></h3>
+          <div class="hint">战斗位与辅助位各一格，附魔与药剂互斥占位</div></div>
+        <div class="pb">
+          <div class="field"><label>战斗位</label><select id="buffCombat"></select></div>
+          <div class="field"><label>辅助位</label><select id="buffUtil"></select></div>
+          <div class="note" id="buffNote" style="margin-top:10px">—</div>
+        </div>
+      </div>
+
     </div>
 
     <!-- ---- 对敌模型 ---- -->
@@ -3159,6 +3169,49 @@ window.DESKRAWL_DATA = (function () {
     { id: 'rift', name: '秘境首领 (高层)', hp: 18000000, elite: true, count: 1, note: '秘境按层数放大生命' }
   ];
 
+  /* 药水 / 附魔（1.2.0）。真源：ItemData.json 里 Type=2 且 BuffCategory=1 的 14 条，
+     BuffEffect.pathID 指向 StatusEffectData，其 _managedRefs 内 StatModifierBehavior
+     .Modifiers[]{ Stat, Type:0(加法), Value.Base }，Stat 编号见 docs/02-属性系统与枚举。
+     附魔 = 48 小时长时增益（Duration 172800s），占战斗/辅助药水位；药剂 = 60 分钟（3600s）。
+     1.2.0 起两者都 PersistAcrossSessions=true，死亡不再掉增益。
+     ★ 只有影响伤害/出手的 10 条进模型；纯收益类（经验/金币/掉率附魔）不进 DPS。 */
+  const CONSUMABLES = [
+    // ── 战斗位 · 附魔（1.2.0 新增，魔方制造）──
+    { id: 'ench_hunt', name: '附魔 · 狩猎', slot: 'combat', kind: 'enchant', dur: 172800,
+      so: 'EliteDamagePotion1 5265 · Stat 32 DamageVsElite',
+      text: '对精英与首领伤害 +70%', stats: { 'vs.elite': 70 } },
+    { id: 'ench_might', name: '附魔 · 威能', slot: 'combat', kind: 'enchant', dur: 172800,
+      so: 'StrongAttackPotion1 5269 · Stat 34 StrongAttackDamage',
+      text: '强力攻击伤害 +80%', stats: { strong: 80 } },
+    { id: 'ench_smash', name: '附魔 · 猛击', slot: 'combat', kind: 'enchant', dur: 172800,
+      so: 'BasicAttackPotion1 5264 · Stat 6 AttackSpeed',
+      text: '攻击速度 +35%', stats: { as: 35 } },
+    // ── 战斗位 · 药剂 ──
+    { id: 'pot_crit1', name: '药剂 · 暴击率 +5%', slot: 'combat', kind: 'potion', dur: 3600,
+      so: 'CritPotion1 65727 · Stat 4 CritChance', text: '暴击率 +5 个百分点', stats: { cc: 5 } },
+    { id: 'pot_crit2', name: '药剂 · 暴击率 +10%', slot: 'combat', kind: 'potion', dur: 3600,
+      so: 'CritPotion2 65728 · Stat 4 CritChance', text: '暴击率 +10 个百分点', stats: { cc: 10 } },
+    { id: 'pot_as1', name: '药剂 · 攻速 +10%', slot: 'combat', kind: 'potion', dur: 3600,
+      so: 'AttackSpeedPotion1 65723 · Stat 6 AttackSpeed', text: '攻击速度 +10%', stats: { as: 10 } },
+    { id: 'pot_as2', name: '药剂 · 攻速 +20%', slot: 'combat', kind: 'potion', dur: 3600,
+      so: 'AttackSpeedPotion2 65724 · Stat 6 AttackSpeed', text: '攻击速度 +20%', stats: { as: 20 } },
+    { id: 'pot_hunt', name: '药剂 · 对精英 +20%', slot: 'combat', kind: 'potion', dur: 3600,
+      so: 'CrimsonHuntPotion 65726 · Stat 32 DamageVsElite', text: '对精英敌人伤害 +20%', stats: { 'vs.elite': 20 } },
+    // ── 辅助位 · 药剂（只影响生存/循环，不影响单跳伤害）──
+    { id: 'pot_cdr', name: '药剂 · 冷却 −10%', slot: 'util', kind: 'potion', dur: 3600,
+      so: 'FrostmindPotion 65731 · Stat 13 CooldownReduction', text: '冷却缩减 +10%', stats: { cdr: 10 } },
+    { id: 'pot_mana', name: '药剂 · 蓝耗 −10%', slot: 'util', kind: 'potion', dur: 3600,
+      so: 'StormheartPotion 65737 · Stat 37 ManaCostReduction', text: '法力消耗缩减 +10%', stats: { costRed: 10 } },
+    { id: 'pot_dodge', name: '药剂 · 闪避 +5%', slot: 'util', kind: 'potion', dur: 3600,
+      so: 'DodgePotion1 65729 · Stat 22 Dodge', text: '闪避率 +5 个百分点', stats: { dodge: 5 } },
+    { id: 'pot_armor', name: '药剂 · 护甲 +20%', slot: 'util', kind: 'potion', dur: 3600,
+      so: 'ArmorPotion1 65722 · Stat 44 ArmorPercent', text: '护甲 +20%', stats: {} },
+    { id: 'pot_health', name: '药剂 · 生命 +15%', slot: 'util', kind: 'potion', dur: 3600,
+      so: 'CinderbloodPotion 65725 · Stat 42 MaxHealthPercent', text: '最大生命 +15%', stats: {} },
+    { id: 'pot_mres', name: '药剂 · 魔抗 +20%', slot: 'util', kind: 'potion', dur: 3600,
+      so: 'WyrmwardPotion 65747 · Stat 59 MagicResistPercent', text: '魔法抗性 +20%', stats: {} }
+  ];
+
   const PATCHES = [
     { v: '1.2.0', d: '2026-12-01', items: [
       '赛季 3：深渊利维坦世界首领（普通/噩梦/地狱难度，至 12-15）+ 4 件新传奇（每职业 1 件）+ 新仆从',
@@ -3180,7 +3233,7 @@ window.DESKRAWL_DATA = (function () {
     { v: '1.0.2b', d: '2026-10-13', items: ['减伤与元素抗性上限 90%', '冷却缩减上限 85%→80%'] }
   ];
 
-  return { VERSION, ELEMENTS, CLASSES, MINIONS, LEGENDARIES, AFFIXES, ENEMIES, ENCOUNTERS, CLASS_RANGE, PATCHES, MECHANICS,
+  return { VERSION, ELEMENTS, CLASSES, MINIONS, LEGENDARIES, AFFIXES, ENEMIES, ENCOUNTERS, CLASS_RANGE, PATCHES, MECHANICS, CONSUMABLES,
     GEMS: { GRADES: GEM_GRADES, FAMILIES: GEM_FAMILIES, SLOT_TYPE: GEM_SLOT_TYPE, SLOT_CAP: GEM_SLOT_CAP, CONFIG: GEM_CONFIG, KEY_TO_SLOT: GEM_KEY_TO_SLOT, name: gemName } };
 })();
 
@@ -3321,6 +3374,30 @@ window.Engine = (function () {
     if (src.flatDmg) target.flatDmg += src.flatDmg;
     if (src.statPct) target.statPct = Object.assign(target.statPct || {}, src.statPct);
     return target;
+  }
+
+  /* 药水 / 附魔（1.2.0 真源 CONSUMABLES）。cfg.buffs = { combat: id|null, util: id|null }。
+     StatusEffectData 里是 StatModifierBehavior(Stat, Type:0 加法)，所以直接并进同名加算池：
+       6 AttackSpeed → s.as        4 CritChance → s.cc
+       32 DamageVsElite → s.vs.elite   34 StrongAttackDamage → s.strong（与 33/61 同池）
+       13 CDR → s.cdr   37 ManaCostReduction → s.costRed   22 Dodge → s.dodge
+     护甲%/生命%/魔抗% 不进伤害链路，只在角色页展示，故不写 mods。
+     一个槽位只挂一条：游戏里战斗位/辅助位各一格，附魔与药剂互斥占位。 */
+  function consumablesToMods(cfg, s) {
+    const list = D.CONSUMABLES;
+    if (!list || !cfg || !cfg.buffs) return;
+    const MAP = { cc: 'cc', as: 'as', strong: 'strong', cdr: 'cdr', costRed: 'costRed', dodge: 'dodge' };
+    for (const slot of ['combat', 'util']) {
+      const id = cfg.buffs[slot];
+      if (!id) continue;
+      const item = list.find(x => x.id === id && x.slot === slot);
+      if (!item) continue;
+      for (const k in item.stats) {
+        if (k === 'vs.elite') s.vs.elite += item.stats[k];
+        else if (MAP[k]) s[MAP[k]] += item.stats[k];
+      }
+      (s.buffs = s.buffs || []).push(item.id);
+    }
   }
 
   /* 一件 gear 对象 -> 基础属性 mods（与原 statsFromCfg 的装备段等价） */
@@ -3493,6 +3570,9 @@ window.Engine = (function () {
 
     // 宝石镶嵌（真源 GemData）：武器元素伤进元素加算池、护甲主属性/CDR/生命/荆棘、饰品减伤仅展示
     gemsToMods(cfg, s);
+
+    // 药水 / 附魔（真源 ItemData+StatusEffectData）：与装备词条同为加法，并进同一批加算池
+    consumablesToMods(cfg, s);
 
     // 天赋
     const ranks = cfg.talents || {};
@@ -6678,6 +6758,14 @@ window.DESKRAWL_KB = {"version":{"game":"1.2.0","gameDate":"2026-12-01","dataDat
       singleSkill: typeof (s.singleSkill != null ? s.singleSkill : s.ss) === 'string' ? String(s.singleSkill != null ? s.singleSkill : s.ss) : '',
       singleStacks: (s.singleStacks !== undefined ? s.singleStacks : s.st) == null ? null : int(s.singleStacks !== undefined ? s.singleStacks : s.st, 0, 0, 10),
       scopeMode: pick(s.scopeMode != null ? s.scopeMode : s.mo, ['cycle', 'single'], 'cycle'),
+      // 药水/附魔：战斗位与辅助位各一条 id，空串=不喝。未知 id 由引擎忽略，这里只做类型清洗
+      buffs: (function () {
+        const b = (s.buffs != null ? s.buffs : s.bf) || {};
+        const out = { combat: '', util: '' };
+        if (typeof b.combat === 'string') out.combat = b.combat;
+        if (typeof b.util === 'string') out.util = b.util;
+        return out;
+      })(),
       gems: sanitizeGems(s.gems || s.gm),
       enemy: sanitizeEnemy(s.enemy || s.en, s.diff != null ? s.diff : s.df, encDef ? encDef.name : null),
       encounter: encounter,
@@ -6696,7 +6784,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.2.0","gameDate":"2026-12-01","dataDat
     setId: 'si', setCount: 'sc', legendaries: 'lg', minionId: 'mi', minionLevel: 'ml',
     minionReins: 'mr', minionGearBuild: 'm13', minionSynergy: 'mSyn',
     electroStacks: 'es', encounter: 'ec', brittleStacks: 'bs', brittleZone: 'bz', reckoningStacks: 'rk', gems: 'gm', singleMask: 'sm', singleCrit: 'sk',
-    singleSkill: 'ss', singleStacks: 'st', scopeMode: 'mo',
+    singleSkill: 'ss', singleStacks: 'st', scopeMode: 'mo', buffs: 'bf',
     gearBuild: 'gb', runeSlots: 'rs',
     enemy: 'en', diff: 'df', duration: 'du', gcd: 'gc', preset: 'pr', slot: 'sl', decisions: 'dj'
   };
@@ -8112,6 +8200,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.2.0","gameDate":"2026-12-01","dataDat
     singleSkill: '',      // 单跳看哪个技能（空 = 用第一个可用技能）
     singleStacks: null,   // 单跳静电层数覆盖（null = 自动推算）
     scopeMode: 'cycle',   // 计算口径：'cycle' 周期 / 'single' 单跳（持久化：刷新/分享后保持同一口径）
+    buffs: { combat: '', util: '' }, // 药水/附魔：战斗位与辅助位各一格（真源 data.js CONSUMABLES，1.2.0）
     gems: {},             // 宝石镶嵌 { [数字槽位]: [{ fam, lv }, ...] }，真源 GemData
     enemy: { hp: 2400000, baseHp: 2400000, armor: 0, mr: 0, count: 1, elite: true, distant: 5, vuln: 45, slow: 10, immob: 25, healthy: 20, injured: 20, critdr: 0, name: '区域首领 (L70)' },
     encounter: null,
@@ -8145,7 +8234,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.2.0","gameDate":"2026-12-01","dataDat
   const PERSIST_KEYS = ['classKey', 'element', 'primaryType', 'gear', 'gearBuild', 'skills', 'talents', 'setId', 'setCount', 'runeSlots',
     'legendaries', 'minionId', 'minionLevel', 'minionReins', 'minionGearBuild', 'minionSynergy',
     'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'singleMask', 'singleCrit', 'singleSkill', 'singleStacks', 'scopeMode',
-    'gems', 'enemy', 'encounter', 'diff', 'duration', 'gcd', 'preset', 'slot', 'decisions'];
+    'buffs', 'gems', 'enemy', 'encounter', 'diff', 'duration', 'gcd', 'preset', 'slot', 'decisions'];
 
   function snapshot() { return Store.normalize(Object.assign({}, state, { preset: state._preset })); }
 
@@ -8373,6 +8462,37 @@ window.DESKRAWL_KB = {"version":{"game":"1.2.0","gameDate":"2026-12-01","dataDat
     else n.value = v;
   }
 
+  /* 药水 / 附魔选择器。两个槽位各自一格，选项把代价直接写在选项上，不另开说明页。
+     数据来自 data.js CONSUMABLES（真源 ItemData.BuffEffect → StatusEffectData.StatModifierBehavior）。 */
+  function renderBuffSelects() {
+    const list = D.CONSUMABLES || [];
+    const conf = state.buffs || (state.buffs = { combat: '', util: '' });
+    [['combat', '#buffCombat'], ['util', '#buffUtil']].forEach(pair => {
+      const node = $(pair[1]);
+      if (!node) return;
+      node.innerHTML = '';
+      const none = el('option');
+      none.value = '';
+      none.textContent = pair[0] === 'combat' ? '不喝 · 战斗位空' : '不喝 · 辅助位空';
+      node.appendChild(none);
+      list.filter(x => x.slot === pair[0]).forEach(x => {
+        const o = el('option');
+        o.value = x.id;
+        o.textContent = x.name + ' — ' + x.text + (x.kind === 'enchant' ? '（48h）' : '（1h）');
+        o.selected = x.id === conf[pair[0]];
+        node.appendChild(o);
+      });
+      node.value = conf[pair[0]] || '';
+    });
+    const note = $('#buffNote');
+    if (!note) return;
+    const on = list.filter(x => x.id === conf.combat || x.id === conf.util);
+    note.innerHTML = on.length
+      ? '已生效：' + on.map(x => '<b class="gold">' + x.name + '</b>（' + x.text + '）').join('　') +
+        '<br>附魔与药剂占同一格，两个都要只能二选一。这是你自己的固定增益，不是对敌状态，所以单跳与周期两个口径都照吃，不需要覆盖率。'
+      : '两个槽位都空着。附魔由魔方制造、持续 48 小时、死亡不掉；药剂持续 1 小时。这两格是<b class="gold">自身固定增益</b>，选了之后单跳与周期都会吃。';
+  }
+
   function syncAllInputs() {
     const c = D.CLASSES[state.classKey] || {};
     const g = state.gear || {};
@@ -8410,9 +8530,9 @@ window.DESKRAWL_KB = {"version":{"game":"1.2.0","gameDate":"2026-12-01","dataDat
         o.selected = e.name === state.enemy.name; es.appendChild(o);
       });
     }
+    renderBuffSelects();
     const en = state.enemy || {};
-    setVal('#eHp', en.hp); setVal('#eArmor', en.armor); setVal('#eMr', en.mr);
-    setVal('#eCount', en.count); setVal('#eElite', en.elite); setVal('#eDistant', en.distant);
+    setVal('#eHp', en.hp); setVal('#eArmor', en.armor); setVal('#eMr', en.mr);    setVal('#eCount', en.count); setVal('#eElite', en.elite); setVal('#eDistant', en.distant);
     setVal('#eVuln', en.vuln); setVal('#eSlow', en.slow); setVal('#eImmob', en.immob);
     setVal('#eHealthy', en.healthy); setVal('#eInjured', en.injured);
     setVal('#eBleeding', en.bleeding); setVal('#ePoisoned', en.poisoned); setVal('#eBurning', en.burning);
@@ -8522,6 +8642,16 @@ window.DESKRAWL_KB = {"version":{"game":"1.2.0","gameDate":"2026-12-01","dataDat
       if (p.id === 'mob') { state.enemy.vuln = 30; state.enemy.healthy = 65; state.enemy.injured = 10; }
       else { state.enemy.vuln = 45; state.enemy.healthy = 20; state.enemy.injured = 20; }
       state._cache = {}; syncAllInputs(); recomputeAll();
+    });
+    // 药水 / 附魔：两格独立，改完走 recomputeAll（其尾部会 scheduleDraft，刷新后保持）
+    [['#buffCombat', 'combat'], ['#buffUtil', 'util']].forEach(pair => {
+      const node = $(pair[0]);
+      if (!node) return;
+      node.addEventListener('change', e => {
+        state.buffs = Object.assign({ combat: '', util: '' }, state.buffs, { [pair[1]]: e.target.value });
+        state._cache = {};
+        renderBuffSelects(); recomputeAll();
+      });
     });
     const eb = {
       eHp: ['hp', 1, 1e9], eArmor: ['armor', 0, 1e6], eMr: ['mr', 0, 1e6], eCount: ['count', 1, 20],
@@ -9239,6 +9369,8 @@ window.DESKRAWL_KB = {"version":{"game":"1.2.0","gameDate":"2026-12-01","dataDat
       brittleZone: pendingVal('brittleZone') || 'crit',
       reckoningStacks: state.reckoningStacks || 0,
       gems: state.gems || {},
+      // 药水/附魔：自身固定增益，单跳与周期同吃（真源 CONSUMABLES）
+      buffs: state.buffs || { combat: '', util: '' },
       enemy: {
         hp: state.enemy.hp, armor: state.enemy.armor, mr: state.enemy.mr, count: state.enemy.count,
         elite: state.enemy.elite, distant: (state.enemy.distant || 0) / 100,

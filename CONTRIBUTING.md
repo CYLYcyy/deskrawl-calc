@@ -92,15 +92,90 @@
    **该换算无真源依据，见 SKILL.md 未决项**）、>0=确定值；**0 一律当未填清掉**，否则整站 DPS 归零。
 6. **改 UI 文案时搜一遍旧措辞。** 「4 主 + 1 副」这类旧口径残留会让新模型看起来自相矛盾。
 
+## 取证与调试手册（这些坑都真的踩过）
+
+### 1. 逆向库取数
+
+- **SO dump 是数组不是对象。** `ItemData.json` / `StatusEffectData.json` 顶层是 `"0"`,`"1"`,… 的一堆键，
+  当字典遍历会漏。先看第一个元素的字段名，再决定按数组还是按字典读。
+- **先全库扫关键词，再定位文件。** 找 1.2.0 的「附魔」时在 `so_dump` 全域 grep `Enchant` 是**零命中**——
+  它在数据里只是 `ItemData` 里 `Type===2 && BuffCategory===1` 的普通物品（消耗品 + 一个 Buff 状态）。
+  名字是翻译层的事，数据结构里没有这个概念。
+- **`BuffEffect.pathID` → `StatusEffectData` → `_managedRefs.__items__[]` → `StatModifierBehavior.Modifiers[]`。**
+  这是「增益到底加了哪个属性」的唯一通路：`{ Stat, Type:0 加法, Value.Base.value, Value.PerLevel.value }`。
+- **名字会骗人，一律按 `Stat` 号落地。** 1.2.0 的 `FrostmindPotion` 不是冰伤而是 **CDR +10%**（Stat 13），
+  `StormheartPotion` 不是闪电而是 **减蓝耗 +10%**（Stat 37），`CinderbloodPotion` 不是火伤而是 **生命 +15%**（Stat 42）。
+  按名字猜会做出三个全错的增益。
+- **Stat 枚举的真源在 `Deskrawl-Reverse/docs/02-属性系统与枚举.md`**（47 行表），不要用猜的号段。
+- **混淆包装要拆 `.value`。** `Enemy.json` 里的血量是
+  `{"__type__":"ObscuredLong","value":250}`，直接读字段拿到的是对象不是数。
+- **身份靠 `_pathid` 反查，不要靠 `_name`。** `Enemy.json` 的 `_name` 全是空串。
+
+### 2. Windows 上的取证脚本
+
+- **`Test-Path` 骗人。** 判定「脚本有没有产出结果」要同时看 mtime 与文件首行内容，
+  同名旧文件会让「跑过了」变成假象。
+- **PowerShell 输出中文会乱码**（`Get-Content` 默认编码问题）。读文件用
+  `[IO.File]::ReadAllText($p, [Text.Encoding]::UTF8)`，或干脆写 node 脚本。
+- **`Get-ChildItem -Recurse` 遇到 `node_modules` 会刷出几万行。**
+  `desktop/` 下有完整 Electron 依赖，列目录一律限定层级或跳过 `node_modules`。
+- **前端脚本在 node 里跑要补 window 壳**：`vm.runInContext('var window = globalThis;')`，
+  然后按 `data.js → affix.js → runes.js → minion-data.js → engine.js` 顺序注入（`store.js` 只有测试才需要）。
+
+### 3. 引擎侧接新机制
+
+- **`*ToMods` 一律在 caps 钳制之前调用。** 真源的增益都是加法，顺序上不影响结果，
+  但放在钳制之后就会绕过上限（85% 暴击 / 80% CDR / 90% 减伤）。
+- **判断一条增益属于哪条口径，看它作用在谁身上，不看它叫什么。**
+  作用在自己输出上的固定增益（药水、附魔、符文套装、天赋）→ **两条口径都照吃，不摊覆盖率**；
+  作用在敌人身上的状态（易伤、碎霜、静电、脆裂、健康/受伤）→ 单跳取命中瞬间 0/1、周期取覆盖率。
+- **三态字段不许被 `num()` 洗平。** 本仓库目前只有 `gear.weaponDamage` 一个：
+  `null` = 未指定（按 DPS÷速度兜底）、`>0` = 确定值、`0` 一律当未填清成 `null`。
+  `num(null, null, 0)` 会把它压成 0，结果就是**整站 DPS 归零**——这条已经让「刷新页面归零」复现过一次。
+  新增可空数值字段时，`Store.normalize` 里必须给它单独的清洗分支。
+
+### 4. 不变量测试怎么写才有用
+
+- **只测「变大」不够，必须测「不该变大的没变大」。**
+  药水/附魔那 7 条里真正有价值的是「威能只加强力攻击池（普攻 `basic` 必须不变）」
+  「槽位错放的增益被忽略」「未知 id 不影响数值」——这三条抓的是**白拿收益**类 bug。
+- **每次都要有反例型断言。** 只断言 `b > a` 的测试在「所有池子一起涨」时会全绿。
+- **新测试要能指出具体字段名**，失败信息写成 `strong 156.8（应为 156.8）` 这种，别只写 `false`。
+
+### 5. 前端状态为什么要过 `recomputeAll`
+
+- `scheduleDraft()`（700 ms 防抖 → `Store.saveDraft`）**只在 `recomputeAll()` 末尾和 3 个显式位置被调用**。
+  任何只改 `state.*` 再单独调一个 `render*()` 的写法都**不会持久化**，刷新即丢。
+  历史 bug：单跳状态勾选、单跳暴击、单跳技能三处都是这么丢的。
+- **下划线开头的 `_xxx` 是 UI 临时态**，既不在 `PERSIST_KEYS` 也不在 `Store.normalize` 里，
+  天然不持久。想让用户的选择活过刷新，就必须提升为正式字段并三处同步：
+  `state` 默认值 + `PERSIST_KEYS` + `Store.normalize`（含 `SHORT` 短键与分享码）。
+
+### 6. 浏览器验证
+
+- **元素 id 去 `index.html` 里查，不要按语义猜。** 伤害页的大数字是 `#dmBig` / `#dmUnit`，
+  不存在 `#singleBig` / `#cycleBig`；口径切换是 `#dmScope button[data-dm="cycle"|"single"]`。
+- **没切到页签时页面不渲染，读到的 `—` 是「没渲染」而不是「算出来是 0」。**
+  先 `document.querySelector('nav button[data-tab="damage"]').click()` 再读。
+- **两个浮层容器别混**：装备词条是 `#eqPicker`（选项 `.eq-aff[data-pick]`），
+  通用技能选择是 `#pickAll`。
+- **批量点按钮会卡死**：碰到求解器的「开始计算」会阻塞十几分钟。遍历按钮时必须按文本/选择器跳过重活。
+
+### 7. 产物同步的唯一判据
+
+`git diff --exit-code` 在「产物已改、还没提交」时必然非零，**不能**当同步判据。
+可靠做法是幂等性：对 `deskrawl-lab.html` / `kb.json` / `kb-data.js` / `knowledge/*.md`
+取 SHA256 → 重跑生成 → 再取一次 → 必须逐字节相同。
+
 ## 改动后必跑
 
 ```bash
 node deskrawl-damage-lab/agent/tools/build-kb.mjs       # 重建知识库
 node deskrawl-damage-lab/build-standalone.mjs           # 重建单文件
 node deskrawl-damage-lab/agent/tools/calc.mjs --check   # 自洽校验（必须 PASS）
-node deskrawl-damage-lab/agent/tools/invariants.mjs      # 不变量体检（必须 38/38）
+node deskrawl-damage-lab/agent/tools/invariants.mjs      # 不变量体检（必须全通过，当前 67 条）
 node deskrawl-damage-lab/agent/tools/test-brittle.mjs    # 已裁决的乘法结构
-git diff --exit-code                                    # 产物没同步会有输出
+git status --porcelain                                   # 产物没同步会有输出（含未跟踪文件）
 ```
 
 `invariants.mjs` 是与 `calc --check` 互补的一层：`--check` 验"同一条公式两次算得一样"，

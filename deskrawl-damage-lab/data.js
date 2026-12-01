@@ -973,6 +973,49 @@ window.DESKRAWL_DATA = (function () {
     { id: 'rift', name: '秘境首领 (高层)', hp: 18000000, elite: true, count: 1, note: '秘境按层数放大生命' }
   ];
 
+  /* 药水 / 附魔（1.2.0）。真源：ItemData.json 里 Type=2 且 BuffCategory=1 的 14 条，
+     BuffEffect.pathID 指向 StatusEffectData，其 _managedRefs 内 StatModifierBehavior
+     .Modifiers[]{ Stat, Type:0(加法), Value.Base }，Stat 编号见 docs/02-属性系统与枚举。
+     附魔 = 48 小时长时增益（Duration 172800s），占战斗/辅助药水位；药剂 = 60 分钟（3600s）。
+     1.2.0 起两者都 PersistAcrossSessions=true，死亡不再掉增益。
+     ★ 只有影响伤害/出手的 10 条进模型；纯收益类（经验/金币/掉率附魔）不进 DPS。 */
+  const CONSUMABLES = [
+    // ── 战斗位 · 附魔（1.2.0 新增，魔方制造）──
+    { id: 'ench_hunt', name: '附魔 · 狩猎', slot: 'combat', kind: 'enchant', dur: 172800,
+      so: 'EliteDamagePotion1 5265 · Stat 32 DamageVsElite',
+      text: '对精英与首领伤害 +70%', stats: { 'vs.elite': 70 } },
+    { id: 'ench_might', name: '附魔 · 威能', slot: 'combat', kind: 'enchant', dur: 172800,
+      so: 'StrongAttackPotion1 5269 · Stat 34 StrongAttackDamage',
+      text: '强力攻击伤害 +80%', stats: { strong: 80 } },
+    { id: 'ench_smash', name: '附魔 · 猛击', slot: 'combat', kind: 'enchant', dur: 172800,
+      so: 'BasicAttackPotion1 5264 · Stat 6 AttackSpeed',
+      text: '攻击速度 +35%', stats: { as: 35 } },
+    // ── 战斗位 · 药剂 ──
+    { id: 'pot_crit1', name: '药剂 · 暴击率 +5%', slot: 'combat', kind: 'potion', dur: 3600,
+      so: 'CritPotion1 65727 · Stat 4 CritChance', text: '暴击率 +5 个百分点', stats: { cc: 5 } },
+    { id: 'pot_crit2', name: '药剂 · 暴击率 +10%', slot: 'combat', kind: 'potion', dur: 3600,
+      so: 'CritPotion2 65728 · Stat 4 CritChance', text: '暴击率 +10 个百分点', stats: { cc: 10 } },
+    { id: 'pot_as1', name: '药剂 · 攻速 +10%', slot: 'combat', kind: 'potion', dur: 3600,
+      so: 'AttackSpeedPotion1 65723 · Stat 6 AttackSpeed', text: '攻击速度 +10%', stats: { as: 10 } },
+    { id: 'pot_as2', name: '药剂 · 攻速 +20%', slot: 'combat', kind: 'potion', dur: 3600,
+      so: 'AttackSpeedPotion2 65724 · Stat 6 AttackSpeed', text: '攻击速度 +20%', stats: { as: 20 } },
+    { id: 'pot_hunt', name: '药剂 · 对精英 +20%', slot: 'combat', kind: 'potion', dur: 3600,
+      so: 'CrimsonHuntPotion 65726 · Stat 32 DamageVsElite', text: '对精英敌人伤害 +20%', stats: { 'vs.elite': 20 } },
+    // ── 辅助位 · 药剂（只影响生存/循环，不影响单跳伤害）──
+    { id: 'pot_cdr', name: '药剂 · 冷却 −10%', slot: 'util', kind: 'potion', dur: 3600,
+      so: 'FrostmindPotion 65731 · Stat 13 CooldownReduction', text: '冷却缩减 +10%', stats: { cdr: 10 } },
+    { id: 'pot_mana', name: '药剂 · 蓝耗 −10%', slot: 'util', kind: 'potion', dur: 3600,
+      so: 'StormheartPotion 65737 · Stat 37 ManaCostReduction', text: '法力消耗缩减 +10%', stats: { costRed: 10 } },
+    { id: 'pot_dodge', name: '药剂 · 闪避 +5%', slot: 'util', kind: 'potion', dur: 3600,
+      so: 'DodgePotion1 65729 · Stat 22 Dodge', text: '闪避率 +5 个百分点', stats: { dodge: 5 } },
+    { id: 'pot_armor', name: '药剂 · 护甲 +20%', slot: 'util', kind: 'potion', dur: 3600,
+      so: 'ArmorPotion1 65722 · Stat 44 ArmorPercent', text: '护甲 +20%', stats: {} },
+    { id: 'pot_health', name: '药剂 · 生命 +15%', slot: 'util', kind: 'potion', dur: 3600,
+      so: 'CinderbloodPotion 65725 · Stat 42 MaxHealthPercent', text: '最大生命 +15%', stats: {} },
+    { id: 'pot_mres', name: '药剂 · 魔抗 +20%', slot: 'util', kind: 'potion', dur: 3600,
+      so: 'WyrmwardPotion 65747 · Stat 59 MagicResistPercent', text: '魔法抗性 +20%', stats: {} }
+  ];
+
   const PATCHES = [
     { v: '1.2.0', d: '2026-12-01', items: [
       '赛季 3：深渊利维坦世界首领（普通/噩梦/地狱难度，至 12-15）+ 4 件新传奇（每职业 1 件）+ 新仆从',
@@ -994,6 +1037,6 @@ window.DESKRAWL_DATA = (function () {
     { v: '1.0.2b', d: '2026-10-13', items: ['减伤与元素抗性上限 90%', '冷却缩减上限 85%→80%'] }
   ];
 
-  return { VERSION, ELEMENTS, CLASSES, MINIONS, LEGENDARIES, AFFIXES, ENEMIES, ENCOUNTERS, CLASS_RANGE, PATCHES, MECHANICS,
+  return { VERSION, ELEMENTS, CLASSES, MINIONS, LEGENDARIES, AFFIXES, ENEMIES, ENCOUNTERS, CLASS_RANGE, PATCHES, MECHANICS, CONSUMABLES,
     GEMS: { GRADES: GEM_GRADES, FAMILIES: GEM_FAMILIES, SLOT_TYPE: GEM_SLOT_TYPE, SLOT_CAP: GEM_SLOT_CAP, CONFIG: GEM_CONFIG, KEY_TO_SLOT: GEM_KEY_TO_SLOT, name: gemName } };
 })();

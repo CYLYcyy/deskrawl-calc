@@ -106,6 +106,7 @@
     singleSkill: '',      // 单跳看哪个技能（空 = 用第一个可用技能）
     singleStacks: null,   // 单跳静电层数覆盖（null = 自动推算）
     scopeMode: 'cycle',   // 计算口径：'cycle' 周期 / 'single' 单跳（持久化：刷新/分享后保持同一口径）
+    buffs: { combat: '', util: '' }, // 药水/附魔：战斗位与辅助位各一格（真源 data.js CONSUMABLES，1.2.0）
     gems: {},             // 宝石镶嵌 { [数字槽位]: [{ fam, lv }, ...] }，真源 GemData
     enemy: { hp: 2400000, baseHp: 2400000, armor: 0, mr: 0, count: 1, elite: true, distant: 5, vuln: 45, slow: 10, immob: 25, healthy: 20, injured: 20, critdr: 0, name: '区域首领 (L70)' },
     encounter: null,
@@ -139,7 +140,7 @@
   const PERSIST_KEYS = ['classKey', 'element', 'primaryType', 'gear', 'gearBuild', 'skills', 'talents', 'setId', 'setCount', 'runeSlots',
     'legendaries', 'minionId', 'minionLevel', 'minionReins', 'minionGearBuild', 'minionSynergy',
     'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'singleMask', 'singleCrit', 'singleSkill', 'singleStacks', 'scopeMode',
-    'gems', 'enemy', 'encounter', 'diff', 'duration', 'gcd', 'preset', 'slot', 'decisions'];
+    'buffs', 'gems', 'enemy', 'encounter', 'diff', 'duration', 'gcd', 'preset', 'slot', 'decisions'];
 
   function snapshot() { return Store.normalize(Object.assign({}, state, { preset: state._preset })); }
 
@@ -367,6 +368,37 @@
     else n.value = v;
   }
 
+  /* 药水 / 附魔选择器。两个槽位各自一格，选项把代价直接写在选项上，不另开说明页。
+     数据来自 data.js CONSUMABLES（真源 ItemData.BuffEffect → StatusEffectData.StatModifierBehavior）。 */
+  function renderBuffSelects() {
+    const list = D.CONSUMABLES || [];
+    const conf = state.buffs || (state.buffs = { combat: '', util: '' });
+    [['combat', '#buffCombat'], ['util', '#buffUtil']].forEach(pair => {
+      const node = $(pair[1]);
+      if (!node) return;
+      node.innerHTML = '';
+      const none = el('option');
+      none.value = '';
+      none.textContent = pair[0] === 'combat' ? '不喝 · 战斗位空' : '不喝 · 辅助位空';
+      node.appendChild(none);
+      list.filter(x => x.slot === pair[0]).forEach(x => {
+        const o = el('option');
+        o.value = x.id;
+        o.textContent = x.name + ' — ' + x.text + (x.kind === 'enchant' ? '（48h）' : '（1h）');
+        o.selected = x.id === conf[pair[0]];
+        node.appendChild(o);
+      });
+      node.value = conf[pair[0]] || '';
+    });
+    const note = $('#buffNote');
+    if (!note) return;
+    const on = list.filter(x => x.id === conf.combat || x.id === conf.util);
+    note.innerHTML = on.length
+      ? '已生效：' + on.map(x => '<b class="gold">' + x.name + '</b>（' + x.text + '）').join('　') +
+        '<br>附魔与药剂占同一格，两个都要只能二选一。这是你自己的固定增益，不是对敌状态，所以单跳与周期两个口径都照吃，不需要覆盖率。'
+      : '两个槽位都空着。附魔由魔方制造、持续 48 小时、死亡不掉；药剂持续 1 小时。这两格是<b class="gold">自身固定增益</b>，选了之后单跳与周期都会吃。';
+  }
+
   function syncAllInputs() {
     const c = D.CLASSES[state.classKey] || {};
     const g = state.gear || {};
@@ -404,9 +436,9 @@
         o.selected = e.name === state.enemy.name; es.appendChild(o);
       });
     }
+    renderBuffSelects();
     const en = state.enemy || {};
-    setVal('#eHp', en.hp); setVal('#eArmor', en.armor); setVal('#eMr', en.mr);
-    setVal('#eCount', en.count); setVal('#eElite', en.elite); setVal('#eDistant', en.distant);
+    setVal('#eHp', en.hp); setVal('#eArmor', en.armor); setVal('#eMr', en.mr);    setVal('#eCount', en.count); setVal('#eElite', en.elite); setVal('#eDistant', en.distant);
     setVal('#eVuln', en.vuln); setVal('#eSlow', en.slow); setVal('#eImmob', en.immob);
     setVal('#eHealthy', en.healthy); setVal('#eInjured', en.injured);
     setVal('#eBleeding', en.bleeding); setVal('#ePoisoned', en.poisoned); setVal('#eBurning', en.burning);
@@ -516,6 +548,16 @@
       if (p.id === 'mob') { state.enemy.vuln = 30; state.enemy.healthy = 65; state.enemy.injured = 10; }
       else { state.enemy.vuln = 45; state.enemy.healthy = 20; state.enemy.injured = 20; }
       state._cache = {}; syncAllInputs(); recomputeAll();
+    });
+    // 药水 / 附魔：两格独立，改完走 recomputeAll（其尾部会 scheduleDraft，刷新后保持）
+    [['#buffCombat', 'combat'], ['#buffUtil', 'util']].forEach(pair => {
+      const node = $(pair[0]);
+      if (!node) return;
+      node.addEventListener('change', e => {
+        state.buffs = Object.assign({ combat: '', util: '' }, state.buffs, { [pair[1]]: e.target.value });
+        state._cache = {};
+        renderBuffSelects(); recomputeAll();
+      });
     });
     const eb = {
       eHp: ['hp', 1, 1e9], eArmor: ['armor', 0, 1e6], eMr: ['mr', 0, 1e6], eCount: ['count', 1, 20],
@@ -1233,6 +1275,8 @@
       brittleZone: pendingVal('brittleZone') || 'crit',
       reckoningStacks: state.reckoningStacks || 0,
       gems: state.gems || {},
+      // 药水/附魔：自身固定增益，单跳与周期同吃（真源 CONSUMABLES）
+      buffs: state.buffs || { combat: '', util: '' },
       enemy: {
         hp: state.enemy.hp, armor: state.enemy.armor, mr: state.enemy.mr, count: state.enemy.count,
         elite: state.enemy.elite, distant: (state.enemy.distant || 0) / 100,
