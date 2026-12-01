@@ -967,6 +967,9 @@ window.DESKRAWL_DATA = (function () {
     { id: 'elite', name: '精英怪 (L70)', hp: 165000, elite: true, count: 1, note: '生命 ×3，伤害 ×1.5' },
     { id: 'boss', name: '区域首领 (L70)', hp: 2400000, elite: true, count: 1, note: '远古橡木树精基准' },
     { id: 'world', name: '世界首领 · 南瓜王', hp: 9000000, elite: true, count: 1, note: '1.1.0 世界首领，可取不同难度' },
+    { id: 'world_leviathan', name: '世界首领 · 深渊利维坦', hp: 9900000, elite: true, count: 1,
+      note: '1.2.0 赛季 3 世界首领。血量按真源 MapData 难度系数推算：普通 0.55 / 噩梦 3.3 / 地狱 22，' +
+        '对南瓜王的 0.5 / 3.0 / 20 恒为 ×1.1，故三档难度均比南瓜王高 10%' },
     { id: 'rift', name: '秘境首领 (高层)', hp: 18000000, elite: true, count: 1, note: '秘境按层数放大生命' }
   ];
 
