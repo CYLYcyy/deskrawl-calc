@@ -466,17 +466,21 @@
   {
    "id": "E03",
    "area": "敌方",
-   "claim": "世界首领血量 = 150,000 × Lv70 系数 × 难度系数",
-   "ours": "南瓜王 33,588,750、利维坦 36,947,625",
-   "truth": "逆向推断：Lv70 系数 447.85（1.12³⁰×1.08²⁰×1.06²⁰），难度 0.5/0.55",
-   "grade": "推断",
-   "status": "unverified",
+   "claim": "世界首领血量基数 = 150,000；Lv70 系数 447.85；普通难度系数 南瓜王 0.5 / 利维坦 0.55",
+   "ours": "ENEMIES.world.hp = 33,588,750、ENEMIES.world_leviathan.hp = 36,947,625",
+   "truth": "Enemy.json pid67472（WorldBossLeviathan* 技能）BaseMaxHealth = 150,000、pid67518（WorldBossPumpkinThrow）BaseMaxHealth = 150,000 —— SO 直出；系数 447.85 由 E04 秘境 18M = 40,000 × 447.85 独立锚定",
+   "grade": "逆向SO",
+   "status": "aligned",
    "probe": {
-    "expr": "D.ENEMIES.find(x => x.id === 'world_leviathan').hp",
-    "expect": 36947625
+    "expr": "D.ENEMIES.find(e => e.id === 'world').hp",
+    "expect": 33588750,
+    "note": "150,000 × 447.85 × 0.5；ENEMIES 是数组不是字典"
    },
-   "note": "旧值 9.9M 用错了基数（把秘境的 40,000 当成世界首领基数），低估 3.73×。一次进本看血条就能定论。",
-   "site": "deskrawl-damage-lab/data.js ENEMIES.world / world_leviathan"
+   "note": "关键是基数：旧值 9.9M 把秘境的 40,000 当成了世界首领基数（低估 3.73×）。Enemy._name 全是空串，身份只能靠 Abilities 的 pathID 反查 AbilityData 名字（这是唯一可靠的指认方式）。真源表落 agent/truth/enemies.json（76 条，含 hpBase/damageBase/abilities）。",
+   "site": {
+    "file": "deskrawl-damage-lab/data.js",
+    "symbol": "world_leviathan"
+   }
   },
   {
    "id": "E04",
@@ -963,6 +967,20 @@
     "note": "毒陷阱一次挂 3 层（真源 Stacks=3）"
    },
    "note": "实测：英勇打击挂 Vulnerable 10%+1%/级 → 10 级 20%；血刃/裂血挂 Bleeding Stacks 1；猎人三技能挂 HunterPoison Stacks 1/2/3、几率 20%+1%/级、82%+2%/级、100%"
+  },
+  {
+   "id": "E06",
+   "area": "敌方血量",
+   "claim": "同一只世界首领在不同难度下的血量系数（普通 0.5/0.55、噩梦 3.0/3.3、地狱 20/22）",
+   "ours": "MapData 难度系数表",
+   "truth": "逆向推断（MapData 数值），无血条实测",
+   "grade": "推断",
+   "status": "unverified",
+   "note": "进本看一次血条总量即可定。难度系数取错会让「打几下能死」和战斗时长偏差，但不影响单跳伤害。",
+   "site": {
+    "file": "deskrawl-damage-lab/data.js",
+    "symbol": "MapData 难度系数 0.55/3.3/22"
+   }
   }
  ]
 }

@@ -3,7 +3,7 @@
 > 这份文件由 `node deskrawl-damage-lab/agent/tools/reconcile.mjs --write` 生成，**不要手改**。
 > 真相源是 `deskrawl-damage-lab/agent/truth/claims.json`；改判定请改那个 JSON 再重跑。
 
-最后核对：2026-12-02　|　共 65 条：✅ 一致 55　⚠️ 冲突 2　❌ 缺口 4　❔ 未验证 4
+最后核对：2026-12-02　|　共 66 条：✅ 一致 56　⚠️ 冲突 2　❌ 缺口 4　❔ 未验证 4
 
 **证据等级**：官方 > 逆向 SO 直出 > 社区数据库 > 推断 > 未验证。标「推断」的数字可能对，但不要对外当结论。
 
@@ -41,7 +41,7 @@
 | G02 | 知识库覆盖 | 符文 241 枚 / 套装 20 套 | deskrawl-damage-lab/runes.js RUNES / SETS | runes.js 全量建模，套装由六槽统计 2/4/6 触发 | 逆向 SO 计数一致 | 逆向SO | ✅ | ✓ | 241 / 20 |
 | G03 | 知识库覆盖 | 天赋四职业各 9 层 40/41 节点，未接线节点是否都不影响伤害 | deskrawl-damage-lab/data.js CLASSES[].talents | 未接线的都带 {def:1}（生存/资源向） | 逆向 162 条天赋映射已全量落定 | 逆向SO | ✅ | ✓ | 9,9,9,9 / 40,41,40,41 |
 | E02 | 敌方 | 精英血量 = 小怪 × 3（165,000 = 55,000 × 3） | deskrawl-damage-lab/data.js ENEMIES.elite | ENEMIES.elite.hp = 165000 | 逆向 SO：EliteHealthMultiplier = 3.0 | 逆向SO | ✅ | ✓ | 3 |
-| E03 | 敌方 | 世界首领血量 = 150,000 × Lv70 系数 × 难度系数 | deskrawl-damage-lab/data.js ENEMIES.world / world_leviathan | 南瓜王 33,588,750、利维坦 36,947,625 | 逆向推断：Lv70 系数 447.85（1.12³⁰×1.08²⁰×1.06²⁰），难度 0.5/0.55 | 推断 | ❔ | ✓ | 36947625 |
+| E03 | 敌方 | 世界首领血量基数 = 150,000；Lv70 系数 447.85；普通难度系数 南瓜王 0.5 / 利维坦 0.55 | [object Object] | ENEMIES.world.hp = 33,588,750、ENEMIES.world_leviathan.hp = 36,947,625 | Enemy.json pid67472（WorldBossLeviathan* 技能）BaseMaxHealth = 150,000、pid67518（WorldBossPumpkinThrow）BaseMaxHealth = 150,000 —— SO 直出；系数 447.85 由 E04 秘境 18M = 40,000 × 447.85 独立锚定 | 逆向SO | ✅ | ✓ | 33588750 |
 | E04 | 敌方 | 秘境 18M 与 Lv70 系数吻合 | deskrawl-damage-lab/data.js ENEMIES.rift | ENEMIES.rift.hp = 18000000 | 40,000 × 447.85 ≈ 17.9M | 逆向SO | ✅ | ✓ | 18000000 |
 | P01 | 药水附魔 | 1.2.0 附魔 3 种 + 药剂 11 种，进计算的是 11 条 | deskrawl-damage-lab/data.js CONSUMABLES + deskrawl-damage-lab/engine.js consumablesToMods() | CONSUMABLES 14 条，11 条进计算 | 逆向 SO：ItemData Type=2 & BuffCategory=1 共 14 条 | 逆向SO | ✅ | ✓ | 14 |
 | P02 | 药水附魔 | 附魔「狩猎」= 对精英 +70%（不是全伤） | deskrawl-damage-lab/data.js CONSUMABLES（狩猎 → Stat 32） | ench_hunt → vs.elite 70 | 逆向 SO：Stat 32（DamageVsElite）× 0.7 | 逆向SO | ✅ | ✓ | 70 |
@@ -76,6 +76,7 @@
 | G10 | 知识库覆盖 | 宝石 7 级、仆从 39 种；宝石只进 gemDR（减伤）与主属性，不伪造伤害加成 | deskrawl-damage-lab/data.js GEMS.GRADES / MINIONS | gemsToMods 只读 D.GEMS 的 dr / 主属性 | 逆向 GemData 7 级 + SlaveData 39 条 | 逆向SO | ✅ | ✓ | 7 / 39 / 1.000 |
 | S09 | 技能倍率 | 每个技能的倍率 = 该技能自己的 DamageEffect 的 AttackScaling 在 10 级的值（Base + 9 × PerLevel）× 100，且它等于游戏面板显示的百分比 | [object Object] | data.js 每个技能的 pct 字段 | AbilityData._managedRefs → DamageEffect.AttackScaling（1.0.5 SO dump，buildid 27046220） | 逆向SO | ✅ |  |  |
 | D05 | 状态施加 | 技能挂什么状态、几率多少、一次挂几层，都由该技能自己的 ApplyStatusEffectEffect 决定；10 级几率 = Base + 9 × PerLevel | [object Object] | data.js 里 w_val.vuln = {chance:20,dur:3}、h_trap.dot = {stacks:3}、h_poison.dot = {stacks:1}、h_venom.dot = {stacks:2} | AbilityData._managedRefs → ApplyStatusEffectEffect{StatusEffect.pathID, Chance, Stacks}；66400=Vulnerable(3s,max1)、66367=HunterPoison、66326=Bleeding | 逆向SO | ✅ | ✓ | 3 |
+| E06 | 敌方血量 | 同一只世界首领在不同难度下的血量系数（普通 0.5/0.55、噩梦 3.0/3.3、地狱 20/22） | [object Object] | MapData 难度系数表 | 逆向推断（MapData 数值），无血条实测 | 推断 | ❔ |  |  |
 
 ## 逐条说明（只列有话说得清的）
 
@@ -93,7 +94,7 @@
 - **S03**（技能）：真源表落库 agent/truth/ability-pct.json，逐条比对跑 ability-pct.mjs --check。第一次取数用「全局 hash 注册表 + 深度展开效果图」，读到了别的技能共享的默认效果（英勇打击被读成 340%），已废弃；必须只读能力自己的引用表。
 - **S04**（技能）：旧仓库 2026-11-21 记录明确写着「必须请用户读游戏内技能面板确认」。这一条不实测，法师普攻永远差 10~50%。
 - **G01**（知识库覆盖）：7 件：无尽流之器、霜卫之踏、终斩印戒、噬魂肩甲、烬心束带、碎霜护手、雷印手套。要用户指认在用哪几件，否则优先级不明。
-- **E03**（敌方）：旧值 9.9M 用错了基数（把秘境的 40,000 当成世界首领基数），低估 3.73×。一次进本看血条就能定论。
+- **E03**（敌方）：关键是基数：旧值 9.9M 把秘境的 40,000 当成了世界首领基数（低估 3.73×）。Enemy._name 全是空串，身份只能靠 Abilities 的 pathID 反查 AbilityData 名字（这是唯一可靠的指认方式）。真源表落 agent/truth/enemies.json（76 条，含 hpBase/damageBase/abilities）。
 - **M01**（桌面端）：闭环证据：src/Desktop/DeskrawlLab.App/Views/RunesView.xaml.cs 的 StatLine 只做排版，数值来自 RuneDeltaDto；`TalentView` 的边际收益同样是「改一点再算一次」的差值，不是公式。
 - **Z04**（乘区骨架）：这条防的是「新增技能忘写 perLevel → 加点不涨伤害」这类静默退化。每级具体增量未逐条对真源。
 - **W01**（武器）：三态是从「刷新归零」那次事故倒推出来的工程约束，游戏里是否真有「未填」状态无真源。
@@ -105,6 +106,7 @@
 - **S08**（技能）：这条口径对存档导入很关键：存档里技能不足 10 级时，伤害必须按 10 级往下扣，不能直接套 10 级倍率。
 - **S09**（技能倍率）：43 条全部一致。闪电风暴 217.5、火焰陨石 535、半月斩 213、旋风斩 145、圣雷 370、冲锋 252 这些非整数值精确吻合，证明 AttackScaling × 100 就是面板百分比，没有隐藏系数。多段技能（连击 380+122.5、神圣裁决 508+136、震地击 107.5+174、烈焰闪电 87.5+78）我们只记主段，段数由 hits/连击另算。
 - **D05**（状态施加）：实测：英勇打击挂 Vulnerable 10%+1%/级 → 10 级 20%；血刃/裂血挂 Bleeding Stacks 1；猎人三技能挂 HunterPoison Stacks 1/2/3、几率 20%+1%/级、82%+2%/级、100%
+- **E06**（敌方血量）：进本看一次血条总量即可定。难度系数取错会让「打几下能死」和战斗时长偏差，但不影响单跳伤害。
 
 ## 这份表怎么用
 

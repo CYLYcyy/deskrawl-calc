@@ -1,0 +1,793 @@
+[
+ {
+  "pathid": 67476,
+  "hpBase": 12000000,
+  "damageBase": 50,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyDragonBreathe",
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67472,
+  "hpBase": 150000,
+  "damageBase": 21,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack",
+   "WorldBossLeviathanShield",
+   "WorldBossLeviathanTeethSpikes"
+  ]
+ },
+ {
+  "pathid": 67518,
+  "hpBase": 150000,
+  "damageBase": 21,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "WorldBossPumpkinThrow"
+  ]
+ },
+ {
+  "pathid": 67489,
+  "hpBase": 50000,
+  "damageBase": 63,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "ManticoraPoisonSting",
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67491,
+  "hpBase": 50000,
+  "damageBase": 60,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "WerewolfBasicAttackH",
+   "WerewolfHowlH"
+  ]
+ },
+ {
+  "pathid": 67512,
+  "hpBase": 40000,
+  "damageBase": 58,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "HarpyWindSpell"
+  ]
+ },
+ {
+  "pathid": 67529,
+  "hpBase": 40000,
+  "damageBase": 55,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack",
+   "RaptorBleedAttack"
+  ]
+ },
+ {
+  "pathid": 67958,
+  "hpBase": 10000,
+  "damageBase": 35,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack",
+   "VolcanoDemonLordWingSlam"
+  ]
+ },
+ {
+  "pathid": 67508,
+  "hpBase": 7500,
+  "damageBase": 32,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack",
+   "BeachTurtleBossSpit"
+  ]
+ },
+ {
+  "pathid": 67474,
+  "hpBase": 7000,
+  "damageBase": 26,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "SnowhillFrostDragonMelee",
+   "SnowhillFrostDragonIcebolt"
+  ]
+ },
+ {
+  "pathid": 67484,
+  "hpBase": 7000,
+  "damageBase": 40,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack",
+   "HobgoblinBloodFrenzy"
+  ]
+ },
+ {
+  "pathid": 67511,
+  "hpBase": 6500,
+  "damageBase": 36,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "RedForestDragonBasicAttack",
+   "RedForestDragonEarthAbility",
+   "RedForestDragonDashAbility"
+  ]
+ },
+ {
+  "pathid": 66843,
+  "hpBase": 6400,
+  "damageBase": 26,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "DefiledKeepReaperBasicAttack",
+   "DefiledKeepReaperStorm"
+  ]
+ },
+ {
+  "pathid": 66872,
+  "hpBase": 6000,
+  "damageBase": 36,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack",
+   "DefiledKeepDragonSpew"
+  ]
+ },
+ {
+  "pathid": 66873,
+  "hpBase": 6000,
+  "damageBase": 36,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack",
+   "DefiledKeepDragonSpew"
+  ]
+ },
+ {
+  "pathid": 67355,
+  "hpBase": 6000,
+  "damageBase": 30,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "VolcanoDragonFireball",
+   "VolcanoDragonMeteor"
+  ]
+ },
+ {
+  "pathid": 67471,
+  "hpBase": 6000,
+  "damageBase": 30,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack",
+   "EnemyBigHealMythic"
+  ]
+ },
+ {
+  "pathid": 67481,
+  "hpBase": 6000,
+  "damageBase": 36,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack",
+   "BeachCrabBossRevive"
+  ]
+ },
+ {
+  "pathid": 67510,
+  "hpBase": 6000,
+  "damageBase": 36,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack",
+   "AirWarlordDamageUp"
+  ]
+ },
+ {
+  "pathid": 67514,
+  "hpBase": 6000,
+  "damageBase": 14,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "ManticoraPoisonSting",
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67521,
+  "hpBase": 6000,
+  "damageBase": 30,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack",
+   "EnemyBigHeal"
+  ]
+ },
+ {
+  "pathid": 67527,
+  "hpBase": 5700,
+  "damageBase": 20,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack",
+   "SnowhillIceHoundLightningAttk",
+   "SnowhillIceHoundCharge"
+  ]
+ },
+ {
+  "pathid": 67496,
+  "hpBase": 4000,
+  "damageBase": 25,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67502,
+  "hpBase": 4000,
+  "damageBase": 24,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "SpiderPoisonSpit"
+  ]
+ },
+ {
+  "pathid": 67494,
+  "hpBase": 3200,
+  "damageBase": 18,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "HarpyWindSpell"
+  ]
+ },
+ {
+  "pathid": 67532,
+  "hpBase": 3000,
+  "damageBase": 30,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "SeparmatBleedAttack"
+  ]
+ },
+ {
+  "pathid": 67500,
+  "hpBase": 900,
+  "damageBase": 20,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "ElfMageFireBall"
+  ]
+ },
+ {
+  "pathid": 67522,
+  "hpBase": 900,
+  "damageBase": 21,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack",
+   "EnemyHowl"
+  ]
+ },
+ {
+  "pathid": 66878,
+  "hpBase": 700,
+  "damageBase": 18,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67509,
+  "hpBase": 600,
+  "damageBase": 18,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack",
+   "RaptorBleedAttack"
+  ]
+ },
+ {
+  "pathid": 67488,
+  "hpBase": 500,
+  "damageBase": 20,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack",
+   "SnowhillRockElementalLightingAttk"
+  ]
+ },
+ {
+  "pathid": 66832,
+  "hpBase": 350,
+  "damageBase": 14,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67483,
+  "hpBase": 350,
+  "damageBase": 18,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "BeachSerpentSpit"
+  ]
+ },
+ {
+  "pathid": 67504,
+  "hpBase": 350,
+  "damageBase": 14,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "SnowhillWhelpSpit"
+  ]
+ },
+ {
+  "pathid": 67761,
+  "hpBase": 350,
+  "damageBase": 20,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 66815,
+  "hpBase": 300,
+  "damageBase": 16,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67478,
+  "hpBase": 300,
+  "damageBase": 1,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67479,
+  "hpBase": 300,
+  "damageBase": 1,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67482,
+  "hpBase": 300,
+  "damageBase": 18,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67485,
+  "hpBase": 300,
+  "damageBase": 15,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttackFrost"
+  ]
+ },
+ {
+  "pathid": 67487,
+  "hpBase": 300,
+  "damageBase": 1,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67516,
+  "hpBase": 300,
+  "damageBase": 1,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67523,
+  "hpBase": 300,
+  "damageBase": 10,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67492,
+  "hpBase": 280,
+  "damageBase": 24,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67506,
+  "hpBase": 280,
+  "damageBase": 14,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67515,
+  "hpBase": 280,
+  "damageBase": 16,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67495,
+  "hpBase": 260,
+  "damageBase": 16,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "RedForestGiantBoulderThrow",
+   "EnemyBigHeal"
+  ]
+ },
+ {
+  "pathid": 66812,
+  "hpBase": 250,
+  "damageBase": 10,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "DefiledKeepSuccubusSpear",
+   "DefiledKeepSuccubusHealMythic"
+  ]
+ },
+ {
+  "pathid": 66813,
+  "hpBase": 250,
+  "damageBase": 10,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "DefiledKeepSuccubusSpear",
+   "DefiledKeepSuccubusHeal"
+  ]
+ },
+ {
+  "pathid": 66890,
+  "hpBase": 250,
+  "damageBase": 14,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack",
+   "DefiledKeepScarabBurst"
+  ]
+ },
+ {
+  "pathid": 67505,
+  "hpBase": 220,
+  "damageBase": 16,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67493,
+  "hpBase": 200,
+  "damageBase": 8,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67517,
+  "hpBase": 200,
+  "damageBase": 15,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack",
+   "BeachSquidExplode"
+  ]
+ },
+ {
+  "pathid": 67526,
+  "hpBase": 200,
+  "damageBase": 18,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 68329,
+  "hpBase": 200,
+  "damageBase": 15,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 68382,
+  "hpBase": 200,
+  "damageBase": 18,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttackLongerRangeFIre"
+  ]
+ },
+ {
+  "pathid": 67498,
+  "hpBase": 160,
+  "damageBase": 15,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67499,
+  "hpBase": 160,
+  "damageBase": 12,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67503,
+  "hpBase": 160,
+  "damageBase": 10,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67530,
+  "hpBase": 160,
+  "damageBase": 12,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67531,
+  "hpBase": 150,
+  "damageBase": 14,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67477,
+  "hpBase": 140,
+  "damageBase": 10,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "ImpFireball"
+  ]
+ },
+ {
+  "pathid": 67470,
+  "hpBase": 130,
+  "damageBase": 12,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67528,
+  "hpBase": 130,
+  "damageBase": 10,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "FaeDragonArcaneBall"
+  ]
+ },
+ {
+  "pathid": 67497,
+  "hpBase": 120,
+  "damageBase": 13,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67501,
+  "hpBase": 120,
+  "damageBase": 14,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "WaspPoisonSpit"
+  ]
+ },
+ {
+  "pathid": 67524,
+  "hpBase": 100,
+  "damageBase": 11,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "SpiderPoisonSpit"
+  ]
+ },
+ {
+  "pathid": 67490,
+  "hpBase": 90,
+  "damageBase": 7,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyShootArrow"
+  ]
+ },
+ {
+  "pathid": 67520,
+  "hpBase": 70,
+  "damageBase": 6,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67486,
+  "hpBase": 50,
+  "damageBase": 6,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67507,
+  "hpBase": 50,
+  "damageBase": 5,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67473,
+  "hpBase": 30,
+  "damageBase": 1,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67475,
+  "hpBase": 30,
+  "damageBase": 4,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67480,
+  "hpBase": 30,
+  "damageBase": 1,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67525,
+  "hpBase": 25,
+  "damageBase": 1,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ },
+ {
+  "pathid": 67513,
+  "hpBase": 15,
+  "damageBase": 3,
+  "level": 1,
+  "xp": 0,
+  "abilities": [
+   "EnemyBasicAttack"
+  ]
+ }
+]
