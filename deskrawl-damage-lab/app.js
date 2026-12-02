@@ -105,6 +105,8 @@
     singleCrit: -1,       // 单跳暴击判定：-1=期望 0=这发未暴击 1=这发暴击
     singleSkill: '',      // 单跳看哪个技能（空 = 用第一个可用技能）
     singleStacks: null,   // 单跳静电层数覆盖（null = 自动推算）
+    chi: 0,               // 单跳真气层数（无尽流之器：每层 +2.2 平伤）
+    near: 0,              // 单跳半径 3 内敌人数（噬魂肩甲：每敌 +3% 全伤，BOSS 按 5 计）
     scopeMode: 'cycle',   // 计算口径：'cycle' 周期 / 'single' 单跳（持久化：刷新/分享后保持同一口径）
 triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}，由用户逐项确认（不乘概率）
     buffs: { combat: '', util: '' }, // 药水/附魔：战斗位与辅助位各一格（真源 data.js CONSUMABLES，1.2.0）
@@ -140,7 +142,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
 
   const PERSIST_KEYS = ['classKey', 'element', 'primaryType', 'gear', 'gearBuild', 'skills', 'talents', 'setId', 'setCount', 'runeSlots',
     'legendaries', 'minionId', 'minionLevel', 'minionReins', 'minionGearBuild', 'minionSynergy',
-    'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'singleMask', 'singleCrit', 'singleSkill', 'singleStacks', 'scopeMode', 'triggers',
+    'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'singleMask', 'singleCrit', 'singleSkill', 'singleStacks', 'chi', 'near', 'scopeMode', 'triggers',
     'buffs', 'gems', 'enemy', 'encounter', 'diff', 'duration', 'gcd', 'preset', 'slot', 'decisions'];
 
   function snapshot() { return Store.normalize(Object.assign({}, state, { preset: state._preset })); }
@@ -2904,6 +2906,21 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       safeRun('单跳结果', renderDamageSingle);
       scheduleDraft();
     };
+    /* 现场计数：真气（无尽流之器）与近敌（噬魂肩甲）。同样只按「这一刻」取整数，不摊覆盖率。 */
+    const ichi = $('#dmChi');
+    if (ichi) ichi.addEventListener('input', e => {
+      const n = parseInt(e.target.value, 10);
+      state.chi = isFinite(n) ? Math.max(0, Math.min(30, n)) : 0;
+      safeRun('单跳结果', renderDamageSingle);
+      scheduleDraft();
+    });
+    const inear = $('#dmNear');
+    if (inear) inear.addEventListener('input', e => {
+      const n = parseInt(e.target.value, 10);
+      state.near = isFinite(n) ? Math.max(0, Math.min(10, n)) : 0;
+      safeRun('单跳结果', renderDamageSingle);
+      scheduleDraft();
+    });
     Object.keys(HIT_STATE_INPUT).forEach(id => {
       const box = $('#' + id);
       if (!box) return;
@@ -2953,6 +2970,8 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     txt('#dmSkillBtn', curAb ? curAb.name : '—');
     const confBar = $('#dmConf'); if (confBar) confBar.style.display = single ? '' : 'none';
     const ie = $('#dmElectro'); if (ie && document.activeElement !== ie) ie.value = state.singleStacks == null ? '' : state.singleStacks;
+    const ichi = $('#dmChi'); if (ichi && document.activeElement !== ichi) ichi.value = state.chi ? state.chi : '';
+    const inear = $('#dmNear'); if (inear && document.activeElement !== inear) inear.value = state.near ? state.near : '';
     const hs = hitStates();
     Object.keys(HIT_STATE_INPUT).forEach(id => {
       const box = $('#' + id);
@@ -2992,6 +3011,8 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         states: hitStates(),
         critHit: (state.singleCrit != null && state.singleCrit >= 0) ? state.singleCrit : undefined,
         stacks: state.singleStacks == null ? undefined : state.singleStacks,
+        chi: state.chi || 0,
+        near: state.near || 0,
         triggers: state.triggers || {}
       });
     } catch (e) { showError('单跳口径', e); return; }

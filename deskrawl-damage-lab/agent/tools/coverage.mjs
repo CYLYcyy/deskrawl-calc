@@ -50,8 +50,8 @@ const WIRING = {
   shatterfrost: { cls: '单跳无影响', why: '冰霜新星命中后挂碎霜 +25% 冰伤，对后续技能有效' },
   rimeguard: { cls: '防御向', why: '冻结时给目标麻木之寒（敌人打我们 -30%），不进我们的伤害链' },
   finalverdict: { cls: '缺技能身份', why: '文案的能力 id 64251 在 1.0.5 AbilityData（140 条）里不存在，不许猜' },
-  vessel: { cls: '缺输入通道', why: '每层真气 +2.2，引擎没有「资源层数」输入' },
-  souldevour: { cls: '缺输入通道', why: '半径 3 内每敌 +3%（BossWeight=5），引擎只有 count（同时命中数）' },
+  vessel: { cls: '已接（现场计数）', why: '每层真气 +2.2 平伤（pathid 5141）；单跳页的「真气 / 近敌」输入直接进 singleShot，按这一刻的层数取整数，不摊覆盖率' },
+  souldevour: { cls: '已接（现场计数）', why: '半径 3 内每敌 +3% 全伤、BOSS 按 5 个计（pathid 64198）；单跳页的「真气 / 近敌」输入直接进 singleShot' },
 };
 
 /* 文案级传奇「会不会影响伤害」的粗分类——只看文案关键词投票，供人复核后修正。

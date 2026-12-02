@@ -787,6 +787,41 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
     `${Math.round(on.hz.total)} vs ${Math.round(off.hz.total)}`);
 }
 
+/* ---------- 23. 现场计数：真气（无尽流之器）与近敌（噬魂肩甲）只按这一刻的整数进池 ---------- */
+{
+  const monk = (legs) => Object.assign(base(), {
+    classKey: 'monk', element: 'physical', primaryType: 'dexterity',
+    legendaries: legs, skills: {}, talents: {}
+  });
+  const sid = 'm_three';
+  const chiOff = E.singleShot(monk(['vessel']), sid, { states: {}, chi: 0 });
+  const chi5 = E.singleShot(monk(['vessel']), sid, { states: {}, chi: 5 });
+  const chiNoLeg = E.singleShot(monk([]), sid, { states: {}, chi: 5 });
+  const nearOff = E.singleShot(monk(['souldevour']), sid, { states: {}, near: 0 });
+  const near3 = E.singleShot(monk(['souldevour']), sid, { states: {}, near: 3 });
+  const nearNoLeg = E.singleShot(monk([]), sid, { states: {}, near: 3 });
+  const nearBoss = E.singleShot(monk(['souldevour']), sid, { states: {}, near: 5 });
+
+  ok('现场计数：真气 5 层给 +11 平伤（2.2/层）',
+    Math.abs((chi5.agg.flatDmg - chiOff.agg.flatDmg) - 11) < 1e-9,
+    `flatDmg ${chiOff.agg.flatDmg} → ${chi5.agg.flatDmg}`);
+  ok('现场计数：没穿无尽流之器，填真气不生效',
+    Math.abs(chiNoLeg.agg.flatDmg - chiOff.agg.flatDmg) < 1e-9,
+    `flatDmg ${chiNoLeg.agg.flatDmg}`);
+  ok('现场计数：近敌 3 个给 +9% 全伤（3%/个）',
+    Math.abs((near3.agg.all - nearOff.agg.all) - 9) < 1e-9,
+    `all ${nearOff.agg.all} → ${near3.agg.all}`);
+  ok('现场计数：BOSS 按 5 个计 = +15%',
+    Math.abs((nearBoss.agg.all - nearOff.agg.all) - 15) < 1e-9,
+    `all ${nearBoss.agg.all}`);
+  ok('现场计数：没穿噬魂肩甲，填近敌不生效',
+    Math.abs(nearNoLeg.agg.all - nearOff.agg.all) < 1e-9,
+    `all ${nearNoLeg.agg.all}`);
+  ok('现场计数：缺省 0 层/0 敌时与不填完全等价',
+    Math.abs(chiOff.hz.total - E.singleShot(monk(['vessel']), sid, { states: {} }).hz.total) < 1e-9,
+    `${Math.round(chiOff.hz.total)}`);
+}
+
 /* ---------- 输出 ---------- */
 const fail = P.filter(x => !x.pass);
 P.forEach(x => console.log((x.pass ? '  ok  ' : '  FAIL') + ' ' + x.name + (x.detail ? '  · ' + x.detail : '')));

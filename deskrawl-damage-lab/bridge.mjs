@@ -527,6 +527,8 @@ const METHODS = {
       states: o.states || undefined,
       critHit: (o.critHit === 0 || o.critHit === 1) ? o.critHit : undefined,
       stacks: (o.stacks == null || o.stacks === '') ? undefined : Number(o.stacks),
+      chi: (o.chi == null || o.chi === '') ? undefined : Number(o.chi),
+      near: (o.near == null || o.near === '') ? undefined : Number(o.near),
       triggers: (o.triggers && typeof o.triggers === 'object') ? o.triggers : undefined
     });
     const parts = r.hz.parts || [];
@@ -543,6 +545,8 @@ const METHODS = {
       weaponDamage: r.agg.weaponDamage,
       untouched: r.untouched,
       stacks: r.stacks,
+      chi: r.chi,
+      near: r.near,
       states: r.states,
       statesOn: r.statesOn,
       critHit: r.critHit,

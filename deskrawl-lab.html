@@ -2055,6 +2055,11 @@ tr:hover td{background:rgba(201,162,77,.045)}
                 <option value="1">这一发确实暴击</option>
                 <option value="0">这一发未暴击</option>
               </select></div></div>
+              <div class="field" title="无尽流之器：每层真气 +2.2 平伤（pathid 5141，DamagePerStatusStack）；噬魂肩甲：半径 3 内每敌 +3% 全伤、BOSS 按 5 个计（pathid 64198）。只在真穿了那件传奇时才生效"><label>真气 / 近敌</label><div class="val">
+                <input type="number" id="dmChi" min="0" max="30" step="1" style="width:58px" placeholder="真气">
+                <input type="number" id="dmNear" min="0" max="10" step="1" style="width:58px" placeholder="近敌">
+                <span class="note" style="font-size:10px">无尽流之器 / 噬魂肩甲</span>
+              </div></div>
               <div class="grouphead" style="margin-top:12px">单跳状态确认 <span class="badge single">命中瞬间 0/1</span></div>
               <div class="note" style="margin:5px 0 8px;font-size:10.5px">逐项确认<b>这一发命中瞬间目标是否真的处于该状态</b>：勾选=成立，不勾=不成立。这里<b>没有覆盖率</b>，不要用场景页的百分比替代；静电与脆裂填实际层数。</div>
               <div class="fgrid narrow" id="dmHitStates">
@@ -4832,6 +4837,17 @@ window.Engine = (function () {
     sc._dodgeUptime = 1;
 
     const agg = aggregate(sc);
+
+    // 现场计数类特效：由用户在界面上按「这一刻」的实际情况填整数，和静电层数同一条规矩——
+    // 单跳只取这一瞬的计数，不乘任何时间覆盖率；周期口径不给默认值（缺省 0 等于不生效）。
+    // 无尽流之器（vessel，pathid 5141）：每层真气 DamagePerStatusStack=2.2，进平伤池。
+    // 噬魂肩甲（souldevour，pathid 64198）：半径 3 内每敌 +3% 全伤（BossWeight 5，界面提示按 5 个计）。
+    const chi = Math.max(0, Math.min(30, Math.round(Number(o.chi) || 0)));
+    const near = Math.max(0, Math.min(10, Math.round(Number(o.near) || 0)));
+    const legs = sc.legendaries || [];
+    if (chi > 0 && legs.indexOf('vessel') >= 0) agg.flatDmg += 2.2 * chi;
+    if (near > 0 && legs.indexOf('souldevour') >= 0) agg.all += 3 * near;
+
     const stacks = (raw != null && isFinite(raw)) ? raw : ((agg.flags && agg.flags.static) ? 6 : 0);
 
     const enemy = sc.enemy || {};
@@ -4853,6 +4869,7 @@ window.Engine = (function () {
     return {
       agg: agg, ctx: ctx, stacks: stacks, states: stConf,
       critHit: critUnset ? null : o.critHit,
+      chi: chi, near: near,
       untouched: allOn && critUnset,
       statesOn: STATE_KEYS.filter(k => stConf[k] === 1)
     };
@@ -5384,7 +5401,7 @@ const SLOT_POOLS_DETAIL = JSON.parse(JSON.stringify(SLOT_POOLS));
 
 /* 部位自带的「主词条」——和 4 主 1 副那套随机词缀是两码事：
      - 武器：伤害 / 速度；DPS = 伤害 × 速度，只是面板派生值，**不参与单跳伤害**；
-     - 防具（头盔/肩甲/胸甲/手套/腰带/护腿/靴子）：护甲；
+     - 防具（头盔/肩甲/胸甲/手套/护腿/靴子）：护甲；**腰带没有护甲主词条**（用户 2026-12-02 游戏内确认）；
      - 项链 / 戒指 / 披风：没有主词条。
    真源里没有给出基准值（只有神圣固定表里的 840 护甲 @ 850 装分这一个锚点），
    所以这里**不编默认数**：item.base 里没有这个键 = 未填 / 不参与。
@@ -5392,7 +5409,7 @@ const SLOT_POOLS_DETAIL = JSON.parse(JSON.stringify(SLOT_POOLS));
 const BASE_SLOTS = {
   1: ['damage', 'speed'],
   2: ['armor'], 3: ['armor'], 4: ['armor'], 5: ['armor'],
-  6: ['armor'], 9: ['armor'], 10: ['armor']
+  9: ['armor'], 10: ['armor']
 };
 const BASE_LABEL = { damage: '武器伤害', speed: '武器速度', armor: '护甲' };
 
@@ -6992,6 +7009,9 @@ window.DESKRAWL_KB = {"version":{"game":"1.2.0","gameDate":"2026-12-01","dataDat
       // 单跳看哪个技能（空 = 用第一个可用技能）；单跳静电层数覆盖（null = 自动推算）；计算口径
       singleSkill: typeof (s.singleSkill != null ? s.singleSkill : s.ss) === 'string' ? String(s.singleSkill != null ? s.singleSkill : s.ss) : '',
       singleStacks: (s.singleStacks !== undefined ? s.singleStacks : s.st) == null ? null : int(s.singleStacks !== undefined ? s.singleStacks : s.st, 0, 0, 10),
+      // 现场计数：真气层数（无尽流之器）与半径 3 内敌人数（噬魂肩甲）。0 等于不生效。
+      chi: int(s.chi != null ? s.chi : s.ch, 0, 0, 30),
+      near: int(s.near != null ? s.near : s.nr, 0, 0, 10),
       scopeMode: pick(s.scopeMode != null ? s.scopeMode : s.mo, ['cycle', 'single'], 'cycle'),
       // 单跳「这一次触发了什么」：{传奇id: 0|1}。只收 0/1，键做长度限制，未知键交给引擎忽略
       triggers: (function () {
@@ -7031,7 +7051,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.2.0","gameDate":"2026-12-01","dataDat
     setId: 'si', setCount: 'sc', legendaries: 'lg', minionId: 'mi', minionLevel: 'ml',
     minionReins: 'mr', minionGearBuild: 'm13', minionSynergy: 'mSyn',
     electroStacks: 'es', encounter: 'ec', brittleStacks: 'bs', brittleZone: 'bz', reckoningStacks: 'rk', gems: 'gm', singleMask: 'sm', singleCrit: 'sk',
-    singleSkill: 'ss', singleStacks: 'st', scopeMode: 'mo', buffs: 'bf', triggers: 'tg',
+    singleSkill: 'ss', singleStacks: 'st', chi: 'ch', near: 'nr', scopeMode: 'mo', buffs: 'bf', triggers: 'tg',
     gearBuild: 'gb', runeSlots: 'rs',
     enemy: 'en', diff: 'df', duration: 'du', gcd: 'gc', preset: 'pr', slot: 'sl', decisions: 'dj'
   };
@@ -8446,6 +8466,8 @@ window.DESKRAWL_KB = {"version":{"game":"1.2.0","gameDate":"2026-12-01","dataDat
     singleCrit: -1,       // 单跳暴击判定：-1=期望 0=这发未暴击 1=这发暴击
     singleSkill: '',      // 单跳看哪个技能（空 = 用第一个可用技能）
     singleStacks: null,   // 单跳静电层数覆盖（null = 自动推算）
+    chi: 0,               // 单跳真气层数（无尽流之器：每层 +2.2 平伤）
+    near: 0,              // 单跳半径 3 内敌人数（噬魂肩甲：每敌 +3% 全伤，BOSS 按 5 计）
     scopeMode: 'cycle',   // 计算口径：'cycle' 周期 / 'single' 单跳（持久化：刷新/分享后保持同一口径）
 triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}，由用户逐项确认（不乘概率）
     buffs: { combat: '', util: '' }, // 药水/附魔：战斗位与辅助位各一格（真源 data.js CONSUMABLES，1.2.0）
@@ -8481,7 +8503,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
 
   const PERSIST_KEYS = ['classKey', 'element', 'primaryType', 'gear', 'gearBuild', 'skills', 'talents', 'setId', 'setCount', 'runeSlots',
     'legendaries', 'minionId', 'minionLevel', 'minionReins', 'minionGearBuild', 'minionSynergy',
-    'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'singleMask', 'singleCrit', 'singleSkill', 'singleStacks', 'scopeMode', 'triggers',
+    'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'singleMask', 'singleCrit', 'singleSkill', 'singleStacks', 'chi', 'near', 'scopeMode', 'triggers',
     'buffs', 'gems', 'enemy', 'encounter', 'diff', 'duration', 'gcd', 'preset', 'slot', 'decisions'];
 
   function snapshot() { return Store.normalize(Object.assign({}, state, { preset: state._preset })); }
@@ -11245,6 +11267,21 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       safeRun('单跳结果', renderDamageSingle);
       scheduleDraft();
     };
+    /* 现场计数：真气（无尽流之器）与近敌（噬魂肩甲）。同样只按「这一刻」取整数，不摊覆盖率。 */
+    const ichi = $('#dmChi');
+    if (ichi) ichi.addEventListener('input', e => {
+      const n = parseInt(e.target.value, 10);
+      state.chi = isFinite(n) ? Math.max(0, Math.min(30, n)) : 0;
+      safeRun('单跳结果', renderDamageSingle);
+      scheduleDraft();
+    });
+    const inear = $('#dmNear');
+    if (inear) inear.addEventListener('input', e => {
+      const n = parseInt(e.target.value, 10);
+      state.near = isFinite(n) ? Math.max(0, Math.min(10, n)) : 0;
+      safeRun('单跳结果', renderDamageSingle);
+      scheduleDraft();
+    });
     Object.keys(HIT_STATE_INPUT).forEach(id => {
       const box = $('#' + id);
       if (!box) return;
@@ -11294,6 +11331,8 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     txt('#dmSkillBtn', curAb ? curAb.name : '—');
     const confBar = $('#dmConf'); if (confBar) confBar.style.display = single ? '' : 'none';
     const ie = $('#dmElectro'); if (ie && document.activeElement !== ie) ie.value = state.singleStacks == null ? '' : state.singleStacks;
+    const ichi = $('#dmChi'); if (ichi && document.activeElement !== ichi) ichi.value = state.chi ? state.chi : '';
+    const inear = $('#dmNear'); if (inear && document.activeElement !== inear) inear.value = state.near ? state.near : '';
     const hs = hitStates();
     Object.keys(HIT_STATE_INPUT).forEach(id => {
       const box = $('#' + id);
@@ -11333,6 +11372,8 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         states: hitStates(),
         critHit: (state.singleCrit != null && state.singleCrit >= 0) ? state.singleCrit : undefined,
         stacks: state.singleStacks == null ? undefined : state.singleStacks,
+        chi: state.chi || 0,
+        near: state.near || 0,
         triggers: state.triggers || {}
       });
     } catch (e) { showError('单跳口径', e); return; }

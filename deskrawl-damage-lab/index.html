@@ -2055,6 +2055,11 @@ tr:hover td{background:rgba(201,162,77,.045)}
                 <option value="1">这一发确实暴击</option>
                 <option value="0">这一发未暴击</option>
               </select></div></div>
+              <div class="field" title="无尽流之器：每层真气 +2.2 平伤（pathid 5141，DamagePerStatusStack）；噬魂肩甲：半径 3 内每敌 +3% 全伤、BOSS 按 5 个计（pathid 64198）。只在真穿了那件传奇时才生效"><label>真气 / 近敌</label><div class="val">
+                <input type="number" id="dmChi" min="0" max="30" step="1" style="width:58px" placeholder="真气">
+                <input type="number" id="dmNear" min="0" max="10" step="1" style="width:58px" placeholder="近敌">
+                <span class="note" style="font-size:10px">无尽流之器 / 噬魂肩甲</span>
+              </div></div>
               <div class="grouphead" style="margin-top:12px">单跳状态确认 <span class="badge single">命中瞬间 0/1</span></div>
               <div class="note" style="margin:5px 0 8px;font-size:10.5px">逐项确认<b>这一发命中瞬间目标是否真的处于该状态</b>：勾选=成立，不勾=不成立。这里<b>没有覆盖率</b>，不要用场景页的百分比替代；静电与脆裂填实际层数。</div>
               <div class="fgrid narrow" id="dmHitStates">

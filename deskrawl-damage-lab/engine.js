@@ -1551,6 +1551,17 @@ window.Engine = (function () {
     sc._dodgeUptime = 1;
 
     const agg = aggregate(sc);
+
+    // 现场计数类特效：由用户在界面上按「这一刻」的实际情况填整数，和静电层数同一条规矩——
+    // 单跳只取这一瞬的计数，不乘任何时间覆盖率；周期口径不给默认值（缺省 0 等于不生效）。
+    // 无尽流之器（vessel，pathid 5141）：每层真气 DamagePerStatusStack=2.2，进平伤池。
+    // 噬魂肩甲（souldevour，pathid 64198）：半径 3 内每敌 +3% 全伤（BossWeight 5，界面提示按 5 个计）。
+    const chi = Math.max(0, Math.min(30, Math.round(Number(o.chi) || 0)));
+    const near = Math.max(0, Math.min(10, Math.round(Number(o.near) || 0)));
+    const legs = sc.legendaries || [];
+    if (chi > 0 && legs.indexOf('vessel') >= 0) agg.flatDmg += 2.2 * chi;
+    if (near > 0 && legs.indexOf('souldevour') >= 0) agg.all += 3 * near;
+
     const stacks = (raw != null && isFinite(raw)) ? raw : ((agg.flags && agg.flags.static) ? 6 : 0);
 
     const enemy = sc.enemy || {};
@@ -1572,6 +1583,7 @@ window.Engine = (function () {
     return {
       agg: agg, ctx: ctx, stacks: stacks, states: stConf,
       critHit: critUnset ? null : o.critHit,
+      chi: chi, near: near,
       untouched: allOn && critUnset,
       statesOn: STATE_KEYS.filter(k => stConf[k] === 1)
     };

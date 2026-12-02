@@ -227,7 +227,7 @@ const SLOT_POOLS_DETAIL = JSON.parse(JSON.stringify(SLOT_POOLS));
 
 /* 部位自带的「主词条」——和 4 主 1 副那套随机词缀是两码事：
      - 武器：伤害 / 速度；DPS = 伤害 × 速度，只是面板派生值，**不参与单跳伤害**；
-     - 防具（头盔/肩甲/胸甲/手套/腰带/护腿/靴子）：护甲；
+     - 防具（头盔/肩甲/胸甲/手套/护腿/靴子）：护甲；**腰带没有护甲主词条**（用户 2026-12-02 游戏内确认）；
      - 项链 / 戒指 / 披风：没有主词条。
    真源里没有给出基准值（只有神圣固定表里的 840 护甲 @ 850 装分这一个锚点），
    所以这里**不编默认数**：item.base 里没有这个键 = 未填 / 不参与。
@@ -235,7 +235,7 @@ const SLOT_POOLS_DETAIL = JSON.parse(JSON.stringify(SLOT_POOLS));
 const BASE_SLOTS = {
   1: ['damage', 'speed'],
   2: ['armor'], 3: ['armor'], 4: ['armor'], 5: ['armor'],
-  6: ['armor'], 9: ['armor'], 10: ['armor']
+  9: ['armor'], 10: ['armor']
 };
 const BASE_LABEL = { damage: '武器伤害', speed: '武器速度', armor: '护甲' };
 

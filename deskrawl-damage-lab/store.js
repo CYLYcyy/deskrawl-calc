@@ -614,6 +614,9 @@
       // 单跳看哪个技能（空 = 用第一个可用技能）；单跳静电层数覆盖（null = 自动推算）；计算口径
       singleSkill: typeof (s.singleSkill != null ? s.singleSkill : s.ss) === 'string' ? String(s.singleSkill != null ? s.singleSkill : s.ss) : '',
       singleStacks: (s.singleStacks !== undefined ? s.singleStacks : s.st) == null ? null : int(s.singleStacks !== undefined ? s.singleStacks : s.st, 0, 0, 10),
+      // 现场计数：真气层数（无尽流之器）与半径 3 内敌人数（噬魂肩甲）。0 等于不生效。
+      chi: int(s.chi != null ? s.chi : s.ch, 0, 0, 30),
+      near: int(s.near != null ? s.near : s.nr, 0, 0, 10),
       scopeMode: pick(s.scopeMode != null ? s.scopeMode : s.mo, ['cycle', 'single'], 'cycle'),
       // 单跳「这一次触发了什么」：{传奇id: 0|1}。只收 0/1，键做长度限制，未知键交给引擎忽略
       triggers: (function () {
@@ -653,7 +656,7 @@
     setId: 'si', setCount: 'sc', legendaries: 'lg', minionId: 'mi', minionLevel: 'ml',
     minionReins: 'mr', minionGearBuild: 'm13', minionSynergy: 'mSyn',
     electroStacks: 'es', encounter: 'ec', brittleStacks: 'bs', brittleZone: 'bz', reckoningStacks: 'rk', gems: 'gm', singleMask: 'sm', singleCrit: 'sk',
-    singleSkill: 'ss', singleStacks: 'st', scopeMode: 'mo', buffs: 'bf', triggers: 'tg',
+    singleSkill: 'ss', singleStacks: 'st', chi: 'ch', near: 'nr', scopeMode: 'mo', buffs: 'bf', triggers: 'tg',
     gearBuild: 'gb', runeSlots: 'rs',
     enemy: 'en', diff: 'df', duration: 'du', gcd: 'gc', preset: 'pr', slot: 'sl', decisions: 'dj'
   };
