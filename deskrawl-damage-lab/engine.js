@@ -1583,6 +1583,10 @@ window.Engine = (function () {
        2) 触发产生的是「这一发之外的额外伤害」，与技能自带 DoT 分开报，不并入 hz.total；
        3) 只有真的穿了那件装备、且技能对得上，才出现在候选里（否则不显示，避免噪音）。 */
   const TRIGGERS = {
+    // 真源：AbilityData 的 WarriorFlameStrikeGroundFire（pathid 5263）→ SpawnGroundZoneEffect
+    //   TriggerCount 3 / TriggerInterval 1 / Lifetime 3 → OnHitEffects 指向 DamageEffect
+    //   { DamageType 1(火), CanCrit false, BaseDamage 0, SourceHitFraction 0.75 }
+    // 即「每 1 秒取源命中的 75%」，与官方文案「每秒造成该次暴击伤害的 75%」一致。
     cinderheart: {
       name: '烬心束带 · 烈焰斩地火',
       leg: 'cinderheart', skill: 'w_flame', needs: 'crit',

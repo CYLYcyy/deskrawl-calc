@@ -1031,6 +1031,53 @@
     "symbol": "_singleTriggers"
    },
    "note": "通道是为概率型/资源型/近敌型共用而建的；目前只接了烬心束带一件，另两件（真气层数、近敌数）仍需输入通道。"
+  },
+  {
+   "id": "S13",
+   "area": "技能",
+   "claim": "烈焰斩地火的行为参数（跳数 / 间隔 / 持续 / 每跳基数 / 是否暴击）",
+   "ours": "TRIGGERS.cinderheart = { dur: 3, ticks: 3, ele: 'fire', total: hz => hz.total * 0.75 * 3 }，地火本身不再暴击",
+   "truth": "AbilityData 的 WarriorFlameStrikeGroundFire（pathid 5263）→ SpawnGroundZoneEffect {TriggerCount 3, TriggerInterval 1, Lifetime 3} → DamageEffect {DamageType 1(火), CanCrit false, BaseDamage 0, SourceHitFraction 0.75}",
+   "grade": "逆向SO",
+   "status": "aligned",
+   "probe": {
+    "expr": "(() => { const mk = (legs) => ({ classKey:'warrior', element:'physical', primaryType:'strength', legendaries:legs, skills:{}, talents:{}, gear:Object.assign({}, E.BASE_GEAR), enemy:{} }); const on = E.singleShot(mk(['cinderheart']),'w_flame',{states:{},critHit:1,triggers:{cinderheart:1}}); const t = on.triggers[0]; return [t.dur, t.ticks, t.ele, Math.round(t.total / on.hz.total * 100) / 100, t.active ? 1 : 0]; })()",
+    "expect": [
+     3,
+     3,
+     "fire",
+     2.25,
+     1
+   ],
+    "note": "2.25 = SourceHitFraction 0.75 × 3 跳；CanCrit false 所以不叠暴击"
+   },
+   "site": {
+    "file": "deskrawl-damage-lab/engine.js",
+    "symbol": "TRIGGERS"
+   },
+   "note": "逆向 SO 直出，不再是「按官方文案建模」。"
+  },
+  {
+   "id": "A07",
+   "area": "护甲",
+   "claim": "敌人的护甲与魔抗是否有真值（决定减伤乘区是否为 1）",
+   "ours": "ctx.armor / ctx.mr 取 cfg.enemy.armor / .mr，缺省 0（= 不减伤）；界面允许手填",
+   "truth": "Enemy.json 76 个对象里**没有任何 Armor / MagicResist / DamageReduction 字段**（字段表：BaseMaxHealth、BaseDamage、BaseMoveSpeed、BaseCritChance、BaseCritDamage、BaseAttackSpeed、BaseDodgeChance、BaseMaxMana、SizeRadius、HighDifficultyHpOverride/DmgOverride、MythicSize、StartingStatus、Abilities、Phases、PlannedXP、EncounterType、IsEncounterBoss、Lane、DropsLoot、SpecialDrops）",
+   "grade": "逆向SO",
+   "status": "unverified",
+   "probe": {
+    "expr": "(() => { const mk = (e) => ({ classKey:'warrior', element:'physical', primaryType:'strength', legendaries:[], skills:{}, talents:{}, gear:Object.assign({}, E.BASE_GEAR), enemy:e }); const a = E.singleShot(mk({}),'w_val',{states:{}}); const b = E.singleShot(mk({armor:3500}),'w_val',{states:{}}); return [Math.round(b.hz.total / a.hz.total * 1000) / 1000, a.hz.total > 0 ? 1 : 0]; })()",
+    "expect": [
+     0.5,
+     1
+   ],
+    "note": "缺省 armor=0 → 无减伤；手填 3500 时伤害恰好减半（公式自洽）"
+   },
+   "site": {
+    "file": "deskrawl-damage-lab/engine.js",
+    "symbol": "mitigation"
+   },
+   "note": "SO 里敌人没有护甲字段，最可能的结论是**怪根本没有护甲/魔抗**（减伤恒 1）。但要先确认高难度覆盖字段（HighDifficultyHpOverride/DmgOverride）不是隐身减伤，故保持 unverified，交用户在游戏里用「物理 vs 元素同一只怪」对比确认。"
   }
  ]
 }

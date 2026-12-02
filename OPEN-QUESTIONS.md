@@ -137,6 +137,9 @@
 - **怎么验**：这个不用专门测——飘字本来就是整数。等 A 组定标跑完，看偏差是不是稳定地小于 1 就知道截断方式对不对。
 - **影响**：单发误差 < 1，可忽略；只在极低伤害（< 10）时才显眼。
 
+
+### B8. 最终伤害是截断整数、最低保底 1（对账 A03）
+
 ### B9. DoT 的稳态叠层没建模（周期口径才会咬人）（对账 D03）
 
 - **我们的实现**：`stacks` 是数据层写死的常数（猎人三毒 1 / 2 / 3），乘上去就完了（探针 D03 锁住「乘上去是线性」）。
@@ -171,6 +174,14 @@
 - **我们的实现**：`MECHANICS.spread = {min:0.9, max:1.1}`，对拍卡按它给区间；但**引擎本身不掷随机数**（全库无 `Math.random`），所以表内数字是「中值」。
 - **为什么定不了**：±10% 是社区口径，没有官方说明。
 - **怎么验**：A 组定标里你本来就要打 6~8 发，把**最小值和最大值**都记下来，`最大值 ÷ 最小值` 就是真实浮动幅度。
+
+### B13. 怪到底有没有护甲（我们默认不减伤）（对账 A07）
+
+- **我们的实现**：减伤乘区读对敌模型的 `armor` / `mr`，缺省 **0**，也就是「怪身上没有任何减免」；公式 `armor / (armor + 50 × 攻击方等级)`，手填 3500 时伤害正好减半（探针已锁住）。
+- **为什么定不了**：`Enemy.json` 76 个对象的字段表里**没有 Armor / MagicResist / DamageReduction**（只有 BaseMaxHealth、BaseDamage、BaseMoveSpeed、BaseCritChance、BaseCritDamage、BaseAttackSpeed、BaseDodgeChance、BaseMaxMana、SizeRadius、HighDifficultyHpOverride/DmgOverride、MythicSize、StartingStatus、Abilities、Phases、PlannedXP、EncounterType、IsEncounterBoss、Lane、DropsLoot、SpecialDrops）。最可能的结论是**怪根本没有护甲**，但 `HighDifficultyHpOverride / DmgOverride` 这两个高难度覆盖字段还没解读，不能排除「难度层加了隐形减伤」。
+- **怎么验**（不用专门打怪）：用**物理**技能与**元素**技能各打同一只普通怪一发，比较「实际飘字 ÷ 计算值」。两者都 ≈ 1.0（±10% 内）→ 无护甲无魔抗，现有默认正确；物理明显偏低而元素正常 → 只有护甲，把物理侧比值 `r` 代入 `resist = 50 × 70 × r / (1 - r)` 反解。
+- **影响**：若怪真有护甲而我们按 0 算，物理系技能会系统性高估——3500 对应高估 **2 倍**。这是 A 组定标（B7）之外唯一还会整体平移物理伤害的项。
+
 
 ---
 

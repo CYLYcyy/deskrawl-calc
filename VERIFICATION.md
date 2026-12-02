@@ -3,7 +3,7 @@
 > 这份文件由 `node deskrawl-damage-lab/agent/tools/reconcile.mjs --write` 生成，**不要手改**。
 > 真相源是 `deskrawl-damage-lab/agent/truth/claims.json`；改判定请改那个 JSON 再重跑。
 
-最后核对：2026-12-02　|　共 68 条：✅ 一致 60　⚠️ 冲突 1　❌ 缺口 4　❔ 未验证 3
+最后核对：2026-12-02　|　共 70 条：✅ 一致 61　⚠️ 冲突 1　❌ 缺口 4　❔ 未验证 4
 
 **证据等级**：官方 > 逆向 SO 直出 > 社区数据库 > 推断 > 未验证。标「推断」的数字可能对，但不要对外当结论。
 
@@ -79,6 +79,8 @@
 | E06 | 敌方血量 | 同一只世界首领在不同难度下的血量系数（普通 0.5/0.55、噩梦 3.0/3.3、地狱 20/22） | [object Object] | MapData 难度系数表 | 逆向推断（MapData 数值），无血条实测 | 推断 | ❔ |  |  |
 | S11 | 技能 | 单跳的持续伤害分量：按施加层数线性，且不并进「这一发」 | [object Object] | singleShot 额外返回 dot.total（本次施放挂上的那段 DoT 全部跳完的总量），与 hz.total 分开显示 | HunterPoison 66367 每跳 1.0 倍武器伤害 / 每 2 秒一跳 / 持续 6 秒 = 单层 300%；施放层数 毒液射击 1、毒液弩矢 2、毒陷阱 3（SO ApplyStatusEffectEffect.Stacks） | 逆向SO | ✅ | ✓ | [3] |
 | S12 | 技能 | 「这一次触发了什么」通道：概率型额外伤害在单跳里取 0/1，由用户确认，不乘触发概率 | [object Object] | singleShot 返回 triggers[]：只有真穿了那件传奇、且技能对得上才出现候选；active 为真时 total 单独列出，绝不并入 hz.total | 烬心束带（1.2.0）：烈焰斩暴击时 60% 几率点燃 3 秒，每秒造成该次暴击伤害的 75% → 一次触发 = 这一发 × 2.25；60% 是概率，单跳红线禁止折算 | 官方 | ✅ | ✓ | [2.25,0,0] |
+| S13 | 技能 | 烈焰斩地火的行为参数（跳数 / 间隔 / 持续 / 每跳基数 / 是否暴击） | [object Object] | TRIGGERS.cinderheart = { dur: 3, ticks: 3, ele: 'fire', total: hz => hz.total * 0.75 * 3 }，地火本身不再暴击 | AbilityData 的 WarriorFlameStrikeGroundFire（pathid 5263）→ SpawnGroundZoneEffect {TriggerCount 3, TriggerInterval 1, Lifetime 3} → DamageEffect {DamageType 1(火), CanCrit false, BaseDamage 0, SourceHitFraction 0.75} | 逆向SO | ✅ | ✓ | [3,3,"fire",2.25,1] |
+| A07 | 护甲 | 敌人的护甲与魔抗是否有真值（决定减伤乘区是否为 1） | [object Object] | ctx.armor / ctx.mr 取 cfg.enemy.armor / .mr，缺省 0（= 不减伤）；界面允许手填 | Enemy.json 76 个对象里**没有任何 Armor / MagicResist / DamageReduction 字段**（字段表：BaseMaxHealth、BaseDamage、BaseMoveSpeed、BaseCritChance、BaseCritDamage、BaseAttackSpeed、BaseDodgeChance、BaseMaxMana、SizeRadius、HighDifficultyHpOverride/DmgOverride、MythicSize、StartingStatus、Abilities、Phases、PlannedXP、EncounterType、IsEncounterBoss、Lane、DropsLoot、SpecialDrops） | 逆向SO | ❔ | ✓ | [0.5,1] |
 
 ## 逐条说明（只列有话说得清的）
 
@@ -111,6 +113,8 @@
 - **E06**（敌方血量）：进本看一次血条总量即可定。难度系数取错会让「打几下能死」和战斗时长偏差，但不影响单跳伤害。
 - **S11**（技能）：Bleeding / Burn / HunterPoison 三个 DoT 的 CanCrit 均为 false，所以「这一发暴击」不放大持续部分。
 - **S12**（技能）：通道是为概率型/资源型/近敌型共用而建的；目前只接了烬心束带一件，另两件（真气层数、近敌数）仍需输入通道。
+- **S13**（技能）：逆向 SO 直出，不再是「按官方文案建模」。
+- **A07**（护甲）：SO 里敌人没有护甲字段，最可能的结论是**怪根本没有护甲/魔抗**（减伤恒 1）。但要先确认高难度覆盖字段（HighDifficultyHpOverride/DmgOverride）不是隐身减伤，故保持 unverified，交用户在游戏里用「物理 vs 元素同一只怪」对比确认。
 
 ## 这份表怎么用
 
