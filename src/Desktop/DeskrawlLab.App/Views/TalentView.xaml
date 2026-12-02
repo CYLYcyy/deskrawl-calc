@@ -44,8 +44,8 @@
       </Grid.ColumnDefinitions>
 
       <Border Grid.Column="0" Style="{StaticResource Card}" Padding="12,10,2,10">
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
-                      Padding="0,0,8,0">
+        <ScrollViewer x:Name="TierScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                      Padding="0,0,8,0" SizeChanged="TierScroll_SizeChanged">
           <StackPanel x:Name="TierWrap"/>
         </ScrollViewer>
       </Border>

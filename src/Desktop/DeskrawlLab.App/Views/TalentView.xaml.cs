@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Media;
 using DeskrawlLab.App.Models;
 using DeskrawlLab.App.Services;
@@ -41,6 +42,7 @@ public partial class TalentView : UserControl
     private string _skillName = "";
     private int _seq;
     private bool _loadedOnce;
+    private int _columns = 3;
 
     public TalentView(LabSession session)
     {
@@ -231,20 +233,42 @@ public partial class TalentView : UserControl
             head.Children.Add(tag);
             block.Children.Add(head);
 
-            var wrap = new WrapPanel();
-            foreach (var node in tier.Nodes) wrap.Children.Add(BuildNodeCard(tier, node));
-            block.Children.Add(wrap);
+            // UniformGrid 按列数均分，比 WrapPanel 稳：不会因为差一个像素就把第三张挤到下一行
+            var grid = new UniformGrid { Columns = _columns, Margin = new Thickness(0, 0, 0, 0) };
+            foreach (var node in tier.Nodes) grid.Children.Add(BuildNodeCard(tier, node));
+            block.Children.Add(grid);
 
             TierWrap.Children.Add(block);
-            _tierUis.Add(new TierUi { Tier = tier, Tag = tag });
+            _tierUis.Add(new TierUi { Tier = tier, Tag = tag, Grid = grid });
         }
+
+        LayoutCards();
     }
+
+    /// <summary>
+    /// 每行放几张卡：卡窄了效果文本挤成一团，宽了旁边留白。
+    /// 这里只算像素，不看任何数值。
+    /// </summary>
+    private void LayoutCards()
+    {
+        var avail = TierScroll.ViewportWidth > 0 ? TierScroll.ViewportWidth : TierScroll.ActualWidth;
+        if (double.IsNaN(avail) || avail <= 0) return;
+
+        var cols = (int)Math.Floor(avail / 230);
+        cols = Math.Max(2, Math.Min(5, cols));
+        if (cols == _columns) return;
+
+        _columns = cols;
+        foreach (var t in _tierUis) t.Grid.Columns = cols;
+    }
+
+    private void TierScroll_SizeChanged(object sender, SizeChangedEventArgs e) => LayoutCards();
 
     private FrameworkElement BuildNodeCard(TalentTierDto tier, TalentNodeDto node)
     {
         var box = new Border
         {
-            Width = 248,
+            HorizontalAlignment = HorizontalAlignment.Stretch,
             Background = (Brush)FindResource("Panel2"),
             BorderBrush = (Brush)FindResource("Line"),
             BorderThickness = new Thickness(1),
@@ -668,5 +692,6 @@ public partial class TalentView : UserControl
     {
         public TalentTierDto Tier = new();
         public TextBlock Tag = null!;
+        public UniformGrid Grid = null!;
     }
 }
