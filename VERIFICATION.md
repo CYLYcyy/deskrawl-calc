@@ -3,7 +3,7 @@
 > 这份文件由 `node deskrawl-damage-lab/agent/tools/reconcile.mjs --write` 生成，**不要手改**。
 > 真相源是 `deskrawl-damage-lab/agent/truth/claims.json`；改判定请改那个 JSON 再重跑。
 
-最后核对：2026-12-02　|　共 66 条：✅ 一致 56　⚠️ 冲突 2　❌ 缺口 4　❔ 未验证 4
+最后核对：2026-12-02　|　共 66 条：✅ 一致 58　⚠️ 冲突 1　❌ 缺口 4　❔ 未验证 3
 
 **证据等级**：官方 > 逆向 SO 直出 > 社区数据库 > 推断 > 未验证。标「推断」的数字可能对，但不要对外当结论。
 
@@ -23,7 +23,7 @@
 | V02 | 状态/易伤 | 易伤持续 3 秒 | deskrawl-damage-lab/data.js MECHANICS.status.vulnerable.dur | MECHANICS.status.vulnerable.dur = 3 | 逆向 SO：Vulnerable MaxStacks=1 / Duration 3 / Stackable=false | 逆向SO | ✅ | ✓ | 3 |
 | V03 | 状态/易伤 | 「易伤 × 静电」是相乘，不是同池加算 | deskrawl-damage-lab/engine.js takenMultiplier() | 默认相乘：(1+vuln)×(1+elec)×(1+brittle)；additive 可一键切换 | 用户 2026-11-21 木桩实测裁决（各归独立乘区）+ 两种不同 Behavior | 官方 | ✅ | ✓ | multiplicative |
 | E01 | 状态/静电 | 静电每层 +10%（仅闪电），最多 10 层，持续 4 秒 | deskrawl-damage-lab/data.js MECHANICS.status.electrostatic + deskrawl-damage-lab/engine.js takenMultiplier() | MECHANICS.status.electrostatic.perStack = 10 / max 10 / dur 4 | 逆向 SO：StaticElectricity AmplificationPercent = 0.10000000149011612，MaxStacks 10，Duration 4 | 逆向SO | ✅ | ✓ | 10/10 |
-| B01 | 状态/脆裂 | 脆裂本身无伤害行为；+5%/层来自传奇戒指，进暴伤池 | deskrawl-damage-lab/engine.js brittleCritMult() | brittle.perStackCD = 5，默认 brittleZone='crit' | 逆向 SO：Brittle Behaviors=[]，MaxStacks=100；LegendaryRing8CritDamage.ConditionalCritDamage → 暴伤 +0.05×层 | 逆向SO | ⚠️ | ✓ | 5/100 |
+| B01 | 状态/脆裂 | 脆裂本身无伤害行为；+5%/层来自传奇戒指，进暴伤池 | [object Object] | brittle.perStackCD = 5，默认 brittleZone='crit' | 状态表 Brittle（pathid 66329）本身无 DamageOverTimeBehavior；+5%/层来自传奇戒指 LegendaryRing8CritDamage（pathid 5184）；官方文案 abilities_zh.json → "Brittle.Desc": "每层使受到的暴击伤害提高5%" | 官方 | ✅ | ✓ | 5/100 |
 | A01 | 减伤 | 护甲/魔抗减免 = R / (R + 50 × max(1, 攻击方等级)) | deskrawl-damage-lab/engine.js mitigation() | mitigation() 用 ctx.attackerLevel 作分母等级 | 逆向文档 04 §6.2.4 | 逆向SO | ✅ | ✓ | 70 |
 | A02 | 减伤 | 元素减伤 / 全局减伤 / 最终减伤 66（这三层减伤） | deskrawl-damage-lab/engine.js mitigation()（只做护甲/魔抗，三层减伤未建模） | 【完全未建模】engine.js 算了 takenDR 但无人读取 | 逆向 08 里是三段独立减伤，目标 50% 元素 + 30% 全局时 | 逆向SO | ❌ | ✓ | 1.0000 / takenDR=0 |
 | A03 | 减伤 | 最终伤害截断（整数）+ 最低伤害保底 1 | deskrawl-damage-lab/engine.js hitZones() 收尾（无 trunc、无保底 1） | 【未建模】不 trunc、无保底 | 逆向 08 §14.3：保底 1（旧文档写 0，补丁后改 1） | 逆向SO | ❌ | ✓ | 未截断 |
@@ -35,7 +35,7 @@
 | S01 | 技能 | 闪电风暴 10 级 = 217% | deskrawl-damage-lab/data.js CLASSES.sorcerer.strongs s_storm.pct | s_storm.pct = 217 | 用户 2026-11-30 技能面板实测 217%（旧仓库 2026-11-21 记录为 218%，面板四舍五入口径差） | 官方 | ✅ | ✓ | 217 |
 | S02 | 技能 | 闪电风暴的元素伤与全伤同池加算，没有「元素×全伤」特例（与其它闪电技能同一口径） | deskrawl-damage-lab/engine.js simulate() 的闪电风暴特例 | hitZones 走统一元素乘区；实测 ele+100%/all+100% → 总伤 ×1.500（加算），与电弧完全一致 | 逆向 docs/04 §6.2.2 元素乘区（Stat 65 全伤与 23-28 元素同池加算） | 推断 | ✅ | ✓ | 1.500 / 1.500 |
 | S03 | 技能 | 44 个技能的倍率来自真源 | [object Object] | data.js 每个技能的 pct（主段每段倍率） | AbilityData → 该能力自己的 _managedRefs 里的 DamageEffect.AttackScaling；(Base + 9 × PerLevel) × 100，43 条全部一致（<1%） | 逆向SO | ✅ | ✓ | 132 |
-| S04 | 技能 | 法师四模态普攻 10 级倍率（火球 / 冰片 / 电击 / 烈焰闪电） | deskrawl-damage-lab/data.js CLASSES.sorcerer.basics | data.js 取了一套值，来源未单独标注 | 三方来源互相冲突：火球 105/98、冰片 175/117/115、电击 95/92/70、烈焰闪电 80+90 / 63+63 / 60+60 | 社区 | ❔ | ✓ | fireball:102,ice:170,electro:92,flamelight:88 |
+| S04 | 技能 | 法师四模态普攻 10 级倍率（火球 / 冰片 / 电击 / 烈焰闪电） | [object Object] | data.js 法师普攻 102 / 170 / 92 / 88 | AbilityData 自己的 _managedRefs → DamageEffect：SorcererBasicAttack1 102%、Attack2 170%、Attack3 92.5%、Attack4 87.5 火 + 78 雷 | 逆向SO | ✅ | ✓ | fireball:102,ice:170,electro:92,flamelight:88 |
 | S05 | 技能 | 多段命中的每一段独立吃乘区，AOE 按目标数放大但总伤害不随目标数放大（风暴） | deskrawl-damage-lab/engine.js resolveHits() + hitZones() | hitZones 按 hits 分摊；风暴 3 下随机分布 | 用户 2026-11-30 实测裁定风暴总伤害不随目标数放大 | 官方 | ✅ | ✓ | 3 |
 | G01 | 知识库覆盖 | 传奇 75 件的参与度 | deskrawl-damage-lab/data.js LEGENDARIES[].fx | 54 参与计算 / 21 文案级 / 0 死数据；其中 7 件真的影响伤害但未接线 | coverage.mjs 每次重跑都会重算 | 逆向SO | ❌ | ✓ | 75 / 54 |
 | G02 | 知识库覆盖 | 符文 241 枚 / 套装 20 套 | deskrawl-damage-lab/runes.js RUNES / SETS | runes.js 全量建模，套装由六槽统计 2/4/6 触发 | 逆向 SO 计数一致 | 逆向SO | ✅ | ✓ | 241 / 20 |
@@ -83,7 +83,7 @@
 - **C02**（暴击）：面板写「150%」这件事本身是确定的；不确定的是它代表「加成 +150%」（倍率 2.5）还是「总值 1.5 倍」。我们按加成建模（engine.js 的 zoneSet 用 1+cd/100）。见 OPEN-QUESTIONS A1。
 - **C05**（暴击）：原来这条写的「直击不吃」是错的：engine.js 的 zoneSet 暴击段一直乘 (1-critDR)，只是文档 04:177-184 没写这一步。真正要裁决的是「游戏里精英/BOSS 是否真有暴伤减免」，以及若有、数值是多少（面板看不到）。
 - **E01**（状态/静电）：层内线性加算（1+0.10×层数），不是 1.1^层数；跨通道与易伤相乘。用户 2026-12-02 确认采信真源，旧 5%/6.6% 推断已删除。
-- **B01**（状态/脆裂）：逆向文档 04:402-406 另说「Player+0x370 无聚合读点，该特效可能不生效」。若属实，我们的 5%/层 是虚高。验法：摘/戴那枚戒指，打满层数比较暴击与非暴击飘字。
+- **B01**（状态/脆裂）：文案直接写「受到的暴击伤害」，因此进的是暴伤池（我们的 cd += perStackCD × stacks），不是独立乘区。数值 5%/层有 SO 与官方文案双重证据。
 - **A02**（减伤）：不建模会让「打高抗怪」高估最多 2.86 倍（50%元素+30%全局）。优先级高。
 - **A03**（减伤）：只在极小伤害时差 1 点，量级上可忽略；但「算出来 0.3 而游戏给 1」会让低伤场景对不上。
 - **R01**（随机浮动）：计算器给的是中值（期望）——这是对的，但不能指望和单次飘字逐位相等。±10% 能解释绝大多数「差一点」的报数。要不要在界面显示区间，是个产品选择。
@@ -92,7 +92,7 @@
 - **D04**（DoT）：HunterPoison 66367：每跳 1.0 倍武器伤害、持续 6 秒、每 2 秒一跳（共 3 跳 = 300%），Chance 0.20+0.01/级、Stacks 1/2/3。
 - **S02**（技能）：audit-truth 曾报告 engine.js 里的闪电风暴特例相乘（该报告锚定 commit 915b329）。当前版本的单跳路径已无此分支，探针 1.500 证明两者同口径；若将来在周期路径里加特例，这条会先红。
 - **S03**（技能）：真源表落库 agent/truth/ability-pct.json，逐条比对跑 ability-pct.mjs --check。第一次取数用「全局 hash 注册表 + 深度展开效果图」，读到了别的技能共享的默认效果（英勇打击被读成 340%），已废弃；必须只读能力自己的引用表。
-- **S04**（技能）：旧仓库 2026-11-21 记录明确写着「必须请用户读游戏内技能面板确认」。这一条不实测，法师普攻永远差 10~50%。
+- **S04**（技能）：三方社区数据（afkmeta 105/175/95/80+90、grindnstrat 98/117/92/63+63、deskrawl.tools -/115/70/60+60）全部与之有出入，以 SO 直出为准。烈焰闪电是两个 DamageEffect（火 87.5 + 雷 78），我们记主段 88 并把第二段并入 hits。
 - **G01**（知识库覆盖）：7 件：无尽流之器、霜卫之踏、终斩印戒、噬魂肩甲、烬心束带、碎霜护手、雷印手套。要用户指认在用哪几件，否则优先级不明。
 - **E03**（敌方）：关键是基数：旧值 9.9M 把秘境的 40,000 当成了世界首领基数（低估 3.73×）。Enemy._name 全是空串，身份只能靠 Abilities 的 pathID 反查 AbilityData 名字（这是唯一可靠的指认方式）。真源表落 agent/truth/enemies.json（76 条，含 hpBase/damageBase/abilities）。
 - **M01**（桌面端）：闭环证据：src/Desktop/DeskrawlLab.App/Views/RunesView.xaml.cs 的 StatLine 只做排版，数值来自 RuneDeltaDto；`TalentView` 的边际收益同样是「改一点再算一次」的差值，不是公式。

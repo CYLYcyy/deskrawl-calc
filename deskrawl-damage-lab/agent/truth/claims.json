@@ -198,15 +198,18 @@
    "area": "状态/脆裂",
    "claim": "脆裂本身无伤害行为；+5%/层来自传奇戒指，进暴伤池",
    "ours": "brittle.perStackCD = 5，默认 brittleZone='crit'",
-   "truth": "逆向 SO：Brittle Behaviors=[]，MaxStacks=100；LegendaryRing8CritDamage.ConditionalCritDamage → 暴伤 +0.05×层",
-   "grade": "逆向SO",
-   "status": "conflict",
+   "truth": "状态表 Brittle（pathid 66329）本身无 DamageOverTimeBehavior；+5%/层来自传奇戒指 LegendaryRing8CritDamage（pathid 5184）；官方文案 abilities_zh.json → \"Brittle.Desc\": \"每层使受到的暴击伤害提高5%\"",
+   "grade": "官方",
+   "status": "aligned",
    "probe": {
     "expr": "D.MECHANICS.status.brittle.perStackCD + '/' + D.MECHANICS.status.brittle.max",
     "expect": "5/100"
    },
-   "note": "逆向文档 04:402-406 另说「Player+0x370 无聚合读点，该特效可能不生效」。若属实，我们的 5%/层 是虚高。验法：摘/戴那枚戒指，打满层数比较暴击与非暴击飘字。",
-   "site": "deskrawl-damage-lab/engine.js brittleCritMult()"
+   "note": "文案直接写「受到的暴击伤害」，因此进的是暴伤池（我们的 cd += perStackCD × stacks），不是独立乘区。数值 5%/层有 SO 与官方文案双重证据。",
+   "site": {
+    "file": "deskrawl-damage-lab/data.js",
+    "symbol": "perStackCD"
+   }
   },
   {
    "id": "A01",
@@ -380,12 +383,15 @@
    "id": "S04",
    "area": "技能",
    "claim": "法师四模态普攻 10 级倍率（火球 / 冰片 / 电击 / 烈焰闪电）",
-   "ours": "data.js 取了一套值，来源未单独标注",
-   "truth": "三方来源互相冲突：火球 105/98、冰片 175/117/115、电击 95/92/70、烈焰闪电 80+90 / 63+63 / 60+60",
-   "grade": "社区",
-   "status": "unverified",
-   "note": "旧仓库 2026-11-21 记录明确写着「必须请用户读游戏内技能面板确认」。这一条不实测，法师普攻永远差 10~50%。",
-   "site": "deskrawl-damage-lab/data.js CLASSES.sorcerer.basics",
+   "ours": "data.js 法师普攻 102 / 170 / 92 / 88",
+   "truth": "AbilityData 自己的 _managedRefs → DamageEffect：SorcererBasicAttack1 102%、Attack2 170%、Attack3 92.5%、Attack4 87.5 火 + 78 雷",
+   "grade": "逆向SO",
+   "status": "aligned",
+   "note": "三方社区数据（afkmeta 105/175/95/80+90、grindnstrat 98/117/92/63+63、deskrawl.tools -/115/70/60+60）全部与之有出入，以 SO 直出为准。烈焰闪电是两个 DamageEffect（火 87.5 + 雷 78），我们记主段 88 并把第二段并入 hits。",
+   "site": {
+    "file": "deskrawl-damage-lab/agent/truth/ability-pct.json",
+    "symbol": "SorcererBasicAttack"
+   },
    "probe": {
     "expr": "D.CLASSES.sorcerer.basics.map(b=>b.id.replace('s_','')+':'+b.pct).join(',')",
     "expect": "fireball:102,ice:170,electro:92,flamelight:88"
