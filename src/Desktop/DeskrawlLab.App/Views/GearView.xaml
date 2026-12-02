@@ -7,13 +7,13 @@
     <!-- 左栏一行装备：整行可点，选中时用 AccentDim 底色，跟导航/技能列表同一套观感 -->
     <Style x:Key="GearRowItem" TargetType="ListBoxItem">
       <Setter Property="Padding" Value="0"/>
-      <Setter Property="Margin" Value="0,1"/>
+      <Setter Property="Margin" Value="0,0"/>
       <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ListBoxItem">
             <Border x:Name="Row" Background="Transparent" BorderBrush="Transparent" BorderThickness="1"
-                    CornerRadius="6" Padding="8,6">
+                    CornerRadius="6" Padding="8,4">
               <ContentPresenter/>
             </Border>
             <ControlTemplate.Triggers>

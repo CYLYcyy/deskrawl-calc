@@ -2949,7 +2949,7 @@
     const hc = $('#hsCrit');
     if (hc && document.activeElement !== hc) hc.value = String(state.singleCrit == null ? -1 : state.singleCrit);
     const badge = $('#dmTaken');
-    if (badge) { badge.textContent = '受击乘区 · 相乘（已定论）'; badge.className = 'badge good'; }
+    if (badge) { badge.textContent = '易伤 ×1.3 · 静电 ×(1+10%/层) · 相乘'; badge.className = 'badge good'; }
     if (single) renderDamageSingle(); else renderDamageCycle();
     renderDamagePerHit();
   }

@@ -307,6 +307,15 @@ select option{background:#12100d}
 .seg button:last-child{border-right:0}
 .seg button.on{background:rgba(201,162,77,.12);color:var(--gold2)}
 
+/* 口径二选一 ：全站最容易被误读的开关，所以给它两层信息 —— 大字是口径名，小字是这一口径在算什么 */
+.seg.rich{background:#0b0906;border-color:var(--line2);width:max-content;max-width:100%}
+.seg.rich button{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:6px 14px;line-height:1.35}
+.seg.rich button b{font-weight:600;font-size:12px;letter-spacing:.4px;color:var(--muted)}
+.seg.rich button i{font-style:normal;font-size:9px;letter-spacing:.3px;color:#6d6353;white-space:nowrap}
+.seg.rich button.on{background:linear-gradient(150deg,#241b0f,#14100a)}
+.seg.rich button.on b{color:var(--gold2)}
+.seg.rich button.on i{color:#9a8a68}
+
 .classcards{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:16px}
 .classcard{border:1px solid var(--line);background:linear-gradient(180deg,#15110e,#0e0c0a);padding:12px 8px;text-align:center;cursor:pointer;transition:.18s;position:relative}
 .classcard:hover{border-color:var(--line2);transform:translateY(-1px)}
@@ -777,7 +786,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .eq-slot .es-aff i.sub{color:#8a8071}
 .eq-slot .es-aff i.more{color:var(--dim);justify-content:flex-start}
 .eq-slot .es-empty{font-size:9.5px;color:var(--dim);line-height:1.6;margin-top:2px}
-.eq-slot .es-badge{position:absolute;right:7px;bottom:6px;font-size:8.5px;letter-spacing:.6px;color:#d8b766;border:1px solid #5c4826;background:#1b1509;padding:0 4px;line-height:1.5}
+.eq-slot .es-badge{align-self:flex-end;margin-top:auto;font-size:8.5px;letter-spacing:.6px;color:#d8b766;border:1px solid #5c4826;background:#1b1509;padding:0 4px;line-height:1.5}
 .eq-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:10px 12px;
   margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
 .eq-totals span{display:flex;flex-direction:column;gap:1px;font-size:9px;letter-spacing:1px;color:#6d6353}
@@ -931,7 +940,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .minion[data-rar="传说"] .rar,.legrow .lc.official{background:rgba(201,162,77,.15);color:#e2c78d}
 .minion[data-rar="稀有"] .rar,.legrow .lc.modeled{background:rgba(95,143,196,.16);color:#8fb2d8}
 .legrow .lc.none{background:rgba(255,255,255,.04);color:#6b6255}
-.eq-slot .es-badge{position:absolute;right:6px;bottom:5px;background:rgba(201,162,77,.16);color:#e8cd8a}
+.eq-slot .es-badge{align-self:flex-end;margin-top:auto;background:rgba(201,162,77,.16);color:#e8cd8a}
 
 /* 天赋等级徽章：按「再投 1 点的秒伤增量」分档，扫一眼就知道点哪 */
 .tal .n{align-items:center;gap:5px}
@@ -2012,9 +2021,9 @@ tr:hover td{background:rgba(201,162,77,.045)}
     <div class="panel" style="margin-bottom:16px">
       <div class="ph">
         <h3>计算口径</h3>
-        <div class="seg" id="dmScope" style="max-width:330px;margin-left:auto">
-          <button data-dm="cycle" class="on">每秒平均（周期）</button>
-          <button data-dm="single">这一发（单跳）</button>
+        <div class="seg rich" id="dmScope" style="margin-left:auto">
+          <button data-dm="cycle" class="on"><b>周期 DPS</b><i>每秒平均 · 按场景加权</i></button>
+          <button data-dm="single"><b>单跳</b><i>这一发 · 瞬时状态 0/1</i></button>
         </div>
       </div>
       <div class="pb" style="padding:12px 16px">
@@ -2035,12 +2044,11 @@ tr:hover td{background:rgba(201,162,77,.045)}
               <div class="field"><label>看哪个技能</label><div class="val">
                 <button type="button" class="psel" id="dmSkillBtn" aria-haspopup="dialog" title="点开按普攻 / 强力 / 特殊分组挑选">—</button>
               </div></div>
-              <div class="field" title="静电层数：仅闪电伤害，1.0.5 真源每层 +10%，最多 10 层；与易伤加算进同一括号"><label>静电层数（0–10）</label><div class="val">
+              <div class="field" title="静电层数：仅闪电伤害，1.0.5 真源每层 +10%，最多 10 层，层内线性加算（不是逐层连乘）"><label>静电层数（0–10）</label><div class="val">
                 <input type="number" id="dmElectro" min="0" max="10" step="1" style="width:64px">
                 <button class="btn ghost" id="dmElectroAuto" style="padding:3px 8px;font-size:10.5px">自动</button>
               </div></div>
-              <div class="field"><label>静电 × 易伤结构</label><div class="val"><span class="badge" id="dmTaken">—</span>
-                <button class="btn ghost" data-open-pending style="padding:3px 8px;font-size:10.5px">裁决</button>
+              <div class="field" title="已定论，不再作为未决项：易伤 +30% 与静电各自成乘区，彼此相乘"><label>受击乘区</label><div class="val"><span class="badge good" id="dmTaken">易伤 ×1.3 · 静电 ×(1+10%/层) · 相乘</span>
               </div></div>
               <div class="field"><label>这一发是否暴击</label><div class="val"><select id="hsCrit" style="max-width:170px">
                 <option value="-1">未判定（用暴击期望）</option>
@@ -11185,7 +11193,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.2.0","gameDate":"2026-12-01","dataDat
     const hc = $('#hsCrit');
     if (hc && document.activeElement !== hc) hc.value = String(state.singleCrit == null ? -1 : state.singleCrit);
     const badge = $('#dmTaken');
-    if (badge) { badge.textContent = '受击乘区 · 相乘（已定论）'; badge.className = 'badge good'; }
+    if (badge) { badge.textContent = '易伤 ×1.3 · 静电 ×(1+10%/层) · 相乘'; badge.className = 'badge good'; }
     if (single) renderDamageSingle(); else renderDamageCycle();
     renderDamagePerHit();
   }
