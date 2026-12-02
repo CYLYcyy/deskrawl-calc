@@ -1380,7 +1380,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const agg = r.agg;
     $('#mWd').textContent = Math.round(agg.weaponDamage);
     $('#mAttr').textContent = (1 + (agg.str + agg.dex + agg.int) / 100).toFixed(2) + '×';
-    $('#mCrit').textContent = (1 + (agg.cc / 100) * (agg.cd / 100) * (1 - (agg.critDR || 0))).toFixed(2) + '×';
+    $('#mCrit').textContent = (1 + (agg.cc / 100) * Math.max(0, agg.cd / 100 - 1) * (1 - (agg.critDR || 0))).toFixed(2) + '×';
     $('#mDot').textContent = r.total ? ((r.dotDmg / r.total) * 100).toFixed(1) + '%' : '—';
     const strongAb = AB(state.skills.strong) || {};
     const basicAb = AB(state.skills.basic) || {};

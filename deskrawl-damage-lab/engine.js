@@ -796,6 +796,17 @@ window.Engine = (function () {
     return 1;
   }
 
+  /* 暴伤口径（2026-12-02 用户实拍裁决）：
+     面板「暴击伤害 150%」是**总倍率**，不是加成——32 级裸装武僧面板 150%，暴击跳字 ÷ 白字 = 1.5。
+     所以倍率 = cd/100，超过 1.0 的部分才是加成；旧实现写成 1 + cd/100 = 2.5×，整整高了 1.0。
+     目标暴伤减免只作用在「加成」那一段上（暴击段被削，白字段不动）。 */
+  function critTotal(cd, critDR) {
+    return 1 + Math.max(0, cd / 100 - 1) * (1 - (critDR || 0));
+  }
+  function critExpected(cc, cd, critDR) {
+    return 1 + (Math.min(100, cc) / 100) * (critTotal(cd, critDR) - 1);
+  }
+
   /* 单元素部分的乘区集合 */
   function zoneSet(agg, ab, ctx, ele, pct) {
     const s = stateOf(ctx);
@@ -808,10 +819,10 @@ window.Engine = (function () {
     const critName = s.mode === 'instant' && s.critHit === 1 ? '这一发暴击'
       : s.mode === 'instant' && s.critHit === 0 ? '这一发未暴击' : '暴击期望';
     const crit = s.critHit === 1
-      ? 1 + (cd / 100) * bcrit * (1 - (agg.critDR || 0))
+      ? critTotal(cd, agg.critDR)
       : s.critHit === 0
         ? 1
-        : 1 + (cc / 100) * (cd / 100) * bcrit * (1 - (agg.critDR || 0));
+        : 1 + (cc / 100) * (critTotal(cd, agg.critDR) - 1);
     const attr = 1 + attrOf(agg) / 100;
     const eleM = eleMultOf(agg, ele);
     const vs = vsMultiplier(agg, ctx);
@@ -828,8 +839,9 @@ window.Engine = (function () {
         { id: 'attr', name: '主属性', mult: attr, value: attr, note: '1 + 主属性/100' },
         { id: 'element', name: '元素 + 全伤', mult: eleM, value: eleM, note: '加算：1 + 元素伤% + 全伤%' },
         { id: 'crit', name: critName, mult: crit, value: crit, note: s.mode === 'instant' && s.critHit != null
-          ? (s.critHit === 1 ? '命中瞬间暴击：1 + 暴伤×脆裂×(1−暴伤减免)' : '命中瞬间未暴击：不乘暴击区')
-          : '1 + 暴率×(暴伤+脆裂' + ((s.brittleStacks||0) && (s.brittleZone||'crit')==='crit' ? '+' + (MED.status.brittle.perStackCD*s.brittleStacks).toFixed(0) : '0') + ')×(1-暴伤减免)｜' + cc.toFixed(1) + '% / ' + cd.toFixed(0) + '%' },
+          ? (s.critHit === 1 ? '命中瞬间暴击：1 + (暴伤−100%)×(1−暴伤减免)' : '命中瞬间未暴击：不乘暴击区')
+          : '1 + 暴率×(暴伤−100%)×(1−暴伤减免)｜' + cc.toFixed(1) + '% / ' + cd.toFixed(0) + '%'
+            + ((s.brittleStacks || 0) && (s.brittleZone || 'crit') === 'crit' ? '（暴伤含脆裂 +' + (MED.status.brittle.perStackCD * s.brittleStacks).toFixed(0) + '%）' : '') },
         { id: 'vs', name: '条件伤', mult: vs, value: vs, note: '对精英/健康/减速等，内部加算' },
         { id: 'type', name: '类型伤', mult: type, value: type, note: '普通/强力/特殊' },
         { id: 'abilityMod', name: '技能专属加成', mult: abm, value: abm, note: '只作用于该技能' },
@@ -890,9 +902,9 @@ window.Engine = (function () {
       const st = stateOf(ctx);
       const cc = Math.min(MED.caps.cc, agg.cc + (agg.ccEle[dot.ele] || 0));
       const cd = agg.cd + (agg.cdEle[dot.ele] || 0);
-      const crit = st.mode === 'instant' && st.critHit === 1 ? 1 + (cd / 100) * (1 - (ctx.critDR || 0))
+      const crit = st.mode === 'instant' && st.critHit === 1 ? critTotal(cd, ctx.critDR)
         : st.mode === 'instant' && st.critHit === 0 ? 1
-          : 1 + (cc / 100) * (cd / 100) * (1 - (ctx.critDR || 0));
+          : critExpected(cc, cd, ctx.critDR);
       d *= crit;
     }
     /* 叠层：真源 max(1, 叠层) 相乘，叠层 = min(MaxStacks, 施放频率 × 持续)。 */

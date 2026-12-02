@@ -78,19 +78,20 @@
   {
    "id": "C02",
    "area": "暴击",
-   "claim": "基础暴击伤害 150%，即暴击超额部分 0.5",
-   "ours": "crit 区 = 1 + C×(0.5+CD)，CD 为额外暴伤",
-   "truth": "150% 基础暴伤",
-   "grade": "社区",
-   "status": "unverified",
+   "claim": "面板「暴击伤害」是总倍率：150% = 暴击打出 1.5 倍（超额 0.5），不是 +150%",
+   "ours": "agg.cd 存面板总值（BASE_GEAR.cd = 150），暴击倍率 = 1 + (cd − 100)/100",
+   "truth": "用户 2026-12-02 实拍：32 级裸装武僧面板「暴击伤害 150%」；旧仓库 2026-11-21 的「基础暴击伤害 150%，超额部分 0.5」与此一致",
+   "grade": "官方",
+   "status": "aligned",
    "probe": {
-    "expr": "E.BASE_GEAR.cd",
-    "expect": 150,
-    "tol": 1e-9,
-    "note": "BASE_GEAR 里存的是百分数 150"
+    "expr": "(() => { const mk = (over) => ({ classKey:'warrior', gear:Object.assign({}, E.BASE_GEAR, {main:616, dps:200, speed:1}, over||{}), element:'physical', primaryType:'strength', legendaries:[], skills:{}, talents:{}, enemy:{} }); const a = E.singleShot(mk(),'w_val',{states:{},critHit:0}); const b = E.singleShot(mk(),'w_val',{states:{},critHit:1}); return [Math.round(b.hz.total / a.hz.total * 1000) / 1000]; })()",
+    "expect": [
+     1.5
+    ],
+    "note": "裸装暴伤 150% → 暴击正好 1.5 倍"
    },
    "site": "deskrawl-damage-lab/engine.js BASE_GEAR.cd / deskrawl-damage-lab/engine.js hitZones() 暴击段",
-   "note": "面板写「150%」这件事本身是确定的；不确定的是它代表「加成 +150%」（倍率 2.5）还是「总值 1.5 倍」。我们按加成建模（engine.js 的 zoneSet 用 1+cd/100）。见 OPEN-QUESTIONS A1。"
+   "note": "2026-12-02 用户面板实拍裁决：面板值是总倍率。旧实现按 1 + cd/100 算成 2.5 倍，整条暴击区高估。"
   },
   {
    "id": "C03",
@@ -124,7 +125,7 @@
    "id": "C05",
    "area": "暴击",
    "claim": "直击的暴击段是否吃「目标暴伤减免」",
-   "ours": "吃。zoneSet 的暴击段乘 (1-clamp01(目标 critDR))，与 DoT 段同一写法；实测 critDR 0.2 时暴击那一发 = 不减免的 0.880",
+   "ours": "吃。暴击段 = 1 + (暴伤−100%)×(1−目标暴伤减免)；critDR 0.2 时暴击那一发 = 不减免的 0.933（被削掉的是 50% 加成里的 20%）",
    "truth": "官方文档 04:177-184 直击段无此步，04:287 只对 DoT 写",
    "grade": "逆向SO",
    "status": "conflict",
@@ -132,7 +133,7 @@
    "site": "deskrawl-damage-lab/engine.js hitZones() 的 crit 段（只乘 1-critDR）",
    "probe": {
     "expr": "(()=>{const mk=(g,en)=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},g||{}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:en||{},takenMode:'multiplicative'});\n    const a=E.singleShot(mk({},{}),'w_val',{states:{},critHit:1}).hz.total;\n    const b=E.singleShot(mk({},{critDR:0.2}),'w_val',{states:{},critHit:1}).hz.total;\n    return (b/a).toFixed(3)})()",
-    "expect": "0.880",
+    "expect": "0.933",
     "tol": 0.001
    }
   },
@@ -830,16 +831,20 @@
   {
    "id": "C07",
    "area": "暴击",
-   "claim": "暴击倍率 = 1 + 暴伤%（暴伤是「加成」不是「总值」）：50% 暴击率、200% 暴伤时，期望是白字的 2.00 倍",
-   "ours": "hitZones: 暴击 1+cd/100，期望 1+cc/100×cd/100；cd=200 → 暴击 ×3.00、期望 ×2.00",
-   "truth": "逆向 docs/04 §6.2.3「面板 381.2% 暴伤 → 暴击时 ×4.812」——倍率 = 1 + 面板加成",
+   "claim": "暴击期望 = 1 + 暴率 × (暴伤总值 − 100%)",
+   "ours": "critExpected(cc, cd) = 1 + min(100, cc)/100 × max(0, cd/100 − 1)",
+   "truth": "面板暴伤是总倍率（C02），所以暴击带来的增量是 cd − 100%；50% 暴率 + 200% 暴伤 → 期望 1.5 倍",
    "grade": "逆向SO",
    "status": "aligned",
    "probe": {
-    "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n    const mk2=(o)=>{const c=mk(o);c.gear=Object.assign({},c.gear,{cc:50,cd:200});return c};\n    const w=E.singleShot(mk2({}),'w_val',{states:{},critHit:0}).hz.total;\n    const e=E.singleShot(mk2({}),'w_val',{states:{}}).hz.total;\n    return (e/w).toFixed(3)})()",
-    "expect": "2.000"
+    "expr": "(() => { const mk = (over) => ({ classKey:'warrior', gear:Object.assign({}, E.BASE_GEAR, {main:616, dps:200, speed:1}, over||{}), element:'physical', primaryType:'strength', legendaries:[], skills:{}, talents:{}, enemy:{} }); const a = E.singleShot(mk({cc:50, cd:200}),'w_val',{states:{},critHit:0}); const b = E.singleShot(mk({cc:50, cd:200}),'w_val',{states:{},critHit:1}); const e = E.singleShot(mk({cc:50, cd:200}),'w_val',{states:{}}); return [Math.round(b.hz.total / a.hz.total * 1000) / 1000, Math.round(e.hz.total / a.hz.total * 1000) / 1000]; })()",
+    "expect": [
+     2,
+     1.5
+    ],
+    "note": "暴击峰值 2 倍；期望 1 + 0.5×(2−1) = 1.5"
    },
-   "note": "语义仍需游戏内确认：若面板 150% 指的是「暴击打 1.5 倍」而非「+150% 加成」，则我们要把 cd 整体减 100。已列入 OPEN-QUESTIONS。",
+   "note": "2026-12-02 随 C02 改口径：峰值倍率 = cd/100，期望增量 = cd/100 − 1。",
    "site": "deskrawl-damage-lab/engine.js hitZones() 的 crit 段"
   },
   {
@@ -1023,7 +1028,7 @@
      2.25,
      0,
      0
-   ],
+    ],
     "note": "倍率 2.25（0.75×3 跳）、不勾则 inactive、且勾与不勾的「这一发」完全相同"
    },
    "site": {
@@ -1048,7 +1053,7 @@
      "fire",
      2.25,
      1
-   ],
+    ],
     "note": "2.25 = SourceHitFraction 0.75 × 3 跳；CanCrit false 所以不叠暴击"
    },
    "site": {
@@ -1070,7 +1075,7 @@
     "expect": [
      0.5,
      1
-   ],
+    ],
     "note": "缺省 armor=0 → 无减伤；手填 3500 时伤害恰好减半（公式自洽）"
    },
    "site": {
@@ -1078,6 +1083,28 @@
     "symbol": "mitigation"
    },
    "note": "SO 里敌人没有护甲字段，最可能的结论是**怪根本没有护甲/魔抗**（减伤恒 1）。但要先确认高难度覆盖字段（HighDifficultyHpOverride/DmgOverride）不是隐身减伤，故保持 unverified，交用户在游戏里用「物理 vs 元素同一只怪」对比确认。"
+  },
+  {
+   "id": "P03",
+   "area": "面板",
+   "claim": "非装备来源的面板加成（巅峰 / 难度 / 世界词条）没有建模",
+   "ours": "aggregate 只由 BASE_GEAR + 12 件装备 + 符文 + 天赋 + 宝石 + 药水构成，没有「巅峰点」这一层",
+   "truth": "用户 2026-12-02 实拍：32 级武僧、不穿装备、巅峰 59 点，面板仍有 敏捷 17 / 暴击率 5% / 暴击伤害 150% / 攻速加成 24% / 物理伤害 105% / 最大生命 596 / 闪避 5% / 掉落与经验 +100~150%",
+   "grade": "官方",
+   "status": "gap",
+   "probe": {
+    "expr": "(() => { const a = E.aggregate({ classKey:'monk', element:'physical', primaryType:'dexterity', legendaries:[], runes:[], gems:[], skills:{}, talents:{}, gear:Object.assign({}, E.BASE_GEAR), enemy:{} }); return [a.dex, a.physical]; })()",
+    "expect": [
+     0,
+     0
+    ],
+    "note": "裸装 + 无巅峰时我们的主属性与元素伤都是 0，而游戏裸装面板是 敏捷 17 / 物理伤害 105%"
+   },
+   "site": {
+    "file": "deskrawl-damage-lab/engine.js",
+    "symbol": "aggregate"
+   },
+   "note": "装备之外还有一层加成来源（巅峰 59 点最可能），我们完全没建模。影响裸装/低配角色的绝对值；满装时被装备淹没，但仍是系统性缺口。"
   }
  ]
 }

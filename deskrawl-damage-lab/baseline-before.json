@@ -2,22 +2,22 @@
   "version": "1.2.0",
   "classes": {
     "warrior": {
-      "dps": 128915.751667,
+      "dps": 105617.724257,
       "cycle": 0.531532,
       "casts": 112,
       "breakdown": {
         "w_val": {
-          "dmg": 464383.308626,
+          "dmg": 380458.614296,
           "hits": 79,
           "casts": 79
         },
         "w_flame": {
-          "dmg": 7241555.002429,
+          "dmg": 5932840.242954,
           "hits": 112,
           "casts": 112
         },
         "w_hook": {
-          "dmg": 29006.788945,
+          "dmg": 23764.598172,
           "hits": 6,
           "casts": 6
         },
@@ -29,17 +29,17 @@
       }
     },
     "sorcerer": {
-      "dps": 78216.323141,
+      "dps": 64344.005243,
       "cycle": 1.978333,
       "casts": 31,
       "breakdown": {
         "s_electro": {
-          "dmg": 767851.624616,
+          "dmg": 629083.258721,
           "hits": 79,
           "casts": 79
         },
         "s_storm": {
-          "dmg": 3837757.917648,
+          "dmg": 3144187.209639,
           "hits": 93,
           "casts": 31
         },
@@ -56,49 +56,49 @@
       }
     },
     "hunter": {
-      "dps": 40023.745541,
+      "dps": 33269.01522,
       "cycle": 2.312,
       "casts": 26,
       "breakdown": {
         "h_poison": {
-          "dmg": 672167.99783,
+          "dmg": 568634.730058,
           "hits": 79,
           "casts": 79
         },
         "h_steady": {
-          "dmg": 1592077.165975,
+          "dmg": 1304352.376944,
           "hits": 26,
           "casts": 26
         },
         "h_trap": {
-          "dmg": 96927.577883,
+          "dmg": 90176.271584,
           "hits": 2,
           "casts": 2
         },
         "h_shock": {
-          "dmg": 40251.990779,
+          "dmg": 32977.534614,
           "hits": 3,
           "casts": 3
         }
       }
     },
     "monk": {
-      "dps": 97833.889839,
+      "dps": 80153.066374,
       "cycle": 1.826563,
       "casts": 33,
       "breakdown": {
         "m_fist": {
-          "dmg": 1063966.82103,
+          "dmg": 871683.660603,
           "hits": 132,
           "casts": 132
         },
         "m_judgment": {
-          "dmg": 4637029.33769,
+          "dmg": 3799011.987505,
           "hits": 33,
           "casts": 33
         },
         "m_orbs": {
-          "dmg": 169037.231616,
+          "dmg": 138488.334336,
           "hits": 16,
           "casts": 4
         },
@@ -123,13 +123,13 @@
       "extraElement": null,
       "splash": null,
       "hits": 8,
-      "perHit": 26443.888923,
-      "total": 211551.111383,
+      "perHit": 21664.872852,
+      "total": 173318.98282,
       "parts": [
         {
           "ele": "physical",
           "pct": 145,
-          "value": 26443.888923
+          "value": 21664.872852
         }
       ]
     },
@@ -142,13 +142,13 @@
       "extraElement": null,
       "splash": null,
       "hits": 3,
-      "perHit": 23161.199263,
-      "total": 69483.59779,
+      "perHit": 18975.44036,
+      "total": 56926.321081,
       "parts": [
         {
           "ele": "physical",
           "pct": 127,
-          "value": 23161.199263
+          "value": 18975.44036
         }
       ]
     },
@@ -164,18 +164,18 @@
       },
       "splash": null,
       "hits": 1,
-      "perHit": 38440.729958,
-      "total": 38440.729958,
+      "perHit": 34735.310438,
+      "total": 34735.310438,
       "parts": [
         {
           "ele": "lightning",
           "pct": 88,
-          "value": 30335.323392
+          "value": 28094.736384
         },
         {
           "ele": "fire",
           "pct": 80,
-          "value": 8105.406566
+          "value": 6640.574054
         }
       ]
     },
@@ -191,13 +191,13 @@
       "extraElement": null,
       "splash": null,
       "hits": 6,
-      "perHit": 15136.846763,
-      "total": 90821.080577,
+      "perHit": 12401.272047,
+      "total": 74407.63228,
       "parts": [
         {
           "ele": "cold",
           "pct": 83,
-          "value": 15136.846763
+          "value": 12401.272047
         }
       ]
     },
@@ -210,13 +210,13 @@
       "extraElement": null,
       "splash": null,
       "hits": 3,
-      "perHit": 134647.46951,
-      "total": 403942.408531,
+      "perHit": 124702.318541,
+      "total": 374106.955622,
       "parts": [
         {
           "ele": "lightning",
           "pct": 217,
-          "value": 134647.46951
+          "value": 124702.318541
         }
       ]
     },
@@ -232,13 +232,13 @@
       "extraElement": null,
       "splash": null,
       "hits": 6,
-      "perHit": 14224.988524,
-      "total": 85349.931144,
+      "perHit": 11654.207465,
+      "total": 69925.244793,
       "parts": [
         {
           "ele": "cold",
           "pct": 78,
-          "value": 14224.988524
+          "value": 11654.207465
         }
       ]
     },
@@ -251,13 +251,13 @@
       "extraElement": null,
       "splash": null,
       "hits": 8,
-      "perHit": 23440.931712,
-      "total": 187527.453696,
+      "perHit": 21709.569024,
+      "total": 173676.552192,
       "parts": [
         {
           "ele": "lightning",
           "pct": 68,
-          "value": 23440.931712
+          "value": 21709.569024
         }
       ]
     },
@@ -270,13 +270,13 @@
       "extraElement": null,
       "splash": null,
       "hits": 3,
-      "perHit": 22796.455968,
-      "total": 68389.367904,
+      "perHit": 18676.614528,
+      "total": 56029.843584,
       "parts": [
         {
           "ele": "physical",
           "pct": 117,
-          "value": 22796.455968
+          "value": 18676.614528
         }
       ]
     },
@@ -289,13 +289,13 @@
       "extraElement": null,
       "splash": null,
       "hits": 2,
-      "perHit": 17146.052352,
-      "total": 34292.104704,
+      "perHit": 14047.368192,
+      "total": 28094.736384,
       "parts": [
         {
           "ele": "physical",
           "pct": 88,
-          "value": 17146.052352
+          "value": 14047.368192
         }
       ]
     },
@@ -311,13 +311,13 @@
       "extraElement": null,
       "splash": null,
       "hits": 8,
-      "perHit": 20692.167725,
-      "total": 165537.341798,
+      "perHit": 16952.619341,
+      "total": 135620.954726,
       "parts": [
         {
           "ele": "physical",
           "pct": 59,
-          "value": 20692.167725
+          "value": 16952.619341
         }
       ]
     },
@@ -330,13 +330,13 @@
       "extraElement": null,
       "splash": null,
       "hits": 6,
-      "perHit": 20770.104326,
-      "total": 124620.625958,
+      "perHit": 17016.471014,
+      "total": 102098.826086,
       "parts": [
         {
           "ele": "arcane",
           "pct": 205,
-          "value": 20770.104326
+          "value": 17016.471014
         }
       ]
     },
@@ -352,13 +352,13 @@
         "pct": 140
       },
       "hits": 1,
-      "perHit": 315211.58761,
-      "total": 315211.58761,
+      "perHit": 291929.851699,
+      "total": 291929.851699,
       "parts": [
         {
           "ele": "lightning",
           "pct": 508,
-          "value": 315211.58761
+          "value": 291929.851699
         }
       ]
     },
@@ -371,13 +371,13 @@
       "extraElement": null,
       "splash": null,
       "hits": 2,
-      "perHit": 16778.191592,
-      "total": 33556.383185,
+      "perHit": 13745.988293,
+      "total": 27491.976585,
       "parts": [
         {
           "ele": "physical",
           "pct": 92,
-          "value": 16778.191592
+          "value": 13745.988293
         }
       ]
     },
@@ -390,13 +390,13 @@
       "extraElement": null,
       "splash": null,
       "hits": 4,
-      "perHit": 34471.9584,
-      "total": 137887.8336,
+      "perHit": 31925.8368,
+      "total": 127703.3472,
       "parts": [
         {
           "ele": "lightning",
           "pct": 100,
-          "value": 34471.9584
+          "value": 31925.8368
         }
       ]
     }
@@ -404,73 +404,73 @@
   "singleHitWarm": {
     "w_whirl": {
       "hits": 8,
-      "total": 211551.111383
+      "total": 173318.98282
     },
     "w_rend": {
       "hits": 3,
-      "total": 69483.59779
+      "total": 56926.321081
     },
     "s_flamelight": {
       "hits": 1,
-      "total": 38440.729958
+      "total": 34735.310438
     },
     "s_icemeteor": {
       "hits": 6,
-      "total": 90821.080577
+      "total": 74407.63228
     },
     "s_storm": {
       "hits": 3,
-      "total": 403942.408531
+      "total": 374106.955622
     },
     "s_frostbeam": {
       "hits": 6,
-      "total": 85349.931144
+      "total": 69925.244793
     },
     "s_cloud": {
       "hits": 8,
-      "total": 187527.453696
+      "total": 173676.552192
     },
     "h_knife": {
       "hits": 3,
-      "total": 68389.367904
+      "total": 56029.843584
     },
     "h_twin": {
       "hits": 2,
-      "total": 34292.104704
+      "total": 28094.736384
     },
     "h_rapid": {
       "hits": 8,
-      "total": 165537.341798
+      "total": 135620.954726
     },
     "h_arrowstorm": {
       "hits": 6,
-      "total": 124620.625958
+      "total": 102098.826086
     },
     "m_judgment": {
       "hits": 1,
-      "total": 315211.58761
+      "total": 291929.851699
     },
     "m_staff": {
       "hits": 2,
-      "total": 33556.383185
+      "total": 27491.976585
     },
     "m_orbs": {
       "hits": 4,
-      "total": 137887.8336
+      "total": 127703.3472
     }
   },
   "multiTarget": {
     "s_storm": {
       "1": {
-        "dps": 28886.349918,
+        "dps": 23665.925234,
         "casts": 14
       },
       "2": {
-        "dps": 28886.349918,
+        "dps": 23665.925234,
         "casts": 14
       },
       "3": {
-        "dps": 28886.349918,
+        "dps": 23665.925234,
         "casts": 14
       }
     },
@@ -504,7 +504,7 @@
     }
   },
   "metadata": {
-    "createdAt": "2026-12-01T13:35:19.128Z",
+    "createdAt": "2026-12-02T11:58:20.725Z",
     "dt": 0.05,
     "duration": 60,
     "note": "冷启动单跳使用独立 vm 上下文，避免 _prep 全局副作用；预热后为同上下文 simulate 后再查。"
