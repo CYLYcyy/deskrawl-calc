@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     private AllSkillsView? _all;
     private GearView? _gear;
     private RunesView? _runes;
+    private TalentView? _talent;
     private AboutView? _about;
 
     public MainWindow()
@@ -46,6 +47,7 @@ public partial class MainWindow : Window
             _all = new AllSkillsView(_session);
             _gear = new GearView(_session);
             _runes = new RunesView(_session);
+            _talent = new TalentView(_session);
             _about = new AboutView(_session);
             Splash.Visibility = Visibility.Collapsed;
             ShowPage(StartPage());
@@ -60,7 +62,8 @@ public partial class MainWindow : Window
         NavAll.Checked += (_, _) => ShowPage(1);
         NavGear.Checked += (_, _) => ShowPage(2);
         NavRunes.Checked += (_, _) => ShowPage(3);
-        NavAbout.Checked += (_, _) => ShowPage(4);
+        NavTalent.Checked += (_, _) => ShowPage(4);
+        NavAbout.Checked += (_, _) => ShowPage(5);
 
         // --shot=<png> ：把窗口自己渲染成图片再退出。
         // 为什么不用屏幕截图：这台机器上常有别的窗口盖在前面，CopyFromScreen 抓到的是别人的界面；
@@ -106,13 +109,15 @@ public partial class MainWindow : Window
             1 => _all,
             2 => _gear,
             3 => _runes,
-            4 => _about,
+            4 => _talent,
+            5 => _about,
             _ => _single
         };
         if (i == 1) NavAll.IsChecked = true;
         else if (i == 2) NavGear.IsChecked = true;
         else if (i == 3) NavRunes.IsChecked = true;
-        else if (i == 4) NavAbout.IsChecked = true;
+        else if (i == 4) NavTalent.IsChecked = true;
+        else if (i == 5) NavAbout.IsChecked = true;
         else NavSingle.IsChecked = true;
         if (i == 3) _ = _runes?.LoadAsync();
     }
@@ -123,7 +128,7 @@ public partial class MainWindow : Window
         foreach (var a in Environment.GetCommandLineArgs())
         {
             if (a.StartsWith("--page=", StringComparison.OrdinalIgnoreCase)
-                && int.TryParse(a.Substring(7), out var n) && n >= 0 && n <= 4)
+                && int.TryParse(a.Substring(7), out var n) && n >= 0 && n <= 5)
                 return n;
         }
         return 0;

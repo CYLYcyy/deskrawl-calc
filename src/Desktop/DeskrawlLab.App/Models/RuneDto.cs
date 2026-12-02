@@ -54,6 +54,6 @@ public sealed class RuneTierDto
 /// <summary>推进到引擎的六槽符文：{ id, level }[]。</summary>
 public sealed class RunePickDto
 {
-    public string Id { get; set; } = "";
-    public int Level { get; set; } = 1;
+    [System.Text.Json.Serialization.JsonPropertyName("id")] public string Id { get; set; } = "";
+    [System.Text.Json.Serialization.JsonPropertyName("level")] public int Level { get; set; } = 1;
 }

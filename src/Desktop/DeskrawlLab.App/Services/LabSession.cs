@@ -34,6 +34,10 @@ public sealed class LabSession
     public void SetExtra(string key, object? value)
     {
         if (value == null) Extras.Remove(key); else Extras[key] = value;
+        // 面板通道（存档导入的实测面板）与装备页（公式生成的 gearBuild）互斥：
+        // 桥里 gearPanel 优先，所以用户一动装备页就必须把导入面板清掉，
+        // 否则他会「改了装备但数字不变」，看起来像 bug。
+        if (key == "gearBuild" && value != null) Extras.Remove("gearPanel");
         Notify();
     }
 
@@ -133,7 +137,7 @@ public sealed class LabSession
         if (el.TryGetProperty("warnings", out var w) && w.ValueKind == System.Text.Json.JsonValueKind.Array)
             foreach (var x in w.EnumerateArray()) if (x.ValueKind == System.Text.Json.JsonValueKind.String) warnings.Add(x.GetString()!);
 
-        var runes = new List<Dictionary<string, object?>>();
+        var runes = new List<RunePickDto>();
         if (el.TryGetProperty("runes", out var rs) && rs.ValueKind == System.Text.Json.JsonValueKind.Array)
         {
             foreach (var r in rs.EnumerateArray())
@@ -141,7 +145,7 @@ public sealed class LabSession
                 var id = r.TryGetProperty("id", out var i) ? i.GetString() : null;
                 if (string.IsNullOrEmpty(id)) continue;
                 var lv = r.TryGetProperty("level", out var l) && l.ValueKind == System.Text.Json.JsonValueKind.Number ? l.GetInt32() : 1;
-                runes.Add(new Dictionary<string, object?> { ["id"] = id, ["level"] = Math.Clamp(lv, 1, 6) });
+                runes.Add(new RunePickDto { Id = id, Level = Math.Clamp(lv, 1, 6) });
             }
         }
 

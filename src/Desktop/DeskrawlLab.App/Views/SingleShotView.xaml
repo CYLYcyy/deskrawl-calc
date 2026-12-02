@@ -56,8 +56,9 @@
       <RowDefinition Height="*"/>
     </Grid.RowDefinitions>
 
-    <!-- 构筑工具条 -->
-    <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,12" Padding="14,10">
+    <!-- 构筑工具条：两行。第一行是「算什么」，第二行是「谁的构筑」。 -->
+    <StackPanel Grid.Row="0">
+    <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="14,10">
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
         <StackPanel Margin="0,0,14,0">
           <TextBlock Style="{StaticResource Cap}" Text="职业"/>
@@ -85,19 +86,29 @@
         </StackPanel>
         <StackPanel>
           <TextBlock Style="{StaticResource Cap}" Text="辅助药水"/>
-          <ComboBox x:Name="BuffUtilBox" Width="150"/>
-        </StackPanel>
-        <Border Width="1" Background="{StaticResource Line}" Margin="16,2,16,2"/>
-        <StackPanel VerticalAlignment="Center">
-          <TextBlock Style="{StaticResource Cap}" Text="角色"/>
-          <StackPanel Orientation="Horizontal">
-            <Button x:Name="ImportBtn" Style="{StaticResource Ghost}" Content="从存档导入" Click="Import_Click"/>
-            <TextBlock x:Name="ImportNote" Style="{StaticResource MutedText}" Margin="10,0,0,0"
-                       VerticalAlignment="Center" Text="未导入 · 用合成怪"/>
-          </StackPanel>
+          <ComboBox x:Name="BuffUtilBox" Width="140"/>
         </StackPanel>
       </StackPanel>
     </Border>
+
+      <!-- 第二行：角色来源与构筑存档。单列出来是因为窗口窄的时候它是第一个被挤掉的。 -->
+      <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="14,8">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource Cap}" Text="角色" VerticalAlignment="Center" Margin="0,0,10,0"/>
+          <Button x:Name="ImportBtn" Style="{StaticResource Ghost}" Content="从存档导入" Click="Import_Click"/>
+          <TextBlock x:Name="ImportNote" Style="{StaticResource MutedText}" Margin="10,0,0,0"
+                     VerticalAlignment="Center" Text="未导入 · 用合成怪"/>
+          <Border Width="1" Background="{StaticResource Line}" Margin="16,2,16,2"/>
+          <TextBlock Style="{StaticResource Cap}" Text="构筑" VerticalAlignment="Center" Margin="0,0,10,0"/>
+          <Button x:Name="SaveBuildBtn" Style="{StaticResource Ghost}" Content="保存" Click="SaveBuild_Click"/>
+          <ComboBox x:Name="BuildBox" Width="170" Margin="8,0,0,0"/>
+          <Button x:Name="LoadBuildBtn" Style="{StaticResource Ghost}" Content="载入" Margin="8,0,0,0" Click="LoadBuild_Click"/>
+          <Button x:Name="DelBuildBtn" Style="{StaticResource Ghost}" Content="删除" Margin="8,0,0,0" Click="DelBuild_Click"/>
+          <TextBlock x:Name="BuildNote" Style="{StaticResource MutedText}" Margin="10,0,0,0"
+                     VerticalAlignment="Center" Text=""/>
+        </StackPanel>
+      </Border>
+    </StackPanel>
 
     <Grid Grid.Row="1">
       <Grid.ColumnDefinitions>

@@ -51,42 +51,63 @@ public partial class App : Application
         {
             if (!a.StartsWith("--save-test=", StringComparison.OrdinalIgnoreCase)) continue;
             var report = ReportPath(e.Args);
+            var savePath = a.Substring("--save-test=".Length);
+            var lines = new System.Collections.Generic.List<string>();
+            // 必须离开 UI 线程：桥调用里是 await ReadLineAsync，
+            // 在 WPF 的 DispatcherSynchronizationContext 上 GetResult() 会自锁（实测卡死且一条日志都不写）。
             try
             {
-                var savePath = a.Substring("--save-test=".Length);
-                using var doc = Services.SaveReader.LoadDecrypted(savePath);
-                var lines = new System.Collections.Generic.List<string> { "OK " + savePath };
-                foreach (var s in Services.SaveReader.ListSlots(doc))
-                    lines.Add($"slot {s.Index} mode={s.Mode} hero={s.Hero} level={s.Level} name={s.PlayerName}");
-                var d = Services.SaveReader.DataOf(doc, 0);
-                lines.Add("data keys=" + d.EnumerateObject().Count());
-
-                // 顺带把整条链跑通：存档 → cfgFromSave → calc，验证 JsonElement 能穿过 JSON-RPC。
-                // 这一段在自检模式下才跑，正常启动完全不走。
-                var core = Services.CoreClient.Create();
-                core.StartAsync().GetAwaiter().GetResult();
-                var imp = core.CallAsync("cfgFromSave", new System.Collections.Generic.Dictionary<string, object?> { ["save"] = d })
-                    .GetAwaiter().GetResult();
-                lines.Add("import classKey=" + (imp.TryGetProperty("classKey", out var ck) ? ck.GetString() : "?")
-                    + " element=" + (imp.TryGetProperty("element", out var el2) ? el2.GetString() : "?")
-                    + " runes=" + (imp.TryGetProperty("runes", out var rr) && rr.ValueKind == System.Text.Json.JsonValueKind.Array ? rr.GetArrayLength() : -1));
-                var cp = new System.Collections.Generic.Dictionary<string, object?>
+                System.Threading.Tasks.Task.Run(() =>
                 {
-                    ["classKey"] = ck.GetString(),
-                    ["element"] = el2.GetString(),
-                    ["gearPanel"] = imp.GetProperty("gear").Clone(),
-                    ["runes"] = imp.GetProperty("runes").Clone(),
-                    ["skillLevels"] = imp.GetProperty("skillLevels").Clone()
-                };
-                var calc = core.CallAsync("calc", cp).GetAwaiter().GetResult();
-                lines.Add("calc skill=" + calc.GetProperty("skill").GetProperty("name").GetString()
-                    + " total=" + calc.GetProperty("total").GetDouble().ToString("0.##")
-                    + " wd=" + calc.GetProperty("weaponDamage").GetDouble().ToString("0.##")
-                    + " cc=" + calc.GetProperty("cc").GetDouble().ToString("0.##"));
-                core.Dispose();
-                File.WriteAllText(report, string.Join("\n", lines));
+                    using var doc = Services.SaveReader.LoadDecrypted(savePath);
+                    lines.Add("OK " + savePath);
+                    foreach (var s in Services.SaveReader.ListSlots(doc))
+                        lines.Add($"slot {s.Index} mode={s.Mode} hero={s.Hero} level={s.Level} name={s.PlayerName}");
+                    var d = Services.SaveReader.DataOf(doc, 0);
+                    lines.Add("data keys=" + d.EnumerateObject().Count());
+
+                    using var core = Services.CoreClient.Create();
+                    core.StartAsync().GetAwaiter().GetResult();
+
+                    // 走和生产完全同一条路：LabSession.ImportFromSaveAsync → CalcAsync
+                    var sess = new Services.LabSession(core);
+                    sess.LoadMetaAsync().GetAwaiter().GetResult();
+                    var sum = sess.ImportFromSaveAsync(d).GetAwaiter().GetResult();
+                    if (sum == null) { lines.Add("import FAILED: null"); return; }
+                    lines.Add("import classKey=" + sum.ClassKey + " element=" + sum.Element
+                        + " hero=" + sum.Hero + " lv=" + sum.Level + " runes=" + sum.RuneCount
+                        + " equips=" + sum.EquipCount + " warns=" + sum.Warnings.Count);
+                    var res = sess.CalcAsync("").GetAwaiter().GetResult();
+                    lines.Add("calc skill=" + (res.Skill == null ? "?" : res.Skill.Name)
+                        + " total=" + res.Total.ToString("0.##")
+                        + " wd=" + res.WeaponDamage.ToString("0.##")
+                        + " cc=" + res.Cc.ToString("0.##"));
+                    foreach (var w in sum.Warnings) lines.Add("warn " + w);
+
+                    // 构筑存档往返：写完读回来再套回会话，逐项比对。
+                    // 这一段最容易出「JsonElement 已经释放 / 深拷贝没做」的隐形 bug，所以自检里必须跑。
+                    var store = new Services.BuildStore();
+                    store.Save(Services.BuildStore.Capture(sess, "__selftest__"));
+                    var back = store.LoadAll().FirstOrDefault(x => x.Name == "__selftest__");
+                    if (back == null) { lines.Add("build FAILED: 读不回来"); return; }
+                    var sess2 = new Services.LabSession(core);
+                    sess2.LoadMetaAsync().GetAwaiter().GetResult();
+                    Services.BuildStore.Apply(back, sess2);
+                    var res2 = sess2.CalcAsync("").GetAwaiter().GetResult();
+                    var same = Math.Abs(res2.Total - res.Total) < 1e-6;
+                    lines.Add("build roundtrip total=" + res2.Total.ToString("0.##")
+                        + (same ? " SAME" : " DIFF(was " + res.Total.ToString("0.##") + ")")
+                        + " extras=" + string.Join(",", sess2.Extras.Keys.OrderBy(k => k)));
+                    store.Delete("__selftest__");
+                }).GetAwaiter().GetResult();
+                lines.Add("DONE");
             }
-            catch (Exception ex) { File.WriteAllText(report, "FAIL " + ex); }
+            catch (Exception ex) { lines.Add("FAIL " + ex); }
+            finally
+            {
+                // 无论成败都落盘：之前卡死时一条都没写，排查全靠猜。
+                try { File.WriteAllText(report, string.Join("\n", lines)); } catch { }
+            }
             Shutdown(0);
             return;
         }

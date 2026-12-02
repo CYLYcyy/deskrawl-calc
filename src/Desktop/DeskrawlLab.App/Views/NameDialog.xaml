@@ -1,0 +1,17 @@
+<Window x:Class="DeskrawlLab.App.Views.NameDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="保存构筑" Width="420" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{StaticResource Bg}">
+  <StackPanel Margin="22">
+    <TextBlock x:Name="TitleText" Style="{StaticResource Cap}" Text="给这份构筑起个名字"/>
+    <TextBox x:Name="NameBox" Margin="0,8,0,0"/>
+    <TextBlock x:Name="HintText" Style="{StaticResource MutedText}" Margin="0,6,0,0" TextWrapping="Wrap"
+               Text="同名会覆盖。存的是当前这一份构筑（职业、装备、符文、天赋、状态勾选、药水）。"/>
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+      <Button Style="{StaticResource Ghost}" Content="取消" IsCancel="True"/>
+      <Button Style="{StaticResource Primary}" Content="保存" Margin="8,0,0,0" IsDefault="True" Click="Ok_Click"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

@@ -12,6 +12,17 @@ namespace DeskrawlLab.App.Services;
 /// </summary>
 public sealed class CoreClient : IDisposable
 {
+    /// <summary>
+    /// 出站序列化必须驼峰：引擎是 JS，读的是 `r.id`/`r.level`，
+    /// 默认的 PascalCase 会被静默当成 undefined（症状是「选了符文但数字不变」）。
+    /// 属性上写了 JsonPropertyName 的以属性为准，这里只是兜底。
+    /// </summary>
+    private static readonly JsonSerializerOptions Wire = new()
+    {
+        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+        DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull,
+    };
+
     private readonly SemaphoreSlim _gate = new(1, 1);
     private Process? _proc;
     private StreamWriter? _stdin;
@@ -107,7 +118,7 @@ public sealed class CoreClient : IDisposable
         {
             if (_proc == null || _proc.HasExited) throw new InvalidOperationException("引擎进程未运行");
             var id = ++_seq;
-            var req = JsonSerializer.Serialize(new { id, method, @params = args ?? new { } });
+            var req = JsonSerializer.Serialize(new { id, method, @params = args ?? new { } }, Wire);
             await _stdin!.WriteLineAsync(req).ConfigureAwait(false);
 
             while (true)

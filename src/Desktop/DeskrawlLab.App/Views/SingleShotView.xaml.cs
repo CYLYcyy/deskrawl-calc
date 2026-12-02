@@ -34,6 +34,8 @@ public partial class SingleShotView : UserControl
     };
 
     private readonly LabSession _s;
+    private readonly BuildStore _store = new();
+    private List<BuildStore.Snapshot> _builds = new();
     private List<SkillDto> _skills = new();
     private string _skillId = "";
     private bool _ready;
@@ -45,8 +47,76 @@ public partial class SingleShotView : UserControl
         InitializeComponent();
         FillCombos();
         WireEvents();
+        RefreshBuildBox();
         _ = LoadSkillsAsync();
     }
+
+    /// <summary>存档列表刷新。只显示名字，选中项保持。</summary>
+    private void RefreshBuildBox(string? select = null)
+    {
+        _builds = _store.LoadAll();
+        var names = _builds.Select(b => b.Name).ToList();
+        BuildBox.ItemsSource = names;
+        if (select != null && names.Contains(select)) BuildBox.SelectedItem = select;
+        else if (names.Count > 0 && BuildBox.SelectedIndex < 0) BuildBox.SelectedIndex = 0;
+        BuildNote.Text = names.Count == 0 ? "还没有存档" : $"{names.Count} 份";
+    }
+
+    private void SaveBuild_Click(object sender, RoutedEventArgs e)
+    {
+        var cls = _s.Meta.Classes.FirstOrDefault(c => c.Key == _s.ClassKey)?.Name ?? _s.ClassKey;
+        var initial = BuildBox.SelectedItem as string ?? $"{cls} · {DateTime.Now:MM-dd HH:mm}";
+        var name = Views.NameDialog.Ask(Window.GetWindow(this), "保存构筑", initial,
+            "存的是当前这一份构筑：职业、装备、符文、天赋、状态勾选、药水。同名会覆盖。");
+        if (name == null) return;
+        var ok = _store.Save(BuildStore.Capture(_s, name));
+        RefreshBuildBox(name);
+        BuildNote.Text = ok ? "已保存到 " + _store.Dir : "保存失败：" + _store.LastError;
+    }
+
+    private async void LoadBuild_Click(object sender, RoutedEventArgs e)
+    {
+        if (BuildBox.SelectedItem is not string name) return;
+        var snap = _builds.FirstOrDefault(b => b.Name == name);
+        if (snap == null) { BuildNote.Text = "存档不见了"; RefreshBuildBox(); return; }
+        BuildStore.Apply(snap, _s);
+        await SyncFromSessionAsync();
+        var miss = snap.Missing.Count > 0 ? $" · 缺 {string.Join("、", snap.Missing)}" : "";
+        BuildNote.Text = $"已载入 · {snap.SavedAt}{miss}";
+    }
+
+    private void DelBuild_Click(object sender, RoutedEventArgs e)
+    {
+        if (BuildBox.SelectedItem is not string name) return;
+        if (MessageBox.Show(Window.GetWindow(this)!, $"删除构筑「{name}」？", "删除",
+                MessageBoxButton.OKCancel, MessageBoxImage.Question) != MessageBoxResult.OK) return;
+        _store.Delete(name);
+        RefreshBuildBox();
+        BuildNote.Text = "已删除";
+    }
+
+    /// <summary>会话被外部改过（载入构筑、导入存档）之后，把控件刷成会话的样子再重算。</summary>
+    private async Task SyncFromSessionAsync()
+    {
+        _ready = false;
+        ClassBox.SelectedItem = _s.Meta.Classes.FirstOrDefault(c => c.Key == _s.ClassKey);
+        EleBox.SelectedItem = _s.Meta.Elements.FirstOrDefault(x => x.Key == _s.Element);
+        EnemyBox.SelectedItem = _s.Meta.Enemies.FirstOrDefault(x => x.Id == _s.EnemyId);
+        RarityBox.SelectedIndex = Math.Max(0, Array.IndexOf(Rarities, _s.Rarity));
+        IlvlBox.Text = _s.Ilvl.ToString();
+        if (BuffCombatBox.ItemsSource is List<ConsumableDto> combat)
+            BuffCombatBox.SelectedItem = combat.FirstOrDefault(c => c.Id == _s.BuffCombat) ?? combat[0];
+        if (BuffUtilBox.ItemsSource is List<ConsumableDto> util)
+            BuffUtilBox.SelectedItem = util.FirstOrDefault(c => c.Id == _s.BuffUtil) ?? util[0];
+        BuildStateChips();
+        if (_s.CritHit == null) CritExpect.IsChecked = true;
+        else if (_s.CritHit == 1) CritYes.IsChecked = true;
+        else CritNo.IsChecked = true;
+        _ready = true;
+        await LoadSkillsAsync();
+        Recalc();
+    }
+
 
     private void FillCombos()
     {
