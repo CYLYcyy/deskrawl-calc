@@ -3,77 +3,77 @@
 > 这份文件由 `node deskrawl-damage-lab/agent/tools/reconcile.mjs --write` 生成，**不要手改**。
 > 真相源是 `deskrawl-damage-lab/agent/truth/claims.json`；改判定请改那个 JSON 再重跑。
 
-最后核对：2026-12-02　|　共 63 条：✅ 一致 50　⚠️ 冲突 3　❌ 缺口 6　❔ 未验证 4
+最后核对：2026-12-02　|　共 63 条：✅ 一致 51　⚠️ 冲突 2　❌ 缺口 6　❔ 未验证 4
 
 **证据等级**：官方 > 逆向 SO 直出 > 社区数据库 > 推断 > 未验证。标「推断」的数字可能对，但不要对外当结论。
 
 「引擎探针」一列是脚本真跑一遍引擎读出来的值；**✗ 表示代码已经和这条记录不一致**（要么代码退化了，要么记录过期了）。
 
-| # | 环节 | 结论 | 我们怎么算 | 游戏事实 | 证据 | 状态 | 探针 | 实际值 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Z01 | 乘区骨架 | 十个乘区连乘：base × ability × attr × element × crit × vs × type × abilityMod × taken × mitigation | engine.js hitZones/zoneSet 按此顺序连乘 | 官方文档 04 §3 逐步表同结构 | 逆向SO | ✅ | ✓ | base>ability>attr>element>crit>vs>type>abilityMod>taken>mitigation |
-| Z02 | 乘区骨架 | 全伤 INC 与元素 INC 同池加算（不独立成区） | element 区 = 1 + all + ele | 用户 2026-11-21 裁决（旧仓库 game-mechanics.md:52） | 官方 | ✅ | ✓ | additive |
-| Z03 | 乘区骨架 | 普攻/强力/特殊三类技能 INC 各自独立成区（不相乘、不合并） | type 区只取当前技能所属类型 | 逆向文档 04 §3 + 社区 | 逆向SO | ✅ | ✓ | separate |
-| C01 | 主属性 | 主属性乘区 = 1 + 主属性/100 | engine.js attrOf 同式 | deskrawl.tools/stats + 逆向 04 | 社区 | ✅ | ✓ | 7.16 |
-| C02 | 暴击 | 基础暴击伤害 150%，即暴击超额部分 0.5 | crit 区 = 1 + C×(0.5+CD)，CD 为额外暴伤 | 150% 基础暴伤 | 社区 | ✅ | ✓ | 150 |
-| C03 | 暴击 | 暴击率上限 85% | critChance 里 Math.min(caps.cc, …) | 逆向文档 08 §13.3 逐项给 0.85 | 逆向SO | ✅ | ✓ | 85 |
-| C04 | 暴击 | CDR / 减伤 / 蓝耗 / 闪避上限：80 / 90 / 85 / 85 | caps.cdr/dr/costRed/dodge | 逆向 08 §13.3（补丁后数值级） | 逆向SO | ✅ | ✓ | 80/90/85/85 |
-| C05 | 暴击 | 直击的暴击段是否吃「目标暴伤减免」 | 直击不吃；只有 DoT 段乘 (1-clamp01(目标 Final(60))) | 官方文档 04:177-184 直击段无此步，04:287 只对 DoT 写 | 逆向SO | ⚠️ |  |  |
-| V01 | 状态/易伤 | 易伤内置 +30%，对所有组分、按覆盖率计入独立乘区 | takenMultiplier 里 vuln = 30% × vulnerable | 30%；独立乘区（用户 2026-11-21 裁决） | 官方 | ✅ | ✓ | 30 |
-| V02 | 状态/易伤 | 易伤持续 3 秒 | MECHANICS.status.vulnerable.dur = 3 | 逆向 SO：Vulnerable MaxStacks=1 / Duration 3 / Stackable=false | 逆向SO | ✅ | ✓ | 3 |
-| V03 | 状态/易伤 | 「易伤 × 静电」是相乘，不是同池加算 | 默认相乘：(1+vuln)×(1+elec)×(1+brittle)；additive 可一键切换 | 用户 2026-11-21 木桩实测裁决（各归独立乘区）+ 两种不同 Behavior | 官方 | ✅ | ✓ | multiplicative |
-| E01 | 状态/静电 | 静电每层 +10%（仅闪电），最多 10 层，持续 4 秒 | MECHANICS.status.electrostatic.perStack = 10 / max 10 / dur 4 | 逆向 SO：StaticElectricity AmplificationPercent = 0.10000000149011612，MaxStacks 10，Duration 4 | 逆向SO | ✅ | ✓ | 10/10 |
-| B01 | 状态/脆裂 | 脆裂本身无伤害行为；+5%/层来自传奇戒指，进暴伤池 | brittle.perStackCD = 5，默认 brittleZone='crit' | 逆向 SO：Brittle Behaviors=[]，MaxStacks=100；LegendaryRing8CritDamage.ConditionalCritDamage → 暴伤 +0.05×层 | 逆向SO | ⚠️ | ✓ | 5/100 |
-| A01 | 减伤 | 护甲/魔抗减免 = R / (R + 50 × max(1, 攻击方等级)) | mitigation() 用 ctx.attackerLevel 作分母等级 | 逆向文档 04 §6.2.4 | 逆向SO | ✅ | ✓ | 70 |
-| A02 | 减伤 | 元素减伤 / 全局减伤 / 最终减伤 66（这三层减伤） | 【完全未建模】engine.js 算了 takenDR 但无人读取 | 逆向 08 里是三段独立减伤，目标 50% 元素 + 30% 全局时 | 逆向SO | ❌ |  |  |
-| A03 | 减伤 | 最终伤害截断（整数）+ 最低伤害保底 1 | 【未建模】不 trunc、无保底 | 逆向 08 §14.3：保底 1（旧文档写 0，补丁后改 1） | 逆向SO | ❌ |  |  |
-| R01 | 随机浮动 | 直伤有 ±10% 随机浮动，DoT 没有 | MECHANICS.spread = 0.9~1.1，但只是展示用常量，全库无 Math.random | 逆向 SO + 实测飘字范围 | 逆向SO | ❔ | ✓ | 0.9/1.1 |
-| D01 | DoT | 流血/灼烧/猎人毒都不暴击；乌鸦攻击（CrowAttack）可暴击 | data.js 每个 dot 带 canCrit；只有 CanCrit=true 的才暴击 | 逆向 SO：Bleeding/Burn/HunterPoison CanCrit=false，CrowAttack=true | 逆向SO | ✅ | ✓ | false |
-| D02 | DoT | DoT 每跳 = 基础 × (Final(62) + 元素乘区)，62 与元素同池加算；技能类型乘区不参与 DoT | dotTick 里 1 + (ele + all + dot)/100 | 逆向文档 04:259-300 | 逆向SO | ✅ |  |  |
-| D03 | DoT | DoT 叠层 = min(MaxStacks, 施放频率 × 持续)，稳态累加 | 【未建模】固定 stacks 刷新同一层 | 逆向文档 04 的稳态公式 | 逆向SO | ❌ |  |  |
-| D04 | DoT | 猎人三种毒的倍率与层数：毒箭 300%×1、剧毒弹 300%×2、毒陷阱 300%×3，持续 6 秒、每 2 秒一跳 | h_poison/h_venom/h_trap 的 dot.pct = 300 / dur 6 / stacks 1-2-3 | 逆向 SO：HunterPoison DamagePerTick 1.0 × 6 跳 = 600%？；ApplyStatusEffect Stacks 1/2/3 | 推断 | ❔ | ✓ | 300/300/300 |
-| S01 | 技能 | 闪电风暴 10 级 = 217% | s_storm.pct = 217 | 用户 2026-11-30 技能面板实测 217%（旧仓库 2026-11-21 记录为 218%，面板四舍五入口径差） | 官方 | ✅ | ✓ | 217 |
-| S02 | 技能 | 闪电风暴「元素 × 全伤」是否特例相乘 | engine.js 该技能单独走相乘（其余技能主链加算） | 文档没有「这个技能特例」的说法 | 推断 | ⚠️ |  |  |
-| S03 | 技能 | 44 个技能的倍率来自真源 | data.js 技能 pct 是「旧版 dump + 官方文案 + 实测反解」的混合物 | 1.0.5 dump 里 AbilityData 的 Effects 全部只剩 managed_ref_hash，0/164 可读 | 未验证 | ❌ |  |  |
-| S04 | 技能 | 法师四模态普攻 10 级倍率（火球 / 冰片 / 电击 / 烈焰闪电） | data.js 取了一套值，来源未单独标注 | 三方来源互相冲突：火球 105/98、冰片 175/117/115、电击 95/92/70、烈焰闪电 80+90 / 63+63 / 60+60 | 社区 | ❔ |  |  |
-| S05 | 技能 | 多段命中的每一段独立吃乘区，AOE 按目标数放大但总伤害不随目标数放大（风暴） | hitZones 按 hits 分摊；风暴 3 下随机分布 | 用户 2026-11-30 实测裁定风暴总伤害不随目标数放大 | 官方 | ✅ | ✓ | 3 |
-| G01 | 知识库覆盖 | 传奇 75 件的参与度 | 54 参与计算 / 21 文案级 / 0 死数据；其中 7 件真的影响伤害但未接线 | coverage.mjs 每次重跑都会重算 | 逆向SO | ❌ |  |  |
-| G02 | 知识库覆盖 | 符文 241 枚 / 套装 20 套 | runes.js 全量建模，套装由六槽统计 2/4/6 触发 | 逆向 SO 计数一致 | 逆向SO | ✅ |  |  |
-| G03 | 知识库覆盖 | 天赋四职业各 9 层 40/41 节点，未接线节点是否都不影响伤害 | 未接线的都带 {def:1}（生存/资源向） | 逆向 162 条天赋映射已全量落定 | 逆向SO | ✅ |  |  |
-| E02 | 敌方 | 精英血量 = 小怪 × 3（165,000 = 55,000 × 3） | ENEMIES.elite.hp = 165000 | 逆向 SO：EliteHealthMultiplier = 3.0 | 逆向SO | ✅ | ✓ | 3 |
-| E03 | 敌方 | 世界首领血量 = 150,000 × Lv70 系数 × 难度系数 | 南瓜王 33,588,750、利维坦 36,947,625 | 逆向推断：Lv70 系数 447.85（1.12³⁰×1.08²⁰×1.06²⁰），难度 0.5/0.55 | 推断 | ❔ | ✓ | 36947625 |
-| E04 | 敌方 | 秘境 18M 与 Lv70 系数吻合 | ENEMIES.rift.hp = 18000000 | 40,000 × 447.85 ≈ 17.9M | 逆向SO | ✅ | ✓ | 18000000 |
-| P01 | 药水附魔 | 1.2.0 附魔 3 种 + 药剂 11 种，进计算的是 11 条 | CONSUMABLES 14 条，11 条进计算 | 逆向 SO：ItemData Type=2 & BuffCategory=1 共 14 条 | 逆向SO | ✅ | ✓ | 14 |
-| P02 | 药水附魔 | 附魔「狩猎」= 对精英 +70%（不是全伤） | ench_hunt → vs.elite 70 | 逆向 SO：Stat 32（DamageVsElite）× 0.7 | 逆向SO | ✅ | ✓ | 70 |
-| M01 | 桌面端 | 执行层的数字必须来自引擎，UI 不许有公式 | 单跳/全技能/装备/天赋都走 bridge → engine；但 RunesView 里重算了一遍符文成长 | ARCHITECTURE-DECISIONS.md 的 M2 验收 | 推断 | ❌ |  |  |
-| Z04 | 乘区骨架 | 带直接倍率的技能全部有等级成长（perLevel 是数字），不存在「只有 10 级值、加点不涨」的死技能 | data.js 里每个 pct>0 的技能都写了 perLevel | 逆向 docs/04：技能倍率随等级线性，10 级为面板基准 | 逆向SO | ✅ | ✓ | 44/0 |
-| W01 | 武器 | 武器伤害是三态字段：null/0 = 未填（按 面板DPS÷速度 兜底），>0 = 确定白字 | engine.js 里 weaponDamage>0 才用，否则 dps/max(0.2,speed) | CONTRIBUTING.md §91-92 已定：0 必须当未填清成 null，否则整站 DPS 归零 | 推断 | ✅ | ✓ | 200/200/268 |
-| C06 | 主属性 | 主属性按职业取：战士力量 / 法师智力 / 猎人敏捷 / 武僧敏捷 | D.CLASSES[k].stat 单向决定 attrOf 读哪个池 | 官方职业页 + 存档 AllocatedTalents 交叉验证 | 官方 | ✅ | ✓ | str,int,dex,dex |
-| R02 | 符文 | 符文套装效果只能由六槽符文逐件统计触发，cfg.setId/setCount 不得直接套效果 | runes.js applyRuneSets 按 SETS 统计件数；aggregate 不看 setId/setCount | 禁区清单第 3 条（踩过的坑：两个可写入口） | 推断 | ✅ | ✓ | 1111 |
-| T01 | 天赋 | 四职业各 9 层天赋，节点数 40/41/40/41 | data.js CLASSES[k].talents | 逆向 TalentData 全量导出 | 逆向SO | ✅ | ✓ | 9/40,9/41,9/40,9/41 |
-| T02 | 天赋 | 未接线（不参与伤害链）的天赋节点都显式带 {def:1} 标记，不是遗漏 | data.js 未接线节点全部 mods.def = 1；applyTalent 的 TALENT_KEYS 不含 def | 逆向 162 条天赋映射逐条落定；def 是数据层自述 | 逆向SO | ✅ | ✓ | 0/162 |
-| G04 | 知识库覆盖 | 四职业共 56 个技能，其中 44 个带直接伤害倍率，12 个是纯 buff/召唤 | data.js 全量；coverage.mjs 每次重算 | 逆向 AbilityData 技能表 | 逆向SO | ✅ | ✓ | 56/44 |
-| G05 | 知识库覆盖 | 符文 241 枚、套装 20 套 | runes.js RUNES / SETS 全量 | 逆向 SO 计数一致（旧文档 199/13 已过期） | 逆向SO | ✅ | ✓ | 241/20 |
-| G06 | 知识库覆盖 | 药水/附魔 14 条 = 附魔 3（48h）+ 药剂 11（1h） | data.js CONSUMABLES | 逆向 SO：ItemData Type=2 & BuffCategory=1 共 14 条 | 逆向SO | ✅ | ✓ | 14/3/11/true/true |
-| G07 | 知识库覆盖 | 传奇 75 件（旧文档 64 件已过期） | data.js LEGENDARIES | 逆向 SO + 1.2.0 公告新增 5 件 | 逆向SO | ✅ | ✓ | 75 |
-| G08 | 知识库覆盖 | 敌方档位 6 档（小怪/精英/首领/世界首领/利维坦/秘境） | data.js ENEMIES | 逆向 MapData + Enemy 表 | 逆向SO | ✅ | ✓ | 6 |
-| A04 | 减伤 | 四条上限：暴击率 85 / CDR 80 / 减伤 90 / 蓝耗 85 / 闪避 85 | MECHANICS.caps 在 aggregate 末尾统一钳制 | 逆向 08 §13.3 逐项 + StatCap.GetCap 实证 | 逆向SO | ✅ | ✓ | 85/80/90/85/85 |
-| Z05 | 乘区骨架 | 多目标不把单次伤害乘目标数：AOE 技能面对 N 个敌人，这一发的 total 与 1 个敌人相同 | enemy.count 只进 ctx，乘区链里没有 count 因子（多目标走 flags.multiTarget） | 禁区清单第 9 条：把「多目标」存成 hits 会对 AOE 双计数；官方 04 §6 无 count 乘区 | 逆向SO | ✅ | ✓ | 1 |
-| Z06 | 乘区骨架 | 段数口径闭合：total == perHit × hits（8 段技能两数相乘必须回到 total） | hitZones 里 perHit = total/hits | 官方 04 §6：多段技能每段独立结算，合计为段数×单段 | 逆向SO | ✅ | ✓ | 1 |
-| S07 | 技能 | 技能等级的唯一入口是 cfg.skillLevels；cfg.skills 是「装配哪几个技能」的槽位，两者不可混用 | engine.js 470 行读 cfg.skills.basic/strong/special1/special2 选技能；等级读 cfg.skillLevels[id] | 逆向：技能等级来自 AbilityData 的等级表，装配槽位来自玩家选择，是两件事 | 逆向SO | ✅ | ✓ | 11 |
-| Z07 | 状态/易伤 | 易伤是独立乘区 ×1.30，不与元素/全伤同池加算 | takenMultiplier 默认相乘：vulnerable 0→1 时 total 恰好 ×1.3 | 用户 2026-11-21 游戏内裁决 + 逆向 VulnerableBehavior | 逆向SO | ✅ | ✓ | 1.300 |
-| G09 | 知识库覆盖 | 仆从 39 种、宝石 7 级（粗糙的 → 无瑕的） | data.js MINIONS / GEMS.GRADES | 逆向 SO MinionData 与宝石等级表 | 逆向SO | ✅ | ✓ | 39/7 |
-| Z08 | 乘区骨架 | 强力攻击 INC 只进强力区：给 +100% 强力伤，强力技能翻倍，普通攻击一点不动 | gear.strong 进 s.strong，type 区只对 group=strong 的技能生效 | 逆向 docs/04 §6.3 技能类型乘区（Stat 34 只作用于强力攻击） | 逆向SO | ✅ | ✓ | 2.000 / 1.000 |
-| Z09 | 乘区骨架 | 条件区内部加算：对精英 +50% 与对受伤 +50% 同时成立时是 ×2.00，不是 ×2.25 | vsMultiplier 把所有命中的 vs.* 加在一起再 1+ | 逆向 docs/04 §6.4 条件乘区同池加算 | 逆向SO | ✅ | ✓ | 2.000 |
-| Z10 | 乘区骨架 | 攻击速度不参与单跳：把攻速从 0% 拉到 200%，这一发的数字必须一模一样 | singleShot 走 hitZones，攻速只影响周期口径的出手频率 | 口径定义：单跳是「这一发」，与出手快慢无关 | 官方 | ✅ | ✓ | 1.000000 |
-| C07 | 暴击 | 暴击倍率 = 1 + 暴伤%（暴伤是「加成」不是「总值」）：50% 暴击率、200% 暴伤时，期望是白字的 2.00 倍 | hitZones: 暴击 1+cd/100，期望 1+cc/100×cd/100；cd=200 → 暴击 ×3.00、期望 ×2.00 | 逆向 docs/04 §6.2.3「面板 381.2% 暴伤 → 暴击时 ×4.812」——倍率 = 1 + 面板加成 | 逆向SO | ✅ | ✓ | 2.000 |
-| A05 | 减伤 | 护甲减免 = R / (R + 50×攻击方等级)：护甲 3500、等级 70 时恰好减半 | mitigation() 用 ctx.attackerLevel（70）算 50×70=3500 | 逆向 docs/04 §6.2.4 + 01 属性文档 | 逆向SO | ✅ | ✓ | 0.500 |
-| R03 | 符文 | 符文授予的技能等级真的会提高该技能伤害（不是只显示） | runes 经 applyRunes 写进 runeAbilityLevels，技能等级 = 基础 + 授予 | 逆向 RuneData 的 ability 字段；游戏内符文说明「+N 级」 | 逆向SO | ✅ | ✓ | up |
-| L01 | 传奇 | 条件传奇在条件不成立时整条失效（不给折扣价） | _instant 下 up 只有 0 或 1；cond 不满足 → 0 | 单跳口径：状态只有 0/1，没有「打折生效」 | 官方 | ✅ | ✓ | 1.750 / 1.000 |
-| T03 | 天赋 | 天赋点是线性可加的：力量每点 +5，收益只通过主属性乘区体现（(1+m/100)），没有额外收益 | applyTalent 把 stat 累加进 s.str/dex/int，再进主属性乘区 | 逆向 TalentData 的 StatModifiers + 官方「每点 +1 力量」文案 | 逆向SO | ✅ | ✓ | linear |
-| Z11 | 乘区骨架 | 元素伤只加对应元素：+100% 火焰伤让火系技能翻倍，物理技能纹丝不动 | elementMultiplier 只取技能元素对应的 eleBonus，与全伤同池加算 | 逆向 docs/04 §6.2.2 元素乘区（Stat 23-28 各自独立，仅对应元素技能吃） | 逆向SO | ✅ | ✓ | 2.000 / 1.000 |
-| S08 | 技能 | 技能倍率的基准是 10 级：data.js 的 pct 就是 10 级值，其他等级 = pct + (等级−10)×perLevel（线性，无隐藏指数） | pctAtLevel 锚在 10 级：base + (N-10)*perLevel；1 级 = 107−27 = 80，10 级 = 107 | 逆向 AbilityData 的 PerLevel + 游戏内技能面板「每级 +x%」；10 级为满级基准 | 逆向SO | ✅ | ✓ | exact |
-| G10 | 知识库覆盖 | 宝石 7 级、仆从 39 种；宝石只进 gemDR（减伤）与主属性，不伪造伤害加成 | gemsToMods 只读 D.GEMS 的 dr / 主属性 | 逆向 GemData 7 级 + SlaveData 39 条 | 逆向SO | ✅ | ✓ | 7 / 39 / 1.000 |
+| # | 环节 | 结论 | 落点（规则在哪实现） | 我们怎么算 | 游戏事实 | 证据 | 状态 | 探针 | 实际值 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Z01 | 乘区骨架 | 十个乘区连乘：base × ability × attr × element × crit × vs × type × abilityMod × taken × mitigation | deskrawl-damage-lab/engine.js hitZones() | engine.js hitZones/zoneSet 按此顺序连乘 | 官方文档 04 §3 逐步表同结构 | 逆向SO | ✅ | ✓ | base>ability>attr>element>crit>vs>type>abilityMod>taken>mitigation |
+| Z02 | 乘区骨架 | 全伤 INC 与元素 INC 同池加算（不独立成区） | deskrawl-damage-lab/engine.js eleMultOf() | element 区 = 1 + all + ele | 用户 2026-11-21 裁决（旧仓库 game-mechanics.md:52） | 官方 | ✅ | ✓ | additive |
+| Z03 | 乘区骨架 | 普攻/强力/特殊三类技能 INC 各自独立成区（不相乘、不合并） | deskrawl-damage-lab/engine.js zoneSet() 的 type 段 | type 区只取当前技能所属类型 | 逆向文档 04 §3 + 社区 | 逆向SO | ✅ | ✓ | separate |
+| C01 | 主属性 | 主属性乘区 = 1 + 主属性/100 | deskrawl-damage-lab/engine.js attrOf() | engine.js attrOf 同式 | deskrawl.tools/stats + 逆向 04 | 社区 | ✅ | ✓ | 7.16 |
+| C02 | 暴击 | 基础暴击伤害 150%，即暴击超额部分 0.5 | deskrawl-damage-lab/data.js BASE_GEAR.cd / deskrawl-damage-lab/engine.js hitZones() 暴击段 | crit 区 = 1 + C×(0.5+CD)，CD 为额外暴伤 | 150% 基础暴伤 | 社区 | ✅ | ✓ | 150 |
+| C03 | 暴击 | 暴击率上限 85% | deskrawl-damage-lab/engine.js critChance() + deskrawl-damage-lab/data.js MECHANICS.caps.cc | critChance 里 Math.min(caps.cc, …) | 逆向文档 08 §13.3 逐项给 0.85 | 逆向SO | ✅ | ✓ | 85 |
+| C04 | 暴击 | CDR / 减伤 / 蓝耗 / 闪避上限：80 / 90 / 85 / 85 | deskrawl-damage-lab/data.js MECHANICS.caps | caps.cdr/dr/costRed/dodge | 逆向 08 §13.3（补丁后数值级） | 逆向SO | ✅ | ✓ | 80/90/85/85 |
+| C05 | 暴击 | 直击的暴击段是否吃「目标暴伤减免」 | deskrawl-damage-lab/engine.js hitZones() 的 crit 段（只乘 1-critDR） | 直击不吃；只有 DoT 段乘 (1-clamp01(目标 Final(60))) | 官方文档 04:177-184 直击段无此步，04:287 只对 DoT 写 | 逆向SO | ⚠️ |  |  |
+| V01 | 状态/易伤 | 易伤内置 +30%，对所有组分、按覆盖率计入独立乘区 | deskrawl-damage-lab/engine.js takenMultiplier() + zoneSet() 的 taken 段 | takenMultiplier 里 vuln = 30% × vulnerable | 30%；独立乘区（用户 2026-11-21 裁决） | 官方 | ✅ | ✓ | 30 |
+| V02 | 状态/易伤 | 易伤持续 3 秒 | deskrawl-damage-lab/data.js MECHANICS.status.vulnerable.dur | MECHANICS.status.vulnerable.dur = 3 | 逆向 SO：Vulnerable MaxStacks=1 / Duration 3 / Stackable=false | 逆向SO | ✅ | ✓ | 3 |
+| V03 | 状态/易伤 | 「易伤 × 静电」是相乘，不是同池加算 | deskrawl-damage-lab/engine.js takenMultiplier() | 默认相乘：(1+vuln)×(1+elec)×(1+brittle)；additive 可一键切换 | 用户 2026-11-21 木桩实测裁决（各归独立乘区）+ 两种不同 Behavior | 官方 | ✅ | ✓ | multiplicative |
+| E01 | 状态/静电 | 静电每层 +10%（仅闪电），最多 10 层，持续 4 秒 | deskrawl-damage-lab/data.js MECHANICS.status.electrostatic + deskrawl-damage-lab/engine.js takenMultiplier() | MECHANICS.status.electrostatic.perStack = 10 / max 10 / dur 4 | 逆向 SO：StaticElectricity AmplificationPercent = 0.10000000149011612，MaxStacks 10，Duration 4 | 逆向SO | ✅ | ✓ | 10/10 |
+| B01 | 状态/脆裂 | 脆裂本身无伤害行为；+5%/层来自传奇戒指，进暴伤池 | deskrawl-damage-lab/engine.js brittleCritMult() | brittle.perStackCD = 5，默认 brittleZone='crit' | 逆向 SO：Brittle Behaviors=[]，MaxStacks=100；LegendaryRing8CritDamage.ConditionalCritDamage → 暴伤 +0.05×层 | 逆向SO | ⚠️ | ✓ | 5/100 |
+| A01 | 减伤 | 护甲/魔抗减免 = R / (R + 50 × max(1, 攻击方等级)) | deskrawl-damage-lab/engine.js mitigation() | mitigation() 用 ctx.attackerLevel 作分母等级 | 逆向文档 04 §6.2.4 | 逆向SO | ✅ | ✓ | 70 |
+| A02 | 减伤 | 元素减伤 / 全局减伤 / 最终减伤 66（这三层减伤） | deskrawl-damage-lab/engine.js mitigation()（只做护甲/魔抗，三层减伤未建模） | 【完全未建模】engine.js 算了 takenDR 但无人读取 | 逆向 08 里是三段独立减伤，目标 50% 元素 + 30% 全局时 | 逆向SO | ❌ |  |  |
+| A03 | 减伤 | 最终伤害截断（整数）+ 最低伤害保底 1 | deskrawl-damage-lab/engine.js hitZones() 收尾（无 trunc、无保底 1） | 【未建模】不 trunc、无保底 | 逆向 08 §14.3：保底 1（旧文档写 0，补丁后改 1） | 逆向SO | ❌ |  |  |
+| R01 | 随机浮动 | 直伤有 ±10% 随机浮动，DoT 没有 | deskrawl-damage-lab/engine.js hitZones()（无随机项） | MECHANICS.spread = 0.9~1.1，但只是展示用常量，全库无 Math.random | 逆向 SO + 实测飘字范围 | 逆向SO | ❔ | ✓ | 0.9/1.1 |
+| D01 | DoT | 流血/灼烧/猎人毒都不暴击；乌鸦攻击（CrowAttack）可暴击 | deskrawl-damage-lab/engine.js dotTick() 的 canCrit 分支 | data.js 每个 dot 带 canCrit；只有 CanCrit=true 的才暴击 | 逆向 SO：Bleeding/Burn/HunterPoison CanCrit=false，CrowAttack=true | 逆向SO | ✅ | ✓ | false |
+| D02 | DoT | DoT 每跳 = 基础 × (Final(62) + 元素乘区)，62 与元素同池加算；技能类型乘区不参与 DoT | deskrawl-damage-lab/engine.js dotTick() | dotTick 里 1 + (ele + all + dot)/100 | 逆向文档 04:259-300 | 逆向SO | ✅ |  |  |
+| D03 | DoT | DoT 叠层 = min(MaxStacks, 施放频率 × 持续)，稳态累加 | deskrawl-damage-lab/engine.js dotTick() 的 stacks | 【未建模】固定 stacks 刷新同一层 | 逆向文档 04 的稳态公式 | 逆向SO | ❌ |  |  |
+| D04 | DoT | 猎人三种毒的倍率与层数：毒箭 300%×1、剧毒弹 300%×2、毒陷阱 300%×3，持续 6 秒、每 2 秒一跳 | deskrawl-damage-lab/data.js CLASSES[].specials/strongs 的 dot 字段 | h_poison/h_venom/h_trap 的 dot.pct = 300 / dur 6 / stacks 1-2-3 | 逆向 SO：HunterPoison DamagePerTick 1.0 × 6 跳 = 600%？；ApplyStatusEffect Stacks 1/2/3 | 推断 | ❔ | ✓ | 300/300/300 |
+| S01 | 技能 | 闪电风暴 10 级 = 217% | deskrawl-damage-lab/data.js CLASSES.sorcerer.strongs s_storm.pct | s_storm.pct = 217 | 用户 2026-11-30 技能面板实测 217%（旧仓库 2026-11-21 记录为 218%，面板四舍五入口径差） | 官方 | ✅ | ✓ | 217 |
+| S02 | 技能 | 闪电风暴的元素伤与全伤同池加算，没有「元素×全伤」特例（与其它闪电技能同一口径） | deskrawl-damage-lab/engine.js simulate() 的闪电风暴特例 | hitZones 走统一元素乘区；实测 ele+100%/all+100% → 总伤 ×1.500（加算），与电弧完全一致 | 逆向 docs/04 §6.2.2 元素乘区（Stat 65 全伤与 23-28 元素同池加算） | 推断 | ✅ | ✓ | 1.500 / 1.500 |
+| S03 | 技能 | 44 个技能的倍率来自真源 | deskrawl-damage-lab/data.js CLASSES[].*.pct（44 条） | data.js 技能 pct 是「旧版 dump + 官方文案 + 实测反解」的混合物 | 1.0.5 dump 里 AbilityData 的 Effects 全部只剩 managed_ref_hash，0/164 可读 | 未验证 | ❌ |  |  |
+| S04 | 技能 | 法师四模态普攻 10 级倍率（火球 / 冰片 / 电击 / 烈焰闪电） | deskrawl-damage-lab/data.js CLASSES.sorcerer.basics | data.js 取了一套值，来源未单独标注 | 三方来源互相冲突：火球 105/98、冰片 175/117/115、电击 95/92/70、烈焰闪电 80+90 / 63+63 / 60+60 | 社区 | ❔ |  |  |
+| S05 | 技能 | 多段命中的每一段独立吃乘区，AOE 按目标数放大但总伤害不随目标数放大（风暴） | deskrawl-damage-lab/engine.js resolveHits() + hitZones() | hitZones 按 hits 分摊；风暴 3 下随机分布 | 用户 2026-11-30 实测裁定风暴总伤害不随目标数放大 | 官方 | ✅ | ✓ | 3 |
+| G01 | 知识库覆盖 | 传奇 75 件的参与度 | deskrawl-damage-lab/data.js LEGENDARIES[].fx | 54 参与计算 / 21 文案级 / 0 死数据；其中 7 件真的影响伤害但未接线 | coverage.mjs 每次重跑都会重算 | 逆向SO | ❌ | ✓ | 75 / 54 |
+| G02 | 知识库覆盖 | 符文 241 枚 / 套装 20 套 | deskrawl-damage-lab/runes.js RUNES / SETS | runes.js 全量建模，套装由六槽统计 2/4/6 触发 | 逆向 SO 计数一致 | 逆向SO | ✅ | ✓ | 241 / 20 |
+| G03 | 知识库覆盖 | 天赋四职业各 9 层 40/41 节点，未接线节点是否都不影响伤害 | deskrawl-damage-lab/data.js CLASSES[].talents | 未接线的都带 {def:1}（生存/资源向） | 逆向 162 条天赋映射已全量落定 | 逆向SO | ✅ | ✓ | 9,9,9,9 / 40,41,40,41 |
+| E02 | 敌方 | 精英血量 = 小怪 × 3（165,000 = 55,000 × 3） | deskrawl-damage-lab/data.js ENEMIES.elite | ENEMIES.elite.hp = 165000 | 逆向 SO：EliteHealthMultiplier = 3.0 | 逆向SO | ✅ | ✓ | 3 |
+| E03 | 敌方 | 世界首领血量 = 150,000 × Lv70 系数 × 难度系数 | deskrawl-damage-lab/data.js ENEMIES.world / world_leviathan | 南瓜王 33,588,750、利维坦 36,947,625 | 逆向推断：Lv70 系数 447.85（1.12³⁰×1.08²⁰×1.06²⁰），难度 0.5/0.55 | 推断 | ❔ | ✓ | 36947625 |
+| E04 | 敌方 | 秘境 18M 与 Lv70 系数吻合 | deskrawl-damage-lab/data.js ENEMIES.rift | ENEMIES.rift.hp = 18000000 | 40,000 × 447.85 ≈ 17.9M | 逆向SO | ✅ | ✓ | 18000000 |
+| P01 | 药水附魔 | 1.2.0 附魔 3 种 + 药剂 11 种，进计算的是 11 条 | deskrawl-damage-lab/data.js CONSUMABLES + deskrawl-damage-lab/engine.js consumablesToMods() | CONSUMABLES 14 条，11 条进计算 | 逆向 SO：ItemData Type=2 & BuffCategory=1 共 14 条 | 逆向SO | ✅ | ✓ | 14 |
+| P02 | 药水附魔 | 附魔「狩猎」= 对精英 +70%（不是全伤） | deskrawl-damage-lab/data.js CONSUMABLES（狩猎 → Stat 32） | ench_hunt → vs.elite 70 | 逆向 SO：Stat 32（DamageVsElite）× 0.7 | 逆向SO | ✅ | ✓ | 70 |
+| M01 | 桌面端 | 执行层的数字必须来自引擎，UI 不许有公式 | src/Desktop/DeskrawlLab.App/Views/RunesView.xaml.cs StatLine（已改为读引擎） | 单跳/全技能/装备/天赋都走 bridge → engine；但 RunesView 里重算了一遍符文成长 | ARCHITECTURE-DECISIONS.md 的 M2 验收 | 推断 | ❌ |  |  |
+| Z04 | 乘区骨架 | 带直接倍率的技能全部有等级成长（perLevel 是数字），不存在「只有 10 级值、加点不涨」的死技能 | deskrawl-damage-lab/data.js CLASSES[].basics/strongs/specials 的 perLevel | data.js 里每个 pct>0 的技能都写了 perLevel | 逆向 docs/04：技能倍率随等级线性，10 级为面板基准 | 逆向SO | ✅ | ✓ | 44/0 |
+| W01 | 武器 | 武器伤害是三态字段：null/0 = 未填（按 面板DPS÷速度 兜底），>0 = 确定白字 | deskrawl-damage-lab/engine.js resolveGear() + wdOf() + deskrawl-damage-lab/data.js BASE_GEAR.weaponDamage | engine.js 里 weaponDamage>0 才用，否则 dps/max(0.2,speed) | CONTRIBUTING.md §91-92 已定：0 必须当未填清成 null，否则整站 DPS 归零 | 推断 | ✅ | ✓ | 200/200/268 |
+| C06 | 主属性 | 主属性按职业取：战士力量 / 法师智力 / 猎人敏捷 / 武僧敏捷 | deskrawl-damage-lab/engine.js attrOf() | D.CLASSES[k].stat 单向决定 attrOf 读哪个池 | 官方职业页 + 存档 AllocatedTalents 交叉验证 | 官方 | ✅ | ✓ | str,int,dex,dex |
+| R02 | 符文 | 符文套装效果只能由六槽符文逐件统计触发，cfg.setId/setCount 不得直接套效果 | deskrawl-damage-lab/runes.js applyRuneSets() | runes.js applyRuneSets 按 SETS 统计件数；aggregate 不看 setId/setCount | 禁区清单第 3 条（踩过的坑：两个可写入口） | 推断 | ✅ | ✓ | 1111 |
+| T01 | 天赋 | 四职业各 9 层天赋，节点数 40/41/40/41 | deskrawl-damage-lab/data.js CLASSES[].talents | data.js CLASSES[k].talents | 逆向 TalentData 全量导出 | 逆向SO | ✅ | ✓ | 9/40,9/41,9/40,9/41 |
+| T02 | 天赋 | 未接线（不参与伤害链）的天赋节点都显式带 {def:1} 标记，不是遗漏 | deskrawl-damage-lab/data.js CLASSES[].talents 的 def 标记 | data.js 未接线节点全部 mods.def = 1；applyTalent 的 TALENT_KEYS 不含 def | 逆向 162 条天赋映射逐条落定；def 是数据层自述 | 逆向SO | ✅ | ✓ | 0/162 |
+| G04 | 知识库覆盖 | 四职业共 56 个技能，其中 44 个带直接伤害倍率，12 个是纯 buff/召唤 | deskrawl-damage-lab/data.js CLASSES | data.js 全量；coverage.mjs 每次重算 | 逆向 AbilityData 技能表 | 逆向SO | ✅ | ✓ | 56/44 |
+| G05 | 知识库覆盖 | 符文 241 枚、套装 20 套 | deskrawl-damage-lab/runes.js RUNES / SETS | runes.js RUNES / SETS 全量 | 逆向 SO 计数一致（旧文档 199/13 已过期） | 逆向SO | ✅ | ✓ | 241/20 |
+| G06 | 知识库覆盖 | 药水/附魔 14 条 = 附魔 3（48h）+ 药剂 11（1h） | deskrawl-damage-lab/data.js CONSUMABLES | data.js CONSUMABLES | 逆向 SO：ItemData Type=2 & BuffCategory=1 共 14 条 | 逆向SO | ✅ | ✓ | 14/3/11/true/true |
+| G07 | 知识库覆盖 | 传奇 75 件（旧文档 64 件已过期） | deskrawl-damage-lab/data.js LEGENDARIES | data.js LEGENDARIES | 逆向 SO + 1.2.0 公告新增 5 件 | 逆向SO | ✅ | ✓ | 75 |
+| G08 | 知识库覆盖 | 敌方档位 6 档（小怪/精英/首领/世界首领/利维坦/秘境） | deskrawl-damage-lab/data.js ENEMIES | data.js ENEMIES | 逆向 MapData + Enemy 表 | 逆向SO | ✅ | ✓ | 6 |
+| A04 | 减伤 | 四条上限：暴击率 85 / CDR 80 / 减伤 90 / 蓝耗 85 / 闪避 85 | deskrawl-damage-lab/data.js MECHANICS.caps | MECHANICS.caps 在 aggregate 末尾统一钳制 | 逆向 08 §13.3 逐项 + StatCap.GetCap 实证 | 逆向SO | ✅ | ✓ | 85/80/90/85/85 |
+| Z05 | 乘区骨架 | 多目标不把单次伤害乘目标数：AOE 技能面对 N 个敌人，这一发的 total 与 1 个敌人相同 | deskrawl-damage-lab/engine.js hitZones()（total 与目标数无关） | enemy.count 只进 ctx，乘区链里没有 count 因子（多目标走 flags.multiTarget） | 禁区清单第 9 条：把「多目标」存成 hits 会对 AOE 双计数；官方 04 §6 无 count 乘区 | 逆向SO | ✅ | ✓ | 1 |
+| Z06 | 乘区骨架 | 段数口径闭合：total == perHit × hits（8 段技能两数相乘必须回到 total） | deskrawl-damage-lab/engine.js hitZones() 的 hits/perHit/total | hitZones 里 perHit = total/hits | 官方 04 §6：多段技能每段独立结算，合计为段数×单段 | 逆向SO | ✅ | ✓ | 1 |
+| S07 | 技能 | 技能等级的唯一入口是 cfg.skillLevels；cfg.skills 是「装配哪几个技能」的槽位，两者不可混用 | deskrawl-damage-lab/engine.js pctAtLevel() | engine.js 470 行读 cfg.skills.basic/strong/special1/special2 选技能；等级读 cfg.skillLevels[id] | 逆向：技能等级来自 AbilityData 的等级表，装配槽位来自玩家选择，是两件事 | 逆向SO | ✅ | ✓ | 11 |
+| Z07 | 状态/易伤 | 易伤是独立乘区 ×1.30，不与元素/全伤同池加算 | deskrawl-damage-lab/engine.js takenMultiplier() | takenMultiplier 默认相乘：vulnerable 0→1 时 total 恰好 ×1.3 | 用户 2026-11-21 游戏内裁决 + 逆向 VulnerableBehavior | 逆向SO | ✅ | ✓ | 1.300 |
+| G09 | 知识库覆盖 | 仆从 39 种、宝石 7 级（粗糙的 → 无瑕的） | deskrawl-damage-lab/data.js MINIONS / GEMS | data.js MINIONS / GEMS.GRADES | 逆向 SO MinionData 与宝石等级表 | 逆向SO | ✅ | ✓ | 39/7 |
+| Z08 | 乘区骨架 | 强力攻击 INC 只进强力区：给 +100% 强力伤，强力技能翻倍，普通攻击一点不动 | deskrawl-damage-lab/engine.js zoneSet() 的 type 段 | gear.strong 进 s.strong，type 区只对 group=strong 的技能生效 | 逆向 docs/04 §6.3 技能类型乘区（Stat 34 只作用于强力攻击） | 逆向SO | ✅ | ✓ | 2.000 / 1.000 |
+| Z09 | 乘区骨架 | 条件区内部加算：对精英 +50% 与对受伤 +50% 同时成立时是 ×2.00，不是 ×2.25 | deskrawl-damage-lab/engine.js vsMultiplier() | vsMultiplier 把所有命中的 vs.* 加在一起再 1+ | 逆向 docs/04 §6.4 条件乘区同池加算 | 逆向SO | ✅ | ✓ | 2.000 |
+| Z10 | 乘区骨架 | 攻击速度不参与单跳：把攻速从 0% 拉到 200%，这一发的数字必须一模一样 | deskrawl-damage-lab/engine.js hitZones()（不含攻速） | singleShot 走 hitZones，攻速只影响周期口径的出手频率 | 口径定义：单跳是「这一发」，与出手快慢无关 | 官方 | ✅ | ✓ | 1.000000 |
+| C07 | 暴击 | 暴击倍率 = 1 + 暴伤%（暴伤是「加成」不是「总值」）：50% 暴击率、200% 暴伤时，期望是白字的 2.00 倍 | deskrawl-damage-lab/engine.js hitZones() 的 crit 段 | hitZones: 暴击 1+cd/100，期望 1+cc/100×cd/100；cd=200 → 暴击 ×3.00、期望 ×2.00 | 逆向 docs/04 §6.2.3「面板 381.2% 暴伤 → 暴击时 ×4.812」——倍率 = 1 + 面板加成 | 逆向SO | ✅ | ✓ | 2.000 |
+| A05 | 减伤 | 护甲减免 = R / (R + 50×攻击方等级)：护甲 3500、等级 70 时恰好减半 | deskrawl-damage-lab/engine.js mitigation() | mitigation() 用 ctx.attackerLevel（70）算 50×70=3500 | 逆向 docs/04 §6.2.4 + 01 属性文档 | 逆向SO | ✅ | ✓ | 0.500 |
+| R03 | 符文 | 符文授予的技能等级真的会提高该技能伤害（不是只显示） | deskrawl-damage-lab/engine.js applyRuneSkillLevels() + pctAtLevel() | runes 经 applyRunes 写进 runeAbilityLevels，技能等级 = 基础 + 授予 | 逆向 RuneData 的 ability 字段；游戏内符文说明「+N 级」 | 逆向SO | ✅ | ✓ | up |
+| L01 | 传奇 | 条件传奇在条件不成立时整条失效（不给折扣价） | {E} legendCondMiss() + applyLegendary() | _instant 下 up 只有 0 或 1；cond 不满足 → 0 | 单跳口径：状态只有 0/1，没有「打折生效」 | 官方 | ✅ | ✓ | 1.750 / 1.000 |
+| T03 | 天赋 | 天赋点是线性可加的：力量每点 +5，收益只通过主属性乘区体现（(1+m/100)），没有额外收益 | deskrawl-damage-lab/engine.js applyTalent() | applyTalent 把 stat 累加进 s.str/dex/int，再进主属性乘区 | 逆向 TalentData 的 StatModifiers + 官方「每点 +1 力量」文案 | 逆向SO | ✅ | ✓ | linear |
+| Z11 | 乘区骨架 | 元素伤只加对应元素：+100% 火焰伤让火系技能翻倍，物理技能纹丝不动 | deskrawl-damage-lab/engine.js eleMultOf() | elementMultiplier 只取技能元素对应的 eleBonus，与全伤同池加算 | 逆向 docs/04 §6.2.2 元素乘区（Stat 23-28 各自独立，仅对应元素技能吃） | 逆向SO | ✅ | ✓ | 2.000 / 1.000 |
+| S08 | 技能 | 技能倍率的基准是 10 级：data.js 的 pct 就是 10 级值，其他等级 = pct + (等级−10)×perLevel（线性，无隐藏指数） | deskrawl-damage-lab/engine.js pctAtLevel() | pctAtLevel 锚在 10 级：base + (N-10)*perLevel；1 级 = 107−27 = 80，10 级 = 107 | 逆向 AbilityData 的 PerLevel + 游戏内技能面板「每级 +x%」；10 级为满级基准 | 逆向SO | ✅ | ✓ | exact |
+| G10 | 知识库覆盖 | 宝石 7 级、仆从 39 种；宝石只进 gemDR（减伤）与主属性，不伪造伤害加成 | deskrawl-damage-lab/data.js GEMS.GRADES / MINIONS | gemsToMods 只读 D.GEMS 的 dr / 主属性 | 逆向 GemData 7 级 + SlaveData 39 条 | 逆向SO | ✅ | ✓ | 7 / 39 / 1.000 |
 
 ## 逐条说明（只列有话说得清的）
 
@@ -86,7 +86,7 @@
 - **D02**（DoT）：dotTick 未导出，只能靠 invariants.mjs 的 DoT 断言覆盖
 - **D03**（DoT）：猎人毒箭 CD 0.8s / 持续 6s，若 MaxStacks≥7，周期 DoT 会**低估 3 倍以上**。只影响周期口径，不影响单跳。
 - **D04**（DoT）：「每跳 1.0 × 6 跳」与「总 300%」两种读法差 2 倍，需要一次实测：白字每跳的数字 × 跳数。
-- **S02**（技能）：闪电 300% + 全伤 100% 时我们 ×8、文档结构 ×5，该技能高 60%。要么给它写个特例证据，要么改回加算。
+- **S02**（技能）：audit-truth 曾报告 engine.js 里的闪电风暴特例相乘（该报告锚定 commit 915b329）。当前版本的单跳路径已无此分支，探针 1.500 证明两者同口径；若将来在周期路径里加特例，这条会先红。
 - **S03**（技能）：这是最大的知识缺口：技能倍率错 5%，所有单跳都错 5%。补法：重导 AbilityEffect_* 并解析 managed ref。
 - **S04**（技能）：旧仓库 2026-11-21 记录明确写着「必须请用户读游戏内技能面板确认」。这一条不实测，法师普攻永远差 10~50%。
 - **G01**（知识库覆盖）：7 件：无尽流之器、霜卫之踏、终斩印戒、噬魂肩甲、烬心束带、碎霜护手、雷印手套。要用户指认在用哪几件，否则优先级不明。

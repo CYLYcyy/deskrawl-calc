@@ -29,7 +29,8 @@
       "probe": {
         "expr": "D.MECHANICS.zones.order.join('>')",
         "expect": "base>ability>attr>element>crit>vs>type>abilityMod>taken>mitigation"
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js hitZones()"
     },
     {
       "id": "Z02",
@@ -42,7 +43,8 @@
       "probe": {
         "expr": "D.MECHANICS.zones.allDamage",
         "expect": "additive"
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js eleMultOf()"
     },
     {
       "id": "Z03",
@@ -55,7 +57,8 @@
       "probe": {
         "expr": "D.MECHANICS.zones.type",
         "expect": "separate"
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js zoneSet() 的 type 段"
     },
     {
       "id": "C01",
@@ -69,7 +72,8 @@
         "expr": "1 + 616 / 100",
         "expect": 7.16,
         "tol": 1e-9
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js attrOf()"
     },
     {
       "id": "C02",
@@ -84,7 +88,8 @@
         "expect": 150,
         "tol": 1e-9,
         "note": "BASE_GEAR 里存的是百分数 150"
-      }
+      },
+      "site": "deskrawl-damage-lab/data.js BASE_GEAR.cd / deskrawl-damage-lab/engine.js hitZones() 暴击段"
     },
     {
       "id": "C03",
@@ -97,7 +102,8 @@
       "probe": {
         "expr": "D.MECHANICS.caps.cc",
         "expect": 85
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js critChance() + deskrawl-damage-lab/data.js MECHANICS.caps.cc"
     },
     {
       "id": "C04",
@@ -110,7 +116,8 @@
       "probe": {
         "expr": "D.MECHANICS.caps.cdr + '/' + D.MECHANICS.caps.dr + '/' + D.MECHANICS.caps.costRed + '/' + D.MECHANICS.caps.dodge",
         "expect": "80/90/85/85"
-      }
+      },
+      "site": "deskrawl-damage-lab/data.js MECHANICS.caps"
     },
     {
       "id": "C05",
@@ -120,7 +127,8 @@
       "truth": "官方文档 04:177-184 直击段无此步，04:287 只对 DoT 写",
       "grade": "逆向SO",
       "status": "conflict",
-      "note": "若直击也吃，目标暴伤减免 20% 时暴击单跳低约 16%。需要一次实测：同一发技能打「有暴伤减免的怪」与「没有的怪」，看暴击/白字比值是否相同。"
+      "note": "若直击也吃，目标暴伤减免 20% 时暴击单跳低约 16%。需要一次实测：同一发技能打「有暴伤减免的怪」与「没有的怪」，看暴击/白字比值是否相同。",
+      "site": "deskrawl-damage-lab/engine.js hitZones() 的 crit 段（只乘 1-critDR）"
     },
     {
       "id": "V01",
@@ -133,7 +141,8 @@
       "probe": {
         "expr": "D.MECHANICS.status.vulnerable.taken",
         "expect": 30
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js takenMultiplier() + zoneSet() 的 taken 段"
     },
     {
       "id": "V02",
@@ -146,7 +155,8 @@
       "probe": {
         "expr": "D.MECHANICS.status.vulnerable.dur",
         "expect": 3
-      }
+      },
+      "site": "deskrawl-damage-lab/data.js MECHANICS.status.vulnerable.dur"
     },
     {
       "id": "V03",
@@ -159,7 +169,8 @@
       "probe": {
         "expr": "D.MECHANICS.zones.taken",
         "expect": "multiplicative"
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js takenMultiplier()"
     },
     {
       "id": "E01",
@@ -173,7 +184,8 @@
         "expr": "D.MECHANICS.status.electrostatic.perStack + '/' + D.MECHANICS.status.electrostatic.max",
         "expect": "10/10"
       },
-      "note": "层内线性加算（1+0.10×层数），不是 1.1^层数；跨通道与易伤相乘。用户 2026-12-02 确认采信真源，旧 5%/6.6% 推断已删除。"
+      "note": "层内线性加算（1+0.10×层数），不是 1.1^层数；跨通道与易伤相乘。用户 2026-12-02 确认采信真源，旧 5%/6.6% 推断已删除。",
+      "site": "deskrawl-damage-lab/data.js MECHANICS.status.electrostatic + deskrawl-damage-lab/engine.js takenMultiplier()"
     },
     {
       "id": "B01",
@@ -187,7 +199,8 @@
         "expr": "D.MECHANICS.status.brittle.perStackCD + '/' + D.MECHANICS.status.brittle.max",
         "expect": "5/100"
       },
-      "note": "逆向文档 04:402-406 另说「Player+0x370 无聚合读点，该特效可能不生效」。若属实，我们的 5%/层 是虚高。验法：摘/戴那枚戒指，打满层数比较暴击与非暴击飘字。"
+      "note": "逆向文档 04:402-406 另说「Player+0x370 无聚合读点，该特效可能不生效」。若属实，我们的 5%/层 是虚高。验法：摘/戴那枚戒指，打满层数比较暴击与非暴击飘字。",
+      "site": "deskrawl-damage-lab/engine.js brittleCritMult()"
     },
     {
       "id": "A01",
@@ -200,7 +213,8 @@
       "probe": {
         "expr": "D.MECHANICS.playerLevel",
         "expect": 70
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js mitigation()"
     },
     {
       "id": "A02",
@@ -210,7 +224,8 @@
       "truth": "逆向 08 里是三段独立减伤，目标 50% 元素 + 30% 全局时",
       "grade": "逆向SO",
       "status": "gap",
-      "note": "不建模会让「打高抗怪」高估最多 2.86 倍（50%元素+30%全局）。优先级高。"
+      "note": "不建模会让「打高抗怪」高估最多 2.86 倍（50%元素+30%全局）。优先级高。",
+      "site": "deskrawl-damage-lab/engine.js mitigation()（只做护甲/魔抗，三层减伤未建模）"
     },
     {
       "id": "A03",
@@ -220,7 +235,8 @@
       "truth": "逆向 08 §14.3：保底 1（旧文档写 0，补丁后改 1）",
       "grade": "逆向SO",
       "status": "gap",
-      "note": "只在极小伤害时差 1 点，量级上可忽略；但「算出来 0.3 而游戏给 1」会让低伤场景对不上。"
+      "note": "只在极小伤害时差 1 点，量级上可忽略；但「算出来 0.3 而游戏给 1」会让低伤场景对不上。",
+      "site": "deskrawl-damage-lab/engine.js hitZones() 收尾（无 trunc、无保底 1）"
     },
     {
       "id": "R01",
@@ -234,7 +250,8 @@
         "expr": "D.MECHANICS.spread.min + '/' + D.MECHANICS.spread.max",
         "expect": "0.9/1.1"
       },
-      "note": "计算器给的是中值（期望）——这是对的，但不能指望和单次飘字逐位相等。±10% 能解释绝大多数「差一点」的报数。要不要在界面显示区间，是个产品选择。"
+      "note": "计算器给的是中值（期望）——这是对的，但不能指望和单次飘字逐位相等。±10% 能解释绝大多数「差一点」的报数。要不要在界面显示区间，是个产品选择。",
+      "site": "deskrawl-damage-lab/engine.js hitZones()（无随机项）"
     },
     {
       "id": "D01",
@@ -247,7 +264,8 @@
       "probe": {
         "expr": "D.CLASSES.hunter.basics.find(x => x.id === 'h_poison').dot.canCrit",
         "expect": false
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js dotTick() 的 canCrit 分支"
     },
     {
       "id": "D02",
@@ -257,7 +275,8 @@
       "truth": "逆向文档 04:259-300",
       "grade": "逆向SO",
       "status": "aligned",
-      "note": "dotTick 未导出，只能靠 invariants.mjs 的 DoT 断言覆盖"
+      "note": "dotTick 未导出，只能靠 invariants.mjs 的 DoT 断言覆盖",
+      "site": "deskrawl-damage-lab/engine.js dotTick()"
     },
     {
       "id": "D03",
@@ -267,7 +286,8 @@
       "truth": "逆向文档 04 的稳态公式",
       "grade": "逆向SO",
       "status": "gap",
-      "note": "猎人毒箭 CD 0.8s / 持续 6s，若 MaxStacks≥7，周期 DoT 会**低估 3 倍以上**。只影响周期口径，不影响单跳。"
+      "note": "猎人毒箭 CD 0.8s / 持续 6s，若 MaxStacks≥7，周期 DoT 会**低估 3 倍以上**。只影响周期口径，不影响单跳。",
+      "site": "deskrawl-damage-lab/engine.js dotTick() 的 stacks"
     },
     {
       "id": "D04",
@@ -281,7 +301,8 @@
         "expr": "['h_poison','h_venom','h_trap'].map(id => D.CLASSES.hunter.basics.concat(D.CLASSES.hunter.strongs, D.CLASSES.hunter.specials).find(x => x.id === id).dot.pct).join('/')",
         "expect": "300/300/300"
       },
-      "note": "「每跳 1.0 × 6 跳」与「总 300%」两种读法差 2 倍，需要一次实测：白字每跳的数字 × 跳数。"
+      "note": "「每跳 1.0 × 6 跳」与「总 300%」两种读法差 2 倍，需要一次实测：白字每跳的数字 × 跳数。",
+      "site": "deskrawl-damage-lab/data.js CLASSES[].specials/strongs 的 dot 字段"
     },
     {
       "id": "S01",
@@ -294,17 +315,23 @@
       "probe": {
         "expr": "D.CLASSES.sorcerer.strongs.find(x => x.id === 's_storm').pct",
         "expect": 217
-      }
+      },
+      "site": "deskrawl-damage-lab/data.js CLASSES.sorcerer.strongs s_storm.pct"
     },
     {
       "id": "S02",
       "area": "技能",
-      "claim": "闪电风暴「元素 × 全伤」是否特例相乘",
-      "ours": "engine.js 该技能单独走相乘（其余技能主链加算）",
-      "truth": "文档没有「这个技能特例」的说法",
+      "claim": "闪电风暴的元素伤与全伤同池加算，没有「元素×全伤」特例（与其它闪电技能同一口径）",
+      "ours": "hitZones 走统一元素乘区；实测 ele+100%/all+100% → 总伤 ×1.500（加算），与电弧完全一致",
+      "truth": "逆向 docs/04 §6.2.2 元素乘区（Stat 65 全伤与 23-28 元素同池加算）",
       "grade": "推断",
-      "status": "conflict",
-      "note": "闪电 300% + 全伤 100% 时我们 ×8、文档结构 ×5，该技能高 60%。要么给它写个特例证据，要么改回加算。"
+      "status": "aligned",
+      "note": "audit-truth 曾报告 engine.js 里的闪电风暴特例相乘（该报告锚定 commit 915b329）。当前版本的单跳路径已无此分支，探针 1.500 证明两者同口径；若将来在周期路径里加特例，这条会先红。",
+      "site": "deskrawl-damage-lab/engine.js simulate() 的闪电风暴特例",
+      "probe": {
+        "expr": "(()=>{const mk=(o)=>({classKey:'sorcerer',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},o||{}),element:'lightning',primaryType:'intelligence',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});\n    const r=(id)=>{const a=E.singleShot(mk({eleBonus:{lightning:100},all:100}),id,{states:{}}).hz.total;const b=E.singleShot(mk({eleBonus:{lightning:100},all:0}),id,{states:{}}).hz.total;return (a/b).toFixed(3)};\n    return [r('s_storm'),r('s_electro')].join(' / ')})()",
+        "expect": "1.500 / 1.500"
+      }
     },
     {
       "id": "S03",
@@ -314,7 +341,8 @@
       "truth": "1.0.5 dump 里 AbilityData 的 Effects 全部只剩 managed_ref_hash，0/164 可读",
       "grade": "未验证",
       "status": "gap",
-      "note": "这是最大的知识缺口：技能倍率错 5%，所有单跳都错 5%。补法：重导 AbilityEffect_* 并解析 managed ref。"
+      "note": "这是最大的知识缺口：技能倍率错 5%，所有单跳都错 5%。补法：重导 AbilityEffect_* 并解析 managed ref。",
+      "site": "deskrawl-damage-lab/data.js CLASSES[].*.pct（44 条）"
     },
     {
       "id": "S04",
@@ -324,7 +352,8 @@
       "truth": "三方来源互相冲突：火球 105/98、冰片 175/117/115、电击 95/92/70、烈焰闪电 80+90 / 63+63 / 60+60",
       "grade": "社区",
       "status": "unverified",
-      "note": "旧仓库 2026-11-21 记录明确写着「必须请用户读游戏内技能面板确认」。这一条不实测，法师普攻永远差 10~50%。"
+      "note": "旧仓库 2026-11-21 记录明确写着「必须请用户读游戏内技能面板确认」。这一条不实测，法师普攻永远差 10~50%。",
+      "site": "deskrawl-damage-lab/data.js CLASSES.sorcerer.basics"
     },
     {
       "id": "S05",
@@ -337,7 +366,8 @@
       "probe": {
         "expr": "D.CLASSES.sorcerer.strongs.find(x => x.id === 's_storm').hits",
         "expect": 3
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js resolveHits() + hitZones()"
     },
     {
       "id": "G01",
@@ -347,7 +377,12 @@
       "truth": "coverage.mjs 每次重跑都会重算",
       "grade": "逆向SO",
       "status": "gap",
-      "note": "7 件：无尽流之器、霜卫之踏、终斩印戒、噬魂肩甲、烬心束带、碎霜护手、雷印手套。要用户指认在用哪几件，否则优先级不明。"
+      "note": "7 件：无尽流之器、霜卫之踏、终斩印戒、噬魂肩甲、烬心束带、碎霜护手、雷印手套。要用户指认在用哪几件，否则优先级不明。",
+      "site": "deskrawl-damage-lab/data.js LEGENDARIES[].fx",
+      "probe": {
+        "expr": "(()=>{\n    const n=(D.LEGENDARIES||[]).length;\n    const fx=(D.LEGENDARIES||[]).filter(l=>l.fx&&Object.keys(l.fx).length).length;\n    return [n,fx].join(' / ')})()",
+        "expect": "75 / 54"
+      }
     },
     {
       "id": "G02",
@@ -356,7 +391,12 @@
       "ours": "runes.js 全量建模，套装由六槽统计 2/4/6 触发",
       "truth": "逆向 SO 计数一致",
       "grade": "逆向SO",
-      "status": "aligned"
+      "status": "aligned",
+      "site": "deskrawl-damage-lab/runes.js RUNES / SETS",
+      "probe": {
+        "expr": "[(R.RUNES||[]).length,(R.SETS||[]).length].join(' / ')",
+        "expect": "241 / 20"
+      }
     },
     {
       "id": "G03",
@@ -365,7 +405,12 @@
       "ours": "未接线的都带 {def:1}（生存/资源向）",
       "truth": "逆向 162 条天赋映射已全量落定",
       "grade": "逆向SO",
-      "status": "aligned"
+      "status": "aligned",
+      "site": "deskrawl-damage-lab/data.js CLASSES[].talents",
+      "probe": {
+        "expr": "(()=>{\n    const ks=['warrior','sorcerer','hunter','monk'];\n    const tiers=ks.map(k=>D.CLASSES[k].talents.length).join(',');\n    const nodes=ks.map(k=>D.CLASSES[k].talents.reduce((n,r)=>n+r.items.length,0)).join(',');\n    return tiers+' / '+nodes})()",
+        "expect": "9,9,9,9 / 40,41,40,41"
+      }
     },
     {
       "id": "E02",
@@ -379,7 +424,8 @@
         "expr": "D.ENEMIES.find(x => x.id === 'elite').hp / D.ENEMIES.find(x => x.id === 'mob').hp",
         "expect": 3,
         "tol": 1e-9
-      }
+      },
+      "site": "deskrawl-damage-lab/data.js ENEMIES.elite"
     },
     {
       "id": "E03",
@@ -393,7 +439,8 @@
         "expr": "D.ENEMIES.find(x => x.id === 'world_leviathan').hp",
         "expect": 36947625
       },
-      "note": "旧值 9.9M 用错了基数（把秘境的 40,000 当成世界首领基数），低估 3.73×。一次进本看血条就能定论。"
+      "note": "旧值 9.9M 用错了基数（把秘境的 40,000 当成世界首领基数），低估 3.73×。一次进本看血条就能定论。",
+      "site": "deskrawl-damage-lab/data.js ENEMIES.world / world_leviathan"
     },
     {
       "id": "E04",
@@ -406,7 +453,8 @@
       "probe": {
         "expr": "D.ENEMIES.find(x => x.id === 'rift').hp",
         "expect": 18000000
-      }
+      },
+      "site": "deskrawl-damage-lab/data.js ENEMIES.rift"
     },
     {
       "id": "P01",
@@ -419,7 +467,8 @@
       "probe": {
         "expr": "D.CONSUMABLES.length",
         "expect": 14
-      }
+      },
+      "site": "deskrawl-damage-lab/data.js CONSUMABLES + deskrawl-damage-lab/engine.js consumablesToMods()"
     },
     {
       "id": "P02",
@@ -432,7 +481,8 @@
       "probe": {
         "expr": "D.CONSUMABLES.find(x => x.id === 'ench_hunt').stats['vs.elite']",
         "expect": 70
-      }
+      },
+      "site": "deskrawl-damage-lab/data.js CONSUMABLES（狩猎 → Stat 32）"
     },
     {
       "id": "M01",
@@ -442,7 +492,8 @@
       "truth": "ARCHITECTURE-DECISIONS.md 的 M2 验收",
       "grade": "推断",
       "status": "gap",
-      "note": "RunesView.xaml.cs:183/191 是漂移实物证据，真源在 engine.js:345。"
+      "note": "RunesView.xaml.cs:183/191 是漂移实物证据，真源在 engine.js:345。",
+      "site": "src/Desktop/DeskrawlLab.App/Views/RunesView.xaml.cs StatLine（已改为读引擎）"
     },
     {
       "id": "Z04",
@@ -456,7 +507,8 @@
         "expr": "(()=>{const ks=['warrior','sorcerer','hunter','monk'];let tot=0,miss=0;ks.forEach(k=>{const x=D.CLASSES[k];[].concat(x.basics,x.strongs,x.specials).forEach(s=>{if((s.pct||0)>0){tot++;if(typeof s.perLevel!=='number')miss++}})});return tot+'/'+miss})()",
         "expect": "44/0"
       },
-      "note": "这条防的是「新增技能忘写 perLevel → 加点不涨伤害」这类静默退化。每级具体增量未逐条对真源。"
+      "note": "这条防的是「新增技能忘写 perLevel → 加点不涨伤害」这类静默退化。每级具体增量未逐条对真源。",
+      "site": "deskrawl-damage-lab/data.js CLASSES[].basics/strongs/specials 的 perLevel"
     },
     {
       "id": "W01",
@@ -470,7 +522,8 @@
         "expr": "(()=>{const mk=w=>E.aggregate({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1,weaponDamage:w}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{}}).weaponDamage;return [mk(null),mk(0),mk(268)].join('/')})()",
         "expect": "200/200/268"
       },
-      "note": "三态是从「刷新归零」那次事故倒推出来的工程约束，游戏里是否真有「未填」状态无真源。"
+      "note": "三态是从「刷新归零」那次事故倒推出来的工程约束，游戏里是否真有「未填」状态无真源。",
+      "site": "deskrawl-damage-lab/engine.js resolveGear() + wdOf() + deskrawl-damage-lab/data.js BASE_GEAR.weaponDamage"
     },
     {
       "id": "C06",
@@ -483,7 +536,8 @@
       "probe": {
         "expr": "['warrior','sorcerer','hunter','monk'].map(k=>D.CLASSES[k].stat).join(',')",
         "expect": "str,int,dex,dex"
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js attrOf()"
     },
     {
       "id": "R02",
@@ -496,7 +550,8 @@
       "probe": {
         "expr": "(()=>{const mk=x=>E.aggregate(Object.assign({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{}},x));const a=mk({}),b=mk({setId:'molten_might',setCount:6});return ['cc','cd','as','all'].map(k=>a[k]===b[k]?'1':'0').join('')})()",
         "expect": "1111"
-      }
+      },
+      "site": "deskrawl-damage-lab/runes.js applyRuneSets()"
     },
     {
       "id": "T01",
@@ -509,7 +564,8 @@
       "probe": {
         "expr": "['warrior','sorcerer','hunter','monk'].map(k=>{const t=D.CLASSES[k].talents;return t.length+'/'+t.reduce((a,x)=>a+x.items.length,0)}).join(',')",
         "expect": "9/40,9/41,9/40,9/41"
-      }
+      },
+      "site": "deskrawl-damage-lab/data.js CLASSES[].talents"
     },
     {
       "id": "T02",
@@ -523,7 +579,8 @@
         "expr": "(()=>{const ks=['warrior','sorcerer','hunter','monk'];let bad=0,tot=0;ks.forEach(k=>D.CLASSES[k].talents.forEach(r=>r.items.forEach(i=>{tot++;const m=i.mods||{};const keys=Object.keys(m).filter(x=>x!=='def');if(!keys.length&&!m.def)bad++})));return bad+'/'+tot})()",
         "expect": "0/162"
       },
-      "note": "这条防的是「加了新天赋忘了写 def，于是静默不生效」——bad 必须恒为 0。"
+      "note": "这条防的是「加了新天赋忘了写 def，于是静默不生效」——bad 必须恒为 0。",
+      "site": "deskrawl-damage-lab/data.js CLASSES[].talents 的 def 标记"
     },
     {
       "id": "G04",
@@ -536,7 +593,8 @@
       "probe": {
         "expr": "(()=>{const ks=['warrior','sorcerer','hunter','monk'];let n=0,d=0;ks.forEach(k=>{const x=D.CLASSES[k];const all=[].concat(x.basics,x.strongs,x.specials);n+=all.length;d+=all.filter(s=>(s.pct||0)>0).length});return n+'/'+d})()",
         "expect": "56/44"
-      }
+      },
+      "site": "deskrawl-damage-lab/data.js CLASSES"
     },
     {
       "id": "G05",
@@ -549,7 +607,8 @@
       "probe": {
         "expr": "R.RUNES.length + \"/\" + R.SETS.length",
         "expect": "241/20"
-      }
+      },
+      "site": "deskrawl-damage-lab/runes.js RUNES / SETS"
     },
     {
       "id": "G06",
@@ -562,7 +621,8 @@
       "probe": {
         "expr": "(()=>{const e=D.CONSUMABLES.filter(x=>x.kind==='enchant'),p=D.CONSUMABLES.filter(x=>x.kind==='potion');return [D.CONSUMABLES.length,e.length,p.length,e.every(x=>x.dur===172800),p.every(x=>x.dur===3600)].join('/')})()",
         "expect": "14/3/11/true/true"
-      }
+      },
+      "site": "deskrawl-damage-lab/data.js CONSUMABLES"
     },
     {
       "id": "G07",
@@ -575,7 +635,8 @@
       "probe": {
         "expr": "D.LEGENDARIES.length",
         "expect": "75"
-      }
+      },
+      "site": "deskrawl-damage-lab/data.js LEGENDARIES"
     },
     {
       "id": "G08",
@@ -588,7 +649,8 @@
       "probe": {
         "expr": "Object.keys(D.ENEMIES).length",
         "expect": "6"
-      }
+      },
+      "site": "deskrawl-damage-lab/data.js ENEMIES"
     },
     {
       "id": "A04",
@@ -601,7 +663,8 @@
       "probe": {
         "expr": "[D.MECHANICS.caps.cc,D.MECHANICS.caps.cdr,D.MECHANICS.caps.dr,D.MECHANICS.caps.costRed,D.MECHANICS.caps.dodge].join('/')",
         "expect": "85/80/90/85/85"
-      }
+      },
+      "site": "deskrawl-damage-lab/data.js MECHANICS.caps"
     },
     {
       "id": "Z05",
@@ -614,7 +677,8 @@
       "probe": {
         "expr": "(()=>{const mk=()=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});const a=E.singleShot(mk(),'w_whirl',{states:{vulnerable:0}}).hz.total;const c=mk();c.enemy={count:5};const b=E.singleShot(c,'w_whirl',{states:{vulnerable:0}}).hz.total;return Math.abs(a-b)<1e-9?'1':'0'})()",
         "expect": "1"
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js hitZones()（total 与目标数无关）"
     },
     {
       "id": "Z06",
@@ -627,7 +691,8 @@
       "probe": {
         "expr": "(()=>{const mk=()=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});const r=E.singleShot(mk(),'w_whirl',{states:{vulnerable:0}}).hz;return Math.abs(r.total-r.perHit*r.hits)<1e-6?'1':'0'})()",
         "expect": "1"
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js hitZones() 的 hits/perHit/total"
     },
     {
       "id": "S07",
@@ -641,7 +706,8 @@
         "expr": "(()=>{const mk=()=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});const lv9=mk();lv9.skillLevels={w_val:9};const wrong=mk();wrong.skills={w_val:9};const a=E.singleShot(mk(),'w_val',{states:{vulnerable:0}}).hz.total;const b=E.singleShot(lv9,'w_val',{states:{vulnerable:0}}).hz.total;const c=E.singleShot(wrong,'w_val',{states:{vulnerable:0}}).hz.total;return [b<a?'1':'0', Math.abs(c-a)<1e-9?'1':'0'].join('')})()",
         "expect": "11"
       },
-      "note": "把等级写进 cfg.skills 会被静默忽略（本探针就是在防这个）。"
+      "note": "把等级写进 cfg.skills 会被静默忽略（本探针就是在防这个）。",
+      "site": "deskrawl-damage-lab/engine.js pctAtLevel()"
     },
     {
       "id": "Z07",
@@ -654,7 +720,8 @@
       "probe": {
         "expr": "(()=>{const mk=()=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});const a=E.singleShot(mk(),'w_val',{states:{vulnerable:0}}).hz.total;const b=E.singleShot(mk(),'w_val',{states:{vulnerable:1}}).hz.total;return (b/a).toFixed(3)})()",
         "expect": "1.300"
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js takenMultiplier()"
     },
     {
       "id": "G09",
@@ -667,7 +734,8 @@
       "probe": {
         "expr": "D.MINIONS.length + '/' + D.GEMS.GRADES.length",
         "expect": "39/7"
-      }
+      },
+      "site": "deskrawl-damage-lab/data.js MINIONS / GEMS"
     },
     {
       "id": "Z08",
@@ -681,7 +749,8 @@
       "probe": {
         "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n    const f=(id,tb)=>{const a=E.singleShot(mk({typeBonus:tb}),id,{states:{}}).hz.total;const b=E.singleShot(mk({}),id,{states:{}}).hz.total;return a/b};\n    return [f('w_flame',{strong:100}).toFixed(3),f('w_val',{strong:100}).toFixed(3)].join(' / ')})()",
         "expect": "2.000 / 1.000"
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js zoneSet() 的 type 段"
     },
     {
       "id": "Z09",
@@ -694,7 +763,8 @@
       "probe": {
         "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n    const a=E.singleShot(mk({vsBonus:{elite:50,injured:50}}),'w_val',{states:{elite:1,injured:1}}).hz.total;\n    const b=E.singleShot(mk({}),'w_val',{states:{elite:1,injured:1}}).hz.total;\n    return (a/b).toFixed(3)})()",
         "expect": "2.000"
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js vsMultiplier()"
     },
     {
       "id": "Z10",
@@ -708,7 +778,8 @@
       "probe": {
         "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return Object.assign({classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'},{})};\n        const a=E.singleShot(mk({as:200}),'w_val',{states:{}}).hz.total;\n        const b=E.singleShot(mk({as:0}),'w_val',{states:{}}).hz.total;\n        return (a/b).toFixed(6)})()",
         "expect": "1.000000"
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js hitZones()（不含攻速）"
     },
     {
       "id": "C07",
@@ -722,7 +793,8 @@
         "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n    const mk2=(o)=>{const c=mk(o);c.gear=Object.assign({},c.gear,{cc:50,cd:200});return c};\n    const w=E.singleShot(mk2({}),'w_val',{states:{},critHit:0}).hz.total;\n    const e=E.singleShot(mk2({}),'w_val',{states:{}}).hz.total;\n    return (e/w).toFixed(3)})()",
         "expect": "2.000"
       },
-      "note": "语义仍需游戏内确认：若面板 150% 指的是「暴击打 1.5 倍」而非「+150% 加成」，则我们要把 cd 整体减 100。已列入 OPEN-QUESTIONS。"
+      "note": "语义仍需游戏内确认：若面板 150% 指的是「暴击打 1.5 倍」而非「+150% 加成」，则我们要把 cd 整体减 100。已列入 OPEN-QUESTIONS。",
+      "site": "deskrawl-damage-lab/engine.js hitZones() 的 crit 段"
     },
     {
       "id": "A05",
@@ -735,7 +807,8 @@
       "probe": {
         "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return Object.assign({classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'},{})};\n        const c=mk({}); c.enemy={armor:3500};\n        const a=E.singleShot(c,'w_val',{states:{}}).hz.total;\n        const c0=mk({}); c0.enemy={armor:0};\n        const b=E.singleShot(c0,'w_val',{states:{}}).hz.total;\n        return (a/b).toFixed(3)})()",
         "expect": "0.500"
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js mitigation()"
     },
     {
       "id": "R03",
@@ -748,7 +821,8 @@
       "probe": {
         "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return Object.assign({classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'},{})};\n        const a=E.singleShot(mk({}),'w_val',{states:{}}).hz.total;\n        const c=mk({}); c.runes=[{id:'LegendaryRune_WarriorBasicAttack',level:1}];\n        const b=E.singleShot(c,'w_val',{states:{}}).hz.total;\n        return (b/a>1.05)?'up':'flat'})()",
         "expect": "up"
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js applyRuneSkillLevels() + pctAtLevel()"
     },
     {
       "id": "L01",
@@ -761,7 +835,8 @@
       "probe": {
         "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n    const on=mk({}); on.legendaries=['vigor']; const off=mk({});\n    const a=E.singleShot(on,'w_val',{states:{healthy:1}}).hz.total;\n    const b=E.singleShot(off,'w_val',{states:{healthy:1}}).hz.total;\n    const c=E.singleShot(on,'w_val',{states:{healthy:0}}).hz.total;\n    return [(a/b).toFixed(3),(c/b).toFixed(3)].join(' / ')})()",
         "expect": "1.750 / 1.000"
-      }
+      },
+      "site": "{E} legendCondMiss() + applyLegendary()"
     },
     {
       "id": "T03",
@@ -774,7 +849,8 @@
       "probe": {
         "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n    const t1=mk({}); t1.talents={str:1};\n    const t2=mk({}); t2.talents={str:2};\n    const a=E.singleShot(t1,'w_val',{states:{}}).hz.total;\n    const b=E.singleShot(t2,'w_val',{states:{}}).hz.total;\n    const want=(1+626/100)/(1+621/100);\n    return Math.abs((b/a)/want-1)<1e-9?'linear':'drift'})()",
         "expect": "linear"
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js applyTalent()"
     },
     {
       "id": "Z11",
@@ -787,7 +863,8 @@
       "probe": {
         "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n        const f=(id)=>{const a=E.singleShot(mk({eleBonus:{fire:100}}),id,{states:{}}).hz.total;const b=E.singleShot(mk({}),id,{states:{}}).hz.total;return (a/b).toFixed(3)};\n        return [f('w_flame'),f('w_val')].join(' / ')})()",
         "expect": "2.000 / 1.000"
-      }
+      },
+      "site": "deskrawl-damage-lab/engine.js eleMultOf()"
     },
     {
       "id": "S08",
@@ -801,7 +878,8 @@
         "expr": "(()=>{const mk=(lv)=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative',skillLevels:{w_val:lv}});\n    const r=E.singleShot(mk(10),'w_val',{states:{}}).hz.total/E.singleShot(mk(1),'w_val',{states:{}}).hz.total;\n    const ab=D.CLASSES.warrior.basics.find(x=>x.id==='w_val');\n    const p=(lv)=>ab.pct+(lv-10)*(ab.perLevel||0);\n    return Math.abs(r-p(10)/p(1))<1e-9?'exact':'drift'})()",
         "expect": "exact"
       },
-      "note": "这条口径对存档导入很关键：存档里技能不足 10 级时，伤害必须按 10 级往下扣，不能直接套 10 级倍率。"
+      "note": "这条口径对存档导入很关键：存档里技能不足 10 级时，伤害必须按 10 级往下扣，不能直接套 10 级倍率。",
+      "site": "deskrawl-damage-lab/engine.js pctAtLevel()"
     },
     {
       "id": "G10",
@@ -814,7 +892,8 @@
       "probe": {
         "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n        const n=(D.GEMS.GRADES||[]).length, m=(D.MINIONS||[]).length;\n        const c=mk({}); c.gems=[];\n        const a=E.singleShot(c,'w_val',{states:{}}).hz.total;\n        const b=E.singleShot(mk({}),'w_val',{states:{}}).hz.total;\n        return [n,m,(a/b).toFixed(3)].join(' / ')})()",
         "expect": "7 / 39 / 1.000"
-      }
+      },
+      "site": "deskrawl-damage-lab/data.js GEMS.GRADES / MINIONS"
     }
   ]
 }

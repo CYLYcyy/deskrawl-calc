@@ -47,9 +47,14 @@ const scope = { D, E, AF, R, Math, JSON };
 const data = JSON.parse(fs.readFileSync(CLAIMS, 'utf8'));
 const rows = [];
 let pass = 0, fail = 0, na = 0;
+const noSite = [];
+const noProbe = [];
 
 for (const c of data.claims) {
   const row = { ...c, probeOk: null, actual: null, probeErr: null };
+  // 「落点」是硬要求：说不清规则在哪实现的条目，等于没法审计
+  if (!c.site) noSite.push(c.id);
+  if (!c.probe) noProbe.push(c.id);
   if (c.probe) {
     try {
       const actual = vm.runInContext(`(${c.probe.expr})`, vm.createContext({ ...scope }));
@@ -94,10 +99,10 @@ function md() {
   L.push('');
   L.push('「引擎探针」一列是脚本真跑一遍引擎读出来的值；**✗ 表示代码已经和这条记录不一致**（要么代码退化了，要么记录过期了）。');
   L.push('');
-  L.push('| # | 环节 | 结论 | 我们怎么算 | 游戏事实 | 证据 | 状态 | 探针 | 实际值 |');
-  L.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+  L.push('| # | 环节 | 结论 | 落点（规则在哪实现） | 我们怎么算 | 游戏事实 | 证据 | 状态 | 探针 | 实际值 |');
+  L.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
   for (const r of show) {
-    L.push(`| ${r.id} | ${r.area} | ${esc(r.claim)} | ${esc(r.ours)} | ${esc(r.truth)} | ${r.grade} | ${ICON[r.status] || r.status} | ${PROBE(r.probeOk)} | ${esc(r.actual || '')} |`);
+    L.push(`| ${r.id} | ${r.area} | ${esc(r.claim)} | ${esc(r.site || '—')} | ${esc(r.ours)} | ${esc(r.truth)} | ${r.grade} | ${ICON[r.status] || r.status} | ${PROBE(r.probeOk)} | ${esc(r.actual || '')} |`);
   }
   const notes = show.filter(r => r.note);
   if (notes.length) {
@@ -136,5 +141,11 @@ if (has('--write')) {
 
 if (fail > 0) {
   console.error(`\n✗ ${fail} 条探针与 claims.json 记录不符：代码可能退化了，或记录过期了。`);
-  process.exit(1);
+}
+if (noSite.length) {
+  console.error(`\n✗ ${noSite.length} 条缺「落点」（site 字段）：${noSite.join(', ')}`);
+}
+if (fail > 0 || noSite.length) process.exit(1);
+if (noProbe.length) {
+  console.log(`\n提示：${noProbe.length} 条没有可执行探针（只有文字判定）：${noProbe.join(', ')}`);
 }
