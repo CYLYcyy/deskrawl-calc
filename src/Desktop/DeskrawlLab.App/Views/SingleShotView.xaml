@@ -167,7 +167,7 @@
                       <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0" Orientation="Horizontal">
-                      <TextBlock Style="{StaticResource Cap}" Text="静电" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                      <TextBlock Style="{StaticResource Cap}" Text="静电（留空=自动 6）" VerticalAlignment="Center" Margin="0,0,6,0"/>
                       <TextBox x:Name="StackBox" Text="" Width="62" ToolTip="留空 = 按是否带电自动取 6；填 0–10 覆盖"/>
                     </StackPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal">

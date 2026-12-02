@@ -99,6 +99,20 @@ public partial class App : Application
                         + (same ? " SAME" : " DIFF(was " + res.Total.ToString("0.##") + ")")
                         + " extras=" + string.Join(",", sess2.Extras.Keys.OrderBy(k => k)));
                     store.Delete("__selftest__");
+
+                    // 对拍卡：读同一份存档的 Data 再算一遍。它走 calibrate 而不是 calc，
+                    // 是最容易「参数传错但结果看着正常」的一条路（曾把路径当 Data 传进去，
+                    // 静默退化成默认战士），所以自检必须覆盖。
+                    try
+                    {
+                        var card = sess.CalibrateAsync(d, "").GetAwaiter().GetResult();
+                        lines.Add("calibrate skill=" + (card.Skill?.Name ?? "?")
+                            + " white=" + card.White.ToString("0")
+                            + " range=" + (card.WhiteRange is { Length: 2 } r0 ? r0[0].ToString("0") + "~" + r0[1].ToString("0") : "?")
+                            + " crit=" + card.Crit.ToString("0")
+                            + " exp=" + card.Expected.ToString("0"));
+                    }
+                    catch (Exception ex) { lines.Add("calibrate FAIL " + ex.Message); }
                 }).GetAwaiter().GetResult();
                 lines.Add("DONE");
             }
