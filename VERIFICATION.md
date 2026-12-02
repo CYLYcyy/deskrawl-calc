@@ -3,7 +3,7 @@
 > 这份文件由 `node deskrawl-damage-lab/agent/tools/reconcile.mjs --write` 生成，**不要手改**。
 > 真相源是 `deskrawl-damage-lab/agent/truth/claims.json`；改判定请改那个 JSON 再重跑。
 
-最后核对：2026-12-02　|　共 64 条：✅ 一致 54　⚠️ 冲突 2　❌ 缺口 4　❔ 未验证 4
+最后核对：2026-12-02　|　共 65 条：✅ 一致 55　⚠️ 冲突 2　❌ 缺口 4　❔ 未验证 4
 
 **证据等级**：官方 > 逆向 SO 直出 > 社区数据库 > 推断 > 未验证。标「推断」的数字可能对，但不要对外当结论。
 
@@ -75,6 +75,7 @@
 | S08 | 技能 | 技能倍率的基准是 10 级：data.js 的 pct 就是 10 级值，其他等级 = pct + (等级−10)×perLevel（线性，无隐藏指数） | deskrawl-damage-lab/engine.js pctAtLevel() | pctAtLevel 锚在 10 级：base + (N-10)*perLevel；1 级 = 107−27 = 80，10 级 = 107 | 逆向 AbilityData 的 PerLevel + 游戏内技能面板「每级 +x%」；10 级为满级基准 | 逆向SO | ✅ | ✓ | exact |
 | G10 | 知识库覆盖 | 宝石 7 级、仆从 39 种；宝石只进 gemDR（减伤）与主属性，不伪造伤害加成 | deskrawl-damage-lab/data.js GEMS.GRADES / MINIONS | gemsToMods 只读 D.GEMS 的 dr / 主属性 | 逆向 GemData 7 级 + SlaveData 39 条 | 逆向SO | ✅ | ✓ | 7 / 39 / 1.000 |
 | S09 | 技能倍率 | 每个技能的倍率 = 该技能自己的 DamageEffect 的 AttackScaling 在 10 级的值（Base + 9 × PerLevel）× 100，且它等于游戏面板显示的百分比 | [object Object] | data.js 每个技能的 pct 字段 | AbilityData._managedRefs → DamageEffect.AttackScaling（1.0.5 SO dump，buildid 27046220） | 逆向SO | ✅ |  |  |
+| D05 | 状态施加 | 技能挂什么状态、几率多少、一次挂几层，都由该技能自己的 ApplyStatusEffectEffect 决定；10 级几率 = Base + 9 × PerLevel | [object Object] | data.js 里 w_val.vuln = {chance:20,dur:3}、h_trap.dot = {stacks:3}、h_poison.dot = {stacks:1}、h_venom.dot = {stacks:2} | AbilityData._managedRefs → ApplyStatusEffectEffect{StatusEffect.pathID, Chance, Stacks}；66400=Vulnerable(3s,max1)、66367=HunterPoison、66326=Bleeding | 逆向SO | ✅ | ✓ | 3 |
 
 ## 逐条说明（只列有话说得清的）
 
@@ -103,6 +104,7 @@
 - **C07**（暴击）：语义仍需游戏内确认：若面板 150% 指的是「暴击打 1.5 倍」而非「+150% 加成」，则我们要把 cd 整体减 100。已列入 OPEN-QUESTIONS。
 - **S08**（技能）：这条口径对存档导入很关键：存档里技能不足 10 级时，伤害必须按 10 级往下扣，不能直接套 10 级倍率。
 - **S09**（技能倍率）：43 条全部一致。闪电风暴 217.5、火焰陨石 535、半月斩 213、旋风斩 145、圣雷 370、冲锋 252 这些非整数值精确吻合，证明 AttackScaling × 100 就是面板百分比，没有隐藏系数。多段技能（连击 380+122.5、神圣裁决 508+136、震地击 107.5+174、烈焰闪电 87.5+78）我们只记主段，段数由 hits/连击另算。
+- **D05**（状态施加）：实测：英勇打击挂 Vulnerable 10%+1%/级 → 10 级 20%；血刃/裂血挂 Bleeding Stacks 1；猎人三技能挂 HunterPoison Stacks 1/2/3、几率 20%+1%/级、82%+2%/级、100%
 
 ## 这份表怎么用
 
