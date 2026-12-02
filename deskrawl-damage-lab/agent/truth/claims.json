@@ -361,14 +361,19 @@
    "id": "S03",
    "area": "技能",
    "claim": "44 个技能的倍率来自真源",
-   "ours": "data.js 的 pct 是每段值；这是历史混合来源（旧 dump + 文案 + 反解），其中 8 个与真源表不符",
-   "truth": "43 个带直伤职业能力已从 AbilityData → DamageEffect.AttackScaling 反解：35 个与 data.js 逐条一致（<1%），8 个待用户看技能面板确认（见 OPEN-QUESTIONS B12）",
+   "ours": "data.js 每个技能的 pct（主段每段倍率）",
+   "truth": "AbilityData → 该能力自己的 _managedRefs 里的 DamageEffect.AttackScaling；(Base + 9 × PerLevel) × 100，43 条全部一致（<1%）",
    "grade": "逆向SO",
-   "status": "gap",
-   "note": "真源表落库在 agent/truth/ability-pct.json，由 .workbuddy/effect-pct.cjs 从 Deskrawl-Reverse 的 SO dump + managed-ref 注册表生成；逐条比对跑 ability-pct.mjs",
+   "status": "aligned",
+   "note": "真源表落库 agent/truth/ability-pct.json，逐条比对跑 ability-pct.mjs --check。第一次取数用「全局 hash 注册表 + 深度展开效果图」，读到了别的技能共享的默认效果（英勇打击被读成 340%），已废弃；必须只读能力自己的引用表。",
    "site": {
     "file": "deskrawl-damage-lab/agent/tools/ability-pct.mjs",
     "symbol": "KNOWN"
+   },
+   "probe": {
+    "expr": "D.CLASSES.hunter.basics[0].pct",
+    "expect": 132,
+    "note": "毒液射击：真源 131.5% 取整 132%"
    }
   },
   {
@@ -929,16 +934,16 @@
   {
    "id": "S09",
    "area": "技能倍率",
-   "claim": "每个技能的倍率 = 该技能 DamageEffect 的 AttackScaling 在 10 级的值（Base + 9 × PerLevel）× 100，且该值就是游戏面板显示的那个百分比",
+   "claim": "每个技能的倍率 = 该技能自己的 DamageEffect 的 AttackScaling 在 10 级的值（Base + 9 × PerLevel）× 100，且它等于游戏面板显示的百分比",
    "ours": "data.js 每个技能的 pct 字段",
-   "truth": "AbilityData.Effects → DamageEffect.AttackScaling（1.0.5 SO dump，buildid 27046220）",
+   "truth": "AbilityData._managedRefs → DamageEffect.AttackScaling（1.0.5 SO dump，buildid 27046220）",
    "grade": "逆向SO",
    "status": "aligned",
    "site": {
     "file": "deskrawl-damage-lab/agent/tools/ability-pct.mjs",
     "symbol": "MAP"
    },
-   "note": "43 条里 35 条精确一致，其中闪电风暴 217.5×3、火焰陨石 535、半月斩 213、旋风斩 145、圣雷 370、冲锋 252 是精确小数，足以证明 AttackScaling×100 = 面板百分比，不存在隐藏系数；8 条冲突见 S03 与 OPEN-QUESTIONS B12"
+   "note": "43 条全部一致。闪电风暴 217.5、火焰陨石 535、半月斩 213、旋风斩 145、圣雷 370、冲锋 252 这些非整数值精确吻合，证明 AttackScaling × 100 就是面板百分比，没有隐藏系数。多段技能（连击 380+122.5、神圣裁决 508+136、震地击 107.5+174、烈焰闪电 87.5+78）我们只记主段，段数由 hits/连击另算。"
   }
  ]
 }

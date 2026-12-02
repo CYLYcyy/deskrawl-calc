@@ -1,6 +1,7 @@
-// 技能倍率对账：把 data.js 里的 pct × hits 与真源表（AbilityData → DamageEffect.AttackScaling）逐条比对。
-// 真源表由 .workbuddy/effect-pct.cjs 从 C:\Code\Deskrawl-Reverse 的 SO dump + managed-ref 注册表反解生成，
-// 落库为 deskrawl-damage-lab/agent/truth/ability-pct.json。真值 = 10 级（Base + 9 × PerLevel）× 100。
+// 技能倍率对账：把 data.js 里的 pct 与真源表（AbilityData → 该能力自己的 _managedRefs 里的 DamageEffect.AttackScaling）逐条比对。
+// 真源表由 .workbuddy/effect-pct.cjs 生成，落库为 deskrawl-damage-lab/agent/truth/ability-pct.json。
+// 真值 = 10 级（Base + 9 × PerLevel）× 100；一个能力可能挂多个 DamageEffect（主段 + 溅射段 / 双元素 / 连击第三段），
+// 我们的 pct 只记主段，命中任意一段就算对上。
 //
 //   node deskrawl-damage-lab/agent/tools/ability-pct.mjs          # 打印对账表
 //   node deskrawl-damage-lab/agent/tools/ability-pct.mjs --check  # 有冲突则 exit 1
@@ -44,20 +45,9 @@ const MAP = {
 };
 
 /* 已知的结构差异：不是「谁抄错了」，而是两边记的东西不一样。
-   标了的行不算冲突，但仍会列出来；没标的差异就是真冲突（--check 会 exit 1）。 */
-const KNOWN = {
-  w_val: '待查证：真源 340% vs 我们 107%', w_cleave: '待查证：真源 340% vs 我们 97%',
-  w_blood: '待查证：真源 340% vs 我们 72%', w_steady: '待查证：真源 340% vs 我们 82%',
-  m_fist: '待查证：真源 340% vs 我们 107%', s_fireball: '待查证：真源 170% vs 我们 102%',
-  h_poison: '待查证：真源 88% vs 我们 132%', h_trap: '待查证：真源 535% vs 我们 340%',
-  h_rapid: '结构：我们记 2 秒引导的总倍率，真源是单跳',
-  s_breath: '结构：我们记 3 跳合计，真源是单跳 78%',
-  s_cloud: '结构：我们记 8 跳合计，真源是单跳 68%',
-  m_three: '结构：我们记三段合计 380%，真源单段 122.5%（合计 367.5%）',
-  m_seismic: '结构：真源另有溅射 DamageEffect，工具只展开到主段',
-  m_judgment: '结构：真源是两个 DamageEffect（136 + 340），工具只取到一段',
-  s_flamelight: '结构：真源是火 87.5% + 雷 78% 两段，我们记单段 88%',
-};
+   标了的行不算冲突，但仍会列出来；没标的差异就是真冲突（--check 会 exit 1）。
+   目前为空——2026-12-02 的第二次取数（改用 AbilityData 自己的 _managedRefs）之后全部对上。 */
+const KNOWN = {};
 
 const find = (id) => {
   for (const ck of ['warrior', 'sorcerer', 'hunter', 'monk']) {
@@ -75,11 +65,13 @@ for (const [so, id] of Object.entries(MAP)) {
   const t = bySo.get(so);
   const f = find(id);
   if (!t || !f) { rows.push({ id, so, missing: !t ? 'truth' : 'skill' }); continue; }
-  // 比的是「每段」倍率：引擎的 pct 是每段值，hits 单独记；真源表里 pct10 已按效果图展开过段数，
-  // 展开不全的情况（投射物数量、引导跳数）会把总倍率算小，所以这里统一折回每段再比。
+  // 真源里一个技能可能挂多个 DamageEffect（主段 + 溅射段 / 双元素段 / 连击第三段），
+  // 我们的 pct 只记主段，所以「等于其中任意一段」就算对上；断段语义由 hits 字段另算。
   const ours = f.skill.pct || 0;
-  const theirs = t.pct10 / (t.hits || 1);
-  const ok = Math.abs(ours - theirs) <= Math.max(1, theirs * 0.01) || !!KNOWN[id];
+  const pcts = t.pcts && t.pcts.length ? t.pcts : [t.pct10 / (t.hits || 1)];
+  const hit = pcts.find((x) => Math.abs(ours - x) <= Math.max(1, x * 0.01));
+  const theirs = hit != null ? hit : Math.round((t.pct10 / (t.hits || 1)) * 10) / 10;
+  const ok = hit != null || !!KNOWN[id];
   rows.push({
     id, name: f.skill.name, classKey: f.classKey, so, en: t.en,
     ours: Math.round(ours * 10) / 10, truth: Math.round(theirs * 10) / 10,

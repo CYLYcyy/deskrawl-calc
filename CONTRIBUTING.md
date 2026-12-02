@@ -219,14 +219,18 @@ git status --porcelain                                   # 产物没同步会有
 
 ### 技能倍率的真源怎么重新取
 
-`agent/truth/ability-pct.json` 是生成物，不是手写的：从游戏本体的 `AbilityData.Effects` 出发，顺着
-`__managed_ref_hash__` 一层层展开效果图（`StaggeredStrikesEffect` / `SpawnProjectileEffect` / `EveryNthCastEffect`），
-读到 `DamageEffect.AttackScaling.Base` 与 `.PerLevel`，10 级值 = `(Base + 9 × PerLevel) × 100`。
+`agent/truth/ability-pct.json` 是生成物，不是手写的：读每个 `AbilityData` **自己的** `_managedRefs.__items__` 里的
+`DamageEffect`，用 `AttackScaling.Base` 与 `.PerLevel` 算 10 级值 = `(Base + 9 × PerLevel) × 100`。
 
-两个容易踩的点：
-- `AbilityData.Effects` 里只有哈希，**哈希到对象的注册表散落在所有 dump 文件的 `_managedRefs.__items__` 里**，
-  要先把全部 `data/so_dump/*.json` 递归扫一遍建 `hash → object` 表，否则一条都解不出来。
+三个容易踩的点：
+- **只读这个能力自己的引用表，别用「全库 hash 注册表 + 深度展开效果图」**。共同引用不等于同一份数据：
+  我这么做过一次，英勇打击被展开到别的技能共享的默认效果上，读成 340%（真值 107%），差点把 8 条本来正确的数值改错。
+- `AbilityData.Effects` 里只有哈希，哈希到对象的映射散落在所有 dump 文件的 `_managedRefs.__items__` 里；
+  但**它是「谁引用了谁」的全集，不是「这个技能用什么」**——用途仅限追嵌套（投射物 onhit、连击 OnHitEffects）。
 - `ObscuredFloat` 要取 `.value`，不是 `.hiddenValue`（后者是混淆后的整数）。
+
+一个技能可能挂多个 `DamageEffect`：主段 + 溅射段（震地击 107.5 + 174）、双元素（烈焰闪电 87.5 火 + 78 雷）、
+连击第三段（武僧连击 380 + 122.5）。我们的 `pct` 只记主段，段数与连击由 `hits` / `combo` 另算，对账时命中任意一段即算一致。
 
 提取脚本在 `.workbuddy/effect-pct.cjs`（未入库，依赖 `C:\Code\Deskrawl-Reverse` 与 UnityPy）。
 `DamageEffect` 里 `IsDirect` / `CanCrit` / `DamageType` 也要一起读——DoT 的暴击与否就是从这里判的。

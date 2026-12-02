@@ -1,992 +1,1191 @@
 [
  {
-  "so": "SlaveReaperSoulArc",
-  "en": "Soul Arc",
-  "effects": 1,
-  "pct10": 783,
-  "pct1": 540,
-  "hits": 3,
-  "types": "3",
-  "parts": "261%x3"
- },
- {
-  "so": "SlaveManticoraSting",
-  "en": "Poison Sting",
-  "effects": 1,
-  "pct10": 690,
-  "pct1": 600,
+  "so": "DivineSword1_SoulImpact",
+  "en": "Soul Impact",
+  "pcts": [
+   800
+  ],
+  "pct10": 800,
   "hits": 1,
-  "types": "4",
-  "parts": "690%x1"
- },
- {
-  "so": "SorcererStrongAttack3",
-  "en": "Lightning Storm",
-  "effects": 1,
-  "pct10": 652.5,
-  "pct1": 450,
-  "hits": 3,
-  "types": "3",
-  "parts": "217.5%x3"
- },
- {
-  "so": "FireElementalMeteor",
-  "en": "Fire Meteor",
-  "effects": 1,
-  "pct10": 535,
-  "pct1": 400,
-  "hits": 1,
-  "types": "1",
-  "parts": "535%x1"
- },
- {
-  "so": "HunterSpecial1",
-  "en": "Poison Trap",
-  "effects": 1,
-  "pct10": 535,
-  "pct1": 400,
-  "hits": 1,
-  "types": "5",
-  "parts": "535%x1"
- },
- {
-  "so": "HunterSpecial3",
-  "en": "Frost Trap",
-  "effects": 1,
-  "pct10": 535,
-  "pct1": 400,
-  "hits": 1,
-  "types": "5",
-  "parts": "535%x1"
- },
- {
-  "so": "SorcererSpecial4",
-  "en": "Fire Meteor",
-  "effects": 1,
-  "pct10": 535,
-  "pct1": 400,
-  "hits": 1,
-  "types": "1",
-  "parts": "535%x1"
+  "types": "0",
+  "crit": "all",
+  "other": "ApplyStatusEffectEffect,SpawnProjectileEffect"
  },
  {
   "so": "MonkHeavyAttack1",
   "en": "Monk Heavy Attack 1",
-  "effects": 2,
-  "pct10": 476,
-  "pct1": 350,
+  "pcts": [
+   508,
+   136
+  ],
+  "pct10": 644,
   "hits": 2,
-  "types": "3/1",
-  "parts": "136%x1 + 340%x1"
- },
- {
-  "so": "WarriorSpecial3",
-  "en": "Deadly Hook",
-  "effects": 1,
-  "pct10": 442.5,
-  "pct1": 375,
-  "hits": 5,
-  "types": "0",
-  "parts": "88.5%x5"
- },
- {
-  "so": "WarriorSpecial4",
-  "en": "Earthstrike",
-  "effects": 1,
-  "pct10": 408,
-  "pct1": 300,
-  "hits": 1,
-  "types": "0",
-  "parts": "408%x1"
- },
- {
-  "so": "FireElementalPyroblast",
-  "en": "Fire Ball",
-  "effects": 1,
-  "pct10": 390,
-  "pct1": 300,
-  "hits": 1,
-  "types": "1",
-  "parts": "390%x1"
- },
- {
-  "so": "WarriorHeavyAttack4",
-  "en": "Rending Onslaught",
-  "effects": 1,
-  "pct10": 381,
-  "pct1": 300,
-  "hits": 3,
-  "types": "0",
-  "parts": "127%x3"
- },
- {
-  "so": "MonkSpecial6",
-  "en": "Divine Thunder",
-  "effects": 1,
-  "pct10": 370,
-  "pct1": 280,
-  "hits": 1,
   "types": "3",
-  "parts": "370%x1"
+  "crit": "all",
+  "other": "SpawnParticleAoEEffect"
  },
  {
-  "so": "HunterBasicAttack3",
-  "en": "Knife Barrage",
-  "effects": 1,
-  "pct10": 351,
-  "pct1": 270,
-  "hits": 3,
-  "types": "0",
-  "parts": "117%x3"
- },
- {
-  "so": "EnemyBasicAttackLongerRange",
-  "en": "Enemy Basic Attack",
-  "effects": 1,
-  "pct10": 340,
-  "pct1": 250,
+  "so": "FireElementalMeteor",
+  "en": "Fire Meteor",
+  "pcts": [
+   535
+  ],
+  "pct10": 535,
   "hits": 1,
   "types": "1",
-  "parts": "340%x1"
+  "crit": "all",
+  "other": "SpawnParticleAoEEffect,ApplyStatusEffectEffect"
  },
  {
-  "so": "EnemyBasicAttack",
-  "en": "Enemy Basic Attack",
-  "effects": 1,
-  "pct10": 340,
-  "pct1": 250,
-  "hits": 1,
-  "types": "1",
-  "parts": "340%x1"
- },
- {
-  "so": "EnemyBasicAttackFrost",
-  "en": "Enemy Basic Attack Frost",
-  "effects": 1,
-  "pct10": 340,
-  "pct1": 250,
-  "hits": 1,
-  "types": "1",
-  "parts": "340%x1"
- },
- {
-  "so": "EnemyBasicAttackLongerRangeFIre",
-  "en": "Enemy Basic Attack",
-  "effects": 1,
-  "pct10": 340,
-  "pct1": 250,
-  "hits": 1,
-  "types": "1",
-  "parts": "340%x1"
- },
- {
-  "so": "RaptorBleedAttack",
-  "en": "Enemy Basic Attack",
-  "effects": 1,
-  "pct10": 340,
-  "pct1": 250,
-  "hits": 1,
-  "types": "1",
-  "parts": "340%x1"
- },
- {
-  "so": "SeparmatBleedAttack",
-  "en": "Enemy Basic Attack",
-  "effects": 1,
-  "pct10": 340,
-  "pct1": 250,
-  "hits": 1,
-  "types": "1",
-  "parts": "340%x1"
- },
- {
-  "so": "SnowhillFrostDragonMelee",
-  "en": "Enemy Basic Attack",
-  "effects": 1,
-  "pct10": 340,
-  "pct1": 250,
-  "hits": 1,
-  "types": "1",
-  "parts": "340%x1"
- },
- {
-  "so": "SnowhillIceHoundLightningAttk",
-  "en": "lightning attack",
-  "effects": 1,
-  "pct10": 340,
-  "pct1": 250,
-  "hits": 1,
-  "types": "1",
-  "parts": "340%x1"
- },
- {
-  "so": "SnowhillRockElementalLightingAttk",
-  "en": "lightning attack",
-  "effects": 1,
-  "pct10": 340,
-  "pct1": 250,
-  "hits": 1,
-  "types": "1",
-  "parts": "340%x1"
- },
- {
-  "so": "WerewolfBasicAttackH",
-  "en": "Enemy Basic Attack",
-  "effects": 1,
-  "pct10": 340,
-  "pct1": 250,
-  "hits": 1,
-  "types": "1",
-  "parts": "340%x1"
- },
- {
-  "so": "MonkBasicAttack2",
-  "en": "Monk Basic Attack 2",
-  "effects": 1,
-  "pct10": 340,
-  "pct1": 250,
-  "hits": 1,
-  "types": "1",
-  "parts": "340%x1"
- },
- {
-  "so": "WarriorBasicAttack",
-  "en": "Valiant Strike",
-  "effects": 1,
-  "pct10": 340,
-  "pct1": 250,
-  "hits": 1,
-  "types": "1",
-  "parts": "340%x1"
- },
- {
-  "so": "WarriorBasicAttack2",
-  "en": "Cleave",
-  "effects": 1,
-  "pct10": 340,
-  "pct1": 250,
-  "hits": 1,
-  "types": "1",
-  "parts": "340%x1"
- },
- {
-  "so": "WarriorBasicAttack3",
-  "en": "Bloodblade",
-  "effects": 1,
-  "pct10": 340,
-  "pct1": 250,
-  "hits": 1,
-  "types": "1",
-  "parts": "340%x1"
- },
- {
-  "so": "WarriorBasicAttack4",
-  "en": "Steady Blow",
-  "effects": 1,
-  "pct10": 340,
-  "pct1": 250,
-  "hits": 1,
-  "types": "1",
-  "parts": "340%x1"
- },
- {
-  "so": "WarriorHeavyAttack1",
-  "en": "Flame Strike",
-  "effects": 1,
-  "pct10": 340,
-  "pct1": 250,
-  "hits": 1,
-  "types": "1",
-  "parts": "340%x1"
- },
- {
-  "so": "HunterHeavyAttack1",
-  "en": "Steady Shot",
-  "effects": 1,
-  "pct10": 322,
-  "pct1": 250,
-  "hits": 1,
-  "types": "0",
-  "parts": "322%x1"
- },
- {
-  "so": "WorldBossLeviathanTeethSpikes",
-  "en": "Teeth Spikes",
-  "effects": 1,
-  "pct10": 300,
-  "pct1": 300,
-  "hits": 6,
-  "types": "1",
-  "parts": "50%x6"
- },
- {
-  "so": "WorldBossLeviathanTeethSpikesBleed",
-  "en": "Teeth Spikes",
-  "effects": 1,
-  "pct10": 300,
-  "pct1": 300,
-  "hits": 6,
-  "types": "1",
-  "parts": "50%x6"
- },
- {
-  "so": "VolcanoDragonFireball",
-  "en": "Molten Spit",
-  "effects": 1,
-  "pct10": 290,
-  "pct1": 200,
-  "hits": 1,
-  "types": "2",
-  "parts": "290%x1"
- },
- {
-  "so": "SlaveEmberfangBreath",
-  "en": "Ember Breath",
-  "effects": 1,
-  "pct10": 290,
-  "pct1": 200,
-  "hits": 1,
-  "types": "2",
-  "parts": "290%x1"
- },
- {
-  "so": "SlaveFrostDragonIceShard",
-  "en": "Glacial Shard",
-  "effects": 1,
-  "pct10": 290,
-  "pct1": 200,
-  "hits": 1,
-  "types": "2",
-  "parts": "290%x1"
- },
- {
-  "so": "SlaveGoblinGiantSmash",
-  "en": "Club Smash",
-  "effects": 1,
-  "pct10": 290,
-  "pct1": 200,
-  "hits": 1,
-  "types": "0",
-  "parts": "290%x1"
- },
- {
-  "so": "HunterHeavyAttack2",
-  "en": "Multishot",
-  "effects": 1,
-  "pct10": 258.5,
-  "pct1": 200,
+  "so": "HunterSpecial3",
+  "en": "Frost Trap",
+  "pcts": [
+   535
+  ],
+  "pct10": 535,
   "hits": 1,
   "types": "5",
-  "parts": "258.5%x1"
+  "crit": "all",
+  "other": "ApplyStatusEffectEffect,SpawnGroundZoneEffect"
  },
  {
-  "so": "SnowhillIceHoundCharge",
-  "en": "Charge",
-  "effects": 1,
-  "pct10": 252,
-  "pct1": 180,
-  "hits": 1,
-  "types": "0",
-  "parts": "252%x1"
- },
- {
-  "so": "MonkSpecial3",
-  "en": "Charge",
-  "effects": 1,
-  "pct10": 252,
-  "pct1": 180,
-  "hits": 1,
-  "types": "0",
-  "parts": "252%x1"
- },
- {
-  "so": "RedForestDragonEarthAbility",
-  "en": "Earth Spikes",
-  "effects": 1,
-  "pct10": 250,
-  "pct1": 250,
-  "hits": 1,
-  "types": "0",
-  "parts": "250%x1"
- },
- {
-  "so": "MonkHeavyAttack2",
-  "en": "Monk Heavy Attack 2",
-  "effects": 1,
-  "pct10": 234,
-  "pct1": 180,
-  "hits": 1,
-  "types": "0",
-  "parts": "234%x1"
- },
- {
-  "so": "MonkHeavyAttack4",
-  "en": "Golden Palms",
-  "effects": 1,
-  "pct10": 223,
-  "pct1": 160,
-  "hits": 1,
-  "types": "0",
-  "parts": "223%x1"
- },
- {
-  "so": "VolcanoDemonLordWingSlam",
-  "en": "Wing Slam",
-  "effects": 1,
-  "pct10": 220,
-  "pct1": 220,
-  "hits": 1,
-  "types": "0",
-  "parts": "220%x1"
- },
- {
-  "so": "WarriorHeavyAttack2",
-  "en": "Half Moon Slash",
-  "effects": 1,
-  "pct10": 213,
-  "pct1": 150,
-  "hits": 1,
-  "types": "0",
-  "parts": "213%x1"
- },
- {
-  "so": "HunterHeavyAttack4",
-  "en": "hunter heavy attack 4",
-  "effects": 1,
-  "pct10": 205,
-  "pct1": 160,
-  "hits": 1,
-  "types": "4",
-  "parts": "205%x1"
- },
- {
-  "so": "HunterSpecial4",
-  "en": "Rain of Arrows",
-  "effects": 1,
-  "pct10": 205,
-  "pct1": 160,
-  "hits": 1,
-  "types": "5",
-  "parts": "205%x1"
- },
- {
-  "so": "WarriorFlameStrikeSplash",
-  "en": "Spreading Flame",
-  "effects": 1,
-  "pct10": 200,
-  "pct1": 20,
+  "so": "SorcererSpecial4",
+  "en": "Fire Meteor",
+  "pcts": [
+   535
+  ],
+  "pct10": 535,
   "hits": 1,
   "types": "1",
-  "parts": "200%x1"
- },
- {
-  "so": "MonkHeavyAttack3",
-  "en": "Monk Heavy Attack 3",
-  "effects": 1,
-  "pct10": 185,
-  "pct1": 140,
-  "hits": 2,
-  "types": "0",
-  "parts": "92.5%x2"
- },
- {
-  "so": "HunterBasicAttack4",
-  "en": "hunter basic attack4",
-  "effects": 1,
-  "pct10": 176,
-  "pct1": 140,
-  "hits": 2,
-  "types": "0",
-  "parts": "88%x2"
- },
- {
-  "so": "BeachSerpentSpit",
-  "en": "Beach Serpent Spit",
-  "effects": 1,
-  "pct10": 170,
-  "pct1": 125,
-  "hits": 1,
-  "types": "2",
-  "parts": "170%x1"
- },
- {
-  "so": "DefiledKeepSuccubusSpear",
-  "en": "Spear Throw",
-  "effects": 1,
-  "pct10": 170,
-  "pct1": 125,
-  "hits": 1,
-  "types": "2",
-  "parts": "170%x1"
- },
- {
-  "so": "ElfMageFireBall",
-  "en": "Fire Ball",
-  "effects": 1,
-  "pct10": 170,
-  "pct1": 125,
-  "hits": 1,
-  "types": "2",
-  "parts": "170%x1"
- },
- {
-  "so": "EnemyShootArrow",
-  "en": "Shoot Arrow",
-  "effects": 1,
-  "pct10": 170,
-  "pct1": 125,
-  "hits": 1,
-  "types": "2",
-  "parts": "170%x1"
- },
- {
-  "so": "FaeDragonArcaneBall",
-  "en": "Arcane Ball",
-  "effects": 1,
-  "pct10": 170,
-  "pct1": 125,
-  "hits": 1,
-  "types": "2",
-  "parts": "170%x1"
- },
- {
-  "so": "FireElementalFireball",
-  "en": "Fire Ball",
-  "effects": 1,
-  "pct10": 170,
-  "pct1": 125,
-  "hits": 1,
-  "types": "2",
-  "parts": "170%x1"
- },
- {
-  "so": "HarpyWindSpell",
-  "en": "Fire Ball",
-  "effects": 1,
-  "pct10": 170,
-  "pct1": 125,
-  "hits": 1,
-  "types": "2",
-  "parts": "170%x1"
- },
- {
-  "so": "ImpFireball",
-  "en": "Fire Ball",
-  "effects": 1,
-  "pct10": 170,
-  "pct1": 125,
-  "hits": 1,
-  "types": "2",
-  "parts": "170%x1"
- },
- {
-  "so": "RedForestDragonBasicAttack",
-  "en": "Earth Spike",
-  "effects": 1,
-  "pct10": 170,
-  "pct1": 125,
-  "hits": 1,
-  "types": "2",
-  "parts": "170%x1"
- },
- {
-  "so": "SnowhillFrostDragonIcebolt",
-  "en": "Snowhill dragon Ice Bolt",
-  "effects": 1,
-  "pct10": 170,
-  "pct1": 125,
-  "hits": 1,
-  "types": "2",
-  "parts": "170%x1"
- },
- {
-  "so": "SpiderPoisonSpit",
-  "en": "Poison Spit",
-  "effects": 1,
-  "pct10": 170,
-  "pct1": 125,
-  "hits": 1,
-  "types": "2",
-  "parts": "170%x1"
- },
- {
-  "so": "WaspPoisonSpit",
-  "en": "Poison Spit",
-  "effects": 1,
-  "pct10": 170,
-  "pct1": 125,
-  "hits": 1,
-  "types": "2",
-  "parts": "170%x1"
- },
- {
-  "so": "SorcererBasicAttack1",
-  "en": "Fire Ball",
-  "effects": 1,
-  "pct10": 170,
-  "pct1": 125,
-  "hits": 1,
-  "types": "2",
-  "parts": "170%x1"
- },
- {
-  "so": "SorcererBasicAttack2",
-  "en": "Ice Shards",
-  "effects": 1,
-  "pct10": 170,
-  "pct1": 125,
-  "hits": 1,
-  "types": "2",
-  "parts": "170%x1"
- },
- {
-  "so": "SorcererBasicAttack4",
-  "en": "Flame Lightning",
-  "effects": 2,
-  "pct10": 165.5,
-  "pct1": 125,
-  "hits": 2,
-  "types": "3/1",
-  "parts": "87.5%x1 + 78%x1"
- },
- {
-  "so": "HunterHeavyAttack3",
-  "en": "Rapid Fire",
-  "effects": 1,
-  "pct10": 145,
-  "pct1": 100,
-  "hits": 1,
-  "types": "0",
-  "parts": "145%x1"
- },
- {
-  "so": "WarriorHeavyAttack3",
-  "en": "Whirlwind",
-  "effects": 1,
-  "pct10": 145,
-  "pct1": 100,
-  "hits": 1,
-  "types": "0",
-  "parts": "145%x1"
- },
- {
-  "so": "HunterSpecial2",
-  "en": "Shockwave",
-  "effects": 1,
-  "pct10": 127,
-  "pct1": 100,
-  "hits": 1,
-  "types": "0",
-  "parts": "127%x1"
- },
- {
-  "so": "SlaveCrimsonValeSpikes",
-  "en": "Earth Spikes",
-  "effects": 1,
-  "pct10": 125,
-  "pct1": 80,
-  "hits": 1,
-  "types": "0",
-  "parts": "125%x1"
+  "crit": "all",
+  "other": "SpawnParticleAoEEffect,ApplyStatusEffectEffect"
  },
  {
   "so": "MonkBasicAttack1",
   "en": "Monk Basic Attack 1",
-  "effects": 1,
-  "pct10": 122.5,
-  "pct1": 100,
-  "hits": 1,
+  "pcts": [
+   380,
+   122.5
+  ],
+  "pct10": 502.5,
+  "hits": 2,
   "types": "0",
-  "parts": "122.5%x1"
- },
- {
-  "so": "BeachSquidExplode",
-  "en": "Squid Explode on death",
-  "effects": 1,
-  "pct10": 120,
-  "pct1": 120,
-  "hits": 1,
-  "types": "2",
-  "parts": "120%x1"
- },
- {
-  "so": "MonkBasicAttack4",
-  "en": "Chi Bolt",
-  "effects": 1,
-  "pct10": 117,
-  "pct1": 90,
-  "hits": 1,
-  "types": "0",
-  "parts": "117%x1"
- },
- {
-  "so": "MonkBasicAttack3",
-  "en": "Monk Basic Attack 3",
-  "effects": 1,
-  "pct10": 107.5,
-  "pct1": 85,
-  "hits": 1,
-  "types": "0",
-  "parts": "107.5%x1"
- },
- {
-  "so": "DefiledKeepReaperBasicAttack",
-  "en": "Reaping Strike",
-  "effects": 1,
-  "pct10": 100,
-  "pct1": 100,
-  "hits": 1,
-  "types": "0",
-  "parts": "100%x1"
- },
- {
-  "so": "MonkSpecial1",
-  "en": "Monk Special 1",
-  "effects": 1,
-  "pct10": 100,
-  "pct1": 86.5,
-  "hits": 1,
-  "types": "3",
-  "parts": "100%x1"
- },
- {
-  "so": "SorcererBasicAttack3",
-  "en": "Lightning Attack",
-  "effects": 1,
-  "pct10": 92.5,
-  "pct1": 70,
-  "hits": 1,
-  "types": "3",
-  "parts": "92.5%x1"
+  "crit": "all",
+  "other": "EveryNthCastEffect"
  },
  {
   "so": "HunterSetRune3_VenomBurst",
   "en": "Venom Burst",
-  "effects": 1,
-  "pct10": 88,
-  "pct1": 70,
+  "pcts": [
+   420
+  ],
+  "pct10": 420,
   "hits": 1,
-  "types": "5",
-  "parts": "88%x1"
+  "types": "4",
+  "crit": "all",
+  "other": "SpawnProjectileEffect,ApplyStatusEffectEffect"
  },
  {
-  "so": "HunterBasicAttack1",
-  "en": "Poison Shot",
-  "effects": 1,
-  "pct10": 88,
-  "pct1": 70,
+  "so": "WarriorSpecial4",
+  "en": "Earthstrike",
+  "pcts": [
+   408
+  ],
+  "pct10": 408,
   "hits": 1,
-  "types": "5",
-  "parts": "88%x1"
+  "types": "0",
+  "crit": "all",
+  "other": "ApplyStatusEffectEffect"
  },
  {
-  "so": "HunterBasicAttack2",
-  "en": "Arcane Bomb",
-  "effects": 1,
-  "pct10": 88,
-  "pct1": 70,
+  "so": "FireElementalPyroblast",
+  "en": "Fire Ball",
+  "pcts": [
+   390
+  ],
+  "pct10": 390,
   "hits": 1,
-  "types": "5",
-  "parts": "88%x1"
+  "types": "1",
+  "crit": "all",
+  "other": "SpawnProjectileEffect"
  },
  {
-  "so": "SorcererStrongAttack2",
-  "en": "Ice Meteor",
-  "effects": 1,
-  "pct10": 83,
-  "pct1": 65,
-  "hits": 1,
-  "types": "2",
-  "parts": "83%x1"
- },
- {
-  "so": "DefiledKeepReaperStorm",
-  "en": "Storm Call",
-  "effects": 1,
-  "pct10": 80,
-  "pct1": 80,
+  "so": "MonkSpecial6",
+  "en": "Divine Thunder",
+  "pcts": [
+   370
+  ],
+  "pct10": 370,
   "hits": 1,
   "types": "3",
-  "parts": "80%x1"
+  "crit": "all",
+  "other": "SpawnParticleAoEEffect,ApplyStatusEffectEffect"
+ },
+ {
+  "so": "HunterSpecial1",
+  "en": "Poison Trap",
+  "pcts": [
+   340
+  ],
+  "pct10": 340,
+  "hits": 1,
+  "types": "4",
+  "crit": "all",
+  "other": "SpawnGroundZoneEffect,ApplyStatusEffectEffect"
+ },
+ {
+  "so": "WarriorHeavyAttack1",
+  "en": "Flame Strike",
+  "pcts": [
+   340
+  ],
+  "pct10": 340,
+  "hits": 1,
+  "types": "1",
+  "crit": "all",
+  "other": ""
+ },
+ {
+  "so": "HunterHeavyAttack1",
+  "en": "Steady Shot",
+  "pcts": [
+   322
+  ],
+  "pct10": 322,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "SpawnProjectileEffect"
+ },
+ {
+  "so": "SlaveFrostDragonIceShard",
+  "en": "Glacial Shard",
+  "pcts": [
+   290
+  ],
+  "pct10": 290,
+  "hits": 1,
+  "types": "2",
+  "crit": "all",
+  "other": "SpawnProjectileEffect,ApplyStatusEffectEffect"
+ },
+ {
+  "so": "SlaveGoblinGiantSmash",
+  "en": "Club Smash",
+  "pcts": [
+   290
+  ],
+  "pct10": 290,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "KnockbackEffect,ApplyStatusEffectEffect"
+ },
+ {
+  "so": "MonkBasicAttack3",
+  "en": "Monk Basic Attack 3",
+  "pcts": [
+   107.5,
+   174
+  ],
+  "pct10": 281.5,
+  "hits": 2,
+  "types": "0",
+  "crit": "all",
+  "other": "EveryNthCastEffect,SpawnParticleAoEEffect"
+ },
+ {
+  "so": "SlaveReaperSoulArc",
+  "en": "Soul Arc",
+  "pcts": [
+   261
+  ],
+  "pct10": 261,
+  "hits": 1,
+  "types": "3",
+  "crit": "all",
+  "other": "StaggeredStrikesEffect,ApplyStatusEffectEffect"
+ },
+ {
+  "so": "HunterHeavyAttack2",
+  "en": "Multishot",
+  "pcts": [
+   258.5
+  ],
+  "pct10": 258.5,
+  "hits": 1,
+  "types": "5",
+  "crit": "all",
+  "other": ""
+ },
+ {
+  "so": "MonkSpecial3",
+  "en": "Charge",
+  "pcts": [
+   252
+  ],
+  "pct10": 252,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "DashEffect,ApplyStatusEffectEffect"
  },
  {
   "so": "SlaveDragonArmor",
   "en": "Flame Armor",
-  "effects": 1,
-  "pct10": 78,
-  "pct1": 60,
+  "pcts": [
+   250
+  ],
+  "pct10": 250,
   "hits": 1,
-  "types": "2",
-  "parts": "78%x1"
+  "types": "0",
+  "crit": "all",
+  "other": ""
  },
  {
   "so": "SlaveDragonBreathe",
   "en": "Burning Breath",
-  "effects": 1,
-  "pct10": 78,
-  "pct1": 60,
+  "pcts": [
+   250
+  ],
+  "pct10": 250,
   "hits": 1,
-  "types": "2",
-  "parts": "78%x1"
+  "types": "0",
+  "crit": "all",
+  "other": ""
  },
  {
-  "so": "BeachTurtleBossSpit",
-  "en": "Turtle Boss Spit",
-  "effects": 1,
-  "pct10": 78,
-  "pct1": 60,
+  "so": "RedForestDragonEarthAbility",
+  "en": "Earth Spikes",
+  "pcts": [
+   250
+  ],
+  "pct10": 250,
   "hits": 1,
-  "types": "2",
-  "parts": "78%x1"
+  "types": "0",
+  "crit": "none",
+  "other": "SpawnParticleAoEEffect,ApplyStatusEffectEffect"
  },
  {
-  "so": "EnemyDragonBreathe",
-  "en": "Burning Breath",
-  "effects": 1,
-  "pct10": 78,
-  "pct1": 60,
+  "so": "SlaveEmberfangBreath",
+  "en": "Ember Breath",
+  "pcts": [
+   240
+  ],
+  "pct10": 240,
   "hits": 1,
-  "types": "2",
-  "parts": "78%x1"
+  "types": "1",
+  "crit": "all",
+  "other": "ApplyStatusEffectEffect,SpawnProjectileEffect"
  },
  {
-  "so": "SnowhillWhelpSpit",
-  "en": "snow whelp spit",
-  "effects": 1,
-  "pct10": 78,
-  "pct1": 60,
+  "so": "MonkBasicAttack4",
+  "en": "Chi Bolt",
+  "pcts": [
+   117,
+   117
+  ],
+  "pct10": 234,
+  "hits": 2,
+  "types": "0",
+  "crit": "all",
+  "other": "EveryNthCastEffect,SpawnProjectileEffect,HealEffect"
+ },
+ {
+  "so": "MonkHeavyAttack2",
+  "en": "Monk Heavy Attack 2",
+  "pcts": [
+   234
+  ],
+  "pct10": 234,
   "hits": 1,
-  "types": "2",
-  "parts": "78%x1"
+  "types": "0",
+  "crit": "all",
+  "other": ""
  },
  {
   "so": "SorcererStrongAttack1",
   "en": "Flame Breathe",
-  "effects": 1,
-  "pct10": 78,
-  "pct1": 60,
-  "hits": 1,
-  "types": "2",
-  "parts": "78%x1"
- },
- {
-  "so": "SorcererStrongAttack4",
-  "en": "mage strong attack 4",
-  "effects": 1,
-  "pct10": 78,
-  "pct1": 60,
-  "hits": 1,
-  "types": "2",
-  "parts": "78%x1"
- },
- {
-  "so": "SorcererSpecial6",
-  "en": "Lightning Cloud",
-  "effects": 1,
-  "pct10": 68,
-  "pct1": 50,
-  "hits": 1,
-  "types": "3",
-  "parts": "68%x1"
- },
- {
-  "so": "RedForestGiantBoulderThrow",
-  "en": "Boulder Throw",
-  "effects": 1,
-  "pct10": 50,
-  "pct1": 50,
+  "pcts": [
+   234
+  ],
+  "pct10": 234,
   "hits": 1,
   "types": "1",
-  "parts": "50%x1"
+  "crit": "all",
+  "other": "ApplyStatusEffectEffect"
  },
  {
-  "so": "VolcanoDemonLordFireLaser",
-  "en": "Infernal Ray",
-  "effects": 1,
-  "pct10": 50,
-  "pct1": 50,
-  "hits": 1,
-  "types": "1",
-  "parts": "50%x1"
- },
- {
-  "so": "WorldBossPumpkinThrow",
-  "en": "Pumpklin Throw",
-  "effects": 1,
-  "pct10": 50,
-  "pct1": 50,
-  "hits": 1,
-  "types": "1",
-  "parts": "50%x1"
- },
- {
-  "so": "SorcererSpecial1",
-  "en": "Ice Nova",
-  "effects": 1,
-  "pct10": 39,
-  "pct1": 30,
-  "hits": 1,
-  "types": "2",
-  "parts": "39%x1"
- },
- {
-  "so": "VolcanoDemonLordFlyingLaser",
-  "en": "Skyfire Ray",
-  "effects": 1,
-  "pct10": 35,
-  "pct1": 35,
-  "hits": 1,
-  "types": "1",
-  "parts": "35%x1"
- },
- {
-  "so": "ManticoraPoisonSting",
-  "en": "Poison Sting",
-  "effects": 1,
-  "pct10": 26,
-  "pct1": 26,
+  "so": "MonkHeavyAttack4",
+  "en": "Golden Palms",
+  "pcts": [
+   223
+  ],
+  "pct10": 223,
   "hits": 1,
   "types": "0",
-  "parts": "26%x1"
+  "crit": "all",
+  "other": "KnockbackEffect,SpawnProjectileEffect"
  },
  {
-  "so": "DivineSword1_SoulImpact",
-  "en": "Soul Impact",
-  "effects": 2,
-  "pct10": 0,
-  "pct1": 0,
-  "hits": 0,
-  "types": "1",
-  "parts": "0%x1(非直伤) + 0%x1(非直伤)"
+  "so": "VolcanoDemonLordWingSlam",
+  "en": "Wing Slam",
+  "pcts": [
+   220
+  ],
+  "pct10": 220,
+  "hits": 1,
+  "types": "0",
+  "crit": "none",
+  "other": ""
  },
  {
-  "so": "WarriorFlameStrikeGroundFire",
-  "en": "Flame Strike Ground Fire",
-  "effects": 1,
-  "pct10": 0,
-  "pct1": 0,
-  "hits": 0,
-  "types": "1",
-  "parts": "0%x1(非直伤)"
+  "so": "SorcererStrongAttack3",
+  "en": "Lightning Storm",
+  "pcts": [
+   217.5
+  ],
+  "pct10": 217.5,
+  "hits": 1,
+  "types": "3",
+  "crit": "all",
+  "other": "StaggeredStrikesEffect"
  },
  {
-  "so": "DefiledKeepDragonSpew",
-  "en": "Caustic Spew",
-  "effects": 1,
-  "pct10": 0,
-  "pct1": 0,
-  "hits": 0,
+  "so": "WarriorHeavyAttack2",
+  "en": "Half Moon Slash",
+  "pcts": [
+   213
+  ],
+  "pct10": 213,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "SpawnProjectileEffect"
+ },
+ {
+  "so": "HunterHeavyAttack4",
+  "en": "hunter heavy attack 4",
+  "pcts": [
+   205
+  ],
+  "pct10": 205,
+  "hits": 1,
+  "types": "4",
+  "crit": "all",
+  "other": "SpawnProjectileEffect,ApplyStatusEffectEffect"
+ },
+ {
+  "so": "HunterSpecial4",
+  "en": "Rain of Arrows",
+  "pcts": [
+   205
+  ],
+  "pct10": 205,
+  "hits": 1,
   "types": "5",
-  "parts": "50%x1(非直伤)"
+  "crit": "all",
+  "other": "SpawnParticleAoEEffect"
+ },
+ {
+  "so": "SnowhillIceHoundLightningAttk",
+  "en": "lightning attack",
+  "pcts": [
+   200
+  ],
+  "pct10": 200,
+  "hits": 1,
+  "types": "3",
+  "crit": "all",
+  "other": "ApplyStatusEffectEffect"
+ },
+ {
+  "so": "WarriorFlameStrikeSplash",
+  "en": "Spreading Flame",
+  "pcts": [
+   200
+  ],
+  "pct10": 200,
+  "hits": 1,
+  "types": "1",
+  "crit": "all",
+  "other": ""
+ },
+ {
+  "so": "SlaveManticoraSting",
+  "en": "Poison Sting",
+  "pcts": [
+   190
+  ],
+  "pct10": 190,
+  "hits": 1,
+  "types": "4",
+  "crit": "all",
+  "other": "SpawnProjectileEffect,ApplyStatusEffectEffect"
+ },
+ {
+  "so": "SorcererBasicAttack2",
+  "en": "Ice Shards",
+  "pcts": [
+   170
+  ],
+  "pct10": 170,
+  "hits": 1,
+  "types": "2",
+  "crit": "all",
+  "other": "SpawnProjectileEffect"
+ },
+ {
+  "so": "SorcererBasicAttack4",
+  "en": "Flame Lightning",
+  "pcts": [
+   87.5,
+   78
+  ],
+  "pct10": 165.5,
+  "hits": 2,
+  "types": "3/1",
+  "crit": "all",
+  "other": ""
+ },
+ {
+  "so": "WarriorHeavyAttack3",
+  "en": "Whirlwind",
+  "pcts": [
+   145
+  ],
+  "pct10": 145,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": ""
+ },
+ {
+  "so": "HunterBasicAttack1",
+  "en": "Poison Shot",
+  "pcts": [
+   131.5
+  ],
+  "pct10": 131.5,
+  "hits": 1,
+  "types": "4",
+  "crit": "all",
+  "other": "SpawnProjectileEffect,ApplyStatusEffectEffect"
+ },
+ {
+  "so": "SnowhillRockElementalLightingAttk",
+  "en": "lightning attack",
+  "pcts": [
+   130
+  ],
+  "pct10": 130,
+  "hits": 1,
+  "types": "3",
+  "crit": "all",
+  "other": ""
+ },
+ {
+  "so": "HunterSpecial2",
+  "en": "Shockwave",
+  "pcts": [
+   127
+  ],
+  "pct10": 127,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "ApplyStatusEffectEffect,KnockbackEffect"
+ },
+ {
+  "so": "WarriorHeavyAttack4",
+  "en": "Rending Onslaught",
+  "pcts": [
+   127
+  ],
+  "pct10": 127,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "StaggeredStrikesEffect,ApplyStatusEffectEffect"
+ },
+ {
+  "so": "BeachTurtleBossSpit",
+  "en": "Turtle Boss Spit",
+  "pcts": [
+   125
+  ],
+  "pct10": 125,
+  "hits": 1,
+  "types": "2",
+  "crit": "all",
+  "other": "ApplyStatusEffectEffect"
+ },
+ {
+  "so": "SlaveCrimsonValeSpikes",
+  "en": "Earth Spikes",
+  "pcts": [
+   125
+  ],
+  "pct10": 125,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "ApplyStatusEffectEffect,SpawnParticleAoEEffect"
+ },
+ {
+  "so": "BeachSquidExplode",
+  "en": "Squid Explode on death",
+  "pcts": [
+   120
+  ],
+  "pct10": 120,
+  "hits": 1,
+  "types": "2",
+  "crit": "all",
+  "other": ""
+ },
+ {
+  "so": "FaeDragonArcaneBall",
+  "en": "Arcane Ball",
+  "pcts": [
+   118
+  ],
+  "pct10": 118,
+  "hits": 1,
+  "types": "5",
+  "crit": "all",
+  "other": "SpawnProjectileEffect"
+ },
+ {
+  "so": "ImpFireball",
+  "en": "Fire Ball",
+  "pcts": [
+   118
+  ],
+  "pct10": 118,
+  "hits": 1,
+  "types": "1",
+  "crit": "all",
+  "other": "SpawnProjectileEffect"
+ },
+ {
+  "so": "RedForestDragonBasicAttack",
+  "en": "Earth Spike",
+  "pcts": [
+   118
+  ],
+  "pct10": 118,
+  "hits": 1,
+  "types": "0",
+  "crit": "none",
+  "other": "SpawnProjectileEffect"
+ },
+ {
+  "so": "VolcanoDragonFireball",
+  "en": "Molten Spit",
+  "pcts": [
+   118
+  ],
+  "pct10": 118,
+  "hits": 1,
+  "types": "1",
+  "crit": "all",
+  "other": "SpawnProjectileEffect"
+ },
+ {
+  "so": "HunterBasicAttack3",
+  "en": "Knife Barrage",
+  "pcts": [
+   117
+  ],
+  "pct10": 117,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "StaggeredStrikesEffect,SpawnProjectileEffect"
  },
  {
   "so": "VolcanoDragonMeteor",
   "en": "Magma Burst",
-  "effects": 1,
-  "pct10": 0,
-  "pct1": 0,
-  "hits": 0,
+  "pcts": [
+   110
+  ],
+  "pct10": 110,
+  "hits": 1,
   "types": "1",
-  "parts": "50%x1(非直伤)"
+  "crit": "none",
+  "other": "SpawnParticleAoEEffect,SpawnGroundZoneEffect"
+ },
+ {
+  "so": "FireElementalFireball",
+  "en": "Fire Ball",
+  "pcts": [
+   107
+  ],
+  "pct10": 107,
+  "hits": 1,
+  "types": "1",
+  "crit": "all",
+  "other": "SpawnProjectileEffect"
+ },
+ {
+  "so": "MonkBasicAttack2",
+  "en": "Monk Basic Attack 2",
+  "pcts": [
+   107
+  ],
+  "pct10": 107,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "ApplyStatusEffectEffect"
+ },
+ {
+  "so": "WarriorBasicAttack",
+  "en": "Valiant Strike",
+  "pcts": [
+   107
+  ],
+  "pct10": 107,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "ApplyStatusEffectEffect"
+ },
+ {
+  "so": "SorcererBasicAttack1",
+  "en": "Fire Ball",
+  "pcts": [
+   102
+  ],
+  "pct10": 102,
+  "hits": 1,
+  "types": "1",
+  "crit": "all",
+  "other": "SpawnProjectileEffect"
+ },
+ {
+  "so": "EnemyBasicAttackLongerRange",
+  "en": "Enemy Basic Attack",
+  "pcts": [
+   100
+  ],
+  "pct10": 100,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": ""
+ },
+ {
+  "so": "BeachSerpentSpit",
+  "en": "Beach Serpent Spit",
+  "pcts": [
+   100
+  ],
+  "pct10": 100,
+  "hits": 1,
+  "types": "2",
+  "crit": "all",
+  "other": "SpawnProjectileEffect"
+ },
+ {
+  "so": "DefiledKeepReaperBasicAttack",
+  "en": "Reaping Strike",
+  "pcts": [
+   100
+  ],
+  "pct10": 100,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "HealEffect"
+ },
+ {
+  "so": "DefiledKeepSuccubusSpear",
+  "en": "Spear Throw",
+  "pcts": [
+   100
+  ],
+  "pct10": 100,
+  "hits": 1,
+  "types": "5",
+  "crit": "all",
+  "other": "SpawnProjectileEffect"
+ },
+ {
+  "so": "ElfMageFireBall",
+  "en": "Fire Ball",
+  "pcts": [
+   100
+  ],
+  "pct10": 100,
+  "hits": 1,
+  "types": "1",
+  "crit": "all",
+  "other": "SpawnProjectileEffect"
+ },
+ {
+  "so": "EnemyBasicAttack",
+  "en": "Enemy Basic Attack",
+  "pcts": [
+   100
+  ],
+  "pct10": 100,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": ""
+ },
+ {
+  "so": "EnemyBasicAttackFrost",
+  "en": "Enemy Basic Attack Frost",
+  "pcts": [
+   100
+  ],
+  "pct10": 100,
+  "hits": 1,
+  "types": "2",
+  "crit": "all",
+  "other": ""
+ },
+ {
+  "so": "EnemyBasicAttackLongerRangeFIre",
+  "en": "Enemy Basic Attack",
+  "pcts": [
+   100
+  ],
+  "pct10": 100,
+  "hits": 1,
+  "types": "1",
+  "crit": "all",
+  "other": ""
+ },
+ {
+  "so": "EnemyShootArrow",
+  "en": "Shoot Arrow",
+  "pcts": [
+   100
+  ],
+  "pct10": 100,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "SpawnProjectileEffect"
+ },
+ {
+  "so": "HarpyWindSpell",
+  "en": "Fire Ball",
+  "pcts": [
+   100
+  ],
+  "pct10": 100,
+  "hits": 1,
+  "types": "5",
+  "crit": "all",
+  "other": "ApplyStatusEffectEffect,SpawnProjectileEffect"
+ },
+ {
+  "so": "RaptorBleedAttack",
+  "en": "Enemy Basic Attack",
+  "pcts": [
+   100
+  ],
+  "pct10": 100,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "ApplyStatusEffectEffect"
+ },
+ {
+  "so": "RedForestGiantBoulderThrow",
+  "en": "Boulder Throw",
+  "pcts": [
+   100
+  ],
+  "pct10": 100,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "SpawnProjectileEffect"
+ },
+ {
+  "so": "SeparmatBleedAttack",
+  "en": "Enemy Basic Attack",
+  "pcts": [
+   100
+  ],
+  "pct10": 100,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "ApplyStatusEffectEffect"
+ },
+ {
+  "so": "SnowhillFrostDragonIcebolt",
+  "en": "Snowhill dragon Ice Bolt",
+  "pcts": [
+   100
+  ],
+  "pct10": 100,
+  "hits": 1,
+  "types": "2",
+  "crit": "all",
+  "other": "ApplyStatusEffectEffect,SpawnProjectileEffect"
+ },
+ {
+  "so": "SnowhillFrostDragonMelee",
+  "en": "Enemy Basic Attack",
+  "pcts": [
+   100
+  ],
+  "pct10": 100,
+  "hits": 1,
+  "types": "2",
+  "crit": "all",
+  "other": ""
+ },
+ {
+  "so": "SnowhillIceHoundCharge",
+  "en": "Charge",
+  "pcts": [
+   100
+  ],
+  "pct10": 100,
+  "hits": 1,
+  "types": "3",
+  "crit": "all",
+  "other": "DashEffect"
+ },
+ {
+  "so": "SnowhillWhelpSpit",
+  "en": "snow whelp spit",
+  "pcts": [
+   100
+  ],
+  "pct10": 100,
+  "hits": 1,
+  "types": "2",
+  "crit": "all",
+  "other": ""
+ },
+ {
+  "so": "SpiderPoisonSpit",
+  "en": "Poison Spit",
+  "pcts": [
+   100
+  ],
+  "pct10": 100,
+  "hits": 1,
+  "types": "4",
+  "crit": "all",
+  "other": "SpawnProjectileEffect"
+ },
+ {
+  "so": "WerewolfBasicAttackH",
+  "en": "Enemy Basic Attack",
+  "pcts": [
+   100
+  ],
+  "pct10": 100,
+  "hits": 1,
+  "types": "5",
+  "crit": "all",
+  "other": ""
+ },
+ {
+  "so": "MonkSpecial1",
+  "en": "Monk Special 1",
+  "pcts": [
+   100
+  ],
+  "pct10": 100,
+  "hits": 1,
+  "types": "3",
+  "crit": "all",
+  "other": "SpawnProjectileEffect"
+ },
+ {
+  "so": "WarriorBasicAttack2",
+  "en": "Cleave",
+  "pcts": [
+   97
+  ],
+  "pct10": 97,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": ""
+ },
+ {
+  "so": "MonkHeavyAttack3",
+  "en": "Monk Heavy Attack 3",
+  "pcts": [
+   92.5
+  ],
+  "pct10": 92.5,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "SpawnProjectileEffect"
+ },
+ {
+  "so": "SorcererBasicAttack3",
+  "en": "Lightning Attack",
+  "pcts": [
+   92.5
+  ],
+  "pct10": 92.5,
+  "hits": 1,
+  "types": "3",
+  "crit": "all",
+  "other": ""
+ },
+ {
+  "so": "WarriorSpecial3",
+  "en": "Deadly Hook",
+  "pcts": [
+   88.5
+  ],
+  "pct10": 88.5,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "SpawnProjectileEffect,ApplyStatusEffectEffect,PullEffect"
+ },
+ {
+  "so": "HunterBasicAttack2",
+  "en": "Arcane Bomb",
+  "pcts": [
+   88
+  ],
+  "pct10": 88,
+  "hits": 1,
+  "types": "5",
+  "crit": "all",
+  "other": "SpawnProjectileEffect"
+ },
+ {
+  "so": "HunterBasicAttack4",
+  "en": "hunter basic attack4",
+  "pcts": [
+   88
+  ],
+  "pct10": 88,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "StaggeredStrikesEffect,SpawnProjectileEffect"
+ },
+ {
+  "so": "SorcererStrongAttack2",
+  "en": "Ice Meteor",
+  "pcts": [
+   83
+  ],
+  "pct10": 83,
+  "hits": 1,
+  "types": "2",
+  "crit": "all",
+  "other": "SpawnParticleAoEEffect,ApplyStatusEffectEffect"
+ },
+ {
+  "so": "WarriorBasicAttack4",
+  "en": "Steady Blow",
+  "pcts": [
+   82.5
+  ],
+  "pct10": 82.5,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "ApplyStatusEffectEffect"
+ },
+ {
+  "so": "DefiledKeepReaperStorm",
+  "en": "Storm Call",
+  "pcts": [
+   80
+  ],
+  "pct10": 80,
+  "hits": 1,
+  "types": "3",
+  "crit": "all",
+  "other": ""
+ },
+ {
+  "so": "SorcererStrongAttack4",
+  "en": "mage strong attack 4",
+  "pcts": [
+   78
+  ],
+  "pct10": 78,
+  "hits": 1,
+  "types": "2",
+  "crit": "all",
+  "other": "SpawnBeamEffect"
+ },
+ {
+  "so": "WarriorBasicAttack3",
+  "en": "Bloodblade",
+  "pcts": [
+   72.5
+  ],
+  "pct10": 72.5,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "ApplyStatusEffectEffect"
+ },
+ {
+  "so": "SorcererSpecial6",
+  "en": "Lightning Cloud",
+  "pcts": [
+   68
+  ],
+  "pct10": 68,
+  "hits": 1,
+  "types": "3",
+  "crit": "all",
+  "other": "SpawnGroundZoneEffect,ApplyStatusEffectEffect"
+ },
+ {
+  "so": "HunterHeavyAttack3",
+  "en": "Rapid Fire",
+  "pcts": [
+   59.4
+  ],
+  "pct10": 59.4,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": "SpawnProjectileEffect"
+ },
+ {
+  "so": "VolcanoDemonLordFireLaser",
+  "en": "Infernal Ray",
+  "pcts": [
+   50
+  ],
+  "pct10": 50,
+  "hits": 1,
+  "types": "1",
+  "crit": "none",
+  "other": "SpawnBeamEffect,ApplyStatusEffectEffect"
+ },
+ {
+  "so": "WorldBossPumpkinThrow",
+  "en": "Pumpklin Throw",
+  "pcts": [
+   50
+  ],
+  "pct10": 50,
+  "hits": 1,
+  "types": "1",
+  "crit": "all",
+  "other": "ApplyStatusEffectEffect,SpawnProjectileEffect"
+ },
+ {
+  "so": "SorcererSpecial1",
+  "en": "Ice Nova",
+  "pcts": [
+   39
+  ],
+  "pct10": 39,
+  "hits": 1,
+  "types": "2",
+  "crit": "all",
+  "other": "ApplyStatusEffectEffect"
+ },
+ {
+  "so": "VolcanoDemonLordFlyingLaser",
+  "en": "Skyfire Ray",
+  "pcts": [
+   35
+  ],
+  "pct10": 35,
+  "hits": 1,
+  "types": "1",
+  "crit": "none",
+  "other": "SpawnBeamEffect,ApplyStatusEffectEffect"
+ },
+ {
+  "so": "WorldBossLeviathanTeethSpikes",
+  "en": "Teeth Spikes",
+  "pcts": [
+   30
+  ],
+  "pct10": 30,
+  "hits": 1,
+  "types": "2",
+  "crit": "all",
+  "other": "SpawnProjectileEffect,StaggeredStrikesEffect"
+ },
+ {
+  "so": "WorldBossLeviathanTeethSpikesBleed",
+  "en": "Teeth Spikes",
+  "pcts": [
+   30
+  ],
+  "pct10": 30,
+  "hits": 1,
+  "types": "2",
+  "crit": "all",
+  "other": "SpawnProjectileEffect,StaggeredStrikesEffect,ApplyStatusEffectEffect"
+ },
+ {
+  "so": "ManticoraPoisonSting",
+  "en": "Poison Sting",
+  "pcts": [
+   25
+  ],
+  "pct10": 25,
+  "hits": 1,
+  "types": "0",
+  "crit": "none",
+  "other": "ApplyStatusEffectEffect"
+ },
+ {
+  "so": "WaspPoisonSpit",
+  "en": "Poison Spit",
+  "pcts": [
+   15
+  ],
+  "pct10": 15,
+  "hits": 1,
+  "types": "4",
+  "crit": "all",
+  "other": "ApplyStatusEffectEffect,SpawnProjectileEffect"
+ },
+ {
+  "so": "WarriorFlameStrikeGroundFire",
+  "en": "Flame Strike Ground Fire",
+  "pcts": [],
+  "pct10": 0,
+  "hits": 0,
+  "types": "",
+  "crit": "all",
+  "other": "SpawnGroundZoneEffect"
+ },
+ {
+  "so": "DefiledKeepDragonSpew",
+  "en": "Caustic Spew",
+  "pcts": [],
+  "pct10": 0,
+  "hits": 0,
+  "types": "",
+  "crit": "all",
+  "other": "SpawnGroundZoneEffect"
+ },
+ {
+  "so": "EnemyDragonBreathe",
+  "en": "Burning Breath",
+  "pcts": [
+   0
+  ],
+  "pct10": 0,
+  "hits": 1,
+  "types": "0",
+  "crit": "all",
+  "other": ""
  }
 ]
