@@ -737,6 +737,28 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
     `无光环 ${Math.round(a.dps)} → 有光环 ${Math.round(b.dps)}（+${((b.dps / a.dps - 1) * 100).toFixed(1)}%）`);
 }
 
+/* ---------- 21. 单跳的持续伤害分量：按叠层线性、且绝不并进「这一发」 ---------- */
+{
+  const base21 = () => Object.assign(base(), {
+    classKey: 'hunter', element: 'poison', primaryType: 'strong',
+    legendaries: [], skills: {}, talents: {}
+  });
+  const a = E.singleShot(base21(), 'h_poison', { states: {} });
+  const b = E.singleShot(base21(), 'h_venom', { states: {} });
+  const c = E.singleShot(base21(), 'h_trap', { states: {} });
+  ok('单跳给出持续伤害分量', !!a.dot && a.dot.total > 0, `毒液射击 dot=${Math.round(a.dot.total)} / ${a.dot.dur}s`);
+  ok('DoT 按层数线性（1/2/3 层）',
+    Math.abs(b.dot.total / a.dot.total - 2) < 0.02 && Math.abs(c.dot.total / a.dot.total - 3) < 0.02,
+    `${Math.round(a.dot.total)} / ${Math.round(b.dot.total)} / ${Math.round(c.dot.total)}`);
+  const directOnly = E.hitZones(a.agg, a.ab, a.ctx).total;
+  ok('DoT 不并进这一发', Math.abs(a.hz.total - directOnly) < 1e-9 && a.hz.total !== a.dot.total,
+    `这一发 ${Math.round(a.hz.total)} · 另有持续 ${Math.round(a.dot.total)}`);
+  ok('DoT 不暴击的状态在暴击这一发里也不变', (() => {
+    const crit = E.singleShot(base21(), 'h_poison', { states: {}, critHit: 1 });
+    return Math.abs(crit.dot.total - a.dot.total) < 1e-6;
+  })(), 'Bleeding/Burn/HunterPoison 的 CanCrit=false');
+}
+
 /* ---------- 输出 ---------- */
 const fail = P.filter(x => !x.pass);
 P.forEach(x => console.log((x.pass ? '  ok  ' : '  FAIL') + ' ' + x.name + (x.detail ? '  · ' + x.detail : '')));

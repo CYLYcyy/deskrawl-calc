@@ -122,6 +122,17 @@ public sealed class CalcResultDto
     public List<ZoneDto> Zones { get; set; } = new();
     public List<PartDto> Parts { get; set; } = new();
     public PanelDto? Panel { get; set; }
+    public DotDto? Dot { get; set; }
+}
+
+public sealed class DotDto
+{
+    public double Total { get; set; }
+    public double Dur { get; set; }
+    public int Ticks { get; set; }
+    public string? Ele { get; set; }
+    public bool CanCrit { get; set; }
+    public double Stacks { get; set; }
 }
 
 public sealed class SkillRowDto

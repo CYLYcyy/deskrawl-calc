@@ -301,6 +301,9 @@ public partial class SingleShotView : UserControl
         MetaHits.Text = $"命中 {r.Hits} 段";
         MetaPct.Text = r.WeaponDamage > 0 ? $"等效 {r.Total / Math.Max(1, r.WeaponDamage) * 100:0}% 武器伤害" : "";
         MetaStacks.Text = $"静电 {r.Stacks:0} 层";
+        MetaDot.Text = r.Dot != null && r.Dot.Total > 0
+            ? $"另有持续 {Fmt(r.Dot.Total)}（{r.Dot.Dur:0} 秒内 {r.Dot.Ticks} 跳，不并入这一发）"
+            : "";
 
         ZoneList.ItemsSource = r.Zones;
         RenderPanel(r.Panel);

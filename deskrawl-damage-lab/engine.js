@@ -1573,6 +1573,20 @@ window.Engine = (function () {
     return null;
   }
 
+  /* 这一发附带的持续伤害（只算「本次施放会挂上的那段 DoT 全部跳完」的总量）。
+     单独返回、不并入 hz.total：飘字是一跳一跳出来的，把 6 秒的血全塞进「这一发」
+     会让人以为一次打出那么多。界面必须分开显示。 */
+  function _singleDot(agg, ab, ctx) {
+    const d = ab.dot;
+    if (!d) return null;
+    const dps = dotTick(agg, { pct: d.pct, dur: d.dur, ele: d.ele, canCrit: d.canCrit, stacks: d.stacks || 1, src: ab.id }, ctx);
+    return {
+      pct: d.pct, dur: d.dur, ele: d.ele, canCrit: !!d.canCrit, stacks: d.stacks || 1,
+      dps: dps, total: dps * d.dur,
+      ticks: Math.max(1, Math.round(d.dur / (d.tick || 1)))
+    };
+  }
+
   function singleShot(cfg, skillId, opts) {
     const o = opts || {};
     const prep = _singlePrepare(cfg, o);
@@ -1581,7 +1595,7 @@ window.Engine = (function () {
     if (!ab) { for (const k in CLASSES) { ab = _singleFind(CLASSES[k], skillId); if (ab) break; } }
     if (!ab) throw new Error('singleShot: 未知技能 ' + skillId);
     const hz = hitZones(prep.agg, ab, prep.ctx);
-    return Object.assign({ ab: ab, hz: hz }, prep);
+    return Object.assign({ ab: ab, hz: hz, dot: _singleDot(prep.agg, ab, prep.ctx) }, prep);
   }
 
   /* 同一套状态口径跑遍该职业全部技能（「全技能单发」表用；只做一次 aggregate） */
@@ -1593,10 +1607,12 @@ window.Engine = (function () {
     ['basics', 'strongs', 'specials'].forEach(g => {
       (c[g] || []).forEach(ab => {
         const hz = hitZones(prep.agg, ab, prep.ctx);
+        const dt = _singleDot(prep.agg, ab, prep.ctx);
         rows.push({
           id: ab.id, name: ab.name, group: g, type: ab.type || g.slice(0, -1),
           ele: ab.ele, mana: ab.mana || 0, cd: ab.cd || 0,
           total: hz.total, hits: hz.hits, perHit: hz.perHit,
+          dot: dt ? dt.total : 0, dotDur: dt ? dt.dur : 0,
           pct: (hz.parts && hz.parts.length) ? hz.parts[0].pct : 0
         });
       });

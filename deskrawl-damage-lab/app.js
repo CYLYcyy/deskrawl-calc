@@ -3005,7 +3005,10 @@
       ['等效倍率', ((hz.total / Math.max(1, agg.weaponDamage)) * 100).toFixed(0) + '%'],
       ['静电层数', stacks + ' 层'], ['结构口径', '相乘（已定论）'],
       ['确认状态', hitStateNames()],
-      ['暴击判定', state.singleCrit === 1 ? '这发暴击' : state.singleCrit === 0 ? '这发未暴击' : '暴击期望']
+      ['暴击判定', state.singleCrit === 1 ? '这发暴击' : state.singleCrit === 0 ? '这发未暴击' : '暴击期望'],
+      ...(r.dot && r.dot.total > 0
+        ? [['附带持续伤害', fmt(r.dot.total) + '（' + r.dot.dur + ' 秒内 ' + r.dot.ticks + ' 跳，不并入这一发）']]
+        : [])
     ]);
     renderZones(null, { zones: hz, box: '#dmZoneTable', hint: '#dmZoneHint', note: '#dmNote', mode: 'single' });
     const note = $('#dmNote');

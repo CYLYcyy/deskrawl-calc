@@ -987,6 +987,27 @@
     "file": "deskrawl-damage-lab/data.js",
     "symbol": "MapData 难度系数 0.55/3.3/22"
    }
+  },
+  {
+   "id": "S11",
+   "area": "技能",
+   "claim": "单跳的持续伤害分量：按施加层数线性，且不并进「这一发」",
+   "ours": "singleShot 额外返回 dot.total（本次施放挂上的那段 DoT 全部跳完的总量），与 hz.total 分开显示",
+   "truth": "HunterPoison 66367 每跳 1.0 倍武器伤害 / 每 2 秒一跳 / 持续 6 秒 = 单层 300%；施放层数 毒液射击 1、毒液弩矢 2、毒陷阱 3（SO ApplyStatusEffectEffect.Stacks）",
+   "grade": "逆向SO",
+   "status": "aligned",
+   "probe": {
+    "expr": "(() => { const c = { classKey:'hunter', element:'poison', primaryType:'strong', legendaries:[], skills:{}, talents:{}, gear:Object.assign({}, E.BASE_GEAR), enemy:{} }; const a = E.singleShot(c,'h_poison',{states:{}}); const b = E.singleShot(c,'h_trap',{states:{}}); return [Math.round(b.dot.total / a.dot.total * 1000) / 1000]; })()",
+    "expect": [
+     3
+    ],
+    "note": "毒陷阱 3 层 / 毒液射击 1 层，比值必须 3；分量不进 hz.total（另有不变量测试守着）"
+   },
+   "site": {
+    "file": "deskrawl-damage-lab/engine.js",
+    "symbol": "_singleDot"
+   },
+   "note": "Bleeding / Burn / HunterPoison 三个 DoT 的 CanCrit 均为 false，所以「这一发暴击」不放大持续部分。"
   }
  ]
 }

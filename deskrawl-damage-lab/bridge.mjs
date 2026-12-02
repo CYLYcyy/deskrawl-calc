@@ -535,6 +535,7 @@ const METHODS = {
       total: r.hz.total,
       hits: r.hz.hits,
       perHit: r.hz.perHit,
+      dot: r.dot ? { total: r.dot.total, dur: r.dot.dur, ticks: r.dot.ticks, ele: r.dot.ele, canCrit: r.dot.canCrit, stacks: r.dot.stacks } : null,
       cc: r.agg.cc,
       cd: r.agg.cd,
       weaponDamage: r.agg.weaponDamage,
