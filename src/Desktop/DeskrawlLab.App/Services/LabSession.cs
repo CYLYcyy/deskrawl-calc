@@ -24,6 +24,19 @@ public sealed class LabSession
     public string BuffCombat { get; set; } = "";
     public string BuffUtil { get; set; } = "";
 
+    /// <summary>
+    /// 各页面自己拥有的构筑片段（装备 12 件 / 六个符文 / 天赋点）。
+    /// 放在这里而不是每个页面各存一份，是因为「当前构筑」只有一个：
+    /// 装备页改了武器、单跳页必须立刻用新武器算。页面只写自己那一格，互不覆盖。
+    /// </summary>
+    public Dictionary<string, object?> Extras { get; } = new();
+
+    public void SetExtra(string key, object? value)
+    {
+        if (value == null) Extras.Remove(key); else Extras[key] = value;
+        Notify();
+    }
+
     public event System.Action? ConfigChanged;
 
     public LabSession(CoreClient core) { Core = core; }
@@ -47,20 +60,25 @@ public sealed class LabSession
     public void Notify() => ConfigChanged?.Invoke();
 
     /// <summary>当前构筑 → bridge 参数（null 表示「不指定」，由引擎按默认推）</summary>
-    public Dictionary<string, object?> ToParams() => new()
+    public Dictionary<string, object?> ToParams()
     {
-        ["classKey"] = ClassKey,
-        ["element"] = Element,
-        ["primaryType"] = PrimaryType,
-        ["ilvl"] = Ilvl,
-        ["rarity"] = Rarity,
-        ["enemyId"] = EnemyId,
-        ["states"] = States.ToDictionary(k => k.Key, v => v.Value ? 1 : 0),
-        ["critHit"] = CritHit,
-        ["stacks"] = Stacks,
-        ["brittleStacks"] = BrittleStacks,
-        ["buffs"] = new { combat = BuffCombat, util = BuffUtil }
-    };
+        var p = new Dictionary<string, object?>
+        {
+            ["classKey"] = ClassKey,
+            ["element"] = Element,
+            ["primaryType"] = PrimaryType,
+            ["ilvl"] = Ilvl,
+            ["rarity"] = Rarity,
+            ["enemyId"] = EnemyId,
+            ["states"] = States.ToDictionary(k => k.Key, v => v.Value ? 1 : 0),
+            ["critHit"] = CritHit,
+            ["stacks"] = Stacks,
+            ["brittleStacks"] = BrittleStacks,
+            ["buffs"] = new { combat = BuffCombat, util = BuffUtil }
+        };
+        foreach (var kv in Extras) if (kv.Value != null) p[kv.Key] = kv.Value;
+        return p;
+    }
 
     public async Task<CalcResultDto> CalcAsync(string skillId)
     {
@@ -80,5 +98,71 @@ public sealed class LabSession
     {
         var el = await Core.CallAsync("skills", new { classKey });
         return Json.To<List<SkillDto>>(el) ?? new List<SkillDto>();
+    }
+
+    public sealed record ImportSummary(
+        string ClassKey, string Hero, int Level, string Element,
+        int RuneCount, int SkillCount, int EquipCount, IReadOnlyList<string> Warnings);
+
+    /// <summary>
+    /// 把存档里的一个角色灌进当前构筑。
+    ///
+    /// 数值一个都不重算：bridge 的 cfgFromSave 只把存档里的 Stat 名译成引擎字段、换算单位，
+    /// 然后把整块面板塞进 gearPanel（cfg.gear 通道，gearBuild 置空——两者加算，同时给会双计）。
+    /// </summary>
+    public async Task<ImportSummary?> ImportFromSaveAsync(System.Text.Json.JsonElement data)
+    {
+        var el = await Core.CallAsync("cfgFromSave", new Dictionary<string, object?> { ["save"] = data });
+        if (el.ValueKind != System.Text.Json.JsonValueKind.Object) return null;
+
+        string Str(string name) =>
+            el.TryGetProperty(name, out var v) && v.ValueKind == System.Text.Json.JsonValueKind.String
+                ? (v.GetString() ?? "") : "";
+        int Int(string name) =>
+            el.TryGetProperty(name, out var v) && v.ValueKind == System.Text.Json.JsonValueKind.Number
+                ? v.GetInt32() : 0;
+
+        var classKey = Str("classKey");
+        if (!string.IsNullOrEmpty(classKey) && Meta.Classes.Any(c => c.Key == classKey)) ClassKey = classKey;
+        var element = Str("element");
+        if (!string.IsNullOrEmpty(element)) Element = element;
+        var primary = Str("primaryType");
+        if (!string.IsNullOrEmpty(primary)) PrimaryType = primary;
+
+        var warnings = new List<string>();
+        if (el.TryGetProperty("warnings", out var w) && w.ValueKind == System.Text.Json.JsonValueKind.Array)
+            foreach (var x in w.EnumerateArray()) if (x.ValueKind == System.Text.Json.JsonValueKind.String) warnings.Add(x.GetString()!);
+
+        var runes = new List<Dictionary<string, object?>>();
+        if (el.TryGetProperty("runes", out var rs) && rs.ValueKind == System.Text.Json.JsonValueKind.Array)
+        {
+            foreach (var r in rs.EnumerateArray())
+            {
+                var id = r.TryGetProperty("id", out var i) ? i.GetString() : null;
+                if (string.IsNullOrEmpty(id)) continue;
+                var lv = r.TryGetProperty("level", out var l) && l.ValueKind == System.Text.Json.JsonValueKind.Number ? l.GetInt32() : 1;
+                runes.Add(new Dictionary<string, object?> { ["id"] = id, ["level"] = Math.Clamp(lv, 1, 6) });
+            }
+        }
+
+        var skillLevels = new Dictionary<string, int>();
+        if (el.TryGetProperty("skillLevels", out var sl) && sl.ValueKind == System.Text.Json.JsonValueKind.Object)
+            foreach (var p in sl.EnumerateObject())
+                if (p.Value.ValueKind == System.Text.Json.JsonValueKind.Number) skillLevels[p.Name] = p.Value.GetInt32();
+
+        var equips = 0;
+        if (el.TryGetProperty("equipped", out var eq) && eq.ValueKind == System.Text.Json.JsonValueKind.Array)
+            equips = eq.GetArrayLength();
+
+        // 面板通道 + 符文 + 技能等级。gearBuild 必须清掉：它和 gearPanel 是加算关系。
+        Extras.Remove("gearBuild");
+        if (el.TryGetProperty("gear", out var gear) && gear.ValueKind == System.Text.Json.JsonValueKind.Object)
+            Extras["gearPanel"] = gear.Clone(); else Extras.Remove("gearPanel");
+        if (runes.Count > 0) Extras["runes"] = runes; else Extras.Remove("runes");
+        if (skillLevels.Count > 0) Extras["skillLevels"] = skillLevels; else Extras.Remove("skillLevels");
+
+        Notify();
+        return new ImportSummary(ClassKey, Str("hero"), Int("level"), Element,
+            runes.Count, skillLevels.Count + 0, equips, warnings);
     }
 }

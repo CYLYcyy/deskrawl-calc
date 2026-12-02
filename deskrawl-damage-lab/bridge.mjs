@@ -43,24 +43,111 @@ function enemyOf(id) {
   };
 }
 
+/* 存档里的 SelectedHero 是 "MageHero"/"MonkHero" 这种，不是 classKey */
+function classOfHero(hero) {
+  const h = String(hero || '').toLowerCase();
+  if (h.indexOf('mage') >= 0 || h.indexOf('sorcerer') >= 0) return { key: 'sorcerer' };
+  if (h.indexOf('monk') >= 0) return { key: 'monk' };
+  if (h.indexOf('hunter') >= 0 || h.indexOf('ranger') >= 0) return { key: 'hunter' };
+  return { key: 'warrior' };
+}
+
+function groupArray(classKey, kind) {
+  const c = D.CLASSES[classKey] || {};
+  if (kind === 'basic') return c.basics;
+  if (kind === 'strong') return c.strongs;
+  if (kind === 'special') return c.specials;
+  return null;
+}
+
+/* 存档里的技能英文名 → 计算器技能 id。
+   只有「有专属名」的技能需要写在这里；"Monk Basic Attack 3" 这种序号名由正则按位置解析。
+   没收录的名字会进 warnings，绝不猜。 */
+const SKILL_ALIAS = {
+  sorcerer: {
+    'fire ball': 's_fireball', 'ice shards': 's_ice', 'lightning attack': 's_electro',
+    'flame lightning': 's_flamelight', 'flame breathe': 's_breath', 'flame breath': 's_breath',
+    'ice meteor': 's_icemeteor', 'lightning storm': 's_storm', 'ice beam': 's_frostbeam',
+    'frost beam': 's_frostbeam', 'ice nova': 's_nova', 'fire elemental': 's_elemental',
+    'ice block': 's_iceblock', 'ice barrier': 's_iceblock', 'fire meteor': 's_meteor',
+    'flame aura': 's_aura', 'lightning cloud': 's_cloud'
+  },
+  monk: {
+    'chi bolt': 'm_chi', 'golden palms': 'm_palms', 'charge': 'm_charge',
+    'spirit twin': 'm_twin', 'wind steps': 'm_wind', 'divine thunder': 'm_thunder'
+  },
+  hunter: {
+    'poison arrow': 'h_poison', 'arcane bomb': 'h_bomb', 'knife throw': 'h_knife',
+    'twin shot': 'h_twin', 'steady shot': 'h_steady', 'multishot': 'h_multi',
+    'rapid fire': 'h_rapid', 'venom bolt': 'h_venom', 'poison trap': 'h_trap',
+    'shockwave': 'h_shock', 'flare': 'h_flare', 'arcane arrow storm': 'h_arrowstorm',
+    'phantom form': 'h_phantom', 'arcane trap': 'h_arctrap'
+  },
+  warrior: {
+    'heroic strike': 'w_val', 'cleave': 'w_cleave', 'blood blade': 'w_blood',
+    'steady blow': 'w_steady', 'flame strike': 'w_flame', 'half moon slash': 'w_half',
+    'whirlwind': 'w_whirl', 'rend': 'w_rend', 'battle shout': 'w_shout',
+    'rage shield': 'w_shield', 'death hook': 'w_hook', 'earthquake': 'w_earth',
+    'iron thorns': 'w_thorn', 'molten might': 'w_molten'
+  }
+};
+
+/* 客户端传上来的 gearBuild 是不可信输入（可能被手改过的构筑文件喂进来），
+   这里只做「结构合法就放行」的浅校验：12 个槽位、每个槽位有 key/slot，
+   main/secondary 必须是数字数组。数值本身由 affix.js 的公式决定，不做二次解释。 */
+function sanitizeGearBuild(raw) {
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.slots)) return null;
+  if (raw.slots.length !== 12) return null;
+  const slots = [];
+  for (const s of raw.slots) {
+    if (!s || typeof s !== 'object') return null;
+    const key = typeof s.key === 'string' ? s.key : null;
+    const slot = Number(s.slot);
+    if (!key || !isFinite(slot) || slot <= 0) return null;
+    const nums = a => Array.isArray(a) ? a.map(Number).filter(x => isFinite(x)) : [];
+    slots.push({
+      key, slot,
+      rarity: s.rarity || 'legendary',
+      divineId: s.divineId || undefined,
+      roll: isFinite(Number(s.roll)) ? Number(s.roll) : 1,
+      main: nums(s.main),
+      secondary: nums(s.secondary)
+    });
+  }
+  return {
+    name: typeof raw.name === 'string' ? raw.name : '自定义 12 件',
+    ilvl: Math.max(1, Math.min(1000, Number(raw.ilvl) || 700)),
+    rarity: raw.rarity || 'legendary',
+    roll: isFinite(Number(raw.roll)) ? Number(raw.roll) : 1,
+    classKey: raw.classKey || undefined,
+    element: raw.element || undefined,
+    slots
+  };
+}
+
 /** 组装一份完整的 cfg（与 web 页 cfg() 同构；差别只在没接 minion/gems 编辑） */
 function buildCfg(p) {
   const o = p || {};
   const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
   const element = (D.ELEMENTS && D.ELEMENTS[o.element]) ? o.element : DEFAULT_ELEMENT[classKey];
   const primaryType = o.primaryType || PRIMARY[classKey];
-  const built = AF.buildFullGear(
-    Math.max(1, Math.min(1000, Number(o.ilvl) || 700)),
-    o.rarity || 'legendary',
-    classKey, element, primaryType, 1
-  );
+  const ilvl = Math.max(1, Math.min(1000, Number(o.ilvl) || 700));
+  /* 装备来源：客户端带着自己编辑过的 gearBuild 就用它（装备页就是从这里落地的），
+     没有就按「装分 + 稀有度」生成一套传奇怪，保证任何调用方都能算。 */
+  const given = sanitizeGearBuild(o.gearBuild);
+  /* 存档导入：装备数值取自游戏存档，是游戏自己算的那一份，重算只会漂。
+     所以走面板通道（cfg.gear），并把 gearBuild 清空——两者加算，同时给会双计。 */
+  const panel = (o.gearPanel && typeof o.gearPanel === 'object') ? o.gearPanel : null;
+  const built = panel ? { gearBuild: null }
+    : (given ? { gearBuild: given } : AF.buildFullGear(ilvl, o.rarity || 'legendary', classKey, element, primaryType, 1));
   const cfg = {
     classKey, element, primaryType,
     // gearBuild 生效时 cfg.gear 只放「装备之外」的面板基数
-    gear: Object.assign({}, E.BASE_GEAR),
+    gear: Object.assign({}, E.BASE_GEAR, panel || {}),
     gearBuild: built.gearBuild,
-    gems: null,
-    skills: {}, talents: {}, skillLevels: {}, runes: {},
+    gems: o.gems || null,
+    skills: o.skills || {}, talents: o.talents || {}, skillLevels: o.skillLevels || {},
+    runes: o.runes || {},
     setId: null, setCount: 0,
     legendaries: [],
     minionId: null, minionLevel: 10, minionReins: false, minionGear: 'none',
@@ -103,6 +190,258 @@ const METHODS = {
   skills(p) {
     const classKey = (p && p.classKey) || 'warrior';
     return E.skillList(classKey);
+  },
+
+  /* ── 装备编辑 ─────────────────────────────────────────────────────────────
+     装备页需要的是「这一件允许出现哪些词条」这件事实，不是数值：数值由
+     affix.affixValue 按装分/稀有度/掷骰算，所以这里只给池子和数量上限。
+     传奇身份（slots[].leg）与神圣固定词条（divineId）都在 buildGear 里消费，此处一并列出。 */
+  gearPlan() {
+    const statName = id => AF.STAT_NAMES[id] || ('stat' + id);
+    const pairs = arr => (arr || []).map(id => ({ id: Number(id), name: statName(id) }));
+    const slots = AF.SLOT_ORDER_FULL.map(({ key, slot, name }) => ({
+      key, slot, name,
+      base: (AF.BASE_SLOTS[slot] || []).map(k => ({ key: k, label: AF.BASE_LABEL[k] || k })),
+      main: pairs((AF.SLOT_POOLS[slot] || []).length ? AF.SLOT_POOLS[slot] : []),
+      secondary: pairs((AF.SLOT_POOLS[slot] || {}).secondary || []),
+      divine: Object.keys(AF.DIVINE_FIXED)
+        .filter(id => AF.DIVINE_FIXED[id].slot === String(name).replace(/\s*[①②]/g, ''))
+        .map(id => ({
+          id,
+          name: AF.DIVINE_FIXED[id].name,
+          stats: Object.keys(AF.DIVINE_FIXED[id].stats).map(st => ({
+            id: Number(st), name: statName(st), value: AF.DIVINE_FIXED[id].stats[st]
+          }))
+        }))
+    }));
+    return {
+      slots,
+      statNames: AF.STAT_NAMES,
+      rarityModel: Object.keys(AF.RARITY_MODEL).map(r => ({
+        key: r, name: AF.RARITY_MODEL[r].name, main: AF.RARITY_MODEL[r].main || 0,
+        secondary: AF.RARITY_MODEL[r].secondary || 0, fixed: !!AF.RARITY_MODEL[r].fixed
+      })),
+      classExclude: AF.CLASS_EXCLUDE
+    };
+  },
+
+  /** 按「装分 + 稀有度 + 职业」生成一套 12 件，作为装备页的起点 */
+  defaultGear(p) {
+    const o = p || {};
+    const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
+    const element = (D.ELEMENTS && D.ELEMENTS[o.element]) ? o.element : DEFAULT_ELEMENT[classKey];
+    const primaryType = o.primaryType || PRIMARY[classKey];
+    const built = AF.buildFullGear(
+      Math.max(1, Math.min(1000, Number(o.ilvl) || 700)),
+      o.rarity || 'legendary', classKey, element, primaryType, 1
+    );
+    return { gearBuild: built.gearBuild, parts: built.parts };
+  },
+
+  /* ── 符文 / 天赋 ─────────────────────────────────────────────────────────
+     符文套装只能由六槽逐件统计触发（禁区 3），所以这里只给「有哪些符文、每一级给什么」，
+     套装档位由引擎按槽位算，界面不许自己套 setId+setCount。 */
+  runePlan(p) {
+    const o = p || {};
+    const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
+    const bit = AF.CLASS_BITS[classKey] || 0;
+    const R = sandbox.window.RuneData || { RUNES: [], SETS: [] };
+    const skillName = {};
+    try { E.skillList(classKey).forEach(sk => { skillName[sk.id] = sk.name; }); } catch (e) { /* 无技能表就只显示 id */ }
+    const runes = (R.RUNES || [])
+      .filter(r => !r.cls || !bit || (r.cls & bit))
+      .map(r => ({
+        id: r.id, name: r.name, type: r.type, rarity: r.rarity,
+        setId: r.setId || null,
+        levelBase: r.levelBase || 0, levelGrow: r.levelGrow || 0,
+        stat: r.stat || {},
+        ability: (r.ability || []).map(a => ({
+          id: a.id, name: skillName[a.id] || a.id, levels: a.levels || 0, everyN: a.everyN || 0
+        }))
+      }));
+    const sets = (R.SETS || [])
+      .filter(s => !s.cls || !bit || (s.cls & bit))
+      .map(s => ({
+        id: s.id, name: s.name,
+        tiers: [2, 4, 6].filter(t => s.bonus && s.bonus[t]).map(t => ({ count: t, text: s.bonus[t].text || '' , bonus: s.bonus[t] }))
+      }));
+    return { runes, sets };
+  },
+
+  talentPlan(p) {
+    const o = p || {};
+    const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
+    const tiers = ((D.CLASSES[classKey] || {}).talents || []).map(t => ({
+      level: t.at, nodes: (t.items || []).map(n => ({
+        id: n.id, name: n.name, max: n.max, text: n.text, mods: n.mods || {}
+      }))
+    }));
+    return { tiers };
+  },
+
+  /* ── 从存档导入角色 ────────────────────────────────────────────────────────
+     存档（DDS2，AES-256-CBC + HMAC）由 C# 解开后把 Data 原样送进来，这里只做两件事：
+     ① 把 C# 枚举名译成引擎字段；② 换算单位（存档里 0.135 表示 13.5%）。
+     **不重算任何一行装备数值**——存档里写的就是游戏自己算的那一份，重算只会漂。
+     因为 affix.js 的 buildGear 是按公式从 (装分, 稀有度, 投骰) 反推的，表达不了实测值，
+     所以这里走 cfg.gear（面板）通道，并且明确告诉调用方：不要把 gearBuild 一起喂进来。 */
+  cfgFromSave(p) {
+    const save = (p && p.save) || {};
+    const warnings = [];
+    const cls = classOfHero(save.SelectedHero);
+    const itemByUid = {};
+    (save.ItemRegistryEntries || []).forEach(it => { if (it && it.Uid) itemByUid[it.Uid] = it; });
+
+    /* 存档 → 引擎字段。单位：PCT 的 ×100 变成百分点；其余原样。
+       键是 C# 的 StatType 枚举名（docs/02 属性表与 affix.STAT_NAMES 同源）。 */
+    const FLAT = {
+      Strength: 'main', Dexterity: 'main', Intelligence: 'main',
+      Armor: 'armor', MagicResist: 'mr', MaxHealth: 'maxHealth', MaxMana: 'manaMax',
+      LifeRegen: 'regen', LifeOnHit: 'lifeOnHit', Thorns: 'thorns',
+      WeaponDamage: 'weaponDamage', WeaponSpeed: 'speed',
+      GoldFind: 'goldFind', MagicFind: 'magicFind', XPGain: 'xpGain',
+      MoveSpeed: 'moveSpeed'
+    };
+    const PCT = {
+      CritChance: 'cc', CritDamage: 'cd', AttackSpeed: 'as', DamagePercent: 'all',
+      Dodge: 'dodge', CooldownReduction: 'cdr', ManaCostReduction: 'costRed',
+      DamageOverTime: 'dot',
+      StrongAttackDamage: '@strong', BasicAttackDamage: '@basic',
+      SpecialAbilityDamage: '@special', MaxHealthPercent: 'hpPct', ArmorPercent: 'armorPct',
+      MagicResistPercent: 'mrPct', VulnerableDamage: 'vs.vulnerable',
+      DamageVsElite: 'vs.elite', DamageVsHealthy: 'vs.healthy', DamageVsInjured: 'vs.injured',
+      DamageVsSlowed: 'vs.slowed', DamageVsImmobilized: 'vs.immobilized',
+      DamageVsBleeding: 'vs.bleeding', DamageVsPoisoned: 'vs.poisoned',
+      DamageVsBurning: 'vs.burning', DamageVsDistant: 'vs.distant'
+    };
+    const ELE = {
+      DamagePhysical: 'physical', DamageFire: 'fire', DamageCold: 'cold',
+      DamageLightning: 'lightning', DamagePoison: 'poison', DamageArcane: 'arcane'
+    };
+
+    const gear = { main: 0, cc: 0, cd: 0, as: 0, all: 0, flat: 0, cdr: 0, dot: 0,
+      manaMax: 0, regen: 0, costRed: 0, weaponDamage: null, speed: null,
+      eleBonus: {}, typeBonus: {}, vsBonus: {}, other: {} };
+    const ignore = new Set(['LifeOnHit', 'Thorns', 'GoldFind', 'MagicFind', 'XPGain',
+      'MoveSpeed', 'MoveSpeedPercent', 'PhysicalDamageReduction', 'FireDamageReduction', 'ColdDamageReduction',
+      'PoisonDamageReduction', 'LifeOnKill', 'HpPotionFind', 'Armor', 'MagicResist']);
+    const unmapped = new Set();
+
+    const apply = (name, type, value) => {
+      const v = Number(value);
+      if (!isFinite(v)) return;
+      if (name === 'WeaponDamage') { gear.weaponDamage = v; return; }
+      if (name === 'WeaponSpeed') { gear.speed = v; return; }
+      if (ELE[name]) { const k = ELE[name]; gear.eleBonus[k] = (gear.eleBonus[k] || 0) + v * 100; return; }
+      if (PCT[name]) {
+        const k = PCT[name];
+        if (k.charAt(0) === '@') {
+          const t = k.slice(1);
+          gear.typeBonus[t] = (gear.typeBonus[t] || 0) + v * 100;
+        } else if (k.indexOf('vs.') === 0) { const s = k.slice(3); gear.vsBonus[s] = (gear.vsBonus[s] || 0) + v * 100; }
+        else gear[k] = (gear[k] || 0) + v * 100;
+        return;
+      }
+      if (FLAT[name]) {
+        const k = FLAT[name];
+        const pctKey = { hpPct: 1, armorPct: 1, mrPct: 1 };
+        if (pctKey[k]) return;
+        gear[k] = (gear[k] || 0) + v;
+        return;
+      }
+      if (ignore.has(name)) return;
+      unmapped.add(name);
+    };
+
+    /* 装备：存档里是 {SlotId, ItemUid} 指向 ItemRegistryEntries 的词条清单 */
+    const equipped = [];
+    const slotNum = { Weapon: 1, Helm: 2, Chest: 3, Pants: 4, Boots: 5, Belt: 6,
+      Ring: 7, Ring1: 7, Ring2: 7, Necklace: 8, Gloves: 9, Shoulder: 10, Back: 11, Cloak: 11 };
+    for (const s of (save.EquipmentSlots || [])) {
+      const it = itemByUid[s.ItemUid];
+      if (!it) { warnings.push(`装备 ${s.SlotId}(${s.ItemName}) 在物品表里找不到，已跳过`); continue; }
+      (it.Modifiers || []).forEach(m => apply(m.Stat, m.Type, m.Value));
+      equipped.push({
+        slotId: s.SlotId, name: s.ItemName, slot: slotNum[s.SlotId] || 0,
+        ilvl: it.ItemLevel, rarity: it.Rarity, ancient: !!it.IsAncient,
+        blackMist: !!it.IsBlackMist, socket: it.SocketCount || 0,
+        mods: (it.Modifiers || []).length
+      });
+    }
+
+    /* 主属性：存档里角色自带 BasePrimaryStat + Paragon 加点 */
+    if (isFinite(Number(save.BasePrimaryStat))) {
+      gear.main += Number(save.BasePrimaryStat);
+    }
+    (save.ParagonStats || []).forEach(ps => {
+      if (!ps || !ps.Stat) return;
+      if (FLAT[ps.Stat] === 'main') gear.main += Number(ps.Points) || 0;
+      else { unmapped.add('Paragon:' + ps.Stat); }
+    });
+    if (isFinite(Number(save.BaseMaxHealth))) { /* 只用于展示，不参与伤害 */ }
+    if (gear.weaponDamage != null && gear.speed != null) gear.dps = gear.weaponDamage * gear.speed;
+
+    /* 技能等级：存档用英文名/序号名，data.js 用中文名 —— 两边都得对得上才导 */
+    const skillIds = {};
+    try { E.skillList(cls.key).forEach(sk => { skillIds[sk.id] = sk.name; }); } catch (e) { /* 忽略 */ }
+    const alias = SKILL_ALIAS[cls.key] || {};
+    const idByName = {};
+    for (const id in skillIds) idByName[skillIds[id]] = id;
+    const groups = { basic: ['basics', 1], strong: ['strongs', 2], special: ['specials', 3] };
+    const skillLevels = {};
+    const skillsSeen = [];
+    const resolveAbility = raw => {
+      const n = String(raw || '').trim();
+      if (!n) return null;
+      const low = n.toLowerCase();
+      if (alias[low]) return alias[low];
+      const g = low.match(/^(?:monk |mage |hunter |warrior )?(basic|heavy|strong|special)s? ?(?:attack )?(\d+)$/);
+      if (g) {
+        const kind = g[1] === 'heavy' ? 'strong' : g[1];
+        const idx = Number(g[2]) - 1;
+        const arr = groupArray(cls.key, kind);
+        if (arr && arr[idx]) return arr[idx].id;
+      }
+      // 英文名直配（部分职业在 data 里也存了英文名，命中就算）
+      const hit = Object.keys(idByName).find(k => String(k).toLowerCase() === low);
+      return hit ? idByName[hit] : null;
+    };
+    (save.LearnedAbilities || []).forEach(a => {
+      const id = resolveAbility(a.AbilityName);
+      if (!id) { warnings.push(`技能「${a.AbilityName}」没有对应到计算器里的技能，已跳过`); return; }
+      const lv = Number(a.Level) || 1;
+      // 引擎以 10 级为基准，存档里可能是 9 级（未满）——原样传，不许补成 10
+      if (lv !== 10) skillLevels[id] = lv;
+      skillsSeen.push({ id, level: lv, raw: a.AbilityName });
+    });
+
+    /* 符文：ItemName 就是 runes.js 的 id（LegendaryRune_Xxx），等级在物品条目里 */
+    const runes = [];
+    (save.RuneSlots || []).forEach(rs => {
+      if (!rs || !rs.ItemName) return;
+      const it = itemByUid[rs.ItemUid];
+      const lv = it && isFinite(Number(it.UpgradeLevel)) ? Number(it.UpgradeLevel) + 1 : 1;
+      runes.push({ id: rs.ItemName, level: Math.max(1, Math.min(6, lv)) });
+    });
+
+    if (unmapped.size) warnings.push('这些属性没进计算：' + [...unmapped].join('、'));
+    /* 元素：取装备上最高的一条元素伤当构筑元素（存档里没有「我主玩哪个元素」这个字段，
+       只能从词条反推；并列时按 physical/fire/cold/lightning/poison/arcane 的顺序取第一个）。 */
+    const ORDER = ['physical', 'fire', 'cold', 'lightning', 'poison', 'arcane'];
+    let element = null, best = 0;
+    ORDER.forEach(k => { const v = gear.eleBonus[k] || 0; if (v > best) { best = v; element = k; } });
+    return {
+      classKey: cls.key, hero: save.SelectedHero || '',
+      level: Number(save.Level) || 0,
+      element, primaryType: PRIMARY[cls.key],
+      gear, gearBuild: null,
+      skillLevels, runes, equipped,
+      skills: skillsSeen,
+      equips: equipped,
+      talents: {},
+      warnings,
+      note: '装备数值取自存档实测，没有按装分公式重算；因此这套构筑不再叠加 gearBuild。'
+    };
   },
 
   /** 单跳口径：这一发打多少（状态 0/1，不摊覆盖率） */

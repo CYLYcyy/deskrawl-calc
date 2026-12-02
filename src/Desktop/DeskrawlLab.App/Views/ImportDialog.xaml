@@ -1,0 +1,29 @@
+<Window x:Class="DeskrawlLab.App.Views.ImportDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="从存档导入角色" Width="560" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{StaticResource Bg}" FontFamily="Microsoft YaHei UI, Segoe UI">
+  <Border Padding="20" Background="{StaticResource Bg}">
+    <StackPanel>
+      <TextBlock Text="从存档导入角色" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Fg}"/>
+      <TextBlock x:Name="PathText" Style="{StaticResource MutedText}" Margin="0,6,0,14" TextWrapping="Wrap"/>
+
+      <TextBlock Style="{StaticResource Cap}" Text="选择角色"/>
+      <ListBox x:Name="SlotList" Height="132" Margin="0,4,0,0"/>
+
+      <Border Style="{StaticResource Card}" Margin="0,14,0,0" Padding="12,10">
+        <StackPanel>
+          <TextBlock Style="{StaticResource Cap}" Text="导入后会发生什么"/>
+          <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,4,0,0"
+                     Text="装备数值直接取存档实测值（不按装分公式重算）、符文六槽原样装上、技能等级按存档（10 级为基准，未满级会体现）。导入后「合成怪」那套会被替换掉。"/>
+        </StackPanel>
+      </Border>
+
+      <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+        <Button Content="取消" Style="{StaticResource Ghost}" Margin="0,0,10,0" Click="Cancel_Click" IsCancel="True"/>
+        <Button Content="导入" Style="{StaticResource Primary}" Click="Ok_Click" IsDefault="True"/>
+      </StackPanel>
+    </StackPanel>
+  </Border>
+</Window>

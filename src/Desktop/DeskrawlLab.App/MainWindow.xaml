@@ -26,6 +26,8 @@
         <StackPanel>
           <RadioButton x:Name="NavSingle" Style="{StaticResource NavItem}" GroupName="nav" IsChecked="True" Content="单跳计算"/>
           <RadioButton x:Name="NavAll" Style="{StaticResource NavItem}" GroupName="nav" Content="全技能单发"/>
+          <RadioButton x:Name="NavGear" Style="{StaticResource NavItem}" GroupName="nav" Content="装备"/>
+          <RadioButton x:Name="NavRunes" Style="{StaticResource NavItem}" GroupName="nav" Content="符文"/>
           <RadioButton x:Name="NavAbout" Style="{StaticResource NavItem}" GroupName="nav" Content="关于与证据"/>
         </StackPanel>
       </DockPanel>

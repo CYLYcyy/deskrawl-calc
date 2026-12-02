@@ -87,6 +87,15 @@
           <TextBlock Style="{StaticResource Cap}" Text="辅助药水"/>
           <ComboBox x:Name="BuffUtilBox" Width="150"/>
         </StackPanel>
+        <Border Width="1" Background="{StaticResource Line}" Margin="16,2,16,2"/>
+        <StackPanel VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource Cap}" Text="角色"/>
+          <StackPanel Orientation="Horizontal">
+            <Button x:Name="ImportBtn" Style="{StaticResource Ghost}" Content="从存档导入" Click="Import_Click"/>
+            <TextBlock x:Name="ImportNote" Style="{StaticResource MutedText}" Margin="10,0,0,0"
+                       VerticalAlignment="Center" Text="未导入 · 用合成怪"/>
+          </StackPanel>
+        </StackPanel>
       </StackPanel>
     </Border>
 

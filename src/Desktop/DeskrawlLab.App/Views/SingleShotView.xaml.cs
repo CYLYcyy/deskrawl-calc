@@ -268,4 +268,59 @@ public partial class SingleShotView : UserControl
             PanelWrap.Children.Add(b);
         }
     }
+
+    /// <summary>
+    /// 从存档导入：只负责「选文件 → 选角色 → 把 Data 递过去 → 刷新界面」。
+    /// 解密在 SaveReader（C#），数值映射在 bridge 的 cfgFromSave（JS），这里一行数值都不算。
+    /// </summary>
+    private async void Import_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            var path = SaveReader.FindSaveFile();
+            if (path == null)
+            {
+                var ofd = new Microsoft.Win32.OpenFileDialog
+                {
+                    Title = "找到 Deskrawl 的 save.json",
+                    Filter = "存档 (save.json)|save.json|JSON (*.json)|*.json|所有文件|*.*"
+                };
+                if (ofd.ShowDialog(Window.GetWindow(this)) != true) return;
+                path = ofd.FileName;
+            }
+
+            using var doc = SaveReader.LoadDecrypted(path);
+            var slots = SaveReader.ListSlots(doc);
+            if (slots.Count == 0) { ImportNote.Text = "存档里没有槽位"; return; }
+
+            var dlg = new ImportDialog(path, slots) { Owner = Window.GetWindow(this) };
+            if (dlg.ShowDialog() != true) return;
+
+            var data = SaveReader.DataOf(doc, dlg.SelectedIndex);
+            ImportBtn.IsEnabled = false;
+            ImportNote.Text = "导入中…";
+            var sum = await _s.ImportFromSaveAsync(data);
+            ImportBtn.IsEnabled = true;
+            if (sum == null) { ImportNote.Text = "导入失败"; return; }
+
+            // 存档可能换了职业/元素：下拉框要跟着走，再重算
+            ClassBox.SelectedItem = _s.Meta.Classes.FirstOrDefault(c => c.Key == _s.ClassKey);
+            EleBox.SelectedItem = _s.Meta.Elements.FirstOrDefault(x => x.Key == _s.Element);
+            _skillId = "";
+            await LoadSkillsAsync();
+            Recalc();
+
+            var warn = sum.Warnings.Count > 0 ? $" · {sum.Warnings.Count} 条提醒" : "";
+            ImportNote.Text = $"已导入 {sum.Hero} Lv{sum.Level} · {sum.RuneCount} 符文 · {sum.EquipCount} 件装备{warn}";
+            if (sum.Warnings.Count > 0)
+                MessageBox.Show(Window.GetWindow(this)!, string.Join("\n", sum.Warnings),
+                    "导入完成，但有几处没进计算", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            ImportBtn.IsEnabled = true;
+            ImportNote.Text = "导入失败";
+            MessageBox.Show(Window.GetWindow(this)!, ex.Message, "读存档失败", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
 }
