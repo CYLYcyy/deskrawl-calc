@@ -42,6 +42,18 @@ const IGNORED = new Set(['note', 'text']);
 
 const out = { version: D.VERSION, generatedAt: new Date().toISOString() };
 
+/* 已人工复核过的「文案级但确实有机制」的传奇：写清它到底卡在哪，
+   免得每次跑报告都只丢一句「疑似影响伤害」而没人知道下一步。 */
+const WIRING = {
+  cinderheart: { cls: '缺概率通道', why: '烈焰斩暴击 60% 点燃 3 秒、每秒 75% 该次暴击伤害；缺「这次触发了没有」的 0/1 开关' },
+  thunderbrand: { cls: '单跳无影响', why: '神圣法球暴击后挂易伤，是命中之后的事，只影响周期覆盖率' },
+  shatterfrost: { cls: '单跳无影响', why: '冰霜新星命中后挂碎霜 +25% 冰伤，对后续技能有效' },
+  rimeguard: { cls: '防御向', why: '冻结时给目标麻木之寒（敌人打我们 -30%），不进我们的伤害链' },
+  finalverdict: { cls: '缺技能身份', why: '文案的能力 id 64251 在 1.0.5 AbilityData（140 条）里不存在，不许猜' },
+  vessel: { cls: '缺输入通道', why: '每层真气 +2.2，引擎没有「资源层数」输入' },
+  souldevour: { cls: '缺输入通道', why: '半径 3 内每敌 +3%（BossWeight=5），引擎只有 count（同时命中数）' },
+};
+
 /* 文案级传奇「会不会影响伤害」的粗分类——只看文案关键词投票，供人复核后修正。
    这不是真值判定，只是把「显然防御向」和「看起来该进伤害链」的分开。 */
 const DMG_WORDS = ['伤害', '暴击', '攻速', '攻击速度', '增伤', '易伤', '静电', '脆裂',
@@ -71,6 +83,7 @@ const legRows = legs.map(l => {
     keys, used, dead,
     state: used.length ? '参与计算' : (dead.length ? '死数据' : '文案级'),
     vote: used.length ? '' : textVote(l.text),
+    wiring: used.length ? null : (WIRING[l.id] || null),
   };
 });
 const byClass = {};
@@ -86,6 +99,7 @@ out.legendaries = {
   byClass,
   dead: legRows.filter(r => r.state === '死数据'),
   none: legRows.filter(r => r.state === '文案级'),
+  wiring: legRows.filter(r => r.wiring).map(r => ({ id: r.id, name: r.name, cls: r.wiring.cls, why: r.wiring.why })),
 };
 
 /* ---------- 符文与套装 ---------- */
@@ -221,6 +235,16 @@ if (process.argv.includes('--md')) {
     }
     md.push('');
   }
+  if (out.legendaries.wiring.length) {
+    md.push('### 文案有机制、已复核卡点');
+    md.push('');
+    md.push('这 7 件不是「都缺接线」——按机制分四类。完整规格见 `agent/truth/WIRING-GAPS.md`。');
+    md.push('');
+    md.push('| 传奇 | 卡在哪 | 具体原因 |');
+    md.push('| --- | --- | --- |');
+    for (const r of out.legendaries.wiring) md.push(`| ${r.name} | ${r.cls} | ${r.why} |`);
+    md.push('');
+  }
   md.push('## 符文');
   md.push('');
   md.push(`共 **${runes.length}** 枚（带属性 ${out.runes.withStat}、带技能等级 ${out.runes.withAbility}、两者皆无 ${out.runes.neither.length}）；套装 **${sets.length}** 套。`);
@@ -264,6 +288,13 @@ for (const [k, v] of Object.entries(byClass)) line(`  ${k.padEnd(8)} 参与 ${v[
 if (out.legendaries.dead.length) {
   line('  -- 死数据（有 fx 但引擎不读这些键）--');
   for (const r of out.legendaries.dead) line(`     ${r.name}  keys=${r.keys.join(',')}`);
+}
+{
+  const w = out.legendaries.wiring;
+  if (w.length) {
+    line(`  -- 文案有机制、已复核过卡点（${w.length} 件）--`);
+    for (const r of w) line(`     [${r.cls}] ${r.name}：${r.why}`);
+  }
 }
 line('');
 line('== 符文 ==');
