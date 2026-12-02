@@ -89,7 +89,7 @@
         "tol": 1e-9,
         "note": "BASE_GEAR 里存的是百分数 150"
       },
-      "site": "deskrawl-damage-lab/data.js BASE_GEAR.cd / deskrawl-damage-lab/engine.js hitZones() 暴击段"
+      "site": "deskrawl-damage-lab/engine.js BASE_GEAR.cd / deskrawl-damage-lab/engine.js hitZones() 暴击段"
     },
     {
       "id": "C03",
@@ -550,7 +550,7 @@
         "expect": "200/200/268"
       },
       "note": "三态是从「刷新归零」那次事故倒推出来的工程约束，游戏里是否真有「未填」状态无真源。",
-      "site": "deskrawl-damage-lab/engine.js resolveGear() + wdOf() + deskrawl-damage-lab/data.js BASE_GEAR.weaponDamage"
+      "site": "deskrawl-damage-lab/engine.js resolveGear() + wdOf() + deskrawl-damage-lab/engine.js BASE_GEAR.weaponDamage"
     },
     {
       "id": "C06",

@@ -8,6 +8,8 @@
      后者只能靠实测，由 claims.json 的 grade/status 字段记录。
    - 有 probe 且对不上的，直接 exit 1，让 CI 咬人。
    - 没 probe 的条目照样进表，只是不参与自动判定。
+   - 每条必须写 site（规则在哪个文件的哪个函数）。落点也由脚本核对：文件要在、
+     符号要在，否则「落点」只是空话。行号会漂，所以只认文件名 + 符号名。
 
    用法：
      node deskrawl-damage-lab/agent/tools/reconcile.mjs            # 只打印摘要
@@ -49,11 +51,34 @@ const rows = [];
 let pass = 0, fail = 0, na = 0;
 const noSite = [];
 const noProbe = [];
+const badSite = [];
+const siteCache = new Map();
+
+/* site 形如 "deskrawl-damage-lab/engine.js hitZones()"：核对文件在、符号在。
+   有的 site 用 " + " 串起多处（data.js + engine.js），逐个核。 */
+function checkSite(c) {
+  const parts = String(c.site || '').split(' + ').map(s => s.trim()).filter(Boolean);
+  if (!parts.length) return;
+  for (const p of parts) {
+    const m = p.match(/^([A-Za-z0-9_./\\-]+\.(?:js|mjs|cs|json|md))/);
+    if (!m) continue;                       // 纯文字说明，跳过
+    const rel = m[1].replace(/\\/g, '/');
+    const abs = path.resolve(ROOT, rel);
+    if (!fs.existsSync(abs)) { badSite.push(`${c.id}: 文件不存在 ${rel}`); continue; }
+    let text = siteCache.get(abs);
+    if (text == null) { text = fs.readFileSync(abs, 'utf8'); siteCache.set(abs, text); }
+    const sym = p.slice(m[1].length).match(/[A-Za-z_$][A-Za-z0-9_$]*/);
+    if (!sym) continue;                     // 只指到文件，不校验符号
+    const name = sym[0];
+    if (!text.includes(name)) badSite.push(`${c.id}: ${rel} 里找不到 ${name}`);
+  }
+}
 
 for (const c of data.claims) {
   const row = { ...c, probeOk: null, actual: null, probeErr: null };
   // 「落点」是硬要求：说不清规则在哪实现的条目，等于没法审计
   if (!c.site) noSite.push(c.id);
+  else checkSite(c);
   if (!c.probe) noProbe.push(c.id);
   if (c.probe) {
     try {
@@ -145,7 +170,10 @@ if (fail > 0) {
 if (noSite.length) {
   console.error(`\n✗ ${noSite.length} 条缺「落点」（site 字段）：${noSite.join(', ')}`);
 }
-if (fail > 0 || noSite.length) process.exit(1);
+if (badSite.length) {
+  console.error(`\n✗ ${badSite.length} 条落点对不上（文件或符号不在了）：\n  ` + badSite.join('\n  '));
+}
+if (fail > 0 || noSite.length || badSite.length) process.exit(1);
 if (noProbe.length) {
   console.log(`\n提示：${noProbe.length} 条没有可执行探针（只有文字判定）：${noProbe.join(', ')}`);
 }

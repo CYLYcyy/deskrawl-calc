@@ -15,7 +15,7 @@
 | Z02 | 乘区骨架 | 全伤 INC 与元素 INC 同池加算（不独立成区） | deskrawl-damage-lab/engine.js eleMultOf() | element 区 = 1 + all + ele | 用户 2026-11-21 裁决（旧仓库 game-mechanics.md:52） | 官方 | ✅ | ✓ | additive |
 | Z03 | 乘区骨架 | 普攻/强力/特殊三类技能 INC 各自独立成区（不相乘、不合并） | deskrawl-damage-lab/engine.js zoneSet() 的 type 段 | type 区只取当前技能所属类型 | 逆向文档 04 §3 + 社区 | 逆向SO | ✅ | ✓ | separate |
 | C01 | 主属性 | 主属性乘区 = 1 + 主属性/100 | deskrawl-damage-lab/engine.js attrOf() | engine.js attrOf 同式 | deskrawl.tools/stats + 逆向 04 | 社区 | ✅ | ✓ | 7.16 |
-| C02 | 暴击 | 基础暴击伤害 150%，即暴击超额部分 0.5 | deskrawl-damage-lab/data.js BASE_GEAR.cd / deskrawl-damage-lab/engine.js hitZones() 暴击段 | crit 区 = 1 + C×(0.5+CD)，CD 为额外暴伤 | 150% 基础暴伤 | 社区 | ✅ | ✓ | 150 |
+| C02 | 暴击 | 基础暴击伤害 150%，即暴击超额部分 0.5 | deskrawl-damage-lab/engine.js BASE_GEAR.cd / deskrawl-damage-lab/engine.js hitZones() 暴击段 | crit 区 = 1 + C×(0.5+CD)，CD 为额外暴伤 | 150% 基础暴伤 | 社区 | ✅ | ✓ | 150 |
 | C03 | 暴击 | 暴击率上限 85% | deskrawl-damage-lab/engine.js critChance() + deskrawl-damage-lab/data.js MECHANICS.caps.cc | critChance 里 Math.min(caps.cc, …) | 逆向文档 08 §13.3 逐项给 0.85 | 逆向SO | ✅ | ✓ | 85 |
 | C04 | 暴击 | CDR / 减伤 / 蓝耗 / 闪避上限：80 / 90 / 85 / 85 | deskrawl-damage-lab/data.js MECHANICS.caps | caps.cdr/dr/costRed/dodge | 逆向 08 §13.3（补丁后数值级） | 逆向SO | ✅ | ✓ | 80/90/85/85 |
 | C05 | 暴击 | 直击的暴击段是否吃「目标暴伤减免」 | deskrawl-damage-lab/engine.js hitZones() 的 crit 段（只乘 1-critDR） | 吃。zoneSet 的暴击段乘 (1-clamp01(目标 critDR))，与 DoT 段同一写法；实测 critDR 0.2 时暴击那一发 = 不减免的 0.880 | 官方文档 04:177-184 直击段无此步，04:287 只对 DoT 写 | 逆向SO | ⚠️ | ✓ | 0.880 |
@@ -47,7 +47,7 @@
 | P02 | 药水附魔 | 附魔「狩猎」= 对精英 +70%（不是全伤） | deskrawl-damage-lab/data.js CONSUMABLES（狩猎 → Stat 32） | ench_hunt → vs.elite 70 | 逆向 SO：Stat 32（DamageVsElite）× 0.7 | 逆向SO | ✅ | ✓ | 70 |
 | M01 | 桌面端 | 执行层的数字必须来自引擎，UI 不许有公式 | src/Desktop/DeskrawlLab.App/Views/RunesView.xaml.cs StatLine（已改为读引擎） | 单跳/全技能/装备/天赋/符文都走 bridge → engine；符文页原来在 UI 里重算 base+per 与技能等级，已改为读 bridge 的 runeDelta（引擎算两遍相减），公式已从 C# 删除 | ARCHITECTURE-DECISIONS.md 的 M2 验收 | 推断 | ✅ |  |  |
 | Z04 | 乘区骨架 | 带直接倍率的技能全部有等级成长（perLevel 是数字），不存在「只有 10 级值、加点不涨」的死技能 | deskrawl-damage-lab/data.js CLASSES[].basics/strongs/specials 的 perLevel | data.js 里每个 pct>0 的技能都写了 perLevel | 逆向 docs/04：技能倍率随等级线性，10 级为面板基准 | 逆向SO | ✅ | ✓ | 44/0 |
-| W01 | 武器 | 武器伤害是三态字段：null/0 = 未填（按 面板DPS÷速度 兜底），>0 = 确定白字 | deskrawl-damage-lab/engine.js resolveGear() + wdOf() + deskrawl-damage-lab/data.js BASE_GEAR.weaponDamage | engine.js 里 weaponDamage>0 才用，否则 dps/max(0.2,speed) | CONTRIBUTING.md §91-92 已定：0 必须当未填清成 null，否则整站 DPS 归零 | 推断 | ✅ | ✓ | 200/200/268 |
+| W01 | 武器 | 武器伤害是三态字段：null/0 = 未填（按 面板DPS÷速度 兜底），>0 = 确定白字 | deskrawl-damage-lab/engine.js resolveGear() + wdOf() + deskrawl-damage-lab/engine.js BASE_GEAR.weaponDamage | engine.js 里 weaponDamage>0 才用，否则 dps/max(0.2,speed) | CONTRIBUTING.md §91-92 已定：0 必须当未填清成 null，否则整站 DPS 归零 | 推断 | ✅ | ✓ | 200/200/268 |
 | C06 | 主属性 | 主属性按职业取：战士力量 / 法师智力 / 猎人敏捷 / 武僧敏捷 | deskrawl-damage-lab/engine.js attrOf() | D.CLASSES[k].stat 单向决定 attrOf 读哪个池 | 官方职业页 + 存档 AllocatedTalents 交叉验证 | 官方 | ✅ | ✓ | str,int,dex,dex |
 | R02 | 符文 | 符文套装效果只能由六槽符文逐件统计触发，cfg.setId/setCount 不得直接套效果 | deskrawl-damage-lab/runes.js applyRuneSets() | runes.js applyRuneSets 按 SETS 统计件数；aggregate 不看 setId/setCount | 禁区清单第 3 条（踩过的坑：两个可写入口） | 推断 | ✅ | ✓ | 1111 |
 | T01 | 天赋 | 四职业各 9 层天赋，节点数 40/41/40/41 | deskrawl-damage-lab/data.js CLASSES[].talents | data.js CLASSES[k].talents | 逆向 TalentData 全量导出 | 逆向SO | ✅ | ✓ | 9/40,9/41,9/40,9/41 |
