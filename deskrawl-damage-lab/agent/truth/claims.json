@@ -123,12 +123,17 @@
       "id": "C05",
       "area": "暴击",
       "claim": "直击的暴击段是否吃「目标暴伤减免」",
-      "ours": "直击不吃；只有 DoT 段乘 (1-clamp01(目标 Final(60)))",
+      "ours": "吃。zoneSet 的暴击段乘 (1-clamp01(目标 critDR))，与 DoT 段同一写法；实测 critDR 0.2 时暴击那一发 = 不减免的 0.880",
       "truth": "官方文档 04:177-184 直击段无此步，04:287 只对 DoT 写",
       "grade": "逆向SO",
       "status": "conflict",
-      "note": "若直击也吃，目标暴伤减免 20% 时暴击单跳低约 16%。需要一次实测：同一发技能打「有暴伤减免的怪」与「没有的怪」，看暴击/白字比值是否相同。",
-      "site": "deskrawl-damage-lab/engine.js hitZones() 的 crit 段（只乘 1-critDR）"
+      "note": "原来这条写的「直击不吃」是错的：engine.js 的 zoneSet 暴击段一直乘 (1-critDR)，只是文档 04:177-184 没写这一步。真正要裁决的是「游戏里精英/BOSS 是否真有暴伤减免」，以及若有、数值是多少（面板看不到）。",
+      "site": "deskrawl-damage-lab/engine.js hitZones() 的 crit 段（只乘 1-critDR）",
+      "probe": {
+        "expr": "(()=>{const mk=(g,en)=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},g||{}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:en||{},takenMode:'multiplicative'});\n    const a=E.singleShot(mk({},{}),'w_val',{states:{},critHit:1}).hz.total;\n    const b=E.singleShot(mk({},{critDR:0.2}),'w_val',{states:{},critHit:1}).hz.total;\n    return (b/a).toFixed(3)})()",
+        "expect": "0.880",
+        "tol": 0.001
+      }
     },
     {
       "id": "V01",
@@ -225,7 +230,11 @@
       "grade": "逆向SO",
       "status": "gap",
       "note": "不建模会让「打高抗怪」高估最多 2.86 倍（50%元素+30%全局）。优先级高。",
-      "site": "deskrawl-damage-lab/engine.js mitigation()（只做护甲/魔抗，三层减伤未建模）"
+      "site": "deskrawl-damage-lab/engine.js mitigation()（只做护甲/魔抗，三层减伤未建模）",
+      "probe": {
+        "expr": "(()=>{const mk=(g,en)=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},g||{}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:en||{},takenMode:'multiplicative'});\n    const base=E.singleShot(mk({},{}),'w_val',{states:{}}).hz.total;\n    const dr=E.singleShot(mk({takenDR:0.5},{}),'w_val',{states:{}}).hz.total;\n    const agg=E.aggregate(mk({takenDR:0.5},{}));\n    return (dr/base).toFixed(4)+' / takenDR='+agg.takenDR})()",
+        "expect": "1.0000 / takenDR=0"
+      }
     },
     {
       "id": "A03",
@@ -236,7 +245,11 @@
       "grade": "逆向SO",
       "status": "gap",
       "note": "只在极小伤害时差 1 点，量级上可忽略；但「算出来 0.3 而游戏给 1」会让低伤场景对不上。",
-      "site": "deskrawl-damage-lab/engine.js hitZones() 收尾（无 trunc、无保底 1）"
+      "site": "deskrawl-damage-lab/engine.js hitZones() 收尾（无 trunc、无保底 1）",
+      "probe": {
+        "expr": "(()=>{const mk=(g,en)=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},g||{}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:en||{},takenMode:'multiplicative'});\n    const t=E.singleShot(mk({},{}),'w_cleave',{states:{}}).hz.total;\n    return (t%1!==0)?'未截断':'已截断'})()",
+        "expect": "未截断"
+      }
     },
     {
       "id": "R01",
@@ -276,7 +289,12 @@
       "grade": "逆向SO",
       "status": "aligned",
       "note": "dotTick 未导出，只能靠 invariants.mjs 的 DoT 断言覆盖",
-      "site": "deskrawl-damage-lab/engine.js dotTick()"
+      "site": "deskrawl-damage-lab/engine.js dotTick()",
+      "probe": {
+        "expr": "(()=>{const mk=(o)=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},o||{}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});\n  const ctx={enemyLevel:70,attackerLevel:70,critDR:0};ctx._state=E.makeStateView({},{mode:'instant',states:{},confirmed:true});\n  const dot={pct:250,dur:5,ele:'physical',canCrit:false};\n    const a=E.dotTick(E.aggregate(mk({dot:100,eleBonus:{physical:100}})),dot,ctx);\n    const b=E.dotTick(E.aggregate(mk({})),dot,ctx);\n    return (a/b).toFixed(3)})()",
+        "expect": "3.000",
+        "note": "dot 池 100% + 物理元素 100% → 1+(1+1)=3；若按相乘会是 4.000"
+      }
     },
     {
       "id": "D03",
@@ -287,7 +305,12 @@
       "grade": "逆向SO",
       "status": "gap",
       "note": "猎人毒箭 CD 0.8s / 持续 6s，若 MaxStacks≥7，周期 DoT 会**低估 3 倍以上**。只影响周期口径，不影响单跳。",
-      "site": "deskrawl-damage-lab/engine.js dotTick() 的 stacks"
+      "site": "deskrawl-damage-lab/engine.js dotTick() 的 stacks",
+      "probe": {
+        "expr": "(()=>{const mk=(o)=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},o||{}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});\n  const ctx={enemyLevel:70,attackerLevel:70,critDR:0};ctx._state=E.makeStateView({},{mode:'instant',states:{},confirmed:true});\n  const dot={pct:250,dur:5,ele:'physical',canCrit:false};\n    const g=E.aggregate(mk({}));\n    return (E.dotTick(g,Object.assign({},dot,{stacks:3}),ctx)/E.dotTick(g,Object.assign({},dot,{stacks:1}),ctx)).toFixed(3)})()",
+        "expect": "3.000",
+        "note": "stacks 是线性相乘；稳态层数 = min(MaxStacks, 施放频率×持续) 仍未建模（这条只锁住「叠上去怎么算」）"
+      }
     },
     {
       "id": "D04",
@@ -353,7 +376,11 @@
       "grade": "社区",
       "status": "unverified",
       "note": "旧仓库 2026-11-21 记录明确写着「必须请用户读游戏内技能面板确认」。这一条不实测，法师普攻永远差 10~50%。",
-      "site": "deskrawl-damage-lab/data.js CLASSES.sorcerer.basics"
+      "site": "deskrawl-damage-lab/data.js CLASSES.sorcerer.basics",
+      "probe": {
+        "expr": "D.CLASSES.sorcerer.basics.map(b=>b.id.replace('s_','')+':'+b.pct).join(',')",
+        "expect": "fireball:102,ice:170,electro:92,flamelight:88"
+      }
     },
     {
       "id": "S05",
@@ -488,11 +515,11 @@
       "id": "M01",
       "area": "桌面端",
       "claim": "执行层的数字必须来自引擎，UI 不许有公式",
-      "ours": "单跳/全技能/装备/天赋都走 bridge → engine；但 RunesView 里重算了一遍符文成长",
+      "ours": "单跳/全技能/装备/天赋/符文都走 bridge → engine；符文页原来在 UI 里重算 base+per 与技能等级，已改为读 bridge 的 runeDelta（引擎算两遍相减），公式已从 C# 删除",
       "truth": "ARCHITECTURE-DECISIONS.md 的 M2 验收",
       "grade": "推断",
-      "status": "gap",
-      "note": "RunesView.xaml.cs:183/191 是漂移实物证据，真源在 engine.js:345。",
+      "status": "aligned",
+      "note": "闭环证据：src/Desktop/DeskrawlLab.App/Views/RunesView.xaml.cs 的 StatLine 只做排版，数值来自 RuneDeltaDto；`TalentView` 的边际收益同样是「改一点再算一次」的差值，不是公式。",
       "site": "src/Desktop/DeskrawlLab.App/Views/RunesView.xaml.cs StatLine（已改为读引擎）"
     },
     {

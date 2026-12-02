@@ -1794,5 +1794,5 @@ window.Engine = (function () {
     };
   }
 
-  return { GEAR_PRESETS, BASE_GEAR, FLEX_SLOTS, MECHANICS: MED, STATE_KEYS, makeStateView, aggregate, simulate, perHitTable, singleShot, singleShotAll, skillList, rankAffixes, autoTalents, solveGems, hitDamage, hitZones, zoneSet, takenMultiplier, findAb };
+  return { GEAR_PRESETS, BASE_GEAR, FLEX_SLOTS, MECHANICS: MED, STATE_KEYS, makeStateView, aggregate, simulate, perHitTable, singleShot, singleShotAll, skillList, rankAffixes, autoTalents, solveGems, hitDamage, hitZones, zoneSet, takenMultiplier, findAb, dotTick };
 })();
