@@ -1134,9 +1134,9 @@
   /* 首批未决项。默认值为「未裁决前的临时占位」，不是权威；
      静电×易伤按 team 校准取「加算」（引擎默认），另一口径为相乘。 */
   const PENDING = [
-    { id: 'takenMode', title: '静电 × 易伤：相乘还是加算', def: 'additive', defLabel: '加算（引擎默认）',
-      alts: [{ v: 'multiplicative', label: '相乘（敏感性对照）' }],
-      evidence: '易伤固定 ×1.3，静电每层 +10%（1.0.4 真源实锤，只加闪电）。加算 = 1 + 30%×覆盖 + 10%×层数；相乘 = (1+30%×覆盖)×(1+10%×层数)。静电=DamageAmplificationBehavior、易伤=VulnerableBehavior，是两种不同 Behavior，真源无合并证据，故保留加算默认、相乘作敏感性对照。验证：同一技能木桩做 2×2 打桩，记录「都不开/只易伤/只静电/都开」跳字，看比值贴合哪种。' },
+    { id: 'takenMode', title: '静电 × 易伤：相乘还是加算', def: 'multiplicative', defLabel: '相乘（你 2026-11-21 游戏内裁决）',
+      alts: [{ v: 'additive', label: '加算（旧默认，敏感性对照）' }],
+      evidence: '易伤固定 ×1.3，静电每层 +10%（真源实锤，只加闪电）。你在 deskrawl-damage-calc 仓库 2026-11-21 的木桩实测里裁决过：易伤内置 30% 与静电「各自独立成区」，即 (1+30%×覆盖)×(1+10%×层数)，不是同池加算；同一天你还裁决了「对易伤伤害增加」这类 INC 走条件区、与内置 30% 不同区。逆向侧也支持这个结构：静电是 DamageAmplificationBehavior、易伤是 VulnerableBehavior，两种不同 Behavior 各自成一个乘区。故默认改为相乘，加算留作敏感性对照。若想复核：同一技能木桩打「都不开 / 只易伤 / 只静电 / 都开」，都开 / 都不开 的比值，相乘预测 (1.3)×(1+层数×10%)、加算预测 1+0.3+层数×10%。' },
     { id: 'minionPassive', title: '仆从被动是否进面板', def: 'off', defLabel: '不重复计入',
       alts: [{ v: 'on', label: '进面板' }],
       evidence: '同一套装备，带仆从 / 不带仆从各看一次面板主属性：面板变了就是进面板，没变就是不进。带 +5 缰绳再测一次。本项当前只记录裁决，仆从机制修正属二期。' },
@@ -1290,7 +1290,8 @@
       vulnUptime: state.enemy.vuln / 100,
       gcd: cfgGcd(),
       // 未决项裁决进入计算：takenMode 与技能倍率立即生效；CDR/静电系数随引擎支持自动生效
-      takenMode: pendingVal('takenMode') === 'multiplicative' ? 'multiplicative' : undefined,
+      // 必须原样透传：引擎默认已改为「相乘」，若这里把 additive 折成 undefined，用户选加算会失效
+      takenMode: pendingVal('takenMode') === 'additive' ? 'additive' : 'multiplicative',
       skillLevels: buildSkillLevels(),
       decisions: state.decisions,
       cdrCap: pendingVal('cdrCap'),
@@ -3029,12 +3030,25 @@
   function renderDamagePerHit() {
     const box = $('#dmPerHit'); if (!box) return;
     let list = [];
-    try { list = E.perHitTable(cfg()) || []; } catch (e) { showError('全技能单发', e); }
+    try {
+      /* 这张表标的是「单发」，必须与上面的「单跳计算」同口径。
+         单跳口径的唯一落点是 E.singleShotAll；旧版调 perHitTable（周期口径、吃覆盖率），
+         同一技能会给出两个数（实测差 14.5%），等于把两条口径混用。 */
+      const r = E.singleShotAll(cfg(), {
+        states: hitStates(),
+        critHit: (state.singleCrit != null && state.singleCrit >= 0) ? state.singleCrit : undefined,
+        stacks: state.singleStacks == null ? undefined : state.singleStacks
+      });
+      list = r.rows || [];
+    } catch (e) { showError('全技能单发', e); }
     if (!list.length) { box.innerHTML = '<div class="empty">暂无可计算的技能</div>'; return; }
     const typeName = { basic: '普攻', strong: '强力', special: '特殊' };
-    let html = '<table class="cmptable"><thead><tr><th>技能</th><th>类型</th><th>单发期望</th><th>相对武器倍率</th></tr></thead><tbody>';
+    let html = '<table class="cmptable"><thead><tr><th>技能</th><th>类型</th><th>单发</th><th>相对武器倍率</th></tr></thead><tbody>';
     list.forEach(x => {
-      html += `<tr><td>${x.name}</td><td>${typeName[x.type] || x.type || '—'}</td><td class="num">${fmt(x.dmg)}</td><td class="num gold">${x.pct.toFixed(0)}%</td></tr>`;
+      const hasDmg = x.pct > 0 || x.total > 0;
+      html += `<tr><td>${x.name}</td><td>${typeName[x.type] || x.type || '—'}</td>`
+        + `<td class="num">${hasDmg ? fmt(x.total) : '<span class="muted">非伤害技能</span>'}</td>`
+        + `<td class="num gold">${x.pct ? x.pct.toFixed(0) + '%' : '—'}</td></tr>`;
     });
     box.innerHTML = html + '</tbody></table>';
   }

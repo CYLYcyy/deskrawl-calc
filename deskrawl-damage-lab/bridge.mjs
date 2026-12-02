@@ -77,18 +77,30 @@ const SKILL_ALIAS = {
     'spirit twin': 'm_twin', 'wind steps': 'm_wind', 'divine thunder': 'm_thunder'
   },
   hunter: {
-    'poison arrow': 'h_poison', 'arcane bomb': 'h_bomb', 'knife throw': 'h_knife',
-    'twin shot': 'h_twin', 'steady shot': 'h_steady', 'multishot': 'h_multi',
+    'poison arrow': 'h_poison', 'poison shot': 'h_poison',
+    'arcane bomb': 'h_bomb', 'knife throw': 'h_knife', 'knife barrage': 'h_knife',
+    'twin shot': 'h_twin', 'hunter basic attack 4': 'h_twin', 'hunter basic attack4': 'h_twin',
+    'steady shot': 'h_steady', 'multishot': 'h_multi',
     'rapid fire': 'h_rapid', 'venom bolt': 'h_venom', 'poison trap': 'h_trap',
-    'shockwave': 'h_shock', 'flare': 'h_flare', 'arcane arrow storm': 'h_arrowstorm',
-    'phantom form': 'h_phantom', 'arcane trap': 'h_arctrap'
+    'shockwave': 'h_shock', 'flare': 'h_flare', 'hunter special 6': 'h_flare',
+    'arcane arrow storm': 'h_arrowstorm', 'rain of arrows': 'h_arrowstorm', 'hunter special 4': 'h_arrowstorm',
+    'phantom form': 'h_phantom', 'hunter special 5': 'h_phantom',
+    'arcane trap': 'h_arctrap', 'frost trap': 'h_arctrap', 'hunter special 3': 'h_arctrap'
   },
   warrior: {
-    'heroic strike': 'w_val', 'cleave': 'w_cleave', 'blood blade': 'w_blood',
+    // 官方英文名优先（rev 用 TalentData/AbilityData 目录核对过）；旧译名保留只为兼容手写构筑
+    'valiant strike': 'w_val', 'heroic strike': 'w_val',
+    'cleave': 'w_cleave',
+    'bloodblade': 'w_blood', 'blood blade': 'w_blood',
     'steady blow': 'w_steady', 'flame strike': 'w_flame', 'half moon slash': 'w_half',
-    'whirlwind': 'w_whirl', 'rend': 'w_rend', 'battle shout': 'w_shout',
-    'rage shield': 'w_shield', 'death hook': 'w_hook', 'earthquake': 'w_earth',
-    'iron thorns': 'w_thorn', 'molten might': 'w_molten'
+    'whirlwind': 'w_whirl',
+    'rending onslaught': 'w_rend', 'rend': 'w_rend',
+    'rage shout': 'w_shout', 'battle shout': 'w_shout',
+    'rage shield': 'w_shield',
+    'deadly hook': 'w_hook', 'death hook': 'w_hook',
+    'earthstrike': 'w_earth', 'earthquake': 'w_earth',
+    'iron thorn': 'w_thorn', 'iron thorns': 'w_thorn',
+    'molten might': 'w_molten'
   }
 };
 
@@ -154,7 +166,10 @@ function buildCfg(p) {
     brittleStacks: Number(o.brittleStacks) || 0,
     brittleZone: o.brittleZone || 'crit',
     reckoningStacks: Number(o.reckoningStacks) || 0,
-    takenMode: o.takenMode === 'multiply' ? 'multiply' : 'additive',
+    // 引擎只认 'multiplicative'（engine.js takenMultiplier）；这里做命名归一，
+    // 不要把 'multiply' 直接透传——那会让「相乘」档静默退化成加算。
+    // 默认相乘（易伤/静电各自独立乘区，用户 2026-11-21 裁决）；只有显式要加算才退回
+    takenMode: (o.takenMode === 'additive' || o.takenMode === 'add') ? 'additive' : 'multiplicative',
     enemy: enemyOf(o.enemyId),
     vulnUptime: 0.45,
     gcd: 0.45,
@@ -395,7 +410,9 @@ const METHODS = {
       if (!n) return null;
       const low = n.toLowerCase();
       if (alias[low]) return alias[low];
-      const g = low.match(/^(?:monk |mage |hunter |warrior )?(basic|heavy|strong|special)s? ?(?:attack )?(\d+)$/);
+      // 占位名形态不止 "hunter special 6"：还有 "hunter basic attack4"（attack 和数字之间没空格，
+      // 甚至 attack 直接粘着数字），正则必须同时吃下空格与无空格两种写法。
+      const g = low.match(/^(?:monk |mage |hunter |warrior )?(basic|heavy|strong|special)s?[ ]?(?:attack[ ]?)?(\d+)$/);
       if (g) {
         const kind = g[1] === 'heavy' ? 'strong' : g[1];
         const idx = Number(g[2]) - 1;

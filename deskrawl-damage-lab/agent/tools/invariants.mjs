@@ -669,6 +669,74 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   }
 }
 
+/* ---------- 17. 单跳不吃任何「覆盖率」：fx.uptime / 冻结 / 闪避 三条通道 ---------- */
+{
+  // deadeyes（神射之赌）：fx { dmg:{physical:300}, uptime:0.4 }。
+  // 单跳必须按 300 算（这一发触发），周期才按 120 算（0.4 覆盖率）。
+  const hunt = Object.assign(base(), {
+    classKey: 'hunter', element: 'physical', primaryType: 'strong',
+    skills: { basic: D.CLASSES.hunter.basics[0].id, strong: D.CLASSES.hunter.strongs[0].id, special1: D.CLASSES.hunter.specials[0].id, special2: '' }
+  });
+  const withLeg = Object.assign({}, hunt, { legendaries: ['deadeyes'] });
+  const inst = E.singleShot(withLeg, hunt.skills.strong).agg.physical - E.singleShot(hunt, hunt.skills.strong).agg.physical;
+  const cyc = E.aggregate(withLeg).physical - E.aggregate(hunt).physical;
+  ok('单跳不吃 fx.uptime（这一发按触发算）', Math.abs(inst - 300) < 1e-9,
+    `单跳增量 ${inst.toFixed(1)}（应 300）`);
+  ok('周期仍按覆盖率折算（不许一起改成 300）', Math.abs(cyc - 120) < 1e-9,
+    `周期增量 ${cyc.toFixed(1)}（应 120）`);
+}
+
+/* ---------- 18. 「碎冰」天赋必须真的接线（data.js 的 flag 名要和引擎读的一致） ---------- */
+{
+  const sc = D.CLASSES.sorcerer;
+  const sor = {
+    classKey: 'sorcerer', element: 'fire', primaryType: 'strong',
+    skills: { basic: sc.basics[0].id, strong: sc.strongs[0].id, special1: sc.specials[0].id, special2: '' }
+  };
+  const a0 = E.singleShot(Object.assign(base(), sor, { talents: {} }), sor.skills.strong).agg;
+  const a1 = E.singleShot(Object.assign(base(), sor, { talents: { shatter: 1 } }), sor.skills.strong).agg;
+  ok('碎冰：暴伤 +250（对冻结目标）', Math.abs(a1.cd - a0.cd - 250) < 1e-9,
+    `cd ${a0.cd.toFixed(1)} → ${a1.cd.toFixed(1)}`);
+  ok('碎冰：暴率 +50 且被 85% 上限钳住', Math.abs(a1.cc - Math.min(85, a0.cc + 50)) < 1e-9,
+    `cc ${a0.cc.toFixed(1)} → ${a1.cc.toFixed(1)}（上限 85）`);
+}
+
+/* ---------- 19. takenMode 的字符串必须真的分叉（'multiply' 与 'multiplicative' 不能静默退化） ---------- */
+{
+  const sc = D.CLASSES.sorcerer;
+  const lit = [...sc.basics, ...sc.strongs, ...sc.specials].find(a => a.ele === 'lightning');
+  if (!lit) {
+    ok('takenMode 相乘/加算真的不同', false, '找不到闪电技能，测试无法进行');
+  } else {
+    const cfg = Object.assign(base(), {
+      classKey: 'sorcerer', element: 'lightning', primaryType: 'strong',
+      skills: { basic: lit.id, strong: lit.id, special1: lit.id, special2: '' }
+    });
+    const o = { states: { vulnerable: 1 }, stacks: 6 };
+    const add = E.singleShot(Object.assign({}, cfg, { takenMode: 'additive' }), lit.id, o).hz.total;
+    const mul = E.singleShot(Object.assign({}, cfg, { takenMode: 'multiplicative' }), lit.id, o).hz.total;
+    const ratio = mul / add;
+    // 加算 1+0.3+0.6=1.9；相乘 1.3×1.6=2.08 → 比值 1.0947
+    ok('takenMode 相乘/加算真的不同（不是死参数）', Math.abs(ratio - 2.08 / 1.9) < 1e-6,
+      `相乘/加算 = ${ratio.toFixed(6)}（应 ${(2.08 / 1.9).toFixed(6)}）`);
+  }
+}
+
+/* ---------- 20. 技能自带的 buff 必须真的进到暴率/暴伤（_state 冻结后要回写） ---------- */
+{
+  const sc = D.CLASSES.sorcerer;
+  const mk = spec2 => Object.assign(base(), {
+    classKey: 'sorcerer', element: 'fire', primaryType: 'strong',
+    legendaries: [],
+    skills: { basic: sc.basics[0].id, strong: sc.strongs[0].id, special1: sc.specials[0].id, special2: spec2 },
+    talents: {}
+  });
+  const a = E.simulate(mk(''), { duration: 60 });
+  const b = E.simulate(mk('s_aura'), { duration: 60 });
+  ok('技能 buff（烈焰光环 cc+10/cd+150）真的进暴率暴伤', b.dps > a.dps * 1.05,
+    `无光环 ${Math.round(a.dps)} → 有光环 ${Math.round(b.dps)}（+${((b.dps / a.dps - 1) * 100).toFixed(1)}%）`);
+}
+
 /* ---------- 输出 ---------- */
 const fail = P.filter(x => !x.pass);
 P.forEach(x => console.log((x.pass ? '  ok  ' : '  FAIL') + ' ' + x.name + (x.detail ? '  · ' + x.detail : '')));

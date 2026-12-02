@@ -364,7 +364,7 @@ window.DESKRAWL_DATA = (function () {
     T(60, [
       t('exposure', '奥术暴露', 1, '每 4 次强力攻击施易伤，对易伤 +150%', { flag: 'arcane_exposure' }),
       t('combustion', '燃烧爆炸', 1, '燃烧死亡爆炸 300%', { flag: 'combustion' }),
-      t('shatter', '碎冰', 1, '对冻结目标 +50% 暴击率、+250% 暴伤', { flag: 'shattering_ice' }),
+      t('shatter', '碎冰', 1, '对冻结目标 +50% 暴击率、+250% 暴伤', { flag: 'shatter' }),
       t('stormconduit', '风暴导管', 1, '电弧/烈焰闪电 30% 概率触发闪电风暴', { flag: 'storm_conduit' })
     ])
   ];
@@ -512,7 +512,7 @@ window.DESKRAWL_DATA = (function () {
       // 目标"受到伤害增加"通道：默认加算（用户拍板），但真源实证易伤是独立 ×1.3、
       // 静电走 DamageAmplificationBehavior，二者不同括号。见 MECHANICS_TRUE_SOURCE.md。
       // 这是「用户拍板 vs 1.0.3 真源」的未决冲突：不静默改默认，交给前端选项卡由用户裁决。
-      taken: 'additive',
+      taken: 'multiplicative',
       source: 'wikily.gg 逐步表 + deskrawl.tools；真源核查 2026-10-16 dump（1.0.3）见 MECHANICS_TRUE_SOURCE.md'
     },
 
@@ -964,13 +964,18 @@ window.DESKRAWL_DATA = (function () {
 
   const ENEMIES = [
     { id: 'mob', name: '普通怪群 (L70)', hp: 55000, elite: false, count: 6, note: '成堆小怪，AOE 收益最高' },
-    { id: 'elite', name: '精英怪 (L70)', hp: 165000, elite: true, count: 1, note: '生命 ×3，伤害 ×1.5' },
-    { id: 'boss', name: '区域首领 (L70)', hp: 2400000, elite: true, count: 1, note: '远古橡木树精基准' },
-    { id: 'world', name: '世界首领 · 南瓜王', hp: 9000000, elite: true, count: 1, note: '1.1.0 世界首领，可取不同难度' },
-    { id: 'world_leviathan', name: '世界首领 · 深渊利维坦', hp: 9900000, elite: true, count: 1,
-      note: '1.2.0 赛季 3 世界首领。血量按真源 MapData 难度系数推算：普通 0.55 / 噩梦 3.3 / 地狱 22，' +
-        '对南瓜王的 0.5 / 3.0 / 20 恒为 ×1.1，故三档难度均比南瓜王高 10%' },
-    { id: 'rift', name: '秘境首领 (高层)', hp: 18000000, elite: true, count: 1, note: '秘境按层数放大生命' }
+    { id: 'elite', name: '精英怪 (L70)', hp: 165000, elite: true, count: 1,
+      note: '真源 EliteHealthMultiplier=3.0，与 55000×3 吻合（证据：逆向 SO 直出）' },
+    { id: 'boss', name: '区域首领 (L70)', hp: 2400000, elite: true, count: 1,
+      note: '远古橡木树精基准。逆向推断（base 5700 × Lv70 系数 447.85 ≈ 2.55M，取整 2.4M，差 9–11%），未逐只确证' },
+    { id: 'world', name: '世界首领 · 南瓜王', hp: 33588750, elite: true, count: 1,
+      note: '1.1.0 世界首领（普通难度）。= 150,000 × 447.85（Lv70 系数）× 0.5。' +
+        '旧值 9,000,000 把秘境的 40,000 基数当成了世界首领基数，低估 3.73×。证据等级：逆向推断' },
+    { id: 'world_leviathan', name: '世界首领 · 深渊利维坦', hp: 36947625, elite: true, count: 1,
+      note: '1.2.0 赛季 3 世界首领（普通难度）。= 150,000 × 447.85 × 0.55（MapData 难度系数 0.55/3.3/22，' +
+        '对南瓜王 0.5/3.0/20 恒为 ×1.1）。旧值 9,900,000 同样用错了基数，低估 3.73×。证据等级：逆向推断' },
+    { id: 'rift', name: '秘境首领 (高层)', hp: 18000000, elite: true, count: 1,
+      note: '= 40,000 × 447.85（Lv70 系数 = 1.12³⁰×1.08²⁰×1.06²⁰）≈ 17.9M，与真源吻合' }
   ];
 
   /* 药水 / 附魔（1.2.0）。真源：ItemData.json 里 Type=2 且 BuffCategory=1 的 14 条，

@@ -555,8 +555,11 @@ window.Engine = (function () {
     if (!fx || !Object.keys(fx).length) return;
     /* 条件不满足 → 整条条件收益归零（不是按覆盖率折算，是直接失效）。
        判定放在最前面：旧版是「先加后减」，且只减了 stat/dmg/ele 三个通道，
-       type/vs/dot/ability 都不会被退掉，等于条件形同虚设。 */
-    const up = legendCondMiss(fx.cond, cfg) ? 0 : (fx.uptime != null ? fx.uptime : 1);
+       type/vs/dot/ability 都不会被退掉，等于条件形同虚设。
+       单跳（cfg._instant）不吃覆盖率：这一发「该触发就算触发」，up 恒为 1，
+       否则 fx.uptime 会把平均值混进「这一发」，违反红线一。 */
+    const up = legendCondMiss(fx.cond, cfg) ? 0
+      : (cfg._instant ? 1 : (fx.uptime != null ? fx.uptime : 1));
     const add = (k, v) => { s[k] = (s[k] || 0) + v; };
     if (fx.stat) for (const k in fx.stat) add(k, fx.stat[k] * up);
     if (fx.dmg) for (const k in fx.dmg) add(k, fx.dmg[k] * up);
@@ -770,7 +773,9 @@ window.Engine = (function () {
   }
 
   /* 目标"受到伤害增加"通道：易伤固定 30%，静电按层只加闪电
-     默认加算（与旧版完全一致）；cfg.takenMode==='multiplicative' 时改为相乘 */
+     默认相乘（易伤、静电各自独立乘区 —— 依据：用户 2026-11-21 木桩实测裁决 +
+     逆向侧两者分属 VulnerableBehavior / DamageAmplificationBehavior 两种 Behavior）；
+     cfg.takenMode==='additive' 时退回同池加算，作敏感性对照 */
   function takenMultiplier(agg, ele, ctx) {
     const ST = MED.status;
     const s = stateOf(ctx);
@@ -778,10 +783,10 @@ window.Engine = (function () {
     // 静电系数：1.0.4 真源默认 10%/层；前端未决项 electroPerStack 可覆盖（用户一手实测/旧口径对照）
     const perStack = s.electroPerStack != null ? s.electroPerStack : ST.electrostatic.perStack;
     const elec = ele === 'lightning' ? (perStack / 100) * (s.electroStacks || 0) : 0;
-    // 脆裂若被裁决进"受伤区"，则与易伤/静电同通道加算（层数0时不生效）
+    // 脆裂若被裁决进"受伤区"，则与易伤/静电同通道（层数0时不生效）
     const brit = (s.brittleZone === 'taken') ? (ST.brittle.perStackCD / 100) * (s.brittleStacks || 0) : 0;
-    if (s.takenMode === 'multiplicative') return (1 + vuln) * (1 + elec) * (1 + brit);
-    return 1 + vuln + elec + brit;
+    if (s.takenMode === 'additive') return 1 + vuln + elec + brit;
+    return (1 + vuln) * (1 + elec) * (1 + brit);
   }
 
   /* 脆裂放大系数：1.0.4 真源下脆裂(crit 归属)已并入 critDamage 的暴伤池，
@@ -1078,6 +1083,11 @@ window.Engine = (function () {
       const c2 = enemyState();
       c2.buffCc = buffSum('cc');
       c2.buffCd = buffSum('cd');
+      // 关键：critChance / critDamage 读的是 stateOf(ctx)（即 ctx._state），而 _state 在
+      // enemyState() 里就已经用 makeStateView 冻结了。只写 c2.xxx 不写 c2._state.xxx，
+      // 等于这两个通道永远是 0 —— 法师「烈焰光环」这类 buff 就整条失效。
+      c2._state.buffCc = c2.buffCc;
+      c2._state.buffCd = c2.buffCd;
       // 逐跳独立覆盖：临时改写 _state 的静电层数/暴击判定，结算后还原，避免污染后续跳
       let restore = null;
       if (opts.overrides) {
@@ -1518,6 +1528,15 @@ window.Engine = (function () {
     sc.enemy.poisonedUptime = stConf.poisoned;
     sc.enemy.burningUptime = stConf.burning;
     sc.enemy.distant = stConf.distant;
+
+    // 还有两条不是 STATE_KEYS、但同样是「覆盖率」的通道，单跳必须按 1 处理：
+    //   _freezeUptime（碎冰：对冻结目标 +50% 暴率/+250% 暴伤，engine.js:479）
+    //   _dodgeUptime （镜像步：闪避后物理增伤，engine.js:480）
+    // 以及传奇/词条的 fx.uptime（engine.js:559，gearToMods 见 `cfg._instant`）。
+    // 口径：单跳是「全开上限参照」，这一发该触发的一律算触发；用户逐项核对后再下调。
+    sc._instant = true;
+    sc._freezeUptime = 1;
+    sc._dodgeUptime = 1;
 
     const agg = aggregate(sc);
     const stacks = (raw != null && isFinite(raw)) ? raw : ((agg.flags && agg.flags.static) ? 6 : 0);
