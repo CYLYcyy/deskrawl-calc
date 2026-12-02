@@ -347,7 +347,16 @@ const METHODS = {
      因为 affix.js 的 buildGear 是按公式从 (装分, 稀有度, 投骰) 反推的，表达不了实测值，
      所以这里走 cfg.gear（面板）通道，并且明确告诉调用方：不要把 gearBuild 一起喂进来。 */
   cfgFromSave(p) {
-    const save = (p && p.save) || {};
+    /* 入参必须是「解密后的槽位 Data 对象」，不是文件路径。
+       以前传错类型会静默退化成默认战士，算出一个看似正常的数 —— 这种错必须吵出来。 */
+    const raw = p && p.save;
+    if (typeof raw === 'string') {
+      throw new Error('cfgFromSave 需要解密后的 Data 对象，不接受路径；解密在桌面端 SaveReader 做');
+    }
+    const save = (raw && typeof raw === 'object') ? raw : {};
+    if (!save.SelectedHero && !save.Level && !(save.EquipmentSlots || []).length) {
+      throw new Error('cfgFromSave 拿到的 Data 里没有 SelectedHero / Level / EquipmentSlots，可能选错了槽位或没解密');
+    }
     const warnings = [];
     const cls = classOfHero(save.SelectedHero);
     const itemByUid = {};

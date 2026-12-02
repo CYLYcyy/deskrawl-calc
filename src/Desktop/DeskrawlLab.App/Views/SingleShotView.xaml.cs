@@ -407,4 +407,55 @@ public partial class SingleShotView : UserControl
             MessageBox.Show(Window.GetWindow(this)!, ex.Message, "读存档失败", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
+
+    /// <summary>
+    /// 对拍卡：读存档里的真实角色 → 让引擎在「状态全关」条件下算这一发 → 弹区间。
+    /// 这是「计算器 == 游戏飘字」唯一不靠人眼的闭环；界面只显示，不计算。
+    /// </summary>
+    private async void Calibrate_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(_skillId)) { ImportNote.Text = "先左边选一个技能"; return; }
+
+            var path = SaveReader.FindSaveFile();
+            if (path == null)
+            {
+                var ofd = new Microsoft.Win32.OpenFileDialog
+                {
+                    Title = "找到 Deskrawl 的 save.json",
+                    Filter = "存档 (save.json)|save.json|JSON (*.json)|*.json|所有文件|*.*"
+                };
+                if (ofd.ShowDialog(Window.GetWindow(this)) != true) return;
+                path = ofd.FileName;
+            }
+
+            CalibrateBtn.IsEnabled = false;
+            ImportNote.Text = "对拍中…";
+
+            using var doc = SaveReader.LoadDecrypted(path);
+            var slots = SaveReader.ListSlots(doc);
+            if (slots.Count == 0) { ImportNote.Text = "存档里没有槽位"; return; }
+            var index = 0;
+            if (slots.Count > 1)
+            {
+                var pick = new ImportDialog(path, slots) { Owner = Window.GetWindow(this) };
+                if (pick.ShowDialog() != true) { ImportNote.Text = "已取消"; return; }
+                index = pick.SelectedIndex;
+            }
+
+            var card = await _s.CalibrateAsync(SaveReader.DataOf(doc, index), _skillId);
+            ImportNote.Text = $"对拍卡 · {card.Skill?.Name}";
+            new CalibrateDialog(card) { Owner = Window.GetWindow(this) }.ShowDialog();
+        }
+        catch (Exception ex)
+        {
+            ImportNote.Text = "对拍失败";
+            MessageBox.Show(Window.GetWindow(this)!, ex.Message, "生成对拍卡失败", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            CalibrateBtn.IsEnabled = true;
+        }
+    }
 }

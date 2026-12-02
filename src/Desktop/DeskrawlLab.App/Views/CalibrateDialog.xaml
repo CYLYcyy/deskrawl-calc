@@ -1,0 +1,27 @@
+<Window x:Class="DeskrawlLab.App.Views.CalibrateDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="对拍卡" Width="560" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
+        Background="{StaticResource Bg}">
+  <StackPanel Margin="22">
+    <TextBlock Style="{StaticResource Cap}" Text="拿游戏里的飘字，跟这张卡比"/>
+    <TextBlock x:Name="SubText" Style="{StaticResource MutedText}" Margin="0,6,0,0" TextWrapping="Wrap"/>
+
+    <Border Style="{StaticResource Card}" Margin="0,14,0,0">
+      <StackPanel>
+        <Grid x:Name="Rows"/>
+        <TextBlock x:Name="WarnText" Style="{StaticResource MutedText}" Margin="0,10,0,0"
+                   TextWrapping="Wrap" Visibility="Collapsed"/>
+      </StackPanel>
+    </Border>
+
+    <TextBlock Style="{StaticResource MutedText}" Margin="0,12,0,0" TextWrapping="Wrap"
+               Text="判读：游戏里那一发的数字落在区间内就算对上。整排同向偏出，按「实测 ÷ 计算」倒推比例；暴击与白字的偏差方向不一致，通常是暴击乘区（面板暴伤口径）出了问题，不是技能倍率。"/>
+
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+      <Button Style="{StaticResource Ghost}" Content="复制" Click="Copy_Click"/>
+      <Button Style="{StaticResource Primary}" Content="知道了" Margin="8,0,0,0" IsDefault="True" IsCancel="True"/>
+    </StackPanel>
+  </StackPanel>
+</Window>

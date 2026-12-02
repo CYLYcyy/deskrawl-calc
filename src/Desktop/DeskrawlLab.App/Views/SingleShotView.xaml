@@ -96,6 +96,9 @@
         <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
           <TextBlock Style="{StaticResource Cap}" Text="角色" VerticalAlignment="Center" Margin="0,0,10,0"/>
           <Button x:Name="ImportBtn" Style="{StaticResource Ghost}" Content="从存档导入" Click="Import_Click"/>
+          <Button x:Name="CalibrateBtn" Style="{StaticResource Ghost}" Content="对拍卡" Margin="8,0,0,0"
+                  ToolTip="用存档里的真实角色，在「状态全关」的干净条件下算这一发，给出飘字该落在的区间"
+                  Click="Calibrate_Click"/>
           <TextBlock x:Name="ImportNote" Style="{StaticResource MutedText}" Margin="10,0,0,0"
                      VerticalAlignment="Center" Text="未导入 · 用合成怪"/>
           <Border Width="1" Background="{StaticResource Line}" Margin="16,2,16,2"/>

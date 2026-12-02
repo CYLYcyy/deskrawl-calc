@@ -242,5 +242,11 @@ CI 在**仓库根 cwd** 执行上面的必跑清单（重建产物 / `--check` /
 `bridge.mjs` 在清单里、`LinkBase="core"` 使它能被拷进产物），CI 不装 .NET SDK、不编译、不跑 GUI；
 WPF 的编译错误由本地 `src/Desktop/build.cmd` 立刻暴露（那份脚本会自己探 `%LOCALAPPDATA%\dotnet\`）。
 
+**`build.cmd` 默认编 Release**（`build.cmd debug` 才是 Debug）。所以截图、验收、发布一律用
+`src\Desktop\DeskrawlLab.App\bin\Release\net8.0-windows\DeskrawlLab.exe`；
+`bin\Debug\` 里的产物可能是几小时前的旧二进制，拿它截图会得出「改动没生效」的假结论——
+这个坑真的踩过：加了按钮、编译 0 错误、截图里却没按钮，原因是截的是 `Debug` 那份旧 exe。
+判断依据不要用「文件在不在」，用 `DeskrawlLab.dll` 的 `LastWriteTime`。
+
 > 新增校验工具时必须同时做两件事：写进上面的必跑清单、**加进 `verify.yml`**。
 > `invariants.mjs` / `test-brittle.mjs` 都曾「工具早就有、CI 一直没跑」。

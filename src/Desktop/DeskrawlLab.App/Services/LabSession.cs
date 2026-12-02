@@ -104,6 +104,17 @@ public sealed class LabSession
         return Json.To<List<SkillDto>>(el) ?? new List<SkillDto>();
     }
 
+    /// <summary>
+    /// 对拍卡：把存档里的真实角色交给引擎，在「十个状态全关、静电 0 层」的干净条件下
+    /// 算这一发的白字 / 暴击 / 期望。界面只显示区间，不参与计算。
+    /// 传的是解密后的槽位 Data（不是路径）——路径在 SaveReader 里就该被解开。
+    /// </summary>
+    public async Task<CalibrateCardDto> CalibrateAsync(System.Text.Json.JsonElement data, string skillId)
+    {
+        var el = await Core.CallAsync("calibrate", new { save = data, skillId });
+        return Json.To<CalibrateCardDto>(el) ?? new CalibrateCardDto();
+    }
+
     public sealed record ImportSummary(
         string ClassKey, string Hero, int Level, string Element,
         int RuneCount, int SkillCount, int EquipCount, IReadOnlyList<string> Warnings);
