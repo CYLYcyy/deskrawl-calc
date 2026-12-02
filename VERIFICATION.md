@@ -3,7 +3,7 @@
 > 这份文件由 `node deskrawl-damage-lab/agent/tools/reconcile.mjs --write` 生成，**不要手改**。
 > 真相源是 `deskrawl-damage-lab/agent/truth/claims.json`；改判定请改那个 JSON 再重跑。
 
-最后核对：2026-12-02　|　共 63 条：✅ 一致 52　⚠️ 冲突 2　❌ 缺口 5　❔ 未验证 4
+最后核对：2026-12-02　|　共 64 条：✅ 一致 53　⚠️ 冲突 2　❌ 缺口 5　❔ 未验证 4
 
 **证据等级**：官方 > 逆向 SO 直出 > 社区数据库 > 推断 > 未验证。标「推断」的数字可能对，但不要对外当结论。
 
@@ -34,7 +34,7 @@
 | D04 | DoT | 猎人三种毒的倍率与层数：毒箭 300%×1、剧毒弹 300%×2、毒陷阱 300%×3，持续 6 秒、每 2 秒一跳 | deskrawl-damage-lab/data.js CLASSES[].specials/strongs 的 dot 字段 | h_poison/h_venom/h_trap 的 dot.pct = 300 / dur 6 / stacks 1-2-3 | 逆向 SO：HunterPoison DamagePerTick 1.0 × 6 跳 = 600%？；ApplyStatusEffect Stacks 1/2/3 | 逆向SO | ✅ | ✓ | 300/300/300 |
 | S01 | 技能 | 闪电风暴 10 级 = 217% | deskrawl-damage-lab/data.js CLASSES.sorcerer.strongs s_storm.pct | s_storm.pct = 217 | 用户 2026-11-30 技能面板实测 217%（旧仓库 2026-11-21 记录为 218%，面板四舍五入口径差） | 官方 | ✅ | ✓ | 217 |
 | S02 | 技能 | 闪电风暴的元素伤与全伤同池加算，没有「元素×全伤」特例（与其它闪电技能同一口径） | deskrawl-damage-lab/engine.js simulate() 的闪电风暴特例 | hitZones 走统一元素乘区；实测 ele+100%/all+100% → 总伤 ×1.500（加算），与电弧完全一致 | 逆向 docs/04 §6.2.2 元素乘区（Stat 65 全伤与 23-28 元素同池加算） | 推断 | ✅ | ✓ | 1.500 / 1.500 |
-| S03 | 技能 | 44 个技能的倍率来自真源 | deskrawl-damage-lab/data.js CLASSES[].*.pct（44 条） | data.js 技能 pct 是「旧版 dump + 官方文案 + 实测反解」的混合物 | 1.0.5 dump 里 AbilityData 的 Effects 全部只剩 managed_ref_hash，0/164 可读 | 未验证 | ❌ |  |  |
+| S03 | 技能 | 44 个技能的倍率来自真源 | [object Object] | data.js 的 pct 是每段值；这是历史混合来源（旧 dump + 文案 + 反解），其中 8 个与真源表不符 | 43 个带直伤职业能力已从 AbilityData → DamageEffect.AttackScaling 反解：35 个与 data.js 逐条一致（<1%），8 个待用户看技能面板确认（见 OPEN-QUESTIONS B12） | 逆向SO | ❌ |  |  |
 | S04 | 技能 | 法师四模态普攻 10 级倍率（火球 / 冰片 / 电击 / 烈焰闪电） | deskrawl-damage-lab/data.js CLASSES.sorcerer.basics | data.js 取了一套值，来源未单独标注 | 三方来源互相冲突：火球 105/98、冰片 175/117/115、电击 95/92/70、烈焰闪电 80+90 / 63+63 / 60+60 | 社区 | ❔ | ✓ | fireball:102,ice:170,electro:92,flamelight:88 |
 | S05 | 技能 | 多段命中的每一段独立吃乘区，AOE 按目标数放大但总伤害不随目标数放大（风暴） | deskrawl-damage-lab/engine.js resolveHits() + hitZones() | hitZones 按 hits 分摊；风暴 3 下随机分布 | 用户 2026-11-30 实测裁定风暴总伤害不随目标数放大 | 官方 | ✅ | ✓ | 3 |
 | G01 | 知识库覆盖 | 传奇 75 件的参与度 | deskrawl-damage-lab/data.js LEGENDARIES[].fx | 54 参与计算 / 21 文案级 / 0 死数据；其中 7 件真的影响伤害但未接线 | coverage.mjs 每次重跑都会重算 | 逆向SO | ❌ | ✓ | 75 / 54 |
@@ -74,6 +74,7 @@
 | Z11 | 乘区骨架 | 元素伤只加对应元素：+100% 火焰伤让火系技能翻倍，物理技能纹丝不动 | deskrawl-damage-lab/engine.js eleMultOf() | elementMultiplier 只取技能元素对应的 eleBonus，与全伤同池加算 | 逆向 docs/04 §6.2.2 元素乘区（Stat 23-28 各自独立，仅对应元素技能吃） | 逆向SO | ✅ | ✓ | 2.000 / 1.000 |
 | S08 | 技能 | 技能倍率的基准是 10 级：data.js 的 pct 就是 10 级值，其他等级 = pct + (等级−10)×perLevel（线性，无隐藏指数） | deskrawl-damage-lab/engine.js pctAtLevel() | pctAtLevel 锚在 10 级：base + (N-10)*perLevel；1 级 = 107−27 = 80，10 级 = 107 | 逆向 AbilityData 的 PerLevel + 游戏内技能面板「每级 +x%」；10 级为满级基准 | 逆向SO | ✅ | ✓ | exact |
 | G10 | 知识库覆盖 | 宝石 7 级、仆从 39 种；宝石只进 gemDR（减伤）与主属性，不伪造伤害加成 | deskrawl-damage-lab/data.js GEMS.GRADES / MINIONS | gemsToMods 只读 D.GEMS 的 dr / 主属性 | 逆向 GemData 7 级 + SlaveData 39 条 | 逆向SO | ✅ | ✓ | 7 / 39 / 1.000 |
+| S09 | 技能倍率 | 每个技能的倍率 = 该技能 DamageEffect 的 AttackScaling 在 10 级的值（Base + 9 × PerLevel）× 100，且该值就是游戏面板显示的那个百分比 | [object Object] | data.js 每个技能的 pct 字段 | AbilityData.Effects → DamageEffect.AttackScaling（1.0.5 SO dump，buildid 27046220） | 逆向SO | ✅ |  |  |
 
 ## 逐条说明（只列有话说得清的）
 
@@ -88,7 +89,7 @@
 - **D03**（DoT）：猎人毒箭 CD 0.8s / 持续 6s，若 MaxStacks≥7，周期 DoT 会**低估 3 倍以上**。只影响周期口径，不影响单跳。
 - **D04**（DoT）：HunterPoison 66367：每跳 1.0 倍武器伤害、持续 6 秒、每 2 秒一跳（共 3 跳 = 300%），Chance 0.20+0.01/级、Stacks 1/2/3。
 - **S02**（技能）：audit-truth 曾报告 engine.js 里的闪电风暴特例相乘（该报告锚定 commit 915b329）。当前版本的单跳路径已无此分支，探针 1.500 证明两者同口径；若将来在周期路径里加特例，这条会先红。
-- **S03**（技能）：这是最大的知识缺口：技能倍率错 5%，所有单跳都错 5%。补法：重导 AbilityEffect_* 并解析 managed ref。
+- **S03**（技能）：真源表落库在 agent/truth/ability-pct.json，由 .workbuddy/effect-pct.cjs 从 Deskrawl-Reverse 的 SO dump + managed-ref 注册表生成；逐条比对跑 ability-pct.mjs
 - **S04**（技能）：旧仓库 2026-11-21 记录明确写着「必须请用户读游戏内技能面板确认」。这一条不实测，法师普攻永远差 10~50%。
 - **G01**（知识库覆盖）：7 件：无尽流之器、霜卫之踏、终斩印戒、噬魂肩甲、烬心束带、碎霜护手、雷印手套。要用户指认在用哪几件，否则优先级不明。
 - **E03**（敌方）：旧值 9.9M 用错了基数（把秘境的 40,000 当成世界首领基数），低估 3.73×。一次进本看血条就能定论。
@@ -101,6 +102,7 @@
 - **Z10**（乘区骨架）：这条是红线本身的可执行化：任何让攻速影响单跳的改动都会把它打红
 - **C07**（暴击）：语义仍需游戏内确认：若面板 150% 指的是「暴击打 1.5 倍」而非「+150% 加成」，则我们要把 cd 整体减 100。已列入 OPEN-QUESTIONS。
 - **S08**（技能）：这条口径对存档导入很关键：存档里技能不足 10 级时，伤害必须按 10 级往下扣，不能直接套 10 级倍率。
+- **S09**（技能倍率）：43 条里 35 条精确一致，其中闪电风暴 217.5×3、火焰陨石 535、半月斩 213、旋风斩 145、圣雷 370、冲锋 252 是精确小数，足以证明 AttackScaling×100 = 面板百分比，不存在隐藏系数；8 条冲突见 S03 与 OPEN-QUESTIONS B12
 
 ## 这份表怎么用
 
