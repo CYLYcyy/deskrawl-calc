@@ -775,6 +775,46 @@
         "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n    const t1=mk({}); t1.talents={str:1};\n    const t2=mk({}); t2.talents={str:2};\n    const a=E.singleShot(t1,'w_val',{states:{}}).hz.total;\n    const b=E.singleShot(t2,'w_val',{states:{}}).hz.total;\n    const want=(1+626/100)/(1+621/100);\n    return Math.abs((b/a)/want-1)<1e-9?'linear':'drift'})()",
         "expect": "linear"
       }
+    },
+    {
+      "id": "Z11",
+      "area": "乘区骨架",
+      "claim": "元素伤只加对应元素：+100% 火焰伤让火系技能翻倍，物理技能纹丝不动",
+      "ours": "elementMultiplier 只取技能元素对应的 eleBonus，与全伤同池加算",
+      "truth": "逆向 docs/04 §6.2.2 元素乘区（Stat 23-28 各自独立，仅对应元素技能吃）",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n        const f=(id)=>{const a=E.singleShot(mk({eleBonus:{fire:100}}),id,{states:{}}).hz.total;const b=E.singleShot(mk({}),id,{states:{}}).hz.total;return (a/b).toFixed(3)};\n        return [f('w_flame'),f('w_val')].join(' / ')})()",
+        "expect": "2.000 / 1.000"
+      }
+    },
+    {
+      "id": "S08",
+      "area": "技能",
+      "claim": "技能倍率的基准是 10 级：data.js 的 pct 就是 10 级值，其他等级 = pct + (等级−10)×perLevel（线性，无隐藏指数）",
+      "ours": "pctAtLevel 锚在 10 级：base + (N-10)*perLevel；1 级 = 107−27 = 80，10 级 = 107",
+      "truth": "逆向 AbilityData 的 PerLevel + 游戏内技能面板「每级 +x%」；10 级为满级基准",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "(()=>{const mk=(lv)=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative',skillLevels:{w_val:lv}});\n    const r=E.singleShot(mk(10),'w_val',{states:{}}).hz.total/E.singleShot(mk(1),'w_val',{states:{}}).hz.total;\n    const ab=D.CLASSES.warrior.basics.find(x=>x.id==='w_val');\n    const p=(lv)=>ab.pct+(lv-10)*(ab.perLevel||0);\n    return Math.abs(r-p(10)/p(1))<1e-9?'exact':'drift'})()",
+        "expect": "exact"
+      },
+      "note": "这条口径对存档导入很关键：存档里技能不足 10 级时，伤害必须按 10 级往下扣，不能直接套 10 级倍率。"
+    },
+    {
+      "id": "G10",
+      "area": "知识库覆盖",
+      "claim": "宝石 7 级、仆从 39 种；宝石只进 gemDR（减伤）与主属性，不伪造伤害加成",
+      "ours": "gemsToMods 只读 D.GEMS 的 dr / 主属性",
+      "truth": "逆向 GemData 7 级 + SlaveData 39 条",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n        const n=(D.GEMS.GRADES||[]).length, m=(D.MINIONS||[]).length;\n        const c=mk({}); c.gems=[];\n        const a=E.singleShot(c,'w_val',{states:{}}).hz.total;\n        const b=E.singleShot(mk({}),'w_val',{states:{}}).hz.total;\n        return [n,m,(a/b).toFixed(3)].join(' / ')})()",
+        "expect": "7 / 39 / 1.000"
+      }
     }
   ]
 }
