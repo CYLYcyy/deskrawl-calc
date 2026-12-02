@@ -1,6 +1,6 @@
 # WORKPLAN — Deskrawl 伤害计算器（游戏 1.2.0 / 数据 1.0.5）
 
-> 2026-12-02 重排。主产出是**计算 skill + 游戏数据计算知识库**（根 `SKILL.md` + `deskrawl-damage-lab/agent/` 的 10 篇知识文档、`kb.json`、6 个工具）；WPF 桌面端（`src/Desktop/`）降级为**衍生产物**，只承担验证与演示。上一版以「桌面端可发布」为主线的计划作废。
+> 2026-12-02 重排。主产出是**计算 skill + 游戏数据计算知识库**（根 `SKILL.md` + `deskrawl-damage-lab/agent/` 的 11 篇知识文档、`kb.json`、6 个工具）；WPF 桌面端（`src/Desktop/`）降级为**衍生产物**，只承担验证与演示。上一版以「桌面端可发布」为主线的计划作废。
 
 ## 0. 优先级总览
 
@@ -78,7 +78,7 @@
 | ID | 目标 | 角色 | 验收（命令 + 期望） | 依赖 | 状态 |
 | --- | --- | --- | --- | --- | --- |
 | **T11** | 冷启动演练：qa 扮演没读过仓库的 agent，只给 `SKILL.md` + `kb.json`，回答 3 问（横扫单跳 / 易伤+静电陷阱 / 为什么伤害低） | qa | `.workbuddy/reports/skill-smoke.md` 三问各四段（结论/依据/代价/验证方法）；每个结论附命令且重跑 diff=0；0 处把覆盖率塞进单跳 | T09（可先用现版 kb.json 起） | 待派（qa 可立刻起） |
-| **T12** | KB 完整性与可追溯：10 篇文档、facts 无 `undefined`/`NaN`、每条 fact 的 `source` 指向 `data.js` 真实字段（脚本校验） | docs | `node …/audit-kb.mjs` → `docs=10 undefined=0 nan=0 orphan=0`；`build-kb.mjs` 幂等 | T09 | 待派 |
+| **T12** | KB 完整性与可追溯：11 篇文档、facts 无 `undefined`/`NaN`、每条 fact 的 `source` 指向 `data.js` 真实字段（脚本校验） | docs | `node …/audit-kb.mjs` → `docs=10 undefined=0 nan=0 orphan=0`；`build-kb.mjs` 幂等 | T09 | 待派 |
 | **T13** | 工具链入口文档 `agent/README.md`：6 个工具的命令、输入、期望输出、常见失败；给外部 agent 直接抄 | docs | 照 README 在干净目录顺序跑 6 条，退出码全 0（日志附报告）；`npx`/`pip install` 出现 0 次 | T01 | 待派 |
 | **T14** | CLI 参数校验：未知职业/技能/符文 id 给一行可读错误 + 退出码 2，不抛栈（实测 `--class warror` 直接 `TypeError: Cannot read properties of undefined (reading 'stat')`，落点 `engine.js:148`） | eng-core | `node …/calc.mjs --class warror` → stderr `未知职业 warror（可选 warrior/sorcerer/hunter/monk）`、exit 2、输出无 `TypeError`；4 个合法职业仍 exit 0 | T02 | 待派 |
 

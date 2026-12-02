@@ -17,7 +17,7 @@ agent_created: true
 | 生成物 | `agent/knowledge/*.md`、`agent/kb.json`、`agent/kb-data.js`、根目录 `deskrawl-lab.html` | 由真源生成，**禁止手改** |
 | 产品文档 | `README.md`、`CHANGELOG.md` | 面向使用者，不是给 AI 的规则 |
 
-知识库生成链：`data.js` → `build-kb.mjs` → 10 篇 md + `kb.json` + `kb-data.js` → `build-standalone.mjs` → 单文件。网页"智能体"页用 kb-data 检索，命令行技能直接调引擎。
+知识库生成链：`data.js` → `build-kb.mjs` → 11 篇 md + `kb.json` + `kb-data.js` → `build-standalone.mjs` → 单文件。网页"智能体"页用 kb-data 检索，命令行技能直接调引擎。第 11 篇（`11-evidence.md`）是从 `agent/truth/claims.json` 生成的对账台账，回答「这条数值可信到什么程度」时先读它。
 
 ## 二、采信度与回答纪律
 

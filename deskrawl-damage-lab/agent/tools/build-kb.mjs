@@ -398,6 +398,115 @@ ${rows}
   files.push(w('10-gems.md', body));
 }
 
+/* ---------------- 11-evidence.md：把对账台账写进知识库 ---------------- */
+/* 知识库如果只写「数值是多少」，读它的人（或 AI）没法判断哪条可信。
+   所以把 claims.json 的结论、证据等级、以及「还缺什么」直接生成成一章——
+   信息只有一份真源（claims.json），这章是它的可读投影。 */
+{
+  const truthDir = path.join(root, 'agent/truth');
+  const readJson = (f, fb) => {
+    try { return JSON.parse(fs.readFileSync(path.join(truthDir, f), 'utf8')); } catch (e) { return fb; }
+  };
+  const ledger = readJson('claims.json', null);
+  const pct = readJson('ability-pct.json', []);
+  const enemies = readJson('enemies.json', []);
+  let body;
+
+  if (!ledger) {
+    body = `# 11 · 对账台账与证据等级
+
+> 没找到 \`agent/truth/claims.json\`，本章跳过。跑 \`node deskrawl-damage-lab/agent/tools/reconcile.mjs --write\` 可重建。
+`;
+    files.push(w('11-evidence.md', body));
+  } else {
+    const claims = ledger.claims || [];
+    const cnt = (s) => claims.filter((c) => c.status === s).length;
+    const probes = claims.filter((c) => c.probe).length;
+    const gradeOrder = ['官方', '逆向SO', '逆向推断', '推断', '未验证'];
+    const gradeCnt = {};
+    for (const c of claims) gradeCnt[c.grade || '未标注'] = (gradeCnt[c.grade || '未标注'] || 0) + 1;
+
+    body = `# 11 · 对账台账与证据等级
+
+> 本章由 \`agent/tools/build-kb.mjs\` 从 \`agent/truth/claims.json\` 生成，**不要手改**。
+> 可执行版：\`node deskrawl-damage-lab/agent/tools/reconcile.mjs --write\`（会重渲染仓库根的 \`VERIFICATION.md\`）。
+
+## 证据等级怎么读
+
+| 等级 | 含义 | 能不能当事实用 |
+| --- | --- | --- |
+| 官方 | 游戏内文案、官方公告 | 能，但要留意补丁改动 |
+| 逆向SO | 从游戏自身数据（SO dump）直出 | 能，这是本项目的主证据 |
+| 逆向推断 | 由 SO 数值反推出来的结构（如等级系数） | 要标出来，别当直出 |
+| 推断 | 社区/经验/间接证据 | 回答时必须加「推断」二字 |
+| 未验证 | 还没人去游戏里确认 | 给数要提醒「未验证」 |
+
+## 台账总览
+
+- **${claims.length} 条**对账：✅ 一致 ${cnt('aligned')} · ⚠️ 冲突 ${cnt('conflict')} · ❌ 缺口 ${cnt('gap')} · ❔ 未验证 ${cnt('unverified')}。
+- 其中 **${probes} 条**带可执行探针（\`reconcile.mjs\` 每次都会跑，不符即 exit 1）。
+- 证据等级分布：${Object.entries(gradeCnt).sort((a, b) => (gradeOrder.indexOf(a[0]) + 1 || 9) - (gradeOrder.indexOf(b[0]) + 1 || 9)).map(([k, v]) => `${k} ${v}`).join(' · ')}。
+
+## 已对齐的关键机制（可以直接当真）
+
+| 编号 | 结论 |
+| --- | --- |
+`;
+    for (const c of claims.filter((x) => x.status === 'aligned')) {
+      body += `| ${c.id} | ${c.claim.replace(/\|/g, '/')} |\n`;
+    }
+
+    const open = claims.filter((x) => x.status !== 'aligned');
+    if (open.length) {
+      body += `
+## 还没定的（回答时要主动说明不确定性）
+
+| 编号 | 状态 | 问题 | 我们的做法 |
+| --- | --- | --- | --- |
+`;
+      const st = { conflict: '冲突', gap: '缺口', unverified: '未验证' };
+      for (const c of open) {
+        body += `| ${c.id} | ${st[c.status] || c.status} | ${c.claim.replace(/\|/g, '/')} | ${(c.ours || '—').replace(/\|/g, '/')} |\n`;
+      }
+      body += `\n逐条的「为什么定不了 / 你怎么在游戏里验 / 判读阈值 / 影响面」写在仓库根 \`OPEN-QUESTIONS.md\`，实测步骤写在 \`TESTPLAN.md\`。\n`;
+    }
+
+    if (pct.length) {
+      const cls = pct.filter((x) => /^(Warrior|Sorcerer|Hunter|Monk)/.test(x.so) && !/SetRune/.test(x.so));
+      body += `
+## 技能倍率的真源
+
+- 来源：\`AbilityData\` 每个能力自己的 \`_managedRefs\` → \`DamageEffect.AttackScaling\`，10 级 = \`(Base + 9 × PerLevel) × 100\`。
+- 已比对 **${cls.length} 条**职业能力（逐条见 \`agent/truth/ability-pct.json\`），门禁 \`node deskrawl-damage-lab/agent/tools/ability-pct.mjs --check\`。
+- 一个技能可能挂多个 \`DamageEffect\`（主段 + 溅射 / 双元素 / 连击段），\`data.js\` 的 \`pct\` 记主段，段数由 \`hits\` 与连击另算。
+`;
+    }
+
+    if (enemies.length) {
+      const top = enemies.slice(0, 6);
+      body += `
+## 敌人血量基线（SO 直出）
+
+| 敌人 | pathid | 基数血量 | 标识它的技能 |
+| --- | ---: | ---: | --- |
+${top.map((e) => `| ${e.abilities[0] || '—'} | ${e.pathid} | ${e.hpBase.toLocaleString('en-US')} | ${e.abilities.slice(0, 2).join(' / ')} |`).join('\n')}
+
+- \`Enemy._name\` 全是空串，身份只能靠 \`Abilities\` 反查 \`AbilityData\` 名字；全表（${enemies.length} 条）见 \`agent/truth/enemies.json\`。
+- 世界首领基数 **150,000**（利维坦 pid 67472、南瓜王 pid 67518）；Lv70 系数 447.85 由秘境 18M = 40,000 × 447.85 锚定。
+`;
+    }
+
+    body += `
+## 怎么用这一章
+
+1. 给数之前先看「还没定的」：命中哪一条，回答里就必须点明。
+2. 说「这是游戏事实」时，只有 **官方** 与 **逆向SO** 两档可以这么讲；其余说清楚是推断。
+3. 发现新事实：改 \`claims.json\`（必要时加 \`probe\`）→ 跑 \`reconcile.mjs --write\` → 跑 \`build-kb.mjs\` → 知识库这一章自动更新。
+`;
+    files.push(w('11-evidence.md', body));
+  }
+}
+
 /* ---------------- kb.json：网页问答用 ---------------- */
 const kb = {
   version: D.VERSION,
@@ -413,7 +522,20 @@ const kb = {
     minion: D.MECHANICS.minion,
     legendaries: D.LEGENDARIES.length,
     minions: D.MINIONS.length,
-    gems: { families: Object.keys(D.GEMS.FAMILIES).length, grades: D.GEMS.GRADES.length, slotCap: D.GEMS.SLOT_CAP }
+    gems: { families: Object.keys(D.GEMS.FAMILIES).length, grades: D.GEMS.GRADES.length, slotCap: D.GEMS.SLOT_CAP },
+    evidence: (() => {
+      try {
+        const L = JSON.parse(fs.readFileSync(path.join(root, 'agent/truth/claims.json'), 'utf8'));
+        const cs = L.claims || [];
+        const c = (s) => cs.filter((x) => x.status === s).length;
+        return {
+          total: cs.length,
+          aligned: c('aligned'), conflict: c('conflict'), gap: c('gap'), unverified: c('unverified'),
+          probes: cs.filter((x) => x.probe).length,
+          open: cs.filter((x) => x.status !== 'aligned').map((x) => ({ id: x.id, status: x.status, claim: x.claim }))
+        };
+      } catch (e) { return null; }
+    })()
   }
 };
 fs.writeFileSync(path.join(root, 'agent/kb.json'), JSON.stringify(kb, null, 1), 'utf8');
