@@ -44,6 +44,23 @@ public partial class MainWindow : Window
             Title = $"Deskrawl 伤害实验室 — 游戏 {v?.Game}";
             StatusText.Text = $"引擎 {_core.EngineVersion} 就绪";
 
+            /* --class= / --skill= 只给截图与自动化用：让首屏直接停在某个技能上，
+               免得每次验收都要手点四层。正常启动不传这两个参数，行为完全不变。 */
+            string? startSkill = null;
+            foreach (var a in Environment.GetCommandLineArgs())
+            {
+                if (a.StartsWith("--class=", StringComparison.OrdinalIgnoreCase))
+                {
+                    var k = a.Substring(8).Trim().ToLowerInvariant();
+                    if (k.Length > 0) _session.ClassKey = k;
+                }
+                else if (a.StartsWith("--skill=", StringComparison.OrdinalIgnoreCase))
+                {
+                    var s = a.Substring(8).Trim();
+                    if (s.Length > 0) startSkill = s;
+                }
+            }
+
             _single = new SingleShotView(_session);
             _all = new AllSkillsView(_session);
             _gear = new GearView(_session);
@@ -52,6 +69,7 @@ public partial class MainWindow : Window
             _about = new AboutView(_session);
             Splash.Visibility = Visibility.Collapsed;
             ShowPage(StartPage());
+            if (startSkill != null) _single.SelectSkill(startSkill);
         }
         catch (Exception ex)
         {
