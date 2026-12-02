@@ -1,0 +1,140 @@
+#!/usr/bin/env node
+/* 对账器：拿 agent/truth/claims.json 里每一条「我们怎么算」去真的跑一遍引擎，
+   看它和 claims.json 里记的期望值是否一致，然后渲染成 VERIFICATION.md。
+
+   设计原则（为什么要有这个文件）：
+   - 手抄的常量表一定会漂。凡是能由脚本从引擎里读出来的，就不要写死在文档里。
+   - probe 只做「结构/常量是否还如所记」的核对，不做「游戏事实是否正确」的判定 ——
+     后者只能靠实测，由 claims.json 的 grade/status 字段记录。
+   - 有 probe 且对不上的，直接 exit 1，让 CI 咬人。
+   - 没 probe 的条目照样进表，只是不参与自动判定。
+
+   用法：
+     node deskrawl-damage-lab/agent/tools/reconcile.mjs            # 只打印摘要
+     node deskrawl-damage-lab/agent/tools/reconcile.mjs --md         # 打印 markdown
+     node deskrawl-damage-lab/agent/tools/reconcile.mjs --write      # 写回 VERIFICATION.md
+     node deskrawl-damage-lab/agent/tools/reconcile.mjs --only conflict
+*/
+import fs from 'node:fs';
+import path from 'node:path';
+import vm from 'node:vm';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const LAB = path.resolve(HERE, '..', '..');           // deskrawl-damage-lab
+const ROOT = path.resolve(LAB, '..');                 // 仓库根
+const CLAIMS = path.join(LAB, 'agent', 'truth', 'claims.json');
+const OUT = path.join(ROOT, 'VERIFICATION.md');
+
+const argv = process.argv.slice(2);
+const has = f => argv.includes(f);
+const only = (() => { const i = argv.indexOf('--only'); return i >= 0 ? argv[i + 1] : null; })();
+
+/* ---------- 装载引擎（与 calc.mjs 同一条路径，保证跑的就是产品代码） ---------- */
+const ctx = { console };
+vm.createContext(ctx);
+vm.runInContext('var window = globalThis;', ctx);
+for (const f of ['data.js', 'affix.js', 'runes.js', 'minion-data.js', 'engine.js']) {
+  vm.runInContext(fs.readFileSync(path.join(LAB, f), 'utf8'), ctx, { filename: f });
+}
+const D = ctx.window.DESKRAWL_DATA;
+const E = ctx.window.Engine;
+const AF = ctx.window.AffixMath;
+const R = ctx.window.RuneData;
+const scope = { D, E, AF, R, Math, JSON };
+
+/* ---------- 跑 probe ---------- */
+const data = JSON.parse(fs.readFileSync(CLAIMS, 'utf8'));
+const rows = [];
+let pass = 0, fail = 0, na = 0;
+
+for (const c of data.claims) {
+  const row = { ...c, probeOk: null, actual: null, probeErr: null };
+  if (c.probe) {
+    try {
+      const actual = vm.runInContext(`(${c.probe.expr})`, vm.createContext({ ...scope }));
+      row.actual = typeof actual === 'object' ? JSON.stringify(actual) : String(actual);
+      if (actual === undefined && c.probe.optional) {
+        row.probeOk = 'na'; na++;
+      } else if (c.probe.expect !== undefined) {
+        const tol = c.probe.tol == null ? 0 : c.probe.tol;
+        const ok = typeof c.probe.expect === 'number'
+          ? Math.abs(Number(actual) - c.probe.expect) <= tol
+          : String(actual) === String(c.probe.expect);
+        row.probeOk = ok;
+        ok ? pass++ : fail++;
+      } else {
+        row.probeOk = 'na'; na++;
+      }
+    } catch (e) {
+      row.probeOk = false; fail++; row.probeErr = String(e && e.message || e);
+    }
+  }
+  rows.push(row);
+}
+
+const show = only ? rows.filter(r => r.status === only) : rows;
+const count = s => rows.filter(r => r.status === s).length;
+
+/* ---------- markdown ---------- */
+const ICON = { aligned: '✅', conflict: '⚠️', gap: '❌', unverified: '❔' };
+const PROBE = v => v === true ? '✓' : v === false ? '**✗**' : v === 'na' ? '—' : '';
+
+function md() {
+  const L = [];
+  L.push('# 算法对账总表（算法 vs 游戏事实）');
+  L.push('');
+  L.push('> 这份文件由 `node deskrawl-damage-lab/agent/tools/reconcile.mjs --write` 生成，**不要手改**。');
+  L.push('> 真相源是 `deskrawl-damage-lab/agent/truth/claims.json`；改判定请改那个 JSON 再重跑。');
+  L.push('');
+  L.push(`最后核对：${data.meta.lastReview}　|　共 ${rows.length} 条：` +
+    `✅ 一致 ${count('aligned')}　⚠️ 冲突 ${count('conflict')}　❌ 缺口 ${count('gap')}　❔ 未验证 ${count('unverified')}`);
+  L.push('');
+  L.push('**证据等级**：官方 > 逆向 SO 直出 > 社区数据库 > 推断 > 未验证。标「推断」的数字可能对，但不要对外当结论。');
+  L.push('');
+  L.push('「引擎探针」一列是脚本真跑一遍引擎读出来的值；**✗ 表示代码已经和这条记录不一致**（要么代码退化了，要么记录过期了）。');
+  L.push('');
+  L.push('| # | 环节 | 结论 | 我们怎么算 | 游戏事实 | 证据 | 状态 | 探针 | 实际值 |');
+  L.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- |');
+  for (const r of show) {
+    L.push(`| ${r.id} | ${r.area} | ${esc(r.claim)} | ${esc(r.ours)} | ${esc(r.truth)} | ${r.grade} | ${ICON[r.status] || r.status} | ${PROBE(r.probeOk)} | ${esc(r.actual || '')} |`);
+  }
+  const notes = show.filter(r => r.note);
+  if (notes.length) {
+    L.push('');
+    L.push('## 逐条说明（只列有话说得清的）');
+    L.push('');
+    for (const r of notes) L.push(`- **${r.id}**（${r.area}）：${r.note}`);
+  }
+  L.push('');
+  L.push('## 这份表怎么用');
+  L.push('');
+  L.push('1. **⚠️ 冲突** = 我们知道两边不一样，但还没裁决。这些条目在 `OPEN-QUESTIONS.md` 里各有一条「在游戏里怎么验」。');
+  L.push('2. **❌ 缺口** = 游戏里有、我们根本没建。看 `note` 里写的量级，决定要不要排期。');
+  L.push('3. **❔ 未验证** = 我们填了个数，但没有硬证据。别拿去对外当结论。');
+  L.push('4. **探针 ✗** = 代码和记录分家了。先跑 `invariants.mjs`，再决定是改代码还是改这条记录。');
+  return L.join('\n') + '\n';
+}
+
+function esc(s) { return String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\n/g, ' '); }
+
+/* ---------- 输出 ---------- */
+if (has('--write')) {
+  fs.writeFileSync(OUT, md(), 'utf8');
+  console.log(`已写 ${path.relative(ROOT, OUT)}（${rows.length} 条：✅${count('aligned')} ⚠️${count('conflict')} ❌${count('gap')} ❔${count('unverified')}）`);
+  console.log(`引擎探针：通过 ${pass} · 不符 ${fail} · 不适用 ${na}`);
+} else if (has('--md')) {
+  console.log(md());
+} else {
+  for (const r of show) {
+    const p = r.probeOk === true ? 'ok ' : r.probeOk === false ? 'BAD' : r.probeOk === 'na' ? ' --' : '   ';
+    console.log(`  ${p}  ${r.id}  ${r.area} · ${r.status}${r.actual ? ` · 实测值 ${r.actual}` : ''}${r.probeErr ? ` · ${r.probeErr}` : ''}`);
+  }
+  console.log(`\n${rows.length} 条对账：✅${count('aligned')} ⚠️${count('conflict')} ❌${count('gap')} ❔${count('unverified')}`);
+  console.log(`引擎探针：通过 ${pass} · 不符 ${fail} · 不适用 ${na}`);
+}
+
+if (fail > 0) {
+  console.error(`\n✗ ${fail} 条探针与 claims.json 记录不符：代码可能退化了，或记录过期了。`);
+  process.exit(1);
+}
