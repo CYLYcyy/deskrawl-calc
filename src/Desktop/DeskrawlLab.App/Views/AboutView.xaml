@@ -47,6 +47,16 @@
 
       <Border Style="{StaticResource Card}" Margin="0,12,0,0">
         <StackPanel>
+          <TextBlock Text="对账台账（可脚本重跑）" FontSize="14" FontWeight="SemiBold"/>
+          <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" FontSize="12" Foreground="{StaticResource Muted}"
+                     Text="每一条都是「我们的实现 / 游戏事实 / 证据等级 / 一条能跑起来的探针」。跑 node deskrawl-damage-lab/agent/tools/reconcile.mjs 就重算一遍，不符会非零退出。"/>
+          <TextBlock x:Name="LedgerHead" FontSize="13" Margin="0,10,0,0" TextWrapping="Wrap"/>
+          <StackPanel x:Name="LedgerList" Margin="0,6,0,0"/>
+        </StackPanel>
+      </Border>
+
+      <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+        <StackPanel>
           <TextBlock Text="已知边界" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
           <TextBlock x:Name="GapText" TextWrapping="Wrap" LineHeight="20" FontSize="12"
                      Foreground="{StaticResource Muted}"/>
