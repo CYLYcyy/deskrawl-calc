@@ -15,7 +15,7 @@
 | Z02 | 乘区骨架 | 全伤 INC 与元素 INC 同池加算（不独立成区） | deskrawl-damage-lab/engine.js eleMultOf() | element 区 = 1 + all + ele | 用户 2026-11-21 裁决（旧仓库 game-mechanics.md:52） | 官方 | ✅ | ✓ | additive |
 | Z03 | 乘区骨架 | 普攻/强力/特殊三类技能 INC 各自独立成区（不相乘、不合并） | deskrawl-damage-lab/engine.js zoneSet() 的 type 段 | type 区只取当前技能所属类型 | 逆向文档 04 §3 + 社区 | 逆向SO | ✅ | ✓ | separate |
 | C01 | 主属性 | 主属性乘区 = 1 + 主属性/100 | deskrawl-damage-lab/engine.js attrOf() | engine.js attrOf 同式 | deskrawl.tools/stats + 逆向 04 | 社区 | ✅ | ✓ | 7.16 |
-| C02 | 暴击 | 基础暴击伤害 150%，即暴击超额部分 0.5 | deskrawl-damage-lab/engine.js BASE_GEAR.cd / deskrawl-damage-lab/engine.js hitZones() 暴击段 | crit 区 = 1 + C×(0.5+CD)，CD 为额外暴伤 | 150% 基础暴伤 | 社区 | ✅ | ✓ | 150 |
+| C02 | 暴击 | 基础暴击伤害 150%，即暴击超额部分 0.5 | deskrawl-damage-lab/engine.js BASE_GEAR.cd / deskrawl-damage-lab/engine.js hitZones() 暴击段 | crit 区 = 1 + C×(0.5+CD)，CD 为额外暴伤 | 150% 基础暴伤 | 社区 | ❔ | ✓ | 150 |
 | C03 | 暴击 | 暴击率上限 85% | deskrawl-damage-lab/engine.js critChance() + deskrawl-damage-lab/data.js MECHANICS.caps.cc | critChance 里 Math.min(caps.cc, …) | 逆向文档 08 §13.3 逐项给 0.85 | 逆向SO | ✅ | ✓ | 85 |
 | C04 | 暴击 | CDR / 减伤 / 蓝耗 / 闪避上限：80 / 90 / 85 / 85 | deskrawl-damage-lab/data.js MECHANICS.caps | caps.cdr/dr/costRed/dodge | 逆向 08 §13.3（补丁后数值级） | 逆向SO | ✅ | ✓ | 80/90/85/85 |
 | C05 | 暴击 | 直击的暴击段是否吃「目标暴伤减免」 | deskrawl-damage-lab/engine.js hitZones() 的 crit 段（只乘 1-critDR） | 吃。zoneSet 的暴击段乘 (1-clamp01(目标 critDR))，与 DoT 段同一写法；实测 critDR 0.2 时暴击那一发 = 不减免的 0.880 | 官方文档 04:177-184 直击段无此步，04:287 只对 DoT 写 | 逆向SO | ⚠️ | ✓ | 0.880 |
@@ -31,7 +31,7 @@
 | D01 | DoT | 流血/灼烧/猎人毒都不暴击；乌鸦攻击（CrowAttack）可暴击 | deskrawl-damage-lab/engine.js dotTick() 的 canCrit 分支 | data.js 每个 dot 带 canCrit；只有 CanCrit=true 的才暴击 | 逆向 SO：Bleeding/Burn/HunterPoison CanCrit=false，CrowAttack=true | 逆向SO | ✅ | ✓ | false |
 | D02 | DoT | DoT 每跳 = 基础 × (Final(62) + 元素乘区)，62 与元素同池加算；技能类型乘区不参与 DoT | deskrawl-damage-lab/engine.js dotTick() | dotTick 里 1 + (ele + all + dot)/100 | 逆向文档 04:259-300 | 逆向SO | ✅ | ✓ | 3.000 |
 | D03 | DoT | DoT 叠层 = min(MaxStacks, 施放频率 × 持续)，稳态累加 | deskrawl-damage-lab/engine.js dotTick() 的 stacks | 【未建模】固定 stacks 刷新同一层 | 逆向文档 04 的稳态公式 | 逆向SO | ❌ | ✓ | 3.000 |
-| D04 | DoT | 猎人三种毒的倍率与层数：毒箭 300%×1、剧毒弹 300%×2、毒陷阱 300%×3，持续 6 秒、每 2 秒一跳 | deskrawl-damage-lab/data.js CLASSES[].specials/strongs 的 dot 字段 | h_poison/h_venom/h_trap 的 dot.pct = 300 / dur 6 / stacks 1-2-3 | 逆向 SO：HunterPoison DamagePerTick 1.0 × 6 跳 = 600%？；ApplyStatusEffect Stacks 1/2/3 | 推断 | ❔ | ✓ | 300/300/300 |
+| D04 | DoT | 猎人三种毒的倍率与层数：毒箭 300%×1、剧毒弹 300%×2、毒陷阱 300%×3，持续 6 秒、每 2 秒一跳 | deskrawl-damage-lab/data.js CLASSES[].specials/strongs 的 dot 字段 | h_poison/h_venom/h_trap 的 dot.pct = 300 / dur 6 / stacks 1-2-3 | 逆向 SO：HunterPoison DamagePerTick 1.0 × 6 跳 = 600%？；ApplyStatusEffect Stacks 1/2/3 | 逆向SO | ✅ | ✓ | 300/300/300 |
 | S01 | 技能 | 闪电风暴 10 级 = 217% | deskrawl-damage-lab/data.js CLASSES.sorcerer.strongs s_storm.pct | s_storm.pct = 217 | 用户 2026-11-30 技能面板实测 217%（旧仓库 2026-11-21 记录为 218%，面板四舍五入口径差） | 官方 | ✅ | ✓ | 217 |
 | S02 | 技能 | 闪电风暴的元素伤与全伤同池加算，没有「元素×全伤」特例（与其它闪电技能同一口径） | deskrawl-damage-lab/engine.js simulate() 的闪电风暴特例 | hitZones 走统一元素乘区；实测 ele+100%/all+100% → 总伤 ×1.500（加算），与电弧完全一致 | 逆向 docs/04 §6.2.2 元素乘区（Stat 65 全伤与 23-28 元素同池加算） | 推断 | ✅ | ✓ | 1.500 / 1.500 |
 | S03 | 技能 | 44 个技能的倍率来自真源 | deskrawl-damage-lab/data.js CLASSES[].*.pct（44 条） | data.js 技能 pct 是「旧版 dump + 官方文案 + 实测反解」的混合物 | 1.0.5 dump 里 AbilityData 的 Effects 全部只剩 managed_ref_hash，0/164 可读 | 未验证 | ❌ |  |  |
@@ -77,6 +77,7 @@
 
 ## 逐条说明（只列有话说得清的）
 
+- **C02**（暴击）：面板写「150%」这件事本身是确定的；不确定的是它代表「加成 +150%」（倍率 2.5）还是「总值 1.5 倍」。我们按加成建模（engine.js 的 zoneSet 用 1+cd/100）。见 OPEN-QUESTIONS A1。
 - **C05**（暴击）：原来这条写的「直击不吃」是错的：engine.js 的 zoneSet 暴击段一直乘 (1-critDR)，只是文档 04:177-184 没写这一步。真正要裁决的是「游戏里精英/BOSS 是否真有暴伤减免」，以及若有、数值是多少（面板看不到）。
 - **E01**（状态/静电）：层内线性加算（1+0.10×层数），不是 1.1^层数；跨通道与易伤相乘。用户 2026-12-02 确认采信真源，旧 5%/6.6% 推断已删除。
 - **B01**（状态/脆裂）：逆向文档 04:402-406 另说「Player+0x370 无聚合读点，该特效可能不生效」。若属实，我们的 5%/层 是虚高。验法：摘/戴那枚戒指，打满层数比较暴击与非暴击飘字。
@@ -85,7 +86,7 @@
 - **R01**（随机浮动）：计算器给的是中值（期望）——这是对的，但不能指望和单次飘字逐位相等。±10% 能解释绝大多数「差一点」的报数。要不要在界面显示区间，是个产品选择。
 - **D02**（DoT）：dotTick 未导出，只能靠 invariants.mjs 的 DoT 断言覆盖
 - **D03**（DoT）：猎人毒箭 CD 0.8s / 持续 6s，若 MaxStacks≥7，周期 DoT 会**低估 3 倍以上**。只影响周期口径，不影响单跳。
-- **D04**（DoT）：「每跳 1.0 × 6 跳」与「总 300%」两种读法差 2 倍，需要一次实测：白字每跳的数字 × 跳数。
+- **D04**（DoT）：HunterPoison 66367：每跳 1.0 倍武器伤害、持续 6 秒、每 2 秒一跳（共 3 跳 = 300%），Chance 0.20+0.01/级、Stacks 1/2/3。
 - **S02**（技能）：audit-truth 曾报告 engine.js 里的闪电风暴特例相乘（该报告锚定 commit 915b329）。当前版本的单跳路径已无此分支，探针 1.500 证明两者同口径；若将来在周期路径里加特例，这条会先红。
 - **S03**（技能）：这是最大的知识缺口：技能倍率错 5%，所有单跳都错 5%。补法：重导 AbilityEffect_* 并解析 managed ref。
 - **S04**（技能）：旧仓库 2026-11-21 记录明确写着「必须请用户读游戏内技能面板确认」。这一条不实测，法师普攻永远差 10~50%。

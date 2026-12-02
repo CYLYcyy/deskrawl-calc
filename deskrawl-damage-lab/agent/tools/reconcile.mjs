@@ -52,7 +52,13 @@ let pass = 0, fail = 0, na = 0;
 const noSite = [];
 const noProbe = [];
 const badSite = [];
+const noLedger = [];
 const siteCache = new Map();
+
+/* 未对齐（冲突/缺口/未验证）的条目，必须在 OPEN-QUESTIONS.md 里有对应台账，
+   用「（对账 X））标在标题上。否则「整理成高优先级未决项」就只是口号。 */
+const LEDGER = path.resolve(ROOT, 'OPEN-QUESTIONS.md');
+const ledgerText = fs.existsSync(LEDGER) ? fs.readFileSync(LEDGER, 'utf8') : '';
 
 /* site 形如 "deskrawl-damage-lab/engine.js hitZones()"：核对文件在、符号在。
    有的 site 用 " + " 串起多处（data.js + engine.js），逐个核。 */
@@ -79,6 +85,7 @@ for (const c of data.claims) {
   // 「落点」是硬要求：说不清规则在哪实现的条目，等于没法审计
   if (!c.site) noSite.push(c.id);
   else checkSite(c);
+  if (c.status !== 'aligned' && !ledgerText.includes('对账 ' + c.id)) noLedger.push(c.id);
   if (!c.probe) noProbe.push(c.id);
   if (c.probe) {
     try {
@@ -173,7 +180,10 @@ if (noSite.length) {
 if (badSite.length) {
   console.error(`\n✗ ${badSite.length} 条落点对不上（文件或符号不在了）：\n  ` + badSite.join('\n  '));
 }
-if (fail > 0 || noSite.length || badSite.length) process.exit(1);
+if (noLedger.length) {
+  console.error(`\n✗ ${noLedger.length} 条未对齐但 OPEN-QUESTIONS.md 里没有台账：${noLedger.join(', ')}`);
+}
+if (fail > 0 || noSite.length || badSite.length || noLedger.length) process.exit(1);
 if (noProbe.length) {
   console.log(`\n提示：${noProbe.length} 条没有可执行探针（只有文字判定）：${noProbe.join(', ')}`);
 }

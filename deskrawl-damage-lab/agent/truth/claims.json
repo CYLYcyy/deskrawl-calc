@@ -82,14 +82,15 @@
       "ours": "crit 区 = 1 + C×(0.5+CD)，CD 为额外暴伤",
       "truth": "150% 基础暴伤",
       "grade": "社区",
-      "status": "aligned",
+      "status": "unverified",
       "probe": {
         "expr": "E.BASE_GEAR.cd",
         "expect": 150,
         "tol": 1e-9,
         "note": "BASE_GEAR 里存的是百分数 150"
       },
-      "site": "deskrawl-damage-lab/engine.js BASE_GEAR.cd / deskrawl-damage-lab/engine.js hitZones() 暴击段"
+      "site": "deskrawl-damage-lab/engine.js BASE_GEAR.cd / deskrawl-damage-lab/engine.js hitZones() 暴击段",
+      "note": "面板写「150%」这件事本身是确定的；不确定的是它代表「加成 +150%」（倍率 2.5）还是「总值 1.5 倍」。我们按加成建模（engine.js 的 zoneSet 用 1+cd/100）。见 OPEN-QUESTIONS A1。"
     },
     {
       "id": "C03",
@@ -318,13 +319,13 @@
       "claim": "猎人三种毒的倍率与层数：毒箭 300%×1、剧毒弹 300%×2、毒陷阱 300%×3，持续 6 秒、每 2 秒一跳",
       "ours": "h_poison/h_venom/h_trap 的 dot.pct = 300 / dur 6 / stacks 1-2-3",
       "truth": "逆向 SO：HunterPoison DamagePerTick 1.0 × 6 跳 = 600%？；ApplyStatusEffect Stacks 1/2/3",
-      "grade": "推断",
-      "status": "unverified",
+      "grade": "逆向SO",
+      "status": "aligned",
       "probe": {
         "expr": "['h_poison','h_venom','h_trap'].map(id => D.CLASSES.hunter.basics.concat(D.CLASSES.hunter.strongs, D.CLASSES.hunter.specials).find(x => x.id === id).dot.pct).join('/')",
         "expect": "300/300/300"
       },
-      "note": "「每跳 1.0 × 6 跳」与「总 300%」两种读法差 2 倍，需要一次实测：白字每跳的数字 × 跳数。",
+      "note": "HunterPoison 66367：每跳 1.0 倍武器伤害、持续 6 秒、每 2 秒一跳（共 3 跳 = 300%），Chance 0.20+0.01/级、Stacks 1/2/3。",
       "site": "deskrawl-damage-lab/data.js CLASSES[].specials/strongs 的 dot 字段"
     },
     {

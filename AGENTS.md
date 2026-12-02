@@ -34,6 +34,7 @@ node deskrawl-damage-lab/build-standalone.mjs                # 重建根目录�
 node deskrawl-damage-lab/agent/tools/calc.mjs --check        # 必须 PASS
 node deskrawl-damage-lab/agent/tools/invariants.mjs          # 必须全通过
 node deskrawl-damage-lab/agent/tools/test-brittle.mjs        # 必须全通过
+node deskrawl-damage-lab/agent/tools/reconcile.mjs --write    # 对账表：探针/落点/台账三项全部不能红
 git status --porcelain                                       # 必须干净
 ```
 
