@@ -243,6 +243,17 @@ public partial class SingleShotView : UserControl
         };
     }
 
+    /// <summary>供外部（全技能单发页双击某行）调用：把那个技能选中并重算。</summary>
+    public void SelectSkill(string id)
+    {
+        var hit = _skills.FirstOrDefault(x => x.Id == id);
+        if (hit == null) return;
+        SkillList.SelectedItem = hit;
+        SkillList.ScrollIntoView(hit);
+        _skillId = hit.Id;
+        Recalc();
+    }
+
     private async Task LoadSkillsAsync()
     {
         _skills = await _s.SkillsAsync(_s.ClassKey);
@@ -324,14 +335,17 @@ public partial class SingleShotView : UserControl
             {
                 Background = (System.Windows.Media.Brush)FindResource("Panel2"),
                 CornerRadius = new CornerRadius(5),
-                Padding = new Thickness(10, 6, 10, 6),
+                Padding = new Thickness(9, 6, 9, 6),
                 Margin = new Thickness(0, 0, 8, 8),
+                Width = 88,
                 Child = new StackPanel
                 {
                     Children =
                     {
-                        new TextBlock { Text = k, FontSize = 10, Foreground = (System.Windows.Media.Brush)FindResource("Muted") },
-                        new TextBlock { Text = v, FontSize = 13, Margin = new Thickness(0, 2, 0, 0) }
+                        new TextBlock { Text = k, FontSize = 10, TextWrapping = TextWrapping.NoWrap,
+                                        Foreground = (System.Windows.Media.Brush)FindResource("Muted") },
+                        new TextBlock { Text = v, FontSize = 13, Margin = new Thickness(0, 2, 0, 0),
+                                        TextWrapping = TextWrapping.NoWrap }
                     }
                 }
             };

@@ -253,19 +253,20 @@
         <Setter Property="Template">
           <Setter.Value>
             <ControlTemplate TargetType="ScrollBar">
-              <Track x:Name="PART_Track" IsDirectionReversed="True"
-                     Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
-                     Value="{TemplateBinding Value}" ViewportSize="{TemplateBinding ViewportSize}">
-                <Track.Thumb>
-                  <Thumb Style="{StaticResource SlimThumb}" MinHeight="24"/>
-                </Track.Thumb>
-                <Track.IncreaseRepeatButton>
-                  <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/>
-                </Track.IncreaseRepeatButton>
-                <Track.DecreaseRepeatButton>
-                  <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/>
-                </Track.DecreaseRepeatButton>
-              </Track>
+              <Grid Background="Transparent">
+                <Track x:Name="PART_Track" IsDirectionReversed="True"
+                       Orientation="{TemplateBinding Orientation}">
+                  <Track.Thumb>
+                    <Thumb Style="{StaticResource SlimThumb}" MinHeight="24"/>
+                  </Track.Thumb>
+                  <Track.IncreaseRepeatButton>
+                    <RepeatButton Command="ScrollBar.PageDownCommand" Opacity="0" Focusable="False"/>
+                  </Track.IncreaseRepeatButton>
+                  <Track.DecreaseRepeatButton>
+                    <RepeatButton Command="ScrollBar.PageUpCommand" Opacity="0" Focusable="False"/>
+                  </Track.DecreaseRepeatButton>
+                </Track>
+              </Grid>
             </ControlTemplate>
           </Setter.Value>
         </Setter>
@@ -276,17 +277,19 @@
             <Setter Property="Template">
               <Setter.Value>
                 <ControlTemplate TargetType="ScrollBar">
-                  <Track x:Name="PART_Track">
-                    <Track.Thumb>
-                      <Thumb Style="{StaticResource SlimThumb}"/>
-                    </Track.Thumb>
-                    <Track.IncreaseRepeatButton>
-                      <RepeatButton Command="ScrollBar.PageRightCommand" Opacity="0" Focusable="False"/>
-                    </Track.IncreaseRepeatButton>
-                    <Track.DecreaseRepeatButton>
-                      <RepeatButton Command="ScrollBar.PageLeftCommand" Opacity="0" Focusable="False"/>
-                    </Track.DecreaseRepeatButton>
-                  </Track>
+                  <Grid Background="Transparent">
+                    <Track x:Name="PART_Track" Orientation="Horizontal">
+                      <Track.Thumb>
+                        <Thumb Style="{StaticResource SlimThumb}"/>
+                      </Track.Thumb>
+                      <Track.IncreaseRepeatButton>
+                        <RepeatButton Command="ScrollBar.PageRightCommand" Opacity="0" Focusable="False"/>
+                      </Track.IncreaseRepeatButton>
+                      <Track.DecreaseRepeatButton>
+                        <RepeatButton Command="ScrollBar.PageLeftCommand" Opacity="0" Focusable="False"/>
+                      </Track.DecreaseRepeatButton>
+                    </Track>
+                  </Grid>
                 </ControlTemplate>
               </Setter.Value>
             </Setter>
@@ -309,6 +312,18 @@
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="RowHeight" Value="28"/>
+      </Style>
+
+      <Style TargetType="DataGridRow">
+        <Setter Property="Background" Value="Transparent"/>
+        <Style.Triggers>
+          <Trigger Property="IsSelected" Value="True">
+            <Setter Property="Background" Value="#2A2418"/>
+          </Trigger>
+          <Trigger Property="IsMouseOver" Value="True">
+            <Setter Property="Background" Value="#1E222C"/>
+          </Trigger>
+        </Style.Triggers>
       </Style>
 
       <Style TargetType="DataGridColumnHeader">

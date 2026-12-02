@@ -19,6 +19,7 @@ public partial class MainWindow : Window
     private RunesView? _runes;
     private TalentView? _talent;
     private AboutView? _about;
+    private bool _allWired;
 
     public MainWindow()
     {
@@ -113,6 +114,16 @@ public partial class MainWindow : Window
             5 => _about,
             _ => _single
         };
+        // 双击「全技能单发」某一行 → 跳到单跳页并把那个技能选上
+        if (_all != null && _single != null && !_allWired)
+        {
+            _allWired = true;
+            _all.SkillActivated += id =>
+            {
+                ShowPage(0);
+                _single!.SelectSkill(id);
+            };
+        }
         if (i == 1) NavAll.IsChecked = true;
         else if (i == 2) NavGear.IsChecked = true;
         else if (i == 3) NavRunes.IsChecked = true;

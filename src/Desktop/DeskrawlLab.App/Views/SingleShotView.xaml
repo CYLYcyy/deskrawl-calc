@@ -121,11 +121,11 @@
         <StackPanel>
           <Border Style="{StaticResource Card}">
             <StackPanel>
-              <TextBlock Style="{StaticResource Cap}" Text="技能（本职业全部 14 个）"/>
+              <TextBlock Style="{StaticResource Cap}" Text="技能（本职业全部 14 个，可滚动）"/>
               <ListBox x:Name="SkillList" Background="Transparent" BorderThickness="0"
                        ItemContainerStyle="{StaticResource SkillItem}"
                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                       MaxHeight="300">
+                       MaxHeight="258">
                 <ListBox.ItemTemplate>
                   <DataTemplate>
                     <Grid>
@@ -146,8 +146,8 @@
           <Border Style="{StaticResource Card}" Margin="0,12,0,0">
             <StackPanel>
               <TextBlock Text="这一发的状态" FontSize="13" FontWeight="SemiBold"/>
-              <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,4,0,10"
-                         Text="全部取命中瞬间的 0/1，不摊任何覆盖率。勾上 = 你确认这一刻它成立。"/>
+              <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,4,0,8"
+                         Text="全部取命中瞬间的 0/1，勾上 = 你确认这一刻成立。"/>
               <WrapPanel x:Name="StateWrap"/>
 
               <Border Background="{StaticResource Panel2}" CornerRadius="6" Padding="10" Margin="0,4,0,0">
