@@ -3,7 +3,7 @@
 > 这份文件由 `node deskrawl-damage-lab/agent/tools/reconcile.mjs --write` 生成，**不要手改**。
 > 真相源是 `deskrawl-damage-lab/agent/truth/claims.json`；改判定请改那个 JSON 再重跑。
 
-最后核对：2026-12-02　|　共 71 条：✅ 一致 62　⚠️ 冲突 1　❌ 缺口 5　❔ 未验证 3
+最后核对：2026-12-02　|　共 72 条：✅ 一致 64　⚠️ 冲突 1　❌ 缺口 5　❔ 未验证 2
 
 **证据等级**：官方 > 逆向 SO 直出 > 社区数据库 > 推断 > 未验证。标「推断」的数字可能对，但不要对外当结论。
 
@@ -76,12 +76,13 @@
 | G10 | 知识库覆盖 | 宝石 7 级、仆从 39 种；宝石只进 gemDR（减伤）与主属性，不伪造伤害加成 | deskrawl-damage-lab/data.js GEMS.GRADES / MINIONS | gemsToMods 只读 D.GEMS 的 dr / 主属性 | 逆向 GemData 7 级 + SlaveData 39 条 | 逆向SO | ✅ | ✓ | 7 / 39 / 1.000 |
 | S09 | 技能倍率 | 每个技能的倍率 = 该技能自己的 DamageEffect 的 AttackScaling 在 10 级的值（Base + 9 × PerLevel）× 100，且它等于游戏面板显示的百分比 | [object Object] | data.js 每个技能的 pct 字段 | AbilityData._managedRefs → DamageEffect.AttackScaling（1.0.5 SO dump，buildid 27046220） | 逆向SO | ✅ |  |  |
 | D05 | 状态施加 | 技能挂什么状态、几率多少、一次挂几层，都由该技能自己的 ApplyStatusEffectEffect 决定；10 级几率 = Base + 9 × PerLevel | [object Object] | data.js 里 w_val.vuln = {chance:20,dur:3}、h_trap.dot = {stacks:3}、h_poison.dot = {stacks:1}、h_venom.dot = {stacks:2} | AbilityData._managedRefs → ApplyStatusEffectEffect{StatusEffect.pathID, Chance, Stacks}；66400=Vulnerable(3s,max1)、66367=HunterPoison、66326=Bleeding | 逆向SO | ✅ | ✓ | 3 |
-| E06 | 敌方血量 | 同一只世界首领在不同难度下的血量系数（普通 0.5/0.55、噩梦 3.0/3.3、地狱 20/22） | [object Object] | MapData 难度系数表 | 逆向推断（MapData 数值），无血条实测 | 推断 | ❔ |  |  |
+| E06 | 敌方血量 | 同一只世界首领在不同难度下的血量系数（普通 0.5/0.55、噩梦 3.0/3.3、地狱 20/22） | [object Object] | MapData 难度系数表 | MapData.WorldBossLeviathan：Normal 0.55 / Nightmare 3.3 / Inferno 22；MapData.WorldBossPumpkin：Normal 0.5 / Nightmare 3.0 / Inferno 20（均为 SO 直出字段） | 逆向SO | ✅ | ✓ | [1.1] |
 | S11 | 技能 | 单跳的持续伤害分量：按施加层数线性，且不并进「这一发」 | [object Object] | singleShot 额外返回 dot.total（本次施放挂上的那段 DoT 全部跳完的总量），与 hz.total 分开显示 | HunterPoison 66367 每跳 1.0 倍武器伤害 / 每 2 秒一跳 / 持续 6 秒 = 单层 300%；施放层数 毒液射击 1、毒液弩矢 2、毒陷阱 3（SO ApplyStatusEffectEffect.Stacks） | 逆向SO | ✅ | ✓ | [3] |
 | S12 | 技能 | 「这一次触发了什么」通道：概率型额外伤害在单跳里取 0/1，由用户确认，不乘触发概率 | [object Object] | singleShot 返回 triggers[]：只有真穿了那件传奇、且技能对得上才出现候选；active 为真时 total 单独列出，绝不并入 hz.total | 烬心束带（1.2.0）：烈焰斩暴击时 60% 几率点燃 3 秒，每秒造成该次暴击伤害的 75% → 一次触发 = 这一发 × 2.25；60% 是概率，单跳红线禁止折算 | 官方 | ✅ | ✓ | [2.25,0,0] |
 | S13 | 技能 | 烈焰斩地火的行为参数（跳数 / 间隔 / 持续 / 每跳基数 / 是否暴击） | [object Object] | TRIGGERS.cinderheart = { dur: 3, ticks: 3, ele: 'fire', total: hz => hz.total * 0.75 * 3 }，地火本身不再暴击 | AbilityData 的 WarriorFlameStrikeGroundFire（pathid 5263）→ SpawnGroundZoneEffect {TriggerCount 3, TriggerInterval 1, Lifetime 3} → DamageEffect {DamageType 1(火), CanCrit false, BaseDamage 0, SourceHitFraction 0.75} | 逆向SO | ✅ | ✓ | [3,3,"fire",2.25,1] |
 | A07 | 护甲 | 敌人的护甲与魔抗是否有真值（决定减伤乘区是否为 1） | [object Object] | ctx.armor / ctx.mr 取 cfg.enemy.armor / .mr，缺省 0（= 不减伤）；界面允许手填 | Enemy.json 76 个对象里**没有任何 Armor / MagicResist / DamageReduction 字段**（字段表：BaseMaxHealth、BaseDamage、BaseMoveSpeed、BaseCritChance、BaseCritDamage、BaseAttackSpeed、BaseDodgeChance、BaseMaxMana、SizeRadius、HighDifficultyHpOverride/DmgOverride、MythicSize、StartingStatus、Abilities、Phases、PlannedXP、EncounterType、IsEncounterBoss、Lane、DropsLoot、SpecialDrops） | 逆向SO | ❔ | ✓ | [0.5,1] |
 | P03 | 面板 | 非装备来源的面板加成（巅峰 / 难度 / 世界词条）没有建模 | [object Object] | aggregate 只由 BASE_GEAR + 12 件装备 + 符文 + 天赋 + 宝石 + 药水构成，没有「巅峰点」这一层 | 用户 2026-12-02 实拍：32 级武僧、不穿装备、巅峰 59 点，面板仍有 敏捷 17 / 暴击率 5% / 暴击伤害 150% / 攻速加成 24% / 物理伤害 105% / 最大生命 596 / 闪避 5% / 掉落与经验 +100~150% | 官方 | ❌ | ✓ | [0,0] |
+| E07 | 敌人 | 每个 BOSS 的基础血量（不再靠反推，也不再需要看血条） | [object Object] | D.ENEMIES 里 boss=2,687,100（BigTreant 6000 × 447.85）；world=33,588,750；world_leviathan=36,947,625 | MapData.BossEncounter.Enemies[].EnemyPrefab → sharedassets0.assets 的 GameObject.m_Component → Enemy 对象（pathid 与 Enemy.json 对得上）→ BaseMaxHealth；61 行结果落在 agent/truth/bosses.json | 逆向SO | ✅ | ✓ | [2687100,33588750,36947625,6] |
 
 ## 逐条说明（只列有话说得清的）
 
@@ -111,12 +112,13 @@
 - **S08**（技能）：这条口径对存档导入很关键：存档里技能不足 10 级时，伤害必须按 10 级往下扣，不能直接套 10 级倍率。
 - **S09**（技能倍率）：43 条全部一致。闪电风暴 217.5、火焰陨石 535、半月斩 213、旋风斩 145、圣雷 370、冲锋 252 这些非整数值精确吻合，证明 AttackScaling × 100 就是面板百分比，没有隐藏系数。多段技能（连击 380+122.5、神圣裁决 508+136、震地击 107.5+174、烈焰闪电 87.5+78）我们只记主段，段数由 hits/连击另算。
 - **D05**（状态施加）：实测：英勇打击挂 Vulnerable 10%+1%/级 → 10 级 20%；血刃/裂血挂 Bleeding Stacks 1；猎人三技能挂 HunterPoison Stacks 1/2/3、几率 20%+1%/级、82%+2%/级、100%
-- **E06**（敌方血量）：进本看一次血条总量即可定。难度系数取错会让「打几下能死」和战斗时长偏差，但不影响单跳伤害。
+- **E06**（敌方血量）：难度系数从 MapData 的 WorldBoss*HealthMultiplier 字段直出，不用再看血条。
 - **S11**（技能）：Bleeding / Burn / HunterPoison 三个 DoT 的 CanCrit 均为 false，所以「这一发暴击」不放大持续部分。
 - **S12**（技能）：通道是为概率型/资源型/近敌型共用而建的；目前只接了烬心束带一件，另两件（真气层数、近敌数）仍需输入通道。
 - **S13**（技能）：逆向 SO 直出，不再是「按官方文案建模」。
 - **A07**（护甲）：SO 里敌人没有护甲字段，最可能的结论是**怪根本没有护甲/魔抗**（减伤恒 1）。但要先确认高难度覆盖字段（HighDifficultyHpOverride/DmgOverride）不是隐身减伤，故保持 unverified，交用户在游戏里用「物理 vs 元素同一只怪」对比确认。
 - **P03**（面板）：装备之外还有一层加成来源（巅峰 59 点最可能），我们完全没建模。影响裸装/低配角色的绝对值；满装时被装备淹没，但仍是系统性缺口。
+- **E07**（敌人）：难度系数也一并确认：世界首领普通/噩梦/地狱 = 0.55/3.3/22（利维坦）与 0.5/3.0/20（南瓜王），来自 MapData 的 WorldBoss*HealthMultiplier 字段。
 
 ## 这份表怎么用
 

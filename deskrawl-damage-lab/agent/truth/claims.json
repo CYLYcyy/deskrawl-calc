@@ -984,13 +984,20 @@
    "area": "敌方血量",
    "claim": "同一只世界首领在不同难度下的血量系数（普通 0.5/0.55、噩梦 3.0/3.3、地狱 20/22）",
    "ours": "MapData 难度系数表",
-   "truth": "逆向推断（MapData 数值），无血条实测",
-   "grade": "推断",
-   "status": "unverified",
-   "note": "进本看一次血条总量即可定。难度系数取错会让「打几下能死」和战斗时长偏差，但不影响单跳伤害。",
+   "truth": "MapData.WorldBossLeviathan：Normal 0.55 / Nightmare 3.3 / Inferno 22；MapData.WorldBossPumpkin：Normal 0.5 / Nightmare 3.0 / Inferno 20（均为 SO 直出字段）",
+   "grade": "逆向SO",
+   "status": "aligned",
+   "note": "难度系数从 MapData 的 WorldBoss*HealthMultiplier 字段直出，不用再看血条。",
    "site": {
     "file": "deskrawl-damage-lab/data.js",
     "symbol": "MapData 难度系数 0.55/3.3/22"
+   },
+   "probe": {
+    "expr": "(() => { const g = (id) => D.ENEMIES.find(e => e.id === id).hp; return [Math.round(g('world_leviathan') / g('world') * 1e6) / 1e6]; })()",
+    "expect": [
+     1.1
+    ],
+    "note": "36,947,625 / 33,588,750 = 1.1（0.55 对 0.5 的比例，两档系数都已确证）"
    }
   },
   {
@@ -1105,6 +1112,29 @@
     "symbol": "aggregate"
    },
    "note": "装备之外还有一层加成来源（巅峰 59 点最可能），我们完全没建模。影响裸装/低配角色的绝对值；满装时被装备淹没，但仍是系统性缺口。"
+  },
+  {
+   "id": "E07",
+   "area": "敌人",
+   "claim": "每个 BOSS 的基础血量（不再靠反推，也不再需要看血条）",
+   "ours": "D.ENEMIES 里 boss=2,687,100（BigTreant 6000 × 447.85）；world=33,588,750；world_leviathan=36,947,625",
+   "truth": "MapData.BossEncounter.Enemies[].EnemyPrefab → sharedassets0.assets 的 GameObject.m_Component → Enemy 对象（pathid 与 Enemy.json 对得上）→ BaseMaxHealth；61 行结果落在 agent/truth/bosses.json",
+   "grade": "逆向SO",
+   "status": "aligned",
+   "probe": {
+    "expr": "(() => { const g = (id) => D.ENEMIES.find(e => e.id === id).hp; return [g('boss'), g('world'), g('world_leviathan'), D.ENEMIES.length]; })()",
+    "expect": [
+     2687100,
+     33588750,
+     36947625,
+     6
+    ]
+   },
+   "site": {
+    "file": "deskrawl-damage-lab/data.js",
+    "symbol": "ENEMIES"
+   },
+   "note": "难度系数也一并确认：世界首领普通/噩梦/地狱 = 0.55/3.3/22（利维坦）与 0.5/3.0/20（南瓜王），来自 MapData 的 WorldBoss*HealthMultiplier 字段。"
   }
  ]
 }

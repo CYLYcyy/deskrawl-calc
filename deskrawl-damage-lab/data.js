@@ -966,8 +966,10 @@ window.DESKRAWL_DATA = (function () {
     { id: 'mob', name: '普通怪群 (L70)', hp: 55000, elite: false, count: 6, note: '成堆小怪，AOE 收益最高' },
     { id: 'elite', name: '精英怪 (L70)', hp: 165000, elite: true, count: 1,
       note: '真源 EliteHealthMultiplier=3.0，与 55000×3 吻合（证据：逆向 SO 直出）' },
-    { id: 'boss', name: '区域首领 (L70)', hp: 2400000, elite: true, count: 1,
-      note: '远古橡木树精基准。逆向推断（base 5700 × Lv70 系数 447.85 ≈ 2.55M，取整 2.4M，差 9–11%），未逐只确证' },
+    { id: 'boss', name: '区域首领 (L70)', hp: 2687100, elite: true, count: 1,
+      note: '远古橡木树精 BigTreant：Enemy.json pathid 67521 BaseMaxHealth=6000（SO 直出），× Lv70 系数 447.85 = 2,687,100。' +
+        '链路：MapData CorruptForest7 → BossEncounter.EnemyPrefab(pathID 21936) → sharedassets0.assets 的 GameObject → 组件里的 Enemy 对象。' +
+        '旧值 2,400,000 是按「base 5700」反推的推断值。证据等级：逆向 SO 直出' },
     { id: 'world', name: '世界首领 · 南瓜王', hp: 33588750, elite: true, count: 1,
       note: '1.1.0 世界首领（普通难度）。= 150,000 × 447.85（Lv70 系数）× 0.5。' +
         '基数 150,000 是 SO 直出（Enemy.json pid67518 南瓜王 / pid67472 利维坦，靠 Abilities 反查 AbilityData 名字指认）。' +
