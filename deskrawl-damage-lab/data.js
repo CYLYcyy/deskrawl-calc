@@ -525,8 +525,8 @@ window.DESKRAWL_DATA = (function () {
        - 脆裂 Brittle 真源 SO Behaviors:[] 无数值，5%/层仅见于本地化文案、SO max=100；
          乘区归属无实证（文案方向=暴击乘区）。本地维持 5%/层 max10，标为文案级。 */
     status: {
-      vulnerable:      { taken: 30, dur: 3, note: 'Take 30% more damage；真源 ×1.3 硬编码实证；1.0.5 真源 dur=3s（1.0.4 起本地曾用 4s，已按真源改回）' },
-      electrostatic:   { perStack: 10, perStackOld: 5, max: 10, dur: 4, ele: 'lightning', note: '1.0.4 真源 SO 实锤：StaticElectricity DamageAmplificationBehavior AmplificationPercent=0.10 → 每层 10%（仅闪电、10层）。旧版 5% 为用户早期推断值，已按真源对齐' },
+      vulnerable:      { taken: 30, dur: 3, note: 'Take 30% more damage；真源 ×1.3 硬编码实证；1.0.5 真源 dur=3s' },
+      electrostatic:   { perStack: 10, max: 10, dur: 4, ele: 'lightning', linear: true, note: '真源 StaticElectricity DamageAmplificationBehavior.AmplificationPercent=0.10：每层 +10%、仅闪电、最多 10 层、层内线性加算（1 + 0.10×层数，不是 1.1^层数）' },
       brittle:         { perStackCD: 5, max: 100, source: 'LegendaryRing8CritDamage', note: '1.0.4 真源实锤：脆裂本身无伤害行为（Brittle SO Behaviors=[]，MaxStacks=100）；+5%/层来自传奇戒指 LegendaryRing8CritDamage 的 ConditionalCritDamage（进暴伤池：暴伤 += 0.05×层数）。1.0.5 起 max 按真源 MaxStacks=100' },
       exposed:         { stacks: 5, note: '5 层破绽 → 易伤' },
       chill:           { as: -25, ms: -35 },

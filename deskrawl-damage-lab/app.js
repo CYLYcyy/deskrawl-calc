@@ -1036,10 +1036,11 @@
     const e = state.enemy || {};
     const ST = (D.MECHANICS && D.MECHANICS.status) || {};
     const vulnTake = (ST.vulnerable && ST.vulnerable.taken) || 30;
-    const perStack = pendingVal('electroCoef');
+    const perStack = (ST.electrostatic && ST.electrostatic.perStack) || 10;
     const vuln = (e.vuln || 0) / 100;
     const elec = (r.electroStacks || 0) * perStack / 100;
-    const taken = 1 + (vulnTake / 100) * vuln + (state.element === 'lightning' ? elec : 0);
+    // 易伤与静电是两个独立乘区（已定论），这里必须与引擎 takenMultiplier 同构
+    const taken = (1 + (vulnTake / 100) * vuln) * (state.element === 'lightning' ? (1 + elec) : 1);
 
     let vsm = 1;
     const parts = [];
@@ -1131,21 +1132,17 @@
   const AF = window.AffixMath || null;
   const RD = window.RuneData || null;
 
-  /* 首批未决项。默认值为「未裁决前的临时占位」，不是权威；
-     静电×易伤按 team 校准取「加算」（引擎默认），另一口径为相乘。 */
+  /* 未决项登记表。只放「还没定论、需要用户去游戏里验」的项；
+     下面这几项已经定论，所以写死在引擎里、不再出现在这张表里：
+       · 静电每层 10%、层内线性加算  —— 真源 AmplificationPercent=0.10（用户 2026-12-02 确认采信）
+       · 易伤 × 静电 相乘            —— 两种不同 Behavior，各自独立成区（用户 2026-11-21 裁决 + 文档 1.3×2.0） */
   const PENDING = [
-    { id: 'takenMode', title: '静电 × 易伤：相乘还是加算', def: 'multiplicative', defLabel: '相乘（你 2026-11-21 游戏内裁决）',
-      alts: [{ v: 'additive', label: '加算（旧默认，敏感性对照）' }],
-      evidence: '易伤固定 ×1.3，静电每层 +10%（真源实锤，只加闪电）。你在 deskrawl-damage-calc 仓库 2026-11-21 的木桩实测里裁决过：易伤内置 30% 与静电「各自独立成区」，即 (1+30%×覆盖)×(1+10%×层数)，不是同池加算；同一天你还裁决了「对易伤伤害增加」这类 INC 走条件区、与内置 30% 不同区。逆向侧也支持这个结构：静电是 DamageAmplificationBehavior、易伤是 VulnerableBehavior，两种不同 Behavior 各自成一个乘区。故默认改为相乘，加算留作敏感性对照。若想复核：同一技能木桩打「都不开 / 只易伤 / 只静电 / 都开」，都开 / 都不开 的比值，相乘预测 (1.3)×(1+层数×10%)、加算预测 1+0.3+层数×10%。' },
     { id: 'minionPassive', title: '仆从被动是否进面板', def: 'off', defLabel: '不重复计入',
       alts: [{ v: 'on', label: '进面板' }],
       evidence: '同一套装备，带仆从 / 不带仆从各看一次面板主属性：面板变了就是进面板，没变就是不进。带 +5 缰绳再测一次。本项当前只记录裁决，仆从机制修正属二期。' },
     { id: 'cdrCap', title: '冷却缩减上限：80% 还是 85%', def: 80, defLabel: '80%（真源实证）', unit: '%',
       alts: [{ v: 85, label: '85%（旧文档描述，已弃用）' }],
       evidence: '真源已确认：CDR 上限 = 80%（1.0.2b 更新说明「冷却缩减上限从 85% 降至 80%」+ 反汇编 StatCap.GetCap 逐字节实证，1.0.3 跨版本复核一致；暴击/闪避/蓝耗仍 85%）。无需实测，保留本项仅为查阅旧口径。' },
-    { id: 'electroCoef', title: '静电系数：每层 10%', def: 10, defLabel: '10%/层（1.0.4 真源实锤）', unit: '%/层',
-      alts: [{ v: 5, label: '5%/层（旧推断值，已弃用）' }, { v: 6.6, label: '6.6%（旧仓库值，已弃用）' }],
-      evidence: '1.0.4 真源实锤：StaticElectricity = DamageAmplificationBehavior，AmplificationPercent.Base=0.10 → 每层 10%；MaxStacks=10、FilterByDamageType=true、AffectedDamageType=3(仅闪电)。旧 5%/6.6% 均为推断值，已弃用。木桩 0 层与 N 层各打同一技能可反推每层增伤 ≈(R_N/R_0−1)/N 验证。' },
     { id: 'sweepPct', title: '横扫倍率：97 / 100 / 75', def: 97, defLabel: '97%（1.0.4 真源）', unit: '%',
       alts: [{ v: 100, label: '100%' }, { v: 75, label: '75%（旧版）' }],
       evidence: '1.0.4 真源：WarriorBasicAttack2 Base=0.7/PerLevel=0.03 → 10 级 97%。100% 为四舍五入记录、75% 为旧版本值。保留候选仅作对照。' },
@@ -1179,11 +1176,6 @@
     if (d && d.mode === 'alt' && d.value != null && d.value !== '') v = d.value;
     if (d && d.mode === 'measured' && d.measured && d.measured.value != null && d.measured.value !== '') v = d.measured.value;
     if (spec.unit && typeof v === 'string') { const n = parseFloat(v); if (isFinite(n)) v = n; }
-    if (id === 'takenMode') {
-      // 实测比值是证据；真正进入计算的口径取实测表单里勾选的「你的实测支持」
-      const mv = (d && d.mode === 'measured' && d.measured && d.measured.verdict) || v;
-      return (mv === 'multiplicative' || mv === 'additive') ? mv : spec.def;
-    }
     return v;
   }
   const altLabel = (spec, v) => {
@@ -1203,7 +1195,7 @@
     return !d || d.mode === 'default';
   }).length;
 
-  /* 用户裁决进入引擎：静电×易伤走 takenMode；技能倍率走 skillLevels 反解等级 */
+  /* 用户裁决进入引擎：技能倍率走 skillLevels 反解等级 */
   const findAbAnywhere = id => {
     for (const k in D.CLASSES) {
       const c = D.CLASSES[k] || {};
@@ -1289,13 +1281,10 @@
       },
       vulnUptime: state.enemy.vuln / 100,
       gcd: cfgGcd(),
-      // 未决项裁决进入计算：takenMode 与技能倍率立即生效；CDR/静电系数随引擎支持自动生效
-      // 必须原样透传：引擎默认已改为「相乘」，若这里把 additive 折成 undefined，用户选加算会失效
-      takenMode: pendingVal('takenMode') === 'additive' ? 'additive' : 'multiplicative',
+      // 已定论项写死在引擎里（受击乘区相乘、静电 10%/层）；这里只透传仍未定论的裁决
       skillLevels: buildSkillLevels(),
       decisions: state.decisions,
       cdrCap: pendingVal('cdrCap'),
-      electroPerStack: pendingVal('electroCoef')
     };
   }
 
@@ -1663,7 +1652,7 @@
            基础 → 技能倍率 → 主属性 → <b>元素+全伤（加算）</b> → 暴击期望 → 条件伤 → 类型伤 → 技能专属 → 目标受伤 → 减伤。
            <br>条件伤按「对敌模型」里的时间占比折算，所以同一套装备换个场景，数字会变。
            <br>易伤是目标<b>受到伤害</b>通道的固定 30%，与「对易伤目标 +X%」的条件伤不是同一件事。
-           <br>静电只加闪电，每层 ${pendingVal('electroCoef')}%（1.0.4 真源），上限 ${(D.MECHANICS.status.electrostatic || {}).max || 10} 层；静电 × 易伤按「${pendingMeta('takenMode').label}」计。
+           <br>静电只加闪电，每层 10%、层内线性加算（真源 AmplificationPercent=0.10），上限 ${(D.MECHANICS.status.electrostatic || {}).max || 10} 层；静电 × 易伤相乘（已定论）。
          </div>`;
   }
 
@@ -2959,8 +2948,8 @@
     });
     const hc = $('#hsCrit');
     if (hc && document.activeElement !== hc) hc.value = String(state.singleCrit == null ? -1 : state.singleCrit);
-    const tm = pendingMeta('takenMode'), badge = $('#dmTaken');
-    if (badge) { badge.textContent = tm.label; badge.className = 'badge ' + (tm.source === 'default' ? 'warn' : tm.source === 'me' ? 'me' : 'good'); }
+    const badge = $('#dmTaken');
+    if (badge) { badge.textContent = '受击乘区 · 相乘（已定论）'; badge.className = 'badge good'; }
     if (single) renderDamageSingle(); else renderDamageCycle();
     renderDamagePerHit();
   }
@@ -3014,7 +3003,7 @@
     if (box) box.innerHTML = fieldHtml([
       ['技能', ab.name], ['命中段数', hz.hits + ' 段'],
       ['等效倍率', ((hz.total / Math.max(1, agg.weaponDamage)) * 100).toFixed(0) + '%'],
-      ['静电层数', stacks + ' 层'], ['结构口径', pendingMeta('takenMode').label],
+      ['静电层数', stacks + ' 层'], ['结构口径', '相乘（已定论）'],
       ['确认状态', hitStateNames()],
       ['暴击判定', state.singleCrit === 1 ? '这发暴击' : state.singleCrit === 0 ? '这发未暴击' : '暴击期望']
     ]);
@@ -3023,7 +3012,7 @@
     if (note) note.innerHTML =
       `<div class="dim" style="font-size:10.5px;line-height:1.7">
         命中瞬间成立的状态：${hitStateNames()}；其余状态一律按 0 计，不摊任何覆盖率。
-        静电 ${stacks} 层 × ${pendingVal('electroCoef')}%/层，静电 × 易伤按「${pendingMeta('takenMode').label}」计。
+        静电 ${stacks} 层 × 10%/层（线性加算），静电 × 易伤相乘（已定论）。
       </div>`;
   }
 
@@ -3138,11 +3127,10 @@
       const m = d.measured || {};
       html += `<div class="measure" style="display:${mode === 'measured' ? 'block' : 'none'}">
           <div class="row"><label>实测数值</label><input type="text" data-pid="${spec.id}" data-mf="value" value="${esc(m.value)}" placeholder="如 1.34 或 85"></div>
-          ${spec.id === 'takenMode' ? `<div class="row"><label>实测支持</label><select data-pid="takenMode" data-mf="verdict"><option value="additive" ${(m.verdict || 'additive') === 'additive' ? 'selected' : ''}>加算</option><option value="multiplicative" ${m.verdict === 'multiplicative' ? 'selected' : ''}>相乘</option></select></div>` : ''}
           <div class="row"><label>测量条件</label><input type="text" data-pid="${spec.id}" data-mf="conditions" value="${esc(m.conditions)}" placeholder="易伤覆盖 / 静电层数 / 技能 / 白字或暴击 / 敌人"></div>
           <div class="row"><label>测量日期</label><input type="date" data-pid="${spec.id}" data-mf="date" value="${esc(m.date)}"></div>
           <div class="row"><label>备注</label><input type="text" data-pid="${spec.id}" data-mf="note" value="${esc(m.note)}" placeholder="选填"></div>
-          <div class="hintline">${spec.id === 'takenMode' ? '比值只作证据记录；请按你的比值在上面选择支持的口径，它会进入计算。' : '实测优先于系统默认并进入计算；数据版本变更时保留。'}</div>
+          <div class="hintline">实测优先于系统默认并进入计算；数据版本变更时保留。</div>
         </div>
         <div class="evidence">${spec.evidence}</div>
         <div class="inlinebtns"><button class="btn ghost" data-preset="${spec.id}" style="padding:3px 8px;font-size:10.5px">恢复默认</button></div>
@@ -4535,7 +4523,6 @@
         armor: state.enemy.armor, mr: state.enemy.mr,
         enemyLevel: 70, attackerLevel: D.MECHANICS.playerLevel || 70, critDR: state.enemy.critdr / 100,
         count: state.enemy.count,
-        takenMode: pendingVal('takenMode'),
         electroStacks: state.electroStacks != null ? state.electroStacks : cur.electroStacks,
         brittleStacks: state.brittleStacks || 0,
         brittleZone: pendingVal('brittleZone') || 'crit'

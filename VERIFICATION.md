@@ -3,7 +3,7 @@
 > 这份文件由 `node deskrawl-damage-lab/agent/tools/reconcile.mjs --write` 生成，**不要手改**。
 > 真相源是 `deskrawl-damage-lab/agent/truth/claims.json`；改判定请改那个 JSON 再重跑。
 
-最后核对：2026-12-02　|　共 35 条：✅ 一致 21　⚠️ 冲突 4　❌ 缺口 6　❔ 未验证 4
+最后核对：2026-12-02　|　共 35 条：✅ 一致 22　⚠️ 冲突 3　❌ 缺口 6　❔ 未验证 4
 
 **证据等级**：官方 > 逆向 SO 直出 > 社区数据库 > 推断 > 未验证。标「推断」的数字可能对，但不要对外当结论。
 
@@ -22,7 +22,7 @@
 | V01 | 状态/易伤 | 易伤内置 +30%，对所有组分、按覆盖率计入独立乘区 | takenMultiplier 里 vuln = 30% × vulnerable | 30%；独立乘区（用户 2026-11-21 裁决） | 官方 | ✅ | ✓ | 30 |
 | V02 | 状态/易伤 | 易伤持续 3 秒 | MECHANICS.status.vulnerable.dur = 3 | 逆向 SO：Vulnerable MaxStacks=1 / Duration 3 / Stackable=false | 逆向SO | ✅ | ✓ | 3 |
 | V03 | 状态/易伤 | 「易伤 × 静电」是相乘，不是同池加算 | 默认相乘：(1+vuln)×(1+elec)×(1+brittle)；additive 可一键切换 | 用户 2026-11-21 木桩实测裁决（各归独立乘区）+ 两种不同 Behavior | 官方 | ✅ | ✓ | multiplicative |
-| E01 | 状态/静电 | 静电每层 +10%（仅闪电），最多 10 层，持续 4 秒 | MECHANICS.status.electrostatic.perStack = 10 / max 10 / dur 4 | 逆向 SO：StaticElectricity AmplificationPercent = 0.10000000149011612，MaxStacks 10，Duration 4 | 逆向SO | ⚠️ | ✓ | 10/10 |
+| E01 | 状态/静电 | 静电每层 +10%（仅闪电），最多 10 层，持续 4 秒 | MECHANICS.status.electrostatic.perStack = 10 / max 10 / dur 4 | 逆向 SO：StaticElectricity AmplificationPercent = 0.10000000149011612，MaxStacks 10，Duration 4 | 逆向SO | ✅ | ✓ | 10/10 |
 | B01 | 状态/脆裂 | 脆裂本身无伤害行为；+5%/层来自传奇戒指，进暴伤池 | brittle.perStackCD = 5，默认 brittleZone='crit' | 逆向 SO：Brittle Behaviors=[]，MaxStacks=100；LegendaryRing8CritDamage.ConditionalCritDamage → 暴伤 +0.05×层 | 逆向SO | ⚠️ | ✓ | 5/100 |
 | A01 | 减伤 | 护甲/魔抗减免 = R / (R + 50 × max(1, 攻击方等级)) | mitigation() 用 ctx.attackerLevel 作分母等级 | 逆向文档 04 §6.2.4 | 逆向SO | ✅ | ✓ | 70 |
 | A02 | 减伤 | 元素减伤 / 全局减伤 / 最终减伤 66（这三层减伤） | 【完全未建模】engine.js 算了 takenDR 但无人读取 | 逆向 08 里是三段独立减伤，目标 50% 元素 + 30% 全局时 | 逆向SO | ❌ |  |  |
@@ -50,7 +50,7 @@
 ## 逐条说明（只列有话说得清的）
 
 - **C05**（暴击）：若直击也吃，目标暴伤减免 20% 时暴击单跳低约 16%。需要一次实测：同一发技能打「有暴伤减免的怪」与「没有的怪」，看暴击/白字比值是否相同。
-- **E01**（状态/静电）：BUT：用户 2026-11-21 木桩实测（跳字定标）得出约 6.6%/层，原文档自标「粗略估计」。10 vs 6.6 差 34%（满层时）。判定方法见 OPEN-QUESTIONS.md A1b：白字定标 + 逐层加。
+- **E01**（状态/静电）：层内线性加算（1+0.10×层数），不是 1.1^层数；跨通道与易伤相乘。用户 2026-12-02 确认采信真源，旧 5%/6.6% 推断已删除。
 - **B01**（状态/脆裂）：逆向文档 04:402-406 另说「Player+0x370 无聚合读点，该特效可能不生效」。若属实，我们的 5%/层 是虚高。验法：摘/戴那枚戒指，打满层数比较暴击与非暴击飘字。
 - **A02**（减伤）：不建模会让「打高抗怪」高估最多 2.86 倍（50%元素+30%全局）。优先级高。
 - **A03**（减伤）：只在极小伤害时差 1 点，量级上可忽略；但「算出来 0.3 而游戏给 1」会让低伤场景对不上。

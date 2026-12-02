@@ -501,6 +501,60 @@ const METHODS = {
     };
   },
 
+  /** 对拍卡：给「导入的真实角色 + 一个技能」，算出游戏里应当看到的白字 / 暴击 / 区间。
+      这是唯一能确认「计算器 == 游戏」的路径：同一个角色、同一发、同一组状态，比一个数字。
+      参数：{ save, skillId?, states?（10 个 0/1，缺省全关）, stacks?, element?, primaryType? } */
+  calibrate(p) {
+    const o = p || {};
+    const s = METHODS.cfgFromSave({ save: o.save });
+    const cfg = buildCfg({
+      classKey: s.classKey,
+      element: o.element || s.element,
+      primaryType: o.primaryType || s.primaryType,
+      gearPanel: s.gear,
+      runes: s.runes,
+      skillLevels: s.skillLevels,
+      talents: {},
+      buffs: { combat: '', util: '' }
+    });
+    const list = E.skillList(s.classKey);
+    const skillId = o.skillId && list.some(x => x.id === o.skillId) ? o.skillId : (list[0] && list[0].id);
+    if (!skillId) throw new Error('该职业没有可用技能');
+    const sk = list.find(x => x.id === skillId) || {};
+
+    /* 对拍要的是「可复现的干净条件」：默认十个状态全关，用户只需站在木桩前不挂任何 debuff */
+    const states = {};
+    for (const k of E.STATE_KEYS) states[k] = o.states && o.states[k] != null ? (o.states[k] ? 1 : 0) : 0;
+    const stacks = (o.stacks == null || o.stacks === '') ? 0 : Number(o.stacks);
+    const common = { states, stacks };
+
+    const white = E.singleShot(cfg, skillId, Object.assign({ critHit: 0 }, common));
+    const crit = E.singleShot(cfg, skillId, Object.assign({ critHit: 1 }, common));
+    const exp = E.singleShot(cfg, skillId, common);
+
+    /* 直伤有 ±10% 随机浮动（DoT 没有），所以「落在区间内」就算对上 */
+    const SP = (D.MECHANICS && D.MECHANICS.spread) || { min: 0.9, max: 1.1 };
+    const round = v => Math.round(v);
+    return {
+      classKey: s.classKey,
+      hero: s.hero,
+      level: s.level,
+      skill: { id: skillId, name: sk.name, group: sk.groupLabel, ele: sk.ele, hits: white.hz.hits },
+      states,
+      stacks,
+      weaponDamage: white.agg.weaponDamage,
+      panel: { primary: white.agg[(D.CLASSES[s.classKey] || {}).stat] || 0, cc: white.agg.cc, cd: white.agg.cd },
+      white: round(white.hz.total),
+      whiteRange: [round(white.hz.total * SP.min), round(white.hz.total * SP.max)],
+      crit: round(crit.hz.total),
+      critRange: [round(crit.hz.total * SP.min), round(crit.hz.total * SP.max)],
+      expected: round(exp.hz.total),
+      hits: white.hz.hits,
+      perHit: round(white.hz.perHit),
+      warnings: s.warnings || []
+    };
+  },
+
   /** 全技能单发一览：同一套状态口径跑遍本职业全部技能（只做一次 aggregate） */
   allSkills(p) {
     const o = p || {};

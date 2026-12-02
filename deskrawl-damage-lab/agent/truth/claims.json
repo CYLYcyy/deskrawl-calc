@@ -75,9 +75,9 @@
     {
       "id": "E01", "area": "状态/静电", "claim": "静电每层 +10%（仅闪电），最多 10 层，持续 4 秒",
       "ours": "MECHANICS.status.electrostatic.perStack = 10 / max 10 / dur 4", "truth": "逆向 SO：StaticElectricity AmplificationPercent = 0.10000000149011612，MaxStacks 10，Duration 4",
-      "grade": "逆向SO", "status": "conflict",
+      "grade": "逆向SO", "status": "aligned",
       "probe": { "expr": "D.MECHANICS.status.electrostatic.perStack + '/' + D.MECHANICS.status.electrostatic.max", "expect": "10/10" },
-      "note": "BUT：用户 2026-11-21 木桩实测（跳字定标）得出约 6.6%/层，原文档自标「粗略估计」。10 vs 6.6 差 34%（满层时）。判定方法见 OPEN-QUESTIONS.md A1b：白字定标 + 逐层加。"
+      "note": "层内线性加算（1+0.10×层数），不是 1.1^层数；跨通道与易伤相乘。用户 2026-12-02 确认采信真源，旧 5%/6.6% 推断已删除。"
     },
     {
       "id": "B01", "area": "状态/脆裂", "claim": "脆裂本身无伤害行为；+5%/层来自传奇戒指，进暴伤池",
