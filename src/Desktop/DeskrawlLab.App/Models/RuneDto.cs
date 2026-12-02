@@ -57,3 +57,28 @@ public sealed class RunePickDto
     [System.Text.Json.Serialization.JsonPropertyName("id")] public string Id { get; set; } = "";
     [System.Text.Json.Serialization.JsonPropertyName("level")] public int Level { get; set; } = 1;
 }
+
+/// <summary>
+/// 「这一枚符文在当前等级到底给了什么」——由 bridge 的 runeDelta 交给引擎算两遍相减得到。
+/// 界面**不再自己套 base+(lv-1)*per 的公式**，那条公式的真源在 engine/runes 里。
+/// </summary>
+public sealed class RuneDeltaResultDto
+{
+    public int Level { get; set; }
+    public List<RuneDeltaDto> Rows { get; set; } = new();
+}
+
+public sealed class RuneDeltaDto
+{
+    public string Id { get; set; } = "";
+    public int Level { get; set; }
+    public Dictionary<string, double> Stats { get; set; } = new();
+    public List<RuneAbilityGainDto> Ability { get; set; } = new();
+}
+
+public sealed class RuneAbilityGainDto
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public int Levels { get; set; }
+}

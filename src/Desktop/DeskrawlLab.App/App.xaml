@@ -1,4 +1,4 @@
-<Application x:Class="DeskrawlLab.App.App"
+﻿<Application x:Class="DeskrawlLab.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
@@ -241,7 +241,15 @@
         <Setter Property="Template">
           <Setter.Value>
             <ControlTemplate TargetType="Thumb">
-              <Border Background="#39404F" CornerRadius="4" Margin="2"/>
+              <Border x:Name="Bar" Background="#3A4150" CornerRadius="4" Margin="2"/>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="Bar" Property="Background" Value="#4A5163"/>
+                </Trigger>
+                <Trigger Property="IsDragging" Value="True">
+                  <Setter TargetName="Bar" Property="Background" Value="#6C7590"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
             </ControlTemplate>
           </Setter.Value>
         </Setter>
@@ -253,9 +261,11 @@
         <Setter Property="Template">
           <Setter.Value>
             <ControlTemplate TargetType="ScrollBar">
-              <Grid Background="Transparent">
+              <Grid Background="Transparent" Width="9">
                 <Track x:Name="PART_Track" IsDirectionReversed="True"
-                       Orientation="{TemplateBinding Orientation}">
+                       Orientation="{TemplateBinding Orientation}"
+                       Minimum="{TemplateBinding Minimum}" Maximum="{TemplateBinding Maximum}"
+                       Value="{TemplateBinding Value}" ViewportSize="{TemplateBinding ViewportSize}">
                   <Track.Thumb>
                     <Thumb Style="{StaticResource SlimThumb}" MinHeight="24"/>
                   </Track.Thumb>
@@ -354,3 +364,4 @@
     </ResourceDictionary>
   </Application.Resources>
 </Application>
+

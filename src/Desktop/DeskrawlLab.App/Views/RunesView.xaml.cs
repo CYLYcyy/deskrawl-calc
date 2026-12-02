@@ -48,6 +48,8 @@ public partial class RunesView : UserControl
 
     private readonly LabSession _s;
     private RunePlanDto _plan = new();
+    /// <summary>「这枚符文在 X 级给什么」——由引擎算两遍相减得到，界面不套任何公式。键 = id@level</summary>
+    private Dictionary<string, RuneDeltaDto> _delta = new();
     private RunePickDto?[] _slots = new RunePickDto?[6];
     private int _slotIndex = -1;
     private int _level = 1;
@@ -73,12 +75,43 @@ public partial class RunesView : UserControl
             _plan = new RunePlanDto();
         }
         RestoreFromSession();
+        await LoadDeltaAsync();
         BuildSlotList();
         RenderSets();
         _ready = true;
         if (_slots.Length > 0 && SlotList.Items.Count > 0) SlotList.SelectedIndex = 0;
         RefreshRuneList();
         UpdateSummary();
+    }
+
+    /// <summary>
+    /// 向引擎要「每枚符文在某等级给什么」。数值全部来自 bridge 的 runeDelta（引擎 aggregate 相减），
+    /// 本页只负责译名与排版 —— 原来这里的 base+(lv-1)*per 是第二份实现，已删除。
+    /// </summary>
+    private async Task LoadDeltaAsync()
+    {
+        _delta = new Dictionary<string, RuneDeltaDto>();
+        try
+        {
+            var el = await _s.Core.CallAsync("runeDelta", new { classKey = _s.ClassKey, level = _level });
+            foreach (var r in Json.To<RuneDeltaResultDto>(el)?.Rows ?? new List<RuneDeltaDto>())
+                _delta[r.Id + "@" + r.Level] = r;
+
+            // 已装槽位的等级可能和 _level 不同，按它们各自的等级再问一次，避免张冠李戴
+            var picks = _slots.Where(x => x != null && x.Level != _level)
+                              .Select(x => new { id = x!.Id, level = x.Level })
+                              .ToList();
+            if (picks.Count > 0)
+            {
+                var el2 = await _s.Core.CallAsync("runeDelta", new { classKey = _s.ClassKey, level = _level, picks });
+                foreach (var r in Json.To<RuneDeltaResultDto>(el2)?.Rows ?? new List<RuneDeltaDto>())
+                    _delta[r.Id + "@" + r.Level] = r;
+            }
+        }
+        catch
+        {
+            _delta = new Dictionary<string, RuneDeltaDto>();
+        }
     }
 
     /// <summary>从共享构筑里恢复六槽（别的页面或上次会话可能已经装过）</summary>
@@ -175,22 +208,22 @@ public partial class RunesView : UserControl
             : $"正在给 {SlotNames[_slotIndex]} 挑符文 · 等级 {_level}";
     }
 
+    /// <summary>
+    /// 把引擎给的差值排版成一行字。这里没有任何数值公式：数值来自 runeDelta，
+    /// 本方法只做「引擎字段名→中文」「整数不显示小数」「百分比补 %」这三件显示层的事。
+    /// </summary>
     private string StatLine(RuneDto r, int level)
     {
+        if (!_delta.TryGetValue(r.Id + "@" + level, out var d)) return "";
         var parts = new List<string>();
-        foreach (var kv in r.Stat)
+        foreach (var kv in d.Stats)
         {
-            var v = kv.Value.Base + (level - 1) * kv.Value.Per;
-            if (Math.Abs(v) < 1e-9) continue;
             var name = StatNames.TryGetValue(kv.Key, out var n) ? n : kv.Key;
-            var num = v.ToString(v % 1 == 0 ? "0" : "0.#", CultureInfo.InvariantCulture);
+            var num = kv.Value.ToString(kv.Value % 1 == 0 ? "0" : "0.#", CultureInfo.InvariantCulture);
             parts.Add(name + " +" + num + (PercentKeys.Contains(kv.Key) ? "%" : ""));
         }
-        foreach (var a in r.Ability)
-        {
-            var add = a.Levels + level / 3;
-            parts.Add($"{a.Name} +{add} 级");
-        }
+        foreach (var a in d.Ability)
+            parts.Add($"{a.Name} +{a.Levels} 级");
         return string.Join(" · ", parts);
     }
 
@@ -313,17 +346,18 @@ public partial class RunesView : UserControl
 
     private void LvDown_Click(object sender, RoutedEventArgs e) => StepLevel(-1);
 
-    private void StepLevel(int delta)
+    private async void StepLevel(int delta)
     {
         _level = Math.Max(1, Math.Min(6, _level + delta));
         if (_slotIndex >= 0 && _slots[_slotIndex] != null)
         {
             _slots[_slotIndex]!.Level = _level;
             Push();
-            BuildSlotList();
-            RenderSets();
-            UpdateSummary();
         }
+        await LoadDeltaAsync();      // 等级变了，让引擎重算这一级的数字
+        BuildSlotList();
+        RenderSets();
+        UpdateSummary();
         RefreshRuneList();
     }
 }

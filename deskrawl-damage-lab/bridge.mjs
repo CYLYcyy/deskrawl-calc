@@ -283,6 +283,52 @@ const METHODS = {
     return { runes, sets };
   },
 
+  /* 符文「这一枚到底给了什么」：不写任何公式，靠引擎自己算两遍再相减。
+     桌面端原来在 RunesView 里重算 base+(lv-1)*per，是真源漂移，这里把它收回引擎。 */
+  runeDelta(p) {
+    const o = p || {};
+    const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
+    const level = Math.max(1, Math.min(6, Number(o.level) || 1));
+    const bit = AF.CLASS_BITS[classKey] || 0;
+    const R = sandbox.window.RuneData || { RUNES: [] };
+    const cls = D.CLASSES[classKey] || {};
+    const primaryType = o.primaryType || (cls.stat === 'int' ? 'intelligence' : cls.stat === 'dex' ? 'dexterity' : 'strength');
+    const element = o.element || 'physical';
+    const mk = (runes) => E.aggregate({
+      classKey,
+      gear: Object.assign({}, E.BASE_GEAR),
+      element, primaryType,
+      legendaries: [], runes, gems: [], skills: {}, talents: {}, enemy: {}
+    });
+    const zero = mk([]);
+    const skillName = {};
+    try { E.skillList(classKey).forEach(sk => { skillName[sk.id] = sk.name; }); } catch (e) { /* 没技能表就显示 id */ }
+    const round = (n) => Math.round(n * 1e6) / 1e6;
+    const picks = Array.isArray(o.picks) && o.picks.length
+      ? o.picks.filter(x => x && x.id).map(x => ({ id: String(x.id), level: Math.max(1, Math.min(6, Number(x.level) || 1)) }))
+      : (R.RUNES || [])
+        .filter(r => !r.cls || !bit || (r.cls & bit))
+        .map(r => ({ id: r.id, level }));
+    const rows = picks.map(pk => {
+      const a = mk([{ id: pk.id, level: pk.level }]);
+      const stats = {};
+      for (const k of Object.keys(a)) {
+        const av = a[k], zv = zero[k];
+        if (typeof av !== 'number' || typeof zv !== 'number') continue;
+        const d = round(av - zv);
+        if (Math.abs(d) > 1e-9) stats[k] = d;
+      }
+      const ability = [];
+      const za = zero.runeAbilityLevels || {}, aa = a.runeAbilityLevels || {};
+      for (const k of Object.keys(aa)) {
+        const d = (aa[k] || 0) - (za[k] || 0);
+        if (d) ability.push({ id: k, name: skillName[k] || k, levels: d });
+      }
+      return { id: pk.id, level: pk.level, stats, ability };
+    });
+    return { level, rows };
+  },
+
   talentPlan(p) {
     const o = p || {};
     const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
