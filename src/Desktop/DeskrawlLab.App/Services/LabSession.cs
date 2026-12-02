@@ -21,6 +21,8 @@ public sealed class LabSession
     public int? CritHit { get; set; }
     public double? Stacks { get; set; }
     public int BrittleStacks { get; set; }
+    /// <summary>「这一次触发了什么」：传奇 id → 0/1。概率型增益必须由用户确认，绝不乘覆盖率。</summary>
+    public Dictionary<string, int> Triggers { get; } = new();
     public string BuffCombat { get; set; } = "";
     public string BuffUtil { get; set; } = "";
 
@@ -78,6 +80,7 @@ public sealed class LabSession
             ["critHit"] = CritHit,
             ["stacks"] = Stacks,
             ["brittleStacks"] = BrittleStacks,
+            ["triggers"] = Triggers.Count == 0 ? null : Triggers.ToDictionary(k => k.Key, v => (object)v.Value),
             ["buffs"] = new { combat = BuffCombat, util = BuffUtil }
         };
         foreach (var kv in Extras) if (kv.Value != null) p[kv.Key] = kv.Value;

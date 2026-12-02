@@ -1008,6 +1008,29 @@
     "symbol": "_singleDot"
    },
    "note": "Bleeding / Burn / HunterPoison 三个 DoT 的 CanCrit 均为 false，所以「这一发暴击」不放大持续部分。"
+  },
+  {
+   "id": "S12",
+   "area": "技能",
+   "claim": "「这一次触发了什么」通道：概率型额外伤害在单跳里取 0/1，由用户确认，不乘触发概率",
+   "ours": "singleShot 返回 triggers[]：只有真穿了那件传奇、且技能对得上才出现候选；active 为真时 total 单独列出，绝不并入 hz.total",
+   "truth": "烬心束带（1.2.0）：烈焰斩暴击时 60% 几率点燃 3 秒，每秒造成该次暴击伤害的 75% → 一次触发 = 这一发 × 2.25；60% 是概率，单跳红线禁止折算",
+   "grade": "官方",
+   "status": "aligned",
+   "probe": {
+    "expr": "(() => { const mk = (legs) => ({ classKey:'warrior', element:'physical', primaryType:'strength', legendaries:legs, skills:{}, talents:{}, gear:Object.assign({}, E.BASE_GEAR), enemy:{} }); const on = E.singleShot(mk(['cinderheart']),'w_flame',{states:{},critHit:1,triggers:{cinderheart:1}}); const off = E.singleShot(mk(['cinderheart']),'w_flame',{states:{},critHit:1,triggers:{cinderheart:0}}); return [Math.round(on.triggers[0].total / on.hz.total * 100) / 100, off.triggers[0].active ? 1 : 0, Math.round(on.hz.total - off.hz.total)]; })()",
+    "expect": [
+     2.25,
+     0,
+     0
+   ],
+    "note": "倍率 2.25（0.75×3 跳）、不勾则 inactive、且勾与不勾的「这一发」完全相同"
+   },
+   "site": {
+    "file": "deskrawl-damage-lab/engine.js",
+    "symbol": "_singleTriggers"
+   },
+   "note": "通道是为概率型/资源型/近敌型共用而建的；目前只接了烬心束带一件，另两件（真气层数、近敌数）仍需输入通道。"
   }
  ]
 }

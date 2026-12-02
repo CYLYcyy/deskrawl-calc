@@ -304,13 +304,49 @@ public partial class SingleShotView : UserControl
         MetaDot.Text = r.Dot != null && r.Dot.Total > 0
             ? $"另有持续 {Fmt(r.Dot.Total)}（{r.Dot.Dur:0} 秒内 {r.Dot.Ticks} 跳，不并入这一发）"
             : "";
+        RenderTriggers(r);
 
         ZoneList.ItemsSource = r.Zones;
         RenderPanel(r.Panel);
     }
 
-    private static string CritText(int? crit) => crit switch
+    /* 「这一次触发了什么」：候选由引擎给（只含真穿了、技能也对得上的），
+       这里只负责画勾选框并把用户的选择写回会话。绝不在这里算任何数。 */
+    private void RenderTriggers(CalcResultDto r)
     {
+        var list = r.Triggers ?? new List<TriggerDto>();
+        TriggerBox.Children.Clear();
+        TriggerCard.Visibility = list.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
+        if (list.Count == 0) return;
+
+        foreach (var t in list)
+        {
+            var cb = new CheckBox
+            {
+                Content = t.Name + (t.Active ? $"　+{Fmt(t.Total)}（{t.Dur:0} 秒内 {t.Ticks} 跳）" : ""),
+                IsChecked = _s.Triggers.TryGetValue(t.Id, out var v) ? v == 1 : false,
+                Margin = new Thickness(0, 2, 0, 0),
+                ToolTip = t.Why
+            };
+            var id = t.Id;
+            cb.Checked += (_, _) => { _s.Triggers[id] = 1; Recalc(); };
+            cb.Unchecked += (_, _) => { _s.Triggers[id] = 0; Recalc(); };
+            TriggerBox.Children.Add(cb);
+
+            if (!t.Active && !string.IsNullOrEmpty(t.Reason))
+            {
+                TriggerBox.Children.Add(new TextBlock
+                {
+                    Text = t.Reason,
+                    Style = (Style)FindResource("MutedText"),
+                    Margin = new Thickness(20, 0, 0, 2),
+                    TextWrapping = TextWrapping.Wrap
+                });
+            }
+        }
+    }
+
+    private static string CritText(int? crit) => crit switch    {
         1 => "这一发暴击",
         0 => "这一发未暴击",
         _ => "期望"

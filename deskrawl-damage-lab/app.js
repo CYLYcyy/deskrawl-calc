@@ -106,6 +106,7 @@
     singleSkill: '',      // 单跳看哪个技能（空 = 用第一个可用技能）
     singleStacks: null,   // 单跳静电层数覆盖（null = 自动推算）
     scopeMode: 'cycle',   // 计算口径：'cycle' 周期 / 'single' 单跳（持久化：刷新/分享后保持同一口径）
+triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}，由用户逐项确认（不乘概率）
     buffs: { combat: '', util: '' }, // 药水/附魔：战斗位与辅助位各一格（真源 data.js CONSUMABLES，1.2.0）
     gems: {},             // 宝石镶嵌 { [数字槽位]: [{ fam, lv }, ...] }，真源 GemData
     enemy: { hp: 2400000, baseHp: 2400000, armor: 0, mr: 0, count: 1, elite: true, distant: 5, vuln: 45, slow: 10, immob: 25, healthy: 20, injured: 20, critdr: 0, name: '区域首领 (L70)' },
@@ -139,7 +140,7 @@
 
   const PERSIST_KEYS = ['classKey', 'element', 'primaryType', 'gear', 'gearBuild', 'skills', 'talents', 'setId', 'setCount', 'runeSlots',
     'legendaries', 'minionId', 'minionLevel', 'minionReins', 'minionGearBuild', 'minionSynergy',
-    'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'singleMask', 'singleCrit', 'singleSkill', 'singleStacks', 'scopeMode',
+    'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'singleMask', 'singleCrit', 'singleSkill', 'singleStacks', 'scopeMode', 'triggers',
     'buffs', 'gems', 'enemy', 'encounter', 'diff', 'duration', 'gcd', 'preset', 'slot', 'decisions'];
 
   function snapshot() { return Store.normalize(Object.assign({}, state, { preset: state._preset })); }
@@ -2919,6 +2920,17 @@
       scheduleDraft();
       safeRun('单跳暴击', renderDamageSingle);
     });
+    /* 触发型额外伤害：勾选即「这一次确实触发」。粒度由引擎给的候选列表决定，
+       所以用事件委托而不是逐个绑定——候选会随技能/装备变化。 */
+    const tw = $('#dmTriggers');
+    if (tw) tw.addEventListener('change', ev => {
+      const el = ev.target;
+      if (!el || !el.dataset || !el.dataset.trig) return;
+      state.triggers = state.triggers || {};
+      state.triggers[el.dataset.trig] = el.checked ? 1 : 0;
+      scheduleDraft();
+      safeRun('触发勾选', renderDamageSingle);
+    });
   }
 
   function renderDamage() {
@@ -2979,7 +2991,8 @@
       r = E.singleShot(c, skillId, {
         states: hitStates(),
         critHit: (state.singleCrit != null && state.singleCrit >= 0) ? state.singleCrit : undefined,
-        stacks: state.singleStacks == null ? undefined : state.singleStacks
+        stacks: state.singleStacks == null ? undefined : state.singleStacks,
+        triggers: state.triggers || {}
       });
     } catch (e) { showError('单跳口径', e); return; }
     const ab = r.ab, agg = r.agg, hz = r.hz, stacks = r.stacks, stConf = r.states, untouched = r.untouched;
@@ -3008,8 +3021,20 @@
       ['暴击判定', state.singleCrit === 1 ? '这发暴击' : state.singleCrit === 0 ? '这发未暴击' : '暴击期望'],
       ...(r.dot && r.dot.total > 0
         ? [['附带持续伤害', fmt(r.dot.total) + '（' + r.dot.dur + ' 秒内 ' + r.dot.ticks + ' 跳，不并入这一发）']]
-        : [])
+        : []),
+      ...(r.triggers || []).filter(t => t.active).map(t => [t.name, fmt(t.total) + '（' + t.dur + ' 秒内 ' + t.ticks + ' 跳，触发型额外伤害，不并入这一发）'])
     ]);
+    /* 「这一次触发了什么」：只在真有这件传奇、技能也对得上时才出现整块，
+       避免没穿的人看到一排无关勾选。勾上就是用户确认这一次触发了。 */
+    const tWrap = $('#dmTriggers'), tBox = $('#dmTriggerBox');
+    if (tWrap && tBox) {
+      const list = r.triggers || [];
+      tWrap.style.display = list.length ? '' : 'none';
+      if (list.length) {
+        tBox.innerHTML = list.map(t => `<label class="fitem" title="${t.why}"><span>${t.name}</span><input type="checkbox" data-trig="${t.id}"${state.triggers && state.triggers[t.id] === 1 ? ' checked' : ''}></label>`).join('')
+          + (list.some(t => !t.active && t.reason) ? `<div class="note" style="grid-column:1/-1;font-size:10.5px">${list.filter(t => !t.active && t.reason).map(t => t.reason).join('；')}</div>` : '');
+      }
+    }
     renderZones(null, { zones: hz, box: '#dmZoneTable', hint: '#dmZoneHint', note: '#dmNote', mode: 'single' });
     const note = $('#dmNote');
     if (note) note.innerHTML =

@@ -45,7 +45,7 @@ const out = { version: D.VERSION, generatedAt: new Date().toISOString() };
 /* 已人工复核过的「文案级但确实有机制」的传奇：写清它到底卡在哪，
    免得每次跑报告都只丢一句「疑似影响伤害」而没人知道下一步。 */
 const WIRING = {
-  cinderheart: { cls: '缺概率通道', why: '烈焰斩暴击 60% 点燃 3 秒、每秒 75% 该次暴击伤害；缺「这次触发了没有」的 0/1 开关' },
+  cinderheart: { cls: '已接（触发通道）', why: '烈焰斩暴击 60% 点燃 3 秒、每秒 75% 该次暴击伤害；已走 singleShot 的 triggers 通道，由用户在界面上确认这一次是否触发' },
   thunderbrand: { cls: '单跳无影响', why: '神圣法球暴击后挂易伤，是命中之后的事，只影响周期覆盖率' },
   shatterfrost: { cls: '单跳无影响', why: '冰霜新星命中后挂碎霜 +25% 冰伤，对后续技能有效' },
   rimeguard: { cls: '防御向', why: '冻结时给目标麻木之寒（敌人打我们 -30%），不进我们的伤害链' },

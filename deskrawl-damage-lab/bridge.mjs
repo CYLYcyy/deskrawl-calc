@@ -526,7 +526,8 @@ const METHODS = {
     const r = E.singleShot(cfg, skillId, {
       states: o.states || undefined,
       critHit: (o.critHit === 0 || o.critHit === 1) ? o.critHit : undefined,
-      stacks: (o.stacks == null || o.stacks === '') ? undefined : Number(o.stacks)
+      stacks: (o.stacks == null || o.stacks === '') ? undefined : Number(o.stacks),
+      triggers: (o.triggers && typeof o.triggers === 'object') ? o.triggers : undefined
     });
     const parts = r.hz.parts || [];
     /* hitZones 的 zones 就是第一段的乘区链（z.list），多段技能按段返回 */
@@ -536,6 +537,7 @@ const METHODS = {
       hits: r.hz.hits,
       perHit: r.hz.perHit,
       dot: r.dot ? { total: r.dot.total, dur: r.dot.dur, ticks: r.dot.ticks, ele: r.dot.ele, canCrit: r.dot.canCrit, stacks: r.dot.stacks } : null,
+      triggers: (r.triggers || []).map(t => ({ id: t.id, name: t.name, why: t.why, active: !!t.active, reason: t.reason || '', total: t.total || 0, dur: t.dur, ticks: t.ticks, ele: t.ele })),
       cc: r.agg.cc,
       cd: r.agg.cd,
       weaponDamage: r.agg.weaponDamage,

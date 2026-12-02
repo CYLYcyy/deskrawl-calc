@@ -759,6 +759,34 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   })(), 'Bleeding/Burn/HunterPoison 的 CanCrit=false');
 }
 
+/* ---------- 22. 「这一次触发了什么」通道：概率取 0/1、只对得上技能才出现、绝不并入这一发 ---------- */
+{
+  const mkTrigger = (legs) => Object.assign(base(), {
+    classKey: 'warrior', element: 'physical', primaryType: 'strength',
+    legendaries: legs, skills: {}, talents: {}
+  });
+  const on = E.singleShot(mkTrigger(['cinderheart']), 'w_flame', { states: {}, critHit: 1, triggers: { cinderheart: 1 } });
+  const off = E.singleShot(mkTrigger(['cinderheart']), 'w_flame', { states: {}, critHit: 1, triggers: { cinderheart: 0 } });
+  const none = E.singleShot(mkTrigger([]), 'w_flame', { states: {}, critHit: 1, triggers: { cinderheart: 1 } });
+  const otherSkill = E.singleShot(mkTrigger(['cinderheart']), 'w_val', { states: {}, critHit: 1, triggers: { cinderheart: 1 } });
+  const noCrit = E.singleShot(mkTrigger(['cinderheart']), 'w_flame', { states: {}, critHit: 0, triggers: { cinderheart: 1 } });
+
+  ok('触发通道：勾了就产生额外伤害，且 = 这一发 × 2.25', (() => {
+    const t = on.triggers[0];
+    return on.triggers.length === 1 && t.active && Math.abs(t.total - on.hz.total * 2.25) < 1e-6;
+  })(), `这一发 ${Math.round(on.hz.total)} · 触发 ${Math.round(on.triggers[0].total)}`);
+  ok('触发通道：不勾就不产生（不乘 60% 概率）',
+    off.triggers.length === 1 && !off.triggers[0].active && off.triggers[0].total === 0,
+    `active=${off.triggers.length ? off.triggers[0].active : 'n/a'}`);
+  ok('触发通道：没穿那件装备就不出现', none.triggers.length === 0, `候选 ${none.triggers.length}`);
+  ok('触发通道：技能对不上就不出现', otherSkill.triggers.length === 0, `候选 ${otherSkill.triggers.length}`);
+  ok('触发通道：没暴击时给理由而不是给数',
+    noCrit.triggers.length === 1 && !noCrit.triggers[0].active && /暴击/.test(noCrit.triggers[0].reason),
+    noCrit.triggers.length ? noCrit.triggers[0].reason : '无候选');
+  ok('触发通道：额外伤害不并入这一发', Math.abs(on.hz.total - off.hz.total) < 1e-9,
+    `${Math.round(on.hz.total)} vs ${Math.round(off.hz.total)}`);
+}
+
 /* ---------- 输出 ---------- */
 const fail = P.filter(x => !x.pass);
 P.forEach(x => console.log((x.pass ? '  ok  ' : '  FAIL') + ' ' + x.name + (x.detail ? '  · ' + x.detail : '')));

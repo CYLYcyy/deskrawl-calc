@@ -177,6 +177,16 @@
                   </Grid>
                 </StackPanel>
               </Border>
+
+              <Border x:Name="TriggerCard" Background="{StaticResource Panel2}" CornerRadius="6" Padding="10" Margin="0,4,0,0"
+                      Visibility="Collapsed">
+                <StackPanel>
+                  <TextBlock Style="{StaticResource Cap}" Text="这一次触发了什么"/>
+                  <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,2,0,6"
+                             Text="只在你真有这件传奇、技能也对得上时出现。勾上 = 这一次确实触发；额外伤害单独列出，不并入这一发。"/>
+                  <StackPanel x:Name="TriggerBox"/>
+                </StackPanel>
+              </Border>
             </StackPanel>
           </Border>
         </StackPanel>

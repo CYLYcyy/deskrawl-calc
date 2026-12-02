@@ -615,6 +615,18 @@
       singleSkill: typeof (s.singleSkill != null ? s.singleSkill : s.ss) === 'string' ? String(s.singleSkill != null ? s.singleSkill : s.ss) : '',
       singleStacks: (s.singleStacks !== undefined ? s.singleStacks : s.st) == null ? null : int(s.singleStacks !== undefined ? s.singleStacks : s.st, 0, 0, 10),
       scopeMode: pick(s.scopeMode != null ? s.scopeMode : s.mo, ['cycle', 'single'], 'cycle'),
+      // 单跳「这一次触发了什么」：{传奇id: 0|1}。只收 0/1，键做长度限制，未知键交给引擎忽略
+      triggers: (function () {
+        const t = (s.triggers != null ? s.triggers : s.tg) || {};
+        const out = {};
+        if (t && typeof t === 'object' && !Array.isArray(t)) {
+          for (const k of Object.keys(t)) {
+            if (typeof k !== 'string' || !k.length || k.length > 40) continue;
+            out[k] = t[k] === 1 || t[k] === true ? 1 : 0;
+          }
+        }
+        return out;
+      })(),
       // 药水/附魔：战斗位与辅助位各一条 id，空串=不喝。未知 id 由引擎忽略，这里只做类型清洗
       buffs: (function () {
         const b = (s.buffs != null ? s.buffs : s.bf) || {};
@@ -641,7 +653,7 @@
     setId: 'si', setCount: 'sc', legendaries: 'lg', minionId: 'mi', minionLevel: 'ml',
     minionReins: 'mr', minionGearBuild: 'm13', minionSynergy: 'mSyn',
     electroStacks: 'es', encounter: 'ec', brittleStacks: 'bs', brittleZone: 'bz', reckoningStacks: 'rk', gems: 'gm', singleMask: 'sm', singleCrit: 'sk',
-    singleSkill: 'ss', singleStacks: 'st', scopeMode: 'mo', buffs: 'bf',
+    singleSkill: 'ss', singleStacks: 'st', scopeMode: 'mo', buffs: 'bf', triggers: 'tg',
     gearBuild: 'gb', runeSlots: 'rs',
     enemy: 'en', diff: 'df', duration: 'du', gcd: 'gc', preset: 'pr', slot: 'sl', decisions: 'dj'
   };

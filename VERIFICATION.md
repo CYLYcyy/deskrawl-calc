@@ -3,7 +3,7 @@
 > 这份文件由 `node deskrawl-damage-lab/agent/tools/reconcile.mjs --write` 生成，**不要手改**。
 > 真相源是 `deskrawl-damage-lab/agent/truth/claims.json`；改判定请改那个 JSON 再重跑。
 
-最后核对：2026-12-02　|　共 67 条：✅ 一致 59　⚠️ 冲突 1　❌ 缺口 4　❔ 未验证 3
+最后核对：2026-12-02　|　共 68 条：✅ 一致 60　⚠️ 冲突 1　❌ 缺口 4　❔ 未验证 3
 
 **证据等级**：官方 > 逆向 SO 直出 > 社区数据库 > 推断 > 未验证。标「推断」的数字可能对，但不要对外当结论。
 
@@ -78,6 +78,7 @@
 | D05 | 状态施加 | 技能挂什么状态、几率多少、一次挂几层，都由该技能自己的 ApplyStatusEffectEffect 决定；10 级几率 = Base + 9 × PerLevel | [object Object] | data.js 里 w_val.vuln = {chance:20,dur:3}、h_trap.dot = {stacks:3}、h_poison.dot = {stacks:1}、h_venom.dot = {stacks:2} | AbilityData._managedRefs → ApplyStatusEffectEffect{StatusEffect.pathID, Chance, Stacks}；66400=Vulnerable(3s,max1)、66367=HunterPoison、66326=Bleeding | 逆向SO | ✅ | ✓ | 3 |
 | E06 | 敌方血量 | 同一只世界首领在不同难度下的血量系数（普通 0.5/0.55、噩梦 3.0/3.3、地狱 20/22） | [object Object] | MapData 难度系数表 | 逆向推断（MapData 数值），无血条实测 | 推断 | ❔ |  |  |
 | S11 | 技能 | 单跳的持续伤害分量：按施加层数线性，且不并进「这一发」 | [object Object] | singleShot 额外返回 dot.total（本次施放挂上的那段 DoT 全部跳完的总量），与 hz.total 分开显示 | HunterPoison 66367 每跳 1.0 倍武器伤害 / 每 2 秒一跳 / 持续 6 秒 = 单层 300%；施放层数 毒液射击 1、毒液弩矢 2、毒陷阱 3（SO ApplyStatusEffectEffect.Stacks） | 逆向SO | ✅ | ✓ | [3] |
+| S12 | 技能 | 「这一次触发了什么」通道：概率型额外伤害在单跳里取 0/1，由用户确认，不乘触发概率 | [object Object] | singleShot 返回 triggers[]：只有真穿了那件传奇、且技能对得上才出现候选；active 为真时 total 单独列出，绝不并入 hz.total | 烬心束带（1.2.0）：烈焰斩暴击时 60% 几率点燃 3 秒，每秒造成该次暴击伤害的 75% → 一次触发 = 这一发 × 2.25；60% 是概率，单跳红线禁止折算 | 官方 | ✅ | ✓ | [2.25,0,0] |
 
 ## 逐条说明（只列有话说得清的）
 
@@ -109,6 +110,7 @@
 - **D05**（状态施加）：实测：英勇打击挂 Vulnerable 10%+1%/级 → 10 级 20%；血刃/裂血挂 Bleeding Stacks 1；猎人三技能挂 HunterPoison Stacks 1/2/3、几率 20%+1%/级、82%+2%/级、100%
 - **E06**（敌方血量）：进本看一次血条总量即可定。难度系数取错会让「打几下能死」和战斗时长偏差，但不影响单跳伤害。
 - **S11**（技能）：Bleeding / Burn / HunterPoison 三个 DoT 的 CanCrit 均为 false，所以「这一发暴击」不放大持续部分。
+- **S12**（技能）：通道是为概率型/资源型/近敌型共用而建的；目前只接了烬心束带一件，另两件（真气层数、近敌数）仍需输入通道。
 
 ## 这份表怎么用
 

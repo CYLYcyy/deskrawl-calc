@@ -2070,6 +2070,11 @@ tr:hover td{background:rgba(201,162,77,.045)}
                 <label class="fitem"><span>燃烧</span><input type="checkbox" id="hsBurn" checked></label>
               </div>
               <div class="note" style="margin-top:8px;font-size:10.5px">脆裂层数与归属见下方「目标状态 · 脆裂」；静电层数见上方。<b>默认全勾只是上限参照</b>，实战请按当时情况取消不成立的状态。</div>
+              <div id="dmTriggers" style="display:none;margin-top:10px">
+                <div class="grouphead">这一次触发了什么 <span class="badge single">概率取 0/1，不乘覆盖率</span></div>
+                <div class="note" style="margin:5px 0 8px;font-size:10.5px">只在你身上真有这件传奇、且当前技能对得上时才出现。勾上=这一次确实触发（按你在游戏里看到的），额外伤害单独列出，<b>不并入「这一发」</b>。</div>
+                <div class="fgrid narrow" id="dmTriggerBox"></div>
+              </div>
             </div>
             <details class="advbox">
               <summary>高级参数 · 脆裂层数 / 清算锤层数（多数构筑为 0，不影响常规单跳）</summary>

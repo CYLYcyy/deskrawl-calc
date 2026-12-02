@@ -1576,6 +1576,43 @@ window.Engine = (function () {
   /* 这一发附带的持续伤害（只算「本次施放会挂上的那段 DoT 全部跳完」的总量）。
      单独返回、不并入 hz.total：飘字是一跳一跳出来的，把 6 秒的血全塞进「这一发」
      会让人以为一次打出那么多。界面必须分开显示。 */
+  /* 「这一次触发了什么」统一通道。
+     概率型（暴击后 60% 点燃）、资源型（真气层数）、近敌型（半径内敌人数）都从这里出，
+     免得每件传奇各自长一套 UI。三条铁律：
+       1) 概率在单跳里取 0/1，由用户在界面上确认，绝不乘覆盖率；
+       2) 触发产生的是「这一发之外的额外伤害」，与技能自带 DoT 分开报，不并入 hz.total；
+       3) 只有真的穿了那件装备、且技能对得上，才出现在候选里（否则不显示，避免噪音）。 */
+  const TRIGGERS = {
+    cinderheart: {
+      name: '烬心束带 · 烈焰斩地火',
+      leg: 'cinderheart', skill: 'w_flame', needs: 'crit',
+      why: '烈焰斩暴击时点燃地面（1.2.0：60% 几率），3 秒内每秒造成该次暴击伤害的 75%',
+      dur: 3, ticks: 3, ele: 'fire',
+      total: hz => hz.total * 0.75 * 3
+    }
+  };
+
+  function _singleTriggers(cfg, ab, hz, prep, opts) {
+    const out = [];
+    const want = (opts && opts.triggers) || {};
+    const legs = (cfg && Array.isArray(cfg.legendaries)) ? cfg.legendaries : [];
+    for (const id in TRIGGERS) {
+      const t = TRIGGERS[id];
+      if (legs.indexOf(t.leg) < 0) continue;
+      if (ab.id !== t.skill) continue;
+      const critOk = prep.critHit === 1;
+      const fired = want[id] === 1 && critOk;
+      out.push({
+        id: id, name: t.name, why: t.why,
+        active: fired,
+        reason: fired ? '' : (prep.critHit == null ? '这次暴击与否还没确认' : (!critOk ? '这次没有暴击，触发不了' : '你还没确认这一次触发了')),
+        dur: t.dur, ticks: t.ticks, ele: t.ele,
+        total: fired ? t.total(hz) : 0
+      });
+    }
+    return out;
+  }
+
   function _singleDot(agg, ab, ctx) {
     const d = ab.dot;
     if (!d) return null;
@@ -1595,7 +1632,11 @@ window.Engine = (function () {
     if (!ab) { for (const k in CLASSES) { ab = _singleFind(CLASSES[k], skillId); if (ab) break; } }
     if (!ab) throw new Error('singleShot: 未知技能 ' + skillId);
     const hz = hitZones(prep.agg, ab, prep.ctx);
-    return Object.assign({ ab: ab, hz: hz, dot: _singleDot(prep.agg, ab, prep.ctx) }, prep);
+    return Object.assign({
+      ab: ab, hz: hz,
+      dot: _singleDot(prep.agg, ab, prep.ctx),
+      triggers: _singleTriggers(cfg, ab, hz, prep, o)
+    }, prep);
   }
 
   /* 同一套状态口径跑遍该职业全部技能（「全技能单发」表用；只做一次 aggregate） */
@@ -1608,11 +1649,13 @@ window.Engine = (function () {
       (c[g] || []).forEach(ab => {
         const hz = hitZones(prep.agg, ab, prep.ctx);
         const dt = _singleDot(prep.agg, ab, prep.ctx);
+        const tg = _singleTriggers(cfg, ab, hz, prep, o).filter(x => x.active);
         rows.push({
           id: ab.id, name: ab.name, group: g, type: ab.type || g.slice(0, -1),
           ele: ab.ele, mana: ab.mana || 0, cd: ab.cd || 0,
           total: hz.total, hits: hz.hits, perHit: hz.perHit,
           dot: dt ? dt.total : 0, dotDur: dt ? dt.dur : 0,
+          trigger: tg.reduce((a, x) => a + x.total, 0),
           pct: (hz.parts && hz.parts.length) ? hz.parts[0].pct : 0
         });
       });

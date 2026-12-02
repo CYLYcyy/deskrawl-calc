@@ -123,6 +123,22 @@ public sealed class CalcResultDto
     public List<PartDto> Parts { get; set; } = new();
     public PanelDto? Panel { get; set; }
     public DotDto? Dot { get; set; }
+    public List<TriggerDto> Triggers { get; set; } = new();
+}
+
+/* 「这一次触发了什么」：概率型额外伤害。active=false 表示候选存在但这次没触发
+   （或用户还没确认），界面必须把 reason 原样显示出来，不能默默按 0 算。 */
+public sealed class TriggerDto
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Why { get; set; } = "";
+    public bool Active { get; set; }
+    public string Reason { get; set; } = "";
+    public double Total { get; set; }
+    public double Dur { get; set; }
+    public int Ticks { get; set; }
+    public string? Ele { get; set; }
 }
 
 public sealed class DotDto
