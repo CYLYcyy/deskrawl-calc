@@ -3,7 +3,7 @@
 > 这份文件由 `node deskrawl-damage-lab/agent/tools/reconcile.mjs --write` 生成，**不要手改**。
 > 真相源是 `deskrawl-damage-lab/agent/truth/claims.json`；改判定请改那个 JSON 再重跑。
 
-最后核对：2026-12-02　|　共 35 条：✅ 一致 22　⚠️ 冲突 3　❌ 缺口 6　❔ 未验证 4
+最后核对：2026-12-02　|　共 52 条：✅ 一致 39　⚠️ 冲突 3　❌ 缺口 6　❔ 未验证 4
 
 **证据等级**：官方 > 逆向 SO 直出 > 社区数据库 > 推断 > 未验证。标「推断」的数字可能对，但不要对外当结论。
 
@@ -46,6 +46,23 @@
 | P01 | 药水附魔 | 1.2.0 附魔 3 种 + 药剂 11 种，进计算的是 11 条 | CONSUMABLES 14 条，11 条进计算 | 逆向 SO：ItemData Type=2 & BuffCategory=1 共 14 条 | 逆向SO | ✅ | ✓ | 14 |
 | P02 | 药水附魔 | 附魔「狩猎」= 对精英 +70%（不是全伤） | ench_hunt → vs.elite 70 | 逆向 SO：Stat 32（DamageVsElite）× 0.7 | 逆向SO | ✅ | ✓ | 70 |
 | M01 | 桌面端 | 执行层的数字必须来自引擎，UI 不许有公式 | 单跳/全技能/装备/天赋都走 bridge → engine；但 RunesView 里重算了一遍符文成长 | ARCHITECTURE-DECISIONS.md 的 M2 验收 | 推断 | ❌ |  |  |
+| Z04 | 乘区骨架 | 带直接倍率的技能全部有等级成长（perLevel 是数字），不存在「只有 10 级值、加点不涨」的死技能 | data.js 里每个 pct>0 的技能都写了 perLevel | 逆向 docs/04：技能倍率随等级线性，10 级为面板基准 | 逆向SO | ✅ | ✓ | 44/0 |
+| W01 | 武器 | 武器伤害是三态字段：null/0 = 未填（按 面板DPS÷速度 兜底），>0 = 确定白字 | engine.js 里 weaponDamage>0 才用，否则 dps/max(0.2,speed) | CONTRIBUTING.md §91-92 已定：0 必须当未填清成 null，否则整站 DPS 归零 | 推断 | ✅ | ✓ | 200/200/268 |
+| C06 | 主属性 | 主属性按职业取：战士力量 / 法师智力 / 猎人敏捷 / 武僧敏捷 | D.CLASSES[k].stat 单向决定 attrOf 读哪个池 | 官方职业页 + 存档 AllocatedTalents 交叉验证 | 官方 | ✅ | ✓ | str,int,dex,dex |
+| R02 | 符文 | 符文套装效果只能由六槽符文逐件统计触发，cfg.setId/setCount 不得直接套效果 | runes.js applyRuneSets 按 SETS 统计件数；aggregate 不看 setId/setCount | 禁区清单第 3 条（踩过的坑：两个可写入口） | 推断 | ✅ | ✓ | 1111 |
+| T01 | 天赋 | 四职业各 9 层天赋，节点数 40/41/40/41 | data.js CLASSES[k].talents | 逆向 TalentData 全量导出 | 逆向SO | ✅ | ✓ | 9/40,9/41,9/40,9/41 |
+| T02 | 天赋 | 未接线（不参与伤害链）的天赋节点都显式带 {def:1} 标记，不是遗漏 | data.js 未接线节点全部 mods.def = 1；applyTalent 的 TALENT_KEYS 不含 def | 逆向 162 条天赋映射逐条落定；def 是数据层自述 | 逆向SO | ✅ | ✓ | 0/162 |
+| G04 | 知识库覆盖 | 四职业共 56 个技能，其中 44 个带直接伤害倍率，12 个是纯 buff/召唤 | data.js 全量；coverage.mjs 每次重算 | 逆向 AbilityData 技能表 | 逆向SO | ✅ | ✓ | 56/44 |
+| G05 | 知识库覆盖 | 符文 241 枚、套装 20 套 | runes.js RUNES / SETS 全量 | 逆向 SO 计数一致（旧文档 199/13 已过期） | 逆向SO | ✅ | ✓ | 241/20 |
+| G06 | 知识库覆盖 | 药水/附魔 14 条 = 附魔 3（48h）+ 药剂 11（1h） | data.js CONSUMABLES | 逆向 SO：ItemData Type=2 & BuffCategory=1 共 14 条 | 逆向SO | ✅ | ✓ | 14/3/11/true/true |
+| G07 | 知识库覆盖 | 传奇 75 件（旧文档 64 件已过期） | data.js LEGENDARIES | 逆向 SO + 1.2.0 公告新增 5 件 | 逆向SO | ✅ | ✓ | 75 |
+| G08 | 知识库覆盖 | 敌方档位 6 档（小怪/精英/首领/世界首领/利维坦/秘境） | data.js ENEMIES | 逆向 MapData + Enemy 表 | 逆向SO | ✅ | ✓ | 6 |
+| A04 | 减伤 | 四条上限：暴击率 85 / CDR 80 / 减伤 90 / 蓝耗 85 / 闪避 85 | MECHANICS.caps 在 aggregate 末尾统一钳制 | 逆向 08 §13.3 逐项 + StatCap.GetCap 实证 | 逆向SO | ✅ | ✓ | 85/80/90/85/85 |
+| Z05 | 乘区骨架 | 多目标不把单次伤害乘目标数：AOE 技能面对 N 个敌人，这一发的 total 与 1 个敌人相同 | enemy.count 只进 ctx，乘区链里没有 count 因子（多目标走 flags.multiTarget） | 禁区清单第 9 条：把「多目标」存成 hits 会对 AOE 双计数；官方 04 §6 无 count 乘区 | 逆向SO | ✅ | ✓ | 1 |
+| Z06 | 乘区骨架 | 段数口径闭合：total == perHit × hits（8 段技能两数相乘必须回到 total） | hitZones 里 perHit = total/hits | 官方 04 §6：多段技能每段独立结算，合计为段数×单段 | 逆向SO | ✅ | ✓ | 1 |
+| S07 | 技能 | 技能等级的唯一入口是 cfg.skillLevels；cfg.skills 是「装配哪几个技能」的槽位，两者不可混用 | engine.js 470 行读 cfg.skills.basic/strong/special1/special2 选技能；等级读 cfg.skillLevels[id] | 逆向：技能等级来自 AbilityData 的等级表，装配槽位来自玩家选择，是两件事 | 逆向SO | ✅ | ✓ | 11 |
+| Z07 | 状态/易伤 | 易伤是独立乘区 ×1.30，不与元素/全伤同池加算 | takenMultiplier 默认相乘：vulnerable 0→1 时 total 恰好 ×1.3 | 用户 2026-11-21 游戏内裁决 + 逆向 VulnerableBehavior | 逆向SO | ✅ | ✓ | 1.300 |
+| G09 | 知识库覆盖 | 仆从 39 种、宝石 7 级（粗糙的 → 无瑕的） | data.js MINIONS / GEMS.GRADES | 逆向 SO MinionData 与宝石等级表 | 逆向SO | ✅ | ✓ | 39/7 |
 
 ## 逐条说明（只列有话说得清的）
 
@@ -64,6 +81,10 @@
 - **G01**（知识库覆盖）：7 件：无尽流之器、霜卫之踏、终斩印戒、噬魂肩甲、烬心束带、碎霜护手、雷印手套。要用户指认在用哪几件，否则优先级不明。
 - **E03**（敌方）：旧值 9.9M 用错了基数（把秘境的 40,000 当成世界首领基数），低估 3.73×。一次进本看血条就能定论。
 - **M01**（桌面端）：RunesView.xaml.cs:183/191 是漂移实物证据，真源在 engine.js:345。
+- **Z04**（乘区骨架）：这条防的是「新增技能忘写 perLevel → 加点不涨伤害」这类静默退化。每级具体增量未逐条对真源。
+- **W01**（武器）：三态是从「刷新归零」那次事故倒推出来的工程约束，游戏里是否真有「未填」状态无真源。
+- **T02**（天赋）：这条防的是「加了新天赋忘了写 def，于是静默不生效」——bad 必须恒为 0。
+- **S07**（技能）：把等级写进 cfg.skills 会被静默忽略（本探针就是在防这个）。
 
 ## 这份表怎么用
 

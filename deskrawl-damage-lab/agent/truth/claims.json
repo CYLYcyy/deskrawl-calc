@@ -1,223 +1,673 @@
 {
   "meta": {
     "note": "这条 JSON 是「算法 vs 游戏事实」的唯一对账表。每个 claim 一条：ours 是我们怎么算的、truth 是游戏事实（或最佳可得证据）、grade 是证据等级、status 是当前状态。带 probe 的条目会被 reconcile.mjs 真的跑一遍引擎来核对，不是手抄。",
-    "grades": ["官方", "逆向SO", "社区", "推断", "未验证"],
-    "statuses": ["aligned", "conflict", "gap", "unverified"],
-    "lastReview": "2026-12-02"
+    "grades": [
+      "官方",
+      "逆向SO",
+      "社区",
+      "推断",
+      "未验证"
+    ],
+    "statuses": [
+      "aligned",
+      "conflict",
+      "gap",
+      "unverified"
+    ],
+    "lastReview": "2026-12-02",
+    "updated": "2026-12-02"
   },
   "claims": [
     {
-      "id": "Z01", "area": "乘区骨架", "claim": "十个乘区连乘：base × ability × attr × element × crit × vs × type × abilityMod × taken × mitigation",
-      "ours": "engine.js hitZones/zoneSet 按此顺序连乘", "truth": "官方文档 04 §3 逐步表同结构",
-      "grade": "逆向SO", "status": "aligned",
-      "probe": { "expr": "D.MECHANICS.zones.order.join('>')", "expect": "base>ability>attr>element>crit>vs>type>abilityMod>taken>mitigation" }
+      "id": "Z01",
+      "area": "乘区骨架",
+      "claim": "十个乘区连乘：base × ability × attr × element × crit × vs × type × abilityMod × taken × mitigation",
+      "ours": "engine.js hitZones/zoneSet 按此顺序连乘",
+      "truth": "官方文档 04 §3 逐步表同结构",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.MECHANICS.zones.order.join('>')",
+        "expect": "base>ability>attr>element>crit>vs>type>abilityMod>taken>mitigation"
+      }
     },
     {
-      "id": "Z02", "area": "乘区骨架", "claim": "全伤 INC 与元素 INC 同池加算（不独立成区）",
-      "ours": "element 区 = 1 + all + ele", "truth": "用户 2026-11-21 裁决（旧仓库 game-mechanics.md:52）",
-      "grade": "官方", "status": "aligned",
-      "probe": { "expr": "D.MECHANICS.zones.allDamage", "expect": "additive" }
+      "id": "Z02",
+      "area": "乘区骨架",
+      "claim": "全伤 INC 与元素 INC 同池加算（不独立成区）",
+      "ours": "element 区 = 1 + all + ele",
+      "truth": "用户 2026-11-21 裁决（旧仓库 game-mechanics.md:52）",
+      "grade": "官方",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.MECHANICS.zones.allDamage",
+        "expect": "additive"
+      }
     },
     {
-      "id": "Z03", "area": "乘区骨架", "claim": "普攻/强力/特殊三类技能 INC 各自独立成区（不相乘、不合并）",
-      "ours": "type 区只取当前技能所属类型", "truth": "逆向文档 04 §3 + 社区",
-      "grade": "逆向SO", "status": "aligned",
-      "probe": { "expr": "D.MECHANICS.zones.type", "expect": "separate" }
+      "id": "Z03",
+      "area": "乘区骨架",
+      "claim": "普攻/强力/特殊三类技能 INC 各自独立成区（不相乘、不合并）",
+      "ours": "type 区只取当前技能所属类型",
+      "truth": "逆向文档 04 §3 + 社区",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.MECHANICS.zones.type",
+        "expect": "separate"
+      }
     },
     {
-      "id": "C01", "area": "主属性", "claim": "主属性乘区 = 1 + 主属性/100",
-      "ours": "engine.js attrOf 同式", "truth": "deskrawl.tools/stats + 逆向 04",
-      "grade": "社区", "status": "aligned",
-      "probe": { "expr": "1 + 616 / 100", "expect": 7.16, "tol": 1e-9 }
+      "id": "C01",
+      "area": "主属性",
+      "claim": "主属性乘区 = 1 + 主属性/100",
+      "ours": "engine.js attrOf 同式",
+      "truth": "deskrawl.tools/stats + 逆向 04",
+      "grade": "社区",
+      "status": "aligned",
+      "probe": {
+        "expr": "1 + 616 / 100",
+        "expect": 7.16,
+        "tol": 1e-9
+      }
     },
     {
-      "id": "C02", "area": "暴击", "claim": "基础暴击伤害 150%，即暴击超额部分 0.5",
-      "ours": "crit 区 = 1 + C×(0.5+CD)，CD 为额外暴伤", "truth": "150% 基础暴伤",
-      "grade": "社区", "status": "aligned",
-      "probe": { "expr": "E.BASE_GEAR.cd", "expect": 150, "tol": 1e-9, "note": "BASE_GEAR 里存的是百分数 150" }
+      "id": "C02",
+      "area": "暴击",
+      "claim": "基础暴击伤害 150%，即暴击超额部分 0.5",
+      "ours": "crit 区 = 1 + C×(0.5+CD)，CD 为额外暴伤",
+      "truth": "150% 基础暴伤",
+      "grade": "社区",
+      "status": "aligned",
+      "probe": {
+        "expr": "E.BASE_GEAR.cd",
+        "expect": 150,
+        "tol": 1e-9,
+        "note": "BASE_GEAR 里存的是百分数 150"
+      }
     },
     {
-      "id": "C03", "area": "暴击", "claim": "暴击率上限 85%",
-      "ours": "critChance 里 Math.min(caps.cc, …)", "truth": "逆向文档 08 §13.3 逐项给 0.85",
-      "grade": "逆向SO", "status": "aligned",
-      "probe": { "expr": "D.MECHANICS.caps.cc", "expect": 85 }
+      "id": "C03",
+      "area": "暴击",
+      "claim": "暴击率上限 85%",
+      "ours": "critChance 里 Math.min(caps.cc, …)",
+      "truth": "逆向文档 08 §13.3 逐项给 0.85",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.MECHANICS.caps.cc",
+        "expect": 85
+      }
     },
     {
-      "id": "C04", "area": "暴击", "claim": "CDR / 减伤 / 蓝耗 / 闪避上限：80 / 90 / 85 / 85",
-      "ours": "caps.cdr/dr/costRed/dodge", "truth": "逆向 08 §13.3（补丁后数值级）",
-      "grade": "逆向SO", "status": "aligned",
-      "probe": { "expr": "D.MECHANICS.caps.cdr + '/' + D.MECHANICS.caps.dr + '/' + D.MECHANICS.caps.costRed + '/' + D.MECHANICS.caps.dodge", "expect": "80/90/85/85" }
+      "id": "C04",
+      "area": "暴击",
+      "claim": "CDR / 减伤 / 蓝耗 / 闪避上限：80 / 90 / 85 / 85",
+      "ours": "caps.cdr/dr/costRed/dodge",
+      "truth": "逆向 08 §13.3（补丁后数值级）",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.MECHANICS.caps.cdr + '/' + D.MECHANICS.caps.dr + '/' + D.MECHANICS.caps.costRed + '/' + D.MECHANICS.caps.dodge",
+        "expect": "80/90/85/85"
+      }
     },
     {
-      "id": "C05", "area": "暴击", "claim": "直击的暴击段是否吃「目标暴伤减免」",
-      "ours": "直击不吃；只有 DoT 段乘 (1-clamp01(目标 Final(60)))", "truth": "官方文档 04:177-184 直击段无此步，04:287 只对 DoT 写",
-      "grade": "逆向SO", "status": "conflict",
+      "id": "C05",
+      "area": "暴击",
+      "claim": "直击的暴击段是否吃「目标暴伤减免」",
+      "ours": "直击不吃；只有 DoT 段乘 (1-clamp01(目标 Final(60)))",
+      "truth": "官方文档 04:177-184 直击段无此步，04:287 只对 DoT 写",
+      "grade": "逆向SO",
+      "status": "conflict",
       "note": "若直击也吃，目标暴伤减免 20% 时暴击单跳低约 16%。需要一次实测：同一发技能打「有暴伤减免的怪」与「没有的怪」，看暴击/白字比值是否相同。"
     },
     {
-      "id": "V01", "area": "状态/易伤", "claim": "易伤内置 +30%，对所有组分、按覆盖率计入独立乘区",
-      "ours": "takenMultiplier 里 vuln = 30% × vulnerable", "truth": "30%；独立乘区（用户 2026-11-21 裁决）",
-      "grade": "官方", "status": "aligned",
-      "probe": { "expr": "D.MECHANICS.status.vulnerable.taken", "expect": 30 }
+      "id": "V01",
+      "area": "状态/易伤",
+      "claim": "易伤内置 +30%，对所有组分、按覆盖率计入独立乘区",
+      "ours": "takenMultiplier 里 vuln = 30% × vulnerable",
+      "truth": "30%；独立乘区（用户 2026-11-21 裁决）",
+      "grade": "官方",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.MECHANICS.status.vulnerable.taken",
+        "expect": 30
+      }
     },
     {
-      "id": "V02", "area": "状态/易伤", "claim": "易伤持续 3 秒",
-      "ours": "MECHANICS.status.vulnerable.dur = 3", "truth": "逆向 SO：Vulnerable MaxStacks=1 / Duration 3 / Stackable=false",
-      "grade": "逆向SO", "status": "aligned",
-      "probe": { "expr": "D.MECHANICS.status.vulnerable.dur", "expect": 3 }
+      "id": "V02",
+      "area": "状态/易伤",
+      "claim": "易伤持续 3 秒",
+      "ours": "MECHANICS.status.vulnerable.dur = 3",
+      "truth": "逆向 SO：Vulnerable MaxStacks=1 / Duration 3 / Stackable=false",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.MECHANICS.status.vulnerable.dur",
+        "expect": 3
+      }
     },
     {
-      "id": "V03", "area": "状态/易伤", "claim": "「易伤 × 静电」是相乘，不是同池加算",
-      "ours": "默认相乘：(1+vuln)×(1+elec)×(1+brittle)；additive 可一键切换", "truth": "用户 2026-11-21 木桩实测裁决（各归独立乘区）+ 两种不同 Behavior",
-      "grade": "官方", "status": "aligned",
-      "probe": { "expr": "D.MECHANICS.zones.taken", "expect": "multiplicative" }
+      "id": "V03",
+      "area": "状态/易伤",
+      "claim": "「易伤 × 静电」是相乘，不是同池加算",
+      "ours": "默认相乘：(1+vuln)×(1+elec)×(1+brittle)；additive 可一键切换",
+      "truth": "用户 2026-11-21 木桩实测裁决（各归独立乘区）+ 两种不同 Behavior",
+      "grade": "官方",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.MECHANICS.zones.taken",
+        "expect": "multiplicative"
+      }
     },
     {
-      "id": "E01", "area": "状态/静电", "claim": "静电每层 +10%（仅闪电），最多 10 层，持续 4 秒",
-      "ours": "MECHANICS.status.electrostatic.perStack = 10 / max 10 / dur 4", "truth": "逆向 SO：StaticElectricity AmplificationPercent = 0.10000000149011612，MaxStacks 10，Duration 4",
-      "grade": "逆向SO", "status": "aligned",
-      "probe": { "expr": "D.MECHANICS.status.electrostatic.perStack + '/' + D.MECHANICS.status.electrostatic.max", "expect": "10/10" },
+      "id": "E01",
+      "area": "状态/静电",
+      "claim": "静电每层 +10%（仅闪电），最多 10 层，持续 4 秒",
+      "ours": "MECHANICS.status.electrostatic.perStack = 10 / max 10 / dur 4",
+      "truth": "逆向 SO：StaticElectricity AmplificationPercent = 0.10000000149011612，MaxStacks 10，Duration 4",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.MECHANICS.status.electrostatic.perStack + '/' + D.MECHANICS.status.electrostatic.max",
+        "expect": "10/10"
+      },
       "note": "层内线性加算（1+0.10×层数），不是 1.1^层数；跨通道与易伤相乘。用户 2026-12-02 确认采信真源，旧 5%/6.6% 推断已删除。"
     },
     {
-      "id": "B01", "area": "状态/脆裂", "claim": "脆裂本身无伤害行为；+5%/层来自传奇戒指，进暴伤池",
-      "ours": "brittle.perStackCD = 5，默认 brittleZone='crit'", "truth": "逆向 SO：Brittle Behaviors=[]，MaxStacks=100；LegendaryRing8CritDamage.ConditionalCritDamage → 暴伤 +0.05×层",
-      "grade": "逆向SO", "status": "conflict",
-      "probe": { "expr": "D.MECHANICS.status.brittle.perStackCD + '/' + D.MECHANICS.status.brittle.max", "expect": "5/100" },
+      "id": "B01",
+      "area": "状态/脆裂",
+      "claim": "脆裂本身无伤害行为；+5%/层来自传奇戒指，进暴伤池",
+      "ours": "brittle.perStackCD = 5，默认 brittleZone='crit'",
+      "truth": "逆向 SO：Brittle Behaviors=[]，MaxStacks=100；LegendaryRing8CritDamage.ConditionalCritDamage → 暴伤 +0.05×层",
+      "grade": "逆向SO",
+      "status": "conflict",
+      "probe": {
+        "expr": "D.MECHANICS.status.brittle.perStackCD + '/' + D.MECHANICS.status.brittle.max",
+        "expect": "5/100"
+      },
       "note": "逆向文档 04:402-406 另说「Player+0x370 无聚合读点，该特效可能不生效」。若属实，我们的 5%/层 是虚高。验法：摘/戴那枚戒指，打满层数比较暴击与非暴击飘字。"
     },
     {
-      "id": "A01", "area": "减伤", "claim": "护甲/魔抗减免 = R / (R + 50 × max(1, 攻击方等级))",
-      "ours": "mitigation() 用 ctx.attackerLevel 作分母等级", "truth": "逆向文档 04 §6.2.4",
-      "grade": "逆向SO", "status": "aligned",
-      "probe": { "expr": "D.MECHANICS.playerLevel", "expect": 70 }
+      "id": "A01",
+      "area": "减伤",
+      "claim": "护甲/魔抗减免 = R / (R + 50 × max(1, 攻击方等级))",
+      "ours": "mitigation() 用 ctx.attackerLevel 作分母等级",
+      "truth": "逆向文档 04 §6.2.4",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.MECHANICS.playerLevel",
+        "expect": 70
+      }
     },
     {
-      "id": "A02", "area": "减伤", "claim": "元素减伤 / 全局减伤 / 最终减伤 66（这三层减伤）",
-      "ours": "【完全未建模】engine.js 算了 takenDR 但无人读取", "truth": "逆向 08 里是三段独立减伤，目标 50% 元素 + 30% 全局时",
-      "grade": "逆向SO", "status": "gap",
+      "id": "A02",
+      "area": "减伤",
+      "claim": "元素减伤 / 全局减伤 / 最终减伤 66（这三层减伤）",
+      "ours": "【完全未建模】engine.js 算了 takenDR 但无人读取",
+      "truth": "逆向 08 里是三段独立减伤，目标 50% 元素 + 30% 全局时",
+      "grade": "逆向SO",
+      "status": "gap",
       "note": "不建模会让「打高抗怪」高估最多 2.86 倍（50%元素+30%全局）。优先级高。"
     },
     {
-      "id": "A03", "area": "减伤", "claim": "最终伤害截断（整数）+ 最低伤害保底 1",
-      "ours": "【未建模】不 trunc、无保底", "truth": "逆向 08 §14.3：保底 1（旧文档写 0，补丁后改 1）",
-      "grade": "逆向SO", "status": "gap",
+      "id": "A03",
+      "area": "减伤",
+      "claim": "最终伤害截断（整数）+ 最低伤害保底 1",
+      "ours": "【未建模】不 trunc、无保底",
+      "truth": "逆向 08 §14.3：保底 1（旧文档写 0，补丁后改 1）",
+      "grade": "逆向SO",
+      "status": "gap",
       "note": "只在极小伤害时差 1 点，量级上可忽略；但「算出来 0.3 而游戏给 1」会让低伤场景对不上。"
     },
     {
-      "id": "R01", "area": "随机浮动", "claim": "直伤有 ±10% 随机浮动，DoT 没有",
-      "ours": "MECHANICS.spread = 0.9~1.1，但只是展示用常量，全库无 Math.random", "truth": "逆向 SO + 实测飘字范围",
-      "grade": "逆向SO", "status": "unverified",
-      "probe": { "expr": "D.MECHANICS.spread.min + '/' + D.MECHANICS.spread.max", "expect": "0.9/1.1" },
+      "id": "R01",
+      "area": "随机浮动",
+      "claim": "直伤有 ±10% 随机浮动，DoT 没有",
+      "ours": "MECHANICS.spread = 0.9~1.1，但只是展示用常量，全库无 Math.random",
+      "truth": "逆向 SO + 实测飘字范围",
+      "grade": "逆向SO",
+      "status": "unverified",
+      "probe": {
+        "expr": "D.MECHANICS.spread.min + '/' + D.MECHANICS.spread.max",
+        "expect": "0.9/1.1"
+      },
       "note": "计算器给的是中值（期望）——这是对的，但不能指望和单次飘字逐位相等。±10% 能解释绝大多数「差一点」的报数。要不要在界面显示区间，是个产品选择。"
     },
     {
-      "id": "D01", "area": "DoT", "claim": "流血/灼烧/猎人毒都不暴击；乌鸦攻击（CrowAttack）可暴击",
-      "ours": "data.js 每个 dot 带 canCrit；只有 CanCrit=true 的才暴击", "truth": "逆向 SO：Bleeding/Burn/HunterPoison CanCrit=false，CrowAttack=true",
-      "grade": "逆向SO", "status": "aligned",
-      "probe": { "expr": "D.CLASSES.hunter.basics.find(x => x.id === 'h_poison').dot.canCrit", "expect": false }
+      "id": "D01",
+      "area": "DoT",
+      "claim": "流血/灼烧/猎人毒都不暴击；乌鸦攻击（CrowAttack）可暴击",
+      "ours": "data.js 每个 dot 带 canCrit；只有 CanCrit=true 的才暴击",
+      "truth": "逆向 SO：Bleeding/Burn/HunterPoison CanCrit=false，CrowAttack=true",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.CLASSES.hunter.basics.find(x => x.id === 'h_poison').dot.canCrit",
+        "expect": false
+      }
     },
     {
-      "id": "D02", "area": "DoT", "claim": "DoT 每跳 = 基础 × (Final(62) + 元素乘区)，62 与元素同池加算；技能类型乘区不参与 DoT",
-      "ours": "dotTick 里 1 + (ele + all + dot)/100", "truth": "逆向文档 04:259-300",
-      "grade": "逆向SO", "status": "aligned",
+      "id": "D02",
+      "area": "DoT",
+      "claim": "DoT 每跳 = 基础 × (Final(62) + 元素乘区)，62 与元素同池加算；技能类型乘区不参与 DoT",
+      "ours": "dotTick 里 1 + (ele + all + dot)/100",
+      "truth": "逆向文档 04:259-300",
+      "grade": "逆向SO",
+      "status": "aligned",
       "note": "dotTick 未导出，只能靠 invariants.mjs 的 DoT 断言覆盖"
     },
     {
-      "id": "D03", "area": "DoT", "claim": "DoT 叠层 = min(MaxStacks, 施放频率 × 持续)，稳态累加",
-      "ours": "【未建模】固定 stacks 刷新同一层", "truth": "逆向文档 04 的稳态公式",
-      "grade": "逆向SO", "status": "gap",
+      "id": "D03",
+      "area": "DoT",
+      "claim": "DoT 叠层 = min(MaxStacks, 施放频率 × 持续)，稳态累加",
+      "ours": "【未建模】固定 stacks 刷新同一层",
+      "truth": "逆向文档 04 的稳态公式",
+      "grade": "逆向SO",
+      "status": "gap",
       "note": "猎人毒箭 CD 0.8s / 持续 6s，若 MaxStacks≥7，周期 DoT 会**低估 3 倍以上**。只影响周期口径，不影响单跳。"
     },
     {
-      "id": "D04", "area": "DoT", "claim": "猎人三种毒的倍率与层数：毒箭 300%×1、剧毒弹 300%×2、毒陷阱 300%×3，持续 6 秒、每 2 秒一跳",
-      "ours": "h_poison/h_venom/h_trap 的 dot.pct = 300 / dur 6 / stacks 1-2-3", "truth": "逆向 SO：HunterPoison DamagePerTick 1.0 × 6 跳 = 600%？；ApplyStatusEffect Stacks 1/2/3",
-      "grade": "推断", "status": "unverified",
-      "probe": { "expr": "['h_poison','h_venom','h_trap'].map(id => D.CLASSES.hunter.basics.concat(D.CLASSES.hunter.strongs, D.CLASSES.hunter.specials).find(x => x.id === id).dot.pct).join('/')", "expect": "300/300/300" },
+      "id": "D04",
+      "area": "DoT",
+      "claim": "猎人三种毒的倍率与层数：毒箭 300%×1、剧毒弹 300%×2、毒陷阱 300%×3，持续 6 秒、每 2 秒一跳",
+      "ours": "h_poison/h_venom/h_trap 的 dot.pct = 300 / dur 6 / stacks 1-2-3",
+      "truth": "逆向 SO：HunterPoison DamagePerTick 1.0 × 6 跳 = 600%？；ApplyStatusEffect Stacks 1/2/3",
+      "grade": "推断",
+      "status": "unverified",
+      "probe": {
+        "expr": "['h_poison','h_venom','h_trap'].map(id => D.CLASSES.hunter.basics.concat(D.CLASSES.hunter.strongs, D.CLASSES.hunter.specials).find(x => x.id === id).dot.pct).join('/')",
+        "expect": "300/300/300"
+      },
       "note": "「每跳 1.0 × 6 跳」与「总 300%」两种读法差 2 倍，需要一次实测：白字每跳的数字 × 跳数。"
     },
     {
-      "id": "S01", "area": "技能", "claim": "闪电风暴 10 级 = 217%",
-      "ours": "s_storm.pct = 217", "truth": "用户 2026-11-30 技能面板实测 217%（旧仓库 2026-11-21 记录为 218%，面板四舍五入口径差）",
-      "grade": "官方", "status": "aligned",
-      "probe": { "expr": "D.CLASSES.sorcerer.strongs.find(x => x.id === 's_storm').pct", "expect": 217 }
+      "id": "S01",
+      "area": "技能",
+      "claim": "闪电风暴 10 级 = 217%",
+      "ours": "s_storm.pct = 217",
+      "truth": "用户 2026-11-30 技能面板实测 217%（旧仓库 2026-11-21 记录为 218%，面板四舍五入口径差）",
+      "grade": "官方",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.CLASSES.sorcerer.strongs.find(x => x.id === 's_storm').pct",
+        "expect": 217
+      }
     },
     {
-      "id": "S02", "area": "技能", "claim": "闪电风暴「元素 × 全伤」是否特例相乘",
-      "ours": "engine.js 该技能单独走相乘（其余技能主链加算）", "truth": "文档没有「这个技能特例」的说法",
-      "grade": "推断", "status": "conflict",
+      "id": "S02",
+      "area": "技能",
+      "claim": "闪电风暴「元素 × 全伤」是否特例相乘",
+      "ours": "engine.js 该技能单独走相乘（其余技能主链加算）",
+      "truth": "文档没有「这个技能特例」的说法",
+      "grade": "推断",
+      "status": "conflict",
       "note": "闪电 300% + 全伤 100% 时我们 ×8、文档结构 ×5，该技能高 60%。要么给它写个特例证据，要么改回加算。"
     },
     {
-      "id": "S03", "area": "技能", "claim": "44 个技能的倍率来自真源",
-      "ours": "data.js 技能 pct 是「旧版 dump + 官方文案 + 实测反解」的混合物", "truth": "1.0.5 dump 里 AbilityData 的 Effects 全部只剩 managed_ref_hash，0/164 可读",
-      "grade": "未验证", "status": "gap",
+      "id": "S03",
+      "area": "技能",
+      "claim": "44 个技能的倍率来自真源",
+      "ours": "data.js 技能 pct 是「旧版 dump + 官方文案 + 实测反解」的混合物",
+      "truth": "1.0.5 dump 里 AbilityData 的 Effects 全部只剩 managed_ref_hash，0/164 可读",
+      "grade": "未验证",
+      "status": "gap",
       "note": "这是最大的知识缺口：技能倍率错 5%，所有单跳都错 5%。补法：重导 AbilityEffect_* 并解析 managed ref。"
     },
     {
-      "id": "S04", "area": "技能", "claim": "法师四模态普攻 10 级倍率（火球 / 冰片 / 电击 / 烈焰闪电）",
-      "ours": "data.js 取了一套值，来源未单独标注", "truth": "三方来源互相冲突：火球 105/98、冰片 175/117/115、电击 95/92/70、烈焰闪电 80+90 / 63+63 / 60+60",
-      "grade": "社区", "status": "unverified",
+      "id": "S04",
+      "area": "技能",
+      "claim": "法师四模态普攻 10 级倍率（火球 / 冰片 / 电击 / 烈焰闪电）",
+      "ours": "data.js 取了一套值，来源未单独标注",
+      "truth": "三方来源互相冲突：火球 105/98、冰片 175/117/115、电击 95/92/70、烈焰闪电 80+90 / 63+63 / 60+60",
+      "grade": "社区",
+      "status": "unverified",
       "note": "旧仓库 2026-11-21 记录明确写着「必须请用户读游戏内技能面板确认」。这一条不实测，法师普攻永远差 10~50%。"
     },
     {
-      "id": "S05", "area": "技能", "claim": "多段命中的每一段独立吃乘区，AOE 按目标数放大但总伤害不随目标数放大（风暴）",
-      "ours": "hitZones 按 hits 分摊；风暴 3 下随机分布", "truth": "用户 2026-11-30 实测裁定风暴总伤害不随目标数放大",
-      "grade": "官方", "status": "aligned",
-      "probe": { "expr": "D.CLASSES.sorcerer.strongs.find(x => x.id === 's_storm').hits", "expect": 3 }
+      "id": "S05",
+      "area": "技能",
+      "claim": "多段命中的每一段独立吃乘区，AOE 按目标数放大但总伤害不随目标数放大（风暴）",
+      "ours": "hitZones 按 hits 分摊；风暴 3 下随机分布",
+      "truth": "用户 2026-11-30 实测裁定风暴总伤害不随目标数放大",
+      "grade": "官方",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.CLASSES.sorcerer.strongs.find(x => x.id === 's_storm').hits",
+        "expect": 3
+      }
     },
     {
-      "id": "G01", "area": "知识库覆盖", "claim": "传奇 75 件的参与度",
-      "ours": "54 参与计算 / 21 文案级 / 0 死数据；其中 7 件真的影响伤害但未接线", "truth": "coverage.mjs 每次重跑都会重算",
-      "grade": "逆向SO", "status": "gap",
+      "id": "G01",
+      "area": "知识库覆盖",
+      "claim": "传奇 75 件的参与度",
+      "ours": "54 参与计算 / 21 文案级 / 0 死数据；其中 7 件真的影响伤害但未接线",
+      "truth": "coverage.mjs 每次重跑都会重算",
+      "grade": "逆向SO",
+      "status": "gap",
       "note": "7 件：无尽流之器、霜卫之踏、终斩印戒、噬魂肩甲、烬心束带、碎霜护手、雷印手套。要用户指认在用哪几件，否则优先级不明。"
     },
     {
-      "id": "G02", "area": "知识库覆盖", "claim": "符文 241 枚 / 套装 20 套",
-      "ours": "runes.js 全量建模，套装由六槽统计 2/4/6 触发", "truth": "逆向 SO 计数一致",
-      "grade": "逆向SO", "status": "aligned"
+      "id": "G02",
+      "area": "知识库覆盖",
+      "claim": "符文 241 枚 / 套装 20 套",
+      "ours": "runes.js 全量建模，套装由六槽统计 2/4/6 触发",
+      "truth": "逆向 SO 计数一致",
+      "grade": "逆向SO",
+      "status": "aligned"
     },
     {
-      "id": "G03", "area": "知识库覆盖", "claim": "天赋四职业各 9 层 40/41 节点，未接线节点是否都不影响伤害",
-      "ours": "未接线的都带 {def:1}（生存/资源向）", "truth": "逆向 162 条天赋映射已全量落定",
-      "grade": "逆向SO", "status": "aligned"
+      "id": "G03",
+      "area": "知识库覆盖",
+      "claim": "天赋四职业各 9 层 40/41 节点，未接线节点是否都不影响伤害",
+      "ours": "未接线的都带 {def:1}（生存/资源向）",
+      "truth": "逆向 162 条天赋映射已全量落定",
+      "grade": "逆向SO",
+      "status": "aligned"
     },
     {
-      "id": "E02", "area": "敌方", "claim": "精英血量 = 小怪 × 3（165,000 = 55,000 × 3）",
-      "ours": "ENEMIES.elite.hp = 165000", "truth": "逆向 SO：EliteHealthMultiplier = 3.0",
-      "grade": "逆向SO", "status": "aligned",
-      "probe": { "expr": "D.ENEMIES.find(x => x.id === 'elite').hp / D.ENEMIES.find(x => x.id === 'mob').hp", "expect": 3, "tol": 1e-9 }
+      "id": "E02",
+      "area": "敌方",
+      "claim": "精英血量 = 小怪 × 3（165,000 = 55,000 × 3）",
+      "ours": "ENEMIES.elite.hp = 165000",
+      "truth": "逆向 SO：EliteHealthMultiplier = 3.0",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.ENEMIES.find(x => x.id === 'elite').hp / D.ENEMIES.find(x => x.id === 'mob').hp",
+        "expect": 3,
+        "tol": 1e-9
+      }
     },
     {
-      "id": "E03", "area": "敌方", "claim": "世界首领血量 = 150,000 × Lv70 系数 × 难度系数",
-      "ours": "南瓜王 33,588,750、利维坦 36,947,625", "truth": "逆向推断：Lv70 系数 447.85（1.12³⁰×1.08²⁰×1.06²⁰），难度 0.5/0.55",
-      "grade": "推断", "status": "unverified",
-      "probe": { "expr": "D.ENEMIES.find(x => x.id === 'world_leviathan').hp", "expect": 36947625 },
+      "id": "E03",
+      "area": "敌方",
+      "claim": "世界首领血量 = 150,000 × Lv70 系数 × 难度系数",
+      "ours": "南瓜王 33,588,750、利维坦 36,947,625",
+      "truth": "逆向推断：Lv70 系数 447.85（1.12³⁰×1.08²⁰×1.06²⁰），难度 0.5/0.55",
+      "grade": "推断",
+      "status": "unverified",
+      "probe": {
+        "expr": "D.ENEMIES.find(x => x.id === 'world_leviathan').hp",
+        "expect": 36947625
+      },
       "note": "旧值 9.9M 用错了基数（把秘境的 40,000 当成世界首领基数），低估 3.73×。一次进本看血条就能定论。"
     },
     {
-      "id": "E04", "area": "敌方", "claim": "秘境 18M 与 Lv70 系数吻合",
-      "ours": "ENEMIES.rift.hp = 18000000", "truth": "40,000 × 447.85 ≈ 17.9M",
-      "grade": "逆向SO", "status": "aligned",
-      "probe": { "expr": "D.ENEMIES.find(x => x.id === 'rift').hp", "expect": 18000000 }
+      "id": "E04",
+      "area": "敌方",
+      "claim": "秘境 18M 与 Lv70 系数吻合",
+      "ours": "ENEMIES.rift.hp = 18000000",
+      "truth": "40,000 × 447.85 ≈ 17.9M",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.ENEMIES.find(x => x.id === 'rift').hp",
+        "expect": 18000000
+      }
     },
     {
-      "id": "P01", "area": "药水附魔", "claim": "1.2.0 附魔 3 种 + 药剂 11 种，进计算的是 11 条",
-      "ours": "CONSUMABLES 14 条，11 条进计算", "truth": "逆向 SO：ItemData Type=2 & BuffCategory=1 共 14 条",
-      "grade": "逆向SO", "status": "aligned",
-      "probe": { "expr": "D.CONSUMABLES.length", "expect": 14 }
+      "id": "P01",
+      "area": "药水附魔",
+      "claim": "1.2.0 附魔 3 种 + 药剂 11 种，进计算的是 11 条",
+      "ours": "CONSUMABLES 14 条，11 条进计算",
+      "truth": "逆向 SO：ItemData Type=2 & BuffCategory=1 共 14 条",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.CONSUMABLES.length",
+        "expect": 14
+      }
     },
     {
-      "id": "P02", "area": "药水附魔", "claim": "附魔「狩猎」= 对精英 +70%（不是全伤）",
-      "ours": "ench_hunt → vs.elite 70", "truth": "逆向 SO：Stat 32（DamageVsElite）× 0.7",
-      "grade": "逆向SO", "status": "aligned",
-      "probe": { "expr": "D.CONSUMABLES.find(x => x.id === 'ench_hunt').stats['vs.elite']", "expect": 70 }
+      "id": "P02",
+      "area": "药水附魔",
+      "claim": "附魔「狩猎」= 对精英 +70%（不是全伤）",
+      "ours": "ench_hunt → vs.elite 70",
+      "truth": "逆向 SO：Stat 32（DamageVsElite）× 0.7",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.CONSUMABLES.find(x => x.id === 'ench_hunt').stats['vs.elite']",
+        "expect": 70
+      }
     },
     {
-      "id": "M01", "area": "桌面端", "claim": "执行层的数字必须来自引擎，UI 不许有公式",
-      "ours": "单跳/全技能/装备/天赋都走 bridge → engine；但 RunesView 里重算了一遍符文成长", "truth": "ARCHITECTURE-DECISIONS.md 的 M2 验收",
-      "grade": "推断", "status": "gap",
+      "id": "M01",
+      "area": "桌面端",
+      "claim": "执行层的数字必须来自引擎，UI 不许有公式",
+      "ours": "单跳/全技能/装备/天赋都走 bridge → engine；但 RunesView 里重算了一遍符文成长",
+      "truth": "ARCHITECTURE-DECISIONS.md 的 M2 验收",
+      "grade": "推断",
+      "status": "gap",
       "note": "RunesView.xaml.cs:183/191 是漂移实物证据，真源在 engine.js:345。"
+    },
+    {
+      "id": "Z04",
+      "area": "乘区骨架",
+      "claim": "带直接倍率的技能全部有等级成长（perLevel 是数字），不存在「只有 10 级值、加点不涨」的死技能",
+      "ours": "data.js 里每个 pct>0 的技能都写了 perLevel",
+      "truth": "逆向 docs/04：技能倍率随等级线性，10 级为面板基准",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "(()=>{const ks=['warrior','sorcerer','hunter','monk'];let tot=0,miss=0;ks.forEach(k=>{const x=D.CLASSES[k];[].concat(x.basics,x.strongs,x.specials).forEach(s=>{if((s.pct||0)>0){tot++;if(typeof s.perLevel!=='number')miss++}})});return tot+'/'+miss})()",
+        "expect": "44/0"
+      },
+      "note": "这条防的是「新增技能忘写 perLevel → 加点不涨伤害」这类静默退化。每级具体增量未逐条对真源。"
+    },
+    {
+      "id": "W01",
+      "area": "武器",
+      "claim": "武器伤害是三态字段：null/0 = 未填（按 面板DPS÷速度 兜底），>0 = 确定白字",
+      "ours": "engine.js 里 weaponDamage>0 才用，否则 dps/max(0.2,speed)",
+      "truth": "CONTRIBUTING.md §91-92 已定：0 必须当未填清成 null，否则整站 DPS 归零",
+      "grade": "推断",
+      "status": "aligned",
+      "probe": {
+        "expr": "(()=>{const mk=w=>E.aggregate({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1,weaponDamage:w}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{}}).weaponDamage;return [mk(null),mk(0),mk(268)].join('/')})()",
+        "expect": "200/200/268"
+      },
+      "note": "三态是从「刷新归零」那次事故倒推出来的工程约束，游戏里是否真有「未填」状态无真源。"
+    },
+    {
+      "id": "C06",
+      "area": "主属性",
+      "claim": "主属性按职业取：战士力量 / 法师智力 / 猎人敏捷 / 武僧敏捷",
+      "ours": "D.CLASSES[k].stat 单向决定 attrOf 读哪个池",
+      "truth": "官方职业页 + 存档 AllocatedTalents 交叉验证",
+      "grade": "官方",
+      "status": "aligned",
+      "probe": {
+        "expr": "['warrior','sorcerer','hunter','monk'].map(k=>D.CLASSES[k].stat).join(',')",
+        "expect": "str,int,dex,dex"
+      }
+    },
+    {
+      "id": "R02",
+      "area": "符文",
+      "claim": "符文套装效果只能由六槽符文逐件统计触发，cfg.setId/setCount 不得直接套效果",
+      "ours": "runes.js applyRuneSets 按 SETS 统计件数；aggregate 不看 setId/setCount",
+      "truth": "禁区清单第 3 条（踩过的坑：两个可写入口）",
+      "grade": "推断",
+      "status": "aligned",
+      "probe": {
+        "expr": "(()=>{const mk=x=>E.aggregate(Object.assign({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{}},x));const a=mk({}),b=mk({setId:'molten_might',setCount:6});return ['cc','cd','as','all'].map(k=>a[k]===b[k]?'1':'0').join('')})()",
+        "expect": "1111"
+      }
+    },
+    {
+      "id": "T01",
+      "area": "天赋",
+      "claim": "四职业各 9 层天赋，节点数 40/41/40/41",
+      "ours": "data.js CLASSES[k].talents",
+      "truth": "逆向 TalentData 全量导出",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "['warrior','sorcerer','hunter','monk'].map(k=>{const t=D.CLASSES[k].talents;return t.length+'/'+t.reduce((a,x)=>a+x.items.length,0)}).join(',')",
+        "expect": "9/40,9/41,9/40,9/41"
+      }
+    },
+    {
+      "id": "T02",
+      "area": "天赋",
+      "claim": "未接线（不参与伤害链）的天赋节点都显式带 {def:1} 标记，不是遗漏",
+      "ours": "data.js 未接线节点全部 mods.def = 1；applyTalent 的 TALENT_KEYS 不含 def",
+      "truth": "逆向 162 条天赋映射逐条落定；def 是数据层自述",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "(()=>{const ks=['warrior','sorcerer','hunter','monk'];let bad=0,tot=0;ks.forEach(k=>D.CLASSES[k].talents.forEach(r=>r.items.forEach(i=>{tot++;const m=i.mods||{};const keys=Object.keys(m).filter(x=>x!=='def');if(!keys.length&&!m.def)bad++})));return bad+'/'+tot})()",
+        "expect": "0/162"
+      },
+      "note": "这条防的是「加了新天赋忘了写 def，于是静默不生效」——bad 必须恒为 0。"
+    },
+    {
+      "id": "G04",
+      "area": "知识库覆盖",
+      "claim": "四职业共 56 个技能，其中 44 个带直接伤害倍率，12 个是纯 buff/召唤",
+      "ours": "data.js 全量；coverage.mjs 每次重算",
+      "truth": "逆向 AbilityData 技能表",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "(()=>{const ks=['warrior','sorcerer','hunter','monk'];let n=0,d=0;ks.forEach(k=>{const x=D.CLASSES[k];const all=[].concat(x.basics,x.strongs,x.specials);n+=all.length;d+=all.filter(s=>(s.pct||0)>0).length});return n+'/'+d})()",
+        "expect": "56/44"
+      }
+    },
+    {
+      "id": "G05",
+      "area": "知识库覆盖",
+      "claim": "符文 241 枚、套装 20 套",
+      "ours": "runes.js RUNES / SETS 全量",
+      "truth": "逆向 SO 计数一致（旧文档 199/13 已过期）",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "R.RUNES.length + \"/\" + R.SETS.length",
+        "expect": "241/20"
+      }
+    },
+    {
+      "id": "G06",
+      "area": "知识库覆盖",
+      "claim": "药水/附魔 14 条 = 附魔 3（48h）+ 药剂 11（1h）",
+      "ours": "data.js CONSUMABLES",
+      "truth": "逆向 SO：ItemData Type=2 & BuffCategory=1 共 14 条",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "(()=>{const e=D.CONSUMABLES.filter(x=>x.kind==='enchant'),p=D.CONSUMABLES.filter(x=>x.kind==='potion');return [D.CONSUMABLES.length,e.length,p.length,e.every(x=>x.dur===172800),p.every(x=>x.dur===3600)].join('/')})()",
+        "expect": "14/3/11/true/true"
+      }
+    },
+    {
+      "id": "G07",
+      "area": "知识库覆盖",
+      "claim": "传奇 75 件（旧文档 64 件已过期）",
+      "ours": "data.js LEGENDARIES",
+      "truth": "逆向 SO + 1.2.0 公告新增 5 件",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.LEGENDARIES.length",
+        "expect": "75"
+      }
+    },
+    {
+      "id": "G08",
+      "area": "知识库覆盖",
+      "claim": "敌方档位 6 档（小怪/精英/首领/世界首领/利维坦/秘境）",
+      "ours": "data.js ENEMIES",
+      "truth": "逆向 MapData + Enemy 表",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "Object.keys(D.ENEMIES).length",
+        "expect": "6"
+      }
+    },
+    {
+      "id": "A04",
+      "area": "减伤",
+      "claim": "四条上限：暴击率 85 / CDR 80 / 减伤 90 / 蓝耗 85 / 闪避 85",
+      "ours": "MECHANICS.caps 在 aggregate 末尾统一钳制",
+      "truth": "逆向 08 §13.3 逐项 + StatCap.GetCap 实证",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "[D.MECHANICS.caps.cc,D.MECHANICS.caps.cdr,D.MECHANICS.caps.dr,D.MECHANICS.caps.costRed,D.MECHANICS.caps.dodge].join('/')",
+        "expect": "85/80/90/85/85"
+      }
+    },
+    {
+      "id": "Z05",
+      "area": "乘区骨架",
+      "claim": "多目标不把单次伤害乘目标数：AOE 技能面对 N 个敌人，这一发的 total 与 1 个敌人相同",
+      "ours": "enemy.count 只进 ctx，乘区链里没有 count 因子（多目标走 flags.multiTarget）",
+      "truth": "禁区清单第 9 条：把「多目标」存成 hits 会对 AOE 双计数；官方 04 §6 无 count 乘区",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "(()=>{const mk=()=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});const a=E.singleShot(mk(),'w_whirl',{states:{vulnerable:0}}).hz.total;const c=mk();c.enemy={count:5};const b=E.singleShot(c,'w_whirl',{states:{vulnerable:0}}).hz.total;return Math.abs(a-b)<1e-9?'1':'0'})()",
+        "expect": "1"
+      }
+    },
+    {
+      "id": "Z06",
+      "area": "乘区骨架",
+      "claim": "段数口径闭合：total == perHit × hits（8 段技能两数相乘必须回到 total）",
+      "ours": "hitZones 里 perHit = total/hits",
+      "truth": "官方 04 §6：多段技能每段独立结算，合计为段数×单段",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "(()=>{const mk=()=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});const r=E.singleShot(mk(),'w_whirl',{states:{vulnerable:0}}).hz;return Math.abs(r.total-r.perHit*r.hits)<1e-6?'1':'0'})()",
+        "expect": "1"
+      }
+    },
+    {
+      "id": "S07",
+      "area": "技能",
+      "claim": "技能等级的唯一入口是 cfg.skillLevels；cfg.skills 是「装配哪几个技能」的槽位，两者不可混用",
+      "ours": "engine.js 470 行读 cfg.skills.basic/strong/special1/special2 选技能；等级读 cfg.skillLevels[id]",
+      "truth": "逆向：技能等级来自 AbilityData 的等级表，装配槽位来自玩家选择，是两件事",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "(()=>{const mk=()=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});const lv9=mk();lv9.skillLevels={w_val:9};const wrong=mk();wrong.skills={w_val:9};const a=E.singleShot(mk(),'w_val',{states:{vulnerable:0}}).hz.total;const b=E.singleShot(lv9,'w_val',{states:{vulnerable:0}}).hz.total;const c=E.singleShot(wrong,'w_val',{states:{vulnerable:0}}).hz.total;return [b<a?'1':'0', Math.abs(c-a)<1e-9?'1':'0'].join('')})()",
+        "expect": "11"
+      },
+      "note": "把等级写进 cfg.skills 会被静默忽略（本探针就是在防这个）。"
+    },
+    {
+      "id": "Z07",
+      "area": "状态/易伤",
+      "claim": "易伤是独立乘区 ×1.30，不与元素/全伤同池加算",
+      "ours": "takenMultiplier 默认相乘：vulnerable 0→1 时 total 恰好 ×1.3",
+      "truth": "用户 2026-11-21 游戏内裁决 + 逆向 VulnerableBehavior",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "(()=>{const mk=()=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});const a=E.singleShot(mk(),'w_val',{states:{vulnerable:0}}).hz.total;const b=E.singleShot(mk(),'w_val',{states:{vulnerable:1}}).hz.total;return (b/a).toFixed(3)})()",
+        "expect": "1.300"
+      }
+    },
+    {
+      "id": "G09",
+      "area": "知识库覆盖",
+      "claim": "仆从 39 种、宝石 7 级（粗糙的 → 无瑕的）",
+      "ours": "data.js MINIONS / GEMS.GRADES",
+      "truth": "逆向 SO MinionData 与宝石等级表",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.MINIONS.length + '/' + D.GEMS.GRADES.length",
+        "expect": "39/7"
+      }
     }
   ]
 }
