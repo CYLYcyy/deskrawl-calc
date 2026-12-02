@@ -668,6 +668,113 @@
         "expr": "D.MINIONS.length + '/' + D.GEMS.GRADES.length",
         "expect": "39/7"
       }
+    },
+    {
+      "id": "Z08",
+      "area": "乘区骨架",
+      "claim": "强力攻击 INC 只进强力区：给 +100% 强力伤，强力技能翻倍，普通攻击一点不动",
+      "ours": "gear.strong 进 s.strong，type 区只对 group=strong 的技能生效",
+      "truth": "逆向 docs/04 §6.3 技能类型乘区（Stat 34 只作用于强力攻击）",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "note": "两个技能各自与自己比，避免技能倍率差异混进来",
+      "probe": {
+        "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n    const f=(id,tb)=>{const a=E.singleShot(mk({typeBonus:tb}),id,{states:{}}).hz.total;const b=E.singleShot(mk({}),id,{states:{}}).hz.total;return a/b};\n    return [f('w_flame',{strong:100}).toFixed(3),f('w_val',{strong:100}).toFixed(3)].join(' / ')})()",
+        "expect": "2.000 / 1.000"
+      }
+    },
+    {
+      "id": "Z09",
+      "area": "乘区骨架",
+      "claim": "条件区内部加算：对精英 +50% 与对受伤 +50% 同时成立时是 ×2.00，不是 ×2.25",
+      "ours": "vsMultiplier 把所有命中的 vs.* 加在一起再 1+",
+      "truth": "逆向 docs/04 §6.4 条件乘区同池加算",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n    const a=E.singleShot(mk({vsBonus:{elite:50,injured:50}}),'w_val',{states:{elite:1,injured:1}}).hz.total;\n    const b=E.singleShot(mk({}),'w_val',{states:{elite:1,injured:1}}).hz.total;\n    return (a/b).toFixed(3)})()",
+        "expect": "2.000"
+      }
+    },
+    {
+      "id": "Z10",
+      "area": "乘区骨架",
+      "claim": "攻击速度不参与单跳：把攻速从 0% 拉到 200%，这一发的数字必须一模一样",
+      "ours": "singleShot 走 hitZones，攻速只影响周期口径的出手频率",
+      "truth": "口径定义：单跳是「这一发」，与出手快慢无关",
+      "grade": "官方",
+      "status": "aligned",
+      "note": "这条是红线本身的可执行化：任何让攻速影响单跳的改动都会把它打红",
+      "probe": {
+        "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return Object.assign({classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'},{})};\n        const a=E.singleShot(mk({as:200}),'w_val',{states:{}}).hz.total;\n        const b=E.singleShot(mk({as:0}),'w_val',{states:{}}).hz.total;\n        return (a/b).toFixed(6)})()",
+        "expect": "1.000000"
+      }
+    },
+    {
+      "id": "C07",
+      "area": "暴击",
+      "claim": "暴击倍率 = 1 + 暴伤%（暴伤是「加成」不是「总值」）：50% 暴击率、200% 暴伤时，期望是白字的 2.00 倍",
+      "ours": "hitZones: 暴击 1+cd/100，期望 1+cc/100×cd/100；cd=200 → 暴击 ×3.00、期望 ×2.00",
+      "truth": "逆向 docs/04 §6.2.3「面板 381.2% 暴伤 → 暴击时 ×4.812」——倍率 = 1 + 面板加成",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n    const mk2=(o)=>{const c=mk(o);c.gear=Object.assign({},c.gear,{cc:50,cd:200});return c};\n    const w=E.singleShot(mk2({}),'w_val',{states:{},critHit:0}).hz.total;\n    const e=E.singleShot(mk2({}),'w_val',{states:{}}).hz.total;\n    return (e/w).toFixed(3)})()",
+        "expect": "2.000"
+      },
+      "note": "语义仍需游戏内确认：若面板 150% 指的是「暴击打 1.5 倍」而非「+150% 加成」，则我们要把 cd 整体减 100。已列入 OPEN-QUESTIONS。"
+    },
+    {
+      "id": "A05",
+      "area": "减伤",
+      "claim": "护甲减免 = R / (R + 50×攻击方等级)：护甲 3500、等级 70 时恰好减半",
+      "ours": "mitigation() 用 ctx.attackerLevel（70）算 50×70=3500",
+      "truth": "逆向 docs/04 §6.2.4 + 01 属性文档",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return Object.assign({classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'},{})};\n        const c=mk({}); c.enemy={armor:3500};\n        const a=E.singleShot(c,'w_val',{states:{}}).hz.total;\n        const c0=mk({}); c0.enemy={armor:0};\n        const b=E.singleShot(c0,'w_val',{states:{}}).hz.total;\n        return (a/b).toFixed(3)})()",
+        "expect": "0.500"
+      }
+    },
+    {
+      "id": "R03",
+      "area": "符文",
+      "claim": "符文授予的技能等级真的会提高该技能伤害（不是只显示）",
+      "ours": "runes 经 applyRunes 写进 runeAbilityLevels，技能等级 = 基础 + 授予",
+      "truth": "逆向 RuneData 的 ability 字段；游戏内符文说明「+N 级」",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return Object.assign({classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'},{})};\n        const a=E.singleShot(mk({}),'w_val',{states:{}}).hz.total;\n        const c=mk({}); c.runes=[{id:'LegendaryRune_WarriorBasicAttack',level:1}];\n        const b=E.singleShot(c,'w_val',{states:{}}).hz.total;\n        return (b/a>1.05)?'up':'flat'})()",
+        "expect": "up"
+      }
+    },
+    {
+      "id": "L01",
+      "area": "传奇",
+      "claim": "条件传奇在条件不成立时整条失效（不给折扣价）",
+      "ours": "_instant 下 up 只有 0 或 1；cond 不满足 → 0",
+      "truth": "单跳口径：状态只有 0/1，没有「打折生效」",
+      "grade": "官方",
+      "status": "aligned",
+      "probe": {
+        "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n    const on=mk({}); on.legendaries=['vigor']; const off=mk({});\n    const a=E.singleShot(on,'w_val',{states:{healthy:1}}).hz.total;\n    const b=E.singleShot(off,'w_val',{states:{healthy:1}}).hz.total;\n    const c=E.singleShot(on,'w_val',{states:{healthy:0}}).hz.total;\n    return [(a/b).toFixed(3),(c/b).toFixed(3)].join(' / ')})()",
+        "expect": "1.750 / 1.000"
+      }
+    },
+    {
+      "id": "T03",
+      "area": "天赋",
+      "claim": "天赋点是线性可加的：力量每点 +5，收益只通过主属性乘区体现（(1+m/100)），没有额外收益",
+      "ours": "applyTalent 把 stat 累加进 s.str/dex/int，再进主属性乘区",
+      "truth": "逆向 TalentData 的 StatModifiers + 官方「每点 +1 力量」文案",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n    const t1=mk({}); t1.talents={str:1};\n    const t2=mk({}); t2.talents={str:2};\n    const a=E.singleShot(t1,'w_val',{states:{}}).hz.total;\n    const b=E.singleShot(t2,'w_val',{states:{}}).hz.total;\n    const want=(1+626/100)/(1+621/100);\n    return Math.abs((b/a)/want-1)<1e-9?'linear':'drift'})()",
+        "expect": "linear"
+      }
     }
   ]
 }
