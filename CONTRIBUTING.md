@@ -212,8 +212,24 @@ node deskrawl-damage-lab/build-standalone.mjs           # 重建单文件
 node deskrawl-damage-lab/agent/tools/calc.mjs --check   # 自洽校验（必须 PASS）
 node deskrawl-damage-lab/agent/tools/invariants.mjs      # 不变量体检（必须全通过，当前 78 条）
 node deskrawl-damage-lab/agent/tools/test-brittle.mjs    # 已裁决的乘法结构
+node deskrawl-damage-lab/agent/tools/reconcile.mjs --write   # 对账表：探针/落点/台账三项都不能红
+node deskrawl-damage-lab/agent/tools/ability-pct.mjs --check # 技能倍率 × 真源表（7 条已知结构差异见文件头 KNOWN）
 git status --porcelain                                   # 产物没同步会有输出（含未跟踪文件）
 ```
+
+### 技能倍率的真源怎么重新取
+
+`agent/truth/ability-pct.json` 是生成物，不是手写的：从游戏本体的 `AbilityData.Effects` 出发，顺着
+`__managed_ref_hash__` 一层层展开效果图（`StaggeredStrikesEffect` / `SpawnProjectileEffect` / `EveryNthCastEffect`），
+读到 `DamageEffect.AttackScaling.Base` 与 `.PerLevel`，10 级值 = `(Base + 9 × PerLevel) × 100`。
+
+两个容易踩的点：
+- `AbilityData.Effects` 里只有哈希，**哈希到对象的注册表散落在所有 dump 文件的 `_managedRefs.__items__` 里**，
+  要先把全部 `data/so_dump/*.json` 递归扫一遍建 `hash → object` 表，否则一条都解不出来。
+- `ObscuredFloat` 要取 `.value`，不是 `.hiddenValue`（后者是混淆后的整数）。
+
+提取脚本在 `.workbuddy/effect-pct.cjs`（未入库，依赖 `C:\Code\Deskrawl-Reverse` 与 UnityPy）。
+`DamageEffect` 里 `IsDirect` / `CanCrit` / `DamageType` 也要一起读——DoT 的暴击与否就是从这里判的。
 
 `invariants.mjs` 是与 `calc --check` 互补的一层：`--check` 验"同一条公式两次算得一样"，
 它验"这条公式有没有人消费、方向对不对"。加新词条/传奇/天赋时，字段写进 `s` 但没人读

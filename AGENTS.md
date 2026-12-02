@@ -35,6 +35,7 @@ node deskrawl-damage-lab/agent/tools/calc.mjs --check        # 必须 PASS
 node deskrawl-damage-lab/agent/tools/invariants.mjs          # 必须全通过
 node deskrawl-damage-lab/agent/tools/test-brittle.mjs        # 必须全通过
 node deskrawl-damage-lab/agent/tools/reconcile.mjs --write    # 对账表：探针/落点/台账三项全部不能红
+node deskrawl-damage-lab/agent/tools/ability-pct.mjs --check    # 技能倍率 × 真源表
 git status --porcelain                                       # 必须干净
 ```
 
