@@ -23,6 +23,10 @@ public partial class GearView : UserControl
 {
     private static readonly string[] CircledDigits = { "①", "②", "③", "④", "⑤", "⑥" };
 
+    // 与 web app.js 的 GEAR_ISSUE_WHY / GEAR_ISSUE_FIX 一字不差；判定唯一落点是 engine.js。
+    private const string GearIssueWhy = "这件挂着传奇身份，但随机词条是空的 —— 它的传奇被动暂时不生效。";
+    private const string GearIssueFix = "补一条词条，或换成不带传奇的这件，二选一即可（改完立刻重算）。";
+
     private readonly LabSession _s;
     private readonly Brush _muted;
     private readonly Brush _fg;
@@ -55,6 +59,10 @@ public partial class GearView : UserControl
     private bool _suppressDetail; // 程序在填下拉/列表，别把事件当成用户操作
     private bool _syncing;
     private int _seq;             // 面板重算的序号，晚到的结果直接丢掉
+    private int _issueSeq;        // gearIssues 的序号，晚到的结果直接丢掉
+    private Dictionary<string, GearIssueDto> _issues = new();  // 部位 key → 引擎判定的问题
+    private bool _issuesFailed;   // 这次没读到：详情区用黄字说明，页面其余照常
+    private string _issueError = "";
 
     public GearView(LabSession session)
     {
@@ -117,6 +125,7 @@ public partial class GearView : UserControl
             _ready = true;
             PushToSession();
             RefreshHeader();
+            await RefreshIssuesAsync();
             RefreshRows();
             ShowDetail(_selectedKey);
             Recalc();
@@ -195,14 +204,46 @@ public partial class GearView : UserControl
 
     // ── 改完之后统一走这里：写回 session → 重画 → 重算 ──────────────────────
 
-    private void Commit()
+    private async Task CommitAsync()
     {
         if (_build == null) return;
         PushToSession();
         RefreshHeader();
+        await RefreshIssuesAsync();
         RefreshRows();
         ShowDetail(_selectedKey);
         Recalc();
+    }
+
+    // 传奇缺词条的判定只在 engine.js（bridge.gearIssues 原样转发），这里只取结果。
+    // 失败不弹窗：详情区用黄字说明，页面其余照常。
+    private async Task RefreshIssuesAsync()
+    {
+        if (_build == null) return;
+        var my = ++_issueSeq;
+        try
+        {
+            var p = new Dictionary<string, object?>
+            {
+                ["gearBuild"] = _build,
+                ["classKey"] = _s.ClassKey,
+            };
+            var dto = Json.To<GearIssuesDto>(await _s.Core.CallAsync("gearIssues", p));
+            if (my != _issueSeq) return;
+            var map = new Dictionary<string, GearIssueDto>();
+            foreach (var it in dto?.Issues ?? new List<GearIssueDto>())
+                if (!string.IsNullOrEmpty(it.Key)) map[it.Key] = it;
+            _issues = map;
+            _issuesFailed = false;
+            _issueError = "";
+        }
+        catch (Exception ex)
+        {
+            if (my != _issueSeq) return;
+            _issues.Clear();
+            _issuesFailed = true;
+            _issueError = ex.Message;
+        }
     }
 
     private async Task RegenAsync(string? rarity)
@@ -215,7 +256,7 @@ public partial class GearView : UserControl
             _build = await FetchDefaultAsync(rarity);
             if (_build.Slots.All(x => x.Key != _selectedKey))
                 _selectedKey = _build.Slots.FirstOrDefault()?.Key ?? "";
-            Commit();
+            await CommitAsync();
         }
         catch (Exception ex)
         {
@@ -244,6 +285,7 @@ public partial class GearView : UserControl
         {
             await EnsureSkillAsync();
             RefreshHeader();
+            await RefreshIssuesAsync();
             RefreshRows();
             ShowDetail(_selectedKey);
             Recalc();
@@ -270,6 +312,7 @@ public partial class GearView : UserControl
             var plan = _plan.Slots[i];
             var sl = _build.Slots.FirstOrDefault(x => x.Key == plan.Key);
             if (sl == null) continue;
+            _issues.TryGetValue(plan.Key, out var issue);
             rows.Add(new GearRowVm(
                 plan.Key,
                 (i + 1).ToString("00", CultureInfo.InvariantCulture),
@@ -277,7 +320,9 @@ public partial class GearView : UserControl
                 RowDetail(plan, sl),
                 RarityName(sl.Rarity),
                 RowAffix(plan, sl),
-                RarityBrush(sl.Rarity)));
+                RarityBrush(sl.Rarity),
+                issue == null ? "" : "传奇被动未生效",
+                issue == null ? "" : GearIssueWhy + "\n" + GearIssueFix));
         }
 
         _rows = rows;
@@ -408,6 +453,26 @@ public partial class GearView : UserControl
             LegNote.Text = LegNotice(plan, sl);
             LegNote.Visibility = !off && LegNote.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
 
+            // A5d：缺词条传奇的完整说明。判定来自 engine.js，这里只显示（含读取失败的分支）。
+            _issues.TryGetValue(plan.Key, out var issue);
+            if (issue != null)
+            {
+                var legName = LegName(issue.Leg);
+                IssueHead.Text = (legName.Length > 0 ? legName : "这件传奇") + "的被动暂时不生效";
+                IssueBody.Text = GearIssueWhy + "\n" + GearIssueFix;
+                IssueBox.Visibility = Visibility.Visible;
+            }
+            else if (_issuesFailed)
+            {
+                IssueHead.Text = "传奇提示没读到";
+                IssueBody.Text = "gearIssues 调用失败：" + _issueError + "。页面其余照常，但别把「没有提示」当成没问题。";
+                IssueBox.Visibility = Visibility.Visible;
+            }
+            else
+            {
+                IssueBox.Visibility = Visibility.Collapsed;
+            }
+
             MainWrap.Children.Clear();
             SecWrap.Children.Clear();
             if (!fixedItem)
@@ -468,9 +533,8 @@ public partial class GearView : UserControl
     }
 
     /// <summary>
-    /// 只给提示，不做判定：这件传奇到底生不生效由 engine.js 的 gearIssues/deriveLegendaries 说了算。
-    /// bridge 现在没有把 gearIssues 带上来的通道（A5 接），所以这里只复述引擎已经公开的两条口径：
-    /// 神圣固定表（fixed）走固定词条、不要求随机词条；其余稀有度缺主副词条 ⇒ 传奇不生效。
+    /// 只给提示，不做判定：这件传奇到底生不生效由 engine.js 的 gearIssues 说了算（经 bridge 取回）。
+    /// 这里只保留两条不依赖判定的结构性说明：清单没读到、以及纯外观位没有词条池。
     /// </summary>
     private string LegNotice(GearSlotPlanDto plan, GearSlotBuildDto sl)
     {
@@ -481,8 +545,8 @@ public partial class GearView : UserControl
         // 纯外观位（披风）连词条池都没有，让人「先挑一条」是废话：换一句话，别自相矛盾。
         if (plan.Main.Count == 0 && plan.Secondary.Count == 0)
             return "这个部位没有词条池（引擎里是纯外观位），传奇只算外观，不会有任何加成。";
-        if (sl.Main.Count > 0 || sl.Secondary.Count > 0) return "";
-        return "这件传奇缺词条，不会生效：引擎要求传奇件至少有一条主词条或副词条，先挑一条。";
+        // 「缺词条」的判定只在 engine.js：结果由 bridge.gearIssues 取回，显示在 IssueBox 与槽卡徽标上。
+        return "";
     }
 
     /// <summary> 宝石本页不编辑（不在本卡范围），只把台账里读到的原样显示、原样回传。 </summary>
@@ -571,7 +635,7 @@ public partial class GearView : UserControl
             sl.DivineId = dv.Id;
         }
         sl.Rarity = opt.Key;
-        Commit();
+        _ = CommitAsync();
     }
 
     private void OnDivineChanged()
@@ -581,7 +645,7 @@ public partial class GearView : UserControl
         var sl = _build.Slots.FirstOrDefault(x => x.Key == _selectedKey);
         if (sl == null || sl.DivineId == dv.Id) return;
         sl.DivineId = dv.Id;
-        Commit();
+        _ = CommitAsync();
     }
 
     /// <summary>
@@ -597,7 +661,7 @@ public partial class GearView : UserControl
         var off = NoneBox.IsChecked == true;
         if (sl.None == off) return;
         sl.None = off;
-        Commit();
+        _ = CommitAsync();
     }
 
     /// <summary>
@@ -613,7 +677,7 @@ public partial class GearView : UserControl
         var id = ch.Id.Length == 0 ? null : ch.Id;
         if (sl.Leg == id) return;
         sl.Leg = id;
-        Commit();
+        _ = CommitAsync();
     }
 
     // ── 词条浮层 ────────────────────────────────────────────────────────────
@@ -691,7 +755,7 @@ public partial class GearView : UserControl
             // 空格子：补在末尾
             list.Add(id);
         }
-        Commit();
+        _ = CommitAsync();
     }
 
     private void ClearPick()
@@ -702,7 +766,7 @@ public partial class GearView : UserControl
         if (sl == null) return;
         var list = _pickSecondary ? sl.Secondary : sl.Main;
         if (_pickIndex >= 0 && _pickIndex < list.Count) list.RemoveAt(_pickIndex);
-        Commit();
+        _ = CommitAsync();
     }
 
     // ── 顶部摘要 ────────────────────────────────────────────────────────────
@@ -890,7 +954,8 @@ public partial class GearView : UserControl
 public sealed class GearRowVm
 {
     public GearRowVm(string key, string indexText, string name, string detail,
-                     string rarityText, string affixText, Brush rarityBrush)
+                     string rarityText, string affixText, Brush rarityBrush,
+                     string issueText, string issueTip)
     {
         Key = key;
         IndexText = indexText;
@@ -899,6 +964,8 @@ public sealed class GearRowVm
         RarityText = rarityText;
         AffixText = affixText;
         RarityBrush = rarityBrush;
+        IssueText = issueText;
+        IssueTip = issueTip;
     }
 
     public string Key { get; }
@@ -908,6 +975,10 @@ public sealed class GearRowVm
     public string RarityText { get; }
     public string AffixText { get; }
     public Brush RarityBrush { get; }
+    /// <summary> 空串 = 引擎没报这件的问题；非空时槽卡显示徽标。 </summary>
+    public string IssueText { get; }
+    public string IssueTip { get; }
+    public bool HasIssue => IssueText.Length > 0;
 }
 
 /// <summary> 传奇下拉的一项。Id 为空串 = 「不穿传奇」，只作占位，不参与任何判定。 </summary>
@@ -943,4 +1014,18 @@ public sealed class RarityOption
     public bool Enabled { get; }
 
     public override string ToString() => Enabled ? Name : Name + "（" + _why + "）";
+}
+
+/// <summary> bridge.gearIssues 的一条问题，字段与 engine.js 的 gearIssues 输出一一对应。 </summary>
+internal sealed class GearIssueDto
+{
+    public string Key { get; set; } = "";
+    public string Code { get; set; } = "";
+    public string? Leg { get; set; }
+}
+
+/// <summary> bridge.gearIssues 的返回：{ issues: [...] }。 </summary>
+internal sealed class GearIssuesDto
+{
+    public List<GearIssueDto> Issues { get; set; } = new();
 }

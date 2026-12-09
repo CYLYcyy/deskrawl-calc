@@ -165,7 +165,23 @@
                   <StackPanel Grid.Column="1">
                     <TextBlock Text="{Binding Name}" FontSize="13"/>
                     <TextBlock Text="{Binding DetailText}" Style="{StaticResource MutedText}" FontSize="10.5"
-                               TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                               TextTrimming="CharacterEllipsis" Margin="0,1,0,0"
+                               ToolTip="{Binding DetailText}"/>
+                    <!-- A5d：引擎报「传奇缺词条」时显示。文字与判定都不在这里，来自 engine.js/bridge。 -->
+                    <Border HorizontalAlignment="Left" Margin="0,4,0,0" Padding="6,1" CornerRadius="4"
+                            Background="{StaticResource Panel2}" BorderBrush="{StaticResource Warn}"
+                            BorderThickness="1" ToolTip="{Binding IssueTip}">
+                      <Border.Style>
+                        <Style TargetType="Border">
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding IssueText}" Value="">
+                              <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </Border.Style>
+                      <TextBlock Text="传奇被动未生效" FontSize="10.5" Foreground="{StaticResource Warn}"/>
+                    </Border>
                   </StackPanel>
                   <StackPanel Grid.Column="2" VerticalAlignment="Center">
                     <TextBlock Text="{Binding RarityText}" FontSize="11" Foreground="{Binding RarityBrush}"
@@ -196,6 +212,19 @@
                   <ComboBox x:Name="RarityBox" Width="156" ItemContainerStyle="{StaticResource RarityItem}"/>
                 </StackPanel>
               </DockPanel>
+
+              <!-- A5d：有传奇身份、随机词条是空的——gearIssues 报上来后给一句完整说明。
+                   判定只在 engine.js；这里连「词条是否为空」都不自己算。 -->
+              <Border x:Name="IssueBox" Visibility="Collapsed" Margin="0,13,0,0"
+                      Background="{StaticResource Panel2}" BorderBrush="{StaticResource Warn}"
+                      BorderThickness="3,1,1,1" CornerRadius="6" Padding="11,9">
+                <StackPanel>
+                  <TextBlock x:Name="IssueHead" FontSize="12" FontWeight="SemiBold"
+                             Foreground="{StaticResource Warn}" TextWrapping="Wrap"/>
+                  <TextBlock x:Name="IssueBody" FontSize="11.5" Foreground="{StaticResource Fg}"
+                             TextWrapping="Wrap" Margin="0,4,0,0"/>
+                </StackPanel>
+              </Border>
 
               <!-- 穿/脱 + 传奇：卸下即整槽冻结。传奇身份只存在于台账的 leg 字段，
                    这里只是它的下拉视图，不许做成独立开关面板。 -->

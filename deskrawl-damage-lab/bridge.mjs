@@ -352,6 +352,18 @@ const METHODS = {
     return { gearBuild: built.gearBuild, parts: built.parts };
   },
 
+  /* 只读：当前这套台账里「传奇身份没生效」的部位。判定只有 engine.js 的 gearIssues 一处，
+     这里不写任何规则、不自己拼 code，只把引擎返回的数组原样带出去（key/code/leg）。
+     入参：{ gearBuild, classKey }；gearBuild 缺省 = 空表（页面还没读到装备时不算错）。 */
+  gearIssues(p) {
+    const o = p || {};
+    if (!o.gearBuild || typeof o.gearBuild !== 'object') return { issues: [] };
+    const gb = sanitizeGearBuild(o.gearBuild);
+    if (!gb) throw new Error('gearIssues: gearBuild 需要 12 个槽位（每槽 key/slot），当前结构不合法');
+    const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
+    return { issues: E.gearIssues(gb, classKey) };
+  },
+
   /* ── 符文 / 天赋 ─────────────────────────────────────────────────────────
      符文套装只能由六槽逐件统计触发（禁区 3），所以这里只给「有哪些符文、每一级给什么」，
      套装档位由引擎按槽位算，界面不许自己套 setId+setCount。 */
