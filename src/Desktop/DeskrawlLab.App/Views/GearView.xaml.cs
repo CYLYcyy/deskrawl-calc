@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -33,6 +34,10 @@ public partial class GearView : UserControl
     private GearPlanDto? _plan;
     private GearBuildDto? _build;
     private List<GearRowVm> _rows = new();
+
+    /// <summary> meta.legendaries 的全量清单（桥只做字段投影，筛选在这里做）。 </summary>
+    private List<LegendaryDto> _legends = new();
+    private bool _legendsFailed;
 
     private string _selectedKey = "";
     private string _skillId = "";
@@ -67,6 +72,9 @@ public partial class GearView : UserControl
         AllLegendaryBtn.Click += (_, _) => _ = RegenAsync("legendary");
         RarityBox.SelectionChanged += (_, _) => OnRarityChanged();
         DivineBox.SelectionChanged += (_, _) => OnDivineChanged();
+        NoneBox.Checked += (_, _) => OnNoneToggled();
+        NoneBox.Unchecked += (_, _) => OnNoneToggled();
+        LegBox.SelectionChanged += (_, _) => OnLegChanged();
         GearList.SelectionChanged += (_, _) => OnRowSelected();
         PickerClear.Click += (_, _) => ClearPick();
         PreviewKeyDown += (_, e) =>
@@ -94,6 +102,8 @@ public partial class GearView : UserControl
             if (_plan == null || _plan.Slots.Count == 0)
                 throw new InvalidOperationException("gearPlan 没返回部位表");
 
+            await LoadLegendsAsync();
+
             _build = ReadBuild();
             if (!LooksUsable(_build))
                 _build = await FetchDefaultAsync(null);
@@ -116,6 +126,27 @@ public partial class GearView : UserControl
             HeadLine.Text = "这套装备没读出来";
             HeadSub.Text = ex.Message;
             HeadSub.Foreground = (Brush)FindResource("Warn");
+        }
+    }
+
+    /// <summary>
+    /// 传奇清单来自 bridge meta 的 legendaries 投影。MetaDto 是跨页公共契约、没有这一列，
+    /// 所以这里单独再问一次 meta，只解析本页要的 {id,name,slot,cls}（见 GearDto.cs 的 GearLegendaryMetaDto）。
+    /// 这里不做任何过滤：哪些能穿在这件上属于展示逻辑，某件传奇生不生效只由引擎判定。
+    /// </summary>
+    private async Task LoadLegendsAsync()
+    {
+        try
+        {
+            var dto = Json.To<GearLegendaryMetaDto>(await _s.Core.CallAsync("meta"));
+            _legends = dto?.Legendaries ?? new List<LegendaryDto>();
+            _legendsFailed = false;
+        }
+        catch (Exception)
+        {
+            // 传奇清单读不到不该把整页打死：先按「没有传奇可选」用，提示由 ShowDetail 给
+            _legends = new List<LegendaryDto>();
+            _legendsFailed = true;
         }
     }
 
@@ -270,6 +301,14 @@ public partial class GearView : UserControl
 
     private string RowDetail(GearSlotPlanDto plan, GearSlotBuildDto sl)
     {
+        if (sl.None) return "已卸下 · 不参与计算";
+        var leg = LegName(sl.Leg);
+        var body = MainAffixText(plan, sl);
+        return leg.Length == 0 ? body : "【" + leg + "】" + body;
+    }
+
+    private string MainAffixText(GearSlotPlanDto plan, GearSlotBuildDto sl)
+    {
         if (IsFixedRarity(sl.Rarity))
         {
             var dv = plan.Divine.FirstOrDefault(d => d.Id == sl.DivineId);
@@ -282,6 +321,7 @@ public partial class GearView : UserControl
 
     private string RowAffix(GearSlotPlanDto plan, GearSlotBuildDto sl)
     {
+        if (sl.None) return "已卸下";
         if (IsFixedRarity(sl.Rarity))
         {
             var dv = plan.Divine.FirstOrDefault(d => d.Id == sl.DivineId);
@@ -313,6 +353,7 @@ public partial class GearView : UserControl
         _selectedKey = key;
         var model = RarityOf(sl.Rarity);
         var fixedItem = model?.Fixed == true;
+        var off = sl.None;   // 卸下 = 整槽冻结，下面所有编辑入口一律禁用
 
         _suppressDetail = true;
         try
@@ -332,7 +373,7 @@ public partial class GearView : UserControl
             }
             RarityBox.ItemsSource = opts;
             RarityBox.SelectedItem = pick;
-            RarityBox.IsEnabled = true;
+            RarityBox.IsEnabled = !off;
 
             FixedPanel.Visibility = fixedItem ? Visibility.Visible : Visibility.Collapsed;
             if (fixedItem)
@@ -349,12 +390,30 @@ public partial class GearView : UserControl
             NoPoolText.Visibility = !fixedItem && !hasRandomPool ? Visibility.Visible : Visibility.Collapsed;
             NoPoolText.Text = "这个部位没有随机词条池（披风在引擎里就是纯外观位，不给词条）。";
 
+            // 穿/脱 + 传奇 + 宝石：卸下时整片禁用，并给一句统一文案
+            NoneBox.IsChecked = off;
+            OffText.Visibility = off ? Visibility.Visible : Visibility.Collapsed;
+            RefreshLegendPicker(plan, sl);
+            LegBox.IsEnabled = !off;
+            FixedPanel.IsEnabled = !off;
+            MainPanel.IsEnabled = !off;
+            SecPanel.IsEnabled = !off;
+            // 禁用要看得出来：自绘模板不认 IsEnabled 的灰化，这里统一压暗（纯样式，不参与判定）
+            var dim = off ? 0.42 : 1.0;
+            LegBox.Opacity = dim;
+            FixedPanel.Opacity = dim;
+            MainPanel.Opacity = dim;
+            SecPanel.Opacity = dim;
+            GemText.Text = GemSummary(sl);
+            LegNote.Text = LegNotice(plan, sl);
+            LegNote.Visibility = !off && LegNote.Text.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
+
             MainWrap.Children.Clear();
             SecWrap.Children.Clear();
             if (!fixedItem)
             {
-                RenderChips(MainWrap, plan, sl.Main, model?.Main ?? 0, false);
-                RenderChips(SecWrap, plan, sl.Secondary, model?.Secondary ?? 0, true);
+                RenderChips(MainWrap, plan, sl.Main, model?.Main ?? 0, false, !off);
+                RenderChips(SecWrap, plan, sl.Secondary, model?.Secondary ?? 0, true, !off);
                 MainHint.Text = plan.Main.Count > 0 ? $"从 {plan.Main.Count} 条里挑" : "";
                 SecHint.Text = plan.Secondary.Count > 0 ? $"从 {plan.Secondary.Count} 条里挑" : "";
             }
@@ -378,6 +437,73 @@ public partial class GearView : UserControl
         return string.Join(" · ", parts);
     }
 
+    /// <summary>
+    /// 传奇下拉：候选 = 本部位 + 本职业能穿的传奇，口径与 web 的 legOfSlot 一致
+    /// （部位名去圈号后相等；cls 为空 = 不限职业）。首项是「不穿传奇」。
+    /// 台账里存着一个当前候选里没有的 id 时，原样补一项并写清原因——
+    /// 不能因为它不在候选里就把用户存的值悄悄冲成 null。
+    /// </summary>
+    private void RefreshLegendPicker(GearSlotPlanDto plan, GearSlotBuildDto sl)
+    {
+        var list = new List<LegendaryChoice> { new LegendaryChoice("", "不穿传奇") };
+        var mySlot = SlotNameOf(plan.Name);
+        foreach (var L in _legends
+                     .Where(x => SlotNameOf(x.Slot) == mySlot)
+                     .Where(x => x.Cls == null || x.Cls.Count == 0 || x.Cls.Contains(_s.ClassKey))
+                     .OrderBy(x => x.Name, StringComparer.CurrentCulture))
+            list.Add(new LegendaryChoice(L.Id, L.Name));
+
+        var cur = sl.Leg ?? "";
+        if (cur.Length > 0 && list.All(x => x.Id != cur))
+        {
+            var def = _legends.FirstOrDefault(x => x.Id == cur);
+            var why = def == null ? "未知传奇 id，引擎会跳过"
+                : SlotNameOf(def.Slot) != mySlot ? "部位不符，引擎会跳过"
+                : "职业不符，引擎会跳过";
+            list.Add(new LegendaryChoice(cur, (def?.Name ?? cur) + " — " + why));
+        }
+
+        LegBox.ItemsSource = list;
+        LegBox.SelectedItem = list.FirstOrDefault(x => x.Id == cur) ?? list[0];
+    }
+
+    /// <summary>
+    /// 只给提示，不做判定：这件传奇到底生不生效由 engine.js 的 gearIssues/deriveLegendaries 说了算。
+    /// bridge 现在没有把 gearIssues 带上来的通道（A5 接），所以这里只复述引擎已经公开的两条口径：
+    /// 神圣固定表（fixed）走固定词条、不要求随机词条；其余稀有度缺主副词条 ⇒ 传奇不生效。
+    /// </summary>
+    private string LegNotice(GearSlotPlanDto plan, GearSlotBuildDto sl)
+    {
+        if (_legendsFailed && _legends.Count == 0)
+            return "传奇清单没读到（meta 调用失败），下拉里只有「不穿传奇」。";
+        if (string.IsNullOrEmpty(sl.Leg)) return "";
+        if (IsFixedRarity(sl.Rarity)) return "";
+        // 纯外观位（披风）连词条池都没有，让人「先挑一条」是废话：换一句话，别自相矛盾。
+        if (plan.Main.Count == 0 && plan.Secondary.Count == 0)
+            return "这个部位没有词条池（引擎里是纯外观位），传奇只算外观，不会有任何加成。";
+        if (sl.Main.Count > 0 || sl.Secondary.Count > 0) return "";
+        return "这件传奇缺词条，不会生效：引擎要求传奇件至少有一条主词条或副词条，先挑一条。";
+    }
+
+    /// <summary> 宝石本页不编辑（不在本卡范围），只把台账里读到的原样显示、原样回传。 </summary>
+    private static string GemSummary(GearSlotBuildDto sl)
+    {
+        if (sl.Gems == null || sl.Gems.Count == 0)
+            return "宝石：无（本页不做宝石编辑，读到的原样回传）";
+        var parts = sl.Gems.Select(g => g.Fam + g.Lv.ToString(CultureInfo.InvariantCulture));
+        return "宝石（只读，本页不编辑）：" + string.Join(" · ", parts);
+    }
+
+    /// <summary> 部位名去圈号：gearPlan 的 name 可能写成「戒指①」，传奇表里只写「戒指」（同 web app.js 的 legSlotName）。 </summary>
+    private static string SlotNameOf(string? name) =>
+        Regex.Replace(name ?? "", "[①②③④⑤⑥⑦⑧⑨⑩]", "").Trim();
+
+    private string LegName(string? id)
+    {
+        if (string.IsNullOrEmpty(id)) return "";
+        return _legends.FirstOrDefault(x => x.Id == id)?.Name ?? id;
+    }
+
     private List<RarityOption> OptionsFor(GearSlotPlanDto plan)
     {
         var list = new List<RarityOption>();
@@ -391,7 +517,7 @@ public partial class GearView : UserControl
         return list;
     }
 
-    private void RenderChips(WrapPanel wrap, GearSlotPlanDto plan, List<int> ids, int count, bool secondary)
+    private void RenderChips(WrapPanel wrap, GearSlotPlanDto plan, List<int> ids, int count, bool secondary, bool enabled)
     {
         for (int i = 0; i < count; i++)
         {
@@ -424,6 +550,7 @@ public partial class GearView : UserControl
                 btn.ToolTip = "从该部位的词条池里挑一条";
             }
             btn.Click += (_, _) => OpenPicker(plan, secondary, index, btn);
+            btn.IsEnabled = enabled;
             wrap.Children.Add(btn);
         }
     }
@@ -454,6 +581,38 @@ public partial class GearView : UserControl
         var sl = _build.Slots.FirstOrDefault(x => x.Key == _selectedKey);
         if (sl == null || sl.DivineId == dv.Id) return;
         sl.DivineId = dv.Id;
+        Commit();
+    }
+
+    /// <summary>
+    /// 卸下 / 穿上。只改台账里的 none 位：本地保留 leg 与 gems（重新穿上就原样回来），
+    /// 出站时 bridge 在 none 为真时整槽冻结（词条、传奇、宝石都不进计算），
+    /// 所以「卸下」不会凭空改变别的部位任何一个数字。
+    /// </summary>
+    private void OnNoneToggled()
+    {
+        if (!_ready || _suppressDetail || _build == null) return;
+        var sl = _build.Slots.FirstOrDefault(x => x.Key == _selectedKey);
+        if (sl == null) return;
+        var off = NoneBox.IsChecked == true;
+        if (sl.None == off) return;
+        sl.None = off;
+        Commit();
+    }
+
+    /// <summary>
+    /// 选传奇：只往台账的 leg 里写 id。职业/部位/去重/「缺词条不生效」全由 engine.js 判，
+    /// 这里连一个 if 都不许算（界面只负责把引擎的口径显示出来，见 LegNotice）。
+    /// </summary>
+    private void OnLegChanged()
+    {
+        if (!_ready || _suppressDetail || _build == null) return;
+        if (LegBox.SelectedItem is not LegendaryChoice ch) return;
+        var sl = _build.Slots.FirstOrDefault(x => x.Key == _selectedKey);
+        if (sl == null) return;
+        var id = ch.Id.Length == 0 ? null : ch.Id;
+        if (sl.Leg == id) return;
+        sl.Leg = id;
         Commit();
     }
 
@@ -635,6 +794,7 @@ public partial class GearView : UserControl
         es.Main.Clear();
         es.Secondary.Clear();
         es.DivineId = null;
+        es.Leg = null;   // 对照物是「连传奇都没有」的空白件，否则传奇那部分会被算进「这件装备的贡献」里
 
         // 故意不写 session：用一份临时 params 问引擎，别把「空白件」广播给其它页
         var p = _s.ToParams();
@@ -748,6 +908,21 @@ public sealed class GearRowVm
     public string RarityText { get; }
     public string AffixText { get; }
     public Brush RarityBrush { get; }
+}
+
+/// <summary> 传奇下拉的一项。Id 为空串 = 「不穿传奇」，只作占位，不参与任何判定。 </summary>
+public sealed class LegendaryChoice
+{
+    public LegendaryChoice(string id, string name)
+    {
+        Id = id;
+        Name = name;
+    }
+
+    public string Id { get; }
+    public string Name { get; }
+
+    public override string ToString() => Name;
 }
 
 /// <summary> 稀有度下拉的一项。词条数没真源的档位 Enabled=false，界面上灰掉。 </summary>

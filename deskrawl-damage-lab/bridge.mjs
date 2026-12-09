@@ -291,7 +291,12 @@ const METHODS = {
           fixed: !!r.fixed
         };
       }),
-      consumables: (D.CONSUMABLES || []).map(c => ({ id: c.id, name: c.name, slot: c.slot, kind: c.kind, dur: c.dur, text: c.text }))
+      consumables: (D.CONSUMABLES || []).map(c => ({ id: c.id, name: c.name, slot: c.slot, kind: c.kind, dur: c.dur, text: c.text })),
+      /* 传奇清单：只做字段投影，喂给桌面端的「某部位有哪些传奇」下拉。
+         过滤/排序/职业匹配一律在消费端按 cls+slot 自己做（web 的 legOfSlot 同口径），
+         这里不许写任何判定——身份与生效判定唯一实现是 engine.js 的 deriveLegendaries。
+         cls 为 null 表示不限职业（与 data.js 一致）。 */
+      legendaries: (D.LEGENDARIES || []).map(L => ({ id: L.id, name: L.name, slot: L.slot, cls: L.cls || null }))
     };
   },
 

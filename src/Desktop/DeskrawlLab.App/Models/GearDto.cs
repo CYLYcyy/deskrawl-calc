@@ -86,6 +86,10 @@ public sealed class GearBuildDto
 }
 
 /// <summary> 单件装备：random 稀有度看 main/secondary，神圣看 divineId（引擎会忽略前者）。 </summary>
+/// <remarks>
+/// 四个「穿/脱/传奇/宝石」字段只搬运，不解释：none 为真时引擎整槽冻结（词条、传奇、宝石都不进计算），
+/// leg 是传奇身份（只存在于这里，不许另开开关面板），gems 原样回传（本页只保留、不编辑）。
+/// </remarks>
 public sealed class GearSlotBuildDto
 {
     [JsonPropertyName("key")] public string Key { get; set; } = "";
@@ -95,4 +99,39 @@ public sealed class GearSlotBuildDto
     [JsonPropertyName("main")] public List<int> Main { get; set; } = new();
     [JsonPropertyName("secondary")] public List<int> Secondary { get; set; } = new();
     [JsonPropertyName("divineId")] public string? DivineId { get; set; }
+
+    /// <summary> 这件卸下了。引擎口径：卸下 = 整槽冻结，遗迹词条/传奇/宝石一律退出计算。 </summary>
+    [JsonPropertyName("none")] public bool None { get; set; }
+
+    /// <summary> 传奇 id（data.js LEGENDARIES.id）。null/空 = 不是传奇件。 </summary>
+    [JsonPropertyName("leg")] public string? Leg { get; set; }
+
+    /// <summary> 宝石逐孔 {fam,lv}。本页不做宝石编辑，只保证读到的台账原样回传不丢。 </summary>
+    [JsonPropertyName("gems")] public List<GemDto>? Gems { get; set; }
+}
+
+/// <summary> 一颗宝石：fam 家族键（ruby/diamond…），lv 等级。与 bridge.mjs 的 sanitizeSockets 同形。 </summary>
+public sealed class GemDto
+{
+    [JsonPropertyName("fam")] public string Fam { get; set; } = "";
+    [JsonPropertyName("lv")] public int Lv { get; set; }
+}
+
+/// <summary>
+/// meta.legendaries 的本页投影：只取下拉需要的四个字段。
+/// 为什么放在这里而不是 Dto.cs 的 MetaDto：MetaDto 是跨页公共契约，
+/// 装备页要的传奇清单不该污染它（见本文件头注释）。这里不做任何过滤，全量收下。
+/// </summary>
+public sealed class GearLegendaryMetaDto
+{
+    [JsonPropertyName("legendaries")] public List<LegendaryDto> Legendaries { get; set; } = new();
+}
+
+/// <summary> 一件传奇的定义：slot 是中文部位名（与 gearPlan 的 name 对齐，去圈号后比）；cls 为 null = 不限职业。 </summary>
+public sealed class LegendaryDto
+{
+    [JsonPropertyName("id")] public string Id { get; set; } = "";
+    [JsonPropertyName("name")] public string Name { get; set; } = "";
+    [JsonPropertyName("slot")] public string Slot { get; set; } = "";
+    [JsonPropertyName("cls")] public List<string>? Cls { get; set; }
 }

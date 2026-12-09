@@ -35,6 +35,38 @@
       <Setter Property="IsEnabled" Value="{Binding Enabled}"/>
     </Style>
 
+    <!-- 「不装这件」勾选：勾上 = 整槽冻结。自带勾选标记，不靠颜色单独表达状态 -->
+    <Style x:Key="OffChip" TargetType="CheckBox">
+      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Border x:Name="b" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}"
+                    BorderThickness="1" CornerRadius="5" Padding="9,4">
+              <StackPanel Orientation="Horizontal">
+                <TextBlock x:Name="mark" Text="☐" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                <ContentPresenter VerticalAlignment="Center"/>
+              </StackPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="b" Property="Background" Value="{StaticResource AccentDim}"/>
+                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                <Setter TargetName="mark" Property="Text" Value="☑"/>
+                <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Accent}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <!-- 词条格子：点开浮层挑词条。已选中的用 Accent 描边 + AccentDim 底 -->
     <Style x:Key="AffixChip" TargetType="Button">
       <Setter Property="Background" Value="Transparent"/>
@@ -165,13 +197,43 @@
                 </StackPanel>
               </DockPanel>
 
+              <!-- 穿/脱 + 传奇：卸下即整槽冻结。传奇身份只存在于台账的 leg 字段，
+                   这里只是它的下拉视图，不许做成独立开关面板。 -->
+              <Border Background="{StaticResource Panel2}" CornerRadius="6" Padding="11,9" Margin="0,13,0,0">
+                <StackPanel>
+                  <DockPanel LastChildFill="False">
+                    <CheckBox x:Name="NoneBox" DockPanel.Dock="Left" Style="{StaticResource OffChip}"
+                              Content="不装这件（卸下）" VerticalAlignment="Center"
+                              ToolTip="卸下 = 整槽冻结：词条、传奇、宝石全部退出计算"/>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                      <TextBlock Text="传奇" Foreground="{StaticResource Muted}" FontSize="11"
+                                 VerticalAlignment="Center" Margin="0,0,7,0"/>
+                      <ComboBox x:Name="LegBox" Width="214" ToolTip="候选只列本部位、本职业能用的传奇；引擎不认的会自己跳过">
+                        <ComboBox.ItemTemplate>
+                          <DataTemplate>
+                            <TextBlock Text="{Binding Name}"/>
+                          </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                      </ComboBox>
+                    </StackPanel>
+                  </DockPanel>
+                  <TextBlock x:Name="GemText" Style="{StaticResource MutedText}" FontSize="10.5"
+                             TextWrapping="Wrap" Margin="0,7,0,0"/>
+                  <TextBlock x:Name="OffText" Foreground="{StaticResource Warn}" FontSize="11.5"
+                             TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed"
+                             Text="这件已卸下，先穿上再改：词条、传奇、宝石全部退出计算。"/>
+                  <TextBlock x:Name="LegNote" Foreground="{StaticResource Warn}" FontSize="11.5"
+                             TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed"/>
+                </StackPanel>
+              </Border>
+
               <!-- 这一件的面板差：跟「同稀有度空白件」对照 -->
               <Border Background="{StaticResource Panel2}" CornerRadius="6" Padding="11,8" Margin="0,13,0,0">
                 <StackPanel>
                   <TextBlock x:Name="DeltaText" FontSize="13" Text="正在算这一件的贡献…"/>
                   <TextBlock x:Name="DeltaSub" Style="{StaticResource MutedText}" FontSize="10.5"
                              Margin="0,2,0,0" TextWrapping="Wrap"
-                             Text="对照物：把这个部位换成同稀有度的空白件（没有词条、没有固定表），同一技能、同一套状态，差额就是它真正加的那部分。"/>
+                             Text="对照物：把这个部位换成同稀有度的空白件（没有词条、没有固定表、没有传奇），同一技能、同一套状态，差额就是它真正加的那部分。"/>
                 </StackPanel>
               </Border>
 
