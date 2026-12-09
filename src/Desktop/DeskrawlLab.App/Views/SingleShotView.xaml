@@ -51,7 +51,7 @@
     <!-- 状态代价徽标：只显示引擎给的 Δ，颜色按符号分。没有 danger 笔刷（App.xaml 只迁了 15 个），
          负值先用 warn —— 这是 token 缺口，别在这里写 hex。 -->
     <Style x:Key="CostBadge" TargetType="TextBlock">
-      <Setter Property="Foreground" Value="{StaticResource text-muted}"/>
+      <Setter Property="Foreground" Value="{StaticResource text-dim}"/>
       <Setter Property="FontFamily" Value="Consolas, Microsoft YaHei UI"/>
       <Setter Property="FontSize" Value="11"/>
       <Setter Property="MinWidth" Value="48"/>
@@ -117,7 +117,8 @@
           <Button x:Name="SaveBuildBtn" Style="{StaticResource Ghost}" Content="保存" Click="SaveBuild_Click"/>
           <ComboBox x:Name="BuildBox" Width="170" Margin="8,0,0,0"/>
           <Button x:Name="LoadBuildBtn" Style="{StaticResource Ghost}" Content="载入" Margin="8,0,0,0" Click="LoadBuild_Click"/>
-          <Button x:Name="DelBuildBtn" Style="{StaticResource Ghost}" Content="删除" Margin="8,0,0,0" Click="DelBuild_Click"/>
+          <Button x:Name="DelBuildBtn" Style="{StaticResource Danger}" Content="删除" Margin="8,0,0,0" Click="DelBuild_Click"
+                  ToolTip="删除当前构筑（会先问一次）"/>
           <TextBlock x:Name="BuildNote" Style="{StaticResource MutedText}" Margin="10,0,0,0"
                      VerticalAlignment="Center" Text=""/>
         </StackPanel>

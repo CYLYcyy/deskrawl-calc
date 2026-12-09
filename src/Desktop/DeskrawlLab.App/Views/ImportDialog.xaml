@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="从存档导入角色" Width="560" SizeToContent="Height"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        Background="{StaticResource bg}" FontFamily="Microsoft YaHei UI, Segoe UI">
+        Background="{StaticResource bg}" Foreground="{StaticResource text}" FontFamily="Microsoft YaHei UI, Segoe UI">
   <Border Padding="20" Background="{StaticResource bg}">
     <StackPanel>
       <TextBlock Text="从存档导入角色" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource text}"/>

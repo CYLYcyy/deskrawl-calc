@@ -436,7 +436,7 @@ public partial class SingleShotView : UserControl
             if (c == null || c.Pct == null)
             {
                 badge.Text = "—";
-                badge.Foreground = (System.Windows.Media.Brush)FindResource("text-muted");
+                badge.Foreground = (System.Windows.Media.Brush)FindResource("text-dim");
                 badge.ToolTip = label + "：基准为 0，算不出比率";
                 continue;
             }
@@ -447,20 +447,20 @@ public partial class SingleShotView : UserControl
             if (p == 0)
             {
                 badge.Text = "—";
-                badge.Foreground = (System.Windows.Media.Brush)FindResource("text-muted");
+                badge.Foreground = (System.Windows.Media.Brush)FindResource("text-dim");
                 badge.ToolTip = label + "：这个状态对当前技能的这一发没有影响（引擎给的 Δ 正好是 0）";
             }
             else if (Math.Abs(p) < 0.05)
             {
                 badge.Text = "≈0";
-                badge.Foreground = (System.Windows.Media.Brush)FindResource("text-muted");
+                badge.Foreground = (System.Windows.Media.Brush)FindResource("text-dim");
                 badge.ToolTip = label + "：" + pair + "，四舍五入不到 0.1%；" + (on ? "当前已勾选" : "当前未勾选");
             }
             else
             {
                 badge.Text = (on ? "已含 " : "勾上 ") + FmtPct(p, 1);
-                // 负值本该是 danger；App.xaml 没有这个笔刷，先用 warn（token 缺口，不写 hex）。
-                badge.Foreground = (System.Windows.Media.Brush)FindResource(p > 0 ? "success" : "warn");
+                // 正收益 success、负收益 danger（不是 warn：warn 是「注意/上限参照」，会跟错误混色）
+                badge.Foreground = (System.Windows.Media.Brush)FindResource(p > 0 ? "success" : "danger");
                 badge.ToolTip = label + "：" + (on ? "当前已勾选，这一发已含它" : "当前未勾选，勾上才按这个数算")
                     + "；" + pair + "；其余状态按你当前勾选固定";
             }
@@ -472,7 +472,7 @@ public partial class SingleShotView : UserControl
         foreach (var kv in _costBadges)
         {
             kv.Value.Text = "—";
-            kv.Value.Foreground = (System.Windows.Media.Brush)FindResource("text-muted");
+            kv.Value.Foreground = (System.Windows.Media.Brush)FindResource("text-dim");
             kv.Value.ToolTip = LabelOf(kv.Key) + "：" + reason;
         }
     }

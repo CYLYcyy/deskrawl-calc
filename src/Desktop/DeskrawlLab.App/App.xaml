@@ -14,17 +14,33 @@
       <SolidColorBrush x:Key="surface-wash" Color="#0fc9a24d"/>
       <SolidColorBrush x:Key="line" Color="#2b2318"/>
       <SolidColorBrush x:Key="line-strong" Color="#3a2f1f"/>
+      <SolidColorBrush x:Key="line-inset" Color="#221b13"/>
       <SolidColorBrush x:Key="text" Color="#e9e2d4"/>
       <SolidColorBrush x:Key="text-muted" Color="#9a8f7e"/>
+      <SolidColorBrush x:Key="text-dim" Color="#726857"/>
       <SolidColorBrush x:Key="text-on-accent" Color="#1a1610"/>
       <SolidColorBrush x:Key="accent" Color="#c9a24d"/>
+      <SolidColorBrush x:Key="accent-bright" Color="#e8cd8a"/>
       <SolidColorBrush x:Key="accent-dim" Color="#8a6d33"/>
       <SolidColorBrush x:Key="accent-wash" Color="#1ac9a24d"/>
+      <SolidColorBrush x:Key="danger" Color="#d24b34"/>
+      <SolidColorBrush x:Key="danger-bright" Color="#f26a4d"/>
+      <SolidColorBrush x:Key="danger-line" Color="#7a3226"/>
       <SolidColorBrush x:Key="success" Color="#8fb28f"/>
       <SolidColorBrush x:Key="warn" Color="#d9a05a"/>
+      <SolidColorBrush x:Key="warn-wash" Color="#1fd9a05a"/>
+      <!-- 元素色：只给元素徽标/图例用，别拿去当状态色 -->
+      <SolidColorBrush x:Key="ele-physical" Color="#b6a68a"/>
+      <SolidColorBrush x:Key="ele-fire" Color="#d9694a"/>
+      <SolidColorBrush x:Key="ele-cold" Color="#5f8fc4"/>
+      <SolidColorBrush x:Key="ele-lightning" Color="#e8cd8a"/>
+      <SolidColorBrush x:Key="ele-poison" Color="#6d9b6f"/>
+      <SolidColorBrush x:Key="ele-arcane" Color="#a97bd4"/>
 
+      <!-- 这里**不许**写 Foreground：隐式 TextBlock 样式会盖过属性继承，
+           把按钮/勾选框自己设的前景色全压成同一个颜色（Primary 的金底黑字因此从来没生效过）。
+           文字色统一由各 Window 的 Foreground 往下继承，控件要改色就设自己的 Foreground。 -->
       <Style TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource text}"/>
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
@@ -211,6 +227,11 @@
       <Style x:Key="Ghost" TargetType="Button" BasedOn="{StaticResource Primary}">
         <Setter Property="Background" Value="{StaticResource surface-2}"/>
         <Setter Property="Foreground" Value="{StaticResource text}"/>
+      </Style>
+
+      <!-- 破坏性动作（删除构筑等）：只染字色，底仍是 Ghost。红字 + 二次确认，别做成 Primary 那样显眼 -->
+      <Style x:Key="Danger" TargetType="Button" BasedOn="{StaticResource Ghost}">
+        <Setter Property="Foreground" Value="{StaticResource danger-bright}"/>
       </Style>
 
       <!-- 状态勾选：方块按钮 -->

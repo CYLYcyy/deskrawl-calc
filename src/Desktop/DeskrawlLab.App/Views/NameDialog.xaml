@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="保存构筑" Width="420" SizeToContent="Height"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        Background="{StaticResource bg}">
+        Background="{StaticResource bg}" Foreground="{StaticResource text}">
   <StackPanel Margin="22">
     <TextBlock x:Name="TitleText" Style="{StaticResource Cap}" Text="给这份构筑起个名字"/>
     <TextBox x:Name="NameBox" Margin="0,8,0,0"/>

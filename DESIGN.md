@@ -165,6 +165,14 @@ web 用一个渲染函数 `costBadge(deltaPct, reason)` 出所有徽标（一个
 
 **对比度实测（WCAG 相对亮度）**：正文 15.6、次要 6.1、金色 8.1、金底字 7.5、警示 8.4、成功 8.3、锁定卡正文 4.77（改前 1.9）全部 ≥4.5；控件/卡片边用 `line-strong` 时对 `surface-2` 1.52、对 `bg` 1.54。**已知限值**：`line-strong` 对 `surface` 物理上限 1.48、`line` 只有 1.25——深色主题里细边是装饰性分隔，不是识别控件的唯一线索（控件另有底色差与文字），因此不为此抬亮整张掉进「灰边糊成一片」；真要 3:1（1.4.11 对「必要」边界的要求）需要全站重做边框策略，不在本轮。
 
+**已落地（A7，2026-12-10）**：补齐 §3.2 表里剩下 13 个 token（`line-inset` `text-dim` `accent-bright` `danger` `danger-bright` `danger-line` `warn-wash` `ele-physical` `ele-fire` `ele-cold` `ele-lightning` `ele-poison` `ele-arcane`），桌面 28 个 token 与 web 一一对应；新增 `Danger` 按钮样式（`Ghost` + `danger-bright` 字色，只给删除这类破坏性动作，不用红底）；状态代价徽标负收益从 `warn` 改 `danger`（`warn` 是「注意/上限参照」，红是错误/损失，两种语义不许混）。
+
+**A7 修掉的一个系统性 bug（后来者必读）**：`App.xaml` 的隐式 `<Style TargetType="TextBlock">` 里曾写过 `Foreground` —— 隐式 Style setter 的优先级**高于属性继承**，于是：
+
+- 所有 `Button`/`CheckBox` 自己设的 `Foreground` 全部失效：主按钮金底上的字从来是米白 `text`（对比 ≈1.8:1，等于看不见），`NavItem`/`StateChip` 的选中金色、`ComboBoxItem` 的选中色同理；改动前 `Danger` 的红字完全无效（把 `Foreground` 临时写成 `#FF0000` 重建，删除按钮依然是米白，才确认元凶）。
+- 修法：隐式 `TextBlock` 样式**只留字体/字号/渲染模式，永不写 `Foreground`**；文字色由各 `Window` 的 `Foreground="{StaticResource text}"` 往下继承（`MainWindow` / `ImportDialog` / `NameDialog` / `CalibrateDialog` 都加了）。
+- 反过来，**`Control` 派生类（`ListBoxItem`、`TextBox`、`DataGridCell`…）带自己的默认前景色，不会从 Window 继承**，凡是有自己 `ControlTemplate` 的列表项样式必须显式写 `Foreground`（`GearView.xaml` 的 `GearRowItem` 因此补了 `text`，否则未选中行的装备名掉成灰字）。
+
 **待 B5 收口的值差**：web 的 `--green #6d9b6f`、`--muted #8f8474`（被 `:1034` 覆盖成别的值）、`--panel/#12100d`、`--panel2/#171310`、`--panel3/#1d1813` 与 §3.2 的 `success/text-muted/surface*` 不同值——web 侧改名时必须**同时换成 §3.2 的值**，否则「一张调色板」只做到名字。
 
 ## 4. 最优解页 IA（web `#page-solver`；桌面暂无此页，按本节做）

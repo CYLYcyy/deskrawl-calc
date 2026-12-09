@@ -6,6 +6,9 @@
   <UserControl.Resources>
     <!-- 左栏一行装备：整行可点，选中时用 accent-wash 底色，跟导航/技能列表同一套观感 -->
     <Style x:Key="GearRowItem" TargetType="ListBoxItem">
+      <!-- 这行**必须**写 Foreground：ListBoxItem 是 Control，自己带默认前景色，
+           不会像 TextBlock 那样从 Window 继承（A7 删掉隐式 TextBlock 样式后暴露出来：未选中行的名字掉成灰字）。 -->
+      <Setter Property="Foreground" Value="{StaticResource text}"/>
       <Setter Property="Padding" Value="0"/>
       <Setter Property="Margin" Value="0,0"/>
       <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
