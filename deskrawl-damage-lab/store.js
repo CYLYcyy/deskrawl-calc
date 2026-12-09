@@ -8,7 +8,8 @@
   const D = window.DESKRAWL_DATA || {};
   const KEY_SAVES = 'deskrawl.lab.saves.v2';
   const KEY_DRAFT = 'deskrawl.lab.draft.v2';
-  const KEY_PENDING = 'deskrawl.lab.pending.v1';   // 未决项裁决 + 用户实测（独立存储，版本变更保留实测）
+  const KEY_NOTES = 'deskrawl.lab.pending.v2';    // 证据台账登记（证据记录，不进引擎）
+  const KEY_NOTES_V1 = 'deskrawl.lab.pending.v1';  // 旧未决项裁决（只读一次，用于迁移提示）
   const KEY_SOLVE = 'deskrawl.lab.solve.v1';      // 最优解缓存（数据版本变更即失效）
   const KEY_PREF = 'deskrawl.lab.pref.v1';        // UI 偏好（引导条关闭状态等）
   const MAX_SAVES = 40;
@@ -308,40 +309,22 @@
     };
   }
 
-  /* ---------------------------------------------------------------- decisions */
-  /* 未决项裁决：选择 + 用户实测。实测属第一手证据，数据版本变更时保留；
-     系统默认/另一口径随版本重新审视（回到默认，由用户重新裁决）。 */
-  const DEC_MODES = ['default', 'alt', 'measured'];
-  function cleanValue(v) {
-    if (typeof v === 'number' && isFinite(v)) return v;
-    if (typeof v === 'string') return v.slice(0, 40);
-    return null;
-  }
-  function cleanMeasured(m) {
-    if (!m || typeof m !== 'object') return null;
-    const value = cleanValue(m.value);
-    const verdict = m.verdict === 'multiplicative' || m.verdict === 'additive' ? m.verdict : null;
-    if ((value == null || value === '') && !verdict) return null;
-    return {
-      value: value == null ? '' : value,
-      conditions: String(m.conditions || '').slice(0, 200),
-      date: String(m.date || '').slice(0, 20),
-      note: String(m.note || '').slice(0, 200),
-      verdict: verdict
-    };
-  }
-  function sanitizeDecisions(v) {
+  /* ---------------------------------------------------------------- notes */
+  /* 证据台账的「登记验证结论」：只是证据记录，不带数值、不进引擎、也不改 claims.json。
+     结构 {v:2, game, ts, notes:{<claimId>:{verdict,note,date,ts}}}；
+     verdict ∈ confirmed(已确认) / contradicts(与真源不符) / later(暂时不验)。
+     v1 的未决项裁决（decisions）已按真源收口：只读一次用于提示，之后不再进任何计算。 */
+  const NOTE_VERDICTS = ['confirmed', 'contradicts', 'later'];
+  function sanitizeNotes(v) {
     const out = {};
     if (!v || typeof v !== 'object') return out;
     Object.keys(v).forEach(id => {
       const d = v[id];
       if (!d || typeof d !== 'object') return;
-      const mode = pick(d.mode, DEC_MODES, 'default');
-      const measured = cleanMeasured(d.measured);
       out[id] = {
-        mode: measured && mode === 'measured' ? 'measured' : mode,
-        value: cleanValue(d.value),
-        measured: measured,
+        verdict: NOTE_VERDICTS.indexOf(d.verdict) >= 0 ? d.verdict : 'later',
+        note: String(d.note == null ? '' : d.note).slice(0, 200),
+        date: String(d.date == null ? '' : d.date).slice(0, 20),
         ts: num(d.ts, 0, 0)
       };
     });
@@ -349,31 +332,33 @@
   }
 
   function loadPending() {
-    const o = parse(raw.get(KEY_PENDING));
     const game = (D.VERSION && D.VERSION.game) || '';
-    if (!o || typeof o !== 'object' || !o.decisions || typeof o.decisions !== 'object') {
-      return { decisions: {}, stale: false, game: game };
+    const cur = parse(raw.get(KEY_NOTES));
+    if (cur && typeof cur === 'object' && cur.v === 2 && cur.notes && typeof cur.notes === 'object') {
+      return { notes: sanitizeNotes(cur.notes), legacy: [], migrated: false, game: game };
     }
-    const stale = !!o.game && !!game && o.game !== game;
-    const dec = sanitizeDecisions(o.decisions);
-    if (stale) {
-      // 版本变了：只保留用户实测，其余回到系统默认等待重新裁决
-      Object.keys(dec).forEach(id => {
-        const d = dec[id];
-        if (d.mode !== 'measured') dec[id] = { mode: 'default', value: null, measured: null, ts: 0 };
+    const old = parse(raw.get(KEY_NOTES_V1));
+    const legacy = [];
+    if (old && old.decisions && typeof old.decisions === 'object') {
+      Object.keys(old.decisions).forEach(id => {
+        const d = old.decisions[id];
+        if (d && (d.mode === 'alt' || d.mode === 'measured')) legacy.push(id);
       });
     }
-    return { decisions: dec, stale: stale, game: game };
+    try {
+      raw.set(KEY_NOTES, JSON.stringify({ v: 2, game: game, ts: Date.now(), notes: {}, migratedFrom: old ? 1 : 0 }));
+    } catch (e) { /* 存储不可用时台账仍可读，只是登记不落盘 */ }
+    return { notes: {}, legacy: legacy, migrated: !!old, game: game };
   }
-  function savePending(decisions) {
-    return raw.set(KEY_PENDING, JSON.stringify({
-      v: 1,
+  function savePending(notes) {
+    return raw.set(KEY_NOTES, JSON.stringify({
+      v: 2,
       game: (D.VERSION && D.VERSION.game) || '',
       ts: Date.now(),
-      decisions: sanitizeDecisions(decisions)
+      notes: sanitizeNotes(notes)
     }));
   }
-  function clearPending() { raw.del(KEY_PENDING); }
+  function clearPending() { raw.del(KEY_NOTES); raw.del(KEY_NOTES_V1); }
 
   /* 符文六槽：真源 RuneSlotUnlockLevels=[30,35,40,45,50,55]，6 槽逐槽自由配置。
      每槽 { id: RuneData id, level: 1-6 } 或 null（空槽）。 */
@@ -487,8 +472,7 @@
       duration: 60,
       gcd: 0.45,
       preset: 'mid',
-      slot: 'weapon',
-      decisions: {}
+      slot: 'weapon'
     };
   }
 
@@ -635,8 +619,7 @@
       duration: int(s.duration || s.du, 60, 20, 180),
       gcd: num(s.gcd || s.gc, 0.45, 0.2, 3),
       preset: pick(s.preset || s.pr, ['starter', 'mid', 'end'], 'mid'),
-      slot: pick(s.slot || s.sl, ['weapon', 'helm', 'shoulder', 'chest', 'gloves', 'belt', 'pants', 'boots', 'neck', 'ring', 'back'], 'weapon'),
-      decisions: sanitizeDecisions(s.decisions || s.dj)
+      slot: pick(s.slot || s.sl, ['weapon', 'helm', 'shoulder', 'chest', 'gloves', 'belt', 'pants', 'boots', 'neck', 'ring', 'back'], 'weapon')
     };
   }
 
@@ -648,14 +631,13 @@
     electroStacks: 'es', encounter: 'ec', brittleStacks: 'bs', brittleZone: 'bz', reckoningStacks: 'rk', gems: 'gm', singleMask: 'sm', singleCrit: 'sk',
     singleSkill: 'ss', singleStacks: 'st', chi: 'ch', near: 'nr', scopeMode: 'mo', buffs: 'bf', triggers: 'tg',
     gearBuild: 'gb', runeSlots: 'rs',
-    enemy: 'en', diff: 'df', duration: 'du', gcd: 'gc', preset: 'pr', slot: 'sl', decisions: 'dj'
+    enemy: 'en', diff: 'df', duration: 'du', gcd: 'gc', preset: 'pr', slot: 'sl'
   };
 
   function encode(snap) {
     const o = {};
     Object.keys(SHORT).forEach(k => {
       if (snap[k] === undefined || snap[k] === null) return;
-      if (k === 'decisions' && !Object.keys(snap.decisions || {}).length) return;  // 空裁决不占分享码
       o[SHORT[k]] = snap[k];
     });
     o.g = {}; GEAR_KEYS.forEach(k => { o.g[k] = snap.gear[k]; });
@@ -813,7 +795,6 @@
         g.vsElite, g.vsVuln, g.manaMax, g.regen, g.costRed, g.flat, g.cdr, g.weaponDamage, g.name,
         g.eleBonus, g.typeBonus, g.vsBonus]),
       JSON.stringify([c.minionId, c.minionLevel, c.minionReins]),
-      JSON.stringify(c.decisions || {}),
       JSON.stringify(stableGearBuild(c.gearBuild)),
       JSON.stringify(stableGearBuild(c.minionGearBuild))
     ].join('|');
@@ -985,6 +966,6 @@
     readBlocks, writeBlocks, saveBlock, renameBlock, removeBlock, getBlueprint, setBlueprint,
     BLOCK_KINDS: BLOCK_KINDS.slice(), BLOCK_LABEL: BLOCK_LABEL,
     available: hasLS,
-    KEY: { saves: KEY_SAVES, draft: KEY_DRAFT, pending: KEY_PENDING, solve: KEY_SOLVE, pref: KEY_PREF, blocks: KEY_BLOCKS }
+    KEY: { saves: KEY_SAVES, draft: KEY_DRAFT, pending: KEY_NOTES, solve: KEY_SOLVE, pref: KEY_PREF, blocks: KEY_BLOCKS }
   };
 })();

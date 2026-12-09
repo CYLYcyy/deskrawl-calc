@@ -129,6 +129,10 @@
    "truth": "官方文档 04:177-184 直击段无此步，04:287 只对 DoT 写",
    "grade": "逆向SO",
    "status": "conflict",
+   "impact": "打精英/BOSS 的暴击那一发可能高估十几到二十个百分点；critDR 默认 0 时这一步是空转，无害。",
+   "how": "普通怪与精英各记一次白字和暴击，比较「暴击÷白字」两个比值：一致 = 精英没有暴伤减免；明显更小 = 有，差值就是减免值。",
+   "affects": ["single"],
+   "short": "精英暴伤减免",
    "note": "原来这条写的「直击不吃」是错的：engine.js 的 zoneSet 暴击段一直乘 (1-critDR)，只是文档 04:177-184 没写这一步。真正要裁决的是「游戏里精英/BOSS 是否真有暴伤减免」，以及若有、数值是多少（面板看不到）。",
    "site": "deskrawl-damage-lab/engine.js hitZones() 的 crit 段（只乘 1-critDR）",
    "probe": {
@@ -234,6 +238,10 @@
    "truth": "逆向 08 里三段独立减伤（元素/全局/最终），但 Enemy.json 的 34 个字段里没有任何减伤/抗性/护甲字段，没有承载点",
    "grade": "逆向SO",
    "status": "gap",
+   "impact": "若游戏按地图/难度偷偷加了一层减伤，单跳最多高估 2.86 倍；数据层看不到承接点，概率不高但影响面最大。",
+   "how": "定标时同一技能连打 6~8 发，比较「实际飘字 ÷ 计算值」：系统性低于 1 且比例稳定（如 0.7 / 0.5）= 存在隐藏减免；落在 ±10% 浮动内 = 没有。",
+   "affects": ["single"],
+   "short": "三层减伤",
    "note": "不确定性已经从「数值多少」下移到「怪到底有没有隐藏减免」。若游戏按地图/难度偷偷加一层，最多高估 2.86 倍；若没有（数据层看不到承接点，概率更高），我们是对的。判定靠 A 组定标：系统性低于计算值且比例稳定 = 有减免。",
    "site": "deskrawl-damage-lab/engine.js mitigation()（只做护甲/魔抗，三层减伤未建模）",
    "probe": {
@@ -249,6 +257,10 @@
    "truth": "逆向 08 §14.3：保底 1（旧文档写 0，补丁后改 1）",
    "grade": "逆向SO",
    "status": "gap",
+   "impact": "单发误差 < 1，只在极低伤害（< 10）时显眼：算出来 0.3 而游戏给 1。",
+   "how": "看飘字是否永远是整数；再用裸装小技能打一次极低伤害，比较计算值与实际值，差值稳定在 1 以内即符合「截断 + 保底 1」。",
+   "affects": ["single"],
+   "short": "截断保底",
    "note": "只在极小伤害时差 1 点，量级上可忽略；但「算出来 0.3 而游戏给 1」会让低伤场景对不上。",
    "site": "deskrawl-damage-lab/engine.js hitZones() 收尾（无 trunc、无保底 1）",
    "probe": {
@@ -264,6 +276,10 @@
    "truth": "逆向 SO + 实测飘字范围",
    "grade": "逆向SO",
    "status": "unverified",
+   "impact": "计算器给的是中值，不能指望和单次飘字逐位相等；±10% 能解释绝大多数「差一点」的报数。",
+   "how": "同条件连打 6~8 发，记录最小与最大飘字，最大值 ÷ 最小值就是真实浮动幅度（≈1.22 即 ±10%）。",
+   "affects": ["single", "period"],
+   "short": "随机浮动",
    "probe": {
     "expr": "D.MECHANICS.spread.min + '/' + D.MECHANICS.spread.max",
     "expect": "0.9/1.1"
@@ -309,6 +325,10 @@
    "truth": "逆向文档 04 的稳态公式",
    "grade": "逆向SO",
    "status": "gap",
+   "impact": "只污染周期口径的 DoT 贡献，猎人毒可能低估 3 倍以上；单跳取瞬时 0/1，不受影响。",
+   "how": "对着木桩连续毒箭 10 秒，看跳字是否随层数变大（变大 = 真的会叠），并数最多同时挂几层。",
+   "affects": ["period"],
+   "short": "DoT 叠层",
    "note": "猎人毒箭 CD 0.8s / 持续 6s，若 MaxStacks≥7，周期 DoT 会**低估 3 倍以上**。只影响周期口径，不影响单跳。",
    "site": "deskrawl-damage-lab/engine.js dotTick() 的 stacks",
    "probe": {
@@ -420,6 +440,10 @@
    "truth": "coverage.mjs 每次重跑都会重算；技能身份用官方中文 abilities_zh.json 交叉确认",
    "grade": "逆向SO",
    "status": "gap",
+   "impact": "没接线的传奇特效不进这一发 / 这一秒，等于把这几件当纯外观；满配下每件都可能是几个百分点的漏算。",
+   "how": "逐件对照：穿上该传奇前后各打同一技能一发，飘字变了就说明它参与伤害；把「变了多少」报给我们即可接线。",
+   "affects": ["single", "period"],
+   "short": "传奇参与度",
    "note": "记账口径已修正：不是「7 件都缺接线」，而是「1 件缺概率通道、2 件本不该算缺口、3 件缺输入通道、1 件属防御」。下一步不是逐件接线，而是给单跳加一条统一的『这一次触发了什么』通道（proc / 资源层数 / 近敌数共用），否则每件传奇都长一套 UI。",
    "site": "deskrawl-damage-lab/data.js LEGENDARIES[].fx",
    "probe": {
@@ -541,6 +565,20 @@
    "status": "aligned",
    "note": "闭环证据：src/Desktop/DeskrawlLab.App/Views/RunesView.xaml.cs 的 StatLine 只做排版，数值来自 RuneDeltaDto；`TalentView` 的边际收益同样是「改一点再算一次」的差值，不是公式。",
    "site": "src/Desktop/DeskrawlLab.App/Views/RunesView.xaml.cs StatLine（已改为读引擎）"
+  },
+  {
+   "id": "M02",
+   "area": "仆从",
+   "claim": "仆从被动是否计入面板主属性",
+   "ours": "引擎按「不重复计入」处理：仆从被动不叠进面板主属性",
+   "truth": "未验证：同一套装备带 / 不带仆从各看一次面板主属性，带 +5 缰绳再测一次",
+   "grade": "推断",
+   "status": "unverified",
+   "impact": "若仆从被动其实会叠进面板，带仆从的构筑会被低估一份主属性；不叠则当前算法正确。",
+   "how": "同一套装备，带仆从 / 不带仆从各看一次面板主属性；再用 +5 缰绳测一次。面板变了 = 进面板，没变 = 不进。",
+   "affects": ["single", "period"],
+   "short": "仆从被动",
+   "site": "deskrawl-damage-lab/engine.js 面板聚合"
   },
   {
    "id": "Z04",
@@ -1077,6 +1115,10 @@
    "truth": "Enemy.json 76 个对象里**没有任何 Armor / MagicResist / DamageReduction 字段**（字段表：BaseMaxHealth、BaseDamage、BaseMoveSpeed、BaseCritChance、BaseCritDamage、BaseAttackSpeed、BaseDodgeChance、BaseMaxMana、SizeRadius、HighDifficultyHpOverride/DmgOverride、MythicSize、StartingStatus、Abilities、Phases、PlannedXP、EncounterType、IsEncounterBoss、Lane、DropsLoot、SpecialDrops）",
    "grade": "逆向SO",
    "status": "unverified",
+   "impact": "若怪真有护甲而我们按 0 算，物理系会系统性高估（3500 护甲 ≈ 高估 2 倍）；元素侧对应魔抗。",
+   "how": "用物理技能与元素技能各打同一只普通怪一发，比较「实际飘字 ÷ 计算值」：两者都 ≈1（±10%）= 无护甲无魔抗；物理明显偏低 = 有护甲。",
+   "affects": ["single", "period"],
+   "short": "敌人护甲",
    "probe": {
     "expr": "(() => { const mk = (e) => ({ classKey:'warrior', element:'physical', primaryType:'strength', legendaries:[], skills:{}, talents:{}, gear:Object.assign({}, E.BASE_GEAR), enemy:e }); const a = E.singleShot(mk({}),'w_val',{states:{}}); const b = E.singleShot(mk({armor:3500}),'w_val',{states:{}}); return [Math.round(b.hz.total / a.hz.total * 1000) / 1000, a.hz.total > 0 ? 1 : 0]; })()",
     "expect": [
@@ -1099,6 +1141,10 @@
    "truth": "用户 2026-12-02 实拍：32 级武僧、不穿装备、巅峰 59 点，面板仍有 敏捷 17 / 暴击率 5% / 暴击伤害 150% / 攻速加成 24% / 物理伤害 105% / 最大生命 596 / 闪避 5% / 掉落与经验 +100~150%",
    "grade": "官方",
    "status": "gap",
+   "impact": "裸装 / 低配角色的绝对值偏低（实拍裸装面板有 敏捷 17 / 物理伤害 105%，我们算 0）；满装时被装备淹没，不影响满配对拍。",
+   "how": "不穿装备截一张面板 → 把巅峰点全部洗掉再截一张，两张之差就是巅峰贡献；报出敏捷与元素伤两个数即可。",
+   "affects": ["single"],
+   "short": "非装备面板加成",
    "probe": {
     "expr": "(() => { const a = E.aggregate({ classKey:'monk', element:'physical', primaryType:'dexterity', legendaries:[], runes:[], gems:[], skills:{}, talents:{}, gear:Object.assign({}, E.BASE_GEAR), enemy:{} }); return [a.dex, a.physical]; })()",
     "expect": [

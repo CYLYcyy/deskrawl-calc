@@ -105,6 +105,8 @@ main{padding-top:22px}
   border-left:1px solid var(--line2);box-shadow:-24px 0 60px rgba(0,0,0,.6);transform:translateX(102%);transition:transform .24s cubic-bezier(.3,.7,.3,1);
   display:flex;flex-direction:column}
 .drawer.on{transform:none}
+/* 证据台账是长篇对账表（每条 4~5 行 + 登记表），420px 会把中文挤成窄条；桌面端加宽到 600px，窄屏仍按 92vw */
+.drawer.wide{width:600px}
 .drawer .dh{display:flex;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
 .drawer .dh h3{font-size:12px;letter-spacing:2.4px;color:var(--gold2);text-transform:uppercase;font-weight:600}
 .drawer .dh .x{margin-left:auto;background:none;border:1px solid var(--line2);color:var(--muted);width:26px;height:26px;cursor:pointer;font-size:15px;line-height:1;font-family:inherit}
@@ -487,22 +489,24 @@ select option{background:#12100d}
   .brand{min-width:0}
   .ver{display:none}
 }
-/* ---------- 一期新增：口径 / 未决项 / 对比 / 数值面板 ---------- */
+/* ---------- 一期新增：口径 / 证据台账 / 对比 / 数值面板 ---------- */
 .statusbar{display:flex;align-items:center;gap:12px;padding:0 22px 8px;max-width:1560px;margin:0 auto;font-size:11px;color:var(--muted)}
 .statusbar .spacer{flex:1}
 .scopebadge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--gold3);color:var(--gold2);background:rgba(201,162,77,.08);
   font-size:10.5px;letter-spacing:.8px;padding:3px 9px;white-space:nowrap}
 .scopebadge.single{border-color:#7a5a3a;color:#e8b98a;background:rgba(210,120,52,.08)}
 .scopebadge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
-.pendbtn{border:1px solid var(--line2);background:none;color:var(--muted);font-family:inherit;font-size:10.5px;letter-spacing:.6px;padding:3px 9px;cursor:pointer}
-.pendbtn:hover{border-color:var(--gold3);color:var(--gold2)}
-.pendbtn b{color:var(--gold2);font-weight:600}
-.pendbtn.hot{border-color:#7a5a3a;color:#e8b98a}
+.ledgerbtn{border:1px solid var(--line2);background:none;color:var(--muted);font-family:inherit;font-size:11px;letter-spacing:.6px;padding:3px 9px;cursor:pointer}
+.ledgerbtn:hover{border-color:var(--gold3);color:var(--gold2)}
+.ledgerbtn b{color:var(--gold2);font-weight:600}
+.ledgerbtn.hot{border-color:var(--warn);color:var(--warn)}
 
 .badge{display:inline-block;font-size:9px;letter-spacing:.6px;padding:1px 5px;border:1px solid var(--line2);color:var(--dim);vertical-align:1px}
 .badge.warn{color:#d9a05a;border-color:#5a4324}
 .badge.good{color:#8fb28f;border-color:#38513a}
 .badge.me{color:#a9a2d6;border-color:#453f63}
+.badge.bad{color:var(--red2);border-color:var(--line2)}
+.badge.mute{color:var(--dim);border-color:var(--line2)}
 /* B2 · 单跳状态代价徽标（DESIGN.md §2.1 §2.2 §2.5）
    数字只来自 engine.singleShot 的成对调用，没有任何系数表；徽标的含义是
    「这个状态成立时，这一发比它不成立时多打 x%」，与当前勾没勾无关。
@@ -590,27 +594,40 @@ select option{background:#12100d}
 .advbox[open]>summary{border-bottom:1px solid #221b14}
 .advbox .grouphead:first-of-type{margin-top:10px}
 
-.pcard{border:1px solid var(--line);background:#0f0d0a;margin-bottom:10px}
-.pcard .ph2{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line)}
-.pcard .ph2 .t{font-size:12px;color:var(--text);font-weight:500}
-.pcard .pb2{padding:11px 12px}
-.pcard .src{font-size:10.5px;color:var(--dim);line-height:1.7;margin-bottom:8px}
-.pcard .opts{display:flex;flex-direction:column;gap:6px}
-.pcard .opt{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--muted);cursor:pointer;padding:4px 6px}
-.pcard .opt:hover{background:rgba(201,162,77,.05)}
-.pcard .opt input{accent-color:var(--gold);margin:0}
-.pcard .opt b{color:var(--text);font-weight:500}
-.pcard .why{border:1px solid var(--line2);background:none;color:var(--muted);font-family:inherit;font-size:10px;padding:1px 6px;cursor:pointer;margin-left:auto;white-space:nowrap}
-.pcard .why:hover{color:var(--gold2);border-color:var(--gold3)}
-.pcard .evidence{display:none;margin-top:8px;padding:9px 11px;border-left:2px solid var(--gold3);background:rgba(201,162,77,.04);font-size:11px;color:#bdb09a;line-height:1.8}
-.pcard .evidence.on{display:block}
-.pcard .measure{margin-top:8px;padding:10px;border:1px dashed var(--line2);background:#0a0908}
-.pcard .measure .row{display:flex;align-items:center;gap:8px;margin:5px 0}
-.pcard .measure label{font-size:10.5px;color:var(--dim);width:82px;flex:0 0 82px}
-.pcard .measure input,.pcard .measure select{flex:1;min-width:0;font-size:11px;padding:5px 7px}
-.pcard .measure .hintline{font-size:10px;color:var(--dim);line-height:1.6;margin-top:6px}
-.dectitle{display:flex;align-items:center;gap:8px;margin-bottom:10px}
-.dectitle h3{font-size:12px;letter-spacing:2px;color:var(--gold2);font-weight:600}
+/* ---------- B9 · 证据台账（三区：已定论只读 / 未定论可登记 / 未建模只说明） ---------- */
+.lgsum{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;font-size:11px;color:var(--muted);margin-bottom:4px}
+.lgsum b{color:var(--gold2);font-weight:600}
+.lgsec{margin-top:16px}
+.lgsec>h4{font-size:11px;letter-spacing:1.4px;color:var(--gold3);font-weight:600;margin-bottom:8px}
+.lgcard{border:1px solid var(--line);background:var(--panel);margin-bottom:10px}
+.lgcard>.hd{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid var(--line)}
+.lgcard>.hd .t{font-size:12px;color:var(--text);flex:1;min-width:0}
+.lgcard>.hd .ix{color:var(--gold3);font-size:11px;font-variant-numeric:tabular-nums;flex:0 0 auto}
+.lgcard>.bd{padding:10px 11px;font-size:11px;line-height:1.8;color:var(--muted)}
+.lgline{margin-bottom:6px}
+.lgline .k{color:var(--dim);font-size:11px;letter-spacing:.6px;margin-right:6px}
+.lgflag{margin-top:8px;padding:6px 9px;border-left:2px solid var(--warn);background:var(--warn-wash);color:var(--warn);font-size:11px;line-height:1.7}
+.lgflag.bad{border-left-color:var(--red);color:var(--red2)}
+.lgsite{font-size:11px;color:var(--dim);word-break:break-all;line-height:1.7}
+.lgreg{margin-top:9px;padding:9px;border:1px dashed var(--line2);background:var(--bg2)}
+.lgreg .row{display:flex;align-items:center;gap:6px;margin:4px 0}
+.lgreg label{font-size:11px;color:var(--dim);flex:0 0 56px}
+.lgreg select,.lgreg input[type=text],.lgreg input[type=date]{flex:1;min-width:0;font-size:11px;padding:4px 6px}
+.lgreg .row.note{display:block}
+.lgreg .row.note input{width:100%;margin-top:4px}
+.lgsearch{width:100%;font-size:11px;padding:5px 8px;margin-bottom:8px}
+.lgrow{display:flex;gap:8px;font-size:11px;padding:4px 6px;border-bottom:1px solid var(--line);color:var(--muted);line-height:1.6}
+.lgrow .id{color:var(--gold3);font-variant-numeric:tabular-nums;flex:0 0 36px}
+.lgrow .q{flex:1;min-width:0;color:var(--text)}
+.lgzone{margin-bottom:8px}
+.lgzone>summary{font-size:11px;color:var(--muted);cursor:pointer;padding:4px 0;letter-spacing:.6px}
+.lgzone>summary:hover{color:var(--gold2)}
+.lghelp{font-size:11px;color:var(--dim);line-height:1.9}
+.lghelp b{color:var(--gold3);font-weight:600}
+.hl{outline:1px solid var(--gold2);outline-offset:2px}
+#dmBounds{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:var(--dim);line-height:1.7}
+#dmBounds a{color:var(--gold3);cursor:pointer;text-decoration:none;border-bottom:1px dotted var(--line2)}
+#dmBounds a:hover{color:var(--gold2)}
 
 .lockbox{border:1px solid var(--line);background:#0f0d0a;margin-bottom:14px}
 .lockbox summary{cursor:pointer;padding:10px 12px;font-size:11.5px;color:var(--muted);list-style:none;display:flex;align-items:center;gap:8px}
@@ -721,7 +738,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   nav button{flex:0 0 auto;min-height:40px;-webkit-overflow-scrolling:touch}
   .statusbar{flex-wrap:wrap;gap:8px;padding-bottom:10px}
   .statusbar .spacer{display:none}
-  .statusbar .stbtn,.statusbar .pendbtn{min-height:40px;padding:6px 12px}
+  .statusbar .stbtn,.statusbar .ledgerbtn{min-height:40px;padding:6px 12px}
   .grid3,.grid4,.classcards,.talentgrid,.svmetrics,.svalloc{grid-template-columns:repeat(2,1fr)}
   .dpsvalue{font-size:clamp(34px,10vw,64px);overflow-wrap:anywhere}
   .bigresult{flex-wrap:wrap;gap:6px}
@@ -1190,14 +1207,14 @@ tr:hover td{background:rgba(201,162,77,.045)}
     <span class="spacer"></span>
     <button class="stbtn" id="btnDemo" title="重新打开上方的上手引导与示例按钮">上手引导</button>
     <button class="stbtn" id="btnReset" title="把当前构筑恢复到默认推荐配置（需确认）">重置构筑</button>
-    <button class="pendbtn" id="btnPending" title="打开未决项裁决：选择口径或录入自己的实测">未决项 <b id="hdPendingCount">0</b> 条，点此裁决</button>
+    <button class="ledgerbtn" id="btnLedger" title="打开证据台账：已定论只读 / 未定论可登记验证结论 / 未建模只说明影响与验法；登记不改任何数值">证据台账 <b id="hdOpenCount">0</b> 条未定论</button>
   </div>
 </header>
 
 <div class="shell">
 <div class="onboard" id="onboard" role="note" aria-label="新手引导">
   <div class="ob-mark">?</div>
-  <div class="ob-body"><b>4 步上手</b><span class="ob-step">① 角色页选职业、填面板 → ② 总览看秒伤 → ③ 伤害计算选口径（单跳须逐项确认状态）→ ④ 未决项去裁决</span></div>
+  <div class="ob-body"><b>4 步上手</b><span class="ob-step">① 角色页选职业、填面板 → ② 总览看秒伤 → ③ 伤害计算选口径（单跳须逐项确认状态）→ ④ 证据台账看哪些还没定论</span></div>
   <div class="ob-acts">
     <button class="ob-btn" id="obDemoWarrior" title="一键载入战士推荐构筑（职业/技能/天赋/装备/传奇已配好）">战士示例</button>
     <button class="ob-btn" id="obDemoMage" title="一键载入法师推荐构筑（职业/技能/天赋/装备/传奇已配好）">法师示例</button>
@@ -2120,7 +2137,7 @@ tr:hover td{background:rgba(201,162,77,.045)}
                 <input type="number" id="dmElectro" min="0" max="10" step="1" style="width:64px">
                 <button class="btn ghost" id="dmElectroAuto" style="padding:3px 8px;font-size:10.5px">自动</button>
               </div></div>
-              <div class="field" title="已定论，不再作为未决项：易伤 +30% 与静电各自成乘区，彼此相乘"><label>受击乘区</label><div class="val"><span class="badge good" id="dmTaken">易伤 ×1.3 · 静电 ×(1+10%/层) · 相乘</span>
+              <div class="field" title="已定论：易伤 +30% 与静电各自成乘区，彼此相乘（无可切换口径）"><label>受击乘区</label><div class="val"><span class="badge good" id="dmTaken">易伤 ×1.3 · 静电 ×(1+10%/层) · 相乘</span>
               </div></div>
               <div class="field"><label>这一发是否暴击</label><div class="val"><select id="hsCrit" style="max-width:170px">
                 <option value="-1">未判定（用暴击期望）</option>
@@ -2159,9 +2176,8 @@ tr:hover td{background:rgba(201,162,77,.045)}
               <div class="grouphead">目标状态 · 脆裂</div>
               <div class="fgrid narrow">
                 <label class="fitem"><span>脆裂层数（0–100）</span><input type="number" id="brittleStacks" min="0" max="100" step="1" value="0" title="敌人身上的脆裂层数，每层+5%受到暴击伤害；真源SO max=100，本地构筑默认10"></label>
-                <label class="fitem"><span>脆裂归属</span><select id="brittleZone" title="脆裂归属：暴击区（真源文案方向，推断，默认）/ 受伤区（与易伤同通道）/ 不启用；也可到「未决项」裁决"><option value="crit">暴击区（推断）</option><option value="taken">受伤区（与易伤同通道）</option><option value="off">不启用</option></select></label>
               </div>
-              <div class="note" style="margin-top:8px">1.0.5 真源：脆裂状态本身 <code>Behaviors:[]</code> 无伤害；+5%/层来自传奇戒指 <code>LegendaryRing8CritDamage</code> 的 ConditionalCritDamage，进暴伤池 <code>1+cc×(cd+0.05×层数)</code>。</div>
+              <div class="note" style="margin-top:8px">1.0.5 真源：脆裂状态本身 <code>Behaviors:[]</code> 无伤害；+5%/层来自传奇戒指 <code>LegendaryRing8CritDamage</code> 的 ConditionalCritDamage，进暴伤池 <code>1+cc×(cd+0.05×层数)</code>。<b>归属已按真源收口，不再提供切换</b>（对账 B01）。</div>
               <div class="grouphead" style="margin-top:12px">清算锤 · 武器伤害乘算（1.0.5 真源）</div>
               <div class="fgrid narrow">
                 <label class="fitem"><span>清算层数（0–50）</span><input type="number" id="reckoningStacks" min="0" max="50" step="1" value="0" title="魔翼之锤/远古魔翼之锤：直接暴击时获得1层武器伤害乘算，持续3秒。层数需装备对应锤后手动录入，(1.01)^层或(1.0125)^层"></label>
@@ -2182,6 +2198,7 @@ tr:hover td{background:rgba(201,162,77,.045)}
             <div class="dmconf" id="dmConf"></div>
             <div class="bigresult"><span class="v num" id="dmBig">—</span><span class="u" id="dmUnit">/秒</span><span class="k" id="dmBigLabel"></span></div>
             <div class="fieldgrid" id="dmMeta"></div>
+            <div id="dmBounds"></div>
           </div>
         </div>
         <div class="panel">
@@ -2269,16 +2286,16 @@ tr:hover td{background:rgba(201,162,77,.045)}
     </div>
   </div>
 </aside>
-<aside class="drawer" id="pendDrawer">
+<aside class="drawer wide" id="ledgerDrawer" aria-label="证据台账">
   <div class="dh">
-    <h3>未决项裁决</h3>
-    <button class="x" id="pendClose" aria-label="关闭未决项面板">×</button>
+    <h3>证据台账</h3>
+    <button class="x" id="ledgerClose" aria-label="关闭证据台账">×</button>
   </div>
   <div class="db">
-    <div class="dhint" id="pendIntro">这些口径没有定论。系统默认只是临时占位，不冒充权威。你可以三选一：用默认、用另一口径，或录入自己的游戏实测——实测优先于默认值并进入计算。</div>
-    <div id="pendList" style="margin-top:14px"></div>
+    <div class="dhint" id="ledgerIntro">这里是「算法 vs 游戏事实」的唯一对账表，由 <code>agent/truth/claims.json</code> 生成：已定论的只读、未定论的可以登记你的验证结论、未建模的只说明影响与验法。</div>
+    <div id="ledgerBody" style="margin-top:14px"></div>
     <div class="dhint" style="margin-top:18px">
-      你的选择与实测保存在本机浏览器；数据版本变更时，系统默认项会重新审视，<b>你的实测会保留</b>。
+      登记只记证据（存在本机浏览器），<b>不改任何数值</b>；要改结论只能改 <code>agent/truth/claims.json</code>，再跑 <code>reconcile.mjs --write</code>。
     </div>
   </div>
 </aside>

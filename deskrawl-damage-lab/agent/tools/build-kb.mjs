@@ -461,12 +461,13 @@ ${rows}
       body += `
 ## 还没定的（回答时要主动说明不确定性）
 
-| 编号 | 状态 | 问题 | 我们的做法 |
-| --- | --- | --- | --- |
+| 编号 | 状态 | 问题 | 我们的做法 | 影响 | 怎么验 |
+| --- | --- | --- | --- | --- | --- |
 `;
       const st = { conflict: '冲突', gap: '缺口', unverified: '未验证' };
       for (const c of open) {
-        body += `| ${c.id} | ${st[c.status] || c.status} | ${c.claim.replace(/\|/g, '/')} | ${(c.ours || '—').replace(/\|/g, '/')} |\n`;
+        const cell = (v) => (v || '—').replace(/\|/g, '/');
+        body += `| ${c.id} | ${st[c.status] || c.status} | ${cell(c.claim)} | ${cell(c.ours)} | ${cell(c.impact)} | ${cell(c.how)} |\n`;
       }
       body += `\n逐条的「我们的做法 / 游戏内验证方法 / 对拍三条原则」见项目手册 01「尚未定论」一节。\n`;
     }
@@ -532,7 +533,24 @@ const kb = {
           total: cs.length,
           aligned: c('aligned'), conflict: c('conflict'), gap: c('gap'), unverified: c('unverified'),
           probes: cs.filter((x) => x.probe).length,
-          open: cs.filter((x) => x.status !== 'aligned').map((x) => ({ id: x.id, status: x.status, claim: x.claim }))
+          open: cs.filter((x) => x.status !== 'aligned').map((x) => ({ id: x.id, status: x.status, claim: x.claim })),
+          lastReview: (L.meta && L.meta.lastReview) || '',
+          // 证据台账（网页端三区）读这份投影；字段顺序即界面展示顺序，缺省一律给空串/空数组，前端不再兜底
+          items: cs.map((x) => ({
+            id: x.id,
+            area: x.area || '',
+            claim: x.claim || '',
+            ours: x.ours || '',
+            truth: x.truth || '',
+            grade: x.grade || '未验证',
+            status: x.status || 'unverified',
+            site: x.site || '',
+            impact: x.impact || '',
+            how: x.how || '',
+            affects: Array.isArray(x.affects) ? x.affects.slice() : [],
+            short: x.short || '',
+            probe: !!x.probe
+          }))
         };
       } catch (e) { return null; }
     })()

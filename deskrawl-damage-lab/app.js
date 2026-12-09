@@ -120,7 +120,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     _affPicker: null,
     duration: 60,
     gcd: 0.45,
-    decisions: {},          // 未决项裁决：{ [itemId]: { mode, value, measured, ts } }
+    notes: {},              // 证据台账登记：{ [claimId]: { verdict, note, date, ts } }（只是证据，不进引擎）
     _cache: {}
   };
 
@@ -133,7 +133,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       rename: () => ({ list: [] }), activate: () => ({ list: [] }), readSaves: () => ({ list: [] }),
       saveDraft: () => false, readDraft: () => null, clearDraft: () => { },
       exportFile: () => { }, parseFile: () => ({ ok: false, error: '存档模块未加载' }),
-      loadPending: () => ({ decisions: {}, stale: false }), savePending: () => false, clearPending: () => { },
+      loadPending: () => ({ notes: {}, legacy: [], migrated: false }), savePending: () => false, clearPending: () => { },
       toHash: () => '', fromHash: () => null, available: false,
       getPref: () => null, setPref: () => false,
       diagnose: () => ({ available: false, draftCorrupt: false, savesCorrupt: false })
@@ -143,7 +143,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
   const PERSIST_KEYS = ['classKey', 'element', 'primaryType', 'gear', 'gearBuild', 'skills', 'talents', 'setId', 'setCount', 'runeSlots',
     'legendaries', 'minionId', 'minionLevel', 'minionReins', 'minionGearBuild', 'minionSynergy',
     'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'singleMask', 'singleCrit', 'singleSkill', 'singleStacks', 'chi', 'near', 'scopeMode', 'triggers',
-    'buffs', 'gems', 'enemy', 'encounter', 'diff', 'duration', 'gcd', 'preset', 'slot', 'decisions'];
+    'buffs', 'gems', 'enemy', 'encounter', 'diff', 'duration', 'gcd', 'preset', 'slot'];
 
   function snapshot() { return Store.normalize(Object.assign({}, state, { preset: state._preset })); }
 
@@ -420,7 +420,6 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     setVal('#runeSearch', state._runeQuery || '');
     setVal('#zElectro', state.electroStacks != null ? state.electroStacks : (state._result && state._result.electroStacks) || 0);
     setVal('#brittleStacks', state.brittleStacks || 0);
-    setVal('#brittleZone', pendingVal('brittleZone') || 'crit');
     setVal('#reckoningStacks', state.reckoningStacks || 0);
 
     $$('#diffSeg button').forEach(b => b.classList.toggle('on', +b.dataset.m === state.diff));
@@ -529,18 +528,6 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         if (parseInt(e.target.value, 10) !== state.reckoningStacks) e.target.value = state.reckoningStacks;
       });
     }
-    const bz = $('#brittleZone');
-    if (bz) bz.addEventListener('change', e => {
-      const v = ['crit', 'taken', 'off'].indexOf(e.target.value) >= 0 ? e.target.value : 'crit';
-      state.brittleZone = v;
-      // 与未决项同源：手动下拉写入裁决，pendingVal 是唯一采用值（裁决优先）
-      const d = state.decisions.brittleZone || (state.decisions.brittleZone = {});
-      d.ts = Date.now();
-      if (v === 'crit') { d.mode = 'default'; d.value = null; d.measured = null; }
-      else { d.mode = 'alt'; d.value = v; }
-      persistDecisions();
-      syncAllInputs();
-    });
     const es = $('#enemySelect');
     if (es) es.addEventListener('change', e => {
       const p = (D.ENEMIES || []).find(x => x.id === e.target.value);
@@ -1166,29 +1153,8 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
   const AF = window.AffixMath || null;
   const RD = window.RuneData || null;
 
-  /* 未决项登记表。只放「还没定论、需要用户去游戏里验」的项；
-     下面这几项已经定论，所以写死在引擎里、不再出现在这张表里：
-       · 静电每层 10%、层内线性加算  —— 真源 AmplificationPercent=0.10（用户 2026-12-02 确认采信）
-       · 易伤 × 静电 相乘            —— 两种不同 Behavior，各自独立成区（用户 2026-11-21 裁决 + 文档 1.3×2.0） */
-  const PENDING = [
-    { id: 'minionPassive', title: '仆从被动是否进面板', def: 'off', defLabel: '不重复计入',
-      alts: [{ v: 'on', label: '进面板' }],
-      evidence: '同一套装备，带仆从 / 不带仆从各看一次面板主属性：面板变了就是进面板，没变就是不进。带 +5 缰绳再测一次。本项当前只记录裁决，仆从机制修正属二期。' },
-    { id: 'cdrCap', title: '冷却缩减上限：80% 还是 85%', def: 80, defLabel: '80%（真源实证）', unit: '%',
-      alts: [{ v: 85, label: '85%（旧文档描述，已弃用）' }],
-      evidence: '真源已确认：CDR 上限 = 80%（1.0.2b 更新说明「冷却缩减上限从 85% 降至 80%」+ 反汇编 StatCap.GetCap 逐字节实证，1.0.3 跨版本复核一致；暴击/闪避/蓝耗仍 85%）。无需实测，保留本项仅为查阅旧口径。' },
-    { id: 'sweepPct', title: '横扫倍率：97 / 100 / 75', def: 97, defLabel: '97%（1.0.4 真源）', unit: '%',
-      alts: [{ v: 100, label: '100%' }, { v: 75, label: '75%（旧版）' }],
-      evidence: '1.0.4 真源：WarriorBasicAttack2 Base=0.7/PerLevel=0.03 → 10 级 97%。100% 为四舍五入记录、75% 为旧版本值。保留候选仅作对照。' },
-    { id: 'stormPct', title: '闪电风暴倍率：217%', def: 217, defLabel: '217%（1.0.4 真源）', unit: '%',
-      alts: [{ v: 225, label: '225%（旧版 L11 口径，已弃用）' }],
-      evidence: '1.0.4 真源：SorcererStrongAttack3 Base=1.5/PerLevel=0.075 → 10 级 217%（≈用户实测 218% 同源四舍五入）。旧 225% 已弃用。' },
-    { id: 'brittleZone', title: '脆裂归属：暴击区 / 受伤区 / 不启用', def: 'crit', defLabel: '暴击区（1.0.4 真源：进暴伤池）',
-      alts: [{ v: 'taken', label: '受伤区（与易伤同通道）' }, { v: 'off', label: '不启用' }],
-      evidence: '1.0.4 真源实锤：脆裂状态本身 Behaviors:[] 无伤害；+5%/层来自传奇戒指 LegendaryRing8CritDamage 的 ConditionalCritDamage，进暴伤池 1+cc×(cd+0.05×层数)。引擎已按此口径，默认暴击区。taken/off 为对照口径（仅当装备不同机制来源时）。' }
-  ];
-  const PENDING_BY_ID = {};
-  PENDING.forEach(p => { PENDING_BY_ID[p.id] = p; });
+  /* 证据台账的数据来自 agent/truth/claims.json（构建期投影到 kb-data.js 的 facts.evidence.items）；
+     这里不再有「本地可改值的未决项表」：见本文件「证据台账（B9）」一节。 */
 
   const clampInt = (v, min, max, d) => { const n = parseInt(v, 10); return isFinite(n) ? Math.max(min, Math.min(max, n)) : d; };
   const finiteNum = v => (typeof v === 'number' && isFinite(v));
@@ -1201,65 +1167,18 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     .filter(x => AF.PER_LEVEL[x.id] != null)
     .sort((a, b) => a.id - b.id) : [];
 
-  /** 当前采用值：用户实测 > 另一口径 > 系统默认 */
-  function pendingVal(id) {
-    const spec = PENDING_BY_ID[id];
-    if (!spec) return undefined;
-    const d = state.decisions[id];
-    let v = spec.def;
-    if (d && d.mode === 'alt' && d.value != null && d.value !== '') v = d.value;
-    if (d && d.mode === 'measured' && d.measured && d.measured.value != null && d.measured.value !== '') v = d.measured.value;
-    if (spec.unit && typeof v === 'string') { const n = parseFloat(v); if (isFinite(n)) v = n; }
-    return v;
-  }
-  const altLabel = (spec, v) => {
-    const a = (spec.alts || []).find(x => String(x.v) === String(v));
-    return a ? a.label : String(v) + (spec.unit || '');
-  };
-  function pendingMeta(id) {
-    const spec = PENDING_BY_ID[id];
-    const d = state.decisions[id] || {};
-    const v = pendingVal(id);
-    if (d.mode === 'measured' && d.measured) return { label: '你的实测：' + v + (spec.unit || ''), source: 'me', src: '你实测（第一手）' };
-    if (d.mode === 'alt') return { label: altLabel(spec, v), source: 'alt', src: '你的选择' };
-    return { label: spec.defLabel, source: 'default', src: '系统默认（未裁决）' };
-  }
-  const pendingUnresolved = () => PENDING.filter(p => {
-    const d = state.decisions[p.id];
-    return !d || d.mode === 'default';
-  }).length;
-
-  /* 用户裁决进入引擎：技能倍率走 skillLevels 反解等级 */
-  const findAbAnywhere = id => {
-    for (const k in D.CLASSES) {
-      const c = D.CLASSES[k] || {};
-      const a = [...(c.basics || []), ...(c.strongs || []), ...(c.specials || [])].find(x => x.id === id);
-      if (a) return a;
-    }
-    return null;
-  };
-
-  function buildSkillLevels() {
-    const out = {};
-    [['s_storm', 225, 7.5, 'stormPct'], ['w_cleave', 97, 2.5, 'sweepPct']].forEach(([id, fb, fbPer, key]) => {
-      const v = Number(pendingVal(key));
-      const ab = findAbAnywhere(id);
-      const base = ab && ab.pct != null ? ab.pct : fb;   // 以 data.js 当前值为准，避免与数据组改动冲突
-      const per = ab && ab.perLevel ? ab.perLevel : fbPer;
-      if (isFinite(v) && per && Math.abs(v - base) > 1e-6) out[id] = 10 + (v - base) / per;
-    });
-    return out;
-  }
-
   function updateScopeBadge() {
     const single = state.scopeMode === 'single';
     const b = $('#hdScope');
     if (b) { b.textContent = single ? '单跳瞬时' : '周期期望'; b.classList.toggle('single', single); }
     txt('#hdScopeHint', single ? '逐项确认命中瞬间状态 · 不摊覆盖率' : '按场景时间占比加权');
-    const n = pendingUnresolved();
-    txt('#hdPendingCount', n);
-    const pb = $('#btnPending');
-    if (pb) pb.classList.toggle('hot', n > 0);
+    /* 入口徽标 = 未定论条数（未建模/待验是常态，只是信息）；
+       「变热」只给一种情况：真存在冲突、而且你还没登记过结论——登记后立刻恢复常态，
+       否则这条红点会像旧「未决项」一样永久亮着，等于没有信号。 */
+    const open = ledgerOpen();
+    txt('#hdOpenCount', open.length);
+    const lb = $('#btnLedger');
+    if (lb) lb.classList.toggle('hot', open.some(x => x.status === 'conflict' && !(NOTES[x.id] && NOTES[x.id].verdict)));
   }
 
   /* ------------------------------------------------------------ config for engine */
@@ -1298,7 +1217,8 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       minionGearBuild: state.minionGearBuild || null,
       electroStacks: state.electroStacks,
       brittleStacks: state.brittleStacks || 0,
-      brittleZone: pendingVal('brittleZone') || 'crit',
+      // 脆裂进暴伤池 = claims B01 / 1.0.4 真源：归属已收口，不再有可切换口径
+      brittleZone: 'crit',
       reckoningStacks: state.reckoningStacks || 0,
       gems: state.gems || {},
       // 药水/附魔：自身固定增益，单跳与周期同吃（真源 CONSUMABLES）
@@ -1315,10 +1235,10 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       },
       vulnUptime: state.enemy.vuln / 100,
       gcd: cfgGcd(),
-      // 已定论项写死在引擎里（受击乘区相乘、静电 10%/层）；这里只透传仍未定论的裁决
-      skillLevels: buildSkillLevels(),
-      decisions: state.decisions,
-      cdrCap: pendingVal('cdrCap'),
+      // 已定论项写死在引擎里（受击乘区相乘、静电 10%/层、CDR 上限 80%、横扫 97%、风暴 217%）。
+      // 不再有「本地裁决改值」的通道：skillLevels 只由符文 +技能等级写入（engine.applyRuneSkillLevels）。
+      skillLevels: {},
+      cdrCap: D.MECHANICS.caps.cdr,
     };
   }
 
@@ -3066,6 +2986,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
 
   function renderDamageCycle() {
     const r = state._result;
+    const bd = $('#dmBounds'); if (bd) bd.innerHTML = '';   // 口径边界只属于单跳结果区
     if (!r) { txt('#dmBig', '—'); return; }
     txt('#dmBig', fmt(r.dps)); txt('#dmUnit', '/秒');
     txt('#dmBigLabel', '对当前敌人模型 · 长期平均');
@@ -3206,6 +3127,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         : []),
       ...(r.triggers || []).filter(t => t.active).map(t => [t.name, fmt(t.total) + '（' + t.dur + ' 秒内 ' + t.ticks + ' 跳，触发型额外伤害，不并入这一发）'])
     ]);
+    renderBounds();
     /* 「这一次触发了什么」：只在真有这件传奇、技能也对得上时才出现整块，
        避免没穿的人看到一排无关勾选。勾上就是用户确认这一次触发了。 */
     const tWrap = $('#dmTriggers'), tBox = $('#dmTriggerBox');
@@ -3254,102 +3176,200 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     box.innerHTML = html + '</tbody></table>';
   }
 
-  /* ------------------------------------------------------------ 未决项选项卡（一期） */
+  /* ------------------------------------------------------------ 证据台账（B9） */
+  /* 数据只有一份真源：agent/truth/claims.json（构建期投影到 kb-data.js 的 facts.evidence.items）。
+     三区：已定论（aligned，只读）/ 未定论（conflict · gap · unverified，可登记验证结论）/ 未建模（gap，只说明影响与验法）。
+     本文件不持有任何「可改值」的口径开关：数值只来自 data.js / engine.js，
+     登记只写本机证据（NOTES），不进引擎、不改 claims.json。 */
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  function persistDecisions() {
-    safeRun('保存裁决', () => Store.savePending(state.decisions));
+  const LEDGER_ST = {
+    conflict: { label: '冲突', cls: 'bad', rank: 0 },
+    gap: { label: '未建模', cls: 'warn', rank: 1 },
+    unverified: { label: '待验', cls: 'mute', rank: 2 }
+  };
+  const LEDGER_GRADE = { '官方': 'good', '逆向SO': 'good', '逆向推断': 'mute', '推断': 'mute', '未验证': 'warn' };
+  const NOTE_VERDICTS = [['confirmed', '已确认'], ['contradicts', '与真源不符'], ['later', '暂时不验']];
+  let NOTES = {};   // { [claimId]: { verdict, note, date, ts } } —— 只是证据登记，不进引擎
+
+  function ledgerEv() {
+    const kb = (typeof window !== 'undefined' && window.DESKRAWL_KB) || null;
+    return (kb && kb.facts && kb.facts.evidence) || null;
+  }
+  function ledgerItems() {
+    const ev = ledgerEv();
+    return (ev && Array.isArray(ev.items)) ? ev.items : [];
+  }
+  function ledgerOpen() {
+    return ledgerItems().filter(x => x.status !== 'aligned')
+      .sort((a, b) => ((LEDGER_ST[a.status] ? LEDGER_ST[a.status].rank : 9) - (LEDGER_ST[b.status] ? LEDGER_ST[b.status].rank : 9))
+        || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  }
+  function firstSentence(t) {
+    const s = String(t || '').trim();
+    if (!s) return '—';
+    const i = s.search(/[。；;]/);
+    return i >= 0 ? s.slice(0, i + 1) : s;
+  }
+  function persistNotes() {
+    safeRun('保存台账登记', () => Store.savePending(NOTES));
     scheduleDraft();
     updateScopeBadge();
-    state._cache = {}; state._gearKey = null;
-    recomputeAll();
   }
 
-  function openPending() {
-    const d = $('#pendDrawer'); if (!d) return;
+  /* 单跳结果区的「口径边界」：只列 status=gap 且 affects 含 single 的条目（按编号升序），
+     标签用 claims.json 的 short；一条未建模项都没有时整行不渲染（不写「无」这种废话）。 */
+  function renderBounds() {
+    const box = $('#dmBounds');
+    if (!box) return;
+    const gaps = ledgerItems()
+      .filter(x => x.status === 'gap' && (x.affects || []).indexOf('single') >= 0)
+      .sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+    if (!gaps.length) { box.innerHTML = ''; return; }
+    box.innerHTML = '口径边界：本结果不含 '
+      + gaps.map(x => `<b>${esc(x.short || x.claim)}</b>（${esc(x.id)}）`).join(' · ')
+      + ` · <a data-lg="${esc(gaps[0].id)}">查看台账</a>`;
+  }
+
+  function ledgerReg(x, n) {
+    const opts = NOTE_VERDICTS.map(([v, label]) => `<option value="${v}"${n.verdict === v ? ' selected' : ''}>${label}</option>`).join('');
+    let html = `<div class="lgreg">
+      <div class="row"><label>你的结论</label><select data-nv="${esc(x.id)}"><option value="">未登记</option>${opts}</select></div>
+      <div class="row"><label>日期</label><input type="date" data-nd="${esc(x.id)}" value="${esc(n.date || '')}"></div>
+      <div class="row note"><label>备注</label><input type="text" data-nn="${esc(x.id)}" value="${esc(n.note || '')}" placeholder="怎么测的、测出多少（只存本机，不改数值）"></div>`;
+    if (n.verdict === 'contradicts') html += `<div class="lgflag bad">已标红：你登记「与真源不符」。改真源只能改 <code>agent/truth/claims.json</code>，这里不改数。</div>`;
+    return html + '</div>';
+  }
+
+  function ledgerCard(x) {
+    const st = LEDGER_ST[x.status] || { label: x.status, cls: 'mute' };
+    const gradeCls = LEDGER_GRADE[x.grade] || 'mute';
+    const n = NOTES[x.id] || {};
+    let html = `<div class="lgcard" id="lg-${esc(x.id)}" data-id="${esc(x.id)}">
+      <div class="hd"><span class="ix">${esc(x.id)}</span><span class="t">${esc(x.claim)}</span>
+        <span class="badge ${gradeCls}" title="证据等级">${esc(x.grade)}</span>
+        <span class="badge ${st.cls}">${esc(st.label)}</span></div>
+      <div class="bd">
+        <div class="lgline"><span class="k">我们的做法</span>${esc(x.ours || '—')}</div>
+        <div class="lgline"><span class="k">游戏事实</span>${esc(x.truth || '—')}</div>
+        ${x.impact ? `<div class="lgline"><span class="k">影响</span>${esc(x.impact)}</div>` : ''}
+        ${x.how ? `<div class="lgline"><span class="k">怎么验</span>${esc(x.how)}</div>` : ''}`;
+    if (x.status === 'gap') html += '<div class="lgflag">本项未建模 ⇒ 当前结果不含这部分；这里不给输入框，填了也不会进计算。</div>';
+    if (x.site) html += `<div class="lgsite">落点：${esc(x.site)}</div>`;
+    if (x.status === 'conflict' || x.status === 'unverified') html += ledgerReg(x, n);
+    return html + '</div></div>';
+  }
+
+  function renderLedger() {
+    const box = $('#ledgerBody'); if (!box) return;
+    const ev = ledgerEv(), items = ledgerItems();
+    if (!items.length) {
+      box.innerHTML = '<div class="empty">台账数据没加载：缺 <code>agent/kb-data.js</code> 的 facts.evidence.items。跑 <code>node deskrawl-damage-lab/agent/tools/build-kb.mjs</code> 后刷新。</div>';
+      return;
+    }
+    const cnt = s => items.filter(x => x.status === s).length;
+    const open = ledgerOpen();
+    const aligned = items.filter(x => x.status === 'aligned');
+    let html = `<div class="lgsum"><b>${fmtInt(items.length)} 条</b>对账 · 已定论 <b>${fmtInt(aligned.length)}</b> · 未定论 <b>${fmtInt(open.length)}</b>（冲突 ${fmtInt(cnt('conflict'))} · 未建模 ${fmtInt(cnt('gap'))} · 待验 ${fmtInt(cnt('unverified'))}）`
+      + (ev.lastReview ? ` · 复核 ${esc(ev.lastReview)}` : '') + '</div>';
+
+    html += `<div class="lgsec"><h4>未定论 · ${fmtInt(open.length)} 条（可登记结论，不改数值）</h4>`;
+    if (!open.length) html += '<div class="dhint">全部有定论。</div>';
+    open.forEach(x => { html += ledgerCard(x); });
+    html += '</div>';
+
+    const byArea = {};
+    aligned.forEach(x => { const a = x.area || '其他'; (byArea[a] = byArea[a] || []).push(x); });
+    html += `<div class="lgsec"><h4>已定论 · ${fmtInt(aligned.length)} 条（只读）</h4>
+      <details class="lgzone"><summary>展开已定论（按领域分组，可搜索）</summary>
+      <input class="lgsearch" id="lgSearch" type="text" placeholder="搜编号 / 关键词，例如 A01、静电、暴击">
+      <div id="lgRows">`;
+    Object.keys(byArea).forEach(area => {
+      const list = byArea[area];
+      html += `<details class="lgzone" data-area="${esc(area)}"><summary>${esc(area)} · ${fmtInt(list.length)} 条</summary>`;
+      list.forEach(x => {
+        const q = [x.id, x.claim, x.truth, x.area].join(' ').toLowerCase();
+        html += `<div class="lgitem"><div class="lgrow" data-row="${esc(x.id)}" data-q="${esc(q)}">
+            <span class="id">${esc(x.id)}</span><span class="q">${esc(x.claim)}</span></div>
+          <div class="lgline" data-more="${esc(x.id)}" style="display:none;padding:2px 6px 8px 50px"><span class="k">游戏事实</span>${esc(firstSentence(x.truth))}</div></div>`;
+      });
+      html += '</details>';
+    });
+    html += '</div></details></div>';
+
+    html += `<div class="lgsec"><h4>怎么用</h4><div class="lghelp">
+      1. <b>回答「这一发打多少」之前</b>先看未定论区：命中哪一条，回答里就要点明边界。<br>
+      2. <b>已定论</b>是只读事实（官方 / SO 直出），可以当结论用；<b>未建模</b>表示当前结果根本不含这部分，只能说明影响与验法。<br>
+      3. 登记只把「你在游戏里验到了什么」记在本机，<b>不改任何数值</b>；要改结论只能改 <code>agent/truth/claims.json</code>，再跑 <code>reconcile.mjs --write</code>。<br>
+      4. 单跳结果下方的「口径边界」一行，列的就是与本口径相关的未建模项。
+    </div></div>`;
+    box.innerHTML = html;
+  }
+
+  function openLedger() {
+    const d = $('#ledgerDrawer'); if (!d) return;
     const sd = $('#saveDrawer'); if (sd) sd.classList.remove('on');
+    safeRun('证据台账', renderLedger);
     d.classList.add('on');
     const s = $('#scrim'); if (s) s.classList.add('on');
-    safeRun('未决项列表', renderPending);
   }
-  function closePending() {
-    const d = $('#pendDrawer'); if (!d) return;
+  function closeLedger() {
+    const d = $('#ledgerDrawer'); if (!d) return;
     d.classList.remove('on');
     const s = $('#scrim'); if (s) s.classList.remove('on');
   }
-
-  function bindPending() {
-    const close = $('#pendClose'); if (close) close.onclick = closePending;
-    const btn = $('#btnPending'); if (btn) btn.onclick = openPending;
-    const scrim = $('#scrim'); if (scrim) scrim.addEventListener('click', closePending);
-    const list = $('#pendList'); if (!list) return;
-    list.addEventListener('click', e => {
-      const why = e.target.closest('.why');
-      if (why) {
-        const box = why.closest('.pcard').querySelector('.evidence');
-        if (box) { box.classList.toggle('on'); why.textContent = box.classList.contains('on') ? '收起' : '? 为什么'; }
-        return;
-      }
-      const reset = e.target.closest('[data-preset]');
-      if (reset) {
-        state.decisions[reset.dataset.preset] = { mode: 'default', value: null, measured: null, ts: Date.now() };
-        persistDecisions(); renderPending();
-      }
-    });
-    list.addEventListener('change', e => {
-      const t = e.target, id = t.dataset.pid;
-      if (!id) return;
-      const d = state.decisions[id] || (state.decisions[id] = {});
-      d.ts = Date.now();
-      if (t.dataset.pm) {
-        d.mode = t.dataset.pm;
-        d.value = d.mode === 'alt' ? (t.dataset.val || ((PENDING_BY_ID[id].alts || [])[0] || {}).v) : null;
-        persistDecisions(); renderPending();
-      } else if (t.dataset.mf) {
-        d.measured = d.measured || { value: '', conditions: '', date: '', note: '' };
-        d.measured[t.dataset.mf] = t.value;
-        d.mode = 'measured';
-        persistDecisions();
-      }
-    });
+  /* 从结果区「查看台账」跳过来：展开折叠层、滚到该条、高亮 2 秒 */
+  function jumpLedger(id) {
+    openLedger();
+    const card = $('#lg-' + id);
+    if (!card) { toast('台账里没有 ' + id + '（kb-data.js 可能未更新）'); return; }
+    let p = card.parentElement;
+    while (p) { if (p.tagName === 'DETAILS') p.open = true; p = p.parentElement; }
+    card.classList.add('hl');
+    try { card.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) { card.scrollIntoView(); }
+    setTimeout(() => card.classList.remove('hl'), 2000);
   }
 
-  function renderPending() {
-    const box = $('#pendList'); if (!box) return;
-    box.innerHTML = '';
-    PENDING.forEach(spec => {
-      const d = state.decisions[spec.id] || {};
-      const mode = d.mode || 'default';
-      const meta = pendingMeta(spec.id);
-      const srcCls = meta.source === 'me' ? 'me' : meta.source === 'default' ? 'warn' : 'good';
-      let html = `<div class="ph2">
-          <span class="t">${spec.title}</span>
-          <span class="badge ${srcCls}">${esc(meta.label)}</span>
-          <button class="why" type="button">? 为什么</button>
-        </div>
-        <div class="pb2">
-          <div class="src">当前采用：<b>${esc(meta.label)}</b> · 来源：${meta.src}${d.ts ? ' · ' + new Date(d.ts).toLocaleDateString() : ''}</div>
-          <div class="opts">
-            <label class="opt"><input type="radio" name="pd_${spec.id}" data-pid="${spec.id}" data-pm="default" ${mode === 'default' ? 'checked' : ''}><span>采用系统默认（<b>${spec.defLabel}</b>）</span></label>`;
-      (spec.alts || []).forEach(a => {
-        html += `<label class="opt"><input type="radio" name="pd_${spec.id}" data-pid="${spec.id}" data-pm="alt" data-val="${esc(String(a.v))}" ${mode === 'alt' && String(d.value) === String(a.v) ? 'checked' : ''}><span>采用另一口径（<b>${a.label}</b>）</span></label>`;
+  function bindLedger() {
+    const close = $('#ledgerClose'); if (close) close.onclick = closeLedger;
+    const btn = $('#btnLedger'); if (btn) btn.onclick = openLedger;
+    const scrim = $('#scrim'); if (scrim) scrim.addEventListener('click', closeLedger);
+    const body = $('#ledgerBody'); if (!body) return;
+    body.addEventListener('click', e => {
+      const row = e.target.closest('[data-row]');
+      if (!row) return;
+      const more = row.parentElement.querySelector('[data-more]');
+      if (more) more.style.display = more.style.display === 'none' ? 'block' : 'none';
+    });
+    body.addEventListener('input', e => {
+      const t = e.target;
+      if (t.id !== 'lgSearch') return;
+      const q = String(t.value || '').trim().toLowerCase();
+      Array.from(body.querySelectorAll('#lgRows details[data-area]')).forEach(g => {
+        let hit = 0;
+        Array.from(g.querySelectorAll('.lgitem')).forEach(it => {
+          const row = it.querySelector('[data-q]');
+          const qq = (row && row.dataset.q) || '';
+          const on = !q || qq.indexOf(q) >= 0;
+          it.style.display = on ? '' : 'none';
+          if (on) hit++;
+        });
+        g.style.display = hit ? '' : 'none';
+        if (q) g.open = true;
       });
-      html += `<label class="opt"><input type="radio" name="pd_${spec.id}" data-pid="${spec.id}" data-pm="measured" ${mode === 'measured' ? 'checked' : ''}><span>我实测过 → 录入实测结果（<b>优先于默认，进入计算</b>）</span></label>
-          </div>`;
-      const m = d.measured || {};
-      html += `<div class="measure" style="display:${mode === 'measured' ? 'block' : 'none'}">
-          <div class="row"><label>实测数值</label><input type="text" data-pid="${spec.id}" data-mf="value" value="${esc(m.value)}" placeholder="如 1.34 或 85"></div>
-          <div class="row"><label>测量条件</label><input type="text" data-pid="${spec.id}" data-mf="conditions" value="${esc(m.conditions)}" placeholder="易伤覆盖 / 静电层数 / 技能 / 白字或暴击 / 敌人"></div>
-          <div class="row"><label>测量日期</label><input type="date" data-pid="${spec.id}" data-mf="date" value="${esc(m.date)}"></div>
-          <div class="row"><label>备注</label><input type="text" data-pid="${spec.id}" data-mf="note" value="${esc(m.note)}" placeholder="选填"></div>
-          <div class="hintline">实测优先于系统默认并进入计算；数据版本变更时保留。</div>
-        </div>
-        <div class="evidence">${spec.evidence}</div>
-        <div class="inlinebtns"><button class="btn ghost" data-preset="${spec.id}" style="padding:3px 8px;font-size:10.5px">恢复默认</button></div>
-        </div>`;
-      const card = el('div', 'pcard');
-      card.innerHTML = html;
-      box.appendChild(card);
+    });
+    body.addEventListener('change', e => {
+      const t = e.target;
+      const id = t.dataset.nv || t.dataset.nd || t.dataset.nn;
+      if (!id) return;
+      const cur = NOTES[id] || (NOTES[id] = { verdict: '', note: '', date: '', ts: 0 });
+      if (t.dataset.nv != null) cur.verdict = t.value;
+      else if (t.dataset.nd != null) cur.date = t.value;
+      else cur.note = String(t.value || '').slice(0, 200);
+      cur.ts = Date.now();
+      if (!cur.verdict && !cur.note && !cur.date) delete NOTES[id];
+      persistNotes();
+      if (t.dataset.nv != null) safeRun('证据台账', renderLedger);   // 结论变了要立刻显示红点/标红
     });
   }
 
@@ -4977,7 +4997,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         count: state.enemy.count,
         electroStacks: state.electroStacks != null ? state.electroStacks : cur.electroStacks,
         brittleStacks: state.brittleStacks || 0,
-        brittleZone: pendingVal('brittleZone') || 'crit'
+        brittleZone: 'crit'   // claims B01：脆裂进暴伤池（已定论，无可切换口径）
       };
       // 单跳：用用户逐项确认的 0/1 视图，不读场景覆盖率
       const stConf = hitStates();
@@ -5113,10 +5133,8 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       if (raw.includes('全伤')) extra.push(`全伤当前 <b>${agg.all.toFixed(1)}%</b>，与元素伤 <b>${(agg[state.element] || 0).toFixed(0)}%</b> 加算，合计 ×${(1 + ((agg[state.element] || 0) + agg.all) / 100).toFixed(2)}。`);
       if (qq.includes('脆裂') || qq.includes('霜裂')) {
         const bs = state.brittleStacks || 0;
-        const bz = pendingVal('brittleZone') || 'crit';
-        const zoneName = bz === 'crit' ? '暴击区（只放大暴击部分）' : bz === 'taken' ? '受伤区（与易伤同通道）' : '未启用';
         const amp = (1 + 0.05 * bs).toFixed(2);
-        extra.push(`脆裂当前 <b>${bs} 层</b>、归属 <b>${zoneName}</b>${bz === 'crit' ? ` → 暴击部分放大 ×${amp}` : ''}。每层 +5% 受到暴击伤害仅来自本地化文案，真源 SO 无数值、乘区归属无实证，属未决项；可在伤害计算页「目标状态·脆裂」改层数/归属，或在待裁决面板选口径/录实测。`);
+        extra.push(`脆裂当前 <b>${bs} 层</b>、归属 <b>暴击区（只放大暴击部分）</b> → 暴击部分放大 ×${amp}。归属已按 1.0.4 真源收口（+5%/层来自传奇戒指 LegendaryRing8CritDamage 的 ConditionalCritDamage，进暴伤池 1+cc×(cd+0.05×层数)，对账 B01），不再提供切换；层数在伤害计算页「目标状态·脆裂」改。`);
       }
       if (raw.includes('乘区')) extra.push(`当前主技能有 ${cur.zones ? cur.zones.zones.length : 0} 个乘区，最大的一项是 <b>${cur.zones ? cur.zones.zones.slice(1).sort((a, b) => b.mult - a.mult)[0].name : '—'}</b>。`);
       const body = hits.map(h => `<b>${h.title}</b><br>${h.text.replace(/^#+.*\n/, '').replace(/\n{2,}/g, '<br>').slice(0, 520)}`).join('<hr style="border:0;border-top:1px solid #241d14;margin:10px 0">');
@@ -5587,7 +5605,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
   }
 
   function resetBuild() {
-    if (!window.confirm('重置当前构筑为默认推荐配置？\n未决项裁决会保留，当前配置草稿会被覆盖。')) return;
+    if (!window.confirm('重置当前构筑为默认推荐配置？\n证据台账里的登记会保留，当前配置草稿会被覆盖。')) return;
     applyClass('warrior');
     state._preset = 'mid';
     state.singleStacks = null;
@@ -5704,14 +5722,14 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     safeRun('仆从', bindMinions);
     safeRun('构筑方案', bindBuilder);
     safeRun('伤害计算', bindDamage);
-    safeRun('未决项', bindPending);
+    safeRun('证据台账', bindLedger);
     safeRun('装备取舍', bindCompare);
     safeRun('装备数值面板', bindAffixLab);
     safeRun('问答', bindAgent);
     safeRun('存档', bindSaves);
     safeRun('易用性', bindUsability);
     safeRun('范围提示', addRangeHints);
-    document.addEventListener('click', e => { if (e.target.closest('[data-open-pending]')) openPending(); });
+    document.addEventListener('click', e => { const j = e.target.closest('[data-lg]'); if (j) jumpLedger(j.dataset.lg); });
 
     // 3) 恢复：URL 分享 > 本地草稿 > 默认
     let restored = null, from = '';
@@ -5736,14 +5754,14 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       setSaveState('dirty');
     }
 
-    // 未决项：本地裁决优先于构筑快照；数据版本变更时只保留用户实测
+    // 证据台账：只恢复「登记结论」，不恢复任何数值（v1 的裁决已按真源收口）
     try {
       const pd = Store.loadPending();
-      if (pd && pd.decisions && Object.keys(pd.decisions).length) {
-        state.decisions = Object.assign({}, state.decisions, pd.decisions);
-      }
-      if (pd && pd.stale) toast('数据版本已更新：未裁决项回到默认，你的实测已保留');
-    } catch (e) { console.warn('恢复未决项失败', e); }
+      NOTES = (pd && pd.notes) || {};
+      const legacy = (pd && pd.legacy) || [];
+      const retired = ['cdrCap', 'sweepPct', 'stormPct', 'brittleZone'].filter(k => legacy.indexOf(k) >= 0);
+      if (retired.length) toast('4 项旧裁决已按真源收口（CDR 80% · 横扫 97% · 风暴 217% · 脆裂进暴伤池），不再接受改值');
+    } catch (e) { console.warn('恢复证据台账登记失败', e); }
     updateScopeBadge();
 
     safeRun('仆从列表', renderMinions);
@@ -5755,7 +5773,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const pd = $('#phDate'); if (pd) pd.textContent = D.VERSION.dataDate;
 
     window.__lab = {
-      state, cfg, engine: E, pendingVal, setZoneMode, openPending,
+      state, cfg, engine: E, setZoneMode, openLedger, ledger: ledgerItems, notes: () => NOTES,
       // 对外 API 必须自洽：applyClass 只重置状态，内部 UI 调用点随后各自重算；
       // 外部脚本直接调 __lab.applyClass 若不重算，__lab.state._result 会停留在旧职业的 DPS。
       recompute: () => recomputeAll(),
