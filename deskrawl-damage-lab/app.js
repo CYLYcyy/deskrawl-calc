@@ -604,25 +604,10 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
   function legSlotName(def) { return String((def && def.name) || '').replace(/\s*[①②]/g, ''); }
 
   /* 从装备台账派生「当前生效的传奇」：装备是唯一真源，数组是它的投影。
-     部位不符、职业不符、同部位超上限的一律不认，防止手改存档造出幽灵特效。 */
+     判定只实现一份：Engine.deriveLegendaries（store / 求解器 / CLI 同源），这里只做委托——
+     部位不符、职业不符、同部位超上限、卸下件、有身份无词条，全由它决定，不许在这里再写一遍。 */
   function eqLegIdsFromBuild() {
-    const b = state.gearBuild;
-    if (!b || !Array.isArray(b.slots)) return [];
-    const out = [];
-    b.slots.forEach(sl => {
-      if (!sl || !sl.leg) return;
-      if (sl.none) return;   // 卸下的装备既不显示数值，也不提供传奇特效（与 store.legsFromGearBuild 同口径）
-      const L = legById(sl.leg);
-      if (!L) return;
-      if (L.cls && L.cls.indexOf(state.classKey) < 0) return;
-      const def = EQ_DEFS.find(d => d.key === sl.key);
-      if (!def || legSlotName(def) !== L.slot) return;
-      if (out.indexOf(L.id) >= 0) return;
-      const cap = L.slot === '戒指' ? 2 : 1;
-      if (out.filter(id => (legById(id) || {}).slot === L.slot).length >= cap) return;
-      out.push(L.id);
-    });
-    return out;
+    return E.deriveLegendaries(state.gearBuild, state.classKey);
   }
 
   /* 幂等同步：任何改完 gearBuild 的路径（含载入存档/分享码/快照）都调它 */

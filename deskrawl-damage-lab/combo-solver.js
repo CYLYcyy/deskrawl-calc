@@ -74,22 +74,11 @@
   const slotsOf = gb => (gb && Array.isArray(gb.slots) ? gb.slots : []);
   const capOf = L => (L.slot === '戒指' ? 2 : 1);
 
-  /* 传奇身份派生：与 store.legsFromGearBuild 同口径——卸下件不提供特效、按部位校验、
-     同 id 去重、戒指最多 2 枚、职业不符不生效。 */
+  /* 传奇身份派生：唯一实现在 Engine.deriveLegendaries（与 store / app / CLI 同源）——
+     卸下件不提供特效、按部位校验、同 id 去重、戒指最多 2 枚、职业不符不生效、有身份无词条不生效。
+     求解器将来要进 Worker（Worker 不加载 store.js），所以只能委托 engine.js，不许在这里再写一份。 */
   function legsOfBuild(gb, classKey) {
-    const out = [];
-    slotsOf(gb).forEach(sl => {
-      if (!sl || sl.none || !sl.leg) return;
-      const L = LEG_BY_ID[sl.leg];
-      if (!L) return;
-      if (L.cls && classKey && L.cls.indexOf(classKey) < 0) return;
-      if (SLOT_ZH[sl.slot] !== L.slot) return;
-      if (out.indexOf(L.id) >= 0) return;
-      const same = out.filter(id => LEG_BY_ID[id] && LEG_BY_ID[id].slot === L.slot).length;
-      if (same >= capOf(L)) return;
-      out.push(L.id);
-    });
-    return out;
+    return E.deriveLegendaries(gb, classKey);
   }
 
   /* 关键不变量：patch 了 gearBuild 就必须一起 patch legendaries。

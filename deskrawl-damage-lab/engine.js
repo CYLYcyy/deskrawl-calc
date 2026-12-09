@@ -57,6 +57,83 @@ window.Engine = (function () {
     return typeof window !== 'undefined' ? window.MinionData : globalThis.MinionData;
   }
 
+  /* ---------------- A1：装备台账 → 传奇身份（全站唯一派生点） ----------------
+     传奇身份只存在于 gearBuild.slots[].leg（AGENTS.md 禁区 4），legendaries 是它的只读投影。
+     web（app.js / store.js）、求解器（combo-solver.js）、CLI（agent/tools/calc.mjs）必须调这里；
+     四份旧实现（eqLegIdsFromBuild / legsFromGearBuild / legsOfBuild / calc 内联 map）已改为薄委托。
+     判定顺序（四份旧实现合一，每条都能追到原实现）：
+       1) 卸下件（none / unequipped）不提供传奇特效 —— app.js 旧 614、store.js 旧 165、solver 旧 82；
+       2) 部位以数字 sl.slot 为准（与 affix.js 的 SLOT_POOLS、engine 的宝石 worn 判定同源），
+          部位名只从 AffixMath.SLOT_ORDER_FULL 取，不另存第二份表；
+       3) 职业限定不符 / 同 id 重复 / 同部位超上限（戒指 2，其它 1）不认 —— store.js 旧 168-172；
+       4) 身份在、但主副随机词条都空 ⇒ 这件传奇不生效（旧四份都没有这条，原因见 gearIssues）。
+     纯函数：不写回入参、不读 cfg。 */
+
+  /* 单件传奇身份的结构校验：只认 legendaries 真源、职业、部位；跨件的重复/上限在 deriveLegendaries 里。 */
+  function _legIdentity(sl, classKey, byId) {
+    if (!sl || !sl.leg) return { code: 'no-leg' };
+    const L = byId[sl.leg];
+    if (!L) return { code: 'unknown-leg' };
+    if (L.cls && classKey && L.cls.indexOf(classKey) < 0) return { code: 'class-mismatch', L };
+    const AF = getAffixMath();
+    const order = (AF && AF.SLOT_ORDER_FULL) || [];
+    const def = sl.slot == null ? null : order.find(d => d.slot === +sl.slot);
+    const slotName = def ? String(def.name).replace(/\s*[①②]/g, '') : '';
+    if (slotName !== L.slot) return { code: 'slot-mismatch', L };
+    return { L };
+  }
+
+  /* 「有传奇身份、但没有任何随机词条」——这本该是「传奇=装备本身」的漏洞，不是合法状态。 */
+  function _legWithoutAffix(sl) {
+    const m = Array.isArray(sl && sl.main) ? sl.main : [];
+    const s = Array.isArray(sl && sl.secondary) ? sl.secondary : [];
+    return !m.length && !s.length;
+  }
+
+  function _legendaryIndex() {
+    const byId = {};
+    (D.LEGENDARIES || []).forEach(L => { byId[L.id] = L; });
+    return byId;
+  }
+
+  /* 生效的传奇 id 列表（顺序 = 装备槽顺序）。gearBuild 是唯一真源，返回值只用于投影。 */
+  function deriveLegendaries(gearBuild, classKey) {
+    const slots = (gearBuild && Array.isArray(gearBuild.slots)) ? gearBuild.slots : [];
+    const byId = _legendaryIndex();
+    const out = [];
+    const usedPerSlot = {};
+    slots.forEach(sl => {
+      if (!sl || sl.none || sl.unequipped) return;
+      const hit = _legIdentity(sl, classKey, byId);
+      if (!hit.L) return;
+      const L = hit.L;
+      if (out.indexOf(L.id) >= 0) return;
+      const cap = L.slot === '戒指' ? 2 : 1;
+      if ((usedPerSlot[L.slot] || 0) >= cap) return;
+      if (_legWithoutAffix(sl)) return;
+      out.push(L.id);
+      usedPerSlot[L.slot] = (usedPerSlot[L.slot] || 0) + 1;
+    });
+    return out;
+  }
+
+  /* 台账里「装了传奇身份但不生效」的原因（纯数据，界面怎么显示由后续卡定）。
+     当前只报一种：leg-without-affix —— 部位/职业都对得上、却被穿成空词条件，
+     这件传奇不生效，也**不许自动补词条**（用户还没拍板补还是报错）。 */
+  function gearIssues(gearBuild, classKey) {
+    const slots = (gearBuild && Array.isArray(gearBuild.slots)) ? gearBuild.slots : [];
+    const byId = _legendaryIndex();
+    const out = [];
+    slots.forEach(sl => {
+      if (!sl || sl.none || sl.unequipped) return;
+      const hit = _legIdentity(sl, classKey, byId);
+      if (!hit.L) return;
+      if (!_legWithoutAffix(sl)) return;
+      out.push({ key: sl.key || '', code: 'leg-without-affix', leg: sl.leg });
+    });
+    return out;
+  }
+
   /* 真源 Stat field（minion-data.js 生成，如 'cc' / 'vs.elite' / 'dr.fire' / 'all'）
      -> engine mods 增量。协同被动按真源 10 级值注入，不吃缰绳成长（协同槽固定 10 级）。 */
   function applyStatField(s, field, value) {
@@ -1881,5 +1958,5 @@ window.Engine = (function () {
     };
   }
 
-  return { GEAR_PRESETS, BASE_GEAR, FLEX_SLOTS, MECHANICS: MED, STATE_KEYS, makeStateView, aggregate, simulate, perHitTable, singleShot, singleShotAll, skillList, rankAffixes, autoTalents, solveGems, hitDamage, hitZones, zoneSet, takenMultiplier, findAb, dotTick };
+  return { GEAR_PRESETS, BASE_GEAR, FLEX_SLOTS, MECHANICS: MED, STATE_KEYS, makeStateView, aggregate, simulate, perHitTable, singleShot, singleShotAll, skillList, rankAffixes, autoTalents, solveGems, hitDamage, hitZones, zoneSet, takenMultiplier, findAb, dotTick, deriveLegendaries, gearIssues };
 })();

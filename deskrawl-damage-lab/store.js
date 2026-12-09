@@ -154,25 +154,10 @@
   const SLOT_ZH = { 1: '武器', 2: '头盔', 3: '胸甲', 4: '护腿', 5: '靴子', 6: '腰带', 7: '戒指', 8: '项链', 9: '手套', 10: '肩甲', 11: '披风' };
 
   /* 传奇身份属于装备：从 12 件台账派生「当前生效的传奇」。
-     部位不符 / 职业不符 / 同部位超上限 / 重复的一律不认，防止手改存档造出幽灵特效。 */
+     判定只有一份实现：Engine.deriveLegendaries（app / 求解器 / CLI 同源，见 engine.js）。
+     部位不符 / 职业不符 / 同部位超上限 / 重复 / 卸下件 / 有身份无词条全由它决定，这里只委托。 */
   function legsFromGearBuild(gb, classKey) {
-    if (!gb || !Array.isArray(gb.slots)) return [];
-    const byId = {};
-    (D.LEGENDARIES || []).forEach(L => { byId[L.id] = L; });
-    const out = [];
-    gb.slots.forEach(sl => {
-      if (!sl || !sl.leg) return;
-      if (sl.none) return;   // 卸下的装备不提供传奇特效
-      const L = byId[sl.leg];
-      if (!L) return;
-      if (L.cls && L.cls.indexOf(classKey) < 0) return;
-      if (SLOT_ZH[sl.slot] !== L.slot) return;
-      if (out.indexOf(L.id) >= 0) return;
-      const cap = L.slot === '戒指' ? 2 : 1;
-      if (out.filter(id => byId[id].slot === L.slot).length >= cap) return;
-      out.push(L.id);
-    });
-    return out;
+    return window.Engine.deriveLegendaries(gb, classKey);
   }
 
   /* 旧档迁移：以前传奇是一串独立特效 id，现在必须落到具体那一件装备上 */
@@ -556,10 +541,15 @@
         if (!srcHasLeg && rawLegs.length) gearBuild = migrateLegsToGear(gearBuild, rawLegs, classKey);
         // 只保留真正能生效的身份：部位不符、职业不符、同部位超上限、重复的 leg 一律清空
         const live = legsFromGearBuild(gearBuild, classKey);
+        /* 有身份、但主副词条都空的件：传奇不生效，但**不清空 leg**——清空就把「为什么不生效」
+           一起抹掉，用户只会看到一件凭空变普通的装备。原因交给 Engine.gearIssues 展示。 */
+        const noAffix = {};
+        window.Engine.gearIssues(gearBuild, classKey).forEach(x => { noAffix[x.key + '|' + x.leg] = 1; });
         const seen = {};
         gearBuild.slots = gearBuild.slots.map(s2 => {
-          const keep = s2.leg && live.indexOf(s2.leg) >= 0 && !seen[s2.leg];
-          if (keep) seen[s2.leg] = 1;
+          const keepIssue = !!(s2.leg && noAffix[s2.key + '|' + s2.leg]);
+          const keep = keepIssue || (s2.leg && live.indexOf(s2.leg) >= 0 && !seen[s2.leg]);
+          if (keep && !keepIssue) seen[s2.leg] = 1;   // 无词条件不占「同 id 只能穿一次」的名额
           return Object.assign({}, s2, { leg: keep ? s2.leg : '' });
         });
       }

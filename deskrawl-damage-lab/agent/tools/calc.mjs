@@ -204,11 +204,11 @@ const c = {
   gems,
   skills, talents,
   setId: null, setCount: 0,
-  // 传奇身份随装备：--item 里的 gearBuild.slots[].leg 与 --legendaries 合并（去重）
+  // 传奇身份随装备：gearBuild 走 Engine.deriveLegendaries（与 web 同口径——卸下件 / 部位职业不符 /
+  // 同部位超上限 / 重复 / 有身份但无词条，都不生效），再与显式 --legendaries 合并去重。
   legendaries: (() => {
     const fromArg = arg('legendaries') ? String(arg('legendaries')).split(',').map(x => x.trim()).filter(Boolean) : [];
-    const fromGear = (gearBuild && Array.isArray(gearBuild.slots))
-      ? gearBuild.slots.map(s => s && s.leg).filter(Boolean) : [];
+    const fromGear = gearBuild ? E.deriveLegendaries(gearBuild, classKey) : [];
     return Array.from(new Set(fromArg.concat(fromGear)));
   })(),
   minionId: arg('minion', null),
