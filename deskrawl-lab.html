@@ -509,6 +509,46 @@ select option{background:#12100d}
 .badge.cost.up{color:var(--green)}
 .badge.cost.down{color:var(--red)}
 .badge.cost.zero,.badge.cost.na{color:var(--dim)}
+/* C1 · 最优解「逐步明细」表（DESIGN.md §4.4 ①）。Δ 只来自真实 dps 差，
+   没生效的步整行压暗但照旧列出——白跑的试算本身也是结果的一部分。 */
+.cs-sum{margin-top:8px;font-size:var(--fs-s);line-height:1.75}
+.cs-sum b{color:var(--gold2);font-weight:600}
+.cs-wrap{margin-top:10px;border:1px solid var(--line);background:var(--panel)}
+.cs-head{display:flex;align-items:baseline;gap:10px;padding:7px 10px;border-bottom:1px solid var(--line)}
+.cs-title{font-size:var(--fs-s);letter-spacing:1.4px;color:#6d6353}
+.cs-sub{font-size:var(--fs-s);color:var(--dim)}
+/* 正文字号取 --fs-m(11.5px)：整站表格默认 12px，这里再小就低于 DESIGN §3.1 的 11px 下限 */
+.cs-tbl{width:100%;border-collapse:collapse;font-size:var(--fs-m);table-layout:fixed}
+.cs-tbl th{font-size:var(--fs-s);letter-spacing:1px;color:#6d6353;font-weight:400;text-align:left;
+  padding:5px 8px;border-bottom:1px solid var(--line)}
+.cs-tbl th:nth-child(1){width:52px}
+.cs-tbl th:nth-child(2){width:142px}
+.cs-tbl th:nth-child(3){width:96px}
+.cs-tbl th:nth-child(4){width:100px}
+.cs-tbl th:nth-child(5){width:84px}
+.cs-tbl td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.6}
+.cs-tbl tbody tr:last-child td{border-bottom:0}
+.cs-tbl tbody tr:hover{background:rgba(200,169,110,.05)}
+.cs-tbl .r{text-align:right}
+.cs-tbl td.cs-step{color:var(--dim);font-variant-numeric:tabular-nums}
+.cs-tbl td.cs-sys{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 表内秒伤只借 .num 的等宽数字，颜色交还单元格：整表跟着 .num 走色会抢「优化后」那个大数的风头 */
+.cs-tbl td.num{font-variant-numeric:tabular-nums;white-space:nowrap;color:inherit}
+.cs-delta{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cs-delta.up{color:var(--green)}
+.cs-delta.down{color:var(--red)}
+.cs-delta.zero{color:var(--dim)}
+.cs-gain{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cs-note{color:var(--muted);word-break:break-word}
+.cs-tbl tr.cs-off td{opacity:.55}
+.cs-tbl tr.cs-off td.cs-note{font-style:italic}
+.cs-tbl tr.cs-start td{color:var(--muted);background:rgba(200,169,110,.04)}
+.cs-tbl tr.cs-more{display:none}
+.cs-wrap[data-expanded="1"] tr.cs-more{display:table-row}
+.cs-more-btn{margin:8px 10px 10px;font-size:var(--fs-s);padding:4px 10px}
+.cs-foot{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.cs-approx{font-size:var(--fs-s);line-height:1.7;color:var(--dim)}
+.cs-cost{font-size:var(--fs-s);line-height:1.7;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
 /* 10 个状态改成「名字 · 勾选 · 徽标」一行一项：面板只有一列宽，
    原先把 checkbox 拉满整行会让 10 行占掉 600px 且看不出谁值钱。 */
 #dmHitStates{grid-template-columns:1fr!important;gap:5px 0}
@@ -8441,6 +8481,218 @@ window.DESKRAWL_KB = {"version":{"game":"1.2.0","gameDate":"2026-12-01","dataDat
     OPTIMIZERS[k] = (cfg, dur) => drain(OPTIMIZERS_GEN[k](cfg, dur));
   });
 
+  /* ---------------- 可解释性：逐步差异（纯函数，不调 score，不改 TRIALS） ----------------
+     只读两次配置的 diff，把「这一步到底动了什么」翻成人话。diff 为空就返回空数组，
+     不为了凑字数硬编。数值口径与 affix.js 的 buildGear 一致（公式 + 掷骰 + 稀有度换算），
+     但这里**只用于描述**，不参与任何打分。 */
+
+  /* 技能 id → 中文名（全职业一次建表，避免每步查数据） */
+  const ABILITY_NAMES = (() => {
+    const m = {};
+    Object.keys(D.CLASSES || {}).forEach(k => {
+      const c = D.CLASSES[k] || {};
+      [].concat(c.basics || [], c.strongs || [], c.specials || []).forEach(a => { if (a && a.id) m[a.id] = a.name; });
+    });
+    return m;
+  })();
+  const SKILL_KEYS = [['basic', '普攻'], ['strong', '强力攻击'], ['special1', '特殊技能 1'], ['special2', '特殊技能 2']];
+  const TALENT_NAMES = (() => {
+    const m = {};
+    Object.keys(D.CLASSES || {}).forEach(k => {
+      const c = D.CLASSES[k] || {};
+      (c.talents || []).forEach(row => (row.items || []).forEach(t => { if (t && t.id) m[k + ':' + t.id] = t.name; }));
+    });
+    return m;
+  })();
+  const RUNE_NAMES = (() => {
+    const m = {};
+    ((RD && RD.RUNES) || []).forEach(r => { if (r && r.id) m[r.id] = r.name; });
+    return m;
+  })();
+  const RUNE_SET_NAMES = (() => {
+    const m = {};
+    ((RD && RD.SETS) || []).forEach(s => { if (s && s.id) m[s.id] = s.name; });
+    return m;
+  })();
+  const MINION_NAMES = (() => {
+    const m = {};
+    (D.MINIONS || []).forEach(x => { if (x && x.id) m[x.id] = x.name; });
+    return m;
+  })();
+
+  const numText = v => {
+    const n = Number(v) || 0;
+    return Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1);
+  };
+  const signed = v => (v > 0 ? '+' : (v < 0 ? '-' : '')) + numText(Math.abs(v));
+  const statName = st => (AF && AF.STAT_NAMES && AF.STAT_NAMES[st]) || ('词条' + st);
+  const slotNameOf = key => {
+    const d = ((AF && AF.SLOT_ORDER_FULL) || []).find(x => x.key === key);
+    return d ? String(d.name).replace(/\s*[①②]/g, '') : String(key || '');
+  };
+  const legName = id => (LEG_BY_ID[id] || {}).name || id;
+
+  /* 一件装备的词条按「显示单位」求和（与 affix.js affixValue 同式；神圣固定表不按公式，跳过） */
+  function affixAgg(gb) {
+    const out = {};
+    slotsOf(gb).forEach(sl => {
+      if (!sl || sl.none || sl.unequipped) return;
+      const list = [].concat(Array.isArray(sl.main) ? sl.main : [], Array.isArray(sl.secondary) ? sl.secondary : []);
+      if (!list.length) return;
+      const rarity = sl.rarity || (gb && gb.rarity) || 'legendary';
+      if (rarity === 'divine' || rarity === 'ancientDivine') return;
+      const black = rarity === 'blackMist' || (rarity === 'legendary' && sl.blackMist === true);
+      const ancient = rarity === 'ancient' || sl.ancient === true;
+      const effRarity = (black || ancient) ? 'legendary' : rarity;
+      const ilvl = sl.ilvl != null ? Number(sl.ilvl) : (Number(gb && gb.ilvl) || 700);
+      const roll = sl.roll != null ? sl.roll : ((black || ancient) ? 1.15 : 1.0);
+      list.forEach(st => {
+        if (st == null) return;
+        const v = (AF && typeof AF.affixValue === 'function') ? AF.affixValue(ilvl, effRarity, st, roll) : 0;
+        const k = String(st);
+        if (!out[k]) out[k] = { stat: +st, sum: 0, items: 0 };
+        out[k].sum += v;
+        out[k].items += 1;
+      });
+    });
+    return out;
+  }
+
+  /* 词条差异：按属性汇总成「力量 +72（3 件）」；超过 10 项折叠一句 */
+  function diffAffix(prevGb, nextGb, prefix) {
+    const a = affixAgg(prevGb), b = affixAgg(nextGb);
+    const rows = [];
+    Object.keys(Object.assign({}, a, b)).forEach(k => {
+      const pa = a[k] || { stat: +k, sum: 0, items: 0 };
+      const pb = b[k] || { stat: +k, sum: 0, items: 0 };
+      const ds = pb.sum - pa.sum, di = pb.items - pa.items;
+      if (Math.abs(ds) < 0.05 && di === 0) return;
+      rows.push({ stat: +k, ds, di });
+    });
+    rows.sort((x, y) => Math.abs(y.ds) - Math.abs(x.ds));
+    const out = rows.slice(0, 10).map(r => {
+      const cnt = r.di > 0 ? r.di : (r.di < 0 ? -r.di : 1);
+      return (prefix || '') + statName(r.stat) + ' ' + signed(r.ds) + '（' + cnt + ' 件）';
+    });
+    if (rows.length > 10) out.push('…等 ' + rows.length + ' 项词条');
+    return out;
+  }
+
+  /* 传奇身份：换位 / 摘除 / 换上 */
+  function diffLegs(prevGb, nextGb) {
+    const idx = gb => {
+      const m = {};
+      slotsOf(gb).forEach(sl => { if (sl && sl.leg && !sl.none && !sl.unequipped) m[sl.leg] = sl.key; });
+      return m;
+    };
+    const a = idx(prevGb), b = idx(nextGb);
+    const out = [];
+    Object.keys(a).forEach(id => {
+      if (!(id in b)) out.push('「' + legName(id) + '」被摘除（原 ' + slotNameOf(a[id]) + '）');
+      else if (a[id] !== b[id]) out.push('「' + legName(id) + '」：' + slotNameOf(a[id]) + ' → ' + slotNameOf(b[id]));
+    });
+    Object.keys(b).forEach(id => { if (!(id in a)) out.push('「' + legName(id) + '」换上（' + slotNameOf(b[id]) + '）'); });
+    return out;
+  }
+
+  function diffSkills(prevCfg, nextCfg) {
+    const p = prevCfg.skills || {}, n = nextCfg.skills || {}, out = [];
+    SKILL_KEYS.forEach(([k, label]) => {
+      const a = p[k] || '', b = n[k] || '';
+      if (a === b) return;
+      out.push(label + '：' + (ABILITY_NAMES[a] || a || '空') + ' → ' + (ABILITY_NAMES[b] || b || '空'));
+    });
+    return out;
+  }
+
+  function gemIndex(gems) {
+    const m = {};
+    Object.keys(gems || {}).forEach(k => {
+      (gems[k] || []).forEach(g => {
+        if (!g || !g.fam) return;
+        const nm = (D.GEMS && typeof D.GEMS.name === 'function') ? D.GEMS.name(g.fam, g.lv) : (g.fam + ' L' + g.lv);
+        m[k] = m[k] || {};
+        m[k][nm] = (m[k][nm] || 0) + 1;
+      });
+    });
+    return m;
+  }
+  const gemText = idx => Object.keys(idx).map(nm => nm + (idx[nm] > 1 ? '×' + idx[nm] : '')).join('、') || '空';
+
+  function diffGems(prevCfg, nextCfg) {
+    const a = gemIndex(prevCfg.gems), b = gemIndex(nextCfg.gems), out = [];
+    Object.keys(Object.assign({}, a, b)).forEach(k => {
+      const sa = gemText(a[k] || {}), sb = gemText(b[k] || {});
+      if (sa === sb) return;
+      out.push('宝石 ' + (SLOT_ZH[k] || (k + ' 号位')) + '：' + sa + ' → ' + sb);
+    });
+    return out;
+  }
+
+  function passiveTitle(syn) {
+    if (!syn || !syn.slave) return '无';
+    const p = ((MD && MD.PASSIVES) || []).find(x => x.slave === syn.slave && (syn.stat == null || +x.stat === +syn.stat));
+    if (!p) return String(syn.slave);
+    return (p.slaveZh && p.slaveZh !== syn.slave ? p.slaveZh + ' · ' : '') + (p.title || '') + (p.statName ? '（' + p.statName + '）' : '');
+  }
+
+  function diffMinion(prevCfg, nextCfg) {
+    const out = [];
+    const a = prevCfg.minionId || '', b = nextCfg.minionId || '';
+    if (a !== b) out.push('仆从：' + (MINION_NAMES[a] || a || '无') + ' → ' + (MINION_NAMES[b] || b || '无'));
+    const pa = JSON.stringify(prevCfg.minionSynergy || null), pb = JSON.stringify(nextCfg.minionSynergy || null);
+    if (pa !== pb) out.push('协同被动：' + passiveTitle(prevCfg.minionSynergy) + ' → ' + passiveTitle(nextCfg.minionSynergy));
+    if (prevCfg.minionGearBuild || nextCfg.minionGearBuild) diffAffix(prevCfg.minionGearBuild, nextCfg.minionGearBuild, '仆从装备 ').forEach(x => out.push(x));
+    return out;
+  }
+
+  function diffTalents(prevCfg, nextCfg, classKey) {
+    const a = prevCfg.talents || {}, b = nextCfg.talents || {}, out = [];
+    Object.keys(Object.assign({}, a, b)).forEach(id => {
+      const pa = +a[id] || 0, pb = +b[id] || 0;
+      if (pa === pb) return;
+      const nm = TALENT_NAMES[classKey + ':' + id] || id;
+      out.push('天赋「' + nm + '」' + (pa === 0 ? ' +' + pb : (pb === 0 ? ' -' + pa : ' ' + pa + ' → ' + pb)));
+    });
+    return out;
+  }
+
+  function diffRunes(prevCfg, nextCfg) {
+    const out = [];
+    const a = prevCfg.runeSlots || [], b = nextCfg.runeSlots || [];
+    const n = Math.max(a.length, b.length, 6);
+    for (let i = 0; i < n; i++) {
+      const x = a[i], y = b[i];
+      const sx = x ? ((RUNE_NAMES[x.id] || x.id) + ' L' + (x.level || 0)) : '无';
+      const sy = y ? ((RUNE_NAMES[y.id] || y.id) + ' L' + (y.level || 0)) : '无';
+      if (sx === sy) continue;
+      out.push('符文 ' + (i + 1) + ' 号槽：' + sx + ' → ' + sy);
+    }
+    const setText = sets => ((sets || []).slice().sort((p, q) => String(p.setId).localeCompare(String(q.setId)))
+      .map(s => (RUNE_SET_NAMES[s.setId] || s.setId) + ' ' + s.count + ' 件').join('、') || '无');
+    if (setText(prevCfg.equippedSets) !== setText(nextCfg.equippedSets)) {
+      out.push('符文套装：' + setText(prevCfg.equippedSets) + ' → ' + setText(nextCfg.equippedSets));
+    }
+    return out;
+  }
+
+  /* 对外唯一入口：给定两个配置 + 系统名，返回这一系统改动的中文描述数组。
+     ——纯函数：不读模块状态、不调 score、不写回入参。 */
+  function describePatch(prevCfg, nextCfg, sys, classKey) {
+    prevCfg = prevCfg || {};
+    nextCfg = nextCfg || {};
+    const ck = classKey || nextCfg.classKey || prevCfg.classKey;
+    try {
+      if (sys === 'skills') return diffSkills(prevCfg, nextCfg);
+      if (sys === 'affix') return diffLegs(prevCfg.gearBuild, nextCfg.gearBuild).concat(diffAffix(prevCfg.gearBuild, nextCfg.gearBuild, ''));
+      if (sys === 'gems') return diffGems(prevCfg, nextCfg);
+      if (sys === 'minion') return diffMinion(prevCfg, nextCfg);
+      if (sys === 'talents') return diffTalents(prevCfg, nextCfg, ck);
+      if (sys === 'runes') return diffRunes(prevCfg, nextCfg);
+      return [];
+    } catch (e) { return []; }   // 描述失败绝不影响求解结果
+  }
+
   /* ---------- 主框架：交替坐标上升（生成器版，可分片执行） ---------- */
   function* solveComboGen(opts) {
     opts = opts || {};
@@ -8472,12 +8724,26 @@ window.DESKRAWL_KB = {"version":{"game":"1.2.0","gameDate":"2026-12-01","dataDat
           r = it.next();
         }
         res = r.value;
+        const beforeCfg = curCfg;               // 本步开始前的配置（≈ history 上一行的状态）
+        let accepted = false, triedCfg = null;
         if (res && res.patch) {
           const trial = Object.assign({}, curCfg, res.patch);
+          triedCfg = trial;
           const d = score(trial, duration);
-          if (d > curDps + 1e-6) { curCfg = trial; curDps = d; }
+          if (d > curDps + 1e-6) { curCfg = trial; curDps = d; accepted = true; }
         }
-        history.push({ step: step + 1, system: sys, dps: curDps, trials: res && res.info ? res.info.trials : null });
+        /* 每步补可解释字段：label / delta（相对上一步的真实变差）/ gainFromStart / accepted / changes。
+           describePatch 只读 diff，不调 score、不动 TRIALS；accepted=false 的步照实记（不合并、不隐藏），
+           changes 记的是「试过但没被采用」的候选差异。 */
+        const prevDps = history[history.length - 1].dps;
+        history.push({
+          step: step + 1, system: sys, label: label, dps: curDps,
+          delta: curDps - prevDps,
+          gainFromStart: startDps ? (curDps / startDps - 1) * 100 : 0,
+          accepted: accepted,
+          trials: res && res.info ? res.info.trials : null,
+          changes: describePatch(beforeCfg, accepted ? curCfg : (triedCfg || beforeCfg), sys, curCfg.classKey || cfg.classKey)
+        });
         step++;
         yield { frac: step / totalSteps, note: label + ' 完成', dps: curDps, stage: label };
       }
@@ -8503,7 +8769,7 @@ window.DESKRAWL_KB = {"version":{"game":"1.2.0","gameDate":"2026-12-01","dataDat
 
   root.ComboSolver = {
     SYSTEMS, SYS_LABEL, solveCombo, solveComboGen, score, optimizers: OPTIMIZERS,
-    optimizersGen: OPTIMIZERS_GEN, legsOfBuild, withBuild, approximate: true
+    optimizersGen: OPTIMIZERS_GEN, legsOfBuild, withBuild, describePatch, approximate: true
   };
 })(typeof window !== 'undefined' ? window : globalThis);
 
@@ -12604,6 +12870,94 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       box.appendChild(lbl);
     });
   }
+  /* ---------------- C1：组合求解结果「逐步明细」（纯展示，不重算） ----------------
+     数据只来自 res.history 每步的 label / delta / gainFromStart / accepted / trials / changes；
+     这里不调 score、不写 state —— 展开/收起只切 DOM 属性，切换不触发任何计算。 */
+  const COMBO_FOLD = 8;   /* 超过 8 步先只展开前 8 行 */
+  const comboEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* 涨跌口径沿用 DESIGN §2.2：相对上一步 ≥+0.05% 才算涨、≤-0.05% 才算跌，中间写 ≈ 0。 */
+  function comboTone(delta, base) {
+    const pct = base ? (delta / base) * 100 : (delta > 0 ? 1 : (delta < 0 ? -1 : 0));
+    if (pct >= 0.05) return { cls: 'up', mark: '↑', pct: pct };
+    if (pct <= -0.05) return { cls: 'down', mark: '↓', pct: pct };
+    return { cls: 'zero', mark: '≈', pct: pct };
+  }
+
+  /* 一条改动串：3 条以内全列，超过折叠成「…等 k 项」（完整列表进 title） */
+  function comboChangeLine(list) {
+    if (!Array.isArray(list) || !list.length) return '';
+    const head = list.slice(0, 3).join(' · ');
+    return list.length > 3 ? head + ' …等 ' + list.length + ' 项' : head;
+  }
+
+  /* 逐步明细表：第 0 行是起点，其余每行一步（含没生效的步，白跑也要看得出来） */
+  function comboStepsTable(res) {
+    const his = Array.isArray(res.history) ? res.history : [];
+    if (his.length < 2) return '';          /* 只有起点 = 没跑出东西，不摆空表 */
+    const startDps = Number(res.startDps) || Number(his[0] && his[0].dps) || 0;
+    const rows = [];
+    rows.push('' +
+      '<tr class="cs-start"><td class="cs-step">起点</td><td class="cs-sys">—</td>' +
+      '<td class="r num">' + fmt(startDps) + '</td><td class="r">—</td><td class="r">—</td>' +
+      '<td class="cs-note">起始构筑 · 后面每一步都在它之上加一步</td></tr>');
+    let prev = startDps;
+    his.slice(1).forEach((h, i) => {
+      const dps = Number(h.dps) || 0;
+      const delta = h.delta != null ? (Number(h.delta) || 0) : dps - prev;
+      const tone = comboTone(delta, prev);
+      prev = dps;
+      const gain = h.gainFromStart != null ? Number(h.gainFromStart) : (startDps ? (dps / startDps - 1) * 100 : 0);
+      const accepted = h.accepted !== false;
+      const line = comboChangeLine(h.changes);
+      /* trials 是这一步真实发生的试算次数：0 = 候选集已经试尽，null = 这一步没有可试候选 */
+      const held = h.trials == null
+        ? '无可试候选，未采用'
+        : (h.trials > 0 ? '试算 ' + h.trials + ' 次无更优，未采用' : '试算 0 次（候选已收敛），未采用');
+      const noteTxt = accepted
+        ? (line ? comboEsc(line) : '已采用 · 字段无变化')
+        : (held + (line ? ' · 候选：' + comboEsc(line) : ''));
+      const tip = [h.label || '', (h.changes && h.changes.length) ? '改动：' + h.changes.join('；') : '',
+        accepted ? '' : held].filter(Boolean).join('\n');
+      const dTxt = tone.cls === 'zero' ? '≈ 0' : tone.mark + ' ' + fmt(Math.abs(delta));
+      /* 系统列宽 140px 放不下「装备（12 件 + 传奇）」，截断的部分进 title */
+      const sysLabel = String((window.ComboSolver && window.ComboSolver.SYS_LABEL[h.system]) || h.system || '—');
+      /* title 里给出原值（不做万/亿换算）与 2 位小数百分比，DESIGN §2.2 的「标题带原值」 */
+      const dTip = (delta >= 0 ? '+' : '−') + fmt(Math.abs(delta)) + ' 秒伤（原值 ' +
+        (delta >= 0 ? '+' : '−') + Math.round(Math.abs(delta)).toLocaleString('en-US') + '） · ' +
+        (isFinite(tone.pct) ? (tone.pct >= 0 ? '+' : '') + tone.pct.toFixed(2) + '%' : '—') + ' 相对上一步';
+      rows.push('' +
+        '<tr class="' + (accepted ? '' : 'cs-off ') + (i >= COMBO_FOLD ? 'cs-more' : '') + '"' + (tip ? ' title="' + comboEsc(tip) + '"' : '') + '>' +
+        '<td class="cs-step">' + (h.step != null ? h.step : i + 1) + '</td>' +
+        '<td class="cs-sys" title="' + comboEsc(sysLabel) + '">' + comboEsc(sysLabel) + '</td>' +
+        '<td class="r num" title="' + comboEsc(Math.round(dps).toLocaleString('en-US')) + ' 秒伤">' + fmt(dps) + '</td>' +
+        '<td class="r cs-delta ' + tone.cls + '" title="' + comboEsc(dTip) + '">' + dTxt + '</td>' +
+        '<td class="r cs-gain">' + fmtPct(gain, 1) + '</td>' +
+        '<td class="cs-note">' + noteTxt + '</td></tr>');
+    });
+    const total = his.length - 1;
+    const more = total > COMBO_FOLD;
+    return '' +
+      '<div class="cs-wrap" data-expanded="0">' +
+        '<div class="cs-head"><span class="cs-title">逐步明细</span>' +
+          '<span class="cs-sub">' + total + ' 步 · 每步都是「在你当前构筑上做一次黑盒试算」</span></div>' +
+        '<table class="cs-tbl"><thead><tr>' +
+          '<th class="cs-step">步骤</th><th>系统</th><th class="r">秒伤</th><th class="r">Δ</th><th class="r">距起点</th><th>说明</th>' +
+        '</tr></thead><tbody>' + rows.join('') + '</tbody></table>' +
+        (more ? '<button type="button" class="btn ghost cs-more-btn">展开全部 ' + total + ' 步</button>' : '') +
+      '</div>';
+  }
+
+  /* 表尾：近似性质（沿用 solver 的 note）+ 试算次数 + 耗时 + 轮数，口径按 DESIGN §2.5「有代价」 */
+  function comboStepsFoot(res, ms) {
+    const note = res.note || '交替坐标上升的近似最优解：每个系统都在当前构筑上做黑盒候选试算，非严格全局最优。';
+    const cost = '代价：试算 ' + (res.trials || 0) + ' 次 · 耗时 ' + ((Number(ms) || 0) / 1000).toFixed(1) + 's · ' +
+      (res.rounds || 2) + ' 轮 · ' + ((res.unlock || []).length) + ' 个系统 · 候选集与轮数都有上限，穷举不到的组合不会出现在这张表里';
+    /* note 是 solver 那边写的 markdown 轻标记（**强调**），这里转成 <b> 而不是把星号露给用户 */
+    const noteHtml = comboEsc(note).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    return '<div class="cs-foot"><div class="cs-approx">' + noteHtml + '</div><div class="cs-cost">' + comboEsc(cost) + '</div></div>';
+  }
+
   function bindCombo() {
     renderComboBoxes();
     const run = $('#comboRun');
@@ -12653,13 +13007,27 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         }
         _comboResult = res;
         const sysNames = unlock.map(s => (window.ComboSolver.SYS_LABEL[s] || s)).join('、');
-        if (resBox) resBox.innerHTML = `
-            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)">
-              <div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:9.5px;color:var(--dim)">起始秒伤</div><div class="num" style="font-size:17px">${fmt(res.startDps)}</div></div>
-              <div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:9.5px;color:var(--dim)">优化后</div><div class="num gold" style="font-size:17px">${fmt(res.dps)}</div></div>
-              <div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:9.5px;color:var(--dim)">提升</div><div class="num green" style="font-size:17px">${fmtPct(res.gainPct, 1)}</div></div>
-            </div>
-            <div class="note" style="margin-top:8px;font-size:10px;line-height:1.7">优化系统：${sysNames} · 锁定：${locked.length ? locked.map(s => window.ComboSolver.SYS_LABEL[s] || s).join('、') : '无'} · ${res.history.length - 1} 步 · 试算 ${res.trials || 0} 次 · ${Date.now() - t0}ms<br>${res.note}</div>`;
+        const rejected = (res.history || []).filter(h => h.accepted === false).length;
+        if (resBox) resBox.innerHTML = '' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)">' +
+            '<div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:var(--fs-xs);color:var(--dim)">起始秒伤</div><div class="num" style="font-size:17px">' + fmt(res.startDps) + '</div></div>' +
+            '<div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:var(--fs-xs);color:var(--dim)">优化后</div><div class="num gold" style="font-size:17px">' + fmt(res.dps) + '</div></div>' +
+            '<div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:var(--fs-xs);color:var(--dim)">提升</div><div class="num green" style="font-size:17px">' + fmtPct(res.gainPct, 1) + '</div></div>' +
+          '</div>' +
+          '<div class="note cs-sum">优化系统：' + comboEsc(sysNames) +
+            ' · 锁定：' + comboEsc(locked.length ? locked.map(s => (window.ComboSolver.SYS_LABEL[s] || s)).join('、') : '无') +
+            ' · 共 ' + (res.history.length - 1) + ' 步' +
+            (rejected ? '，其中 <b>' + rejected + '</b> 步试算后未采用' : '，每步都被采用') + '</div>' +
+          comboStepsTable(res) +
+          comboStepsFoot(res, Date.now() - t0);
+        /* 展开/收起：纯前端切 data-expanded，不重算、不重渲染 */
+        const moreBtn = resBox && resBox.querySelector('.cs-more-btn');
+        if (moreBtn) moreBtn.onclick = () => {
+          const wrap = moreBtn.parentNode;
+          const open = wrap.getAttribute('data-expanded') === '1';
+          wrap.setAttribute('data-expanded', open ? '0' : '1');
+          moreBtn.textContent = open ? '展开全部 ' + (res.history.length - 1) + ' 步' : '收起（只看前 ' + COMBO_FOLD + ' 步）';
+        };
         if (applyBtn) applyBtn.disabled = false;
       };
       setTimeout(pump, 30);

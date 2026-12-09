@@ -468,6 +468,218 @@
     OPTIMIZERS[k] = (cfg, dur) => drain(OPTIMIZERS_GEN[k](cfg, dur));
   });
 
+  /* ---------------- 可解释性：逐步差异（纯函数，不调 score，不改 TRIALS） ----------------
+     只读两次配置的 diff，把「这一步到底动了什么」翻成人话。diff 为空就返回空数组，
+     不为了凑字数硬编。数值口径与 affix.js 的 buildGear 一致（公式 + 掷骰 + 稀有度换算），
+     但这里**只用于描述**，不参与任何打分。 */
+
+  /* 技能 id → 中文名（全职业一次建表，避免每步查数据） */
+  const ABILITY_NAMES = (() => {
+    const m = {};
+    Object.keys(D.CLASSES || {}).forEach(k => {
+      const c = D.CLASSES[k] || {};
+      [].concat(c.basics || [], c.strongs || [], c.specials || []).forEach(a => { if (a && a.id) m[a.id] = a.name; });
+    });
+    return m;
+  })();
+  const SKILL_KEYS = [['basic', '普攻'], ['strong', '强力攻击'], ['special1', '特殊技能 1'], ['special2', '特殊技能 2']];
+  const TALENT_NAMES = (() => {
+    const m = {};
+    Object.keys(D.CLASSES || {}).forEach(k => {
+      const c = D.CLASSES[k] || {};
+      (c.talents || []).forEach(row => (row.items || []).forEach(t => { if (t && t.id) m[k + ':' + t.id] = t.name; }));
+    });
+    return m;
+  })();
+  const RUNE_NAMES = (() => {
+    const m = {};
+    ((RD && RD.RUNES) || []).forEach(r => { if (r && r.id) m[r.id] = r.name; });
+    return m;
+  })();
+  const RUNE_SET_NAMES = (() => {
+    const m = {};
+    ((RD && RD.SETS) || []).forEach(s => { if (s && s.id) m[s.id] = s.name; });
+    return m;
+  })();
+  const MINION_NAMES = (() => {
+    const m = {};
+    (D.MINIONS || []).forEach(x => { if (x && x.id) m[x.id] = x.name; });
+    return m;
+  })();
+
+  const numText = v => {
+    const n = Number(v) || 0;
+    return Math.abs(n - Math.round(n)) < 0.05 ? String(Math.round(n)) : n.toFixed(1);
+  };
+  const signed = v => (v > 0 ? '+' : (v < 0 ? '-' : '')) + numText(Math.abs(v));
+  const statName = st => (AF && AF.STAT_NAMES && AF.STAT_NAMES[st]) || ('词条' + st);
+  const slotNameOf = key => {
+    const d = ((AF && AF.SLOT_ORDER_FULL) || []).find(x => x.key === key);
+    return d ? String(d.name).replace(/\s*[①②]/g, '') : String(key || '');
+  };
+  const legName = id => (LEG_BY_ID[id] || {}).name || id;
+
+  /* 一件装备的词条按「显示单位」求和（与 affix.js affixValue 同式；神圣固定表不按公式，跳过） */
+  function affixAgg(gb) {
+    const out = {};
+    slotsOf(gb).forEach(sl => {
+      if (!sl || sl.none || sl.unequipped) return;
+      const list = [].concat(Array.isArray(sl.main) ? sl.main : [], Array.isArray(sl.secondary) ? sl.secondary : []);
+      if (!list.length) return;
+      const rarity = sl.rarity || (gb && gb.rarity) || 'legendary';
+      if (rarity === 'divine' || rarity === 'ancientDivine') return;
+      const black = rarity === 'blackMist' || (rarity === 'legendary' && sl.blackMist === true);
+      const ancient = rarity === 'ancient' || sl.ancient === true;
+      const effRarity = (black || ancient) ? 'legendary' : rarity;
+      const ilvl = sl.ilvl != null ? Number(sl.ilvl) : (Number(gb && gb.ilvl) || 700);
+      const roll = sl.roll != null ? sl.roll : ((black || ancient) ? 1.15 : 1.0);
+      list.forEach(st => {
+        if (st == null) return;
+        const v = (AF && typeof AF.affixValue === 'function') ? AF.affixValue(ilvl, effRarity, st, roll) : 0;
+        const k = String(st);
+        if (!out[k]) out[k] = { stat: +st, sum: 0, items: 0 };
+        out[k].sum += v;
+        out[k].items += 1;
+      });
+    });
+    return out;
+  }
+
+  /* 词条差异：按属性汇总成「力量 +72（3 件）」；超过 10 项折叠一句 */
+  function diffAffix(prevGb, nextGb, prefix) {
+    const a = affixAgg(prevGb), b = affixAgg(nextGb);
+    const rows = [];
+    Object.keys(Object.assign({}, a, b)).forEach(k => {
+      const pa = a[k] || { stat: +k, sum: 0, items: 0 };
+      const pb = b[k] || { stat: +k, sum: 0, items: 0 };
+      const ds = pb.sum - pa.sum, di = pb.items - pa.items;
+      if (Math.abs(ds) < 0.05 && di === 0) return;
+      rows.push({ stat: +k, ds, di });
+    });
+    rows.sort((x, y) => Math.abs(y.ds) - Math.abs(x.ds));
+    const out = rows.slice(0, 10).map(r => {
+      const cnt = r.di > 0 ? r.di : (r.di < 0 ? -r.di : 1);
+      return (prefix || '') + statName(r.stat) + ' ' + signed(r.ds) + '（' + cnt + ' 件）';
+    });
+    if (rows.length > 10) out.push('…等 ' + rows.length + ' 项词条');
+    return out;
+  }
+
+  /* 传奇身份：换位 / 摘除 / 换上 */
+  function diffLegs(prevGb, nextGb) {
+    const idx = gb => {
+      const m = {};
+      slotsOf(gb).forEach(sl => { if (sl && sl.leg && !sl.none && !sl.unequipped) m[sl.leg] = sl.key; });
+      return m;
+    };
+    const a = idx(prevGb), b = idx(nextGb);
+    const out = [];
+    Object.keys(a).forEach(id => {
+      if (!(id in b)) out.push('「' + legName(id) + '」被摘除（原 ' + slotNameOf(a[id]) + '）');
+      else if (a[id] !== b[id]) out.push('「' + legName(id) + '」：' + slotNameOf(a[id]) + ' → ' + slotNameOf(b[id]));
+    });
+    Object.keys(b).forEach(id => { if (!(id in a)) out.push('「' + legName(id) + '」换上（' + slotNameOf(b[id]) + '）'); });
+    return out;
+  }
+
+  function diffSkills(prevCfg, nextCfg) {
+    const p = prevCfg.skills || {}, n = nextCfg.skills || {}, out = [];
+    SKILL_KEYS.forEach(([k, label]) => {
+      const a = p[k] || '', b = n[k] || '';
+      if (a === b) return;
+      out.push(label + '：' + (ABILITY_NAMES[a] || a || '空') + ' → ' + (ABILITY_NAMES[b] || b || '空'));
+    });
+    return out;
+  }
+
+  function gemIndex(gems) {
+    const m = {};
+    Object.keys(gems || {}).forEach(k => {
+      (gems[k] || []).forEach(g => {
+        if (!g || !g.fam) return;
+        const nm = (D.GEMS && typeof D.GEMS.name === 'function') ? D.GEMS.name(g.fam, g.lv) : (g.fam + ' L' + g.lv);
+        m[k] = m[k] || {};
+        m[k][nm] = (m[k][nm] || 0) + 1;
+      });
+    });
+    return m;
+  }
+  const gemText = idx => Object.keys(idx).map(nm => nm + (idx[nm] > 1 ? '×' + idx[nm] : '')).join('、') || '空';
+
+  function diffGems(prevCfg, nextCfg) {
+    const a = gemIndex(prevCfg.gems), b = gemIndex(nextCfg.gems), out = [];
+    Object.keys(Object.assign({}, a, b)).forEach(k => {
+      const sa = gemText(a[k] || {}), sb = gemText(b[k] || {});
+      if (sa === sb) return;
+      out.push('宝石 ' + (SLOT_ZH[k] || (k + ' 号位')) + '：' + sa + ' → ' + sb);
+    });
+    return out;
+  }
+
+  function passiveTitle(syn) {
+    if (!syn || !syn.slave) return '无';
+    const p = ((MD && MD.PASSIVES) || []).find(x => x.slave === syn.slave && (syn.stat == null || +x.stat === +syn.stat));
+    if (!p) return String(syn.slave);
+    return (p.slaveZh && p.slaveZh !== syn.slave ? p.slaveZh + ' · ' : '') + (p.title || '') + (p.statName ? '（' + p.statName + '）' : '');
+  }
+
+  function diffMinion(prevCfg, nextCfg) {
+    const out = [];
+    const a = prevCfg.minionId || '', b = nextCfg.minionId || '';
+    if (a !== b) out.push('仆从：' + (MINION_NAMES[a] || a || '无') + ' → ' + (MINION_NAMES[b] || b || '无'));
+    const pa = JSON.stringify(prevCfg.minionSynergy || null), pb = JSON.stringify(nextCfg.minionSynergy || null);
+    if (pa !== pb) out.push('协同被动：' + passiveTitle(prevCfg.minionSynergy) + ' → ' + passiveTitle(nextCfg.minionSynergy));
+    if (prevCfg.minionGearBuild || nextCfg.minionGearBuild) diffAffix(prevCfg.minionGearBuild, nextCfg.minionGearBuild, '仆从装备 ').forEach(x => out.push(x));
+    return out;
+  }
+
+  function diffTalents(prevCfg, nextCfg, classKey) {
+    const a = prevCfg.talents || {}, b = nextCfg.talents || {}, out = [];
+    Object.keys(Object.assign({}, a, b)).forEach(id => {
+      const pa = +a[id] || 0, pb = +b[id] || 0;
+      if (pa === pb) return;
+      const nm = TALENT_NAMES[classKey + ':' + id] || id;
+      out.push('天赋「' + nm + '」' + (pa === 0 ? ' +' + pb : (pb === 0 ? ' -' + pa : ' ' + pa + ' → ' + pb)));
+    });
+    return out;
+  }
+
+  function diffRunes(prevCfg, nextCfg) {
+    const out = [];
+    const a = prevCfg.runeSlots || [], b = nextCfg.runeSlots || [];
+    const n = Math.max(a.length, b.length, 6);
+    for (let i = 0; i < n; i++) {
+      const x = a[i], y = b[i];
+      const sx = x ? ((RUNE_NAMES[x.id] || x.id) + ' L' + (x.level || 0)) : '无';
+      const sy = y ? ((RUNE_NAMES[y.id] || y.id) + ' L' + (y.level || 0)) : '无';
+      if (sx === sy) continue;
+      out.push('符文 ' + (i + 1) + ' 号槽：' + sx + ' → ' + sy);
+    }
+    const setText = sets => ((sets || []).slice().sort((p, q) => String(p.setId).localeCompare(String(q.setId)))
+      .map(s => (RUNE_SET_NAMES[s.setId] || s.setId) + ' ' + s.count + ' 件').join('、') || '无');
+    if (setText(prevCfg.equippedSets) !== setText(nextCfg.equippedSets)) {
+      out.push('符文套装：' + setText(prevCfg.equippedSets) + ' → ' + setText(nextCfg.equippedSets));
+    }
+    return out;
+  }
+
+  /* 对外唯一入口：给定两个配置 + 系统名，返回这一系统改动的中文描述数组。
+     ——纯函数：不读模块状态、不调 score、不写回入参。 */
+  function describePatch(prevCfg, nextCfg, sys, classKey) {
+    prevCfg = prevCfg || {};
+    nextCfg = nextCfg || {};
+    const ck = classKey || nextCfg.classKey || prevCfg.classKey;
+    try {
+      if (sys === 'skills') return diffSkills(prevCfg, nextCfg);
+      if (sys === 'affix') return diffLegs(prevCfg.gearBuild, nextCfg.gearBuild).concat(diffAffix(prevCfg.gearBuild, nextCfg.gearBuild, ''));
+      if (sys === 'gems') return diffGems(prevCfg, nextCfg);
+      if (sys === 'minion') return diffMinion(prevCfg, nextCfg);
+      if (sys === 'talents') return diffTalents(prevCfg, nextCfg, ck);
+      if (sys === 'runes') return diffRunes(prevCfg, nextCfg);
+      return [];
+    } catch (e) { return []; }   // 描述失败绝不影响求解结果
+  }
+
   /* ---------- 主框架：交替坐标上升（生成器版，可分片执行） ---------- */
   function* solveComboGen(opts) {
     opts = opts || {};
@@ -499,12 +711,26 @@
           r = it.next();
         }
         res = r.value;
+        const beforeCfg = curCfg;               // 本步开始前的配置（≈ history 上一行的状态）
+        let accepted = false, triedCfg = null;
         if (res && res.patch) {
           const trial = Object.assign({}, curCfg, res.patch);
+          triedCfg = trial;
           const d = score(trial, duration);
-          if (d > curDps + 1e-6) { curCfg = trial; curDps = d; }
+          if (d > curDps + 1e-6) { curCfg = trial; curDps = d; accepted = true; }
         }
-        history.push({ step: step + 1, system: sys, dps: curDps, trials: res && res.info ? res.info.trials : null });
+        /* 每步补可解释字段：label / delta（相对上一步的真实变差）/ gainFromStart / accepted / changes。
+           describePatch 只读 diff，不调 score、不动 TRIALS；accepted=false 的步照实记（不合并、不隐藏），
+           changes 记的是「试过但没被采用」的候选差异。 */
+        const prevDps = history[history.length - 1].dps;
+        history.push({
+          step: step + 1, system: sys, label: label, dps: curDps,
+          delta: curDps - prevDps,
+          gainFromStart: startDps ? (curDps / startDps - 1) * 100 : 0,
+          accepted: accepted,
+          trials: res && res.info ? res.info.trials : null,
+          changes: describePatch(beforeCfg, accepted ? curCfg : (triedCfg || beforeCfg), sys, curCfg.classKey || cfg.classKey)
+        });
         step++;
         yield { frac: step / totalSteps, note: label + ' 完成', dps: curDps, stage: label };
       }
@@ -530,6 +756,6 @@
 
   root.ComboSolver = {
     SYSTEMS, SYS_LABEL, solveCombo, solveComboGen, score, optimizers: OPTIMIZERS,
-    optimizersGen: OPTIMIZERS_GEN, legsOfBuild, withBuild, approximate: true
+    optimizersGen: OPTIMIZERS_GEN, legsOfBuild, withBuild, describePatch, approximate: true
   };
 })(typeof window !== 'undefined' ? window : globalThis);

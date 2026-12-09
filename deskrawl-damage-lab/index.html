@@ -509,6 +509,46 @@ select option{background:#12100d}
 .badge.cost.up{color:var(--green)}
 .badge.cost.down{color:var(--red)}
 .badge.cost.zero,.badge.cost.na{color:var(--dim)}
+/* C1 · 最优解「逐步明细」表（DESIGN.md §4.4 ①）。Δ 只来自真实 dps 差，
+   没生效的步整行压暗但照旧列出——白跑的试算本身也是结果的一部分。 */
+.cs-sum{margin-top:8px;font-size:var(--fs-s);line-height:1.75}
+.cs-sum b{color:var(--gold2);font-weight:600}
+.cs-wrap{margin-top:10px;border:1px solid var(--line);background:var(--panel)}
+.cs-head{display:flex;align-items:baseline;gap:10px;padding:7px 10px;border-bottom:1px solid var(--line)}
+.cs-title{font-size:var(--fs-s);letter-spacing:1.4px;color:#6d6353}
+.cs-sub{font-size:var(--fs-s);color:var(--dim)}
+/* 正文字号取 --fs-m(11.5px)：整站表格默认 12px，这里再小就低于 DESIGN §3.1 的 11px 下限 */
+.cs-tbl{width:100%;border-collapse:collapse;font-size:var(--fs-m);table-layout:fixed}
+.cs-tbl th{font-size:var(--fs-s);letter-spacing:1px;color:#6d6353;font-weight:400;text-align:left;
+  padding:5px 8px;border-bottom:1px solid var(--line)}
+.cs-tbl th:nth-child(1){width:52px}
+.cs-tbl th:nth-child(2){width:142px}
+.cs-tbl th:nth-child(3){width:96px}
+.cs-tbl th:nth-child(4){width:100px}
+.cs-tbl th:nth-child(5){width:84px}
+.cs-tbl td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.6}
+.cs-tbl tbody tr:last-child td{border-bottom:0}
+.cs-tbl tbody tr:hover{background:rgba(200,169,110,.05)}
+.cs-tbl .r{text-align:right}
+.cs-tbl td.cs-step{color:var(--dim);font-variant-numeric:tabular-nums}
+.cs-tbl td.cs-sys{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 表内秒伤只借 .num 的等宽数字，颜色交还单元格：整表跟着 .num 走色会抢「优化后」那个大数的风头 */
+.cs-tbl td.num{font-variant-numeric:tabular-nums;white-space:nowrap;color:inherit}
+.cs-delta{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cs-delta.up{color:var(--green)}
+.cs-delta.down{color:var(--red)}
+.cs-delta.zero{color:var(--dim)}
+.cs-gain{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cs-note{color:var(--muted);word-break:break-word}
+.cs-tbl tr.cs-off td{opacity:.55}
+.cs-tbl tr.cs-off td.cs-note{font-style:italic}
+.cs-tbl tr.cs-start td{color:var(--muted);background:rgba(200,169,110,.04)}
+.cs-tbl tr.cs-more{display:none}
+.cs-wrap[data-expanded="1"] tr.cs-more{display:table-row}
+.cs-more-btn{margin:8px 10px 10px;font-size:var(--fs-s);padding:4px 10px}
+.cs-foot{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
+.cs-approx{font-size:var(--fs-s);line-height:1.7;color:var(--dim)}
+.cs-cost{font-size:var(--fs-s);line-height:1.7;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
 /* 10 个状态改成「名字 · 勾选 · 徽标」一行一项：面板只有一列宽，
    原先把 checkbox 拉满整行会让 10 行占掉 600px 且看不出谁值钱。 */
 #dmHitStates{grid-template-columns:1fr!important;gap:5px 0}

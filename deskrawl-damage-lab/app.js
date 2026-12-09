@@ -4093,6 +4093,94 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       box.appendChild(lbl);
     });
   }
+  /* ---------------- C1：组合求解结果「逐步明细」（纯展示，不重算） ----------------
+     数据只来自 res.history 每步的 label / delta / gainFromStart / accepted / trials / changes；
+     这里不调 score、不写 state —— 展开/收起只切 DOM 属性，切换不触发任何计算。 */
+  const COMBO_FOLD = 8;   /* 超过 8 步先只展开前 8 行 */
+  const comboEsc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  /* 涨跌口径沿用 DESIGN §2.2：相对上一步 ≥+0.05% 才算涨、≤-0.05% 才算跌，中间写 ≈ 0。 */
+  function comboTone(delta, base) {
+    const pct = base ? (delta / base) * 100 : (delta > 0 ? 1 : (delta < 0 ? -1 : 0));
+    if (pct >= 0.05) return { cls: 'up', mark: '↑', pct: pct };
+    if (pct <= -0.05) return { cls: 'down', mark: '↓', pct: pct };
+    return { cls: 'zero', mark: '≈', pct: pct };
+  }
+
+  /* 一条改动串：3 条以内全列，超过折叠成「…等 k 项」（完整列表进 title） */
+  function comboChangeLine(list) {
+    if (!Array.isArray(list) || !list.length) return '';
+    const head = list.slice(0, 3).join(' · ');
+    return list.length > 3 ? head + ' …等 ' + list.length + ' 项' : head;
+  }
+
+  /* 逐步明细表：第 0 行是起点，其余每行一步（含没生效的步，白跑也要看得出来） */
+  function comboStepsTable(res) {
+    const his = Array.isArray(res.history) ? res.history : [];
+    if (his.length < 2) return '';          /* 只有起点 = 没跑出东西，不摆空表 */
+    const startDps = Number(res.startDps) || Number(his[0] && his[0].dps) || 0;
+    const rows = [];
+    rows.push('' +
+      '<tr class="cs-start"><td class="cs-step">起点</td><td class="cs-sys">—</td>' +
+      '<td class="r num">' + fmt(startDps) + '</td><td class="r">—</td><td class="r">—</td>' +
+      '<td class="cs-note">起始构筑 · 后面每一步都在它之上加一步</td></tr>');
+    let prev = startDps;
+    his.slice(1).forEach((h, i) => {
+      const dps = Number(h.dps) || 0;
+      const delta = h.delta != null ? (Number(h.delta) || 0) : dps - prev;
+      const tone = comboTone(delta, prev);
+      prev = dps;
+      const gain = h.gainFromStart != null ? Number(h.gainFromStart) : (startDps ? (dps / startDps - 1) * 100 : 0);
+      const accepted = h.accepted !== false;
+      const line = comboChangeLine(h.changes);
+      /* trials 是这一步真实发生的试算次数：0 = 候选集已经试尽，null = 这一步没有可试候选 */
+      const held = h.trials == null
+        ? '无可试候选，未采用'
+        : (h.trials > 0 ? '试算 ' + h.trials + ' 次无更优，未采用' : '试算 0 次（候选已收敛），未采用');
+      const noteTxt = accepted
+        ? (line ? comboEsc(line) : '已采用 · 字段无变化')
+        : (held + (line ? ' · 候选：' + comboEsc(line) : ''));
+      const tip = [h.label || '', (h.changes && h.changes.length) ? '改动：' + h.changes.join('；') : '',
+        accepted ? '' : held].filter(Boolean).join('\n');
+      const dTxt = tone.cls === 'zero' ? '≈ 0' : tone.mark + ' ' + fmt(Math.abs(delta));
+      /* 系统列宽 140px 放不下「装备（12 件 + 传奇）」，截断的部分进 title */
+      const sysLabel = String((window.ComboSolver && window.ComboSolver.SYS_LABEL[h.system]) || h.system || '—');
+      /* title 里给出原值（不做万/亿换算）与 2 位小数百分比，DESIGN §2.2 的「标题带原值」 */
+      const dTip = (delta >= 0 ? '+' : '−') + fmt(Math.abs(delta)) + ' 秒伤（原值 ' +
+        (delta >= 0 ? '+' : '−') + Math.round(Math.abs(delta)).toLocaleString('en-US') + '） · ' +
+        (isFinite(tone.pct) ? (tone.pct >= 0 ? '+' : '') + tone.pct.toFixed(2) + '%' : '—') + ' 相对上一步';
+      rows.push('' +
+        '<tr class="' + (accepted ? '' : 'cs-off ') + (i >= COMBO_FOLD ? 'cs-more' : '') + '"' + (tip ? ' title="' + comboEsc(tip) + '"' : '') + '>' +
+        '<td class="cs-step">' + (h.step != null ? h.step : i + 1) + '</td>' +
+        '<td class="cs-sys" title="' + comboEsc(sysLabel) + '">' + comboEsc(sysLabel) + '</td>' +
+        '<td class="r num" title="' + comboEsc(Math.round(dps).toLocaleString('en-US')) + ' 秒伤">' + fmt(dps) + '</td>' +
+        '<td class="r cs-delta ' + tone.cls + '" title="' + comboEsc(dTip) + '">' + dTxt + '</td>' +
+        '<td class="r cs-gain">' + fmtPct(gain, 1) + '</td>' +
+        '<td class="cs-note">' + noteTxt + '</td></tr>');
+    });
+    const total = his.length - 1;
+    const more = total > COMBO_FOLD;
+    return '' +
+      '<div class="cs-wrap" data-expanded="0">' +
+        '<div class="cs-head"><span class="cs-title">逐步明细</span>' +
+          '<span class="cs-sub">' + total + ' 步 · 每步都是「在你当前构筑上做一次黑盒试算」</span></div>' +
+        '<table class="cs-tbl"><thead><tr>' +
+          '<th class="cs-step">步骤</th><th>系统</th><th class="r">秒伤</th><th class="r">Δ</th><th class="r">距起点</th><th>说明</th>' +
+        '</tr></thead><tbody>' + rows.join('') + '</tbody></table>' +
+        (more ? '<button type="button" class="btn ghost cs-more-btn">展开全部 ' + total + ' 步</button>' : '') +
+      '</div>';
+  }
+
+  /* 表尾：近似性质（沿用 solver 的 note）+ 试算次数 + 耗时 + 轮数，口径按 DESIGN §2.5「有代价」 */
+  function comboStepsFoot(res, ms) {
+    const note = res.note || '交替坐标上升的近似最优解：每个系统都在当前构筑上做黑盒候选试算，非严格全局最优。';
+    const cost = '代价：试算 ' + (res.trials || 0) + ' 次 · 耗时 ' + ((Number(ms) || 0) / 1000).toFixed(1) + 's · ' +
+      (res.rounds || 2) + ' 轮 · ' + ((res.unlock || []).length) + ' 个系统 · 候选集与轮数都有上限，穷举不到的组合不会出现在这张表里';
+    /* note 是 solver 那边写的 markdown 轻标记（**强调**），这里转成 <b> 而不是把星号露给用户 */
+    const noteHtml = comboEsc(note).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+    return '<div class="cs-foot"><div class="cs-approx">' + noteHtml + '</div><div class="cs-cost">' + comboEsc(cost) + '</div></div>';
+  }
+
   function bindCombo() {
     renderComboBoxes();
     const run = $('#comboRun');
@@ -4142,13 +4230,27 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         }
         _comboResult = res;
         const sysNames = unlock.map(s => (window.ComboSolver.SYS_LABEL[s] || s)).join('、');
-        if (resBox) resBox.innerHTML = `
-            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)">
-              <div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:9.5px;color:var(--dim)">起始秒伤</div><div class="num" style="font-size:17px">${fmt(res.startDps)}</div></div>
-              <div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:9.5px;color:var(--dim)">优化后</div><div class="num gold" style="font-size:17px">${fmt(res.dps)}</div></div>
-              <div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:9.5px;color:var(--dim)">提升</div><div class="num green" style="font-size:17px">${fmtPct(res.gainPct, 1)}</div></div>
-            </div>
-            <div class="note" style="margin-top:8px;font-size:10px;line-height:1.7">优化系统：${sysNames} · 锁定：${locked.length ? locked.map(s => window.ComboSolver.SYS_LABEL[s] || s).join('、') : '无'} · ${res.history.length - 1} 步 · 试算 ${res.trials || 0} 次 · ${Date.now() - t0}ms<br>${res.note}</div>`;
+        const rejected = (res.history || []).filter(h => h.accepted === false).length;
+        if (resBox) resBox.innerHTML = '' +
+          '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)">' +
+            '<div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:var(--fs-xs);color:var(--dim)">起始秒伤</div><div class="num" style="font-size:17px">' + fmt(res.startDps) + '</div></div>' +
+            '<div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:var(--fs-xs);color:var(--dim)">优化后</div><div class="num gold" style="font-size:17px">' + fmt(res.dps) + '</div></div>' +
+            '<div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:var(--fs-xs);color:var(--dim)">提升</div><div class="num green" style="font-size:17px">' + fmtPct(res.gainPct, 1) + '</div></div>' +
+          '</div>' +
+          '<div class="note cs-sum">优化系统：' + comboEsc(sysNames) +
+            ' · 锁定：' + comboEsc(locked.length ? locked.map(s => (window.ComboSolver.SYS_LABEL[s] || s)).join('、') : '无') +
+            ' · 共 ' + (res.history.length - 1) + ' 步' +
+            (rejected ? '，其中 <b>' + rejected + '</b> 步试算后未采用' : '，每步都被采用') + '</div>' +
+          comboStepsTable(res) +
+          comboStepsFoot(res, Date.now() - t0);
+        /* 展开/收起：纯前端切 data-expanded，不重算、不重渲染 */
+        const moreBtn = resBox && resBox.querySelector('.cs-more-btn');
+        if (moreBtn) moreBtn.onclick = () => {
+          const wrap = moreBtn.parentNode;
+          const open = wrap.getAttribute('data-expanded') === '1';
+          wrap.setAttribute('data-expanded', open ? '0' : '1');
+          moreBtn.textContent = open ? '展开全部 ' + (res.history.length - 1) + ' 步' : '收起（只看前 ' + COMBO_FOLD + ' 步）';
+        };
         if (applyBtn) applyBtn.disabled = false;
       };
       setTimeout(pump, 30);
