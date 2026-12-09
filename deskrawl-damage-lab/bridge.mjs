@@ -30,6 +30,16 @@ const D = sandbox.window.DESKRAWL_DATA;
 const AF = sandbox.window.AffixMath;
 
 const PRIMARY = { warrior: 'strength', sorcerer: 'intelligence', hunter: 'dexterity', monk: 'dexterity' };
+
+/* 未知稀有度只提示、不改行为：真正的回退在 affix.js:462（RARITY_MODEL[rar] || legendary）。
+   桌面端曾写死 'magic'，结果界面上选「蓝装」实际按传奇 4+1 算，看不出来——这类键必须留痕。
+   同一键只提示一次，免得每次重算刷屏。 */
+const warnedRarity = new Set();
+function warnUnknownRarity(rar) {
+  if (!rar || AF.RARITY_MODEL[rar] || warnedRarity.has(rar)) return;
+  warnedRarity.add(rar);
+  console.warn('[bridge] 未知稀有度 "' + rar + '" 不在 affix.js RARITY_MODEL 里，引擎会按传奇处理');
+}
 const DEFAULT_ELEMENT = { warrior: 'physical', sorcerer: 'fire', hunter: 'poison', monk: 'physical' };
 
 function enemyOf(id) {
@@ -117,6 +127,7 @@ function sanitizeGearBuild(raw) {
     const slot = Number(s.slot);
     if (!key || !isFinite(slot) || slot <= 0) return null;
     const nums = a => Array.isArray(a) ? a.map(Number).filter(x => isFinite(x)) : [];
+    warnUnknownRarity(s.rarity);   // 旧存档里的 'magic' 会在这里被发现
     slots.push({
       key, slot,
       rarity: s.rarity || 'legendary',
@@ -146,6 +157,7 @@ function buildCfg(p) {
   const ilvl = Math.max(1, Math.min(1000, Number(o.ilvl) || 700));
   /* 装备来源：客户端带着自己编辑过的 gearBuild 就用它（装备页就是从这里落地的），
      没有就按「装分 + 稀有度」生成一套传奇怪，保证任何调用方都能算。 */
+  warnUnknownRarity(o.rarity);
   const given = sanitizeGearBuild(o.gearBuild);
   /* 存档导入：装备数值取自游戏存档，是游戏自己算的那一份，重算只会漂。
      所以走面板通道（cfg.gear），并把 gearBuild 清空——两者加算，同时给会双计。 */
@@ -197,7 +209,21 @@ const METHODS = {
       elements: Object.keys(D.ELEMENTS || {}).map(k => ({ key: k, name: D.ELEMENTS[k].name, color: D.ELEMENTS[k].color })),
       enemies: (D.ENEMIES || []).map(e => ({ id: e.id, name: e.name, hp: e.hp, elite: !!e.elite, count: e.count || 1 })),
       gearPresets: Object.keys(E.GEAR_PRESETS || {}),
-      rarities: ['common', 'magic', 'rare', 'legendary', 'divine', 'ancient'],
+      /* 稀有度以 affix.js 的 RARITY_MODEL 为唯一真源：逐键派生，不写死数组。
+         以前这里写死过 ['common','magic',...]，magic 在真源里根本不存在，
+         桌面端一选它就静默按传奇 4+1 算（affix.js:462 的回退）。以后加稀有度只改真源。 */
+      rarities: Object.keys(AF.RARITY_MODEL).map(k => {
+        const r = AF.RARITY_MODEL[k];
+        return {
+          key: k,
+          name: r.name,
+          main: typeof r.main === 'number' ? r.main : null,
+          secondary: typeof r.secondary === 'number' ? r.secondary : null,
+          // 缺省一律按「无真源」处理：宁可禁用，也不许猜词条数（AGENTS.md 禁区 8）
+          supported: r.supported === true,
+          fixed: !!r.fixed
+        };
+      }),
       consumables: (D.CONSUMABLES || []).map(c => ({ id: c.id, name: c.name, slot: c.slot, kind: c.kind, dur: c.dur, text: c.text }))
     };
   },
@@ -246,6 +272,7 @@ const METHODS = {
     const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
     const element = (D.ELEMENTS && D.ELEMENTS[o.element]) ? o.element : DEFAULT_ELEMENT[classKey];
     const primaryType = o.primaryType || PRIMARY[classKey];
+    warnUnknownRarity(o.rarity);
     const built = AF.buildFullGear(
       Math.max(1, Math.min(1000, Number(o.ilvl) || 700)),
       o.rarity || 'legendary', classKey, element, primaryType, 1

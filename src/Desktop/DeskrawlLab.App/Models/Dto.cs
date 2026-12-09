@@ -59,7 +59,23 @@ public sealed class MetaDto
     public List<ClassDto> Classes { get; set; } = new();
     public List<ElementDto> Elements { get; set; } = new();
     public List<EnemyDto> Enemies { get; set; } = new();
+    /// <summary>稀有度规则：由 bridge 从 affix.js 的 RARITY_MODEL 逐键派生，桌面端不再自己维护这份表。</summary>
+    public List<RarityMetaDto> Rarities { get; set; } = new();
     public List<ConsumableDto> Consumables { get; set; } = new();
+}
+
+/// <summary>
+/// 一档稀有度。main/secondary = 词条条数上限，null 表示「没有真源」；fixed = 走神圣固定表。
+/// supported=false 的档位界面必须禁用：词条数无真源，猜一个数就会把结果算错（AGENTS.md 禁区 8）。
+/// </summary>
+public sealed class RarityMetaDto
+{
+    public string Key { get; set; } = "";
+    public string Name { get; set; } = "";
+    public int? Main { get; set; }
+    public int? Secondary { get; set; }
+    public bool Supported { get; set; }
+    public bool Fixed { get; set; }
 }
 
 public sealed class SkillDto

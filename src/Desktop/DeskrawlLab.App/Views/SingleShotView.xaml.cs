@@ -5,6 +5,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using DeskrawlLab.App.Models;
 using DeskrawlLab.App.Services;
 
@@ -26,12 +27,10 @@ public partial class SingleShotView : UserControl
         ["distant"] = "远距"
     };
 
-    private static readonly string[] Rarities = { "common", "magic", "rare", "legendary", "divine", "ancient" };
-    private static readonly Dictionary<string, string> RarityNames = new()
-    {
-        ["common"] = "白装", ["magic"] = "蓝装", ["rare"] = "金装",
-        ["legendary"] = "传奇", ["divine"] = "神圣", ["ancient"] = "远古"
-    };
+    /* 稀有度候选来自桥的 meta.rarities（bridge 从 affix.js 的 RARITY_MODEL 逐键派生），
+       这里不再写死数组：真源加一档，下拉自动多一项。
+       曾经写死过 { common, magic, rare, ... }，magic 在真源里不存在，选它就是静默按传奇 4+1 算。 */
+    private readonly List<RarityMetaDto> _rarities = new();
 
     private readonly LabSession _s;
     private readonly BuildStore _store = new();
@@ -102,7 +101,7 @@ public partial class SingleShotView : UserControl
         ClassBox.SelectedItem = _s.Meta.Classes.FirstOrDefault(c => c.Key == _s.ClassKey);
         EleBox.SelectedItem = _s.Meta.Elements.FirstOrDefault(x => x.Key == _s.Element);
         EnemyBox.SelectedItem = _s.Meta.Enemies.FirstOrDefault(x => x.Id == _s.EnemyId);
-        RarityBox.SelectedIndex = Math.Max(0, Array.IndexOf(Rarities, _s.Rarity));
+        SelectRarity(_s.Rarity);
         IlvlBox.Text = _s.Ilvl.ToString();
         if (BuffCombatBox.ItemsSource is List<ConsumableDto> combat)
             BuffCombatBox.SelectedItem = combat.FirstOrDefault(c => c.Id == _s.BuffCombat) ?? combat[0];
@@ -126,8 +125,7 @@ public partial class SingleShotView : UserControl
         EleBox.SelectedItem = _s.Meta.Elements.FirstOrDefault(e => e.Key == _s.Element);
         EnemyBox.ItemsSource = _s.Meta.Enemies;
         EnemyBox.SelectedItem = _s.Meta.Enemies.FirstOrDefault(e => e.Id == _s.EnemyId);
-        RarityBox.ItemsSource = Rarities.Select(r => RarityNames[r]).ToList();
-        RarityBox.SelectedIndex = Math.Max(0, Array.IndexOf(Rarities, _s.Rarity));
+        BuildRarityBox();
 
         var combat = new[] { new ConsumableDto { Id = "", Name = "不喝" } }
             .Concat(_s.Meta.Consumables.Where(c => c.Slot == "combat")).ToList();
@@ -140,6 +138,44 @@ public partial class SingleShotView : UserControl
 
         BuildStateChips();
         _ready = true;
+    }
+
+    /// <summary>
+    /// 稀有度下拉：显示 meta.rarities 的 name，值是 key。
+    /// supported=false 的档位禁用并加后缀「（词条数无真源）」——白/蓝/金装的词条数没有真源，不许猜（禁区 8）。
+    /// ComboBox 的容器是按需生成的，所以禁用要等 ItemContainerGenerator 生成完再贴。
+    /// </summary>
+    private void BuildRarityBox()
+    {
+        _rarities.Clear();
+        _rarities.AddRange(_s.Meta.Rarities);
+        RarityBox.ItemsSource = _rarities.Select(RarityText).ToList();
+        RarityBox.ItemContainerGenerator.StatusChanged += (_, _) =>
+        {
+            if (RarityBox.ItemContainerGenerator.Status != GeneratorStatus.ContainersGenerated) return;
+            for (var i = 0; i < _rarities.Count; i++)
+                if (RarityBox.ItemContainerGenerator.ContainerFromIndex(i) is ComboBoxItem c)
+                    c.IsEnabled = _rarities[i].Supported;
+        };
+        SelectRarity(_s.Rarity);
+    }
+
+    private static string RarityText(RarityMetaDto r) =>
+        r.Supported ? r.Name : r.Name + "（词条数无真源）";
+
+    /// <summary>
+    /// 按 key 选中稀有度。key 不在真源里（旧存档 / 旧版构筑文件里存过 magic）就退回传奇，
+    /// 并把会话里的值改正——否则这个假键会一路带进 calc 参数。
+    /// 禁用的档位一律不选，保证「界面显示的那档 == 实际参与计算的那档」。
+    /// </summary>
+    private void SelectRarity(string? key)
+    {
+        var idx = _rarities.FindIndex(r => r.Key == key && r.Supported);
+        if (idx < 0) idx = _rarities.FindIndex(r => r.Key == "legendary");
+        if (idx < 0) idx = _rarities.FindIndex(r => r.Supported);
+        if (idx < 0) return;
+        RarityBox.SelectedIndex = idx;
+        _s.Rarity = _rarities[idx].Key;
     }
 
     private void BuildStateChips()
@@ -189,8 +225,10 @@ public partial class SingleShotView : UserControl
         };
         RarityBox.SelectionChanged += (_, _) =>
         {
-            if (!_ready || RarityBox.SelectedIndex < 0) return;
-            _s.Rarity = Rarities[RarityBox.SelectedIndex];
+            if (!_ready || RarityBox.SelectedIndex < 0 || RarityBox.SelectedIndex >= _rarities.Count) return;
+            var pick = _rarities[RarityBox.SelectedIndex];
+            if (!pick.Supported) return;          // 词条数无真源的档位不给选（容器也已经禁用）
+            _s.Rarity = pick.Key;
             Recalc();
         };
         IlvlBox.TextChanged += (_, _) =>
