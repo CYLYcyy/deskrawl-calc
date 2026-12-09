@@ -88,6 +88,47 @@
     return Object.assign({}, cfg, { gearBuild: gb, legendaries: legsOfBuild(gb, classKey || cfg.classKey) });
   }
 
+  /* ---------------- A3：不产出「只勾被动」的传奇 ----------------
+     Engine.deriveLegendaries 第 4 条：有身份、但主副随机词条全空 ⇒ 这件传奇**不生效**
+     （神圣 / 远古神圣是固定词条表，例外）。求解器若只写 .leg 不写词条，交给用户的就是
+     「界面显示传奇、身上零词条零被动」的假件；而补救它只能靠补词条——猜词条等于编数值
+     （AGENTS.md 禁区 8），所以这里只做「不写」和「摘掉」，绝不生成词条：
+       1) 写之前先判 legCapable：要么现在就有词条（或固定词条表），要么阶段 2 确实会把它填上
+          （词条数有真源、部位池非空、不是固定表件）。填不上就干脆不写 leg。
+       2) 收尾再扫一遍 legHasAffix：仍然空的 leg 一律摘掉——摘掉不改 dps，引擎本来就忽略它，
+          改的只是「一件传奇却没有任何属性」这个假身份。 */
+  const hasAffix = sl => !!((sl && Array.isArray(sl.main) && sl.main.length) ||
+                            (sl && Array.isArray(sl.secondary) && sl.secondary.length));
+  const rarityModelOf = (gb, sl) => ((AF && AF.RARITY_MODEL) || {})[((sl && sl.rarity) || (gb && gb.rarity))] || {};
+  /* 与引擎同口径：固定词条表稀有度不算「缺词条」 */
+  const legHasAffix = (gb, sl) => !!(rarityModelOf(gb, sl).fixed || hasAffix(sl));
+  /* 阶段 2 会不会给这件填上随机词条（决定「现在空、但将来有」能不能先写 leg） */
+  function legFillable(gb, sl, classKey) {
+    if (!sl) return false;
+    const model = rarityModelOf(gb, sl);
+    if (!(Number(model.main) > 0)) return false;          // 词条数无真源 / 为 0 的稀有度：阶段 2 会跳过
+    if (sl.divineId) return false;                        // 固定表件：阶段 2 跳过
+    const cbit = ((AF && AF.CLASS_BITS) || {})[String(classKey || (gb && gb.classKey) || '').toLowerCase()] || 0;
+    const pool = ((AF && AF.SLOT_POOLS) || {})[sl.slot] || [];
+    const excl = (AF && AF.CLASS_EXCLUDE) || {};
+    return pool.some(st => !(cbit && excl[st] && (excl[st] & cbit)));
+  }
+  const legCapable = (gb, sl, classKey) => legHasAffix(gb, sl) || legFillable(gb, sl, classKey);
+  /* 摘掉「有身份、没词条」的死传奇，返回摘掉件数。与 deriveLegendaries 第 4 条同口径：
+     固定词条表稀有度例外；卸下件不动（身份留着，等用户重新穿上）。
+     摘掉不改 dps——引擎本来就忽略这种身份，所以它是纯状态收口，不是数值改动。 */
+  function stripDeadLegs(gb) {
+    let n = 0;
+    slotsOf(gb).forEach(sl => {
+      if (!sl || !sl.leg) return;
+      if (sl.none || sl.unequipped) return;
+      if (legHasAffix(gb, sl)) return;
+      sl.leg = '';
+      n++;
+    });
+    return n;
+  }
+
   /* ---------- 各系统单步最优（生成器：yield {frac,note} 让界面能分片不冻结） ----------
      返回 { patch, dps, info }；patch 是 cfg 字段的增量。 */
 
@@ -148,6 +189,8 @@
         for (const i of spots) {
           const trial = clone(gb);
           trial.slots[i].leg = L.id;
+          /* A3：这件拿不到生效的被动的 leg 不写（不猜词条、不造属性） */
+          if (!legCapable(gb, trial.slots[i], cfg.classKey)) continue;
           const d = score(withBuild(cfg, trial), dur);
           if (d > curDps + 1e-6) { gb = trial; curDps = d; improved = true; }
         }
@@ -197,11 +240,16 @@
       }
     }
 
+    /* A3 收尾：折腾完仍然没有任何随机词条的 leg 一律摘掉。
+       求解器不交出「界面是传奇、实际零属性零被动」的解；摘掉不改 dps（引擎本来就忽略它），
+       也绝不反向补词条——补的就是编出来的数值。 */
+    const legsStripped = stripDeadLegs(gb);
+
     const legs = legsOfBuild(gb, cfg.classKey);
     return {
       dps: curDps,
       patch: { gearBuild: gb, legendaries: legs },
-      info: { trials: TRIALS - t0, affixSlots, legs: legs.length }
+      info: { trials: TRIALS - t0, affixSlots, legs: legs.length, legsStripped }
     };
   }
 
@@ -459,6 +507,15 @@
         history.push({ step: step + 1, system: sys, dps: curDps, trials: res && res.info ? res.info.trials : null });
         step++;
         yield { frac: step / totalSteps, note: label + ' 完成', dps: curDps, stage: label };
+      }
+    }
+    /* A3 最终收口：上面每个系统只接受「dps 变高」的 patch，所以纯状态修正（摘掉没词条的传奇身份）
+       会在那道门被丢掉。这里对最终台账再扫一遍，保证交出去的解里不存在「有身份、拿不到被动」的装备。
+       摘身份不改 dps（引擎本来就忽略这种身份），只有解锁了 affix 才动——锁了词条就是用户明确说别碰装备。 */
+    if (unlock.indexOf('affix') >= 0 && curCfg && curCfg.gearBuild) {
+      const gb = clone(curCfg.gearBuild);
+      if (stripDeadLegs(gb)) {
+        curCfg = Object.assign({}, curCfg, { gearBuild: gb, legendaries: legsOfBuild(gb, curCfg.classKey) });
       }
     }
     return {
