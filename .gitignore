@@ -20,3 +20,6 @@ node_modules/
 src/Desktop/**/bin/
 src/Desktop/**/obj/
 *.user
+
+# dotnet 首次运行会在 cwd 造出字面量 %SystemDrive% 目录（2026-12-09 发现）
+/%SystemDrive%/
