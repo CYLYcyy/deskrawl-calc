@@ -82,6 +82,36 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   ok('卸下穿着件应当降', drops >= 10, drops + ' 件下降');
 }
 
+/* ---------- 2b. 传奇身份只由 Engine.deriveLegendaries 派生（A1 收口） ---------- */
+{
+  const slotDef = AF.SLOT_ORDER_FULL.find(d => String(d.name).replace(/\s*[①②]/g, '') === '头盔');
+  const key = slotDef ? slotDef.key : 'helm';
+  const L = (D.LEGENDARIES || []).find(x => x.slot === '头盔' && (!x.cls || x.cls.indexOf(CLS) >= 0));
+  if (!L) ok('传奇身份派生：找到一件头盔传奇', false, '分类数据里没有可用的头盔传奇');
+  else {
+    const mk = (mut) => {
+      const gb = JSON.parse(JSON.stringify(gearBuild));
+      const sl = gb.slots.find(s => s.key === key);
+      sl.leg = L.id;
+      mut(sl, gb);
+      return gb;
+    };
+    const withAffix = mk(() => {});
+    ok('有词条的传奇身份生效', E.deriveLegendaries(withAffix, CLS).indexOf(L.id) >= 0, L.id);
+    // A1 的口径：「有身份但没词条」不生效，并且必须报出原因（不许自动补词条）
+    const bare = mk(sl => { sl.main = []; sl.secondary = []; });
+    ok('无词条的传奇身份不生效', E.deriveLegendaries(bare, CLS).indexOf(L.id) < 0, '已按 D1-A 口径拦下');
+    ok('无词条要能报出原因', E.gearIssues(bare, CLS).some(x => x.code === 'leg-without-affix' && x.leg === L.id), 'leg-without-affix');
+    // 固定词条表稀有度（神圣）本来就不掷 4+1，main/secondary 天生为空，不能因此判缺词条
+    const divine = mk(sl => { sl.rarity = 'divine'; sl.main = []; sl.secondary = []; });
+    ok('神圣件不因空词条被判缺词条', E.gearIssues(divine, CLS).length === 0, '固定词条表豁免');
+    ok('神圣件上的传奇身份仍生效', E.deriveLegendaries(divine, CLS).indexOf(L.id) >= 0, L.id);
+    // 卸下件整槽冻结：身份/词条/宝石都不参与
+    const off = mk(sl => { sl.none = true; });
+    ok('卸下件的传奇身份不生效', E.deriveLegendaries(off, CLS).indexOf(L.id) < 0, 'none 短路');
+  }
+}
+
 /* ---------- 3. 主词条必须真实生效 ---------- */
 {
   const gb2 = JSON.parse(JSON.stringify(gearBuild));

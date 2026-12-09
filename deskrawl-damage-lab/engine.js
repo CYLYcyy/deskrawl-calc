@@ -83,8 +83,14 @@ window.Engine = (function () {
     return { L };
   }
 
-  /* 「有传奇身份、但没有任何随机词条」——这本该是「传奇=装备本身」的漏洞，不是合法状态。 */
-  function _legWithoutAffix(sl) {
+  /* 「有传奇身份、但没有任何随机词条」——这本该是「传奇=装备本身」的漏洞，不是合法状态。
+     例外：固定词条表稀有度（神圣 / 远古神圣）本来就不掷 4+1 随机词缀，词条在 divineId 里，
+     main/secondary 天生为空，不能因此判它「缺词条」，否则神装上的传奇被动会凭空消失。 */
+  function _legWithoutAffix(sl, fallbackRarity) {
+    const AF = getAffixMath();
+    const rar = (sl && sl.rarity) || fallbackRarity;
+    const model = AF && AF.RARITY_MODEL && AF.RARITY_MODEL[rar];
+    if (model && model.fixed) return false;
     const m = Array.isArray(sl && sl.main) ? sl.main : [];
     const s = Array.isArray(sl && sl.secondary) ? sl.secondary : [];
     return !m.length && !s.length;
@@ -110,7 +116,7 @@ window.Engine = (function () {
       if (out.indexOf(L.id) >= 0) return;
       const cap = L.slot === '戒指' ? 2 : 1;
       if ((usedPerSlot[L.slot] || 0) >= cap) return;
-      if (_legWithoutAffix(sl)) return;
+      if (_legWithoutAffix(sl, gearBuild && gearBuild.rarity)) return;
       out.push(L.id);
       usedPerSlot[L.slot] = (usedPerSlot[L.slot] || 0) + 1;
     });
@@ -128,7 +134,7 @@ window.Engine = (function () {
       if (!sl || sl.none || sl.unequipped) return;
       const hit = _legIdentity(sl, classKey, byId);
       if (!hit.L) return;
-      if (!_legWithoutAffix(sl)) return;
+      if (!_legWithoutAffix(sl, gearBuild && gearBuild.rarity)) return;
       out.push({ key: sl.key || '', code: 'leg-without-affix', leg: sl.leg });
     });
     return out;

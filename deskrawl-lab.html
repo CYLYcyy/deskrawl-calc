@@ -746,6 +746,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .eqtabs button{background:none;border:1px solid transparent;color:var(--muted);font-family:inherit;font-size:11.5px;padding:6px 16px;cursor:pointer;transition:.14s;white-space:nowrap}
 .eqtabs button:hover{color:var(--gold2)}
 .eqtabs button.on{background:linear-gradient(150deg,#241b0f,#14100a);border-color:var(--gold3);color:var(--gold2)}
+.eqtabs button.busy{opacity:.55;cursor:progress}
 .eqview{display:none}
 .eqview.on{display:block}
 .eq-wrap{display:grid;grid-template-columns:minmax(0,1fr) 470px;gap:16px;align-items:start}
@@ -3369,8 +3370,14 @@ window.Engine = (function () {
     return { L };
   }
 
-  /* 「有传奇身份、但没有任何随机词条」——这本该是「传奇=装备本身」的漏洞，不是合法状态。 */
-  function _legWithoutAffix(sl) {
+  /* 「有传奇身份、但没有任何随机词条」——这本该是「传奇=装备本身」的漏洞，不是合法状态。
+     例外：固定词条表稀有度（神圣 / 远古神圣）本来就不掷 4+1 随机词缀，词条在 divineId 里，
+     main/secondary 天生为空，不能因此判它「缺词条」，否则神装上的传奇被动会凭空消失。 */
+  function _legWithoutAffix(sl, fallbackRarity) {
+    const AF = getAffixMath();
+    const rar = (sl && sl.rarity) || fallbackRarity;
+    const model = AF && AF.RARITY_MODEL && AF.RARITY_MODEL[rar];
+    if (model && model.fixed) return false;
     const m = Array.isArray(sl && sl.main) ? sl.main : [];
     const s = Array.isArray(sl && sl.secondary) ? sl.secondary : [];
     return !m.length && !s.length;
@@ -3396,7 +3403,7 @@ window.Engine = (function () {
       if (out.indexOf(L.id) >= 0) return;
       const cap = L.slot === '戒指' ? 2 : 1;
       if ((usedPerSlot[L.slot] || 0) >= cap) return;
-      if (_legWithoutAffix(sl)) return;
+      if (_legWithoutAffix(sl, gearBuild && gearBuild.rarity)) return;
       out.push(L.id);
       usedPerSlot[L.slot] = (usedPerSlot[L.slot] || 0) + 1;
     });
@@ -3414,7 +3421,7 @@ window.Engine = (function () {
       if (!sl || sl.none || sl.unequipped) return;
       const hit = _legIdentity(sl, classKey, byId);
       if (!hit.L) return;
-      if (!_legWithoutAffix(sl)) return;
+      if (!_legWithoutAffix(sl, gearBuild && gearBuild.rarity)) return;
       out.push({ key: sl.key || '', code: 'leg-without-affix', leg: sl.leg });
     });
     return out;
@@ -8725,7 +8732,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     state._tab = tab;
     const fn = RENDER_ON_ENTER[tab];
     if (fn) safeRun('渲染 ' + tab, fn);
-    try { window.scrollTo(0, 0); } catch (e) { }
+    try { window.scrollTo(0, 0); } catch (e) { console.warn('[导航] 回到顶部失败', e); }
   }
 
   $$('#nav button').forEach(b => b.addEventListener('click', () => goto(b.dataset.tab)));
@@ -8736,11 +8743,11 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     $$('details[data-fold]').forEach(d => {
       const k = 'deskrawl.fold.' + d.dataset.fold;
       let v = null;
-      try { v = localStorage.getItem(k); } catch (e) { }
+      try { v = localStorage.getItem(k); } catch (e) { console.warn('[折叠记忆] 读取失败', k, e); }
       if (v === '1') d.open = true;
       else if (v === '0') d.open = false;
       d.addEventListener('toggle', () => {
-        try { localStorage.setItem(k, d.open ? '1' : '0'); } catch (e) { }
+        try { localStorage.setItem(k, d.open ? '1' : '0'); } catch (e) { console.warn('[折叠记忆] 保存失败', k, e); }
       });
     });
   }
@@ -9160,7 +9167,8 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     { key: 'special2', label: '特殊技能 2', which: 'specials', hint: '优先施放' }
   ];
   function skillRows() {
-    try { return E.perHitTable(cfg()); } catch (e) { return []; }
+    try { return E.perHitTable(cfg()); }
+    catch (e) { showError('技能明细', e); return []; }   // 明细算不出 → 技能页数值会整列变「—」，必须让用户看见
   }
   function renderSkillsPage() {
     const box = $('#skillSlots');
@@ -9843,7 +9851,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const eqSets = equippedSetSummary();
     if (!eqSets.length) tips.push(`尚未装备符文套装。套装的 2/4/6 件效果往往是构筑核心，可在「角色 → 符文六槽」逐槽配置（每枚符文的属性也会计入）。`);
     else if (eqSets[0].count < 6) tips.push(`符文套装 <b>${eqSets[0].name} ${eqSets[0].count}/6</b> 件，6 件效果往往是整套构筑的核心机制，优先补齐。`);
-    const aff = state._affixCache ? state._affixCache.slice(0, 3).map(x => x.name + ' +' + x.delta.toFixed(1) + '%').join('、') : '—';
+    const aff = state._affixCache ? state._affixCache.slice(0, 3).map(x => x.name + ' ' + fmtPct(x.delta, 1)).join('、') : '—';
     tips.push(`当前单位词条收益最高：<b class="gold">${aff}</b>。条件伤词条（对精英/对易伤）只在对应目标模型下生效，刷图与打 Boss 需要分开配装。`);
     const steady = r.dps > 0 ? state.enemy.hp / r.dps : Infinity;
     const hpk = isFinite(steady) ? `按稳态秒伤估算击杀约 <b>${steady.toFixed(1)}s</b>` : '当前模型下无法击杀';
@@ -9921,7 +9929,8 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const run = () => {
       delete box.dataset.stub;
       if (!state._affixCache) {
-        try { state._affixCache = (E.rankAffixes(cfg()).list || []); } catch (e) { state._affixCache = []; }
+        try { state._affixCache = (E.rankAffixes(cfg()).list || []); }
+        catch (e) { state._affixCache = []; showError('词条概览', e); }
       }
       paintOverviewAffix(box, state._affixCache);
     };
@@ -9943,7 +9952,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       const row = el('div', 'affrow');
       row.innerHTML = `<div class="nm"><span class="dim num" style="margin-right:6px">${String(i + 1).padStart(2, '0')}</span>${a.name}</div>
         <div class="tr"><i style="width:${Math.max(3, (a.delta / mx) * 100)}%"></i></div>
-        <div class="pc num">+${a.delta.toFixed(1)}%</div>`;
+        <div class="pc num">${fmtPct(a.delta, 1)}</div>`;
       box.appendChild(row);
     });
   }
@@ -10252,7 +10261,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
           for (const s in res.gems) if (res.gems[s] && res.gems[s].some(Boolean)) state.gems[s] = res.gems[s];
           state._cache = {}; state._gearKey = null;
           recomputeAll();
-          if (hint) hint.innerHTML = `已优化 <b class="gold">+${res.pct.toFixed(1)}%</b>（${Math.round(res.baseDps).toLocaleString()} → ${Math.round(res.bestDps).toLocaleString()}）`;
+          if (hint) hint.innerHTML = `已优化 <b class="gold">${fmtPct(res.pct, 1)}</b>（${Math.round(res.baseDps).toLocaleString()} → ${Math.round(res.bestDps).toLocaleString()}）`;
         } catch (e) {
           if (hint) hint.textContent = '求解失败';
           showError('宝石求解', e);
@@ -10312,7 +10321,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       try {
         const fresh = window.AffixMath.buildFullGear(lv, rar, state.classKey, state.element, state.primaryType, rl).gearBuild;
         base = fresh.slots.find(s => s.key === key) || base;
-      } catch (e) { /* 模块缺席时退回默认件 */ }
+      } catch (e) { console.warn('[换稀有度] affix.js 缺席，退回默认件', e); }
     }
     const item = Object.assign({ key, slot: def.slot, rarity: rar, ilvl: lv, roll: rl, main: [], secondary: [] }, base || {});
     item.key = key; item.slot = def.slot; item.rarity = rar; item.ilvl = lv; item.roll = rl;
@@ -10388,7 +10397,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       t.weapon = g.dps;
       t.hp = g.other['最大生命'] || 0;
       t.armor = g.other['护甲'] || 0;
-    } catch (e) { /* 仅展示 */ }
+    } catch (e) { showError('装备合计', e); }   // 失败时下面会显示一排 0，不说一声就是静默错
     return t;
   }
 
@@ -10415,8 +10424,12 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       const d = E.simulate(cut, { duration: 20, lite: true }).dps;
       const pct = (a > 0 && d > 0) ? (a / d - 1) * 100 : 0;
       state._eqContrib = { stamp, pct };
+      state._eqContribErr = false;
       return pct;
     } catch (e) {
+      // 每次渲染都会走到这里，toast 会刷屏；改成把失败写进单件提示里（见 renderEquipDetail）
+      state._eqContribErr = true;
+      console.warn('[单件贡献] 试算失败，本件收益显示为「试算失败」', e);
       return null;
     }
   }
@@ -10472,8 +10485,8 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       } else if (!main.length && !sub.length) {
         affix = `<i class="more">${RARITY_MODEL[rar] && RARITY_MODEL[rar].fixed ? '固定词条表（数值见详情）' : '未选词条'}</i>`;
       } else {
-        affix = main.map(st => `<i>${legEsc(eqAffixName(st))}<b>+${eqValueText(st, item)}</b></i>`).join('')
-          + sub.map(st => `<i class="sub">${legEsc(eqAffixName(st))}<b>+${eqValueText(st, item)}</b></i>`).join('');
+        affix = main.map(st => `<i>${legEsc(eqAffixName(st))}<b>${plusVal(eqValueText(st, item))}</b></i>`).join('')
+          + sub.map(st => `<i class="sub">${legEsc(eqAffixName(st))}<b>${plusVal(eqValueText(st, item))}</b></i>`).join('');
       }
       return `<button type="button" class="eq-slot${sel === def.key ? ' on' : ''}${wornOn ? '' : ' off'}" data-eq-key="${def.key}" data-rar="${wornOn ? rar : ''}">
         <span class="es-top"><span class="es-slot">${legEsc(def.name)}</span><span class="es-il">${!wornOn ? '—' : (def.key === 'back' ? '—' : (item.ilvl || b.ilvl || 700))}</span></span>
@@ -10504,8 +10517,8 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         ['暴击伤害', Math.round(Number(t.cd) || 0) + '%'],
         ['攻速', (Number(t.as) || 0).toFixed(1) + '%'],
         ['全伤', Math.round(Number(t.all) || 0) + '%'],
-        [(ELE_LABEL[state.element] || '元素') + '伤', '+' + Math.round(Number(t.ele[state.element]) || 0) + '%'],
-        [(TYPE_LABEL[state.primaryType] || '类型') + '伤', '+' + Math.round(Number(t.type[state.primaryType]) || 0) + '%'],
+        [(ELE_LABEL[state.element] || '元素') + '伤', fmtPct(Math.round(Number(t.ele[state.element]) || 0), 0)],
+        [(TYPE_LABEL[state.primaryType] || '类型') + '伤', fmtPct(Math.round(Number(t.type[state.primaryType]) || 0), 0)],
         ['生命', '+' + Math.round(Number(t.hp) || 0)],
         ['护甲', '+' + Math.round(Number(t.armor) || 0)]
       ];
@@ -10528,7 +10541,8 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       : eqRarityLabel(rar) + ' · '
         + (model.fixed ? '固定词条表' : (model.main != null ? (model.main + (model.secondary || 0)) + ' 条随机词缀' : '词条数待真源'));
     const contrib = eqContribution(key);
-    if (contrib != null) hint += ' · 这一件 ' + (contrib >= 0 ? '+' : '') + contrib.toFixed(1) + '% 秒伤';
+    if (contrib != null) hint += ' · 这一件 ' + fmtPct(contrib, 1) + ' 秒伤';
+    else if (state._eqContribErr) hint += ' · 本件收益试算失败';
     txt('#eqDetailHint', hint);
     setEqPane(state._eqPane || 'affix');
     if (wornOff) {
@@ -10583,7 +10597,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       }
       return `<button type="button" class="eq-aff${sub}" data-pick="${kind}" data-i="${i}">
         <span class="ea-i">${label}</span><span class="ea-n">${legEsc(eqAffixName(st))}</span>
-        <span class="ea-v">+${eqValueText(st, item)}</span><span class="ea-e">改</span></button>`;
+        <span class="ea-v">${plusVal(eqValueText(st, item))}</span><span class="ea-e">改</span></button>`;
     };
 
     /* 主词条（部位自带）：武器 伤害/速度（DPS 是派生值），防具 护甲。
@@ -10710,7 +10724,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     </div>`;
     renderAffixPickList();
     const q = $('#eqPickSearch');
-    if (q && q.focus) { try { q.focus(); } catch (e) { } }
+    if (q && q.focus) { try { q.focus(); } catch (e) { console.warn('[词条库] 聚焦搜索框失败', e); } }
   }
 
   /* 逐词条收益：把候选词条真的加到这一件上试算，得到“选它值多少” */
@@ -10719,6 +10733,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const key = state._equipSlot || 'weapon';
     const item = eqItem(key);
     if (!item) return {};
+    state._eqGainErr = null;
     const stamp = eqBuildStamp(key);
     if (state._eqGain && state._eqGain.stamp === stamp) return state._eqGain.map;
     const pools = eqPools(eqDef(key));
@@ -10736,7 +10751,14 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         const d = E.simulate(clone, { duration: 20, lite: true }).dps;
         out[st] = base > 0 ? (d / base - 1) * 100 : 0;
       });
-    } catch (e) { return {}; }
+    } catch (e) {
+      // 证据里最典型的一条：吞掉异常 → 整个词条浮层的 ↑x% 全消失，用户以为是「这游戏没收益」。
+      // 屏幕提示走既有错误条，浮层顶部再补一行红字（见 renderAffixPickList）。
+      state._eqGainErr = String((e && e.message) || e || '未知错误');
+      showError('词条收益试算', e);
+      return {};
+    }
+    state._eqGainErr = null;
     state._eqGain = { stamp, map: out };
     return out;
   }
@@ -10769,6 +10791,9 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     groups.sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id));
 
     let html = '';
+    if (state._eqGainErr) {
+      html += `<div class="note red" style="padding:4px 0 10px">收益试算失败，本列表只显示词条数值（↑% 暂不可用）· ${legEsc(state._eqGainErr)}</div>`;
+    }
     groups.forEach(g => {
       html += `<div class="eqpg"><div class="eqpg-h">${g.name}</div><div class="eqpg-grid">`;
       g.stats.forEach(st => {
@@ -10776,7 +10801,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         const nm = eqAffixName(st);
         html += `<button type="button" class="eqopt${st === cur ? ' on' : ''}" data-pickstat="${st}"${taken ? ' disabled' : ''}>
           <span>${legEsc(nm)}${ranked.indexOf(+st) >= 0 ? '<i class="rec">推荐</i>' : ''}</span>
-          <b>${taken ? '已选' : '+' + eqValueText(st, item) + (gains[st] != null && gains[st] > 0 ? ' ↑' + gains[st].toFixed(1) + '%' : '')}</b></button>`;
+          <b>${taken ? '已选' : plusVal(eqValueText(st, item)) + (gains[st] != null && gains[st] > 0 ? ' ↑' + gains[st].toFixed(1) + '%' : '')}</b></button>`;
       });
       html += '</div></div>';
     });
@@ -10814,7 +10839,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         state._pickAll.q = ev.target.value;
         renderPickAll();
       });
-      try { q.focus(); } catch (e) { }
+      try { q.focus(); } catch (e) { console.warn('[选择浮层] 聚焦搜索框失败', e); }
     }
   }
 
@@ -10890,11 +10915,25 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     $$('#page-gear .eqpane').forEach(p => p.classList.toggle('on', p.id === 'eqp-' + state._eqPane));
   }
 
+  /** 词条边际收益是本站最重的同步计算（1 次 40s 模拟 + 11 个部位各一次 rankAffixes）。
+      没有忙态时这段整段无响应，用户只会以为死机——所以必须走 withBusy：
+      页签按钮禁用 + 文案「计算中…」，同时 pane 里给出同一句话；算完保留原有结果。
+      只在 #affixRank 还没有内容时放占位文案，避免有旧结果时闪白。 */
+  function runGearGains(btn) {
+    const box = $('#affixRank');
+    if (box && !box.firstChild) {
+      box.innerHTML = '<div class="dim" style="padding:6px 0">计算中…（首次约 40 秒：1 次基准模拟 + 11 个部位排名）</div>';
+    }
+    const run = () => safeRun('词条收益', renderGearGains);
+    if (btn && !btn.disabled) withBusy(btn, '计算中', run);
+    else run();
+  }
+
   function setEqView(view) {
     state._eqView = view || 'board';
     $$('#eqTabs [data-eqview]').forEach(b => b.classList.toggle('on', b.dataset.eqview === state._eqView));
     $$('#page-gear .eqview').forEach(v => v.classList.toggle('on', v.id === 'eqview-' + state._eqView));
-    if (state._eqView === 'gains') safeRun('词条收益', renderGearGains);
+    if (state._eqView === 'gains') runGearGains($('#eqTabs [data-eqview="gains"]'));
     if (state._eqView === 'tools') {
       safeRun('宝石汇总', renderGemSummary);
       safeRun('换算器', renderAffixLab);
@@ -10926,7 +10965,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
           state.slot = k;
           state._equipSlot = k === 'ring' ? 'ring1' : k;   // 与装备栏选中保持一致
           state._gearKey = null;
-          safeRun('词条收益', renderGearGains);
+          runGearGains($('#eqTabs [data-eqview="gains"]'));
         };
         tabs.appendChild(b);
       });
@@ -10962,12 +11001,12 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       list.forEach((a, i) => {
         html += `<div class="affrow"><div class="nm"><span class="dim num" style="margin-right:6px">${String(i + 1).padStart(2, '0')}</span>${a.name}</div>
           <div class="tr"><i style="width:${Math.max(3, (a.delta / max) * 100)}%"></i></div>
-          <div class="pc num">+${a.delta.toFixed(2)}%</div></div>`;
+          <div class="pc num">${fmtPct(a.delta)}</div></div>`;
       });
       html += '</div>';
       $('#affixRank').innerHTML = html;
     }
-    txt('#phBestAffix', list[0] ? list[0].name + ' +' + list[0].delta.toFixed(2) + '%' : '—');
+    txt('#phBestAffix', list[0] ? list[0].name + ' ' + fmtPct(list[0].delta) : '—');
     txt('#gearHint', '在 ' + (state.slot === 'ring' ? '戒指' : (SLOTS.find(s => s[0] === state.slot) || [])[1] || state.slot)
       + ' 部位追加一条 ilvl700 传奇中值词条');
 
@@ -10977,7 +11016,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     if (best) {
       best.innerHTML = Object.keys(labels).filter(k => k !== 'back').map(k => {
         const top = (state._slotBest || {})[k];
-        return `<div><span>${labels[k]}</span><b>${top ? legEsc(top.name) + ' +' + top.delta.toFixed(2) + '%' : '—'}</b></div>`;
+        return `<div><span>${labels[k]}</span><b>${top ? legEsc(top.name) + ' ' + fmtPct(top.delta) : '—'}</b></div>`;
       }).join('');
     }
 
@@ -11020,10 +11059,10 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       }
     }
 
-    if (state._eqView === 'gains') safeRun('词条收益', renderGearGains);
+    if (state._eqView === 'gains') runGearGains($('#eqTabs [data-eqview="gains"]'));
     else {
       const top = (state._slotBest || {})[state.slot];
-      txt('#phBestAffix', top ? top.name + ' +' + top.delta.toFixed(2) + '%' : '—');
+      txt('#phBestAffix', top ? top.name + ' ' + fmtPct(top.delta) : '—');
     }
   }
 
@@ -11726,7 +11765,6 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     return out;
   }
 
-  const signPct = n => (n >= 0 ? '+' : '') + n.toFixed(2) + '%';
   function cmpTable(rows) {
     let h = '<table class="cmptable"><thead><tr><th>指标</th><th>A</th><th>B</th><th>差异</th></tr></thead><tbody>';
     rows.forEach(r => { h += `<tr><td>${r[0]}</td><td class="num">${r[1]}</td><td class="num">${r[2]}</td><td class="num diff">${r[3] || '—'}</td></tr>`; });
@@ -11758,11 +11796,11 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         rB = E.simulate(Object.assign({}, base.cfg, { gearBuild: gbB }), { duration: base.duration, lite: true });
       } catch (e) { showError('装备 A/B', e); return; }
       const d = rA.dps > 0 ? (rB.dps / rA.dps - 1) * 100 : 0;
-      if (verdict) verdict.innerHTML = warn + `B 比 A <b>${signPct(d)} DPS</b>（${fmt(rB.dps - rA.dps)} 秒伤）` +
+      if (verdict) verdict.innerHTML = warn + `B 比 A <b>${fmtPct(d, 2)} DPS</b>（${fmt(rB.dps - rA.dps)} 秒伤）` +
         `<span class="sub">${Math.abs(d) < 0.5 ? '差距在误差内，不建议为它换装' : (d > 0 ? '建议换 B' : '建议留 A')} · 本页口径：周期期望</span>`;
       if (out) out.innerHTML = cmpTable([
-        ['DPS', fmt(rA.dps), fmt(rB.dps), signPct(d)],
-        ['总伤', fmt(rA.total), fmt(rB.total), rA.total ? signPct((rB.total / rA.total - 1) * 100) : '—'],
+        ['DPS', fmt(rA.dps), fmt(rB.dps), fmtPct(d, 2)],
+        ['总伤', fmt(rA.total), fmt(rB.total), rA.total ? fmtPct((rB.total / rA.total - 1) * 100, 2) : '—'],
         ['击杀时间', finiteNum(rA.killTime) ? rA.killTime.toFixed(1) + 's' : '—', finiteNum(rB.killTime) ? rB.killTime.toFixed(1) + 's' : '—', ''],
         ...aggRows(rA, rB)
       ]) + '<div class="note" style="margin-top:10px">装备数值由装分×稀有度换算：其余 11 件沿用当前构筑，差异只来自被替换的这一件。仆从装备在仆从页配置。</div>';
@@ -11784,10 +11822,10 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         rB = E.simulate(Object.assign({}, base.cfg, { talents: tB }), { duration: base.duration, lite: true });
       } catch (e) { showError('天赋 A/B', e); return; }
       const d = rA.dps > 0 ? (rB.dps / rA.dps - 1) * 100 : 0;
-      if (verdict) verdict.innerHTML = warn + `B 比 A <b>${signPct(d)} DPS</b>（${fmt(rB.dps - rA.dps)} 秒伤）` +
+      if (verdict) verdict.innerHTML = warn + `B 比 A <b>${fmtPct(d, 2)} DPS</b>（${fmt(rB.dps - rA.dps)} 秒伤）` +
         `<span class="sub">${Math.abs(d) < 0.5 ? '差距在误差内' : (d > 0 ? '建议用方案 B' : '建议用方案 A')} · A ${sum(tA)} 点 / B ${sum(tB)} 点</span>`;
       if (out) out.innerHTML = cmpTable([
-        ['DPS', fmt(rA.dps), fmt(rB.dps), signPct(d)],
+        ['DPS', fmt(rA.dps), fmt(rB.dps), fmtPct(d, 2)],
         ['总伤', fmt(rA.total), fmt(rB.total), ''],
         ['击杀时间', finiteNum(rA.killTime) ? rA.killTime.toFixed(1) + 's' : '—', finiteNum(rB.killTime) ? rB.killTime.toFixed(1) + 's' : '—', ''],
         ...aggRows(rA, rB)
@@ -11802,7 +11840,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       catch (e) { showError('词条边际', e); return; }
       if (verdict) verdict.innerHTML = warn + `已按「${slotLabel(slot)}」部位算出 <b>${(rr.list || []).length} 条</b>词条的边际收益`;
       let h = '<table class="cmptable"><thead><tr><th>词条</th><th>DPS 增益</th></tr></thead><tbody>';
-      (rr.list || []).slice(0, 8).forEach(a => { h += `<tr><td>${a.name}</td><td class="num gold">+${a.delta.toFixed(2)}%</td></tr>`; });
+      (rr.list || []).slice(0, 8).forEach(a => { h += `<tr><td>${a.name}</td><td class="num gold">${fmtPct(a.delta)}</td></tr>`; });
       h += '</tbody></table><div class="note" style="margin-top:10px">单条孤立试算，未计预算与部位竞争；数值取 ilvl700 传奇中值。若要按指定装分×稀有度算，见「装备」页的数值面板。</div>';
       if (out) out.innerHTML = h;
       if (applyBtn) applyBtn.style.display = 'none';
@@ -11912,7 +11950,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
           out[tal.id] = { add: canAdd, pct: (d / base - 1) * 100, maxed: rank >= tal.max };
         });
       });
-    } catch (e) { return {}; }
+    } catch (e) { showError('天赋收益试算', e); return {}; }
     state._tpGain = { stamp, map: out };
     return out;
   }
@@ -12000,12 +12038,12 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const base = E.simulate(zero, { duration: state.duration, lite: true });
     const gain = base.dps ? (cur.dps / base.dps - 1) * 100 : 0;
     const tp = talentPoints();
-    txt('#phTpGain', isFinite(gain) ? '+' + gain.toFixed(1) + '%' : '—');
+    txt('#phTpGain', fmtPct(gain, 1));
     box.innerHTML = `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:14px">
         <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:10px;color:var(--dim);letter-spacing:1.4px">当前天赋秒伤</div><div class="v num gold" style="font-size:24px">${fmt(cur.dps)}</div></div>
-        <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:10px;color:var(--dim);letter-spacing:1.4px">相对 0 点</div><div class="v num green" style="font-size:24px">+${gain.toFixed(1)}%</div></div>
-        <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:10px;color:var(--dim);letter-spacing:1.4px">每点平均收益</div><div class="v num" style="font-size:18px">${tp ? '+' + (gain / tp).toFixed(2) + '%' : '—'}</div></div>
+        <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:10px;color:var(--dim);letter-spacing:1.4px">相对 0 点</div><div class="v num green" style="font-size:24px">${fmtPct(gain, 1)}</div></div>
+        <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:10px;color:var(--dim);letter-spacing:1.4px">每点平均收益</div><div class="v num" style="font-size:18px">${tp ? fmtPct(gain / tp) : '—'}</div></div>
         <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:10px;color:var(--dim);letter-spacing:1.4px">已投入</div><div class="v num" style="font-size:18px">${tp} / 70</div></div>
       </div>
       <div class="dhint">自动规划按「每点秒伤增量」贪心分配，并遵守行门槛与专精互斥。防御向天赋不参与伤害评分，需要时手动补。</div>`;
@@ -12100,7 +12138,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
           ? '当前为 file:// 直开或 Worker 不可用，已降级为主线程分片（每片 ≤12ms），界面保持可交互。'
           : '求解在独立 Worker 线程进行，主线程不阻塞；中断可随时生效。');
         return r;
-      }).catch(() => null);
+      }).catch(e => { showError('求解器启动失败', e); return null; });
     }
     return svRunnerPromise;
   }
@@ -12171,7 +12209,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const baseCfg = Object.assign({}, c, { talents: state.talents || {} });
     let baseDps = NaN;
     try { baseDps = E.simulate(baseCfg, { duration: svTier === 'quick' ? 16 : 32, lite: true }).dps; }
-    catch (e) { }
+    catch (e) { showError('求解基准试算', e); }   // 失败后「相对当前加点」只会显示「—」，不说是算挂了就等于静默
     const gain = isFinite(baseDps) && baseDps > 0 ? (res.dps / baseDps - 1) * 100 : NaN;
     const names = {};
     ((D.CLASSES[state.classKey] || {}).talents || []).forEach(row =>
@@ -12189,7 +12227,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       <div class="svcard">
         <div class="svmetrics">
           <div><div class="k">最优 DPS</div><div class="v num">${fmt(res.dps)}</div></div>
-          <div><div class="k">相对当前加点</div><div class="v num green">${isFinite(gain) ? (gain >= 0 ? '+' : '') + gain.toFixed(1) + '%' : '—'}</div></div>
+          <div><div class="k">相对当前加点</div><div class="v num green">${fmtPct(gain, 1)}</div></div>
           <div><div class="k">黑盒调用</div><div class="v num">${fmt(res.calls)}</div></div>
           <div><div class="k">求解耗时</div><div class="v num">${(res.elapsedMs / 1000).toFixed(1)}<span style="font-size:12px">s</span></div></div>
         </div>
@@ -12362,7 +12400,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
           }
           paint();
           setTimeout(pump, 0);
-        } catch (e) { fail = e; finish(null); }
+        } catch (e) { fail = e; console.warn('[组合求解] 试算中断', e); finish(null); }
       };
       const finish = res => {
         run.disabled = false;
@@ -12377,7 +12415,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
             <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)">
               <div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:9.5px;color:var(--dim)">起始秒伤</div><div class="num" style="font-size:17px">${fmt(res.startDps)}</div></div>
               <div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:9.5px;color:var(--dim)">优化后</div><div class="num gold" style="font-size:17px">${fmt(res.dps)}</div></div>
-              <div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:9.5px;color:var(--dim)">提升</div><div class="num green" style="font-size:17px">+${res.gainPct.toFixed(1)}%</div></div>
+              <div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:9.5px;color:var(--dim)">提升</div><div class="num green" style="font-size:17px">${fmtPct(res.gainPct, 1)}</div></div>
             </div>
             <div class="note" style="margin-top:8px;font-size:10px;line-height:1.7">优化系统：${sysNames} · 锁定：${locked.length ? locked.map(s => window.ComboSolver.SYS_LABEL[s] || s).join('、') : '无'} · ${res.history.length - 1} 步 · 试算 ${res.trials || 0} 次 · ${Date.now() - t0}ms<br>${res.note}</div>`;
         if (applyBtn) applyBtn.disabled = false;
@@ -12536,10 +12574,11 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const rar = it.rarity === 'ancient' ? 'legendary' : it.rarity;
     const roll = it.roll == null ? 1 : it.roll;
     const lines = (it.affixes || []).map(st => `${mnStatLabel(st)} <b class="gold">+${AF.affixValue(it.ilvl, rar, st, roll)}</b>`);
-    let g = null;
+    let g = null, gErr = null;
     /* 面板必须清空：buildGear 会先把 cfg.gear 当基数写进结果，仆从装备没有面板层，
        沿用玩家面板会把面板值算成"仆从装备贡献"（预览虚高，且与引擎口径不一致）。 */
-    try { g = AF.buildGear(Object.assign({}, cfg(), { gearBuild: state.minionGearBuild, gear: {} })); } catch (e) { }
+    try { g = AF.buildGear(Object.assign({}, cfg(), { gearBuild: state.minionGearBuild, gear: {} })); }
+    catch (e) { gErr = e; console.warn('[仆从装备] 数值预览失败', e); }
     const mods = g ? [
       ['主属性', g.main], ['暴击率', g.cc], ['暴伤', g.cd], ['攻速', g.as],
       ['元素伤', g.ele], ['类型伤', g.type], ['全伤', g.all],
@@ -12549,6 +12588,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const lv = state.minionLevel != null ? state.minionLevel : M.levelMax;
     const locked = lv < M.gearStar;
     return `${lines.join('　') || '未选词条'}<br><span class="dim">并入角色属性池：${mods.join('，') || '无有效输出词条'}</span>`
+      + (gErr ? `<br><b class="red">装备数值读取失败：${legEsc(String((gErr && gErr.message) || gErr))}</b>` : '')
       + (locked ? `<br><b class="red">当前 ${lv} 星，未达 ${M.gearStar} 星：装备不生效（缰绳不加星）</b>` : '');
   }
   function renderMnGear() {
@@ -12585,7 +12625,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
           html += `<button type="button" class="eq-aff" data-mnaffix="${i}">
             <span class="ea-i">词条 ${i + 1}</span>
             <span class="ea-n">${st == null ? '＋ 选一条词条' : legEsc(mnStatLabel(st))}</span>
-            <span class="ea-v">${st == null ? '—' : '+' + eqValueText(st, it)}</span>
+            <span class="ea-v">${st == null ? '—' : plusVal(eqValueText(st, it))}</span>
             <span class="ea-e">${st == null ? '选' : '改'}</span></button>`;
         }
         box.innerHTML = html;
@@ -12608,7 +12648,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       g.items.push({
         id: String(st),
         label: mnStatLabel(st),
-        right: '+' + eqValueText(st, it),
+        right: plusVal(eqValueText(st, it)),
         on: st === cur,
         disabled: used.indexOf(st) >= 0,
         kw: used.indexOf(st) >= 0 ? '已选' : ''
@@ -12880,7 +12920,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     try {
       const r = await fetch('./agent/kb.json');
       if (r.ok) KB = await r.json();
-    } catch (e) { KB = null; }
+    } catch (e) { KB = null; console.warn('[知识库] kb.json 读取失败，改用直答', e); }
     return KB;
   }
 
@@ -12947,7 +12987,20 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
   const SLOT_CN = { weapon: '武器', helm: '头盔', shoulder: '肩甲', chest: '胸甲', gloves: '手套', belt: '腰带', pants: '护腿', boots: '靴子', neck: '项链', ring: '戒指', back: '披风' };
   const SLOT_EN = Object.fromEntries(Object.entries(SLOT_CN).map(([k, v]) => [v, k]));
 
-  function fmtPct(n) { return (n >= 0 ? '+' : '') + n.toFixed(2) + '%'; }
+  /** 百分比显示的唯一出口：负号只在这里加。调用方再手写 '+' 就会渲染成 "+-3.20%"。
+      d 可指定小数位（默认 2）；非有限值给 '—'，与 fmt() 的空态一致。 */
+  function fmtPct(n, d) {
+    const v = Number(n);
+    if (!isFinite(v)) return '—';
+    return (v >= 0 ? '+' : '') + v.toFixed(d == null ? 2 : d) + '%';
+  }
+
+  /** 词条数值的加号：词条值是量级、恒非负，但万一数据坏了也不许渲染成 "+-3.2"。
+      符号只由 fmtPct / plusVal 两处产生，别处手写 '+' 拼接标签是另一回事。 */
+  function plusVal(txt) {
+    const s = String(txt == null ? '' : txt);
+    return s.charAt(0) === '-' ? s : '+' + s;
+  }
 
   /* 组装回答：返回 { html, trace } */
   function answer(q) {
@@ -13151,7 +13204,8 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     $('#agInput').value = '';
     await loadKB();
     let out;
-    try { out = answer(q); } catch (e) { out = { html: '计算时出错：' + e.message, trace: [] }; }
+    try { out = answer(q); }
+    catch (e) { console.warn('[问答] 计算失败', e); out = { html: '计算时出错：' + e.message, trace: [] }; }
     pushMsg('bot', out.html);
     if (out.trace && out.trace.length) {
       $('#agTrace').innerHTML = out.trace.map(t => `<div class="trace"><div class="th">${t.t}</div><div class="tb">${t.b}</div><div class="tk">${t.k}</div></div>`).join('');
@@ -13605,7 +13659,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     let ok = false;
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(url); ok = true; }
-    } catch (e) { ok = false; }
+    } catch (e) { console.warn('[分享码] clipboard API 不可用，改用 execCommand', e); ok = false; }
     if (!ok) {
       try {
         const ta = document.createElement('textarea');
@@ -13613,7 +13667,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         ta.style.position = 'fixed'; ta.style.opacity = '0';
         document.body.appendChild(ta); ta.select();
         ok = document.execCommand('copy'); ta.remove();
-      } catch (e) { ok = false; }
+      } catch (e) { console.warn('[分享码] execCommand 复制失败，改为手动复制', e); ok = false; }
     }
     if (ok) toast('分享码已复制（' + url.length + ' 字符）');
     else window.prompt('复制这个分享码链接', url);
@@ -13635,13 +13689,13 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
   function bindUsability() {
     const bar = $('#onboard');
     let dismissed = false;
-    try { dismissed = Store.getPref(PREF_ONBOARD, false) === true; } catch (e) { }
+    try { dismissed = Store.getPref(PREF_ONBOARD, false) === true; } catch (e) { console.warn('[引导] 读取关闭状态失败', e); }
     if (bar) {
       if (dismissed) bar.hidden = true;
       const close = $('#obClose');
       if (close) close.onclick = () => {
         bar.hidden = true;
-        try { Store.setPref(PREF_ONBOARD, true); } catch (e) { }
+        try { Store.setPref(PREF_ONBOARD, true); } catch (e) { console.warn('[引导] 保存关闭状态失败', e); }
         toast('引导已关闭，需要时可从顶部「上手引导」重新打开');
       };
       // 常驻示例入口：引导关闭后仍能从状态栏重新打开（兑现关闭提示的承诺）
