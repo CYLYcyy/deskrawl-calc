@@ -19,6 +19,8 @@ select,input,button{color-scheme:dark}
   --line:#2b2318; --line2:#3a2f1f; --gold:#c9a24d; --gold2:#e8cd8a; --gold3:#8a6d33;
   --text:#e9e2d4; --muted:#8f8474; --dim:#655c4e;
   --red:#d24b34; --red2:#f26a4d; --green:#6d9b6f; --blue:#5f8fc4; --purple:#a97bd4;
+  /* DESIGN.md §3.2 已定的语义 token（A5 起用到；不是新颜色，值照抄规范表） */
+  --warn:#d9a05a; --warn-wash:rgba(217,160,90,.12);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -793,6 +795,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .eq-totals span{display:flex;flex-direction:column;gap:1px;font-size:9px;letter-spacing:1px;color:#6d6353}
 .eq-totals b{color:var(--gold2);font-weight:600;font-variant-numeric:tabular-nums;margin:0;font-size:14px;line-height:1.25}
 .eq-totals .dim{font-size:9.5px;color:var(--dim);grid-column:1/-1;letter-spacing:.2px;align-items:flex-end}
+
+/* ---- A5：传奇缺词条（warn 语义，不是错误红；槽卡与详情共用 --warn / --warn-wash） ---- */
+.eq-slot .es-issue{align-self:flex-start;margin-top:3px;padding:0 5px;border:1px solid var(--warn);
+  background:var(--warn-wash);color:var(--warn);font-size:11px;line-height:1.5;letter-spacing:.3px}
+.eqissue{display:none;margin-bottom:12px;padding:9px 12px;border:1px solid var(--line2);border-left:3px solid var(--warn);
+  background:var(--warn-wash);font-size:11px;line-height:1.75;color:var(--text)}
+.eqissue.on{display:block}
+.eqissue b{display:block;margin-bottom:2px;font-size:12px;font-weight:600;color:var(--warn)}
 
 .eqdtabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:12px}
 .eqdtabs button{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-family:inherit;font-size:11px;padding:6px 12px;cursor:pointer;transition:.14s}
@@ -1587,6 +1597,7 @@ tr:hover td{background:rgba(201,162,77,.045)}
         <div class="panel eq-detail">
           <div class="ph"><h3 id="eqDetailTitle">—</h3><div class="hint" id="eqDetailHint">—</div></div>
           <div class="pb">
+            <div class="eqissue" id="eqDetailIssue" role="status"></div>
             <div class="eqdtabs" id="eqDetailTabs">
               <button type="button" data-eqp="affix" class="on">词条</button>
               <button type="button" data-eqp="legend">换传奇</button>
@@ -8031,6 +8042,47 @@ window.DESKRAWL_KB = {"version":{"game":"1.2.0","gameDate":"2026-12-01","dataDat
     return Object.assign({}, cfg, { gearBuild: gb, legendaries: legsOfBuild(gb, classKey || cfg.classKey) });
   }
 
+  /* ---------------- A3：不产出「只勾被动」的传奇 ----------------
+     Engine.deriveLegendaries 第 4 条：有身份、但主副随机词条全空 ⇒ 这件传奇**不生效**
+     （神圣 / 远古神圣是固定词条表，例外）。求解器若只写 .leg 不写词条，交给用户的就是
+     「界面显示传奇、身上零词条零被动」的假件；而补救它只能靠补词条——猜词条等于编数值
+     （AGENTS.md 禁区 8），所以这里只做「不写」和「摘掉」，绝不生成词条：
+       1) 写之前先判 legCapable：要么现在就有词条（或固定词条表），要么阶段 2 确实会把它填上
+          （词条数有真源、部位池非空、不是固定表件）。填不上就干脆不写 leg。
+       2) 收尾再扫一遍 legHasAffix：仍然空的 leg 一律摘掉——摘掉不改 dps，引擎本来就忽略它，
+          改的只是「一件传奇却没有任何属性」这个假身份。 */
+  const hasAffix = sl => !!((sl && Array.isArray(sl.main) && sl.main.length) ||
+                            (sl && Array.isArray(sl.secondary) && sl.secondary.length));
+  const rarityModelOf = (gb, sl) => ((AF && AF.RARITY_MODEL) || {})[((sl && sl.rarity) || (gb && gb.rarity))] || {};
+  /* 与引擎同口径：固定词条表稀有度不算「缺词条」 */
+  const legHasAffix = (gb, sl) => !!(rarityModelOf(gb, sl).fixed || hasAffix(sl));
+  /* 阶段 2 会不会给这件填上随机词条（决定「现在空、但将来有」能不能先写 leg） */
+  function legFillable(gb, sl, classKey) {
+    if (!sl) return false;
+    const model = rarityModelOf(gb, sl);
+    if (!(Number(model.main) > 0)) return false;          // 词条数无真源 / 为 0 的稀有度：阶段 2 会跳过
+    if (sl.divineId) return false;                        // 固定表件：阶段 2 跳过
+    const cbit = ((AF && AF.CLASS_BITS) || {})[String(classKey || (gb && gb.classKey) || '').toLowerCase()] || 0;
+    const pool = ((AF && AF.SLOT_POOLS) || {})[sl.slot] || [];
+    const excl = (AF && AF.CLASS_EXCLUDE) || {};
+    return pool.some(st => !(cbit && excl[st] && (excl[st] & cbit)));
+  }
+  const legCapable = (gb, sl, classKey) => legHasAffix(gb, sl) || legFillable(gb, sl, classKey);
+  /* 摘掉「有身份、没词条」的死传奇，返回摘掉件数。与 deriveLegendaries 第 4 条同口径：
+     固定词条表稀有度例外；卸下件不动（身份留着，等用户重新穿上）。
+     摘掉不改 dps——引擎本来就忽略这种身份，所以它是纯状态收口，不是数值改动。 */
+  function stripDeadLegs(gb) {
+    let n = 0;
+    slotsOf(gb).forEach(sl => {
+      if (!sl || !sl.leg) return;
+      if (sl.none || sl.unequipped) return;
+      if (legHasAffix(gb, sl)) return;
+      sl.leg = '';
+      n++;
+    });
+    return n;
+  }
+
   /* ---------- 各系统单步最优（生成器：yield {frac,note} 让界面能分片不冻结） ----------
      返回 { patch, dps, info }；patch 是 cfg 字段的增量。 */
 
@@ -8091,6 +8143,8 @@ window.DESKRAWL_KB = {"version":{"game":"1.2.0","gameDate":"2026-12-01","dataDat
         for (const i of spots) {
           const trial = clone(gb);
           trial.slots[i].leg = L.id;
+          /* A3：这件拿不到生效的被动的 leg 不写（不猜词条、不造属性） */
+          if (!legCapable(gb, trial.slots[i], cfg.classKey)) continue;
           const d = score(withBuild(cfg, trial), dur);
           if (d > curDps + 1e-6) { gb = trial; curDps = d; improved = true; }
         }
@@ -8140,11 +8194,16 @@ window.DESKRAWL_KB = {"version":{"game":"1.2.0","gameDate":"2026-12-01","dataDat
       }
     }
 
+    /* A3 收尾：折腾完仍然没有任何随机词条的 leg 一律摘掉。
+       求解器不交出「界面是传奇、实际零属性零被动」的解；摘掉不改 dps（引擎本来就忽略它），
+       也绝不反向补词条——补的就是编出来的数值。 */
+    const legsStripped = stripDeadLegs(gb);
+
     const legs = legsOfBuild(gb, cfg.classKey);
     return {
       dps: curDps,
       patch: { gearBuild: gb, legendaries: legs },
-      info: { trials: TRIALS - t0, affixSlots, legs: legs.length }
+      info: { trials: TRIALS - t0, affixSlots, legs: legs.length, legsStripped }
     };
   }
 
@@ -8402,6 +8461,15 @@ window.DESKRAWL_KB = {"version":{"game":"1.2.0","gameDate":"2026-12-01","dataDat
         history.push({ step: step + 1, system: sys, dps: curDps, trials: res && res.info ? res.info.trials : null });
         step++;
         yield { frac: step / totalSteps, note: label + ' 完成', dps: curDps, stage: label };
+      }
+    }
+    /* A3 最终收口：上面每个系统只接受「dps 变高」的 patch，所以纯状态修正（摘掉没词条的传奇身份）
+       会在那道门被丢掉。这里对最终台账再扫一遍，保证交出去的解里不存在「有身份、拿不到被动」的装备。
+       摘身份不改 dps（引擎本来就忽略这种身份），只有解锁了 affix 才动——锁了词条就是用户明确说别碰装备。 */
+    if (unlock.indexOf('affix') >= 0 && curCfg && curCfg.gearBuild) {
+      const gb = clone(curCfg.gearBuild);
+      if (stripDeadLegs(gb)) {
+        curCfg = Object.assign({}, curCfg, { gearBuild: gb, legendaries: legsOfBuild(gb, curCfg.classKey) });
       }
     }
     return {
@@ -9032,6 +9100,51 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
      部位不符、职业不符、同部位超上限、卸下件、有身份无词条，全由它决定，不许在这里再写一遍。 */
   function eqLegIdsFromBuild() {
     return E.deriveLegendaries(state.gearBuild, state.classKey);
+  }
+
+  /* A5：哪些槽「挂着传奇身份、却没有随机词条」——这件传奇的被动不生效。
+     判定只在 Engine.gearIssues（engine.js 的派生视图，规则不在这里重写）里做；
+     这里只把它索引成「槽 key → issue」，给装备槽卡片和装备详情共用。
+     引擎缺席 / 抛错 / 返回值不合预期时降级成空表 + 一行 console.warn：
+     一条提示不能把整个装备页弄白，但也不许静默。 */
+  let _gearIssueWarned = false;
+  function gearIssuesSafe() {
+    try {
+      if (!E || typeof E.gearIssues !== 'function') throw new Error('Engine.gearIssues 不存在');
+      const list = E.gearIssues(eqBuild(), state.classKey);
+      if (!Array.isArray(list)) throw new Error('Engine.gearIssues 返回值不是数组');
+      return list;
+    } catch (e) {
+      if (!_gearIssueWarned) {
+        _gearIssueWarned = true;
+        console.warn('[装备提示] Engine.gearIssues 不可用，本次不显示「传奇缺词条」提示', e);
+      }
+      return [];
+    }
+  }
+
+  /* A5 文案：槽卡 title 与详情提示共用，避免两处说法漂移（DESIGN.md §5.1：现状 + 为什么 + 下一步）。
+     语气说明「暂时不生效」而不是报错——这是一条可修的提示，不是坏档。 */
+  const GEAR_ISSUE_WHY = '这件挂着传奇身份，但随机词条是空的 —— 它的传奇被动暂时不生效。';
+  const GEAR_ISSUE_FIX = '补一条词条，或换成不带传奇的这件，二选一即可（改完立刻重算）。';
+
+  /* 槽 key → issue。带 key 的才能落到具体一张卡上；老存档里手写的槽可能没有 key，
+     定位不到就单独 warn 一次，不静默丢。 */
+  let _gearIssueKeylessWarned = false;
+  function gearIssueIndex() {
+    const idx = {};
+    gearIssuesSafe().forEach(x => {
+      if (!x || x.code !== 'leg-without-affix') return;
+      if (!x.key) {
+        if (!_gearIssueKeylessWarned) {
+          _gearIssueKeylessWarned = true;
+          console.warn('[装备提示] 有条「传奇缺词条」的槽没有 key，无法定位到卡片', x);
+        }
+        return;
+      }
+      idx[x.key] = x;
+    });
+    return idx;
   }
 
   /* 幂等同步：任何改完 gearBuild 的路径（含载入存档/分享码/快照）都调它 */
@@ -10465,6 +10578,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const b = eqBuild();
     if (!EQ_DEFS.some(d => d.key === state._equipSlot)) state._equipSlot = 'weapon';
     const sel = state._equipSlot;
+    const issues = gearIssueIndex();
     const c = D.CLASSES[state.classKey] || {};
     let html = EQ_DEFS.map(def => {
       const item = eqItem(def.key) || { slot: def.slot, rarity: b.rarity || 'legendary', main: [], secondary: [] };
@@ -10491,6 +10605,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       return `<button type="button" class="eq-slot${sel === def.key ? ' on' : ''}${wornOn ? '' : ' off'}" data-eq-key="${def.key}" data-rar="${wornOn ? rar : ''}">
         <span class="es-top"><span class="es-slot">${legEsc(def.name)}</span><span class="es-il">${!wornOn ? '—' : (def.key === 'back' ? '—' : (item.ilvl || b.ilvl || 700))}</span></span>
         <span class="es-name">${legEsc(name)}</span>
+        ${issues[def.key] ? `<span class="es-issue" data-issue="${legEsc(issues[def.key].code)}" title="${legEsc(GEAR_ISSUE_WHY + GEAR_ISSUE_FIX)}">传奇被动未生效</span>` : ''}
         <span class="es-aff">${affix}</span>
         ${legItem ? '<span class="es-badge">传奇</span>' : ''}
       </button>`;
@@ -10544,6 +10659,19 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     if (contrib != null) hint += ' · 这一件 ' + fmtPct(contrib, 1) + ' 秒伤';
     else if (state._eqContribErr) hint += ' · 本件收益试算失败';
     txt('#eqDetailHint', hint);
+    /* A5：有传奇身份但缺词条 ⇒ 这件传奇的被动不生效。
+       放在页头（不是某个子页签里），切到「换传奇 / 宝石」页签时提示也还在；
+       颜色只用 warn token，不用错误红——这是可修的提示，不是坏档。 */
+    const issueBox = $('#eqDetailIssue');
+    if (issueBox) {
+      const issue = gearIssueIndex()[key] || null;
+      const issueLeg = issue ? legById(issue.leg) : null;
+      issueBox.classList.toggle('on', !!issue);
+      issueBox.innerHTML = issue
+        ? '<b>' + legEsc((issueLeg && issueLeg.name) || '这件传奇') + '的被动暂时不生效</b><br>'
+          + GEAR_ISSUE_WHY + '<br>' + GEAR_ISSUE_FIX
+        : '';
+    }
     setEqPane(state._eqPane || 'affix');
     if (wornOff) {
       const box = $('#eqp-affix');

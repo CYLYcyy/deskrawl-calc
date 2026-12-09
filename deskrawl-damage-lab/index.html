@@ -19,6 +19,8 @@ select,input,button{color-scheme:dark}
   --line:#2b2318; --line2:#3a2f1f; --gold:#c9a24d; --gold2:#e8cd8a; --gold3:#8a6d33;
   --text:#e9e2d4; --muted:#8f8474; --dim:#655c4e;
   --red:#d24b34; --red2:#f26a4d; --green:#6d9b6f; --blue:#5f8fc4; --purple:#a97bd4;
+  /* DESIGN.md §3.2 已定的语义 token（A5 起用到；不是新颜色，值照抄规范表） */
+  --warn:#d9a05a; --warn-wash:rgba(217,160,90,.12);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -793,6 +795,14 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .eq-totals span{display:flex;flex-direction:column;gap:1px;font-size:9px;letter-spacing:1px;color:#6d6353}
 .eq-totals b{color:var(--gold2);font-weight:600;font-variant-numeric:tabular-nums;margin:0;font-size:14px;line-height:1.25}
 .eq-totals .dim{font-size:9.5px;color:var(--dim);grid-column:1/-1;letter-spacing:.2px;align-items:flex-end}
+
+/* ---- A5：传奇缺词条（warn 语义，不是错误红；槽卡与详情共用 --warn / --warn-wash） ---- */
+.eq-slot .es-issue{align-self:flex-start;margin-top:3px;padding:0 5px;border:1px solid var(--warn);
+  background:var(--warn-wash);color:var(--warn);font-size:11px;line-height:1.5;letter-spacing:.3px}
+.eqissue{display:none;margin-bottom:12px;padding:9px 12px;border:1px solid var(--line2);border-left:3px solid var(--warn);
+  background:var(--warn-wash);font-size:11px;line-height:1.75;color:var(--text)}
+.eqissue.on{display:block}
+.eqissue b{display:block;margin-bottom:2px;font-size:12px;font-weight:600;color:var(--warn)}
 
 .eqdtabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:12px}
 .eqdtabs button{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-family:inherit;font-size:11px;padding:6px 12px;cursor:pointer;transition:.14s}
@@ -1587,6 +1597,7 @@ tr:hover td{background:rgba(201,162,77,.045)}
         <div class="panel eq-detail">
           <div class="ph"><h3 id="eqDetailTitle">—</h3><div class="hint" id="eqDetailHint">—</div></div>
           <div class="pb">
+            <div class="eqissue" id="eqDetailIssue" role="status"></div>
             <div class="eqdtabs" id="eqDetailTabs">
               <button type="button" data-eqp="affix" class="on">词条</button>
               <button type="button" data-eqp="legend">换传奇</button>

@@ -610,6 +610,51 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     return E.deriveLegendaries(state.gearBuild, state.classKey);
   }
 
+  /* A5：哪些槽「挂着传奇身份、却没有随机词条」——这件传奇的被动不生效。
+     判定只在 Engine.gearIssues（engine.js 的派生视图，规则不在这里重写）里做；
+     这里只把它索引成「槽 key → issue」，给装备槽卡片和装备详情共用。
+     引擎缺席 / 抛错 / 返回值不合预期时降级成空表 + 一行 console.warn：
+     一条提示不能把整个装备页弄白，但也不许静默。 */
+  let _gearIssueWarned = false;
+  function gearIssuesSafe() {
+    try {
+      if (!E || typeof E.gearIssues !== 'function') throw new Error('Engine.gearIssues 不存在');
+      const list = E.gearIssues(eqBuild(), state.classKey);
+      if (!Array.isArray(list)) throw new Error('Engine.gearIssues 返回值不是数组');
+      return list;
+    } catch (e) {
+      if (!_gearIssueWarned) {
+        _gearIssueWarned = true;
+        console.warn('[装备提示] Engine.gearIssues 不可用，本次不显示「传奇缺词条」提示', e);
+      }
+      return [];
+    }
+  }
+
+  /* A5 文案：槽卡 title 与详情提示共用，避免两处说法漂移（DESIGN.md §5.1：现状 + 为什么 + 下一步）。
+     语气说明「暂时不生效」而不是报错——这是一条可修的提示，不是坏档。 */
+  const GEAR_ISSUE_WHY = '这件挂着传奇身份，但随机词条是空的 —— 它的传奇被动暂时不生效。';
+  const GEAR_ISSUE_FIX = '补一条词条，或换成不带传奇的这件，二选一即可（改完立刻重算）。';
+
+  /* 槽 key → issue。带 key 的才能落到具体一张卡上；老存档里手写的槽可能没有 key，
+     定位不到就单独 warn 一次，不静默丢。 */
+  let _gearIssueKeylessWarned = false;
+  function gearIssueIndex() {
+    const idx = {};
+    gearIssuesSafe().forEach(x => {
+      if (!x || x.code !== 'leg-without-affix') return;
+      if (!x.key) {
+        if (!_gearIssueKeylessWarned) {
+          _gearIssueKeylessWarned = true;
+          console.warn('[装备提示] 有条「传奇缺词条」的槽没有 key，无法定位到卡片', x);
+        }
+        return;
+      }
+      idx[x.key] = x;
+    });
+    return idx;
+  }
+
   /* 幂等同步：任何改完 gearBuild 的路径（含载入存档/分享码/快照）都调它 */
   function eqSyncLegs() {
     const ids = eqLegIdsFromBuild();
@@ -2041,6 +2086,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const b = eqBuild();
     if (!EQ_DEFS.some(d => d.key === state._equipSlot)) state._equipSlot = 'weapon';
     const sel = state._equipSlot;
+    const issues = gearIssueIndex();
     const c = D.CLASSES[state.classKey] || {};
     let html = EQ_DEFS.map(def => {
       const item = eqItem(def.key) || { slot: def.slot, rarity: b.rarity || 'legendary', main: [], secondary: [] };
@@ -2067,6 +2113,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       return `<button type="button" class="eq-slot${sel === def.key ? ' on' : ''}${wornOn ? '' : ' off'}" data-eq-key="${def.key}" data-rar="${wornOn ? rar : ''}">
         <span class="es-top"><span class="es-slot">${legEsc(def.name)}</span><span class="es-il">${!wornOn ? '—' : (def.key === 'back' ? '—' : (item.ilvl || b.ilvl || 700))}</span></span>
         <span class="es-name">${legEsc(name)}</span>
+        ${issues[def.key] ? `<span class="es-issue" data-issue="${legEsc(issues[def.key].code)}" title="${legEsc(GEAR_ISSUE_WHY + GEAR_ISSUE_FIX)}">传奇被动未生效</span>` : ''}
         <span class="es-aff">${affix}</span>
         ${legItem ? '<span class="es-badge">传奇</span>' : ''}
       </button>`;
@@ -2120,6 +2167,19 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     if (contrib != null) hint += ' · 这一件 ' + fmtPct(contrib, 1) + ' 秒伤';
     else if (state._eqContribErr) hint += ' · 本件收益试算失败';
     txt('#eqDetailHint', hint);
+    /* A5：有传奇身份但缺词条 ⇒ 这件传奇的被动不生效。
+       放在页头（不是某个子页签里），切到「换传奇 / 宝石」页签时提示也还在；
+       颜色只用 warn token，不用错误红——这是可修的提示，不是坏档。 */
+    const issueBox = $('#eqDetailIssue');
+    if (issueBox) {
+      const issue = gearIssueIndex()[key] || null;
+      const issueLeg = issue ? legById(issue.leg) : null;
+      issueBox.classList.toggle('on', !!issue);
+      issueBox.innerHTML = issue
+        ? '<b>' + legEsc((issueLeg && issueLeg.name) || '这件传奇') + '的被动暂时不生效</b><br>'
+          + GEAR_ISSUE_WHY + '<br>' + GEAR_ISSUE_FIX
+        : '';
+    }
     setEqPane(state._eqPane || 'affix');
     if (wornOff) {
       const box = $('#eqp-affix');
