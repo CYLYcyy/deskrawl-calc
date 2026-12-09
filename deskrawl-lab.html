@@ -21,6 +21,9 @@ select,input,button{color-scheme:dark}
   --red:#d24b34; --red2:#f26a4d; --green:#6d9b6f; --blue:#5f8fc4; --purple:#a97bd4;
   /* DESIGN.md §3.2 已定的语义 token（A5 起用到；不是新颜色，值照抄规范表） */
   --warn:#d9a05a; --warn-wash:rgba(217,160,90,.12);
+  /* DESIGN.md §3.1 字号 8 档：全站 font-size 只允许引用这 8 个 token，不写 px、不写半像素 */
+  --fs-caption:11px; --fs-small:12px; --fs-body:13px; --fs-subtitle:15px;
+  --fs-title:20px; --fs-heading:28px; --fs-display:44px; --fs-hero:64px;
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
@@ -31,7 +34,7 @@ body{
     linear-gradient(180deg,#0a0907 0%, #080706 40%, #060504 100%);
   color:var(--text);
   font-family:"Noto Sans SC","PingFang SC","Microsoft YaHei",-apple-system,sans-serif;
-  font-size:13px; line-height:1.6; min-height:100vh;
+  font-size:var(--fs-body); line-height:1.6; min-height:100vh;
 }
 body::before{
   content:"";position:fixed;inset:0;pointer-events:none;opacity:.28;z-index:0;
@@ -47,19 +50,19 @@ header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,rgba(8
 .hd{max-width:1560px;margin:0 auto;padding:0 22px;height:68px;display:flex;align-items:center;gap:22px}
 .brand{display:flex;align-items:center;gap:12px;min-width:300px}
 .brand .mark{width:37px;height:37px;flex:0 0 37px}
-.brand h1{font-size:16px;letter-spacing:3px;font-weight:600;color:var(--gold2)}
-.brand .sub{font-size:10px;letter-spacing:2.6px;color:var(--dim);text-transform:uppercase}
-.ver{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:11px;color:var(--muted)}
+.brand h1{font-size:var(--fs-subtitle);letter-spacing:3px;font-weight:600;color:var(--gold2)}
+.brand .sub{font-size:var(--fs-caption);letter-spacing:2.6px;color:var(--dim);text-transform:uppercase}
+.ver{margin-left:auto;display:flex;align-items:center;gap:14px;font-size:var(--fs-small);color:var(--muted)}
 .ver .dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green)}
 .ver b{color:var(--gold2);font-weight:500}
 .hdstat{display:flex;align-items:baseline;gap:10px;padding:0 4px 0 24px;margin-left:8px;border-left:1px solid var(--line)}
-.hdstat .hs-k{font-size:10px;letter-spacing:1.4px;color:var(--dim)}
-.hdstat .hs-cls{font-size:13px;color:var(--text);letter-spacing:1px}
-.hdstat .hs-dps{font-size:19px;color:var(--gold2);letter-spacing:.5px;padding:0 4px}
+.hdstat .hs-k{font-size:var(--fs-caption);letter-spacing:1.4px;color:var(--dim)}
+.hdstat .hs-cls{font-size:var(--fs-body);color:var(--text);letter-spacing:1px}
+.hdstat .hs-dps{font-size:var(--fs-title);color:var(--gold2);letter-spacing:.5px;padding:0 4px}
 .hbtn{display:inline-flex;align-items:center;gap:6px;background:rgba(201,162,77,.08);border:1px solid var(--gold3);color:var(--gold2);
-  font-family:inherit;font-size:11.5px;letter-spacing:1px;padding:6px 12px;cursor:pointer;transition:.16s}
+  font-family:inherit;font-size:var(--fs-small);letter-spacing:1px;padding:6px 12px;cursor:pointer;transition:.16s}
 .hbtn:hover{background:rgba(201,162,77,.16);border-color:var(--gold)}
-.savepill{font-size:10px;letter-spacing:.6px;padding:2px 8px;border:1px solid var(--line2);color:var(--dim)}
+.savepill{font-size:var(--fs-caption);letter-spacing:.6px;padding:2px 8px;border:1px solid var(--line2);color:var(--dim)}
 .savepill.dirty{color:var(--gold2);border-color:var(--gold3)}
 .savepill.ok{color:#8fb28f;border-color:#38513a}
 nav{max-width:1560px;margin:0 auto;padding:0 22px;display:flex;gap:20px;overflow-x:auto;position:relative}
@@ -68,16 +71,16 @@ nav{max-width:1560px;margin:0 auto;padding:0 22px;display:flex;gap:20px;overflow
 @media(max-width:1100px){
   .navscrollhint{display:block;position:absolute;right:0;top:0;bottom:0;width:46px;pointer-events:none;z-index:2;
     background:linear-gradient(90deg,transparent,var(--bg) 62%);
-    color:var(--gold2);font-size:14px;letter-spacing:1px;text-align:right;padding-right:6px;line-height:44px;
+    color:var(--gold2);font-size:var(--fs-subtitle);letter-spacing:1px;text-align:right;padding-right:6px;line-height:44px;
     transition:opacity .2s}
   .navscrollhint.off{opacity:0}
 }
 .navgroup{display:flex;align-items:stretch;gap:2px;position:relative}
 .navgroup+.navgroup{padding-left:20px}
 .navgroup+.navgroup::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--line)}
-.nglabel{font-size:9px;letter-spacing:2px;color:#4c4438;align-self:center;padding-right:8px;text-transform:uppercase}
+.nglabel{font-size:var(--fs-caption);letter-spacing:2px;color:#4c4438;align-self:center;padding-right:8px;text-transform:uppercase}
 nav button{
-  background:none;border:none;color:var(--muted);padding:12px 14px;font-size:12.5px;letter-spacing:1.2px;
+  background:none;border:none;color:var(--muted);padding:12px 14px;font-size:var(--fs-small);letter-spacing:1.2px;
   cursor:pointer;position:relative;font-family:inherit;white-space:nowrap;transition:.18s
 }
 nav button:hover{color:var(--text)}
@@ -90,13 +93,13 @@ main{padding-top:22px}
 
 /* ---------- page head ---------- */
 .pagehead{display:flex;align-items:flex-end;gap:16px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.pagehead h2{font-size:17px;letter-spacing:3px;font-weight:600;color:var(--gold2)}
-.pagehead .desc{font-size:11.5px;color:var(--dim);letter-spacing:.4px;margin-bottom:2px}
-.pagehead .aside{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted)}
+.pagehead h2{font-size:var(--fs-heading);letter-spacing:3px;font-weight:600;color:var(--gold2)}
+.pagehead .desc{font-size:var(--fs-small);color:var(--dim);letter-spacing:.4px;margin-bottom:2px}
+.pagehead .aside{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:var(--fs-small);color:var(--muted)}
 .pagehead .aside b{color:var(--gold2);font-weight:500}
 .kv{display:inline-flex;align-items:baseline;gap:5px}
-.kv .k{font-size:10px;color:var(--dim);letter-spacing:1px}
-.kv .v{font-size:13px;color:var(--text)}
+.kv .k{font-size:var(--fs-caption);color:var(--dim);letter-spacing:1px}
+.kv .v{font-size:var(--fs-body);color:var(--text)}
 
 /* ---------- drawer / toast / error bar ---------- */
 .scrim{position:fixed;inset:0;background:rgba(4,3,2,.62);backdrop-filter:blur(2px);z-index:80;opacity:0;pointer-events:none;transition:.2s}
@@ -108,31 +111,31 @@ main{padding-top:22px}
 /* 证据台账是长篇对账表（每条 4~5 行 + 登记表），420px 会把中文挤成窄条；桌面端加宽到 600px，窄屏仍按 92vw */
 .drawer.wide{width:600px}
 .drawer .dh{display:flex;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
-.drawer .dh h3{font-size:12px;letter-spacing:2.4px;color:var(--gold2);text-transform:uppercase;font-weight:600}
-.drawer .dh .x{margin-left:auto;background:none;border:1px solid var(--line2);color:var(--muted);width:26px;height:26px;cursor:pointer;font-size:15px;line-height:1;font-family:inherit}
+.drawer .dh h3{font-size:var(--fs-small);letter-spacing:2.4px;color:var(--gold2);text-transform:uppercase;font-weight:600}
+.drawer .dh .x{margin-left:auto;background:none;border:1px solid var(--line2);color:var(--muted);width:26px;height:26px;cursor:pointer;font-size:var(--fs-subtitle);line-height:1;font-family:inherit}
 .drawer .dh .x:hover{color:var(--text);border-color:var(--gold3)}
 .drawer .db{padding:16px 18px;overflow:auto;flex:1}
 .savebox{display:flex;gap:8px;margin-bottom:10px}
 .savebox input{flex:1;min-width:0}
-.btn{background:#1b1610;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:11.5px;letter-spacing:.8px;padding:7px 12px;cursor:pointer;transition:.16s;white-space:nowrap}
+.btn{background:#1b1610;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:var(--fs-small);letter-spacing:.8px;padding:7px 12px;cursor:pointer;transition:.16s;white-space:nowrap}
 .btn:hover{border-color:var(--gold3);color:var(--gold2)}
 .btn.gold{border-color:var(--gold3);color:var(--gold2);background:rgba(201,162,77,.1)}
 .btn.gold:hover{background:rgba(201,162,77,.2)}
 .btn.ghost{background:none;color:var(--muted)}
 .btn.ghost:hover{color:var(--text)}
 .quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.dhint{font-size:11px;line-height:1.8;color:#8a8070;letter-spacing:.2px}
+.dhint{font-size:var(--fs-small);line-height:1.8;color:#8a8070;letter-spacing:.2px}
 .savelist{display:grid;gap:8px;margin:14px 0}
 .saveitem{border:1px solid var(--line);background:#0f0d0a;padding:10px 12px;position:relative;cursor:pointer;transition:.16s}
 .saveitem:hover{border-color:var(--line2);background:#141009}
 .saveitem.on{border-color:var(--gold3);background:#1a140d}
 .saveitem .t{display:flex;align-items:baseline;gap:8px}
-.saveitem .nm{font-size:12.5px;color:var(--text);font-weight:500}
-.saveitem .badge{font-size:9px;letter-spacing:.8px;padding:0 5px;border:1px solid var(--line2);color:var(--dim)}
+.saveitem .nm{font-size:var(--fs-small);color:var(--text);font-weight:500}
+.saveitem .badge{font-size:var(--fs-caption);letter-spacing:.8px;padding:0 5px;border:1px solid var(--line2);color:var(--dim)}
 .saveitem .badge.warn{color:#d9a05a;border-color:#5a4324}
-.saveitem .m{display:flex;gap:10px;align-items:baseline;justify-content:space-between;margin-top:5px;font-size:10.5px;color:var(--dim)}
+.saveitem .m{display:flex;gap:10px;align-items:baseline;justify-content:space-between;margin-top:5px;font-size:var(--fs-caption);color:var(--dim)}
 .saveitem .m b{color:var(--gold2);font-weight:500}
-.saveitem .m .fp{flex:1;min-width:0;color:var(--muted);font-size:10px;line-height:1.5;overflow-wrap:anywhere}
+.saveitem .m .fp{flex:1;min-width:0;color:var(--muted);font-size:var(--fs-caption);line-height:1.5;overflow-wrap:anywhere}
 /* 构筑方案：板块卡片 */
 .builder-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}
 .bcard{border:1px solid var(--line);background:#100e0a;padding:12px 13px;position:relative;transition:.16s}
@@ -141,36 +144,36 @@ main{padding-top:22px}
 .bcard .bh{display:flex;align-items:center;gap:8px;margin-bottom:9px}
 .bcard .bh .ic{width:26px;height:26px;flex:none;display:grid;place-items:center;border:1px solid var(--line2);background:#0a0806;color:var(--gold2)}
 .bcard .bh .ic svg{width:16px;height:16px}
-.bcard .bh h4{font-size:12.5px;font-weight:600;color:var(--text);margin:0;flex:1}
-.bcard .bh .cnt{font-size:9.5px;color:var(--dim)}
-.bcard .cur{font-size:10.5px;color:var(--muted);margin-bottom:7px;min-height:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bcard .bh h4{font-size:var(--fs-small);font-weight:600;color:var(--text);margin:0;flex:1}
+.bcard .bh .cnt{font-size:var(--fs-caption);color:var(--dim)}
+.bcard .cur{font-size:var(--fs-caption);color:var(--muted);margin-bottom:7px;min-height:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bcard .bchips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:8px;min-height:20px;align-content:flex-start}
-.bcard .bchip{font-size:10px;line-height:1.5;padding:2px 8px 2px 7px;background:#0f0c08;border:1px solid #4a3c26;color:#b6a68a;cursor:pointer;font-family:inherit;transition:.14s;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative}
-.bcard .bchip::before{content:'◇';font-size:8px;margin-right:4px;opacity:.7}
+.bcard .bchip{font-size:var(--fs-caption);line-height:1.5;padding:2px 8px 2px 7px;background:#0f0c08;border:1px solid #4a3c26;color:#b6a68a;cursor:pointer;font-family:inherit;transition:.14s;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative}
+.bcard .bchip::before{content:'◇';font-size:var(--fs-caption);margin-right:4px;opacity:.7}
 .bcard .bchip.on::before{content:'◆'}
 .bcard .bchip:hover{color:var(--gold2);border-color:var(--gold3);background:#161009}
 .bcard .bchip.on{color:#1a1408;background:var(--gold2);border-color:var(--gold2);font-weight:600}
 .bcard .bops{display:flex;gap:5px}
-.bcard .bops button{flex:1;font-size:10px;padding:4px 6px;background:#0a0806;border:1px solid var(--line2);color:var(--muted);cursor:pointer;font-family:inherit;transition:.14s}
+.bcard .bops button{flex:1;font-size:var(--fs-caption);padding:4px 6px;background:#0a0806;border:1px solid var(--line2);color:var(--muted);cursor:pointer;font-family:inherit;transition:.14s}
 .bcard .bops button:hover{color:var(--gold2);border-color:var(--gold3)}
 .bcard .bops button.del{flex:none;padding:4px 8px}
 .bcard .bops button.del:hover{color:var(--red2);border-color:#7a3226}
 .saveitem .ops{position:absolute;top:8px;right:8px;display:flex;gap:4px;opacity:.3;transition:.14s}
 .saveitem:hover .ops{opacity:1}
-.saveitem .ops button{background:#0a0806;border:1px solid var(--line2);color:var(--muted);font-size:10px;padding:2px 6px;cursor:pointer;font-family:inherit}
+.saveitem .ops button{background:#0a0806;border:1px solid var(--line2);color:var(--muted);font-size:var(--fs-caption);padding:2px 6px;cursor:pointer;font-family:inherit}
 .saveitem .ops button:hover{color:var(--gold2);border-color:var(--gold3)}
 .saveitem .ops button.del:hover{color:var(--red2);border-color:#7a3226}
-.empty{font-size:11.5px;color:var(--dim);text-align:center;padding:28px 10px;border:1px dashed var(--line);line-height:1.9}
+.empty{font-size:var(--fs-small);color:var(--dim);text-align:center;padding:28px 10px;border:1px dashed var(--line);line-height:1.9}
 
 #toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);z-index:120;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
-#toast div{background:#1c1710;border:1px solid var(--gold3);color:var(--gold2);font-size:11.5px;letter-spacing:.5px;padding:8px 16px;opacity:0;transform:translateY(8px);transition:.22s}
+#toast div{background:#1c1710;border:1px solid var(--gold3);color:var(--gold2);font-size:var(--fs-small);letter-spacing:.5px;padding:8px 16px;opacity:0;transform:translateY(8px);transition:.22s}
 #toast div.on{opacity:1;transform:none}
 #toast div.err{border-color:#7a3226;color:var(--red2);background:#1d100c}
 .errbar{position:sticky;top:0;z-index:70;display:none;align-items:flex-start;gap:10px;padding:10px 16px;background:#1d100c;
-  border:1px solid #7a3226;color:#f0b7a8;font-size:11.5px;line-height:1.6;margin-bottom:14px}
+  border:1px solid #7a3226;color:#f0b7a8;font-size:var(--fs-small);line-height:1.6;margin-bottom:14px}
 .errbar.on{display:flex}
 .errbar b{color:var(--red2)}
-.errbar .x{margin-left:auto;background:none;border:1px solid #7a3226;color:#f0b7a8;cursor:pointer;font-family:inherit;font-size:11px;padding:2px 8px}
+.errbar .x{margin-left:auto;background:none;border:1px solid #7a3226;color:#f0b7a8;cursor:pointer;font-family:inherit;font-size:var(--fs-small);padding:2px 8px}
 
 /* ---------- shared ---------- */
 .panel{background:linear-gradient(180deg,rgba(23,19,16,.92),rgba(15,12,10,.92));border:1px solid var(--line);position:relative}
@@ -178,8 +181,8 @@ main{padding-top:22px}
 .panel::before{left:-1px;top:-1px;border-right:0;border-bottom:0}
 .panel::after{right:-1px;bottom:-1px;border-left:0;border-top:0}
 .ph{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
-.ph h3{font-size:12px;letter-spacing:2.4px;font-weight:600;color:var(--gold2);text-transform:uppercase}
-.ph .hint{font-size:10.5px;color:var(--dim);letter-spacing:.5px;margin-left:auto}
+.ph h3{font-size:var(--fs-small);letter-spacing:2.4px;font-weight:600;color:var(--gold2);text-transform:uppercase}
+.ph .hint{font-size:var(--fs-caption);color:var(--dim);letter-spacing:.5px;margin-left:auto}
 .pb{padding:16px}
 .gold{color:var(--gold2)} .muted{color:var(--muted)} .dim{color:var(--dim)}
 .red{color:var(--red2)} .green{color:var(--green)}
@@ -191,49 +194,49 @@ main{padding-top:22px}
 .hero{display:grid;grid-template-columns:1.35fr 1fr;gap:18px;margin-bottom:18px}
 .dpsbox{padding:22px 24px 20px;position:relative;overflow:hidden;display:flex;flex-direction:column}
 .dpsbox::after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;background:radial-gradient(circle,rgba(210,75,52,.18),transparent 65%)}
-.dpslabel{font-size:11px;letter-spacing:3px;color:var(--muted)}
-.dpsvalue{font-size:64px;line-height:1.02;color:#f4e3bd;text-shadow:0 0 26px rgba(230,160,80,.22);margin:2px 0 0}
-.dpsvalue small{font-size:14px;letter-spacing:2px;color:var(--dim);margin-left:8px}
+.dpslabel{font-size:var(--fs-small);letter-spacing:3px;color:var(--muted)}
+.dpsvalue{font-size:var(--fs-hero);line-height:1.02;color:#f4e3bd;text-shadow:0 0 26px rgba(230,160,80,.22);margin:2px 0 0}
+.dpsvalue small{font-size:var(--fs-subtitle);letter-spacing:2px;color:var(--dim);margin-left:8px}
 .dpsrow{display:flex;gap:26px;margin-top:auto;padding-top:18px;flex-wrap:wrap}
-.dpsrow .k{font-size:10.5px;color:var(--dim);letter-spacing:1px}
-.dpsrow .v{font-size:17px;color:var(--gold2)}
+.dpsrow .k{font-size:var(--fs-caption);color:var(--dim);letter-spacing:1px}
+.dpsrow .v{font-size:var(--fs-title);color:var(--gold2)}
 .dpsrow .v.red{color:var(--red2)}
 .classline{display:flex;align-items:center;gap:12px;margin-bottom:10px}
-.classline .nm{font-size:19px;letter-spacing:2px;color:var(--text)}
-.classline .tg{font-size:11px;color:var(--dim);letter-spacing:1px}
+.classline .nm{font-size:var(--fs-title);letter-spacing:2px;color:var(--text)}
+.classline .tg{font-size:var(--fs-small);color:var(--dim);letter-spacing:1px}
 .crest{width:44px;height:44px;border:1px solid var(--line2);display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(201,162,77,.12),transparent 70%)}
 .crest svg{width:26px;height:26px}
 
 .metrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)}
 .metric{background:var(--panel);padding:14px 16px}
-.metric .k{font-size:10.5px;color:var(--dim);letter-spacing:1.4px}
-.metric .v{font-size:23px;color:var(--text);margin-top:2px}
-.metric .v span{font-size:11px;color:var(--dim);margin-left:4px}
+.metric .k{font-size:var(--fs-caption);color:var(--dim);letter-spacing:1.4px}
+.metric .v{font-size:var(--fs-heading);color:var(--text);margin-top:2px}
+.metric .v span{font-size:var(--fs-small);color:var(--dim);margin-left:4px}
 
 /* charts */
 .chartwrap{position:relative}
 canvas{display:block;width:100%}
 .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}
 .legend i{display:inline-block;width:8px;height:8px;margin-right:6px;vertical-align:1px}
-.legend span{font-size:11px;color:var(--muted)}
+.legend span{font-size:var(--fs-small);color:var(--muted)}
 
 /* composition */
 .compbar{display:flex;height:14px;border:1px solid var(--line);background:#0a0908;margin:4px 0 14px;overflow:hidden}
 .compbar div{height:100%;transition:width .4s}
 .complist{display:grid;gap:7px}
-.comprow{display:grid;grid-template-columns:1fr 64px 52px;gap:8px;align-items:center;font-size:12px}
+.comprow{display:grid;grid-template-columns:1fr 64px 52px;gap:8px;align-items:center;font-size:var(--fs-small)}
 .comprow .nm{display:flex;align-items:center;gap:8px;color:var(--text)}
 .comprow .bar{height:4px;background:#1c1712;position:relative}
 .comprow .bar i{position:absolute;left:0;top:0;bottom:0;background:var(--gold)}
-.comprow .pc{text-align:right;color:var(--muted);font-size:11px}
+.comprow .pc{text-align:right;color:var(--muted);font-size:var(--fs-small)}
 
 /* table */
-table{width:100%;border-collapse:collapse;font-size:12px}
-th{text-align:left;font-weight:500;color:var(--dim);font-size:10.5px;letter-spacing:1.2px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:var(--fs-small)}
+th{text-align:left;font-weight:500;color:var(--dim);font-size:var(--fs-caption);letter-spacing:1.2px;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:9px 10px;border-bottom:1px solid rgba(43,35,24,.55);vertical-align:middle}
 tr:hover td{background:rgba(201,162,77,.035)}
 td.r,th.r{text-align:right}
-.tag{display:inline-block;font-size:9.5px;letter-spacing:1px;padding:1px 6px;border:1px solid var(--line2);color:var(--muted);margin-left:6px;vertical-align:1px}
+.tag{display:inline-block;font-size:var(--fs-caption);letter-spacing:1px;padding:1px 6px;border:1px solid var(--line2);color:var(--muted);margin-left:6px;vertical-align:1px}
 .tag.b{color:#d9a05a;border-color:#5a4324}
 .tag.s{color:#8fb28f;border-color:#38513a}
 .tag.sp{color:#a9a2d6;border-color:#453f63}
@@ -241,17 +244,17 @@ td.r,th.r{text-align:right}
 /* controls */
 .field{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed rgba(43,35,24,.7)}
 .field:last-child{border-bottom:0}
-.field label{font-size:11.5px;color:var(--muted);letter-spacing:.4px}
+.field label{font-size:var(--fs-small);color:var(--muted);letter-spacing:.4px}
 .field .val{display:flex;align-items:center;gap:6px}
 .fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
 .fieldgrid>.field:nth-last-child(-n+2){border-bottom:0}
 .fgrid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px 12px;padding:10px 0 4px}
 .fitem{grid-column:span 2}
 .fitem.wide{grid-column:span 3}
-.fitem{display:flex;flex-direction:column;gap:5px;font-size:10.5px;color:var(--muted);letter-spacing:.3px;min-width:0}
+.fitem{display:flex;flex-direction:column;gap:5px;font-size:var(--fs-caption);color:var(--muted);letter-spacing:.3px;min-width:0}
 .fitem>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fitem input,.fitem select{width:100%;max-width:none;text-align:left;background:#0b0906;border:1px solid var(--line);color:var(--text);
-  font-family:inherit;font-size:12px;padding:5px 7px;outline:none}
+  font-family:inherit;font-size:var(--fs-small);padding:5px 7px;outline:none}
 .fitem input:focus,.fitem select:focus{border-color:var(--gold3)}
 .fitem .pair{display:flex;gap:4px}
 .fitem .pair select{flex:1;min-width:0;max-width:92px}
@@ -262,16 +265,16 @@ td.r,th.r{text-align:right}
   padding:8px 14px;text-align:left;transition:.15s;min-width:132px}
 .encbtn:hover{border-color:var(--line2);background:#161110}
 .encbtn.on{border-color:var(--gold3);background:rgba(201,162,77,.09);color:var(--gold2)}
-.encbtn b{display:block;font-size:12px;font-weight:500;letter-spacing:.6px}
-.encbtn span{display:block;font-size:9.5px;color:var(--dim);margin-top:2px;letter-spacing:.4px}
+.encbtn b{display:block;font-size:var(--fs-small);font-weight:500;letter-spacing:.6px}
+.encbtn span{display:block;font-size:var(--fs-caption);color:var(--dim);margin-top:2px;letter-spacing:.4px}
 .encbtn.on span{color:#a08d68}
-.encnote{font-size:11px;line-height:1.8;color:#8a8070;border-left:2px solid var(--line2);padding-left:12px}
-.fwhy{display:block;font-style:normal;font-size:9.5px;line-height:1.5;color:#6f6656;margin-top:1px;min-height:14px}
+.encnote{font-size:var(--fs-small);line-height:1.8;color:#8a8070;border-left:2px solid var(--line2);padding-left:12px}
+.fwhy{display:block;font-style:normal;font-size:var(--fs-caption);line-height:1.5;color:#6f6656;margin-top:1px;min-height:17px}
 .calibrow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .calibcard{border:1px solid var(--line);background:#0e0c09;padding:12px 14px}
-.calibcard b{font-size:12.5px;letter-spacing:.8px;display:block;margin-bottom:6px}
-.calibcard p{font-size:11px;line-height:1.85;color:#a2988a;margin-bottom:6px}
-.calibcard span{font-size:10.5px}
+.calibcard b{font-size:var(--fs-small);letter-spacing:.8px;display:block;margin-bottom:6px}
+.calibcard p{font-size:var(--fs-small);line-height:1.85;color:#a2988a;margin-bottom:6px}
+.calibcard span{font-size:var(--fs-caption)}
 @media(max-width:1180px){.hdstat{display:none}}
 @media(max-width:960px){
   .grid2{grid-template-columns:1fr!important}
@@ -281,24 +284,24 @@ td.r,th.r{text-align:right}
   .pagehead{flex-wrap:wrap;gap:8px}
   .pagehead .aside{margin-left:0;width:100%}
 }
-.grouphead{font-size:9.5px;letter-spacing:2px;color:#5b5142;text-transform:uppercase;padding:14px 0 6px;border-bottom:1px solid var(--line)}
+.grouphead{font-size:var(--fs-caption);letter-spacing:2px;color:#5b5142;text-transform:uppercase;padding:14px 0 6px;border-bottom:1px solid var(--line)}
 .grouphead:first-child{padding-top:2px}
 input[type=number],select{
-  background:#0c0a08;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:12px;
+  background:#0c0a08;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:var(--fs-small);
   padding:5px 8px;outline:none;transition:.15s
 }
 input[type=number]{width:78px;text-align:right;font-variant-numeric:tabular-nums}
 input:focus,select:focus{border-color:var(--gold3);box-shadow:0 0 0 2px rgba(201,162,77,.08)}
 input[type=range]{-webkit-appearance:none;width:100%;height:3px;background:#241d15;outline:none}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;border-radius:50%;background:var(--gold);border:2px solid #0a0806;cursor:pointer}
-.switchrow{display:flex;gap:8px;align-items:center;font-size:11.5px;color:var(--text);cursor:pointer;padding:7px 9px;background:#0f0d0a;border:1px solid #2b2318}
+.switchrow{display:flex;gap:8px;align-items:center;font-size:var(--fs-small);color:var(--text);cursor:pointer;padding:7px 9px;background:#0f0d0a;border:1px solid #2b2318}
 .switchrow input{accent-color:#c9a24d;margin:0}
-.star{font-size:12px;color:#332a1e;line-height:1}
+.star{font-size:var(--fs-small);color:#332a1e;line-height:1}
 .star.on{color:var(--gold)}
 select{cursor:pointer;max-width:220px}
 select option{background:#12100d}
 
-.btn{background:linear-gradient(180deg,#241c12,#191410);border:1px solid #4a3a20;color:var(--gold2);font-family:inherit;font-size:11.5px;letter-spacing:1.2px;padding:7px 13px;cursor:pointer;transition:.16s}
+.btn{background:linear-gradient(180deg,#241c12,#191410);border:1px solid #4a3a20;color:var(--gold2);font-family:inherit;font-size:var(--fs-small);letter-spacing:1.2px;padding:7px 13px;cursor:pointer;transition:.16s}
 .btn:hover{border-color:var(--gold);background:linear-gradient(180deg,#2e2416,#1d1712)}
 .btn.primary{background:linear-gradient(180deg,#7a2a1c,#4d1a12);border-color:#9a4229;color:#f3c9a8}
 .btn.primary:hover{background:linear-gradient(180deg,#933424,#5c2016)}
@@ -309,15 +312,15 @@ select option{background:#12100d}
 .btn.danger:hover{border-color:#8a3a2a;color:#ff9b7a;background:rgba(122,50,38,.24)}
 
 .seg{display:flex;border:1px solid var(--line2)}
-.seg button{flex:1;background:none;border:none;border-right:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:11px;padding:6px 4px;cursor:pointer;letter-spacing:.5px}
+.seg button{flex:1;background:none;border:none;border-right:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:var(--fs-small);padding:6px 4px;cursor:pointer;letter-spacing:.5px}
 .seg button:last-child{border-right:0}
 .seg button.on{background:rgba(201,162,77,.12);color:var(--gold2)}
 
 /* 口径二选一 ：全站最容易被误读的开关，所以给它两层信息 —— 大字是口径名，小字是这一口径在算什么 */
 .seg.rich{background:#0b0906;border-color:var(--line2);width:max-content;max-width:100%}
 .seg.rich button{flex:0 0 auto;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;padding:6px 14px;line-height:1.35}
-.seg.rich button b{font-weight:600;font-size:12px;letter-spacing:.4px;color:var(--muted)}
-.seg.rich button i{font-style:normal;font-size:9px;letter-spacing:.3px;color:#6d6353;white-space:nowrap}
+.seg.rich button b{font-weight:600;font-size:var(--fs-small);letter-spacing:.4px;color:var(--muted)}
+.seg.rich button i{font-style:normal;font-size:var(--fs-caption);letter-spacing:.3px;color:#6d6353;white-space:nowrap}
 .seg.rich button.on{background:linear-gradient(150deg,#241b0f,#14100a)}
 .seg.rich button.on b{color:var(--gold2)}
 .seg.rich button.on i{color:#9a8a68}
@@ -327,13 +330,13 @@ select option{background:#12100d}
 .classcard:hover{border-color:var(--line2);transform:translateY(-1px)}
 .classcard.on{border-color:var(--gold3);background:linear-gradient(180deg,#241c12,#14100c);box-shadow:inset 0 0 24px rgba(201,162,77,.06)}
 .classcard svg{width:30px;height:30px;margin-bottom:5px}
-.classcard .nm{font-size:13px;color:var(--text);letter-spacing:2px}
-.classcard .st{font-size:10px;color:var(--dim);margin-top:1px}
+.classcard .nm{font-size:var(--fs-body);color:var(--text);letter-spacing:2px}
+.classcard .st{font-size:var(--fs-caption);color:var(--dim);margin-top:1px}
 .classcard.on .nm{color:var(--gold2)}
 
 /* tabs inside */
 .subtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.subtab{background:none;border:1px solid var(--line);color:var(--muted);font-family:inherit;font-size:11.5px;padding:6px 12px;cursor:pointer}
+.subtab{background:none;border:1px solid var(--line);color:var(--muted);font-family:inherit;font-size:var(--fs-small);padding:6px 12px;cursor:pointer}
 .subtab.on{color:var(--gold2);border-color:var(--gold3);background:rgba(201,162,77,.07)}
 .ctpane{display:none}
 .ctpane.on{display:block;animation:fade .2s ease}
@@ -342,23 +345,23 @@ select option{background:#12100d}
 #legFilter{min-width:330px}
 .legtools .seg button{white-space:nowrap}
 .legtools input[type=search]{flex:1;min-width:180px;background:#0c0a08;border:1px solid var(--line2);color:var(--text);
-  font-family:inherit;font-size:11.5px;padding:7px 10px;outline:none}
+  font-family:inherit;font-size:var(--fs-small);padding:7px 10px;outline:none}
 .legtools input[type=search]:focus{border-color:var(--gold3)}
 .leglist{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:7px;max-height:560px;overflow:auto;padding-right:4px}
 .legrow{display:flex;gap:9px;align-items:flex-start;padding:8px 10px;border:1px solid var(--line);background:#0f0d0a;transition:.14s}
 .legrow:hover{border-color:var(--line2);background:#13100c}
 .legrow.on{border-color:#5c4826;background:#191410}
 .legrow .lb{flex:1;min-width:0}
-.legrow .ln{display:block;font-size:11.5px;color:var(--text);line-height:1.5}
+.legrow .ln{display:block;font-size:var(--fs-small);color:var(--text);line-height:1.5}
 .legrow.on .ln{color:var(--gold2)}
-.legrow .ln em{font-style:normal;font-size:9.5px;color:var(--dim);margin-left:6px}
-.legrow .lc{font-size:9px;margin-left:6px;letter-spacing:.4px}
+.legrow .ln em{font-style:normal;font-size:var(--fs-caption);color:var(--dim);margin-left:6px}
+.legrow .lc{font-size:var(--fs-caption);margin-left:6px;letter-spacing:.4px}
 .legrow .lc.official{color:#7ba05b}
 .legrow .lc.modeled{color:#c9a24d}
 .legrow .lc.none{color:#6b6255}
-.legrow .ld{display:block;font-size:10.5px;color:var(--muted);line-height:1.5;margin-top:2px}
+.legrow .ld{display:block;font-size:var(--fs-caption);color:var(--muted);line-height:1.5;margin-top:2px}
 .legrow .lact{flex:none;align-self:center;background:#0a0806;border:1px solid var(--line2);color:var(--muted);
-  font-family:inherit;font-size:10px;letter-spacing:.3px;padding:4px 8px;cursor:pointer;transition:.14s;white-space:nowrap}
+  font-family:inherit;font-size:var(--fs-caption);letter-spacing:.3px;padding:4px 8px;cursor:pointer;transition:.14s;white-space:nowrap}
 .legrow .lact:hover{color:var(--gold2);border-color:var(--gold3)}
 .legrow.on .lact{color:var(--gold2);border-color:#5c4826;background:#22190d}
 .legrow.on .lact:hover{color:var(--red2);border-color:#7a3226}
@@ -369,39 +372,39 @@ select option{background:#12100d}
 .trow:last-child{border-bottom:0}
 .trow.locked{opacity:.38}
 .trow.caprow{background:linear-gradient(90deg,rgba(201,162,77,.06),transparent)}
-.tmeta{font-size:10px;color:var(--dim);letter-spacing:1px;padding-top:9px}
-.tmeta b{display:block;font-size:14px;color:var(--gold3);font-weight:500}
+.tmeta{font-size:var(--fs-caption);color:var(--dim);letter-spacing:1px;padding-top:9px}
+.tmeta b{display:block;font-size:var(--fs-subtitle);color:var(--gold3);font-weight:500}
 .titems{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px}
 .tal{border:1px solid var(--line);background:#0f0d0a;padding:8px 9px;cursor:pointer;position:relative;transition:.15s;min-height:56px}
 .tal:hover{border-color:var(--line2);background:#15110d}
 .tal.on{border-color:#5c4826;background:linear-gradient(180deg,#1e1810,#12100c)}
 .tal.max{border-color:var(--gold3);box-shadow:inset 0 0 18px rgba(201,162,77,.07)}
-.tal .n{font-size:11.5px;color:var(--text);display:flex;justify-content:space-between;gap:6px}
+.tal .n{font-size:var(--fs-small);color:var(--text);display:flex;justify-content:space-between;gap:6px}
 .tal.on .n{color:var(--gold2)}
-.tal .r{font-size:10px;color:var(--dim)}
+.tal .r{font-size:var(--fs-caption);color:var(--dim)}
 .tal .maxr{color:var(--gold)}
-.tal .d{font-size:10px;color:var(--dim);line-height:1.45;margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tal .d{font-size:var(--fs-caption);color:var(--dim);line-height:1.45;margin-top:3px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .tal.on .d{color:var(--muted)}
 .pips{display:flex;gap:2px;margin-top:5px}
 .pips i{width:100%;height:2px;background:#2a2218}
 .pips i.f{background:var(--gold3)}
 /* 天赋 UI 升级 */
 .tal{padding:10px 11px;min-height:64px}
-.tal .n{font-size:12px;font-weight:500}
-.tal .r{font-size:11px;font-weight:600}
+.tal .n{font-size:var(--fs-small);font-weight:500}
+.tal .r{font-size:var(--fs-small);font-weight:600}
 .tal.on{transform:translateY(-1px);box-shadow:0 2px 10px rgba(0,0,0,.35),inset 0 0 18px rgba(201,162,77,.06)}
 /* 每点收益：跟着节点走，和装备页词条的 ↑x% 是同一种表达 */
-.tal .tg{margin-top:6px;padding-top:5px;border-top:1px dashed #241d14;font-size:9.5px;letter-spacing:.2px;color:var(--dim);font-variant-numeric:tabular-nums}
+.tal .tg{margin-top:6px;padding-top:5px;border-top:1px dashed #241d14;font-size:var(--fs-caption);letter-spacing:.2px;color:var(--dim);font-variant-numeric:tabular-nums}
 .tal .tg.up{color:#8fb06a}
 .tal .tg.down{color:#b06a58}
 .tal .tg.zero{color:#6b5f4d}
 .trow.caprow .tmeta b{color:var(--gold)}
-.trow.caprow .tmeta::after{content:'三选一';display:inline-block;margin-top:4px;font-size:8px;letter-spacing:.5px;color:#d9a05a;border:1px solid #5a4324;padding:0 3px}
+.trow.caprow .tmeta::after{content:'三选一';display:inline-block;margin-top:4px;font-size:var(--fs-caption);letter-spacing:.5px;color:#d9a05a;border:1px solid #5a4324;padding:0 3px}
 .tp-budget{margin-bottom:14px}
 .tp-budget .bar{height:6px;background:#1a1713;border:1px solid var(--line2);overflow:hidden;margin-top:6px}
 .tp-budget .bar i{display:block;height:100%;background:linear-gradient(90deg,#7a6228,var(--gold));transition:width .2s}
 .tp-budget .bar i.full{background:linear-gradient(90deg,#a8523a,#d9a05a)}
-.tp-budget .lbl{display:flex;justify-content:space-between;font-size:10.5px;color:var(--muted)}
+.tp-budget .lbl{display:flex;justify-content:space-between;font-size:var(--fs-caption);color:var(--muted)}
 .tp-budget .lbl b{color:var(--gold2);font-weight:600}
 
 /* minions */
@@ -410,76 +413,76 @@ select option{background:#12100d}
 .minion:hover{border-color:var(--line2)}
 .minion.on{border-color:var(--gold3);background:linear-gradient(180deg,#211a11,#100d0a)}
 .minion .top{display:flex;justify-content:space-between;align-items:center}
-.minion .nm{font-size:12.5px;color:var(--text)}
+.minion .nm{font-size:var(--fs-small);color:var(--text)}
 .minion.on .nm{color:var(--gold2)}
-.minion .rar{font-size:9px;letter-spacing:1px;padding:1px 5px;border:1px solid var(--line2);color:var(--muted)}
+.minion .rar{font-size:var(--fs-caption);letter-spacing:1px;padding:1px 5px;border:1px solid var(--line2);color:var(--muted)}
 .minion .rar.传说{color:#e0b45e;border-color:#6b5122}
 .minion .rar.稀有{color:#7fa6d4;border-color:#31465e}
-.minion .bo{font-size:10.5px;color:var(--muted);margin-top:6px;line-height:1.55}
-.minion .cap{font-size:10px;color:var(--dim);margin-top:5px}
+.minion .bo{font-size:var(--fs-caption);color:var(--muted);margin-top:6px;line-height:1.55}
+.minion .cap{font-size:var(--fs-caption);color:var(--dim);margin-top:5px}
 
 /* affix bars */
 .affrow{display:grid;grid-template-columns:132px 1fr 58px;gap:10px;align-items:center;padding:5px 0}
-.affrow .nm{font-size:11.5px;color:var(--muted)}
+.affrow .nm{font-size:var(--fs-small);color:var(--muted)}
 .affrow .tr{height:6px;background:#191510;position:relative}
 .affrow .tr i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#6b4d1f,var(--gold));opacity:.85}
-.affrow .pc{text-align:right;font-size:11.5px;color:var(--gold2)}
+.affrow .pc{text-align:right;font-size:var(--fs-small);color:var(--gold2)}
 .ztable{display:flex;flex-direction:column;gap:1px}
 .zrow{display:grid;grid-template-columns:1fr 74px 96px;gap:10px;align-items:baseline;padding:6px 10px;background:#0f0d0a;border-left:2px solid #241d14}
 .zrow:nth-child(even){background:#12100c}
-.zrow .zn{font-size:11.5px;color:var(--text)}
-.zrow .zn em{display:block;font-style:normal;font-size:9.5px;color:var(--muted);margin-top:2px;letter-spacing:.02em}
-.zrow .zx{text-align:right;font-size:11px;color:var(--gold2)}
-.zrow .zv{text-align:right;font-size:11.5px;color:#b9b0a0}
+.zrow .zn{font-size:var(--fs-small);color:var(--text)}
+.zrow .zn em{display:block;font-style:normal;font-size:var(--fs-caption);color:var(--muted);margin-top:2px;letter-spacing:.02em}
+.zrow .zx{text-align:right;font-size:var(--fs-small);color:var(--gold2)}
+.zrow .zv{text-align:right;font-size:var(--fs-small);color:#b9b0a0}
 .zrow.hi{border-left-color:var(--red)}
 .zrow.hi .zn{color:#e8b9a6}
 .zrow.sum{background:#1a1409;border-left-color:var(--gold);margin-top:3px}
-.zrow.sum .zn{color:var(--gold2);font-size:12px}
-.zrow.sum .zv{font-size:13px}
+.zrow.sum .zn{color:var(--gold2);font-size:var(--fs-small)}
+.zrow.sum .zv{font-size:var(--fs-body)}
 .agentwrap{display:grid;grid-template-columns:1fr 380px;gap:16px;align-items:start}
 .chatpanel{position:sticky;top:16px}
 .chatpb{display:flex;flex-direction:column;height:calc(100vh - 240px);min-height:520px}
 .aglog{flex:1;overflow:auto;display:flex;flex-direction:column;gap:12px;padding-right:6px}
-.msg{max-width:86%;width:fit-content;align-self:flex-start;font-size:12px;line-height:1.75;padding:10px 13px;border:1px solid #2b2318;background:#100e0a;color:var(--text)}
+.msg{max-width:86%;width:fit-content;align-self:flex-start;font-size:var(--fs-small);line-height:1.75;padding:10px 13px;border:1px solid #2b2318;background:#100e0a;color:var(--text)}
 .msg.me{align-self:flex-end;background:#1a1409;border-color:#4a3a1d;color:var(--gold2)}
 .msg.bot b{color:var(--gold2);font-weight:600}
-.msg.bot .kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:8px 0;font-size:11px}
+.msg.bot .kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:8px 0;font-size:var(--fs-small)}
 .msg.bot .kv span:nth-child(even){text-align:right;color:var(--gold2);font-family:var(--mono)}
-.msg.bot code{font-family:var(--mono);font-size:11px;background:#1a1509;padding:1px 4px;color:#d8c9a4}
-.msg.bot .src{margin-top:8px;font-size:9.5px;color:#655c4e;letter-spacing:.03em}
+.msg.bot code{font-family:var(--mono);font-size:var(--fs-small);background:#1a1509;padding:1px 4px;color:#d8c9a4}
+.msg.bot .src{margin-top:8px;font-size:var(--fs-caption);color:#655c4e;letter-spacing:.03em}
 .agquick{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
-.agquick button{font-size:10.5px;padding:5px 9px;background:#0e0c09;border:1px solid #2b2318;color:var(--muted);cursor:pointer;font-family:inherit}
+.agquick button{font-size:var(--fs-caption);padding:5px 9px;background:#0e0c09;border:1px solid #2b2318;color:var(--muted);cursor:pointer;font-family:inherit}
 .agquick button:hover{border-color:#5c4826;color:var(--gold2)}
 .aginput{display:flex;gap:8px}
-.aginput input{flex:1;background:#0b0906;border:1px solid #2b2318;color:var(--text);font-family:inherit;font-size:12px;padding:10px 11px;outline:none}
+.aginput input{flex:1;background:#0b0906;border:1px solid #2b2318;color:var(--text);font-family:inherit;font-size:var(--fs-small);padding:10px 11px;outline:none}
 .aginput input:focus{border-color:#5c4826}
-.aginput button{padding:0 18px;background:#1d1608;border:1px solid #5c4826;color:var(--gold2);font-family:inherit;font-size:12px;cursor:pointer;letter-spacing:.06em}
+.aginput button{padding:0 18px;background:#1d1608;border:1px solid #5c4826;color:var(--gold2);font-family:inherit;font-size:var(--fs-small);cursor:pointer;letter-spacing:.06em}
 .aginput button:hover{background:#2a2010}
 .trace{margin-bottom:12px;padding:9px 11px;border-left:2px solid #3a2f1d;background:#0f0d0a}
-.trace .th{font-size:10.5px;color:var(--gold2);margin-bottom:4px}
-.trace .tb{font-size:10px;color:var(--muted);line-height:1.7;max-height:96px;overflow:hidden}
-.trace .tk{font-size:9px;color:#655c4e;margin-top:4px}
+.trace .th{font-size:var(--fs-caption);color:var(--gold2);margin-bottom:4px}
+.trace .tb{font-size:var(--fs-caption);color:var(--muted);line-height:1.7;max-height:96px;overflow:hidden}
+.trace .tk{font-size:var(--fs-caption);color:#655c4e;margin-top:4px}
 .slotgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .slotcard{border:1px solid var(--line);padding:10px;background:#0f0d0a}
-.slotcard .s{font-size:10px;color:var(--dim);letter-spacing:1.4px}
-.slotcard .a{font-size:11.5px;color:var(--text);margin-top:3px}
-.slotcard .v{font-size:10.5px;color:var(--gold);margin-top:2px}
+.slotcard .s{font-size:var(--fs-caption);color:var(--dim);letter-spacing:1.4px}
+.slotcard .a{font-size:var(--fs-small);color:var(--text);margin-top:3px}
+.slotcard .v{font-size:var(--fs-caption);color:var(--gold);margin-top:2px}
 .slotcard.flex{border-color:rgba(201,162,77,.28);background:linear-gradient(180deg,#14100b,#0f0d0a)}
-.slotcard .s em{font-style:normal;font-size:8.5px;letter-spacing:1px;color:var(--gold);border:1px solid rgba(201,162,77,.35);padding:0 3px;margin-left:5px;vertical-align:1px}
+.slotcard .s em{font-style:normal;font-size:var(--fs-caption);letter-spacing:1px;color:var(--gold);border:1px solid rgba(201,162,77,.35);padding:0 3px;margin-left:5px;vertical-align:1px}
 
 /* formula */
-.formula{border-left:2px solid var(--gold3);padding:12px 16px;background:#0c0a08;font-size:12.5px;line-height:2;color:#cfc6b4}
+.formula{border-left:2px solid var(--gold3);padding:12px 16px;background:#0c0a08;font-size:var(--fs-small);line-height:2;color:#cfc6b4}
 .formula em{color:var(--gold2);font-style:normal}
 .steps{display:grid;gap:1px;background:var(--line);border:1px solid var(--line);margin-top:14px}
 .step{display:grid;grid-template-columns:150px 1fr;gap:14px;background:var(--panel);padding:12px 14px}
-.step .n{font-size:11px;color:var(--gold);letter-spacing:1px}
-.step .d{font-size:12px;color:var(--muted);line-height:1.7}
+.step .n{font-size:var(--fs-small);color:var(--gold);letter-spacing:1px}
+.step .d{font-size:var(--fs-small);color:var(--muted);line-height:1.7}
 .step .d b{color:var(--text);font-weight:500}
-.src{font-size:11.5px;color:var(--muted);line-height:1.9}
+.src{font-size:var(--fs-small);color:var(--muted);line-height:1.9}
 .src a{color:var(--gold);text-decoration:none;border-bottom:1px dotted #5c4826}
-.note{border:1px solid #3a2b1a;background:rgba(201,162,77,.04);padding:12px 14px;font-size:11.5px;color:#bdb09a;line-height:1.75}
+.note{border:1px solid #3a2b1a;background:rgba(201,162,77,.04);padding:12px 14px;font-size:var(--fs-small);color:#bdb09a;line-height:1.75}
 
-.footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;font-size:10.5px;color:var(--dim);letter-spacing:.6px;flex-wrap:wrap}
+.footer{margin-top:28px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;font-size:var(--fs-caption);color:var(--dim);letter-spacing:.6px;flex-wrap:wrap}
 
 @media (max-width:1100px){
   .grid2{grid-template-columns:1fr}
@@ -490,18 +493,18 @@ select option{background:#12100d}
   .ver{display:none}
 }
 /* ---------- 一期新增：口径 / 证据台账 / 对比 / 数值面板 ---------- */
-.statusbar{display:flex;align-items:center;gap:12px;padding:0 22px 8px;max-width:1560px;margin:0 auto;font-size:11px;color:var(--muted)}
+.statusbar{display:flex;align-items:center;gap:12px;padding:0 22px 8px;max-width:1560px;margin:0 auto;font-size:var(--fs-small);color:var(--muted)}
 .statusbar .spacer{flex:1}
 .scopebadge{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--gold3);color:var(--gold2);background:rgba(201,162,77,.08);
-  font-size:10.5px;letter-spacing:.8px;padding:3px 9px;white-space:nowrap}
+  font-size:var(--fs-caption);letter-spacing:.8px;padding:3px 9px;white-space:nowrap}
 .scopebadge.single{border-color:#7a5a3a;color:#e8b98a;background:rgba(210,120,52,.08)}
 .scopebadge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
-.ledgerbtn{border:1px solid var(--line2);background:none;color:var(--muted);font-family:inherit;font-size:11px;letter-spacing:.6px;padding:3px 9px;cursor:pointer}
+.ledgerbtn{border:1px solid var(--line2);background:none;color:var(--muted);font-family:inherit;font-size:var(--fs-small);letter-spacing:.6px;padding:3px 9px;cursor:pointer}
 .ledgerbtn:hover{border-color:var(--gold3);color:var(--gold2)}
 .ledgerbtn b{color:var(--gold2);font-weight:600}
 .ledgerbtn.hot{border-color:var(--warn);color:var(--warn)}
 
-.badge{display:inline-block;font-size:9px;letter-spacing:.6px;padding:1px 5px;border:1px solid var(--line2);color:var(--dim);vertical-align:1px}
+.badge{display:inline-block;font-size:var(--fs-caption);letter-spacing:.6px;padding:1px 5px;border:1px solid var(--line2);color:var(--dim);vertical-align:1px}
 .badge.warn{color:#d9a05a;border-color:#5a4324}
 .badge.good{color:#8fb28f;border-color:#38513a}
 .badge.me{color:#a9a2d6;border-color:#453f63}
@@ -517,21 +520,21 @@ select option{background:#12100d}
 .badge.cost.zero,.badge.cost.na{color:var(--dim)}
 /* C1 · 最优解「逐步明细」表（DESIGN.md §4.4 ①）。Δ 只来自真实 dps 差，
    没生效的步整行压暗但照旧列出——白跑的试算本身也是结果的一部分。 */
-.cs-sum{margin-top:8px;font-size:var(--fs-s);line-height:1.75}
+.cs-sum{margin-top:8px;font-size:var(--fs-small);line-height:1.75}
 .cs-sum b{color:var(--gold2);font-weight:600}
 .cs-wrap{margin-top:10px;border:1px solid var(--line);background:var(--panel)}
 .cs-head{display:flex;align-items:baseline;gap:10px;padding:7px 10px;border-bottom:1px solid var(--line)}
-.cs-title{font-size:var(--fs-s);letter-spacing:1.4px;color:#6d6353}
-.cs-sub{font-size:var(--fs-s);color:var(--dim)}
-/* 正文字号取 --fs-m(11.5px)：整站表格默认 12px，这里再小就低于 DESIGN §3.1 的 11px 下限 */
-.cs-tbl{width:100%;border-collapse:collapse;font-size:var(--fs-m);table-layout:fixed}
-.cs-tbl th{font-size:var(--fs-s);letter-spacing:1px;color:#6d6353;font-weight:400;text-align:left;
+.cs-title{font-size:var(--fs-small);letter-spacing:1.4px;color:#6d6353}
+.cs-sub{font-size:var(--fs-caption);color:var(--dim)}
+/* 表体字号取 --fs-small(12px)：与整站表格正文同档；表头降到 caption(11px)，靠 letter-spacing 与底线分层 */
+.cs-tbl{width:100%;border-collapse:collapse;font-size:var(--fs-small);table-layout:fixed}
+.cs-tbl th{font-size:var(--fs-caption);letter-spacing:1px;color:#6d6353;font-weight:400;text-align:left;
   padding:5px 8px;border-bottom:1px solid var(--line)}
-.cs-tbl th:nth-child(1){width:52px}
-.cs-tbl th:nth-child(2){width:142px}
-.cs-tbl th:nth-child(3){width:96px}
-.cs-tbl th:nth-child(4){width:100px}
-.cs-tbl th:nth-child(5){width:84px}
+.cs-tbl th:nth-child(1){width:56px}
+.cs-tbl th:nth-child(2){width:150px}
+.cs-tbl th:nth-child(3){width:102px}
+.cs-tbl th:nth-child(4){width:104px}
+.cs-tbl th:nth-child(5){width:88px}
 .cs-tbl td{padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.6}
 .cs-tbl tbody tr:last-child td{border-bottom:0}
 .cs-tbl tbody tr:hover{background:rgba(200,169,110,.05)}
@@ -551,42 +554,42 @@ select option{background:#12100d}
 .cs-tbl tr.cs-start td{color:var(--muted);background:rgba(200,169,110,.04)}
 .cs-tbl tr.cs-more{display:none}
 .cs-wrap[data-expanded="1"] tr.cs-more{display:table-row}
-.cs-more-btn{margin:8px 10px 10px;font-size:var(--fs-s);padding:4px 10px}
+.cs-more-btn{margin:8px 10px 10px;font-size:var(--fs-small);padding:4px 10px}
 .cs-foot{margin-top:8px;padding-top:8px;border-top:1px solid var(--line)}
-.cs-approx{font-size:var(--fs-s);line-height:1.7;color:var(--dim)}
-.cs-cost{font-size:var(--fs-s);line-height:1.7;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
+.cs-approx{font-size:var(--fs-caption);line-height:1.7;color:var(--dim)}
+.cs-cost{font-size:var(--fs-caption);line-height:1.7;color:var(--muted);margin-top:3px;font-variant-numeric:tabular-nums}
 /* 10 个状态改成「名字 · 勾选 · 徽标」一行一项：面板只有一列宽，
    原先把 checkbox 拉满整行会让 10 行占掉 600px 且看不出谁值钱。 */
 #dmHitStates{grid-template-columns:1fr!important;gap:5px 0}
 #dmHitStates>.fitem{grid-column:auto!important;display:grid;grid-template-columns:minmax(0,1fr) 15px max-content;
-  align-items:center;column-gap:10px;min-height:24px;font-size:11.5px}
+  align-items:center;column-gap:10px;min-height:24px;font-size:var(--fs-small)}
 #dmHitStates>.fitem>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #dmHitStates>.fitem>input[type=checkbox]{width:15px;height:15px;padding:0;margin:0;background:none;border:0;accent-color:var(--gold)}
 #dmHitStates.costfail>.fitem>.badge.cost{visibility:hidden}
 @media(max-width:760px){#dmHitStates>.fitem{column-gap:6px}}
 
-.redline{border:1px solid #6a3527;background:rgba(210,75,52,.07);color:#e8b9a6;padding:9px 12px;font-size:11.5px;line-height:1.7}
+.redline{border:1px solid #6a3527;background:rgba(210,75,52,.07);color:#e8b9a6;padding:9px 12px;font-size:var(--fs-small);line-height:1.7}
 .bigresult{display:flex;align-items:baseline;gap:12px;padding:6px 0 14px;border-bottom:1px solid var(--line);margin-bottom:12px}
-.bigresult .v{font-size:38px;line-height:1;color:var(--gold2);font-family:var(--num,"DIN Alternate",Georgia,serif)}
-.bigresult .k{font-size:11px;color:var(--muted);letter-spacing:1px}
-.bigresult .u{font-size:12px;color:var(--dim)}
+.bigresult .v{font-size:var(--fs-display);line-height:1;color:var(--gold2);font-family:var(--num,"DIN Alternate",Georgia,serif)}
+.bigresult .k{font-size:var(--fs-small);color:var(--muted);letter-spacing:1px}
+.bigresult .u{font-size:var(--fs-small);color:var(--dim)}
 /* 单跳状态横幅：勾选即确认，横幅负责让「现在算的是哪一档」一眼可见 */
 .dmconf{padding:7px 10px;margin-bottom:11px;border-left:3px solid #e6a23c;background:rgba(230,162,60,.07);
-  font-size:10.5px;line-height:1.7;color:#d9b06a}
+  font-size:var(--fs-caption);line-height:1.7;color:#d9b06a}
 .dmconf b{color:#f2dca6;font-weight:600}
 .dmconf.set{border-left-color:var(--gold3);background:rgba(201,162,77,.08);color:var(--gold2)}
-.dmconf .tag{display:inline-block;padding:1px 5px;margin-right:6px;border:1px solid currentColor;font-size:9px;letter-spacing:1px;vertical-align:1px}
+.dmconf .tag{display:inline-block;padding:1px 5px;margin-right:6px;border:1px solid currentColor;font-size:var(--fs-caption);letter-spacing:1px;vertical-align:1px}
 /* 用按钮代替原生下拉：56 个技能塞进 select 找不着，改成按类型分组的搜索浮层 */
 .psel{position:relative;background:#0c0a07;border:1px solid var(--line2);color:var(--text);font-family:inherit;
-  font-size:11.5px;padding:5px 22px 5px 8px;cursor:pointer;max-width:210px;min-width:120px;text-align:left;
+  font-size:var(--fs-small);padding:5px 22px 5px 8px;cursor:pointer;max-width:210px;min-width:120px;text-align:left;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.psel::after{content:'▾';position:absolute;right:7px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:9px}
+.psel::after{content:'▾';position:absolute;right:7px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:var(--fs-caption)}
 .psel:hover{border-color:var(--gold3);color:var(--gold2)}
 /* 原 select 改成值载体：界面用 .psel 按钮 + 搜索浮层，逻辑仍读 select，避免动计算链路 */
 .selhide{display:none}
 /* 高级参数折叠：把只有少数构筑才改的项收起来，主路径只留常用项 */
 .advbox{margin-top:14px;border:1px dashed #2a2218;background:#0d0b08}
-.advbox>summary{cursor:pointer;padding:7px 10px;font-size:10.5px;letter-spacing:.6px;color:var(--dim);list-style:none;user-select:none}
+.advbox>summary{cursor:pointer;padding:7px 10px;font-size:var(--fs-caption);letter-spacing:.6px;color:var(--dim);list-style:none;user-select:none}
 .advbox>summary::-webkit-details-marker{display:none}
 .advbox>summary::before{content:'▸ ';color:var(--gold3)}
 .advbox[open]>summary::before{content:'▾ '}
@@ -595,89 +598,89 @@ select option{background:#12100d}
 .advbox .grouphead:first-of-type{margin-top:10px}
 
 /* ---------- B9 · 证据台账（三区：已定论只读 / 未定论可登记 / 未建模只说明） ---------- */
-.lgsum{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;font-size:11px;color:var(--muted);margin-bottom:4px}
+.lgsum{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;font-size:var(--fs-small);color:var(--muted);margin-bottom:4px}
 .lgsum b{color:var(--gold2);font-weight:600}
 .lgsec{margin-top:16px}
-.lgsec>h4{font-size:11px;letter-spacing:1.4px;color:var(--gold3);font-weight:600;margin-bottom:8px}
+.lgsec>h4{font-size:var(--fs-small);letter-spacing:1.4px;color:var(--gold3);font-weight:600;margin-bottom:8px}
 .lgcard{border:1px solid var(--line);background:var(--panel);margin-bottom:10px}
 .lgcard>.hd{display:flex;align-items:center;gap:8px;padding:9px 11px;border-bottom:1px solid var(--line)}
-.lgcard>.hd .t{font-size:12px;color:var(--text);flex:1;min-width:0}
-.lgcard>.hd .ix{color:var(--gold3);font-size:11px;font-variant-numeric:tabular-nums;flex:0 0 auto}
-.lgcard>.bd{padding:10px 11px;font-size:11px;line-height:1.8;color:var(--muted)}
+.lgcard>.hd .t{font-size:var(--fs-small);color:var(--text);flex:1;min-width:0}
+.lgcard>.hd .ix{color:var(--gold3);font-size:var(--fs-small);font-variant-numeric:tabular-nums;flex:0 0 auto}
+.lgcard>.bd{padding:10px 11px;font-size:var(--fs-small);line-height:1.8;color:var(--muted)}
 .lgline{margin-bottom:6px}
-.lgline .k{color:var(--dim);font-size:11px;letter-spacing:.6px;margin-right:6px}
-.lgflag{margin-top:8px;padding:6px 9px;border-left:2px solid var(--warn);background:var(--warn-wash);color:var(--warn);font-size:11px;line-height:1.7}
+.lgline .k{color:var(--dim);font-size:var(--fs-small);letter-spacing:.6px;margin-right:6px}
+.lgflag{margin-top:8px;padding:6px 9px;border-left:2px solid var(--warn);background:var(--warn-wash);color:var(--warn);font-size:var(--fs-small);line-height:1.7}
 .lgflag.bad{border-left-color:var(--red);color:var(--red2)}
-.lgsite{font-size:11px;color:var(--dim);word-break:break-all;line-height:1.7}
+.lgsite{font-size:var(--fs-small);color:var(--dim);word-break:break-all;line-height:1.7}
 .lgreg{margin-top:9px;padding:9px;border:1px dashed var(--line2);background:var(--bg2)}
 .lgreg .row{display:flex;align-items:center;gap:6px;margin:4px 0}
-.lgreg label{font-size:11px;color:var(--dim);flex:0 0 56px}
-.lgreg select,.lgreg input[type=text],.lgreg input[type=date]{flex:1;min-width:0;font-size:11px;padding:4px 6px}
+.lgreg label{font-size:var(--fs-small);color:var(--dim);flex:0 0 56px}
+.lgreg select,.lgreg input[type=text],.lgreg input[type=date]{flex:1;min-width:0;font-size:var(--fs-small);padding:4px 6px}
 .lgreg .row.note{display:block}
 .lgreg .row.note input{width:100%;margin-top:4px}
-.lgsearch{width:100%;font-size:11px;padding:5px 8px;margin-bottom:8px}
-.lgrow{display:flex;gap:8px;font-size:11px;padding:4px 6px;border-bottom:1px solid var(--line);color:var(--muted);line-height:1.6}
+.lgsearch{width:100%;font-size:var(--fs-small);padding:5px 8px;margin-bottom:8px}
+.lgrow{display:flex;gap:8px;font-size:var(--fs-small);padding:4px 6px;border-bottom:1px solid var(--line);color:var(--muted);line-height:1.6}
 .lgrow .id{color:var(--gold3);font-variant-numeric:tabular-nums;flex:0 0 36px}
 .lgrow .q{flex:1;min-width:0;color:var(--text)}
 .lgzone{margin-bottom:8px}
-.lgzone>summary{font-size:11px;color:var(--muted);cursor:pointer;padding:4px 0;letter-spacing:.6px}
+.lgzone>summary{font-size:var(--fs-small);color:var(--muted);cursor:pointer;padding:4px 0;letter-spacing:.6px}
 .lgzone>summary:hover{color:var(--gold2)}
-.lghelp{font-size:11px;color:var(--dim);line-height:1.9}
+.lghelp{font-size:var(--fs-small);color:var(--dim);line-height:1.9}
 .lghelp b{color:var(--gold3);font-weight:600}
 .hl{outline:1px solid var(--gold2);outline-offset:2px}
-#dmBounds{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:11px;color:var(--dim);line-height:1.7}
+#dmBounds{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);font-size:var(--fs-small);color:var(--dim);line-height:1.7}
 #dmBounds a{color:var(--gold3);cursor:pointer;text-decoration:none;border-bottom:1px dotted var(--line2)}
 #dmBounds a:hover{color:var(--gold2)}
 
 .lockbox{border:1px solid var(--line);background:#0f0d0a;margin-bottom:14px}
-.lockbox summary{cursor:pointer;padding:10px 12px;font-size:11.5px;color:var(--muted);list-style:none;display:flex;align-items:center;gap:8px}
+.lockbox summary{cursor:pointer;padding:10px 12px;font-size:var(--fs-small);color:var(--muted);list-style:none;display:flex;align-items:center;gap:8px}
 .lockbox summary::-webkit-details-marker{display:none}
-.lockbox summary::before{content:"锁";font-size:9px;color:var(--gold2);border:1px solid var(--gold3);padding:0 4px}
+.lockbox summary::before{content:"锁";font-size:var(--fs-caption);color:var(--gold2);border:1px solid var(--gold3);padding:0 4px}
 .lockbox[open] summary::before{content:"改"}
 .lockbox .lockbody{padding:0 12px 12px;border-top:1px solid var(--line)}
 .lockbox .lockbody .field{padding:6px 0}
 
 .cmpcol{border:1px solid var(--line);background:#0f0d0a;padding:12px}
-.cmpcol h4{font-size:11px;letter-spacing:1.5px;color:var(--gold2);font-weight:600;margin-bottom:8px}
+.cmpcol h4{font-size:var(--fs-small);letter-spacing:1.5px;color:var(--gold2);font-weight:600;margin-bottom:8px}
 .cmpcol .field{padding:5px 0}
-.cmpcol .field label{font-size:10.5px}
-.cmpcol input,.cmpcol select{font-size:11px;padding:4px 6px;max-width:130px}
-.verdict{border:1px solid var(--gold3);background:linear-gradient(90deg,rgba(201,162,77,.14),rgba(201,162,77,.03));padding:12px 16px;margin-bottom:14px;font-size:13px;color:var(--gold2)}
-.verdict .sub{display:block;font-size:11px;color:var(--muted);margin-top:4px}
-.cmptable{width:100%;border-collapse:collapse;font-size:11.5px}
+.cmpcol .field label{font-size:var(--fs-caption)}
+.cmpcol input,.cmpcol select{font-size:var(--fs-small);padding:4px 6px;max-width:130px}
+.verdict{border:1px solid var(--gold3);background:linear-gradient(90deg,rgba(201,162,77,.14),rgba(201,162,77,.03));padding:12px 16px;margin-bottom:14px;font-size:var(--fs-body);color:var(--gold2)}
+.verdict .sub{display:block;font-size:var(--fs-small);color:var(--muted);margin-top:4px}
+.cmptable{width:100%;border-collapse:collapse;font-size:var(--fs-small)}
 .cmptable th,.cmptable td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right}
 .cmptable th:first-child,.cmptable td:first-child{text-align:left;color:var(--muted)}
-.cmptable thead th{color:var(--gold2);font-weight:500;font-size:10.5px;letter-spacing:.6px}
+.cmptable thead th{color:var(--gold2);font-weight:500;font-size:var(--fs-caption);letter-spacing:.6px}
 .cmptable td.best{color:var(--gold2)}
 .cmptable td.diff{color:#8fb28f}
 .inlinebtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
 .talentgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px 12px}
 .talentgrid .field{padding:3px 0}
-.talentgrid input{width:46px;font-size:11px;padding:2px 4px}
+.talentgrid input{width:46px;font-size:var(--fs-small);padding:2px 4px}
 input,select{background:#0a0908;border:1px solid var(--line2);color:var(--text);font-family:inherit;border-radius:0}
 input:focus,select:focus{border-color:var(--gold3)}
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold2);outline-offset:1px}
 /* ---- 最优解页 ---- */
 .svtabs{display:flex;gap:6px;flex-wrap:wrap;margin:2px 0 14px}
-.svtab{background:#100d0a;border:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:11px;letter-spacing:.5px;padding:7px 11px;cursor:pointer;transition:.16s;position:relative}
+.svtab{background:#100d0a;border:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:var(--fs-small);letter-spacing:.5px;padding:7px 11px;cursor:pointer;transition:.16s;position:relative}
 .svtab:hover{color:var(--gold2);border-color:var(--gold3)}
 .svtab.on{border-color:var(--gold3);background:rgba(201,162,77,.1);color:var(--gold2)}
 .svtab .dot{position:absolute;top:3px;right:4px;width:5px;height:5px;border-radius:50%;background:#5b8c5b}
 .svtab .dot.run{background:#d9a05a}
 .svbar{height:9px;border:1px solid var(--line2);background:#0a0908;overflow:hidden;margin:10px 0 6px}
 .svbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold3),var(--gold2));transition:width .2s linear}
-.svstage{display:flex;justify-content:space-between;font-size:10.5px;color:var(--dim);letter-spacing:.6px}
+.svstage{display:flex;justify-content:space-between;font-size:var(--fs-caption);color:var(--dim);letter-spacing:.6px}
 .svstage b{color:var(--gold2);font-weight:500}
 .svcard{border:1px solid var(--line);background:#0e0c09;padding:14px 16px}
 .svmetrics{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:14px}
 .svmetrics>div{background:var(--panel);padding:12px 14px}
-.svmetrics .k{font-size:9.5px;letter-spacing:1.2px;color:var(--dim);margin-bottom:5px}
-.svmetrics .v{font-size:19px;color:var(--gold2)}
+.svmetrics .k{font-size:var(--fs-caption);letter-spacing:1.2px;color:var(--dim);margin-bottom:5px}
+.svmetrics .v{font-size:var(--fs-title);color:var(--gold2)}
 .svmetrics .v.green{color:#8fb28f}
 .svalloc{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:12px}
-.svalloc>div{background:var(--panel);padding:6px 10px;display:flex;justify-content:space-between;font-size:11px}
+.svalloc>div{background:var(--panel);padding:6px 10px;display:flex;justify-content:space-between;font-size:var(--fs-small)}
 .svalloc>div span:last-child{color:var(--gold2)}
-.svnote{font-size:10.5px;line-height:1.8;color:var(--muted);border-left:2px solid var(--line2);padding-left:11px;margin-top:10px}
+.svnote{font-size:var(--fs-caption);line-height:1.8;color:var(--muted);border-left:2px solid var(--line2);padding-left:11px;margin-top:10px}
 .svgeargrid{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
 /* 仆从装备的格子很窄：label 与控件改成上下排，避免按钮把 label 挤成竖排 */
 .svgeargrid .field{flex-direction:column;align-items:stretch;gap:5px}
@@ -700,32 +703,32 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   border:1px solid var(--gold3);background:linear-gradient(90deg,rgba(201,162,77,.13),rgba(201,162,77,.02))}
 .onboard[hidden]{display:none!important}
 .ob-mark{flex:0 0 26px;width:26px;height:26px;border:1px solid var(--gold3);display:grid;place-items:center;
-  color:var(--gold2);font-size:13px;background:rgba(201,162,77,.08)}
-.ob-body{font-size:11.5px;color:var(--muted);letter-spacing:.2px;line-height:1.7;min-width:0}
+  color:var(--gold2);font-size:var(--fs-body);background:rgba(201,162,77,.08)}
+.ob-body{font-size:var(--fs-small);color:var(--muted);letter-spacing:.2px;line-height:1.7;min-width:0}
 .ob-body b{color:var(--gold2);letter-spacing:1px;margin-right:8px}
 .ob-body .ob-step{color:var(--text)}
 .ob-acts{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
-.ob-btn{border:1px solid var(--line2);background:#141009;color:var(--gold2);font-family:inherit;font-size:11px;
+.ob-btn{border:1px solid var(--line2);background:#141009;color:var(--gold2);font-family:inherit;font-size:var(--fs-small);
   letter-spacing:.6px;padding:6px 10px;cursor:pointer;white-space:nowrap;transition:.16s}
 .ob-btn:hover{border-color:var(--gold3);background:#1d1710}
-.ob-x{border:1px solid var(--line2);background:none;color:var(--dim);font-family:inherit;font-size:15px;
+.ob-x{border:1px solid var(--line2);background:none;color:var(--dim);font-family:inherit;font-size:var(--fs-subtitle);
   line-height:1;width:26px;height:26px;cursor:pointer;flex:0 0 26px}
 .ob-x:hover{color:var(--text);border-color:var(--gold3)}
 
 .scope-wrap{position:relative;display:inline-flex;align-items:center;gap:6px}
 .scopehelp{width:18px;height:18px;flex:0 0 18px;border:1px solid var(--gold3);border-radius:50%;background:none;
-  color:var(--gold2);font-family:inherit;font-size:11px;line-height:16px;text-align:center;padding:0;cursor:pointer}
+  color:var(--gold2);font-family:inherit;font-size:var(--fs-small);line-height:16px;text-align:center;padding:0;cursor:pointer}
 .scopehelp:hover{background:rgba(201,162,77,.16)}
 .scopepop{position:absolute;top:calc(100% + 9px);left:0;width:min(390px,86vw);z-index:75;background:#17120d;
   border:1px solid var(--gold3);box-shadow:0 18px 44px rgba(0,0,0,.65);padding:14px 16px;
-  font-size:11.5px;color:#bdb09a;line-height:1.85;display:none}
+  font-size:var(--fs-small);color:#bdb09a;line-height:1.85;display:none}
 .scopepop.on{display:block}
 .scopepop b{color:var(--gold2)}
 .scopepop p+p{margin-top:9px}
-.scopepop .popx{position:absolute;top:7px;right:8px;background:none;border:none;color:var(--dim);cursor:pointer;font-size:14px}
+.scopepop .popx{position:absolute;top:7px;right:8px;background:none;border:none;color:var(--dim);cursor:pointer;font-size:var(--fs-subtitle)}
 
 .stbtn{border:1px solid var(--line2);background:rgba(201,162,77,.05);color:var(--muted);font-family:inherit;
-  font-size:10.5px;letter-spacing:.6px;padding:5px 9px;cursor:pointer;white-space:nowrap;transition:.16s}
+  font-size:var(--fs-caption);letter-spacing:.6px;padding:5px 9px;cursor:pointer;white-space:nowrap;transition:.16s}
 .stbtn:hover{border-color:var(--gold3);color:var(--gold2);background:rgba(201,162,77,.12)}
 .stbtn.demo{border-color:#5c4826;color:#d9b576}
 .btn.busy,.stbtn.busy,.ob-btn.busy{opacity:.6;cursor:progress;pointer-events:none}
@@ -733,8 +736,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   border-radius:50%;animation:spin .7s linear infinite;vertical-align:-1px;margin-left:4px;display:none}
 .minispin.on{display:inline-block}
 @keyframes spin{to{transform:rotate(360deg)}}
-.rangehint{display:block;font-size:9px;color:#6f6656;margin-top:1px;white-space:nowrap}
-.dashwhy{display:block;font-size:9px;color:var(--dim);margin-top:2px;letter-spacing:.2px}
+.rangehint{display:block;font-size:var(--fs-caption);color:#6f6656;margin-top:1px;white-space:nowrap}
+.dashwhy{display:block;font-size:var(--fs-caption);color:var(--dim);margin-top:2px;letter-spacing:.2px}
 .savepill.just{animation:pillflash .9s ease}
 @keyframes pillflash{0%{box-shadow:0 0 0 0 rgba(143,178,143,.55)}100%{box-shadow:0 0 0 9px rgba(143,178,143,0)}}
 [title]{cursor:help}
@@ -746,12 +749,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   .statusbar .spacer{display:none}
   .statusbar .stbtn,.statusbar .ledgerbtn{min-height:40px;padding:6px 12px}
   .grid3,.grid4,.classcards,.talentgrid,.svmetrics,.svalloc{grid-template-columns:repeat(2,1fr)}
-  .dpsvalue{font-size:clamp(34px,10vw,64px);overflow-wrap:anywhere}
+  .dpsvalue{font-size:var(--fs-display);overflow-wrap:anywhere}
   .bigresult{flex-wrap:wrap;gap:6px}
-  .bigresult .v{font-size:clamp(26px,8vw,38px);overflow-wrap:anywhere}
+  .bigresult .v{font-size:var(--fs-display);overflow-wrap:anywhere}
   .ob-acts{margin-left:0;width:100%}
   .onboard .ob-btn{flex:1;min-height:40px}
-  .scopehelp{width:26px;height:26px;flex-basis:26px;line-height:24px;font-size:13px}
+  .scopehelp{width:26px;height:26px;flex-basis:26px;line-height:24px;font-size:var(--fs-body)}
 }
 @media(max-width:560px){
   .shell{padding:0 12px 44px}
@@ -768,8 +771,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .classcards.compact .classcard{width:auto;flex:1 1 118px;min-width:106px;padding:8px 9px;display:flex;align-items:center;gap:8px;text-align:left}
 .classcards.compact .classcard>div:first-child{width:24px;height:24px;flex:none;display:grid;place-items:center;border:1px solid var(--line2);background:#0a0806}
 .classcards.compact .classcard svg{width:18px;height:18px;margin:0}
-.classcards.compact .classcard .nm{font-size:12px;letter-spacing:1px}
-.classcards.compact .classcard .st{font-size:9.5px;margin:0 0 0 auto;color:var(--dim)}
+.classcards.compact .classcard .nm{font-size:var(--fs-small);letter-spacing:1px}
+.classcards.compact .classcard .st{font-size:var(--fs-caption);margin:0 0 0 auto;color:var(--dim)}
 .fgrid.six,.fgrid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
 .fgrid.condgrid{grid-template-columns:repeat(4,minmax(0,1fr))}
 /* .fitem 默认 span 2 是给 6 列 .fgrid 用的；3/4 列网格里 span 2 会把每行塞成 1 个，
@@ -786,13 +789,13 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   padding:10px 11px;font-family:inherit;color:var(--text);cursor:pointer;transition:.14s;min-height:74px}
 .skill-slot:hover{border-color:var(--gold3);background:#141009}
 .skill-slot.empty{border-style:dashed;color:var(--dim)}
-.skill-slot .ss-h{display:flex;justify-content:space-between;gap:8px;font-size:9.5px;color:var(--dim);letter-spacing:1px}
-.skill-slot .ss-n{font-size:12.5px;color:var(--text)}
-.skill-slot .ss-m{font-size:10px;color:var(--muted);line-height:1.5}
+.skill-slot .ss-h{display:flex;justify-content:space-between;gap:8px;font-size:var(--fs-caption);color:var(--dim);letter-spacing:1px}
+.skill-slot .ss-n{font-size:var(--fs-small);color:var(--text)}
+.skill-slot .ss-m{font-size:var(--fs-caption);color:var(--muted);line-height:1.5}
 .skill-slots.ro .skill-slot{cursor:default;min-height:0;padding:8px 10px}
 .skill-slots.ro .skill-slot:hover{border-color:var(--line);background:#0f0d0a}
 .skill-slots.ro .skill-slot.empty{opacity:.65}
-.star.reins{color:#7f9fc4;font-size:11px;border:1px solid #2c3a4a;padding:0 4px;margin-left:4px}
+.star.reins{color:#7f9fc4;font-size:var(--fs-small);border:1px solid #2c3a4a;padding:0 4px;margin-left:4px}
 .mn-affix-list{display:flex;flex-direction:column;gap:5px;margin-top:10px}
 .mn-affix-list .eq-aff{width:100%}
 .rune-option.used{opacity:.45;cursor:not-allowed}
@@ -808,27 +811,27 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .rune-slot{border:1px solid var(--line);background:#0f0d0a;padding:9px 10px;min-height:104px;cursor:pointer;transition:.14s}
 .rune-slot:hover{border-color:var(--line2);background:#141009}
 .rune-slot.on{border-color:var(--gold3);background:#1a140d;box-shadow:0 0 0 1px rgba(201,162,77,.14) inset}
-.rune-slot .rs-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:9.5px;color:var(--dim);letter-spacing:1px}
-.rune-slot .rs-name{font-size:12px;color:var(--text);margin-top:5px;line-height:1.5;min-height:18px}
+.rune-slot .rs-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:var(--fs-caption);color:var(--dim);letter-spacing:1px}
+.rune-slot .rs-name{font-size:var(--fs-small);color:var(--text);margin-top:5px;line-height:1.5;min-height:18px}
 .rune-slot.on .rs-name{color:var(--gold2)}
-.rune-slot .rs-stat{font-size:9.5px;color:var(--muted);line-height:1.5;margin-top:3px;min-height:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rune-slot .rs-stat{font-size:var(--fs-caption);color:var(--muted);line-height:1.5;margin-top:3px;min-height:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rune-slot .rs-lv{display:flex;gap:4px;margin-top:7px;flex-wrap:wrap}
-.rune-slot .rs-lv button{background:#0a0806;border:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:9.5px;padding:2px 6px;cursor:pointer}
+.rune-slot .rs-lv button{background:#0a0806;border:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:var(--fs-caption);padding:2px 6px;cursor:pointer}
 .rune-slot .rs-lv button.on{color:var(--gold2);border-color:var(--gold3);background:rgba(201,162,77,.1)}
-.rune-slot .rs-empty{color:var(--dim);font-size:10px;margin-top:5px}
+.rune-slot .rs-empty{color:var(--dim);font-size:var(--fs-caption);margin-top:5px}
 .rune-picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(225px,1fr));gap:7px;max-height:520px;overflow:auto;margin-top:10px;padding-right:3px}
 .rune-option{border:1px solid var(--line);background:#0f0d0a;padding:8px 9px;text-align:left;font-family:inherit;color:var(--text);cursor:pointer;transition:.14s}
 .rune-option:hover{border-color:var(--line2);background:#141009}
 .rune-option.on{border-color:var(--gold3);background:#191410}
 .rune-option .ro-t{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.rune-option .ro-n{font-size:11.5px;color:var(--text)}
+.rune-option .ro-n{font-size:var(--fs-small);color:var(--text)}
 .rune-option.on .ro-n{color:var(--gold2)}
-.rune-option .ro-b{font-size:9px;color:var(--gold3);border:1px solid var(--line2);padding:0 4px;white-space:nowrap}
-.rune-option .ro-d{font-size:9.5px;color:var(--muted);line-height:1.5;margin-top:3px;min-height:29px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rune-option .ro-b{font-size:var(--fs-caption);color:var(--gold3);border:1px solid var(--line2);padding:0 4px;white-space:nowrap}
+.rune-option .ro-d{font-size:var(--fs-caption);color:var(--muted);line-height:1.5;margin-top:3px;min-height:34px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 
 /* ---- 装备页：装备栏 + 单件详情 + 词条库 ---- */
 .eqtabs{display:flex;gap:2px;border:1px solid var(--line);background:#0b0906;padding:3px;margin-bottom:14px;width:max-content;max-width:100%;overflow:auto}
-.eqtabs button{background:none;border:1px solid transparent;color:var(--muted);font-family:inherit;font-size:11.5px;padding:6px 16px;cursor:pointer;transition:.14s;white-space:nowrap}
+.eqtabs button{background:none;border:1px solid transparent;color:var(--muted);font-family:inherit;font-size:var(--fs-small);padding:6px 16px;cursor:pointer;transition:.14s;white-space:nowrap}
 .eqtabs button:hover{color:var(--gold2)}
 .eqtabs button.on{background:linear-gradient(150deg,#241b0f,#14100a);border-color:var(--gold3);color:var(--gold2)}
 .eqtabs button.busy{opacity:.55;cursor:progress}
@@ -846,8 +849,8 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;text-align:center;padding:10px 8px}
 @media(max-width:900px){.eq-figure{display:none}}
 .eq-figure svg{width:58px;height:58px;opacity:.9}
-.eq-figure .fg-cls{font-size:13px;color:var(--gold2);letter-spacing:2px}
-.eq-figure .fg-meta{font-size:9.5px;color:var(--dim);line-height:1.7}
+.eq-figure .fg-cls{font-size:var(--fs-body);color:var(--gold2);letter-spacing:2px}
+.eq-figure .fg-meta{font-size:var(--fs-caption);color:var(--dim);line-height:1.7}
 
 .eq-slot{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;cursor:pointer;font-family:inherit;color:var(--text);
   border:1px solid var(--line);border-left:2px solid var(--line2);background:linear-gradient(150deg,#141009,#0b0906);padding:8px 9px 7px;min-height:112px;transition:.14s}
@@ -862,33 +865,33 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .eq-slot[data-rar="blackMist"]{border-left-color:#8a5fc0}
 .eq-slot[data-rar="divine"],.eq-slot[data-rar="ancientDivine"]{border-left-color:#6f9a72}
 .eq-slot .es-top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}
-.eq-slot .es-slot{font-size:9px;letter-spacing:1.2px;color:var(--dim)}
-.eq-slot .es-il{font-size:9px;color:var(--dim);font-variant-numeric:tabular-nums}
-.eq-slot .es-name{font-size:11.5px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eq-slot .es-slot{font-size:var(--fs-caption);letter-spacing:1.2px;color:var(--dim)}
+.eq-slot .es-il{font-size:var(--fs-caption);color:var(--dim);font-variant-numeric:tabular-nums}
+.eq-slot .es-name{font-size:var(--fs-small);line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .eq-slot[data-rar="legendary"] .es-name,.eq-slot[data-rar="ancient"] .es-name{color:var(--gold2)}
 .eq-slot .es-aff{display:flex;flex-direction:column;gap:1px;margin-top:2px}
-.eq-slot .es-aff i{font-style:normal;display:flex;justify-content:space-between;gap:6px;font-size:9.5px;color:var(--muted);line-height:1.5}
+.eq-slot .es-aff i{font-style:normal;display:flex;justify-content:space-between;gap:6px;font-size:var(--fs-caption);color:var(--muted);line-height:1.5}
 .eq-slot .es-aff i b{font-weight:600;color:#cbb37a;font-variant-numeric:tabular-nums}
 .eq-slot .es-aff i.sub{color:#8a8071}
 .eq-slot .es-aff i.more{color:var(--dim);justify-content:flex-start}
-.eq-slot .es-empty{font-size:9.5px;color:var(--dim);line-height:1.6;margin-top:2px}
-.eq-slot .es-badge{align-self:flex-end;margin-top:auto;font-size:8.5px;letter-spacing:.6px;color:#d8b766;border:1px solid #5c4826;background:#1b1509;padding:0 4px;line-height:1.5}
+.eq-slot .es-empty{font-size:var(--fs-caption);color:var(--dim);line-height:1.6;margin-top:2px}
+.eq-slot .es-badge{align-self:flex-end;margin-top:auto;font-size:var(--fs-caption);letter-spacing:.6px;color:#d8b766;border:1px solid #5c4826;background:#1b1509;padding:0 4px;line-height:1.5}
 .eq-totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(84px,1fr));gap:10px 12px;
   margin-top:12px;padding-top:11px;border-top:1px solid var(--line)}
-.eq-totals span{display:flex;flex-direction:column;gap:1px;font-size:9px;letter-spacing:1px;color:#6d6353}
-.eq-totals b{color:var(--gold2);font-weight:600;font-variant-numeric:tabular-nums;margin:0;font-size:14px;line-height:1.25}
-.eq-totals .dim{font-size:9.5px;color:var(--dim);grid-column:1/-1;letter-spacing:.2px;align-items:flex-end}
+.eq-totals span{display:flex;flex-direction:column;gap:1px;font-size:var(--fs-caption);letter-spacing:1px;color:#6d6353}
+.eq-totals b{color:var(--gold2);font-weight:600;font-variant-numeric:tabular-nums;margin:0;font-size:var(--fs-subtitle);line-height:1.25}
+.eq-totals .dim{font-size:var(--fs-caption);color:var(--dim);grid-column:1/-1;letter-spacing:.2px;align-items:flex-end}
 
 /* ---- A5：传奇缺词条（warn 语义，不是错误红；槽卡与详情共用 --warn / --warn-wash） ---- */
 .eq-slot .es-issue{align-self:flex-start;margin-top:3px;padding:0 5px;border:1px solid var(--warn);
-  background:var(--warn-wash);color:var(--warn);font-size:11px;line-height:1.5;letter-spacing:.3px}
+  background:var(--warn-wash);color:var(--warn);font-size:var(--fs-small);line-height:1.5;letter-spacing:.3px}
 .eqissue{display:none;margin-bottom:12px;padding:9px 12px;border:1px solid var(--line2);border-left:3px solid var(--warn);
-  background:var(--warn-wash);font-size:11px;line-height:1.75;color:var(--text)}
+  background:var(--warn-wash);font-size:var(--fs-small);line-height:1.75;color:var(--text)}
 .eqissue.on{display:block}
-.eqissue b{display:block;margin-bottom:2px;font-size:12px;font-weight:600;color:var(--warn)}
+.eqissue b{display:block;margin-bottom:2px;font-size:var(--fs-small);font-weight:600;color:var(--warn)}
 
 .eqdtabs{display:flex;border-bottom:1px solid var(--line);margin-bottom:12px}
-.eqdtabs button{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-family:inherit;font-size:11px;padding:6px 12px;cursor:pointer;transition:.14s}
+.eqdtabs button{background:none;border:none;border-bottom:2px solid transparent;color:var(--muted);font-family:inherit;font-size:var(--fs-small);padding:6px 12px;cursor:pointer;transition:.14s}
 .eqdtabs button:hover{color:var(--gold2)}
 .eqdtabs button.on{color:var(--gold2);border-bottom-color:var(--gold3)}
 .eqpane{display:none}
@@ -896,87 +899,87 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 
 .eqd-sec{margin-bottom:14px}
 .eqd-sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:7px}
-.eqd-sec-h span{font-size:9.5px;letter-spacing:1px;color:var(--dim)}
-.eqd-sec-h em{font-style:normal;font-size:9.5px;color:var(--dim)}
-.eqd-name{font-size:13px;color:var(--gold2);line-height:1.4;word-break:break-all}
-.eqd-sub{font-size:10px;color:var(--muted);line-height:1.75;margin-top:3px}
+.eqd-sec-h span{font-size:var(--fs-caption);letter-spacing:1px;color:var(--dim)}
+.eqd-sec-h em{font-style:normal;font-size:var(--fs-caption);color:var(--dim)}
+.eqd-name{font-size:var(--fs-body);color:var(--gold2);line-height:1.4;word-break:break-all}
+.eqd-sub{font-size:var(--fs-caption);color:var(--muted);line-height:1.75;margin-top:3px}
 .eqd-sub b{color:var(--gold2);font-variant-numeric:tabular-nums}
 .eqrars{display:flex;flex-wrap:wrap;gap:4px}
-.eqrars button{background:#0c0a07;border:1px solid var(--line);color:var(--muted);font-family:inherit;font-size:10.5px;padding:4px 9px;cursor:pointer;transition:.12s}
+.eqrars button{background:#0c0a07;border:1px solid var(--line);color:var(--muted);font-family:inherit;font-size:var(--fs-caption);padding:4px 9px;cursor:pointer;transition:.12s}
 .eqrars button:hover{border-color:var(--gold3);color:var(--gold2)}
 .eqrars button.on{border-color:var(--gold3);color:var(--gold2);background:rgba(201,162,77,.09)}
 .eqd-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.eqd-fields label{display:flex;flex-direction:column;gap:4px;font-size:9.5px;color:var(--dim)}
-.eqd-fields input,.eqd-fields select{background:#0c0a08;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:11px;padding:5px 7px;outline:none;width:100%}
+.eqd-fields label{display:flex;flex-direction:column;gap:4px;font-size:var(--fs-caption);color:var(--dim)}
+.eqd-fields input,.eqd-fields select{background:#0c0a08;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:var(--fs-small);padding:5px 7px;outline:none;width:100%}
 .eqd-fields input:focus,.eqd-fields select:focus{border-color:var(--gold3)}
-.eq-select{width:100%;background:#0c0a08;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:11px;padding:6px 8px;outline:none}
+.eq-select{width:100%;background:#0c0a08;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:var(--fs-small);padding:6px 8px;outline:none}
 .eq-select:focus{border-color:var(--gold3)}
 .eq-gem{display:flex;align-items:center;gap:6px;margin-bottom:6px}
-.eq-gem .eg-i{flex:none;width:34px;font-size:9px;color:var(--dim)}
-.eq-gem select{flex:1;min-width:0;background:#0c0a08;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:10.5px;padding:4px 6px;outline:none}
+.eq-gem .eg-i{flex:none;width:34px;font-size:var(--fs-caption);color:var(--dim)}
+.eq-gem select{flex:1;min-width:0;background:#0c0a08;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:var(--fs-caption);padding:4px 6px;outline:none}
 .eq-gem select:focus{border-color:var(--gold3)}
-.eq-gem .gem-clr{flex:none;background:#0c0a07;border:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:11px;padding:2px 7px;cursor:pointer}
+.eq-gem .gem-clr{flex:none;background:#0c0a07;border:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:var(--fs-small);padding:2px 7px;cursor:pointer}
 .eq-gem .gem-clr:hover{color:var(--red2);border-color:#7a3226}
 .eq-aff{display:flex;align-items:center;gap:8px;width:100%;text-align:left;font-family:inherit;cursor:pointer;
   border:1px solid var(--line);background:#0c0a07;color:var(--text);padding:7px 9px;margin-bottom:5px;transition:.12s}
 .eq-aff:hover{border-color:var(--gold3);background:#14100a}
-.eq-aff .ea-i{flex:none;width:32px;font-size:9px;letter-spacing:.6px;color:var(--dim)}
-.eq-aff .ea-n{flex:1;min-width:0;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.eq-aff .ea-v{flex:none;font-size:11.5px;color:var(--gold2);font-variant-numeric:tabular-nums}
-.eq-aff .ea-e{flex:none;font-size:9px;color:var(--dim);border-left:1px solid var(--line);padding-left:7px}
+.eq-aff .ea-i{flex:none;width:40px;white-space:nowrap;font-size:var(--fs-caption);letter-spacing:.6px;color:var(--dim)}
+.eq-aff .ea-n{flex:1;min-width:0;font-size:var(--fs-small);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.eq-aff .ea-v{flex:none;font-size:var(--fs-small);color:var(--gold2);font-variant-numeric:tabular-nums}
+.eq-aff .ea-e{flex:none;font-size:var(--fs-caption);color:var(--dim);border-left:1px solid var(--line);padding-left:7px}
 .eq-aff.sub .ea-n{color:var(--muted)}
 .eq-aff.empty .ea-n{color:var(--dim)}
 .eq-chips{display:flex;flex-wrap:wrap;gap:5px}
-.eq-chip{border:1px solid var(--line);background:#0c0a07;padding:3px 7px;font-size:10px;color:var(--muted)}
+.eq-chip{border:1px solid var(--line);background:#0c0a07;padding:3px 7px;font-size:var(--fs-caption);color:var(--muted)}
 .eq-chip b{color:#cbb37a;font-weight:600;font-variant-numeric:tabular-nums}
 .eqd-foot{display:flex;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px dashed var(--line)}
-.eqd-foot button{background:#0c0a07;border:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:10.5px;padding:4px 10px;cursor:pointer;transition:.12s}
+.eqd-foot button{background:#0c0a07;border:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:var(--fs-caption);padding:4px 10px;cursor:pointer;transition:.12s}
 .eqd-foot button:hover{border-color:var(--gold3);color:var(--gold2)}
 
 .eqpick{position:fixed;inset:0;z-index:120;background:rgba(4,3,2,.74);display:flex;align-items:center;justify-content:center;padding:24px}
 .eqpick[hidden]{display:none}
 .eqpick-card{width:min(720px,100%);max-height:min(80vh,760px);display:flex;flex-direction:column;background:#0e0b08;border:1px solid var(--gold3);box-shadow:0 24px 60px rgba(0,0,0,.65)}
 .eqpick-h{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 14px;border-bottom:1px solid var(--line)}
-.eqpick-h b{font-size:12px;color:var(--gold2);font-weight:600}
-.eqpick-h button{background:none;border:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:12px;width:22px;height:22px;cursor:pointer;line-height:1}
+.eqpick-h b{font-size:var(--fs-small);color:var(--gold2);font-weight:600}
+.eqpick-h button{background:none;border:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:var(--fs-small);width:22px;height:22px;cursor:pointer;line-height:1}
 .eqpick-h button:hover{border-color:var(--gold3);color:var(--gold2)}
-.eqpick input[type=search]{margin:11px 14px 2px;background:#0a0806;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:12px;padding:7px 9px;outline:none}
+.eqpick input[type=search]{margin:11px 14px 2px;background:#0a0806;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:var(--fs-small);padding:7px 9px;outline:none}
 .eqpick input[type=search]:focus{border-color:var(--gold3)}
 .eqpick-body{overflow:auto;padding:6px 14px 12px}
 .eqpg{margin-bottom:9px}
-.eqpg-h{font-size:9.5px;letter-spacing:1px;color:var(--dim);margin:8px 0 5px}
+.eqpg-h{font-size:var(--fs-caption);letter-spacing:1px;color:var(--dim);margin:8px 0 5px}
 .eqpg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:5px}
 .eqopt{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--line);background:#0c0a07;color:var(--muted);
-  font-family:inherit;font-size:11px;padding:6px 8px;cursor:pointer;text-align:left;transition:.12s}
+  font-family:inherit;font-size:var(--fs-small);padding:6px 8px;cursor:pointer;text-align:left;transition:.12s}
 .eqopt:hover{border-color:var(--gold3);color:var(--gold2)}
 .eqopt.on{border-color:var(--gold3);background:#1c150b;color:var(--gold2)}
 .eqopt[disabled]{opacity:.38;cursor:not-allowed}
 .eqopt b{font-weight:600;color:#cbb37a;font-variant-numeric:tabular-nums}
-.eqopt .rec{font-size:8.5px;color:#7ba05b;margin-left:4px}
+.eqopt .rec{font-size:var(--fs-caption);color:#7ba05b;margin-left:4px}
 .eqopt>span{display:flex;flex-direction:column;gap:2px;min-width:0}
-.eqopt .pk-note{font-style:normal;font-size:9px;color:var(--dim);line-height:1.45}
+.eqopt .pk-note{font-style:normal;font-size:var(--fs-caption);color:var(--dim);line-height:1.45}
 .eqpg-grid.one{grid-template-columns:1fr}
 .eqpg-grid.wide{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
 .eqpick-f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid var(--line)}
-.eqpick-f button{background:#0c0a07;border:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:10.5px;padding:4px 10px;cursor:pointer}
+.eqpick-f button{background:#0c0a07;border:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:var(--fs-caption);padding:4px 10px;cursor:pointer}
 .eqpick-f button:hover{border-color:#7a3226;color:var(--red2)}
-.eqpick-f .dim{font-size:9.5px}
+.eqpick-f .dim{font-size:var(--fs-caption)}
 
-.eq-search{width:100%;background:#0a0806;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:11px;padding:6px 8px;outline:none;margin-bottom:6px}
+.eq-search{width:100%;background:#0a0806;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:var(--fs-small);padding:6px 8px;outline:none;margin-bottom:6px}
 .eq-search:focus{border-color:var(--gold3)}
 .eq-best{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px}
-.eq-best>div{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--line);background:#0c0a07;padding:6px 9px;font-size:10.5px;color:var(--muted)}
+.eq-best>div{display:flex;justify-content:space-between;gap:8px;border:1px solid var(--line);background:#0c0a07;padding:6px 9px;font-size:var(--fs-caption);color:var(--muted)}
 .eq-best b{color:var(--gold2);font-weight:600;font-variant-numeric:tabular-nums}
 
 .eq-batch{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.eq-batch label{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--muted)}
-.eq-batch input,.eq-batch select{background:#0c0a08;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:11px;padding:4px 6px;outline:none}
+.eq-batch label{display:inline-flex;align-items:center;gap:6px;font-size:var(--fs-caption);color:var(--muted)}
+.eq-batch input,.eq-batch select{background:#0c0a08;border:1px solid var(--line2);color:var(--text);font-family:inherit;font-size:var(--fs-small);padding:4px 6px;outline:none}
 .eq-batch input:focus,.eq-batch select:focus{border-color:var(--gold3)}
-.eq-batch .dim{font-size:10px;color:var(--dim)}
+.eq-batch .dim{font-size:var(--fs-caption);color:var(--dim)}
 
 .gear-init{border:1px dashed var(--gold3);background:rgba(201,162,77,.05);padding:16px 18px;line-height:1.8}
-.gear-init b{display:block;font-size:12.5px;color:var(--gold2);margin-bottom:6px}
-.gear-init p{font-size:11px;color:var(--muted);margin:0 0 12px;max-width:720px}
+.gear-init b{display:block;font-size:var(--fs-small);color:var(--gold2);margin-bottom:6px}
+.gear-init p{font-size:var(--fs-small);color:var(--muted);margin:0 0 12px;max-width:720px}
 /* ==========================================================================
    视觉校准 · 参照 ArkDPS 的对齐纪律
    这个站最值得学的不是配色，是三条排版规矩：
@@ -988,25 +991,24 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
   --line3:#221b13;                 /* 内层卡片线，比面板线暗一档 */
   --sel:rgba(201,162,77,.06);      /* 选中底 */
   --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:22px;
-  --fs-micro:9px; --fs-xs:9.5px; --fs-s:10.5px; --fs-m:11.5px; --fs-l:13px;
 }
 /* ---- ① 数字：全站表格数字，右对齐 ---- */
 .num,.metric .v,.dpsrow .v,.eq-totals b,.eq-aff .ea-v,.eq-slot .es-aff i b,
 .tal .tg,.legrow .ld,.bcard .cur,.tp-budget .lbl b,.eqpg .pk-note{
   font-variant-numeric:tabular-nums;font-feature-settings:"tnum" 1
 }
-.metric .k,.dpsrow .k{font-size:var(--fs-xs);letter-spacing:1.5px;color:#6d6353}
-.metric .v{font-size:21px;letter-spacing:-.2px;line-height:1.2}
-.metric .v span{font-size:var(--fs-xs);color:var(--dim)}
-.dpsrow .v{font-size:16px}
+.metric .k,.dpsrow .k{font-size:var(--fs-caption);letter-spacing:1.5px;color:#6d6353}
+.metric .v{font-size:var(--fs-title);letter-spacing:-.2px;line-height:1.2}
+.metric .v span{font-size:var(--fs-caption);color:var(--dim)}
+.dpsrow .v{font-size:var(--fs-subtitle)}
 .dpsvalue{letter-spacing:-.5px}
 
 /* ---- ② 面板层级：外框留金角，内层降噪 ---- */
 .ph{padding:11px 16px}
-.ph h3{font-size:var(--fs-s);letter-spacing:1.7px;display:flex;align-items:center}
-.ph h3::before{content:"";display:inline-block;width:2px;height:10px;background:var(--gold3);margin-right:8px}
+.ph h3{font-size:var(--fs-small);letter-spacing:1.7px;display:flex;align-items:center}
+.ph h3::before{content:"";display:inline-block;width:2px;height:12px;background:var(--gold3);margin-right:8px}
 .panel>.pb{padding:14px 16px}
-.grouphead{font-size:var(--fs-micro);letter-spacing:1.6px;color:#5b5142}
+.grouphead{font-size:var(--fs-caption);letter-spacing:1.6px;color:#5b5142}
 .tal,.rune-slot,.rune-option,.minion,.legrow,.skill-slot,.bcard,
 .calibcard,.classcard,.eq-aff,.eq-chip,.eq-best>div,.rune-picker,.mingrid{--_x:0}
 .tal,.rune-slot,.rune-option,.minion,.legrow,.skill-slot,.bcard,.calibcard,
@@ -1026,7 +1028,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 /* ---- ④ 徽章：无边框色底胶囊（参考站的字母徽章） ---- */
 .tag,.minion .rar,.legrow .lc,.rune-option .ro-b,.eq-slot .es-badge{
   border:0!important;background:rgba(255,255,255,.05);color:var(--muted);
-  padding:1px 5px;border-radius:2px;font-size:var(--fs-micro);letter-spacing:.6px
+  padding:1px 5px;border-radius:2px;font-size:var(--fs-caption);letter-spacing:.6px
 }
 .tag.b{background:rgba(217,160,90,.14);color:#e0ab68}
 .tag.s{background:rgba(109,155,111,.14);color:#8fb28f}
@@ -1039,7 +1041,7 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 /* 天赋等级徽章：按「再投 1 点的秒伤增量」分档，扫一眼就知道点哪 */
 .tal .n{align-items:center;gap:5px}
 .tal .n>span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tal .n .gd{flex:none;align-self:center;font-size:8.5px;line-height:1.5;padding:0 4px;border-radius:2px;font-weight:700;letter-spacing:.4px}
+.tal .n .gd{flex:none;align-self:center;font-size:var(--fs-caption);line-height:1.5;padding:0 4px;border-radius:2px;font-weight:700;letter-spacing:.4px}
 .gd-s{background:rgba(201,162,77,.20);color:#f0d79a}
 .gd-a{background:rgba(109,155,111,.20);color:#9dc39f}
 .gd-b{background:rgba(95,143,196,.16);color:#8fb2d8}
@@ -1047,49 +1049,49 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 
 /* ---- ⑤ 密度：把"卡片里的空气"收掉 ---- */
 .trow{padding:8px 0;grid-template-columns:50px 1fr;gap:10px}
-.tmeta{font-size:var(--fs-micro);letter-spacing:.8px;padding-top:7px}
-.tmeta b{font-size:12px}
+.tmeta{font-size:var(--fs-caption);letter-spacing:.8px;padding-top:7px}
+.tmeta b{font-size:var(--fs-small)}
 .titems{gap:6px}
 .tal{padding:8px 9px;min-height:0}
-.tal .d{font-size:var(--fs-xs);line-height:1.38;-webkit-line-clamp:2}
+.tal .d{font-size:var(--fs-caption);line-height:1.38;-webkit-line-clamp:3}
 .tal .pips{margin-top:4px}
-.tal .tg{margin-top:4px;padding-top:4px;font-size:var(--fs-micro);line-height:1.4}
+.tal .tg{margin-top:4px;padding-top:4px;font-size:var(--fs-caption);line-height:1.4}
 .rune-slot{min-height:84px;padding:8px 9px}
 .rune-slot .rs-lv{margin-top:5px}
-.rune-slot .rs-name{font-size:var(--fs-m);margin-top:3px}
+.rune-slot .rs-name{font-size:var(--fs-small);margin-top:3px}
 .eq-slot{min-height:100px;padding:7px 9px 6px}
 .eq-slot .es-aff{gap:0}
 .minion{padding:9px 10px}
 .mingrid{grid-template-columns:repeat(auto-fill,minmax(206px,1fr));gap:7px}
-.minion .bo{font-size:var(--fs-xs);line-height:1.5;margin-top:4px;color:var(--muted)}
-.minion .cap{font-size:var(--fs-micro);color:var(--dim);margin-top:2px}
+.minion .bo{font-size:var(--fs-caption);line-height:1.5;margin-top:4px;color:var(--muted)}
+.minion .cap{font-size:var(--fs-caption);color:var(--dim);margin-top:2px}
 .skill-slot{min-height:66px;padding:8px 10px}
 .bcard{padding:11px 12px}
 
 /* ---- ⑥ 表格：榜单式的行 ---- */
-th{font-size:var(--fs-micro);letter-spacing:1.4px;color:#6d6353;padding:7px 10px}
+th{font-size:var(--fs-caption);letter-spacing:1.4px;color:#6d6353;padding:7px 10px}
 td{padding:8px 10px;border-bottom:1px solid rgba(43,35,24,.42)}
 tr:hover td{background:rgba(201,162,77,.045)}
 
 /* ---- ⑦ 页头：标题旁给一条短线，右侧摘要用等宽数字 ---- */
-.pagehead h2{font-size:16px;letter-spacing:2.2px}
-.pagehead .desc{font-size:var(--fs-s)}
-.pagehead .aside{font-size:var(--fs-s);gap:14px}
+.pagehead h2{font-size:var(--fs-heading);letter-spacing:2.2px}
+.pagehead .desc{font-size:var(--fs-caption)}
+.pagehead .aside{font-size:var(--fs-caption);gap:14px}
 .pagehead .aside b{font-variant-numeric:tabular-nums}
 
 /* ---- ⑧ 空态：别让空槽占着大块地 ---- */
-.rune-slot .rs-empty{color:#5c5346;font-size:var(--fs-xs)}
+.rune-slot .rs-empty{color:#5c5346;font-size:var(--fs-caption)}
 .eq-slot.off{background:#0c0a08}
 .eq-slot.off .more{color:#8a7a5e}
 
 /* ---- 仆从筛选条：参考站榜单上方的"搜索 + 分段" ---- */
 .mntools{display:flex;align-items:center;gap:10px;margin:16px 0 10px;flex-wrap:wrap}
 .mntools input[type=search]{flex:1;min-width:200px;background:#0a0806;border:1px solid var(--line2);color:var(--text);
-  font-family:inherit;font-size:11.5px;padding:7px 10px;outline:none;transition:.14s}
+  font-family:inherit;font-size:var(--fs-small);padding:7px 10px;outline:none;transition:.14s}
 .mntools input[type=search]:focus{border-color:var(--gold3)}
 .mntools .seg{flex:0 0 auto}
-.mntools .seg button{padding:6px 12px;font-size:11px}
-.mntools .dim{font-size:10.5px}
+.mntools .seg button{padding:6px 12px;font-size:var(--fs-small)}
+.mntools .dim{font-size:var(--fs-caption)}
 
 /* 仆从页顶部三栏：原来左栏 900+ / 右栏 400，右边空一大片 */
 .mn-top{align-items:start;margin-bottom:16px}
@@ -1121,7 +1123,7 @@ tr:hover td{background:rgba(201,162,77,.045)}
 .skill-tbl .bar-cell i{display:block;height:3px;min-width:2px;background:linear-gradient(90deg,#6b5525,var(--gold));opacity:.8}
 .skill-tbl tr.on td{background:rgba(201,162,77,.055)}
 .skill-tbl tr.on .bar-cell i{background:linear-gradient(90deg,var(--gold3),var(--gold2));opacity:1}
-.skill-tbl .usedmark{font-size:9px;color:#cbb37a;border:0;background:rgba(201,162,77,.13);padding:0 4px;border-radius:2px;margin-left:5px}
+.skill-tbl .usedmark{font-size:var(--fs-caption);color:#cbb37a;border:0;background:rgba(201,162,77,.13);padding:0 4px;border-radius:2px;margin-left:5px}
 
 /* ---- ⑨ 对比度：暗底上 9.5px 的灰字是这次实际读不出来的地方，整体提一档 ---- */
 :root{--muted:#9a8f7e;--dim:#726857}
@@ -1137,36 +1139,36 @@ tr:hover td{background:rgba(201,162,77,.045)}
 /* ---- C3 结果快照 / 两解对比 / 回单跳横幅 ---- */
 .snapwrap,.cmpwrap{margin-top:12px;border:1px solid var(--line);background:var(--panel)}
 .snaphead{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line)}
-.snaphead h3{margin:0;font-size:12px;letter-spacing:1.2px;color:var(--gold3);font-weight:600}
+.snaphead h3{margin:0;font-size:var(--fs-small);letter-spacing:1.2px;color:var(--gold3);font-weight:600}
 .snaphead .badge{margin-left:auto}
 .snaprow{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border-top:1px solid var(--line3)}
 .snaprow:first-child{border-top:none}
 .snaprow.on{background:var(--sel);box-shadow:inset 2px 0 0 var(--gold)}
 .snappick{padding-top:3px;accent-color:var(--gold)}
 .snapmain{flex:1;min-width:0}
-.snapname{font-size:12px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.snapname{font-size:var(--fs-small);color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .snapname-in{width:100%;max-width:320px;padding:2px 6px;border:1px solid var(--gold3);background:rgba(201,162,77,.06);
-  color:var(--text);font-size:12px;font-family:inherit;outline:none}
+  color:var(--text);font-size:var(--fs-small);font-family:inherit;outline:none}
 .snapname-in:focus{border-color:var(--gold);box-shadow:0 0 0 1px rgba(201,162,77,.35)}
-.snapmeta{font-size:var(--fs-micro);color:var(--dim);margin-top:3px;line-height:1.7}
+.snapmeta{font-size:var(--fs-caption);color:var(--dim);margin-top:3px;line-height:1.7}
 .snapmeta b{color:var(--muted);font-weight:500}
 .snapbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.snapbtns .btn{padding:2px 8px;font-size:var(--fs-micro)}
-.snapempty{padding:10px 12px;color:var(--dim);font-size:var(--fs-xs);line-height:1.8}
+.snapbtns .btn{padding:2px 8px;font-size:var(--fs-caption)}
+.snapempty{padding:10px 12px;color:var(--dim);font-size:var(--fs-caption);line-height:1.8}
 .cmpgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
 .cmpgrid>div{background:var(--panel);padding:8px 10px}
-.cmpk{font-size:var(--fs-micro);color:var(--dim);letter-spacing:.6px}
-.cmpv{font-size:16px;margin-top:2px;font-variant-numeric:tabular-nums}
-.cmpflow{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:var(--fs-s);color:var(--muted);margin-bottom:10px}
+.cmpk{font-size:var(--fs-caption);color:var(--dim);letter-spacing:.6px}
+.cmpv{font-size:var(--fs-subtitle);margin-top:2px;font-variant-numeric:tabular-nums}
+.cmpflow{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:var(--fs-small);color:var(--muted);margin-bottom:10px}
 .cmpflow b{color:var(--text);font-weight:500}
 .cmpdiff{margin-top:10px;border-top:1px solid var(--line)}
 .cmpdiff .sys{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line3)}
-.cmpdiff .sysname{width:96px;flex:none;font-size:var(--fs-micro);color:var(--gold3);letter-spacing:.4px}
-.cmpdiff ul{margin:0;padding-left:16px;font-size:var(--fs-xs);line-height:1.8;color:var(--text)}
+.cmpdiff .sysname{width:96px;flex:none;font-size:var(--fs-caption);color:var(--gold3);letter-spacing:.4px}
+.cmpdiff ul{margin:0;padding-left:16px;font-size:var(--fs-small);line-height:1.8;color:var(--text)}
 .cmpdiff li{margin:1px 0}
 .dmjump{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;padding:10px 14px;border:1px solid var(--gold3);background:var(--warn-wash);box-shadow:inset 2px 0 0 var(--gold)}
-.dmjump-txt{flex:1;font-size:var(--fs-xs);line-height:1.8;color:var(--text)}
-.dmjump .tag{display:inline-block;margin-right:6px;padding:1px 6px;border:1px solid var(--gold);color:var(--gold2);font-size:var(--fs-micro);letter-spacing:.8px}
+.dmjump-txt{flex:1;font-size:var(--fs-small);line-height:1.8;color:var(--text)}
+.dmjump .tag{display:inline-block;margin-right:6px;padding:1px 6px;border:1px solid var(--gold);color:var(--gold2);font-size:var(--fs-caption);letter-spacing:.8px}
 .dmjump .inlinebtns{flex:none}
 </style>
 </head>
@@ -1338,7 +1340,7 @@ tr:hover td{background:rgba(201,162,77,.045)}
         <span class="kv"><span class="k">已选板块</span><span class="v" id="bpCount">0 / 7</span></span>
       </div>
     </div>
-    <div class="note" style="font-size:10.5px;line-height:1.8;margin-bottom:14px">
+    <div class="note" style="font-size:var(--fs-caption);line-height:1.8;margin-bottom:14px">
       <b>用法</b>：先在对应页面（技能/角色/装备/符文/天赋/仆从）调好一个板块 → 回到这里点该板块的「保存当前」命名存档 →
       以后从下拉里切换不同方案即可瞬间换配。点「应用到构筑」把当前各板块选择合成一套完整配置。
       这套机制让你能像游戏里管理天赋页一样管理每一块 build。
@@ -1353,7 +1355,7 @@ tr:hover td{background:rgba(201,162,77,.045)}
           <button class="btn ghost" id="bpSaveFull">存为完整配置</button>
           <button class="btn ghost" id="bpClear">清空板块选择</button>
         </div>
-        <div class="note" id="bpSummary" style="margin-top:10px;font-size:10.5px;line-height:1.7">尚未选择任何板块预设。</div>
+        <div class="note" id="bpSummary" style="margin-top:10px;font-size:var(--fs-caption);line-height:1.7">尚未选择任何板块预设。</div>
       </div>
     </div>
   </section>
@@ -1424,7 +1426,7 @@ tr:hover td{background:rgba(201,162,77,.045)}
                 <label class="fitem" title="武器速度范围 0.2–4；限制基础攻击频率，不直接改变技能倍率">武器速度<input type="number" id="gSpeed" step="0.01" min="0.2" max="4"></label>
                 <label class="fitem" title="主属性每 1 点 +1%，乘区为 1 + 主属性/100">主属性<input type="number" id="gMain" step="10" min="0" max="5000"></label>
                 <label class="fitem">平伤<input type="number" id="gFlat" step="5" min="0" max="10000"></label>
-                <div class="fitem"><span>每秒攻击次数</span><b class="num gold" id="gAps" style="font-size:13px">—</b></div>
+                <div class="fitem"><span>每秒攻击次数</span><b class="num gold" id="gAps" style="font-size:var(--fs-body)">—</b></div>
               </div>
 
               <div class="grouphead">暴击</div>
@@ -1476,7 +1478,7 @@ tr:hover td{background:rgba(201,162,77,.045)}
                 <label class="fitem">减耗 %<input type="number" id="gCost" step="5" min="0" max="85"></label>
               </div>
               </details>
-              <div class="note" style="margin-top:10px;font-size:10px;line-height:1.7">
+              <div class="note" style="margin-top:10px;font-size:var(--fs-caption);line-height:1.7">
                 默认值是<b class="gold">基础面板</b>（暴伤 150%、暴击率 5%），不含任何装备词条。
                 游戏内属性页看到的总值 = 这里 + 「装备」页 12 件词条合计；装备页会显示合计，可直接对账。
               </div>
@@ -1596,7 +1598,7 @@ tr:hover td{background:rgba(201,162,77,.045)}
       <div class="ph"><h3>符文六槽</h3><div class="hint">点槽位后在下方符文库选择，不用下拉框</div></div>
       <div class="pb">
         <div class="rune-slot-grid" id="runeSlotsBox"></div>
-        <div class="note" id="runeSlotsSummary" style="font-size:10.5px;line-height:1.7;margin-top:10px">—</div>
+        <div class="note" id="runeSlotsSummary" style="font-size:var(--fs-caption);line-height:1.7;margin-top:10px">—</div>
       </div>
     </div>
     <div class="panel">
@@ -1669,7 +1671,7 @@ tr:hover td{background:rgba(201,162,77,.045)}
             <div class="field" title="周期静电层数：仅闪电伤害，每层 +10%，最多 10 层；留空＝按构筑自动推算。单跳口径的静电请在「伤害计算」页设置"><label>周期静电层数（0–10）</label>
               <div class="val">
                 <input type="number" id="zElectro" step="1" min="0" max="10" style="width:74px">
-                <button class="btn ghost" id="zElectroReset" style="padding:3px 8px;font-size:10.5px">自动</button>
+                <button class="btn ghost" id="zElectroReset" style="padding:3px 8px;font-size:var(--fs-caption)">自动</button>
               </div>
             </div>
             <div class="note" style="margin-top:10px" id="zoneNote"></div>
@@ -1744,7 +1746,7 @@ tr:hover td{background:rgba(201,162,77,.045)}
               <div id="gearSummary"></div>
             </div>
           </div>
-          <div class="note" style="margin-top:12px;font-size:10.5px">单条孤立试算，未计部位竞争；数值取 ilvl700 传奇中值。要按你自己的装分 × 稀有度算，去「批量与换算」。</div>
+          <div class="note" style="margin-top:12px;font-size:var(--fs-caption)">单条孤立试算，未计部位竞争；数值取 ilvl700 传奇中值。要按你自己的装分 × 稀有度算，去「批量与换算」。</div>
         </div>
       </div>
       <div class="panel">
@@ -1766,7 +1768,7 @@ tr:hover td{background:rgba(201,162,77,.045)}
           <button type="button" class="btn ghost" id="eqReset">恢复默认 12 件</button>
             <span class="dim" id="eqSummary">—</span>
           </div>
-          <div class="note" style="margin-top:10px;font-size:10.5px">批量只改「装分 / 掷骰」，不动词条选择；单件仍可在「装备栏」里单独设。</div>
+          <div class="note" style="margin-top:10px;font-size:var(--fs-caption)">批量只改「装分 / 掷骰」，不动词条选择；单件仍可在「装备栏」里单独设。</div>
         </div>
       </div>
       <div class="panel" style="margin-bottom:16px">
@@ -1777,7 +1779,7 @@ tr:hover td{background:rgba(201,162,77,.045)}
             <span class="dim" id="gemSolveHint"></span>
           </div>
           <div id="gemSummary"></div>
-          <div class="note" style="margin-top:10px;font-size:10.5px">想逐孔改宝石，回「装备栏」选中对应部位，切到「宝石」页签。</div>
+          <div class="note" style="margin-top:10px;font-size:var(--fs-caption)">想逐孔改宝石，回「装备栏」选中对应部位，切到「宝石」页签。</div>
         </div>
       </div>
       <div class="panel">
@@ -1797,7 +1799,7 @@ tr:hover td{background:rgba(201,162,77,.045)}
               <div class="note" style="margin-top:10px" id="agFormula">—</div>
             </div>
             <div>
-              <div class="field"><label>该词条数值</label><span class="num gold" id="agValue" style="font-size:20px">—</span></div>
+              <div class="field"><label>该词条数值</label><span class="num gold" id="agValue" style="font-size:var(--fs-title)">—</span></div>
               <div class="field"><label>中值 / 满掷</label><span class="num" id="agRange">—</span></div>
               <div class="field"><label>5 条随机词缀（同档）</label><span class="num" id="agSum">—</span></div>
               <div class="note" style="margin-top:10px">百分比类词条显示的是游戏面板单位（如暴伤 67.2 即 67.2%）。</div>
@@ -1861,21 +1863,21 @@ tr:hover td{background:rgba(201,162,77,.045)}
     <div class="panel" style="margin-bottom:16px">
       <div class="ph"><h3>组合最优解（任意板块排列组合）</h3><div class="hint">勾选要优化的系统，未勾选的保持锁定</div></div>
       <div class="pb">
-        <div class="note" style="font-size:10.5px;line-height:1.7;margin-bottom:10px">
+        <div class="note" style="font-size:var(--fs-caption);line-height:1.7;margin-bottom:10px">
           例：你已有满意的天赋页和技能轴 → 只勾「装备特效/宝石/仆从/符文」，系统会锁定天赋与技能，求其余全局最优。
           交替坐标上升 · 每系统黑盒候选试算 · <b>近似最优非严格全局</b>。
         </div>
         <div id="comboSystems" style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px"></div>
         <div class="inlinebtns" style="flex-wrap:wrap">
-          <label class="switchrow" style="font-size:10.5px"><input type="checkbox" id="comboKeepSkills" checked><span>锁定技能（只优化其余）</span></label>
-          <label class="switchrow" style="font-size:10.5px"><input type="checkbox" id="comboKeepTalents" checked><span>锁定天赋</span></label>
+          <label class="switchrow" style="font-size:var(--fs-caption)"><input type="checkbox" id="comboKeepSkills" checked><span>锁定技能（只优化其余）</span></label>
+          <label class="switchrow" style="font-size:var(--fs-caption)"><input type="checkbox" id="comboKeepTalents" checked><span>锁定天赋</span></label>
           <button class="btn gold" id="comboRun">求组合最优</button>
           <button class="btn ghost" id="comboApply" disabled>应用到构筑</button>
         </div>
         <div id="comboResult" style="margin-top:12px"></div>
         <div id="comboSnaps" class="snapwrap">
           <div class="snaphead"><h3>结果快照</h3><span class="badge" id="snapCount">0 / 12</span></div>
-          <div class="note" style="padding:9px 12px 0;font-size:10.5px;line-height:1.7">存的是「可重放输入 + 结果」：重放时用同一套 Engine / ComboSolver 现算，不拿存下的 dps 当答案。上限 <b>12</b> 条，超出按保存时间淘汰最旧。<br>求解确定性：同一输入必得同一秒伤（无随机点，故不存种子）。</div>
+          <div class="note" style="padding:9px 12px 0;font-size:var(--fs-caption);line-height:1.7">存的是「可重放输入 + 结果」：重放时用同一套 Engine / ComboSolver 现算，不拿存下的 dps 当答案。上限 <b>12</b> 条，超出按保存时间淘汰最旧。<br>求解确定性：同一输入必得同一秒伤（无随机点，故不存种子）。</div>
           <div id="snapList"></div>
           <div id="snapEmpty" class="snapempty">还没有快照。先在上面跑一次「组合求解」，成功后在结果区点「存快照」；也可以直接点下面的按钮回去求解。</div>
           <div class="inlinebtns" style="padding:0 12px 12px"><button class="btn ghost" id="snapGoSolve">去求解</button></div>
@@ -1895,9 +1897,9 @@ tr:hover td{background:rgba(201,162,77,.045)}
             <button class="btn" id="svTierStd">标准档</button>
           </div></div>
           <div class="field" title="黑盒调用：一次 Engine.simulate 实测，用真实模拟结果给候选打分，不靠公式外推"><label>模拟时长</label><div class="val"><span class="num" id="svDuration">16</span> 秒 / 次黑盒调用</div></div>
-          <div style="margin-top:16px;font-size:10px;letter-spacing:1.6px;color:var(--dim)">流派模板（<span id="svClsName">战士</span>）</div>
+          <div style="margin-top:16px;font-size:var(--fs-caption);letter-spacing:1.6px;color:var(--dim)">流派模板（<span id="svClsName">战士</span>）</div>
           <div class="svtabs" id="svTemplates" style="margin-top:8px"></div>
-          <div class="note" id="svTemplateDesc" style="font-size:10.5px;line-height:1.7;min-height:34px"></div>
+          <div class="note" id="svTemplateDesc" style="font-size:var(--fs-caption);line-height:1.7;min-height:34px"></div>
           <div class="inlinebtns">
             <button class="btn primary" id="svStart">开始计算</button>
             <button class="btn danger" id="svCancel" disabled>中断</button>
@@ -1946,13 +1948,13 @@ tr:hover td{background:rgba(201,162,77,.045)}
           </label>
           <div id="mnStars" style="margin-top:12px"></div>
           <div style="margin-top:12px;padding-top:11px;border-top:1px dashed var(--line2)">
-            <div style="font-size:10px;letter-spacing:1.6px;color:var(--dim);margin-bottom:8px">协同被动槽（10 星解锁）</div>
+            <div style="font-size:var(--fs-caption);letter-spacing:1.6px;color:var(--dim);margin-bottom:8px">协同被动槽（10 星解锁）</div>
             <div class="field field-col"><label>协同被动 <span class="num" id="mnSynStarHint">需 10 星</span></label>
               <div class="val">
                 <select id="mnSynergy" class="selhide"></select>
                 <button type="button" class="psel" id="mnSynBtn" aria-haspopup="dialog">—</button>
               </div>
-              <div class="note" id="mnSynDesc" style="font-size:10px;line-height:1.6;margin-top:5px">10 星主仆从可额外携带一个已培养至 10 级的其他仆从的被动，按真源 10 级值生效。</div>
+              <div class="note" id="mnSynDesc" style="font-size:var(--fs-caption);line-height:1.6;margin-top:5px">10 星主仆从可额外携带一个已培养至 10 级的其他仆从的被动，按真源 10 级值生效。</div>
             </div>
           </div>
         </div>
@@ -1969,8 +1971,8 @@ tr:hover td{background:rgba(201,162,77,.045)}
             <div class="field"><label>掷骰 <span class="num" id="mnGearRollVal">1.00</span></label><div class="val"><input type="range" id="mnGearRoll" min="50" max="115" step="5" value="100" style="width:92px"></div></div>
           </div>
           <div id="mnGearAffixes" class="mn-affix-list"></div>
-          <div id="mnGearPreview" class="note" style="font-size:10.5px;line-height:1.7;margin-top:8px"></div>
-          <div class="note" style="font-size:10px;line-height:1.7;margin-top:8px;color:var(--dim)">
+          <div id="mnGearPreview" class="note" style="font-size:var(--fs-caption);line-height:1.7;margin-top:8px"></div>
+          <div class="note" style="font-size:var(--fs-caption);line-height:1.7;margin-top:8px;color:var(--dim)">
             它不是第 13 件人物装备：只有一个槽、不分部位、也没有主词条，词条从合并池里随机。
             真源只有<b>稀有 / 传奇</b>两档（传奇 3 条、稀有 2 条）。传奇缰绳只加技能等级，<b>不会</b>提前解锁本槽。
           </div>
@@ -2061,7 +2063,7 @@ tr:hover td{background:rgba(201,162,77,.045)}
               · buff（狂暴怒吼、熔火、幻影、双子）按真实持续时间叠加<br>
               · 法力：基础攻击回蓝 + 自然回复 − 强力/特殊消耗
             </div>
-            <div class="formula" style="margin-top:12px;font-size:12px">
+            <div class="formula" style="margin-top:12px;font-size:var(--fs-small)">
               周期期望倍率 = 一个完整法力循环内的总伤害 ÷ 武器伤害<br>
               秒伤倍率 = 期望秒伤 ÷ 武器伤害
             </div>
@@ -2096,7 +2098,7 @@ tr:hover td{background:rgba(201,162,77,.045)}
               · <b>agent/tools/calc.mjs</b>：命令行计算器，支持 <b>--hit</b> 单跳乘区、<b>--affix</b> 词条收益、<b>--check</b> 自洽校验。<br>
               · <b>agent/tools/build-kb.mjs</b>：从 data.js 重新生成知识库与网页检索用的 kb.json。
             </div>
-            <div class="formula" style="margin-top:12px;font-size:11.5px">
+            <div class="formula" style="margin-top:12px;font-size:var(--fs-small)">
               node agent/tools/calc.mjs --class sorcerer --hit s_storm --electro 8
             </div>
             <div class="note" style="margin-top:10px">网页里的「智能体」页是同一套东西的本地版：检索命中知识片段，再直接调引擎算数，不联网、不编答案。</div>
@@ -2191,7 +2193,7 @@ tr:hover td{background:rgba(201,162,77,.045)}
               </div></div>
               <div class="field" title="静电层数：仅闪电伤害，1.0.5 真源每层 +10%，最多 10 层，层内线性加算（不是逐层连乘）"><label>静电层数（0–10）</label><div class="val">
                 <input type="number" id="dmElectro" min="0" max="10" step="1" style="width:64px">
-                <button class="btn ghost" id="dmElectroAuto" style="padding:3px 8px;font-size:10.5px">自动</button>
+                <button class="btn ghost" id="dmElectroAuto" style="padding:3px 8px;font-size:var(--fs-caption)">自动</button>
               </div></div>
               <div class="field" title="已定论：易伤 +30% 与静电各自成乘区，彼此相乘（无可切换口径）"><label>受击乘区</label><div class="val"><span class="badge good" id="dmTaken">易伤 ×1.3 · 静电 ×(1+10%/层) · 相乘</span>
               </div></div>
@@ -2203,10 +2205,10 @@ tr:hover td{background:rgba(201,162,77,.045)}
               <div class="field field-col" title="无尽流之器：每层真气 +2.2 平伤（pathid 5141，DamagePerStatusStack）；噬魂肩甲：半径 3 内每敌 +3% 全伤、BOSS 按 5 个计（pathid 64198）。只在真穿了那件传奇时才生效"><label>真气 / 近敌</label><div class="val">
                 <input type="number" id="dmChi" min="0" max="30" step="1" style="width:58px" placeholder="真气">
                 <input type="number" id="dmNear" min="0" max="10" step="1" style="width:58px" placeholder="近敌">
-                <span class="note" style="font-size:10px">无尽流之器 / 噬魂肩甲</span>
+                <span class="note" style="font-size:var(--fs-caption)">无尽流之器 / 噬魂肩甲</span>
               </div></div>
               <div class="grouphead" style="margin-top:12px">单跳状态确认 <span class="badge single">命中瞬间 0/1</span></div>
-              <div class="note" style="margin:5px 0 8px;font-size:10.5px">逐项确认<b>这一发命中瞬间目标是否真的处于该状态</b>：勾选=成立，不勾=不成立。这里<b>没有覆盖率</b>，不要用场景页的百分比替代；静电与脆裂填实际层数。</div>
+              <div class="note" style="margin:5px 0 8px;font-size:var(--fs-caption)">逐项确认<b>这一发命中瞬间目标是否真的处于该状态</b>：勾选=成立，不勾=不成立。这里<b>没有覆盖率</b>，不要用场景页的百分比替代；静电与脆裂填实际层数。</div>
               <div class="fgrid narrow" id="dmHitStates">
                 <label class="fitem"><span>易伤（×1.3）</span><input type="checkbox" id="hsVuln" checked><span class="badge cost na" data-hitcost="vulnerable">—</span></label>
                 <label class="fitem"><span>精英 / Boss</span><input type="checkbox" id="hsElite" checked><span class="badge cost na" data-hitcost="elite">—</span></label>
@@ -2219,11 +2221,11 @@ tr:hover td{background:rgba(201,162,77,.045)}
                 <label class="fitem"><span>中毒</span><input type="checkbox" id="hsPoison" checked><span class="badge cost na" data-hitcost="poisoned">—</span></label>
                 <label class="fitem"><span>燃烧</span><input type="checkbox" id="hsBurn" checked><span class="badge cost na" data-hitcost="burning">—</span></label>
               </div>
-              <div class="note" style="margin-top:8px;font-size:10.5px">脆裂层数与归属见下方「目标状态 · 脆裂」；静电层数见上方。<b>默认全勾只是上限参照</b>，实战请按当时情况取消不成立的状态。</div>
-              <div class="note" style="margin-top:6px;font-size:10.5px">每个状态右侧的徽标 = <b>这个状态成立时，这一发比它不成立时多打多少</b>。只翻这一位，其余状态按你当前勾选固定；数字来自引擎的成对单跳计算，不乘任何覆盖率。未勾写作「勾上」（假设），已勾写作「已含」（已然），<b>两者不可相加</b>；「—」= 这个状态对当前技能的这一发没有影响。</div>
+              <div class="note" style="margin-top:8px;font-size:var(--fs-caption)">脆裂层数与归属见下方「目标状态 · 脆裂」；静电层数见上方。<b>默认全勾只是上限参照</b>，实战请按当时情况取消不成立的状态。</div>
+              <div class="note" style="margin-top:6px;font-size:var(--fs-caption)">每个状态右侧的徽标 = <b>这个状态成立时，这一发比它不成立时多打多少</b>。只翻这一位，其余状态按你当前勾选固定；数字来自引擎的成对单跳计算，不乘任何覆盖率。未勾写作「勾上」（假设），已勾写作「已含」（已然），<b>两者不可相加</b>；「—」= 这个状态对当前技能的这一发没有影响。</div>
               <div id="dmTriggers" style="display:none;margin-top:10px">
                 <div class="grouphead">这一次触发了什么 <span class="badge single">概率取 0/1，不乘覆盖率</span></div>
-                <div class="note" style="margin:5px 0 8px;font-size:10.5px">只在你身上真有这件传奇、且当前技能对得上时才出现。勾上=这一次确实触发（按你在游戏里看到的），额外伤害单独列出，<b>不并入「这一发」</b>。</div>
+                <div class="note" style="margin:5px 0 8px;font-size:var(--fs-caption)">只在你身上真有这件传奇、且当前技能对得上时才出现。勾上=这一次确实触发（按你在游戏里看到的），额外伤害单独列出，<b>不并入「这一发」</b>。</div>
                 <div class="fgrid narrow" id="dmTriggerBox"></div>
               </div>
             </div>
@@ -9776,7 +9778,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const canLeg = def.key !== 'back' && rar !== 'divine' && rar !== 'ancientDivine';
     let html = `<div class="eqd-sec">
       <div class="eqd-sec-h"><span>${legEsc(def.name)} · 传奇身份</span><em>${cur ? legEsc(cur.name) : '普通装备'}</em></div>
-      <div class="note" style="font-size:10px;line-height:1.7;margin-bottom:8px">
+      <div class="note" style="font-size:var(--fs-caption);line-height:1.7;margin-bottom:8px">
         传奇是<b>这一件装备本身</b>，不是单独的开关：穿上它，数值和特效一起生效；换成别的件或卸下，特效一起消失。
       </div>
       <input type="search" id="legSearch" class="eq-search" placeholder="搜名称或效果，如 暴击、火焰、护胫" value="${legEsc(state._legQuery || '')}">
@@ -10456,7 +10458,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const steady = r.dps > 0 ? state.enemy.hp / r.dps : Infinity;
     const hpk = isFinite(steady) ? `按稳态秒伤估算击杀约 <b>${steady.toFixed(1)}s</b>` : '当前模型下无法击杀';
     tips.push(`${hpk}（有效生命 ${fmt(state.enemy.hp)}）。`);
-    $('#diagnosis').innerHTML = tips.map((t, i) => `<div style="display:flex;gap:12px;padding:7px 0;border-bottom:1px dashed rgba(43,35,24,.6)"><span class="num dim" style="flex:0 0 22px">${String(i + 1).padStart(2, '0')}</span><span style="font-size:12px;color:#cfc6b4;line-height:1.75">${t}</span></div>`).join('');
+    $('#diagnosis').innerHTML = tips.map((t, i) => `<div style="display:flex;gap:12px;padding:7px 0;border-bottom:1px dashed rgba(43,35,24,.6)"><span class="num dim" style="flex:0 0 22px">${String(i + 1).padStart(2, '0')}</span><span style="font-size:var(--fs-small);color:#cfc6b4;line-height:1.75">${t}</span></div>`).join('');
   }
 
   function drawDpsChart(r) {
@@ -10523,7 +10525,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     if (state._affixCache) { paintOverviewAffix(box, state._affixCache); return; }
     if (!box.dataset.stub) {
       box.dataset.stub = '1';
-      box.innerHTML = '<div class="dim" style="font-size:10.5px;padding:6px 0">滚动到此处时计算（首次约 1 秒）…</div>';
+      box.innerHTML = '<div class="dim" style="font-size:var(--fs-caption);padding:6px 0">滚动到此处时计算（首次约 1 秒）…</div>';
     }
     if (state._ovAffixIo) return;
     const run = () => {
@@ -10584,7 +10586,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const box = $('#ovBuild'); box.innerHTML = '';
     rows.forEach(([k, v]) => {
       const d = el('div', 'field');
-      d.innerHTML = `<label style="flex:0 0 48px">${k}</label><div style="flex:1;text-align:right;font-size:11.5px;color:#cfc6b4;line-height:1.5">${v}</div>`;
+      d.innerHTML = `<label style="flex:0 0 48px">${k}</label><div style="flex:1;text-align:right;font-size:var(--fs-small);color:#cfc6b4;line-height:1.5">${v}</div>`;
       box.appendChild(d);
     });
     const note = el('div', 'note');
@@ -10657,12 +10659,12 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const note = $(opt.note || '#zoneNote');
     if (note) note.innerHTML = single
       ? `<div style="margin-bottom:6px;color:#e8cd8a">单跳口径</div>
-         <div class="dim" style="font-size:10.5px;line-height:1.7">
+         <div class="dim" style="font-size:var(--fs-caption);line-height:1.7">
            假设这一发命中时：目标带易伤、处于健康/受伤段、被减速与定身、且在远处，全部条件按 <b>100%</b> 计。
            这是<b>上限参照</b>，不是平均。实战请按目标此刻的真实状态取 0 或 1。
          </div>`
       : `<div style="margin-bottom:6px">周期期望口径（来源：wikily 逐步表）</div>
-         <div class="dim" style="font-size:10.5px;line-height:1.7">
+         <div class="dim" style="font-size:var(--fs-caption);line-height:1.7">
            基础 → 技能倍率 → 主属性 → <b>元素+全伤（加算）</b> → 暴击期望 → 条件伤 → 类型伤 → 技能专属 → 目标受伤 → 减伤。
            <br>条件伤按「对敌模型」里的时间占比折算，所以同一套装备换个场景，数字会变。
            <br>易伤是目标<b>受到伤害</b>通道的固定 30%，与「对易伤目标 +X%」的条件伤不是同一件事。
@@ -10782,7 +10784,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const famKeys = Object.keys(G.FAMILIES);
     let html = `<div class="eqd-sec">
       <div class="eqd-sec-h"><span>${legEsc(legSlotName(def))} · ${cap} 孔</span><em>${GEM_SLOT_LABEL[type] || ''}</em></div>`;
-    if (slot === 7) html += '<div class="note" style="font-size:9.5px;margin-bottom:8px">两枚戒指共用这 1 个孔（游戏内按部位计）。</div>';
+    if (slot === 7) html += '<div class="note" style="font-size:var(--fs-caption);margin-bottom:8px">两枚戒指共用这 1 个孔（游戏内按部位计）。</div>';
     for (let i = 0; i < cap; i++) {
       const g = arr[i] || null;
       const famSel = famKeys.map(fk => `<option value="${fk}"${g && g.fam === fk ? ' selected' : ''}>${G.FAMILIES[fk].name}</option>`).join('');
@@ -10794,7 +10796,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         <button type="button" class="gem-clr" data-slot="${slot}" data-idx="${i}" title="取下这颗" aria-label="取下第 ${i + 1} 孔宝石">×</button>
       </div>`;
     }
-    html += '</div><div class="note" style="font-size:9.5px;line-height:1.7">改完即时重算；全套汇总与「一键最优镶嵌」在「批量与换算」。</div>';
+    html += '</div><div class="note" style="font-size:var(--fs-caption);line-height:1.7">改完即时重算；全套汇总与「一键最优镶嵌」在「批量与换算」。</div>';
     box.innerHTML = html;
   }
 
@@ -11259,7 +11261,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
             <label>护甲<input type="number" data-eqbase="armor" min="0" max="100000" step="10" value="${armor == null ? '' : armor}" placeholder="待实测（可留空）"></label>
             <label>&nbsp;<button type="button" class="btn ghost" data-eqact="fillbase" style="width:100%">按装分推算</button></label>
           </div>
-          <div class="dhint" style="font-size:9.5px;margin-top:6px">推算 = 装分 × 1.0，锚点是神圣头盔 840 护甲 @ 850 装分。推算值同样可手改。</div>
+          <div class="dhint" style="font-size:var(--fs-caption);margin-top:6px">推算 = 装分 × 1.0，锚点是神圣头盔 840 护甲 @ 850 装分。推算值同样可手改。</div>
         </div>`;
       }
     }
@@ -12207,13 +12209,13 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       tWrap.style.display = list.length ? '' : 'none';
       if (list.length) {
         tBox.innerHTML = list.map(t => `<label class="fitem" title="${t.why}"><span>${t.name}</span><input type="checkbox" data-trig="${t.id}"${state.triggers && state.triggers[t.id] === 1 ? ' checked' : ''}></label>`).join('')
-          + (list.some(t => !t.active && t.reason) ? `<div class="note" style="grid-column:1/-1;font-size:10.5px">${list.filter(t => !t.active && t.reason).map(t => t.reason).join('；')}</div>` : '');
+          + (list.some(t => !t.active && t.reason) ? `<div class="note" style="grid-column:1/-1;font-size:var(--fs-caption)">${list.filter(t => !t.active && t.reason).map(t => t.reason).join('；')}</div>` : '');
       }
     }
     renderZones(null, { zones: hz, box: '#dmZoneTable', hint: '#dmZoneHint', note: '#dmNote', mode: 'single' });
     const note = $('#dmNote');
     if (note) note.innerHTML =
-      `<div class="dim" style="font-size:10.5px;line-height:1.7">
+      `<div class="dim" style="font-size:var(--fs-caption);line-height:1.7">
         命中瞬间成立的状态：${hitStateNames()}；其余状态一律按 0 计，不摊任何覆盖率。
         静电 ${stacks} 层 × 10%/层（线性加算），静电 × 易伤相乘（已定论）。
       </div>`;
@@ -12854,10 +12856,10 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     txt('#phTpGain', fmtPct(gain, 1));
     box.innerHTML = `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:14px">
-        <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:10px;color:var(--dim);letter-spacing:1.4px">当前天赋秒伤</div><div class="v num gold" style="font-size:24px">${fmt(cur.dps)}</div></div>
-        <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:10px;color:var(--dim);letter-spacing:1.4px">相对 0 点</div><div class="v num green" style="font-size:24px">${fmtPct(gain, 1)}</div></div>
-        <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:10px;color:var(--dim);letter-spacing:1.4px">每点平均收益</div><div class="v num" style="font-size:18px">${tp ? fmtPct(gain / tp) : '—'}</div></div>
-        <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:10px;color:var(--dim);letter-spacing:1.4px">已投入</div><div class="v num" style="font-size:18px">${tp} / 70</div></div>
+        <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:var(--fs-caption);color:var(--dim);letter-spacing:1.4px">当前天赋秒伤</div><div class="v num gold" style="font-size:var(--fs-heading)">${fmt(cur.dps)}</div></div>
+        <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:var(--fs-caption);color:var(--dim);letter-spacing:1.4px">相对 0 点</div><div class="v num green" style="font-size:var(--fs-heading)">${fmtPct(gain, 1)}</div></div>
+        <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:var(--fs-caption);color:var(--dim);letter-spacing:1.4px">每点平均收益</div><div class="v num" style="font-size:var(--fs-title)">${tp ? fmtPct(gain / tp) : '—'}</div></div>
+        <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:var(--fs-caption);color:var(--dim);letter-spacing:1.4px">已投入</div><div class="v num" style="font-size:var(--fs-title)">${tp} / 70</div></div>
       </div>
       <div class="dhint">自动规划按「每点秒伤增量」贪心分配，并遵守行门槛与专精互斥。防御向天赋不参与伤害评分，需要时手动补。</div>`;
   }
@@ -13032,7 +13034,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const allocHtml = alloc.length
       ? `<div class="svalloc">${alloc.map(k => {
         const d = names[k] || { name: k, max: 1, at: 0 };
-        return `<div><span>${d.name}<span class="dim" style="font-size:9px"> · ${d.at}点门槛</span></span><span class="num">${res.talents[k]}/${d.max}</span></div>`;
+        return `<div><span>${d.name}<span class="dim" style="font-size:var(--fs-caption)"> · ${d.at}点门槛</span></span><span class="num">${res.talents[k]}/${d.max}</span></div>`;
       }).join('')}</div>`
       : '<div class="note">无投入</div>';
     txt('#svResultHint', svLastFromCache ? '缓存命中 · 秒开' : `求解完成 · ${res.tier === 'standard' ? '标准档' : '快速档'}`);
@@ -13042,16 +13044,16 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
           <div><div class="k">最优 DPS</div><div class="v num">${fmt(res.dps)}</div></div>
           <div><div class="k">相对当前加点</div><div class="v num green">${fmtPct(gain, 1)}</div></div>
           <div><div class="k">黑盒调用</div><div class="v num">${fmt(res.calls)}</div></div>
-          <div><div class="k">求解耗时</div><div class="v num">${(res.elapsedMs / 1000).toFixed(1)}<span style="font-size:12px">s</span></div></div>
+          <div><div class="k">求解耗时</div><div class="v num">${(res.elapsedMs / 1000).toFixed(1)}<span style="font-size:var(--fs-small)">s</span></div></div>
         </div>
         ${allocHtml}
-        <div class="note" style="font-size:10.5px;line-height:1.8">
+        <div class="note" style="font-size:var(--fs-caption);line-height:1.8">
           模板：<b class="gold">${t ? t.name : '当前构筑'}</b> · 点数 ${Object.values(res.talents || {}).reduce((a, b) => a + b, 0)} / ${res.budget || 70} ·
           记忆化去重 ${fmt(res.cached || 0)} 项 · 随机种子 ${res.seed} · 求解口径 duration ${res.durationOverride || (svTier === 'quick' ? 16 : 32)}s / lite（总览为 60s 完整模拟，数值略有差异）。
         </div>
         <div class="svnote">结果标注：<b class="gold">高质量近似解，非严格全局最优</b>。仅专精选定被精确枚举，阈值与协同靠启发式逼近；调用次数与耗时即收敛证据。</div>
         <div class="inlinebtns"><button class="btn primary" id="svApply">一键应用</button>
-          <span class="dim" style="font-size:10.5px;align-self:center">写入天赋并切换到本模板的技能 / 元素 / 套装</span></div>
+          <span class="dim" style="font-size:var(--fs-caption);align-self:center">写入天赋并切换到本模板的技能 / 元素 / 套装</span></div>
       </div>`;
     const apply = $('#svApply');
     if (apply) apply.onclick = () => applySolverResult(res);
@@ -13232,7 +13234,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     SYS.forEach(sys => {
       const on = state._comboUnlock ? (state._comboUnlock.indexOf(sys) >= 0) : true;
       const lbl = el('label', 'switchrow');
-      lbl.style.cssText = 'font-size:10.5px;border:1px solid var(--line2);padding:4px 8px;background:#0c0a07';
+      lbl.style.cssText = 'font-size:var(--fs-caption);border:1px solid var(--line2);padding:4px 8px;background:#0c0a07';
       lbl.innerHTML = `<input type="checkbox" data-combo-sys="${sys}" ${on ? 'checked' : ''}><span>${LABEL[sys] || sys}</span>`;
       box.appendChild(lbl);
     });
@@ -13571,7 +13573,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         ? 'describePatch 覆盖的六个系统没有差异。'
         : '两个快照的可重放输入没有差异。') + '</div>') +
       fieldNote + '</div>';
-    html += '<div class="note" style="margin-top:8px;font-size:10.5px">回放对账：A ' + exactNum(ra && ra.dps) + '（存 ' + exactNum(a.result.dps) + '）· ' +
+    html += '<div class="note" style="margin-top:8px;font-size:var(--fs-caption)">回放对账：A ' + exactNum(ra && ra.dps) + '（存 ' + exactNum(a.result.dps) + '）· ' +
       'B ' + exactNum(rb && rb.dps) + '（存 ' + exactNum(b.result.dps) + '）· ' + (replayOk ? '逐位相同' : '不一致') + '</div>';
     body.innerHTML = html;
   }
@@ -13794,9 +13796,9 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         const rejected = (res.history || []).filter(h => h.accepted === false).length;
         if (resBox) resBox.innerHTML = '' +
           '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)">' +
-            '<div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:var(--fs-xs);color:var(--dim)">起始秒伤</div><div class="num" style="font-size:17px">' + fmt(res.startDps) + '</div></div>' +
-            '<div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:var(--fs-xs);color:var(--dim)">优化后</div><div class="num gold" style="font-size:17px">' + fmt(res.dps) + '</div></div>' +
-            '<div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:var(--fs-xs);color:var(--dim)">提升</div><div class="num green" style="font-size:17px">' + fmtPct(res.gainPct, 1) + '</div></div>' +
+            '<div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:var(--fs-caption);color:var(--dim)">起始秒伤</div><div class="num" style="font-size:var(--fs-title)">' + fmt(res.startDps) + '</div></div>' +
+            '<div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:var(--fs-caption);color:var(--dim)">优化后</div><div class="num gold" style="font-size:var(--fs-title)">' + fmt(res.dps) + '</div></div>' +
+            '<div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:var(--fs-caption);color:var(--dim)">提升</div><div class="num green" style="font-size:var(--fs-title)">' + fmtPct(res.gainPct, 1) + '</div></div>' +
           '</div>' +
           '<div class="note cs-sum">优化系统：' + comboEsc(sysNames) +
             ' · 锁定：' + comboEsc(locked.length ? locked.map(s => (window.ComboSolver.SYS_LABEL[s] || s)).join('、') : '无') +
@@ -13806,7 +13808,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
           comboStepsFoot(res, Date.now() - t0) +
           '<div class="inlinebtns" style="margin-top:10px">' +
             '<button class="btn gold" id="comboSnapBtn">存快照</button>' +
-            '<span class="note" style="font-size:10.5px">存「可重放输入 + 结果」· 上限 12 条，超出按保存时间淘汰最旧</span>' +
+            '<span class="note" style="font-size:var(--fs-caption)">存「可重放输入 + 结果」· 上限 12 条，超出按保存时间淘汰最旧</span>' +
           '</div>';
         /* 展开/收起：纯前端切 data-expanded，不重算、不重渲染 */
         const moreBtn = resBox && resBox.querySelector('.cs-more-btn');
@@ -14024,7 +14026,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const box = $('#mnGearAffixes');
     if (box) {
       if (!it) {
-        box.innerHTML = '<div class="note" style="font-size:10.5px;line-height:1.7">勾选上方「带上仆从装备」开始配置。它只有一个槽，词条从合并池随机，没有主词条。</div>';
+        box.innerHTML = '<div class="note" style="font-size:var(--fs-caption);line-height:1.7">勾选上方「带上仆从装备」开始配置。它只有一个槽，词条从合并池随机，没有主词条。</div>';
       } else {
         const cap = mnModel(it.rarity).affixes;
         let html = '';
@@ -14140,7 +14142,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       d.onclick = () => { state.minionId = m.id; state._cache = {}; state._gearKey = null; state._affixCache = null; renderMinions(); recomputeAll(); };
       grid.appendChild(d);
     });
-    if (!pool.length) grid.innerHTML = '<div class="dim" style="font-size:11px;padding:8px 2px">没有匹配的仆从。清掉搜索词或切回「全部」。</div>';
+    if (!pool.length) grid.innerHTML = '<div class="dim" style="font-size:var(--fs-small);padding:8px 2px">没有匹配的仆从。清掉搜索词或切回「全部」。</div>';
     const cnt = $('#mnCount');
     if (cnt) cnt.textContent = pool.length === D.MINIONS.length ? ('共 ' + pool.length + ' 只') : (pool.length + ' / ' + D.MINIONS.length + ' 只');
     const cur = D.MINIONS.find(m => m.id === state.minionId);
@@ -14172,7 +14174,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         ${cell.map(i => `<span class="star${i <= lv ? ' on' : ''}" title="${i} 星">★</span>`).join('')}
         ${state.minionReins ? `<span class="star reins" title="传奇缰绳：技能/被动 +${M.reinsBonus} 级，不加星">+${M.reinsBonus}</span>` : ''}
       </div>
-      <div class="note" style="font-size:10.5px;line-height:1.8">
+      <div class="note" style="font-size:var(--fs-caption);line-height:1.8">
         <div>${lv >= M.gearStar ? '<b class="gold">' + M.gearStar + ' 星</b>：已解锁仆从装备' : '<span class="dim">' + M.gearStar + ' 星：解锁仆从装备</span>'}</div>
         <div>${lv >= M.synergyStar ? '<b class="gold">' + M.synergyStar + ' 星</b>：已解锁协同被动槽' : '<span class="dim">' + M.synergyStar + ' 星：解锁协同被动槽</span>'}</div>
         <div class="dim" style="margin-top:6px">缰绳的 +${M.reinsBonus} 级只作用于技能/被动数值，<b>不点亮星、不解锁任何槽位</b>。</div>
@@ -14645,7 +14647,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
   /* ------------------------------------------------------------ model */
   function renderModel() {
     const pl = $('#patchList');
-    if (pl) pl.innerHTML = (D.PATCHES || []).map(p => `<div style="margin-bottom:8px"><b class="gold">${p.v}</b> <span class="dim">${p.d}</span><div class="dim" style="font-size:10.5px;line-height:1.6">${p.items.join(' · ')}</div></div>`).join('');
+    if (pl) pl.innerHTML = (D.PATCHES || []).map(p => `<div style="margin-bottom:8px"><b class="gold">${p.v}</b> <span class="dim">${p.d}</span><div class="dim" style="font-size:var(--fs-caption);line-height:1.6">${p.items.join(' · ')}</div></div>`).join('');
     const dn = $('#dataNote');
     if (dn) dn.innerHTML = `当前数据集：<b>${D.VERSION.game}</b>（${D.VERSION.gameDate}），技能按 <b>10/10</b> 级、角色 70 级、物品等级 700 传奇基准。${D.VERSION.note}。<br>社区推算值（火元素命中数、法球命中次数、引导类 tick 数）已在技能说明中标注。`;
     txt('#phVer', D.VERSION.game);
@@ -14790,7 +14792,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       const ic = `<svg viewBox="0 0 24 24">${BUILDER_ICONS[meta.icon] || BUILDER_ICONS.rune}</svg>`;
       const chips = list.length
         ? list.map(x => `<button type="button" class="bchip${x.id === chosenId ? ' on' : ''}" data-bpick="${x.id}" title="点击切换">${legEsc(x.name)}</button>`).join('')
-        : '<span class="dim" style="font-size:10.5px">还没有保存过这个板块</span>';
+        : '<span class="dim" style="font-size:var(--fs-caption)">还没有保存过这个板块</span>';
       card.innerHTML = `
         <div class="bh"><span class="ic">${ic}</span><h4>${Store.BLOCK_LABEL[kind] || kind}</h4><span class="cnt">${list.length} 套</span></div>
         <div class="cur">${chosen ? blockPreview(kind, chosen.data) : (meta.desc || '')}</div>
@@ -14886,7 +14888,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const cur = db.active;
     box.innerHTML = '';
     if (!db.list.length) {
-      box.appendChild(el('div', 'empty', '还没有存档<br><span style="font-size:10.5px">给上面的输入框起个名字，点「保存当前」</span>'));
+      box.appendChild(el('div', 'empty', '还没有存档<br><span style="font-size:var(--fs-caption)">给上面的输入框起个名字，点「保存当前」</span>'));
       return;
     }
     db.list.forEach(item => {

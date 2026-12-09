@@ -723,7 +723,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const canLeg = def.key !== 'back' && rar !== 'divine' && rar !== 'ancientDivine';
     let html = `<div class="eqd-sec">
       <div class="eqd-sec-h"><span>${legEsc(def.name)} · 传奇身份</span><em>${cur ? legEsc(cur.name) : '普通装备'}</em></div>
-      <div class="note" style="font-size:10px;line-height:1.7;margin-bottom:8px">
+      <div class="note" style="font-size:var(--fs-caption);line-height:1.7;margin-bottom:8px">
         传奇是<b>这一件装备本身</b>，不是单独的开关：穿上它，数值和特效一起生效；换成别的件或卸下，特效一起消失。
       </div>
       <input type="search" id="legSearch" class="eq-search" placeholder="搜名称或效果，如 暴击、火焰、护胫" value="${legEsc(state._legQuery || '')}">
@@ -1403,7 +1403,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const steady = r.dps > 0 ? state.enemy.hp / r.dps : Infinity;
     const hpk = isFinite(steady) ? `按稳态秒伤估算击杀约 <b>${steady.toFixed(1)}s</b>` : '当前模型下无法击杀';
     tips.push(`${hpk}（有效生命 ${fmt(state.enemy.hp)}）。`);
-    $('#diagnosis').innerHTML = tips.map((t, i) => `<div style="display:flex;gap:12px;padding:7px 0;border-bottom:1px dashed rgba(43,35,24,.6)"><span class="num dim" style="flex:0 0 22px">${String(i + 1).padStart(2, '0')}</span><span style="font-size:12px;color:#cfc6b4;line-height:1.75">${t}</span></div>`).join('');
+    $('#diagnosis').innerHTML = tips.map((t, i) => `<div style="display:flex;gap:12px;padding:7px 0;border-bottom:1px dashed rgba(43,35,24,.6)"><span class="num dim" style="flex:0 0 22px">${String(i + 1).padStart(2, '0')}</span><span style="font-size:var(--fs-small);color:#cfc6b4;line-height:1.75">${t}</span></div>`).join('');
   }
 
   function drawDpsChart(r) {
@@ -1470,7 +1470,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     if (state._affixCache) { paintOverviewAffix(box, state._affixCache); return; }
     if (!box.dataset.stub) {
       box.dataset.stub = '1';
-      box.innerHTML = '<div class="dim" style="font-size:10.5px;padding:6px 0">滚动到此处时计算（首次约 1 秒）…</div>';
+      box.innerHTML = '<div class="dim" style="font-size:var(--fs-caption);padding:6px 0">滚动到此处时计算（首次约 1 秒）…</div>';
     }
     if (state._ovAffixIo) return;
     const run = () => {
@@ -1531,7 +1531,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const box = $('#ovBuild'); box.innerHTML = '';
     rows.forEach(([k, v]) => {
       const d = el('div', 'field');
-      d.innerHTML = `<label style="flex:0 0 48px">${k}</label><div style="flex:1;text-align:right;font-size:11.5px;color:#cfc6b4;line-height:1.5">${v}</div>`;
+      d.innerHTML = `<label style="flex:0 0 48px">${k}</label><div style="flex:1;text-align:right;font-size:var(--fs-small);color:#cfc6b4;line-height:1.5">${v}</div>`;
       box.appendChild(d);
     });
     const note = el('div', 'note');
@@ -1604,12 +1604,12 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const note = $(opt.note || '#zoneNote');
     if (note) note.innerHTML = single
       ? `<div style="margin-bottom:6px;color:#e8cd8a">单跳口径</div>
-         <div class="dim" style="font-size:10.5px;line-height:1.7">
+         <div class="dim" style="font-size:var(--fs-caption);line-height:1.7">
            假设这一发命中时：目标带易伤、处于健康/受伤段、被减速与定身、且在远处，全部条件按 <b>100%</b> 计。
            这是<b>上限参照</b>，不是平均。实战请按目标此刻的真实状态取 0 或 1。
          </div>`
       : `<div style="margin-bottom:6px">周期期望口径（来源：wikily 逐步表）</div>
-         <div class="dim" style="font-size:10.5px;line-height:1.7">
+         <div class="dim" style="font-size:var(--fs-caption);line-height:1.7">
            基础 → 技能倍率 → 主属性 → <b>元素+全伤（加算）</b> → 暴击期望 → 条件伤 → 类型伤 → 技能专属 → 目标受伤 → 减伤。
            <br>条件伤按「对敌模型」里的时间占比折算，所以同一套装备换个场景，数字会变。
            <br>易伤是目标<b>受到伤害</b>通道的固定 30%，与「对易伤目标 +X%」的条件伤不是同一件事。
@@ -1729,7 +1729,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const famKeys = Object.keys(G.FAMILIES);
     let html = `<div class="eqd-sec">
       <div class="eqd-sec-h"><span>${legEsc(legSlotName(def))} · ${cap} 孔</span><em>${GEM_SLOT_LABEL[type] || ''}</em></div>`;
-    if (slot === 7) html += '<div class="note" style="font-size:9.5px;margin-bottom:8px">两枚戒指共用这 1 个孔（游戏内按部位计）。</div>';
+    if (slot === 7) html += '<div class="note" style="font-size:var(--fs-caption);margin-bottom:8px">两枚戒指共用这 1 个孔（游戏内按部位计）。</div>';
     for (let i = 0; i < cap; i++) {
       const g = arr[i] || null;
       const famSel = famKeys.map(fk => `<option value="${fk}"${g && g.fam === fk ? ' selected' : ''}>${G.FAMILIES[fk].name}</option>`).join('');
@@ -1741,7 +1741,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         <button type="button" class="gem-clr" data-slot="${slot}" data-idx="${i}" title="取下这颗" aria-label="取下第 ${i + 1} 孔宝石">×</button>
       </div>`;
     }
-    html += '</div><div class="note" style="font-size:9.5px;line-height:1.7">改完即时重算；全套汇总与「一键最优镶嵌」在「批量与换算」。</div>';
+    html += '</div><div class="note" style="font-size:var(--fs-caption);line-height:1.7">改完即时重算；全套汇总与「一键最优镶嵌」在「批量与换算」。</div>';
     box.innerHTML = html;
   }
 
@@ -2206,7 +2206,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
             <label>护甲<input type="number" data-eqbase="armor" min="0" max="100000" step="10" value="${armor == null ? '' : armor}" placeholder="待实测（可留空）"></label>
             <label>&nbsp;<button type="button" class="btn ghost" data-eqact="fillbase" style="width:100%">按装分推算</button></label>
           </div>
-          <div class="dhint" style="font-size:9.5px;margin-top:6px">推算 = 装分 × 1.0，锚点是神圣头盔 840 护甲 @ 850 装分。推算值同样可手改。</div>
+          <div class="dhint" style="font-size:var(--fs-caption);margin-top:6px">推算 = 装分 × 1.0，锚点是神圣头盔 840 护甲 @ 850 装分。推算值同样可手改。</div>
         </div>`;
       }
     }
@@ -3154,13 +3154,13 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       tWrap.style.display = list.length ? '' : 'none';
       if (list.length) {
         tBox.innerHTML = list.map(t => `<label class="fitem" title="${t.why}"><span>${t.name}</span><input type="checkbox" data-trig="${t.id}"${state.triggers && state.triggers[t.id] === 1 ? ' checked' : ''}></label>`).join('')
-          + (list.some(t => !t.active && t.reason) ? `<div class="note" style="grid-column:1/-1;font-size:10.5px">${list.filter(t => !t.active && t.reason).map(t => t.reason).join('；')}</div>` : '');
+          + (list.some(t => !t.active && t.reason) ? `<div class="note" style="grid-column:1/-1;font-size:var(--fs-caption)">${list.filter(t => !t.active && t.reason).map(t => t.reason).join('；')}</div>` : '');
       }
     }
     renderZones(null, { zones: hz, box: '#dmZoneTable', hint: '#dmZoneHint', note: '#dmNote', mode: 'single' });
     const note = $('#dmNote');
     if (note) note.innerHTML =
-      `<div class="dim" style="font-size:10.5px;line-height:1.7">
+      `<div class="dim" style="font-size:var(--fs-caption);line-height:1.7">
         命中瞬间成立的状态：${hitStateNames()}；其余状态一律按 0 计，不摊任何覆盖率。
         静电 ${stacks} 层 × 10%/层（线性加算），静电 × 易伤相乘（已定论）。
       </div>`;
@@ -3801,10 +3801,10 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     txt('#phTpGain', fmtPct(gain, 1));
     box.innerHTML = `
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);margin-bottom:14px">
-        <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:10px;color:var(--dim);letter-spacing:1.4px">当前天赋秒伤</div><div class="v num gold" style="font-size:24px">${fmt(cur.dps)}</div></div>
-        <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:10px;color:var(--dim);letter-spacing:1.4px">相对 0 点</div><div class="v num green" style="font-size:24px">${fmtPct(gain, 1)}</div></div>
-        <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:10px;color:var(--dim);letter-spacing:1.4px">每点平均收益</div><div class="v num" style="font-size:18px">${tp ? fmtPct(gain / tp) : '—'}</div></div>
-        <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:10px;color:var(--dim);letter-spacing:1.4px">已投入</div><div class="v num" style="font-size:18px">${tp} / 70</div></div>
+        <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:var(--fs-caption);color:var(--dim);letter-spacing:1.4px">当前天赋秒伤</div><div class="v num gold" style="font-size:var(--fs-heading)">${fmt(cur.dps)}</div></div>
+        <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:var(--fs-caption);color:var(--dim);letter-spacing:1.4px">相对 0 点</div><div class="v num green" style="font-size:var(--fs-heading)">${fmtPct(gain, 1)}</div></div>
+        <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:var(--fs-caption);color:var(--dim);letter-spacing:1.4px">每点平均收益</div><div class="v num" style="font-size:var(--fs-title)">${tp ? fmtPct(gain / tp) : '—'}</div></div>
+        <div style="background:var(--panel);padding:14px 16px"><div class="k" style="font-size:var(--fs-caption);color:var(--dim);letter-spacing:1.4px">已投入</div><div class="v num" style="font-size:var(--fs-title)">${tp} / 70</div></div>
       </div>
       <div class="dhint">自动规划按「每点秒伤增量」贪心分配，并遵守行门槛与专精互斥。防御向天赋不参与伤害评分，需要时手动补。</div>`;
   }
@@ -3979,7 +3979,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const allocHtml = alloc.length
       ? `<div class="svalloc">${alloc.map(k => {
         const d = names[k] || { name: k, max: 1, at: 0 };
-        return `<div><span>${d.name}<span class="dim" style="font-size:9px"> · ${d.at}点门槛</span></span><span class="num">${res.talents[k]}/${d.max}</span></div>`;
+        return `<div><span>${d.name}<span class="dim" style="font-size:var(--fs-caption)"> · ${d.at}点门槛</span></span><span class="num">${res.talents[k]}/${d.max}</span></div>`;
       }).join('')}</div>`
       : '<div class="note">无投入</div>';
     txt('#svResultHint', svLastFromCache ? '缓存命中 · 秒开' : `求解完成 · ${res.tier === 'standard' ? '标准档' : '快速档'}`);
@@ -3989,16 +3989,16 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
           <div><div class="k">最优 DPS</div><div class="v num">${fmt(res.dps)}</div></div>
           <div><div class="k">相对当前加点</div><div class="v num green">${fmtPct(gain, 1)}</div></div>
           <div><div class="k">黑盒调用</div><div class="v num">${fmt(res.calls)}</div></div>
-          <div><div class="k">求解耗时</div><div class="v num">${(res.elapsedMs / 1000).toFixed(1)}<span style="font-size:12px">s</span></div></div>
+          <div><div class="k">求解耗时</div><div class="v num">${(res.elapsedMs / 1000).toFixed(1)}<span style="font-size:var(--fs-small)">s</span></div></div>
         </div>
         ${allocHtml}
-        <div class="note" style="font-size:10.5px;line-height:1.8">
+        <div class="note" style="font-size:var(--fs-caption);line-height:1.8">
           模板：<b class="gold">${t ? t.name : '当前构筑'}</b> · 点数 ${Object.values(res.talents || {}).reduce((a, b) => a + b, 0)} / ${res.budget || 70} ·
           记忆化去重 ${fmt(res.cached || 0)} 项 · 随机种子 ${res.seed} · 求解口径 duration ${res.durationOverride || (svTier === 'quick' ? 16 : 32)}s / lite（总览为 60s 完整模拟，数值略有差异）。
         </div>
         <div class="svnote">结果标注：<b class="gold">高质量近似解，非严格全局最优</b>。仅专精选定被精确枚举，阈值与协同靠启发式逼近；调用次数与耗时即收敛证据。</div>
         <div class="inlinebtns"><button class="btn primary" id="svApply">一键应用</button>
-          <span class="dim" style="font-size:10.5px;align-self:center">写入天赋并切换到本模板的技能 / 元素 / 套装</span></div>
+          <span class="dim" style="font-size:var(--fs-caption);align-self:center">写入天赋并切换到本模板的技能 / 元素 / 套装</span></div>
       </div>`;
     const apply = $('#svApply');
     if (apply) apply.onclick = () => applySolverResult(res);
@@ -4179,7 +4179,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     SYS.forEach(sys => {
       const on = state._comboUnlock ? (state._comboUnlock.indexOf(sys) >= 0) : true;
       const lbl = el('label', 'switchrow');
-      lbl.style.cssText = 'font-size:10.5px;border:1px solid var(--line2);padding:4px 8px;background:#0c0a07';
+      lbl.style.cssText = 'font-size:var(--fs-caption);border:1px solid var(--line2);padding:4px 8px;background:#0c0a07';
       lbl.innerHTML = `<input type="checkbox" data-combo-sys="${sys}" ${on ? 'checked' : ''}><span>${LABEL[sys] || sys}</span>`;
       box.appendChild(lbl);
     });
@@ -4518,7 +4518,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         ? 'describePatch 覆盖的六个系统没有差异。'
         : '两个快照的可重放输入没有差异。') + '</div>') +
       fieldNote + '</div>';
-    html += '<div class="note" style="margin-top:8px;font-size:10.5px">回放对账：A ' + exactNum(ra && ra.dps) + '（存 ' + exactNum(a.result.dps) + '）· ' +
+    html += '<div class="note" style="margin-top:8px;font-size:var(--fs-caption)">回放对账：A ' + exactNum(ra && ra.dps) + '（存 ' + exactNum(a.result.dps) + '）· ' +
       'B ' + exactNum(rb && rb.dps) + '（存 ' + exactNum(b.result.dps) + '）· ' + (replayOk ? '逐位相同' : '不一致') + '</div>';
     body.innerHTML = html;
   }
@@ -4741,9 +4741,9 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         const rejected = (res.history || []).filter(h => h.accepted === false).length;
         if (resBox) resBox.innerHTML = '' +
           '<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line)">' +
-            '<div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:var(--fs-xs);color:var(--dim)">起始秒伤</div><div class="num" style="font-size:17px">' + fmt(res.startDps) + '</div></div>' +
-            '<div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:var(--fs-xs);color:var(--dim)">优化后</div><div class="num gold" style="font-size:17px">' + fmt(res.dps) + '</div></div>' +
-            '<div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:var(--fs-xs);color:var(--dim)">提升</div><div class="num green" style="font-size:17px">' + fmtPct(res.gainPct, 1) + '</div></div>' +
+            '<div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:var(--fs-caption);color:var(--dim)">起始秒伤</div><div class="num" style="font-size:var(--fs-title)">' + fmt(res.startDps) + '</div></div>' +
+            '<div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:var(--fs-caption);color:var(--dim)">优化后</div><div class="num gold" style="font-size:var(--fs-title)">' + fmt(res.dps) + '</div></div>' +
+            '<div style="background:var(--panel);padding:10px 12px"><div class="k" style="font-size:var(--fs-caption);color:var(--dim)">提升</div><div class="num green" style="font-size:var(--fs-title)">' + fmtPct(res.gainPct, 1) + '</div></div>' +
           '</div>' +
           '<div class="note cs-sum">优化系统：' + comboEsc(sysNames) +
             ' · 锁定：' + comboEsc(locked.length ? locked.map(s => (window.ComboSolver.SYS_LABEL[s] || s)).join('、') : '无') +
@@ -4753,7 +4753,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
           comboStepsFoot(res, Date.now() - t0) +
           '<div class="inlinebtns" style="margin-top:10px">' +
             '<button class="btn gold" id="comboSnapBtn">存快照</button>' +
-            '<span class="note" style="font-size:10.5px">存「可重放输入 + 结果」· 上限 12 条，超出按保存时间淘汰最旧</span>' +
+            '<span class="note" style="font-size:var(--fs-caption)">存「可重放输入 + 结果」· 上限 12 条，超出按保存时间淘汰最旧</span>' +
           '</div>';
         /* 展开/收起：纯前端切 data-expanded，不重算、不重渲染 */
         const moreBtn = resBox && resBox.querySelector('.cs-more-btn');
@@ -4971,7 +4971,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const box = $('#mnGearAffixes');
     if (box) {
       if (!it) {
-        box.innerHTML = '<div class="note" style="font-size:10.5px;line-height:1.7">勾选上方「带上仆从装备」开始配置。它只有一个槽，词条从合并池随机，没有主词条。</div>';
+        box.innerHTML = '<div class="note" style="font-size:var(--fs-caption);line-height:1.7">勾选上方「带上仆从装备」开始配置。它只有一个槽，词条从合并池随机，没有主词条。</div>';
       } else {
         const cap = mnModel(it.rarity).affixes;
         let html = '';
@@ -5087,7 +5087,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       d.onclick = () => { state.minionId = m.id; state._cache = {}; state._gearKey = null; state._affixCache = null; renderMinions(); recomputeAll(); };
       grid.appendChild(d);
     });
-    if (!pool.length) grid.innerHTML = '<div class="dim" style="font-size:11px;padding:8px 2px">没有匹配的仆从。清掉搜索词或切回「全部」。</div>';
+    if (!pool.length) grid.innerHTML = '<div class="dim" style="font-size:var(--fs-small);padding:8px 2px">没有匹配的仆从。清掉搜索词或切回「全部」。</div>';
     const cnt = $('#mnCount');
     if (cnt) cnt.textContent = pool.length === D.MINIONS.length ? ('共 ' + pool.length + ' 只') : (pool.length + ' / ' + D.MINIONS.length + ' 只');
     const cur = D.MINIONS.find(m => m.id === state.minionId);
@@ -5119,7 +5119,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         ${cell.map(i => `<span class="star${i <= lv ? ' on' : ''}" title="${i} 星">★</span>`).join('')}
         ${state.minionReins ? `<span class="star reins" title="传奇缰绳：技能/被动 +${M.reinsBonus} 级，不加星">+${M.reinsBonus}</span>` : ''}
       </div>
-      <div class="note" style="font-size:10.5px;line-height:1.8">
+      <div class="note" style="font-size:var(--fs-caption);line-height:1.8">
         <div>${lv >= M.gearStar ? '<b class="gold">' + M.gearStar + ' 星</b>：已解锁仆从装备' : '<span class="dim">' + M.gearStar + ' 星：解锁仆从装备</span>'}</div>
         <div>${lv >= M.synergyStar ? '<b class="gold">' + M.synergyStar + ' 星</b>：已解锁协同被动槽' : '<span class="dim">' + M.synergyStar + ' 星：解锁协同被动槽</span>'}</div>
         <div class="dim" style="margin-top:6px">缰绳的 +${M.reinsBonus} 级只作用于技能/被动数值，<b>不点亮星、不解锁任何槽位</b>。</div>
@@ -5592,7 +5592,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
   /* ------------------------------------------------------------ model */
   function renderModel() {
     const pl = $('#patchList');
-    if (pl) pl.innerHTML = (D.PATCHES || []).map(p => `<div style="margin-bottom:8px"><b class="gold">${p.v}</b> <span class="dim">${p.d}</span><div class="dim" style="font-size:10.5px;line-height:1.6">${p.items.join(' · ')}</div></div>`).join('');
+    if (pl) pl.innerHTML = (D.PATCHES || []).map(p => `<div style="margin-bottom:8px"><b class="gold">${p.v}</b> <span class="dim">${p.d}</span><div class="dim" style="font-size:var(--fs-caption);line-height:1.6">${p.items.join(' · ')}</div></div>`).join('');
     const dn = $('#dataNote');
     if (dn) dn.innerHTML = `当前数据集：<b>${D.VERSION.game}</b>（${D.VERSION.gameDate}），技能按 <b>10/10</b> 级、角色 70 级、物品等级 700 传奇基准。${D.VERSION.note}。<br>社区推算值（火元素命中数、法球命中次数、引导类 tick 数）已在技能说明中标注。`;
     txt('#phVer', D.VERSION.game);
@@ -5737,7 +5737,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       const ic = `<svg viewBox="0 0 24 24">${BUILDER_ICONS[meta.icon] || BUILDER_ICONS.rune}</svg>`;
       const chips = list.length
         ? list.map(x => `<button type="button" class="bchip${x.id === chosenId ? ' on' : ''}" data-bpick="${x.id}" title="点击切换">${legEsc(x.name)}</button>`).join('')
-        : '<span class="dim" style="font-size:10.5px">还没有保存过这个板块</span>';
+        : '<span class="dim" style="font-size:var(--fs-caption)">还没有保存过这个板块</span>';
       card.innerHTML = `
         <div class="bh"><span class="ic">${ic}</span><h4>${Store.BLOCK_LABEL[kind] || kind}</h4><span class="cnt">${list.length} 套</span></div>
         <div class="cur">${chosen ? blockPreview(kind, chosen.data) : (meta.desc || '')}</div>
@@ -5833,7 +5833,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const cur = db.active;
     box.innerHTML = '';
     if (!db.list.length) {
-      box.appendChild(el('div', 'empty', '还没有存档<br><span style="font-size:10.5px">给上面的输入框起个名字，点「保存当前」</span>'));
+      box.appendChild(el('div', 'empty', '还没有存档<br><span style="font-size:var(--fs-caption)">给上面的输入框起个名字，点「保存当前」</span>'));
       return;
     }
     db.list.forEach(item => {
