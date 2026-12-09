@@ -688,6 +688,12 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px soli
 .field.field-col .val{width:100%}
 .field.field-col .psel{width:100%;max-width:none;min-width:0}
 .field.field-col .note{margin-top:2px}
+/* 单跳条件列很窄（1500 宽下左列 ~326px）：label 不许被挤成竖排，多控件行换行并且靠右排 */
+#dmPaneSingle .field label{white-space:nowrap;flex:0 0 auto}
+#dmPaneSingle .field .val{flex-wrap:wrap;justify-content:flex-end;row-gap:5px}
+/* 上下排那一行（真气 / 近敌）：输入靠左，说明独占一行，别再被挤成窄条 */
+#dmPaneSingle .field.field-col .val{justify-content:flex-start}
+#dmPaneSingle .field.field-col .note{flex:1 1 100%;margin-top:2px;padding:0;order:3}
 
 /* ---------- 易用性升级：引导条 / 快捷入口 / 提示 / loading ---------- */
 .onboard{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 0;padding:11px 14px;
@@ -1128,6 +1134,40 @@ tr:hover td{background:rgba(201,162,77,.045)}
 .dhint{color:#9a8f7e}
 .ph .hint{color:#7d7364}
 
+/* ---- C3 结果快照 / 两解对比 / 回单跳横幅 ---- */
+.snapwrap,.cmpwrap{margin-top:12px;border:1px solid var(--line);background:var(--panel)}
+.snaphead{display:flex;align-items:center;gap:8px;padding:9px 12px;border-bottom:1px solid var(--line)}
+.snaphead h3{margin:0;font-size:12px;letter-spacing:1.2px;color:var(--gold3);font-weight:600}
+.snaphead .badge{margin-left:auto}
+.snaprow{display:flex;align-items:flex-start;gap:10px;padding:9px 12px;border-top:1px solid var(--line3)}
+.snaprow:first-child{border-top:none}
+.snaprow.on{background:var(--sel);box-shadow:inset 2px 0 0 var(--gold)}
+.snappick{padding-top:3px;accent-color:var(--gold)}
+.snapmain{flex:1;min-width:0}
+.snapname{font-size:12px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.snapname-in{width:100%;max-width:320px;padding:2px 6px;border:1px solid var(--gold3);background:rgba(201,162,77,.06);
+  color:var(--text);font-size:12px;font-family:inherit;outline:none}
+.snapname-in:focus{border-color:var(--gold);box-shadow:0 0 0 1px rgba(201,162,77,.35)}
+.snapmeta{font-size:var(--fs-micro);color:var(--dim);margin-top:3px;line-height:1.7}
+.snapmeta b{color:var(--muted);font-weight:500}
+.snapbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.snapbtns .btn{padding:2px 8px;font-size:var(--fs-micro)}
+.snapempty{padding:10px 12px;color:var(--dim);font-size:var(--fs-xs);line-height:1.8}
+.cmpgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.cmpgrid>div{background:var(--panel);padding:8px 10px}
+.cmpk{font-size:var(--fs-micro);color:var(--dim);letter-spacing:.6px}
+.cmpv{font-size:16px;margin-top:2px;font-variant-numeric:tabular-nums}
+.cmpflow{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;font-size:var(--fs-s);color:var(--muted);margin-bottom:10px}
+.cmpflow b{color:var(--text);font-weight:500}
+.cmpdiff{margin-top:10px;border-top:1px solid var(--line)}
+.cmpdiff .sys{display:flex;gap:10px;padding:7px 0;border-bottom:1px solid var(--line3)}
+.cmpdiff .sysname{width:96px;flex:none;font-size:var(--fs-micro);color:var(--gold3);letter-spacing:.4px}
+.cmpdiff ul{margin:0;padding-left:16px;font-size:var(--fs-xs);line-height:1.8;color:var(--text)}
+.cmpdiff li{margin:1px 0}
+.dmjump{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px;padding:10px 14px;border:1px solid var(--gold3);background:var(--warn-wash);box-shadow:inset 2px 0 0 var(--gold)}
+.dmjump-txt{flex:1;font-size:var(--fs-xs);line-height:1.8;color:var(--text)}
+.dmjump .tag{display:inline-block;margin-right:6px;padding:1px 6px;border:1px solid var(--gold);color:var(--gold2);font-size:var(--fs-micro);letter-spacing:.8px}
+.dmjump .inlinebtns{flex:none}
 </style>
 </head>
 <body>
@@ -1833,6 +1873,17 @@ tr:hover td{background:rgba(201,162,77,.045)}
           <button class="btn ghost" id="comboApply" disabled>应用到构筑</button>
         </div>
         <div id="comboResult" style="margin-top:12px"></div>
+        <div id="comboSnaps" class="snapwrap">
+          <div class="snaphead"><h3>结果快照</h3><span class="badge" id="snapCount">0 / 12</span></div>
+          <div class="note" style="padding:9px 12px 0;font-size:10.5px;line-height:1.7">存的是「可重放输入 + 结果」：重放时用同一套 Engine / ComboSolver 现算，不拿存下的 dps 当答案。上限 <b>12</b> 条，超出按保存时间淘汰最旧。<br>求解确定性：同一输入必得同一秒伤（无随机点，故不存种子）。</div>
+          <div id="snapList"></div>
+          <div id="snapEmpty" class="snapempty">还没有快照。先在上面跑一次「组合求解」，成功后在结果区点「存快照」；也可以直接点下面的按钮回去求解。</div>
+          <div class="inlinebtns" style="padding:0 12px 12px"><button class="btn ghost" id="snapGoSolve">去求解</button></div>
+        </div>
+        <div id="comboCompare" class="cmpwrap" style="display:none">
+          <div class="snaphead"><h3>两解对比</h3><span class="badge" id="cmpBadge">—</span></div>
+          <div id="cmpBody" style="padding:12px"></div>
+        </div>
       </div>
     </div>
     <div class="grid2" style="grid-template-columns:360px 1fr">
@@ -2119,6 +2170,11 @@ tr:hover td{background:rgba(201,162,77,.045)}
         <div class="redline" id="dmRedline">周期期望：按场景时间占比加权，得到长期平均每秒伤害。结果里不出现任何单跳瞬时数字。</div>
       </div>
     </div>
+    <div class="dmjump" id="dmJump" style="display:none">
+      <div class="dmjump-txt"><span class="tag">单跳 0/1</span>本页是 <b>单跳瞬时口径（这一发）</b>，不是快照「<b id="dmJumpName">—</b>」里的周期秒伤。命中状态按你逐项勾选的 0/1 计算，<b>不乘任何覆盖率</b>。
+      </div>
+      <div class="inlinebtns"><button class="btn" id="dmJumpBack">回到最优解</button><button class="btn ghost" id="dmJumpClose">收起</button></div>
+    </div>
     <div class="grid2">
       <div>
         <div class="panel" style="margin-bottom:16px">
@@ -2144,7 +2200,7 @@ tr:hover td{background:rgba(201,162,77,.045)}
                 <option value="1">这一发确实暴击</option>
                 <option value="0">这一发未暴击</option>
               </select></div></div>
-              <div class="field" title="无尽流之器：每层真气 +2.2 平伤（pathid 5141，DamagePerStatusStack）；噬魂肩甲：半径 3 内每敌 +3% 全伤、BOSS 按 5 个计（pathid 64198）。只在真穿了那件传奇时才生效"><label>真气 / 近敌</label><div class="val">
+              <div class="field field-col" title="无尽流之器：每层真气 +2.2 平伤（pathid 5141，DamagePerStatusStack）；噬魂肩甲：半径 3 内每敌 +3% 全伤、BOSS 按 5 个计（pathid 64198）。只在真穿了那件传奇时才生效"><label>真气 / 近敌</label><div class="val">
                 <input type="number" id="dmChi" min="0" max="30" step="1" style="width:58px" placeholder="真气">
                 <input type="number" id="dmNear" min="0" max="10" step="1" style="width:58px" placeholder="近敌">
                 <span class="note" style="font-size:10px">无尽流之器 / 噬魂肩甲</span>

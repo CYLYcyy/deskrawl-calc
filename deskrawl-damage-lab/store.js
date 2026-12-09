@@ -14,6 +14,7 @@
   const KEY_PREF = 'deskrawl.lab.pref.v1';        // UI 偏好（引导条关闭状态等）
   const MAX_SAVES = 40;
   const MAX_SOLVES = 40;
+  const MAX_SNAPSHOTS = 12;   // C3：组合快照上限，按 ts 淘汰最旧
 
   const GEAR_KEYS = ['dps', 'speed', 'main', 'cc', 'cd', 'as', 'ele', 'type', 'all', 'vsElite', 'vsVuln', 'manaMax', 'regen', 'costRed', 'flat', 'cdr', 'weaponDamage'];
   const CLASS_KEYS = Object.keys(D.CLASSES || {});
@@ -833,6 +834,167 @@
   }
   function clearSolve() { raw.del(KEY_SOLVE); }
 
+  /* ------------------------------------------------------- 组合快照（C3）
+     一条快照 = 「可重放输入」+ 一次求解的结果摘要。result.dps 只用于对账与展示，
+     重放一律用 snapCfg() 重建 cfg 后交给 ComboSolver.score() 现算 —— 绝不把存下的
+     dps 当答案。input 里不放 legendaries / equippedSets / runes 这些派生值，
+     重建时分别由 Engine.deriveLegendaries 与六槽统计现推。
+
+     版本判定：game + dataDate 不同 = 不可比（但保留可见，便于回看旧数据）。
+     输入判定：solve.duration / unlock / locked 任一不同 = 不可比。
+     坏数据：JSON 解析失败整库丢弃、单条缺字段丢弃，都只 console.warn 一次。 */
+  const KEY_SNAPSHOT = 'deskrawl.lab.snapshots.v1';
+  let snapWarned = false;
+  const snapWarn = msg => {
+    if (snapWarned) return;
+    snapWarned = true;
+    try { console.warn('[快照] ' + msg + '（同类问题不再重复提示）'); } catch (e) { }
+  };
+  const isPlain = x => !!x && typeof x === 'object' && !Array.isArray(x);
+  const snapId = () => 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+
+  function snapValid(e) {
+    if (!isPlain(e) || !e.id || !isPlain(e.input) || !isPlain(e.result)) return false;
+    if (typeof e.result.dps !== 'number' || !isFinite(e.result.dps)) return false;
+    if (typeof e.game !== 'string' || !e.game) return false;
+    if (!isFinite(e.ts)) return false;
+    /* 没有职业 / 没有任何装备信息 = 重建不出同一个构筑，不算快照 */
+    if (typeof e.input.classKey !== 'string' || !e.input.classKey) return false;
+    if (!isPlain(e.input.gearBuild) && !isPlain(e.input.gear)) return false;
+    return true;
+  }
+
+  function normalizeSnap(e) {
+    const ts = Number(e.ts);
+    const sv = isPlain(e.solve) ? e.solve : {};
+    return {
+      id: String(e.id),
+      name: String(e.name || '').trim().slice(0, 24) || ('快照 ' + new Date(ts).toLocaleString('zh-CN', { hour12: false })),
+      ts: ts,
+      game: String(e.game || ''),
+      dataDate: String(e.dataDate || ''),
+      input: e.input,
+      result: {
+        dps: Number(e.result.dps),
+        startDps: Number(e.result.startDps || 0),
+        gainPct: Number(e.result.gainPct || 0)
+      },
+      solve: {
+        unlock: Array.isArray(sv.unlock) ? sv.unlock.slice() : [],
+        locked: Array.isArray(sv.locked) ? sv.locked.slice() : [],
+        rounds: Number(sv.rounds || 0),
+        duration: Number(sv.duration || 0)
+      }
+    };
+  }
+
+  function readSnapshots() {
+    const text = raw.get(KEY_SNAPSHOT);
+    if (!text) return { v: 1, list: [] };
+    const o = parse(text);
+    if (!isPlain(o) || !Array.isArray(o.list)) { snapWarn('快照库不是合法 JSON，整库已丢弃'); return { v: 1, list: [] }; }
+    const list = [];
+    let dropped = 0;
+    o.list.forEach(e => { if (snapValid(e)) list.push(normalizeSnap(e)); else dropped++; });
+    list.sort((a, b) => b.ts - a.ts);
+    if (list.length > MAX_SNAPSHOTS) { dropped += list.length - MAX_SNAPSHOTS; list.length = MAX_SNAPSHOTS; }
+    if (dropped) snapWarn('丢弃 ' + dropped + ' 条无效 / 超出上限的快照');
+    return { v: 1, list: list };
+  }
+
+  function writeSnapshots(list) {
+    const ordered = list.slice().sort((a, b) => b.ts - a.ts).slice(0, MAX_SNAPSHOTS);
+    return { ok: raw.set(KEY_SNAPSHOT, JSON.stringify({ v: 1, list: ordered })), list: ordered };
+  }
+
+  /* 保存一条快照；id/ts/game/dataDate 由这里统一打，调用方只给 input/result/solve/name */
+  function putSnapshot(rec) {
+    const db = readSnapshots();
+    const ts = Date.now();
+    const e = normalizeSnap(Object.assign({}, rec, {
+      id: (rec && rec.id) || snapId(),
+      ts: ts,
+      game: (D.VERSION && D.VERSION.game) || '',
+      dataDate: (D.VERSION && D.VERSION.dataDate) || ''
+    }));
+    if (!snapValid(e)) return { ok: false, list: db.list, error: '快照字段不完整，未保存' };
+    db.list.unshift(e);
+    const before = db.list.length;
+    const out = writeSnapshots(db.list);
+    return { ok: out.ok, list: out.list, snapshot: e, evicted: Math.max(0, before - out.list.length) };
+  }
+  function renameSnapshot(id, name) {
+    const db = readSnapshots();
+    const e = db.list.find(x => x.id === id);
+    if (!e) return { ok: false, list: db.list, error: '快照不存在' };
+    e.name = String(name || '').trim().slice(0, 24) || e.name;
+    const out = writeSnapshots(db.list);
+    return { ok: out.ok, list: out.list };
+  }
+  function removeSnapshot(id) {
+    const db = readSnapshots();
+    const out = writeSnapshots(db.list.filter(x => x.id !== id));
+    return { ok: out.ok, list: out.list };
+  }
+  function getSnapshot(id) {
+    return readSnapshots().list.find(x => x.id === id) || null;
+  }
+
+  function setsFromRunes(runes) {
+    const out = [];
+    const RD = window.RuneData;
+    if (!Array.isArray(runes) || !RD || !Array.isArray(RD.RUNES)) return out;
+    const byId = {};
+    RD.RUNES.forEach(r => { byId[r.id] = r; });
+    const cnt = {};
+    runes.forEach(r => { const d = byId[r && r.id]; if (d && d.setId) cnt[d.setId] = (cnt[d.setId] || 0) + 1; });
+    Object.keys(cnt).forEach(setId => out.push({ setId: setId, count: cnt[setId] }));
+    return out;
+  }
+
+  /* 快照 -> 引擎 cfg：只补派生值，其余字段原样克隆。
+     这是重放的唯一入口（页面与 verify-c3.mjs 共用），不许绕开它自己拼 cfg。 */
+  function snapCfg(rec) {
+    const input = rec && rec.input ? rec.input : rec;
+    if (!isPlain(input)) return null;
+    const c = JSON.parse(JSON.stringify(input));
+    const slots = Array.isArray(c.runeSlots) ? c.runeSlots.slice(0, 6) : [];
+    c.runes = slots.filter(Boolean).map(x => ({ id: x.id, level: x.level }));
+    c.equippedSets = setsFromRunes(c.runes);
+    c.legendaries = (window.Engine && window.Engine.deriveLegendaries)
+      ? window.Engine.deriveLegendaries(c.gearBuild, c.classKey) : [];
+    c.setId = null; c.setCount = 0;
+    return c;
+  }
+
+  function snapMeta(rec) {
+    const s = (rec && rec.solve) || {};
+    return {
+      game: (rec && rec.game) || '',
+      dataDate: (rec && rec.dataDate) || '',
+      duration: Number(s.duration || 0),
+      unlock: (Array.isArray(s.unlock) ? s.unlock.slice() : []).sort(),
+      locked: (Array.isArray(s.locked) ? s.locked.slice() : []).sort()
+    };
+  }
+
+  /* 「能不能直接比」的唯一判据：数据版本 + 求解时长 + 系统开关。
+     返回的 reasons 是给人看的中文原因，对比区据此决定是否显示 Δ%。 */
+  function compareSnapshots(a, b) {
+    const reasons = [];
+    if (!a || !b) return { ok: false, reasons: ['需要恰好两条快照'] };
+    const ma = snapMeta(a), mb = snapMeta(b);
+    if (ma.game !== mb.game || ma.dataDate !== mb.dataDate) {
+      reasons.push('数据版本不同（' + (ma.game || '未知') + (ma.dataDate ? ' / ' + ma.dataDate : '') +
+        ' 与 ' + (mb.game || '未知') + (mb.dataDate ? ' / ' + mb.dataDate : '') + '）');
+    }
+    if (ma.duration !== mb.duration) reasons.push('求解时长不同（' + ma.duration + 's 与 ' + mb.duration + 's）');
+    if (ma.unlock.join(',') !== mb.unlock.join(',') || ma.locked.join(',') !== mb.locked.join(',')) {
+      reasons.push('优化系统开关不同（解锁 / 锁定集合不一致）');
+    }
+    return { ok: reasons.length === 0, reasons: reasons };
+  }
+
   /* ---------------------------------------------------------------- file io */
   function exportFile(name, snap, meta) {
     const payload = {
@@ -961,11 +1123,12 @@
     saveDraft, readDraft, clearDraft,
     loadPending, savePending, clearPending,
     solveKey, getSolve, putSolve, clearSolve,
+    readSnapshots, putSnapshot, renameSnapshot, removeSnapshot, getSnapshot, snapCfg, snapMeta, compareSnapshots, MAX_SNAPSHOTS,
     exportFile, parseFile, toHash, fromHash,
     getPref, setPref, diagnose,
     readBlocks, writeBlocks, saveBlock, renameBlock, removeBlock, getBlueprint, setBlueprint,
     BLOCK_KINDS: BLOCK_KINDS.slice(), BLOCK_LABEL: BLOCK_LABEL,
     available: hasLS,
-    KEY: { saves: KEY_SAVES, draft: KEY_DRAFT, pending: KEY_NOTES, solve: KEY_SOLVE, pref: KEY_PREF, blocks: KEY_BLOCKS }
+    KEY: { saves: KEY_SAVES, draft: KEY_DRAFT, pending: KEY_NOTES, solve: KEY_SOLVE, pref: KEY_PREF, blocks: KEY_BLOCKS, snapshot: KEY_SNAPSHOT }
   };
 })();

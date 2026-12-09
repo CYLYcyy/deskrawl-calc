@@ -136,7 +136,13 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       loadPending: () => ({ notes: {}, legacy: [], migrated: false }), savePending: () => false, clearPending: () => { },
       toHash: () => '', fromHash: () => null, available: false,
       getPref: () => null, setPref: () => false,
-      diagnose: () => ({ available: false, draftCorrupt: false, savesCorrupt: false })
+      diagnose: () => ({ available: false, draftCorrupt: false, savesCorrupt: false }),
+      /* C3 快照：存档模块缺失时同样退化为空实现 */
+      MAX_SNAPSHOTS: 12, readSnapshots: () => ({ v: 1, list: [] }),
+      putSnapshot: () => ({ ok: false, list: [], error: '存档模块未加载' }),
+      renameSnapshot: () => ({ ok: false, list: [] }), removeSnapshot: () => ({ ok: false, list: [] }),
+      getSnapshot: () => null, snapCfg: () => null, snapMeta: () => ({ ok: false, reasons: ['存档模块未加载'] }),
+      compareSnapshots: () => ({ ok: false, reasons: ['存档模块未加载'] })
     };
   })();
 
@@ -2869,6 +2875,17 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
   }
 
   function bindDamage() {
+    /* C3：回单跳横幅的「回到最优解」与「收起」 */
+    const jb = $('#dmJumpBack');
+    if (jb) jb.onclick = () => {
+      state._jumpSnap = null;
+      renderJumpBanner();
+      goto('solver');
+      const r = $('#comboResult');
+      if (r) r.scrollIntoView({ block: 'center' });
+    };
+    const jc = $('#dmJumpClose');
+    if (jc) jc.onclick = () => { state._jumpSnap = null; renderJumpBanner(); };
     const seg = $('#dmScope');
     if (seg) seg.addEventListener('click', e => {
       const b = e.target.closest('button[data-dm]');
@@ -2980,6 +2997,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     if (badge) { badge.textContent = '易伤 ×1.3 · 静电 ×(1+10%/层) · 相乘'; badge.className = 'badge good'; }
     if (single) renderDamageSingle(); else renderDamageCycle();
     renderDamagePerHit();
+    renderJumpBanner();     /* C3：快照回单跳时页头必须标明这是单跳 0/1 口径 */
   }
 
   const fieldHtml = rows => rows.map(([k, v]) => `<div class="field"><label>${k}</label><span class="num">${v}</span></div>`).join('');
@@ -4254,8 +4272,397 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     return '<div class="cs-foot"><div class="cs-approx">' + noteHtml + '</div><div class="cs-cost">' + comboEsc(cost) + '</div></div>';
   }
 
+  /* ---------------------------------------------------- C3 快照 / 对比 / 回单跳 */
+  let _snapPick = [];            /* 对比勾选（最多 2 条），只活在本次页面生命周期 */
+  let _snapEdit = null;          /* 正在行内改名的那条快照 id（不弹 window.prompt） */
+  const SNAP_NAME_MAX = 24;
+  const classZh = k => ((D.CLASSES[k] || {}).name || k || '未知职业');
+  const snapTime = ts => new Date(ts).toLocaleString('zh-CN', {
+    hour12: false, month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit'
+  });
+  const exactNum = n => (typeof n === 'number' && isFinite(n) ? n.toFixed(4) : '—');
+
+  /* 从求解结果 cfg 抽「可重放输入」：只留能重建的字段，派生值（legendaries /
+     equippedSets / runes）一律不落库。runeSlots 只在优化符文那一轮才出现在 cfg 里，
+     没有就用当前六槽——两者都是这次求解真实用到的槽位。 */
+  function comboSnapInput(c) {
+    const input = JSON.parse(JSON.stringify(c || {}));
+    delete input.legendaries;
+    delete input.equippedSets;
+    delete input.runes;
+    input.runeSlots = Array.isArray(c && c.runeSlots)
+      ? JSON.parse(JSON.stringify(c.runeSlots))
+      : JSON.parse(JSON.stringify(state.runeSlots || []));
+    return input;
+  }
+
+  /* 回放：snapCfg() 重建输入 → ComboSolver.score() 现算（与 verify-c3.mjs 同一条路） */
+  function comboReplay(rec) {
+    if (!window.ComboSolver || !Store.snapCfg) return null;
+    const c = Store.snapCfg(rec);
+    if (!c) return null;
+    const dur = (rec.solve && rec.solve.duration) || 20;
+    return { cfg: c, dps: window.ComboSolver.score(c, dur) };
+  }
+  function comboReplayCheck(rec) {
+    const r = comboReplay(rec);
+    if (!r || !isFinite(r.dps) || r.dps < 0) return { ok: false, dps: null, cfg: r && r.cfg };
+    return { ok: r.dps === rec.result.dps, dps: r.dps, cfg: r.cfg };
+  }
+
+  /* 存快照：默认名直接落库（不再弹 window.prompt），随后该行进入行内改名态。
+     落库前先回放对账：拿「即将入库的这条记录」走 snapCfg + ComboSolver.score，
+     和这次求解的 dps 逐位相等才写；不等就不写，宁可不存，也不留一条打开就显示
+     另一个数的脏数据。 */
+  function saveComboSnapshot(res, unlock, locked) {
+    const rec = {
+      name: classZh(state.classKey) + ' · ' + fmt(res.dps),
+      input: comboSnapInput(res.cfg),
+      result: { dps: res.dps, startDps: res.startDps, gainPct: res.gainPct },
+      solve: { unlock: unlock.slice(), locked: locked.slice(), rounds: 2, duration: Math.min(20, state.duration) }
+    };
+    const chk = comboReplayCheck(rec);
+    if (!chk.ok) {
+      console.warn('[快照] 回放对账不一致，未保存', chk.dps, res.dps, chk.cfg);
+      toast('回放对账不一致，快照未保存（见 console）', true);
+      return;
+    }
+    const out = Store.putSnapshot(rec);
+    if (!out.ok) { toast(out.error || '快照保存失败（存储不可用？）', true); return; }
+    _snapEdit = out.snapshot.id;
+    renderComboSnaps();
+    focusSnapEdit();
+    toast(out.evicted ? '已存快照 · 淘汰最旧 ' + out.evicted + ' 条' : '已存快照');
+  }
+
+  /* 行内改名：Enter / 失焦 = 确认（空值回退原名），Esc = 取消。 */
+  function endSnapEdit(commit) {
+    const id = _snapEdit;
+    if (!id) return;
+    _snapEdit = null;
+    const inp = document.querySelector('#snapList input[data-edit]');
+    const raw = inp ? String(inp.value || '').trim() : '';
+    if (commit) {
+      const rec = Store.getSnapshot(id);
+      if (rec && !raw) {
+        toast('名称为空，已保留原名');
+      } else if (rec && raw !== rec.name) {
+        const out = Store.renameSnapshot(id, raw);
+        if (!out.ok && out.error) toast(out.error, true);
+      }
+    }
+    renderComboSnaps();
+  }
+
+  function focusSnapEdit() {
+    const inp = document.querySelector('#snapList input[data-edit]');
+    if (!inp) return;
+    inp.focus();
+    try { inp.select(); } catch (e) { /* 老浏览器不支持 select() 时忽略 */ }
+  }
+
+  function renderComboSnaps() {
+    const box = $('#snapList');
+    if (!box) return;
+    const db = Store.readSnapshots();
+    const cur = (D.VERSION && D.VERSION.game) || '';
+    _snapPick = _snapPick.filter(id => db.list.some(s => s.id === id));
+    const cnt = $('#snapCount');
+    if (cnt) cnt.textContent = db.list.length + ' / ' + (Store.MAX_SNAPSHOTS || 12);
+    const empty = $('#snapEmpty');
+    if (empty) empty.style.display = db.list.length ? 'none' : '';
+    const go = $('#snapGoSolve');
+    if (go) go.style.display = db.list.length ? 'none' : '';
+    if (!db.list.length) { box.innerHTML = ''; renderComboCompare(); return; }
+    box.innerHTML = db.list.map(s => {
+      const on = _snapPick.indexOf(s.id) >= 0;
+      const editing = _snapEdit === s.id;
+      const sameVer = s.game === cur;
+      const verTag = sameVer ? '' : ' <span style="color:var(--red2)">（当前 ' + comboEsc(cur || '?') + '，不可与当前解直接比）</span>';
+      return '<div class="snaprow' + (on ? ' on' : '') + '" data-id="' + s.id + '">' +
+        '<label class="snappick"><input type="checkbox" data-snap="' + s.id + '"' + (on ? ' checked' : '') + '></label>' +
+        '<div class="snapmain"><div class="snapname">' + (editing
+          ? '<input class="snapname-in" data-edit="' + s.id + '" maxlength="' + SNAP_NAME_MAX + '" value="' + comboEsc(s.name) + '" title="Enter / 点空白处确认，Esc 取消；留空保留原名">'
+          : comboEsc(s.name)) + '</div>' +
+          '<div class="snapmeta">' + snapTime(s.ts) + ' · <b>' + fmt(s.result.dps) + '</b> 秒伤 · 提升 ' +
+            fmtPct(s.result.gainPct, 1) + ' · 数据 ' + comboEsc(s.game || '?') + verTag +
+          '</div></div>' +
+        '<div class="snapbtns">' +
+          '<button class="btn ghost" data-act="jump">拿这套去打一发</button>' +
+          '<button class="btn ghost" data-act="rename">重命名</button>' +
+          '<button class="btn ghost" data-act="del">删除</button>' +
+        '</div></div>';
+    }).join('');
+    renderComboCompare();
+  }
+
+  function snapToggle(id, on) {
+    _snapPick = _snapPick.filter(x => x !== id);
+    if (on) _snapPick.push(id);
+    if (_snapPick.length > 2) { _snapPick.shift(); toast('最多勾两条，已取消最早勾选的那条'); }
+    renderComboSnaps();
+  }
+
+  /* 两解对比：A = 较早保存的那条，B = 较晚保存的那条。
+     只有「同版本 + 同数据日期 + 同求解时长 + 同输入集合 + 两边回放逐位一致」才给 Δ%；
+     任何一条不满足都只展示构筑差异，不计算提升。 */
+  function renderComboCompare() {
+    const wrap = $('#comboCompare'), body = $('#cmpBody'), badge = $('#cmpBadge');
+    if (!wrap || !body) return;
+    const db = Store.readSnapshots();
+    _snapPick = _snapPick.filter(id => db.list.some(s => s.id === id));
+    const picks = _snapPick.map(id => db.list.find(s => s.id === id)).filter(Boolean);
+    if (picks.length < 2) {
+      wrap.style.display = picks.length ? '' : 'none';
+      if (badge) { badge.textContent = '再勾一条'; badge.style.color = ''; }
+      body.innerHTML = picks.length ? '<div class="note">已勾 1 条，再勾一条即可并排对比（最多 2 条）。</div>' : '';
+      return;
+    }
+    const aa = picks.slice().sort((x, y) => x.ts - y.ts);
+    const a = aa[0], b = aa[1];
+    const ra = comboReplay(a), rb = comboReplay(b);
+    const cmp = Store.compareSnapshots(a, b);
+    const aOk = !!(ra && isFinite(ra.dps) && ra.dps >= 0);
+    const bOk = !!(rb && isFinite(rb.dps) && rb.dps >= 0);
+    const replayOk = aOk && bOk && ra.dps === a.result.dps && rb.dps === b.result.dps;
+    const comparable = cmp.ok && replayOk;
+    wrap.style.display = '';
+    if (badge) {
+      badge.textContent = comparable ? '可比 · 同版本同口径' : '不可比';
+      badge.style.color = comparable ? '' : 'var(--red2)';
+    }
+    const cell = (k, v) => '<div><div class="cmpk">' + comboEsc(k) + '</div><div class="cmpv">' + v + '</div></div>';
+    const aDps = aOk ? fmt(ra.dps) : '—', bDps = bOk ? fmt(rb.dps) : '—';
+    let html = '<div class="cmpflow">A（较早）<b>' + comboEsc(a.name) + '</b> → B（较晚）<b>' + comboEsc(b.name) + '</b></div>';
+    if (comparable) {
+      const d = rb.dps - ra.dps;
+      const pct = ra.dps ? (d / ra.dps) * 100 : NaN;
+      html += '<div class="cmpgrid">' +
+        cell('A 秒伤（回放现算）', aDps) + cell('B 秒伤（回放现算）', bDps) +
+        cell('Δ / Δ%', (d >= 0 ? '+' : '') + fmt(d) + ' · ' + fmtPct(pct, 2)) +
+        '</div>';
+    } else {
+      const why = [];
+      if (!cmp.ok) why.push((cmp.reasons || []).join('；'));
+      if (!replayOk) why.push('回放现算与保存值不一致（A 存 ' + exactNum(a.result.dps) + ' / 回放 ' + exactNum(ra && ra.dps) +
+        '，B 存 ' + exactNum(b.result.dps) + ' / 回放 ' + exactNum(rb && rb.dps) + '）');
+      html += '<div class="cmpgrid">' + cell('A 秒伤（回放现算）', aDps) + cell('B 秒伤（回放现算）', bDps) +
+        cell('Δ / Δ%', '<span style="color:var(--red2)">不可比 · 不给 Δ%</span>') + '</div>';
+      html += '<div class="note red" style="margin-top:8px">为什么不可比：' + comboEsc(why.filter(Boolean).join('；')) +
+        '。这里只展示两边的构筑差异，不计算提升。</div>';
+    }
+    const ca = (ra && ra.cfg) || Store.snapCfg(a), cb = (rb && rb.cfg) || Store.snapCfg(b);
+    const SYS = (window.ComboSolver && window.ComboSolver.SYSTEMS) || [];
+    const LAB = (window.ComboSolver && window.ComboSolver.SYS_LABEL) || {};
+    const rows = [];
+    if (ca && cb && window.ComboSolver && window.ComboSolver.describePatch) {
+      ['affix', 'skills', 'talents', 'gems', 'minion', 'runes'].forEach(sys => {
+        if (SYS.indexOf(sys) < 0) return;
+        let list = [];
+        try { list = window.ComboSolver.describePatch(ca, cb, sys, cb.classKey || ca.classKey) || []; } catch (e) { list = []; }
+        if (!list.length) return;
+        rows.push('<div class="sys"><div class="sysname">' + comboEsc(LAB[sys] || sys) + '</div><ul>' +
+          list.map(t => '<li>' + comboEsc(t) + '</li>').join('') + '</ul></div>');
+      });
+    }
+    /* describePatch 只覆盖六个系统（词条/技能/天赋/宝石/仆从/符文）；面板参数、敌人模型、
+       层数这些「可重放输入」不在它的分发里。不给它们补一段差异，用户会看到「没有差异」
+       却看到两个不同的秒伤——那是骗人。 */
+    const FIELD_LABEL = {
+      classKey: '职业', gear: '面板参数', element: '元素', primaryType: '攻击类型',
+      gearBuild: '装备台账', gems: '宝石', runeSlots: '符文六槽', talents: '天赋页', skills: '技能配置',
+      minionId: '仆从', minionSynergy: '仆从协同', minionGearBuild: '仆从装备', minionReins: '仆从缰绳',
+      minionLevel: '仆从等级', enemy: '对敌模型', buffs: '增益勾选', gcd: 'GCD',
+      electroStacks: '静电层数', brittleStacks: '脆裂层数', reckoningStacks: '清算层数'
+    };
+    /* gearBuild 会被 eqSyncLegs/存档规范化补上 leg:''，语义上什么都没变，直接比 JSON 会把
+       同一条构筑报成「装备台账变了」。比较前先规范化：丢掉空 leg 与 undefined 字段、键排序。 */
+    function stableJSON(v) {
+      if (v === undefined) return 'null';
+      if (Array.isArray(v)) return '[' + v.map(stableJSON).join(',') + ']';
+      if (v && typeof v === 'object') {
+        return '{' + Object.keys(v).sort().filter(k => v[k] !== undefined)
+          .map(k => JSON.stringify(k) + ':' + stableJSON(v[k])).join(',') + '}';
+      }
+      return JSON.stringify(v);
+    }
+    function canonGear(gb) {
+      if (!gb || !Array.isArray(gb.slots)) return gb;
+      const out = {};
+      Object.keys(gb).forEach(k => { if (k !== 'slots' && gb[k] !== undefined) out[k] = gb[k]; });
+      out.slots = gb.slots.map(s => {
+        const o = {};
+        if (s) Object.keys(s).forEach(k => {
+          if (s[k] === undefined) return;
+          if (k === 'leg' && !s[k]) return;   // 空 leg == 没有传奇
+          o[k] = s[k];
+        });
+        return o;
+      });
+      return out;
+    }
+    const fieldDiff = [];
+    if (a.input && b.input) {
+      Object.keys(FIELD_LABEL).forEach(k => {
+        const va = k === 'gearBuild' ? canonGear(a.input[k]) : a.input[k];
+        const vb = k === 'gearBuild' ? canonGear(b.input[k]) : b.input[k];
+        if (stableJSON(va) !== stableJSON(vb)) fieldDiff.push(FIELD_LABEL[k]);
+      });
+    }
+    const fieldNote = fieldDiff.length
+      ? '<div class="note" style="margin:6px 0 2px">describePatch 覆盖的六个系统之外，还有可重放输入不同：<b>' +
+        comboEsc(fieldDiff.join('、')) + '</b>（这些字段同样进秒伤，差异不是凭空来的）。</div>'
+      : '';
+    html += '<div class="cmpdiff"><div class="cmpk" style="padding:8px 0 2px">构筑差异（B − A，由 combo-solver 的 describePatch 生成）</div>' +
+      (rows.length ? rows.join('') : '<div class="note">' + (fieldDiff.length
+        ? 'describePatch 覆盖的六个系统没有差异。'
+        : '两个快照的可重放输入没有差异。') + '</div>') +
+      fieldNote + '</div>';
+    html += '<div class="note" style="margin-top:8px;font-size:10.5px">回放对账：A ' + exactNum(ra && ra.dps) + '（存 ' + exactNum(a.result.dps) + '）· ' +
+      'B ' + exactNum(rb && rb.dps) + '（存 ' + exactNum(b.result.dps) + '）· ' + (replayOk ? '逐位相同' : '不一致') + '</div>';
+    body.innerHTML = html;
+  }
+
+  function bindComboSnaps() {
+    const box = $('#comboSnaps');
+    if (box) box.addEventListener('click', ev => {
+      /* 行内改名输入框里的点击不参与任何行操作（勾选/改名/删除/跳单跳） */
+      if (ev.target && ev.target.closest && ev.target.closest('input[data-edit]')) return;
+      const btn = ev.target.closest ? ev.target.closest('button[data-act]') : null;
+      if (!btn) return;
+      const row = btn.closest('.snaprow');
+      if (!row) return;
+      const id = row.dataset.id;
+      const act = btn.dataset.act;
+      const rec = Store.getSnapshot(id);
+      if (!rec) { renderComboSnaps(); return; }
+      if (act === 'del') {
+        Store.removeSnapshot(id);
+        _snapPick = _snapPick.filter(x => x !== id);
+        renderComboSnaps();
+        toast('已删除快照');
+      } else if (act === 'rename') {
+        _snapEdit = id;
+        renderComboSnaps();
+        focusSnapEdit();
+      } else if (act === 'jump') {
+        jumpToSingle(id);
+      }
+    });
+    if (box) box.addEventListener('change', ev => {
+      const cb = ev.target.closest ? ev.target.closest('input[data-snap]') : null;
+      if (!cb) return;
+      snapToggle(cb.dataset.snap, cb.checked);
+    });
+    if (box) box.addEventListener('keydown', ev => {
+      const inp = ev.target && ev.target.closest ? ev.target.closest('input[data-edit]') : null;
+      if (!inp) return;
+      if (ev.key === 'Enter') { ev.preventDefault(); endSnapEdit(true); }
+      else if (ev.key === 'Escape') { ev.preventDefault(); endSnapEdit(false); }
+    });
+    /* 失焦即确认；提交/取消后输入框已被重渲染移除，此时的 focusout 是空操作（_snapEdit 已清） */
+    if (box) box.addEventListener('focusout', ev => {
+      const inp = ev.target && ev.target.closest ? ev.target.closest('input[data-edit]') : null;
+      if (!inp) return;
+      endSnapEdit(true);
+    });
+    const go = $('#snapGoSolve');
+    if (go) go.onclick = () => {
+      const r = $('#comboRun');
+      if (r) { r.scrollIntoView({ block: 'center' }); r.focus(); }
+    };
+  }
+
+  /* 把求解结果的 cfg 写回 state。full=false = 「应用到构筑」（原语义：只写构筑相关，
+     词条/技能/天赋受解锁与锁定约束）；full=true = 「拿这套去打一发」，连面板/敌人/
+     消耗品/层数一起复原，回放出来的口径才真的是那一套。两个入口共用这一段。 */
+  function applyComboCfg(c, full) {
+    if (!c) return false;
+    const unlock = state._comboUnlock || [];
+    const affixOn = full || unlock.indexOf('affix') >= 0;
+    if (affixOn && c.gearBuild) {
+      /* 求解器给的台账里传奇身份已经挂在件上，整块写回 + 派生 legendaries 即可，
+         不要再走 applyLegsToBuild（它会清空 .leg 再按顺序重挂，可能落到别的件上） */
+      state.gearBuild = JSON.parse(JSON.stringify(c.gearBuild));
+      eqSyncLegs();
+      safeRun('装备看板', renderEquipBoard);
+      safeRun('装备详情', renderEquipDetail);
+      safeRun('词条面板', renderAffixPane);
+    } else if (c.legendaries) {
+      applyLegsToBuild(c.legendaries);
+    }
+    if (c.gems) state.gems = JSON.parse(JSON.stringify(c.gems));
+    if (c.minionId !== undefined) state.minionId = c.minionId;
+    if (c.minionSynergy !== undefined) state.minionSynergy = c.minionSynergy;
+    if (c.minionGearBuild !== undefined) state.minionGearBuild = c.minionGearBuild ? JSON.parse(JSON.stringify(c.minionGearBuild)) : c.minionGearBuild;
+    if (c.minionReins !== undefined) state.minionReins = c.minionReins;
+    if (c.runeSlots) state.runeSlots = JSON.parse(JSON.stringify(c.runeSlots));
+    if (c.talents && (full || unlock.indexOf('talents') >= 0)) state.talents = JSON.parse(JSON.stringify(c.talents));
+    /* 技能仅当未锁定；full 模式写回快照时不受「锁定」约束——锁的是当时那次求解，不是这次回放 */
+    if (c.skills && (full || !(($('#comboKeepSkills') || {}).checked))) state.skills = JSON.parse(JSON.stringify(c.skills));
+    if (full) {
+      if (c.gear) state.gear = JSON.parse(JSON.stringify(c.gear));
+      if (c.element) state.element = c.element;
+      if (c.primaryType) state.primaryType = c.primaryType;
+      if (c.buffs) state.buffs = JSON.parse(JSON.stringify(c.buffs));
+      if (typeof c.minionLevel === 'number') state.minionLevel = c.minionLevel;
+      if (typeof c.gcd === 'number') state.gcd = c.gcd;
+      if (c.electroStacks !== undefined) state.electroStacks = c.electroStacks;
+      if (typeof c.brittleStacks === 'number') state.brittleStacks = c.brittleStacks;
+      if (typeof c.reckoningStacks === 'number') state.reckoningStacks = c.reckoningStacks;
+      if (c.enemy) {
+        const e = state.enemy || (state.enemy = {});
+        ['hp', 'armor', 'mr', 'count', 'elite'].forEach(k => {
+          if (c.enemy[k] !== undefined) e[k] = c.enemy[k];
+        });
+        /* cfg 里是 0..1 的覆盖率/减伤，state 里是百分数 */
+        [['distant', 'distant'], ['healthyUptime', 'healthy'], ['injuredUptime', 'injured'],
+          ['slowedUptime', 'slow'], ['immobilizedUptime', 'immob'], ['bleedingUptime', 'bleeding'],
+          ['poisonedUptime', 'poisoned'], ['burningUptime', 'burning'], ['critDR', 'critdr']].forEach(pair => {
+            if (typeof c.enemy[pair[0]] === 'number') e[pair[1]] = Math.round(c.enemy[pair[0]] * 100);
+          });
+        if (typeof c.vulnUptime === 'number') e.vuln = Math.round(c.vulnUptime * 100);
+      }
+    }
+    syncAllInputs(); safeRun('技能槽', renderSlots); safeRun('符文六槽', renderRuneSlots); safeRun('仆从', renderMinions);
+    safeRun('仆从装备', renderMnGear);
+    state._cache = {}; state._affixCache = null; state._gearKey = null;
+    recomputeAll();
+    return true;
+  }
+
+  /* 「拿这套去打一发」：先回放对账，逐位一致才写回；不一致绝不拿快照里的 dps 冒充答案。 */
+  function jumpToSingle(id) {
+    const rec = Store.getSnapshot(id);
+    if (!rec) { toast('快照不存在', true); return; }
+    const chk = comboReplayCheck(rec);
+    if (!chk.cfg) { toast('快照无法重建（输入字段缺失）', true); return; }
+    if (!chk.ok) {
+      console.warn('[快照] 回放对账不一致，拒绝写回', chk.dps, rec.result.dps);
+      toast('回放现算与保存值不一致，已中止（见 console）', true);
+      return;
+    }
+    state.duration = (rec.solve && rec.solve.duration) || state.duration;
+    state.scopeMode = 'single';
+    state._jumpSnap = { id: rec.id, name: rec.name };
+    applyComboCfg(chk.cfg, true);
+    goto('damage');
+    renderJumpBanner();
+    toast('已按快照写回构筑 · 当前是单跳口径');
+  }
+
+  function renderJumpBanner() {
+    const box = $('#dmJump');
+    if (!box) return;
+    const s = state._jumpSnap;
+    box.style.display = s ? '' : 'none';
+    if (s) txt('#dmJumpName', s.name);
+  }
+
   function bindCombo() {
     renderComboBoxes();
+    renderComboSnaps();
+    bindComboSnaps();
     const run = $('#comboRun');
     comboSetIdle(run);
     if (run) run.onclick = () => {
@@ -4275,6 +4682,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       const resBox = $('#comboResult');
       const applyBtn = $('#comboApply'); if (applyBtn) applyBtn.disabled = true;
       _comboResult = null;              /* 新一次求解开始：上一次未应用的完整结果立即作废 */
+      state._jumpSnap = null;           /* 重新求解 = 离开旧快照语境，横幅收起 */
       const job = { t0: Date.now(), cancelled: false, timer: null, lastSeen: null, worker: null, mode: 'main' };
       _comboJob = job;
       /* 按钮不 disabled：求解中它就是「停止」入口 */
@@ -4342,7 +4750,11 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
             ' · 共 ' + (res.history.length - 1) + ' 步' +
             (rejected ? '，其中 <b>' + rejected + '</b> 步试算后未采用' : '，每步都被采用') + '</div>' +
           comboStepsTable(res) +
-          comboStepsFoot(res, Date.now() - t0);
+          comboStepsFoot(res, Date.now() - t0) +
+          '<div class="inlinebtns" style="margin-top:10px">' +
+            '<button class="btn gold" id="comboSnapBtn">存快照</button>' +
+            '<span class="note" style="font-size:10.5px">存「可重放输入 + 结果」· 上限 12 条，超出按保存时间淘汰最旧</span>' +
+          '</div>';
         /* 展开/收起：纯前端切 data-expanded，不重算、不重渲染 */
         const moreBtn = resBox && resBox.querySelector('.cs-more-btn');
         if (moreBtn) moreBtn.onclick = () => {
@@ -4351,6 +4763,8 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
           wrap.setAttribute('data-expanded', open ? '0' : '1');
           moreBtn.textContent = open ? '展开全部 ' + (res.history.length - 1) + ' 步' : '收起（只看前 ' + COMBO_FOLD + ' 步）';
         };
+        const snapBtn = resBox && resBox.querySelector('#comboSnapBtn');
+        if (snapBtn) snapBtn.onclick = () => saveComboSnapshot(res, unlock, locked);
         if (applyBtn) applyBtn.disabled = false;
       };
       /* 优先 Worker：停止 = terminate()，点击到界面复原不再被任何一次试算时长拖住。
@@ -4393,35 +4807,8 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const apply = $('#comboApply');
     if (apply) apply.onclick = () => {
       if (!_comboResult) return;
-      const r = _comboResult;
-      // 把结果 cfg 的相关字段写回 state
-      const c = r.cfg;
-      const affixOn = !!(state._comboUnlock && state._comboUnlock.indexOf('affix') >= 0);
-      if (affixOn && c.gearBuild) {
-        // 求解器给的台账里传奇身份已经挂在件上，整块写回 + 派生 legendaries 即可，
-        // 不要再走 applyLegsToBuild（它会清空 .leg 再按顺序重挂，可能落到别的件上）
-        state.gearBuild = JSON.parse(JSON.stringify(c.gearBuild));
-        eqSyncLegs();
-        safeRun('装备看板', renderEquipBoard);
-        safeRun('装备详情', renderEquipDetail);
-        safeRun('词条面板', renderAffixPane);
-      } else if (c.legendaries) {
-        // 只优化了传奇（affix 被锁）：把这一串穿回当前装备
-        applyLegsToBuild(c.legendaries);
-      }
-      if (c.gems) state.gems = c.gems;
-      if (c.minionId !== undefined) state.minionId = c.minionId;
-      if (c.minionSynergy !== undefined) state.minionSynergy = c.minionSynergy;
-      if (c.minionGearBuild !== undefined) state.minionGearBuild = c.minionGearBuild;
-      if (c.runeSlots) state.runeSlots = c.runeSlots;
-      if (c.runes !== undefined) { /* runeSlots 已含，cfg 会重建 */ }
-      if (c.talents && state._comboUnlock && state._comboUnlock.indexOf('talents') >= 0) state.talents = c.talents;
-      // 技能仅当未锁定时应用
-      if (c.skills && !(($('#comboKeepSkills') || {}).checked)) state.skills = c.skills;
-      syncAllInputs(); safeRun('技能槽', renderSlots); safeRun('符文六槽', renderRuneSlots); safeRun('仆从', renderMinions);
-      safeRun('仆从装备', renderMnGear);
-      state._cache = {}; state._affixCache = null; state._gearKey = null;
-      recomputeAll(); toast('已应用组合最优解');
+      state._jumpSnap = null;          /* 构筑已变，旧的「回单跳」横幅作废 */
+      if (applyComboCfg(_comboResult.cfg, false)) toast('已应用组合最优解');
     };
   }
 
