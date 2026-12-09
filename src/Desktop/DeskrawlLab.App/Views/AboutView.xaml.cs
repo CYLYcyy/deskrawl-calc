@@ -63,9 +63,9 @@ public partial class AboutView : UserControl
             var total = aligned + conflict + gap + unverified;
             LedgerHead.Text = $"共 {total} 条 · 一致 {aligned} · 冲突 {conflict} · 缺口 {gap} · 未验证 {unverified} · 其中 {probes} 条带可执行探针";
 
-            var warn = (System.Windows.Media.Brush)FindResource("Warn");
-            var ok = (System.Windows.Media.Brush)FindResource("Ok");
-            var muted = (System.Windows.Media.Brush)FindResource("Muted");
+            var warn = (System.Windows.Media.Brush)FindResource("warn");
+            var ok = (System.Windows.Media.Brush)FindResource("success");
+            var muted = (System.Windows.Media.Brush)FindResource("text-muted");
             foreach (var (id, mark, text) in open.Take(10))
             {
                 var tb = new TextBlock
@@ -125,7 +125,7 @@ public partial class AboutView : UserControl
         var g = new Grid { Margin = new System.Windows.Thickness(0, 3, 0, 3) };
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new System.Windows.GridLength(110) });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new System.Windows.GridLength(1, System.Windows.GridUnitType.Star) });
-        var a = new TextBlock { Text = k, FontSize = 12, Foreground = (System.Windows.Media.Brush)FindResource("Muted") };
+        var a = new TextBlock { Text = k, FontSize = 12, Foreground = (System.Windows.Media.Brush)FindResource("text-muted") };
         var b = new TextBlock { Text = v, FontSize = 12, TextWrapping = System.Windows.TextWrapping.Wrap };
         Grid.SetColumn(b, 1);
         g.Children.Add(a);

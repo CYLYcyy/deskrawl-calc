@@ -4,7 +4,7 @@
              Background="Transparent">
 
   <UserControl.Resources>
-    <!-- 左栏一行装备：整行可点，选中时用 AccentDim 底色，跟导航/技能列表同一套观感 -->
+    <!-- 左栏一行装备：整行可点，选中时用 accent-wash 底色，跟导航/技能列表同一套观感 -->
     <Style x:Key="GearRowItem" TargetType="ListBoxItem">
       <Setter Property="Padding" Value="0"/>
       <Setter Property="Margin" Value="0,0"/>
@@ -18,11 +18,11 @@
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Row" Property="Background" Value="{StaticResource Panel2}"/>
+                <Setter TargetName="Row" Property="Background" Value="{StaticResource surface-3}"/>
               </Trigger>
               <Trigger Property="IsSelected" Value="True">
-                <Setter TargetName="Row" Property="Background" Value="{StaticResource AccentDim}"/>
-                <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                <Setter TargetName="Row" Property="Background" Value="{StaticResource accent-wash}"/>
+                <Setter TargetName="Row" Property="BorderBrush" Value="{StaticResource accent}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -37,14 +37,14 @@
 
     <!-- 「不装这件」勾选：勾上 = 整槽冻结。自带勾选标记，不靠颜色单独表达状态 -->
     <Style x:Key="OffChip" TargetType="CheckBox">
-      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="Foreground" Value="{StaticResource text-muted}"/>
       <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
       <Setter Property="FontSize" Value="12"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="CheckBox">
-            <Border x:Name="b" Background="{StaticResource Panel}" BorderBrush="{StaticResource Line}"
+            <Border x:Name="b" Background="{StaticResource surface}" BorderBrush="{StaticResource line-strong}"
                     BorderThickness="1" CornerRadius="5" Padding="9,4">
               <StackPanel Orientation="Horizontal">
                 <TextBlock x:Name="mark" Text="☐" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/>
@@ -53,13 +53,13 @@
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="b" Property="Background" Value="{StaticResource AccentDim}"/>
-                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                <Setter TargetName="b" Property="Background" Value="{StaticResource accent-wash}"/>
+                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource accent}"/>
                 <Setter TargetName="mark" Property="Text" Value="☑"/>
-                <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                <Setter Property="Foreground" Value="{StaticResource accent}"/>
               </Trigger>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource accent}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -67,12 +67,12 @@
       </Setter>
     </Style>
 
-    <!-- 词条格子：点开浮层挑词条。已选中的用 Accent 描边 + AccentDim 底 -->
+    <!-- 词条格子：点开浮层挑词条。已选中的用 accent 描边 + accent-wash 底 -->
     <Style x:Key="AffixChip" TargetType="Button">
       <Setter Property="Background" Value="Transparent"/>
-      <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+      <Setter Property="BorderBrush" Value="{StaticResource line-strong}"/>
       <Setter Property="BorderThickness" Value="1"/>
-      <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+      <Setter Property="Foreground" Value="{StaticResource text}"/>
       <Setter Property="Padding" Value="10,6"/>
       <Setter Property="Margin" Value="0,0,8,8"/>
       <Setter Property="MinWidth" Value="148"/>
@@ -88,7 +88,7 @@
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="Chip" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                <Setter TargetName="Chip" Property="BorderBrush" Value="{StaticResource accent}"/>
               </Trigger>
               <Trigger Property="IsPressed" Value="True">
                 <Setter TargetName="Chip" Property="Opacity" Value="0.8"/>
@@ -121,7 +121,7 @@
           <TextBlock x:Name="HeadLine" FontSize="13" FontWeight="SemiBold" Text="正在读这套装备…"/>
           <TextBlock x:Name="HeadSub" Style="{StaticResource MutedText}" Margin="0,3,0,0"
                      Text="界面只负责搬参数，词条值全部由引擎按装分/稀有度算。"/>
-          <TextBlock x:Name="WarnText" Foreground="{StaticResource Warn}" FontSize="11.5"
+          <TextBlock x:Name="WarnText" Foreground="{StaticResource warn}" FontSize="11.5"
                      TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"/>
         </StackPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
@@ -160,7 +160,7 @@
                     <ColumnDefinition Width="Auto"/>
                   </Grid.ColumnDefinitions>
                   <TextBlock Text="{Binding IndexText}" FontFamily="Consolas" FontSize="10"
-                             Foreground="{StaticResource Muted}" VerticalAlignment="Center"
+                             Foreground="{StaticResource text-muted}" VerticalAlignment="Center"
                              Margin="0,0,9,0" Width="16"/>
                   <StackPanel Grid.Column="1">
                     <TextBlock Text="{Binding Name}" FontSize="13"/>
@@ -169,7 +169,7 @@
                                ToolTip="{Binding DetailText}"/>
                     <!-- A5d：引擎报「传奇缺词条」时显示。文字与判定都不在这里，来自 engine.js/bridge。 -->
                     <Border HorizontalAlignment="Left" Margin="0,4,0,0" Padding="6,1" CornerRadius="4"
-                            Background="{StaticResource Panel2}" BorderBrush="{StaticResource Warn}"
+                            Background="{StaticResource surface-2}" BorderBrush="{StaticResource warn}"
                             BorderThickness="1" ToolTip="{Binding IssueTip}">
                       <Border.Style>
                         <Style TargetType="Border">
@@ -180,13 +180,13 @@
                           </Style.Triggers>
                         </Style>
                       </Border.Style>
-                      <TextBlock Text="传奇被动未生效" FontSize="10.5" Foreground="{StaticResource Warn}"/>
+                      <TextBlock Text="传奇被动未生效" FontSize="10.5" Foreground="{StaticResource warn}"/>
                     </Border>
                   </StackPanel>
                   <StackPanel Grid.Column="2" VerticalAlignment="Center">
                     <TextBlock Text="{Binding RarityText}" FontSize="11" Foreground="{Binding RarityBrush}"
                                HorizontalAlignment="Right"/>
-                    <TextBlock Text="{Binding AffixText}" FontSize="10" Foreground="{StaticResource Muted}"
+                    <TextBlock Text="{Binding AffixText}" FontSize="10" Foreground="{StaticResource text-muted}"
                                HorizontalAlignment="Right" Margin="0,1,0,0"/>
                   </StackPanel>
                 </Grid>
@@ -207,7 +207,7 @@
                   <TextBlock x:Name="DetailSub" Style="{StaticResource MutedText}" FontSize="11" Margin="0,3,0,0"/>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                  <TextBlock Text="稀有度" Foreground="{StaticResource Muted}" FontSize="11"
+                  <TextBlock Text="稀有度" Foreground="{StaticResource text-muted}" FontSize="11"
                              VerticalAlignment="Center" Margin="0,0,7,0"/>
                   <ComboBox x:Name="RarityBox" Width="156" ItemContainerStyle="{StaticResource RarityItem}"/>
                 </StackPanel>
@@ -216,26 +216,26 @@
               <!-- A5d：有传奇身份、随机词条是空的——gearIssues 报上来后给一句完整说明。
                    判定只在 engine.js；这里连「词条是否为空」都不自己算。 -->
               <Border x:Name="IssueBox" Visibility="Collapsed" Margin="0,13,0,0"
-                      Background="{StaticResource Panel2}" BorderBrush="{StaticResource Warn}"
+                      Background="{StaticResource surface-2}" BorderBrush="{StaticResource warn}"
                       BorderThickness="3,1,1,1" CornerRadius="6" Padding="11,9">
                 <StackPanel>
                   <TextBlock x:Name="IssueHead" FontSize="12" FontWeight="SemiBold"
-                             Foreground="{StaticResource Warn}" TextWrapping="Wrap"/>
-                  <TextBlock x:Name="IssueBody" FontSize="11.5" Foreground="{StaticResource Fg}"
+                             Foreground="{StaticResource warn}" TextWrapping="Wrap"/>
+                  <TextBlock x:Name="IssueBody" FontSize="11.5" Foreground="{StaticResource text}"
                              TextWrapping="Wrap" Margin="0,4,0,0"/>
                 </StackPanel>
               </Border>
 
               <!-- 穿/脱 + 传奇：卸下即整槽冻结。传奇身份只存在于台账的 leg 字段，
                    这里只是它的下拉视图，不许做成独立开关面板。 -->
-              <Border Background="{StaticResource Panel2}" CornerRadius="6" Padding="11,9" Margin="0,13,0,0">
+              <Border Background="{StaticResource surface-2}" CornerRadius="6" Padding="11,9" Margin="0,13,0,0">
                 <StackPanel>
                   <DockPanel LastChildFill="False">
                     <CheckBox x:Name="NoneBox" DockPanel.Dock="Left" Style="{StaticResource OffChip}"
                               Content="不装这件（卸下）" VerticalAlignment="Center"
                               ToolTip="卸下 = 整槽冻结：词条、传奇、宝石全部退出计算"/>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                      <TextBlock Text="传奇" Foreground="{StaticResource Muted}" FontSize="11"
+                      <TextBlock Text="传奇" Foreground="{StaticResource text-muted}" FontSize="11"
                                  VerticalAlignment="Center" Margin="0,0,7,0"/>
                       <ComboBox x:Name="LegBox" Width="214" ToolTip="候选只列本部位、本职业能用的传奇；引擎不认的会自己跳过">
                         <ComboBox.ItemTemplate>
@@ -248,16 +248,16 @@
                   </DockPanel>
                   <TextBlock x:Name="GemText" Style="{StaticResource MutedText}" FontSize="10.5"
                              TextWrapping="Wrap" Margin="0,7,0,0"/>
-                  <TextBlock x:Name="OffText" Foreground="{StaticResource Warn}" FontSize="11.5"
+                  <TextBlock x:Name="OffText" Foreground="{StaticResource warn}" FontSize="11.5"
                              TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed"
                              Text="这件已卸下，先穿上再改：词条、传奇、宝石全部退出计算。"/>
-                  <TextBlock x:Name="LegNote" Foreground="{StaticResource Warn}" FontSize="11.5"
+                  <TextBlock x:Name="LegNote" Foreground="{StaticResource warn}" FontSize="11.5"
                              TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed"/>
                 </StackPanel>
               </Border>
 
               <!-- 这一件的面板差：跟「同稀有度空白件」对照 -->
-              <Border Background="{StaticResource Panel2}" CornerRadius="6" Padding="11,8" Margin="0,13,0,0">
+              <Border Background="{StaticResource surface-2}" CornerRadius="6" Padding="11,8" Margin="0,13,0,0">
                 <StackPanel>
                   <TextBlock x:Name="DeltaText" FontSize="13" Text="正在算这一件的贡献…"/>
                   <TextBlock x:Name="DeltaSub" Style="{StaticResource MutedText}" FontSize="10.5"
@@ -268,7 +268,7 @@
 
               <!-- 神圣固定表 -->
               <StackPanel x:Name="FixedPanel" Visibility="Collapsed" Margin="0,14,0,0">
-                <TextBlock Text="神圣固定词条" Foreground="{StaticResource Muted}" FontSize="11" Margin="0,0,0,4"/>
+                <TextBlock Text="神圣固定词条" Foreground="{StaticResource text-muted}" FontSize="11" Margin="0,0,0,4"/>
                 <!-- 用 ItemTemplate 而不是 DisplayMemberPath：App.xaml 的 ComboBox 模板只认 ItemTemplate 生成的选择框内容 -->
                 <ComboBox x:Name="DivineBox" MinWidth="240" MaxWidth="330" HorizontalAlignment="Left">
                   <ComboBox.ItemTemplate>
@@ -284,10 +284,10 @@
               <!-- 主词条 -->
               <StackPanel x:Name="MainPanel" Margin="0,16,0,0">
                 <DockPanel LastChildFill="False">
-                  <TextBlock DockPanel.Dock="Left" Text="主词条" Foreground="{StaticResource Muted}"
+                  <TextBlock DockPanel.Dock="Left" Text="主词条" Foreground="{StaticResource text-muted}"
                              FontSize="11" Margin="0,0,0,5"/>
                   <TextBlock x:Name="MainHint" DockPanel.Dock="Right" Style="{StaticResource MutedText}"
-                             FontSize="10.5" Foreground="{StaticResource Muted}"/>
+                             FontSize="10.5" Foreground="{StaticResource text-muted}"/>
                 </DockPanel>
                 <WrapPanel x:Name="MainWrap"/>
               </StackPanel>
@@ -295,10 +295,10 @@
               <!-- 副词条 -->
               <StackPanel x:Name="SecPanel" Margin="0,4,0,0">
                 <DockPanel LastChildFill="False">
-                  <TextBlock DockPanel.Dock="Left" Text="副词条" Foreground="{StaticResource Muted}"
+                  <TextBlock DockPanel.Dock="Left" Text="副词条" Foreground="{StaticResource text-muted}"
                              FontSize="11" Margin="0,0,0,5"/>
                   <TextBlock x:Name="SecHint" DockPanel.Dock="Right" Style="{StaticResource MutedText}"
-                             FontSize="10.5" Foreground="{StaticResource Muted}"/>
+                             FontSize="10.5" Foreground="{StaticResource text-muted}"/>
                 </DockPanel>
                 <WrapPanel x:Name="SecWrap"/>
               </StackPanel>
@@ -330,7 +330,7 @@
     <!-- 词条浮层：一个部位十来条、全表二十多条，用原生下拉会瞎眼，所以铺成一张可点的网 -->
     <Popup x:Name="Picker" StaysOpen="False" AllowsTransparency="True" Placement="Bottom"
            PopupAnimation="Fade" VerticalOffset="4">
-      <Border Background="{StaticResource Panel}" BorderBrush="{StaticResource Accent}" BorderThickness="1"
+      <Border Background="{StaticResource surface-3}" BorderBrush="{StaticResource accent}" BorderThickness="1"
               CornerRadius="8" Padding="11" Margin="0,4,6,8">
         <Border.Effect>
           <DropShadowEffect BlurRadius="18" ShadowDepth="3" Opacity="0.45" Color="#000000"/>

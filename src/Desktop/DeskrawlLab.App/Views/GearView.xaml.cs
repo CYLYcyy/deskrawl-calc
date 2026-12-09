@@ -31,9 +31,9 @@ public partial class GearView : UserControl
     private readonly Brush _muted;
     private readonly Brush _fg;
     private readonly Brush _accent;
-    private readonly Brush _accentDim;
+    private readonly Brush _accentWash;
     private readonly Brush _ok;
-    private readonly Brush _line;
+    private readonly Brush _lineStrong;
 
     private GearPlanDto? _plan;
     private GearBuildDto? _build;
@@ -69,12 +69,12 @@ public partial class GearView : UserControl
         _s = session;
         InitializeComponent();
 
-        _muted = (Brush)FindResource("Muted");
-        _fg = (Brush)FindResource("Fg");
-        _accent = (Brush)FindResource("Accent");
-        _accentDim = (Brush)FindResource("AccentDim");
-        _ok = (Brush)FindResource("Ok");
-        _line = (Brush)FindResource("Line");
+        _muted = (Brush)FindResource("text-muted");
+        _fg = (Brush)FindResource("text");
+        _accent = (Brush)FindResource("accent");
+        _accentWash = (Brush)FindResource("accent-wash");
+        _ok = (Brush)FindResource("success");
+        _lineStrong = (Brush)FindResource("line-strong");
 
         RegenBtn.Click += (_, _) => _ = RegenAsync(null);
         AllLegendaryBtn.Click += (_, _) => _ = RegenAsync("legendary");
@@ -134,7 +134,7 @@ public partial class GearView : UserControl
         {
             HeadLine.Text = "这套装备没读出来";
             HeadSub.Text = ex.Message;
-            HeadSub.Foreground = (Brush)FindResource("Warn");
+            HeadSub.Foreground = (Brush)FindResource("warn");
         }
     }
 
@@ -605,7 +605,7 @@ public partial class GearView : UserControl
             btn.Content = stack;
             if (id.HasValue)
             {
-                btn.Background = _accentDim;
+                btn.Background = _accentWash;
                 btn.BorderBrush = _accent;
                 btn.ToolTip = "再点一次已选中的这条 = 清空这一格";
             }
@@ -710,7 +710,7 @@ public partial class GearView : UserControl
             };
             if (selected)
             {
-                b.Background = _accentDim;
+                b.Background = _accentWash;
                 b.BorderBrush = _accent;
             }
             b.Click += (_, _) => ApplyPick(a.Id, selected);
@@ -895,8 +895,8 @@ public partial class GearView : UserControl
         });
         PanelWrap.Children.Add(new Border
         {
-            Background = (Brush)FindResource("Panel2"),
-            BorderBrush = _line,
+            Background = (Brush)FindResource("surface-2"),
+            BorderBrush = _lineStrong,
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(6),
             Padding = new Thickness(11, 6, 11, 7),

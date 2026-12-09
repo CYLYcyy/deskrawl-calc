@@ -3,7 +3,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <UserControl.Resources>
     <Style x:Key="Seg" TargetType="RadioButton">
-      <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+      <Setter Property="Foreground" Value="{StaticResource text-muted}"/>
       <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
       <Setter Property="FontSize" Value="12"/>
       <Setter Property="Margin" Value="0,0,6,0"/>
@@ -11,15 +11,15 @@
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
-            <Border x:Name="b" Background="{StaticResource Panel2}" BorderBrush="{StaticResource Line}"
+            <Border x:Name="b" Background="{StaticResource surface-2}" BorderBrush="{StaticResource line-strong}"
                     BorderThickness="1" CornerRadius="5" Padding="10,5">
               <ContentPresenter VerticalAlignment="Center"/>
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsChecked" Value="True">
-                <Setter TargetName="b" Property="Background" Value="{StaticResource AccentDim}"/>
-                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Accent}"/>
-                <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                <Setter TargetName="b" Property="Background" Value="{StaticResource accent-wash}"/>
+                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource accent}"/>
+                <Setter Property="Foreground" Value="{StaticResource accent}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -28,7 +28,7 @@
     </Style>
 
     <Style x:Key="SkillItem" TargetType="ListBoxItem">
-      <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+      <Setter Property="Foreground" Value="{StaticResource text}"/>
       <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
       <Setter Property="Template">
         <Setter.Value>
@@ -38,10 +38,10 @@
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="b" Property="Background" Value="#1E2230"/>
+                <Setter TargetName="b" Property="Background" Value="{StaticResource surface-3}"/>
               </Trigger>
               <Trigger Property="IsSelected" Value="True">
-                <Setter TargetName="b" Property="Background" Value="{StaticResource AccentDim}"/>
+                <Setter TargetName="b" Property="Background" Value="{StaticResource accent-wash}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -101,7 +101,7 @@
                   Click="Calibrate_Click"/>
           <TextBlock x:Name="ImportNote" Style="{StaticResource MutedText}" Margin="10,0,0,0"
                      VerticalAlignment="Center" Text="未导入 · 用合成怪"/>
-          <Border Width="1" Background="{StaticResource Line}" Margin="16,2,16,2"/>
+          <Border Width="1" Background="{StaticResource line}" Margin="16,2,16,2"/>
           <TextBlock Style="{StaticResource Cap}" Text="构筑" VerticalAlignment="Center" Margin="0,0,10,0"/>
           <Button x:Name="SaveBuildBtn" Style="{StaticResource Ghost}" Content="保存" Click="SaveBuild_Click"/>
           <ComboBox x:Name="BuildBox" Width="170" Margin="8,0,0,0"/>
@@ -137,7 +137,7 @@
                         <ColumnDefinition Width="Auto"/>
                       </Grid.ColumnDefinitions>
                       <TextBlock Text="{Binding Name}" Grid.Column="0"/>
-                      <TextBlock Grid.Column="1" FontSize="11" Foreground="{StaticResource Muted}"
+                      <TextBlock Grid.Column="1" FontSize="11" Foreground="{StaticResource text-muted}"
                                  Text="{Binding GroupLabel}"/>
                     </Grid>
                   </DataTemplate>
@@ -153,7 +153,7 @@
                          Text="全部取命中瞬间的 0/1，勾上 = 你确认这一刻成立。"/>
               <WrapPanel x:Name="StateWrap"/>
 
-              <Border Background="{StaticResource Panel2}" CornerRadius="6" Padding="10" Margin="0,4,0,0">
+              <Border Background="{StaticResource surface-2}" CornerRadius="6" Padding="10" Margin="0,4,0,0">
                 <StackPanel>
                   <TextBlock Style="{StaticResource Cap}" Text="这一发暴击？"/>
                   <StackPanel Orientation="Horizontal">
@@ -178,7 +178,7 @@
                 </StackPanel>
               </Border>
 
-              <Border x:Name="TriggerCard" Background="{StaticResource Panel2}" CornerRadius="6" Padding="10" Margin="0,4,0,0"
+              <Border x:Name="TriggerCard" Background="{StaticResource surface-2}" CornerRadius="6" Padding="10" Margin="0,4,0,0"
                       Visibility="Collapsed">
                 <StackPanel>
                   <TextBlock Style="{StaticResource Cap}" Text="这一次触发了什么"/>
@@ -198,18 +198,18 @@
           <Border Style="{StaticResource Card}" Padding="20,16">
             <StackPanel>
               <StackPanel Orientation="Horizontal">
-                <TextBlock x:Name="Badge" Text="上限参照" Foreground="{StaticResource Warn}" FontSize="11"
+                <TextBlock x:Name="Badge" Text="上限参照" Foreground="{StaticResource warn}" FontSize="11"
                            VerticalAlignment="Center" Margin="0,0,10,0"/>
                 <TextBlock x:Name="SkillName" Style="{StaticResource MutedText}" VerticalAlignment="Center"/>
               </StackPanel>
               <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                 <TextBlock x:Name="BigNumber" Text="—" FontSize="46" FontWeight="Light"
-                           Foreground="{StaticResource Accent}" FontFamily="Segoe UI Light, Microsoft YaHei UI"/>
+                           Foreground="{StaticResource accent}" FontFamily="Segoe UI Light, Microsoft YaHei UI"/>
                 <TextBlock x:Name="BigUnit" Text="这一发" Style="{StaticResource MutedText}"
                            VerticalAlignment="Bottom" Margin="10,0,0,12" FontSize="13"/>
               </StackPanel>
               <TextBlock x:Name="ConfText" TextWrapping="Wrap" Margin="0,8,0,0" FontSize="12"
-                         Foreground="{StaticResource Muted}"/>
+                         Foreground="{StaticResource text-muted}"/>
               <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                 <TextBlock x:Name="MetaHits" Style="{StaticResource MutedText}" Margin="0,0,20,0"/>
                 <TextBlock x:Name="MetaPct" Style="{StaticResource MutedText}" Margin="0,0,20,0"/>
@@ -235,9 +235,9 @@
                       </Grid.ColumnDefinitions>
                       <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="12"/>
                       <TextBlock Grid.Column="1" Text="{Binding MultText}" FontSize="12"
-                                 Foreground="{StaticResource Accent}" FontFamily="Consolas, Microsoft YaHei UI"/>
+                                 Foreground="{StaticResource accent}" FontFamily="Consolas, Microsoft YaHei UI"/>
                       <TextBlock Grid.Column="2" Text="{Binding Note}" FontSize="11"
-                                 Foreground="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/>
+                                 Foreground="{StaticResource text-muted}" TextTrimming="CharacterEllipsis"/>
                     </Grid>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>

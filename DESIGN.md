@@ -158,6 +158,15 @@ web 用一个渲染函数 `costBadge(deltaPct, reason)` 出所有徽标（一个
 
 **命名铁律**：token 名全小写、连字符分隔；web 写 `--<token>`，XAML 写 `x:Key="<token>"`——去掉 `--` 后**逐字符相同**，不做 PascalCase 转换，grep 一个名字同时命中两端。改名会波及 `App.xaml` 与全部 `FindResource("…")` 调用点，超出单卡两文件上限，见 `.workbuddy/reports/card-B1.md`「越界与需拍板」。
 
+**已落地（B8，2026-12-09）**：桌面 10 个笔刷改成 15 个 token（上面 §3.2 XAML 列里真正有引用的那些），168 处引用全部改名，19 处写死 hex 归 token（含 `DarkTitleBar.cs` 改成从 `Application.Current.Resources["bg"]` 取色，不再留第二份 hex）；`FindResource` 调用数守恒 52→52，旧名 0 残留。**映射按用途而非按名字**，两处必须记住：
+
+- `Panel2` 原用途是 hover/抬起底（比 `Panel` 亮），不是输入框底 → 6 处迁到 `surface-3`；真正的内嵌块才用 `surface-2`。
+- `AccentDim` 原用途是**选中态底色**，9 处迁到 `accent-wash`（`accent` 压 `accent-dim` 只有 2.03:1，金底金字看不见；压 `accent-wash` 是 7.05:1）。悬停/焦点**边框**才用 `accent-dim`。
+
+**对比度实测（WCAG 相对亮度）**：正文 15.6、次要 6.1、金色 8.1、金底字 7.5、警示 8.4、成功 8.3、锁定卡正文 4.77（改前 1.9）全部 ≥4.5；控件/卡片边用 `line-strong` 时对 `surface-2` 1.52、对 `bg` 1.54。**已知限值**：`line-strong` 对 `surface` 物理上限 1.48、`line` 只有 1.25——深色主题里细边是装饰性分隔，不是识别控件的唯一线索（控件另有底色差与文字），因此不为此抬亮整张掉进「灰边糊成一片」；真要 3:1（1.4.11 对「必要」边界的要求）需要全站重做边框策略，不在本轮。
+
+**待 B5 收口的值差**：web 的 `--green #6d9b6f`、`--muted #8f8474`（被 `:1034` 覆盖成别的值）、`--panel/#12100d`、`--panel2/#171310`、`--panel3/#1d1813` 与 §3.2 的 `success/text-muted/surface*` 不同值——web 侧改名时必须**同时换成 §3.2 的值**，否则「一张调色板」只做到名字。
+
 ## 4. 最优解页 IA（web `#page-solver`；桌面暂无此页，按本节做）
 
 目标：可信 / 可解释 / 可约束 / 可复现 / 可中断 / 可对比（`WORKPLAN.md` 判据）。现在结果区只有 3 个指标 + 一行说明（`app.js:3990-3996`），引擎返回的 `history`（`combo-solver.js:459`）拿到了却不渲染；约束区只有系统开关 + 技能/天赋保留（`index.html:1733-1749`）。下面每块都缺或不足。

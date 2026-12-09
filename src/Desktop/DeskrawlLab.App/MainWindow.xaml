@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Deskrawl 伤害实验室" Height="860" Width="1320" MinHeight="640" MinWidth="1040"
-        Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen"
+        Background="{StaticResource bg}" WindowStartupLocation="CenterScreen"
         TextOptions.TextFormattingMode="Ideal" UseLayoutRounding="True">
 
   <Grid>
@@ -12,10 +12,10 @@
     </Grid.ColumnDefinitions>
 
     <!-- 左导航 -->
-    <Border Grid.Column="0" Background="#11131A" BorderBrush="{StaticResource Line}" BorderThickness="0,0,1,0">
+    <Border Grid.Column="0" Background="{StaticResource surface}" BorderBrush="{StaticResource line}" BorderThickness="0,0,1,0">
       <DockPanel Margin="14,18,14,14">
         <StackPanel DockPanel.Dock="Top" Margin="4,0,0,20">
-          <TextBlock Text="DESKRAWL" FontSize="11" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+          <TextBlock Text="DESKRAWL" FontSize="11" Foreground="{StaticResource accent}" FontWeight="SemiBold"/>
           <TextBlock Text="伤害实验室" FontSize="19" FontWeight="Light" Margin="0,2,0,0"/>
           <TextBlock x:Name="VerText" Style="{StaticResource MutedText}" Margin="0,6,0,0" Text="引擎加载中…"/>
         </StackPanel>
@@ -37,7 +37,7 @@
     <!-- 内容 -->
     <Grid Grid.Column="1">
       <ContentControl x:Name="Host"/>
-      <Border x:Name="Splash" Background="{StaticResource Bg}">
+      <Border x:Name="Splash" Background="{StaticResource bg}">
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
           <TextBlock Text="正在唤醒伤害引擎…" HorizontalAlignment="Center" FontSize="14"/>
           <TextBlock x:Name="SplashMsg" Style="{StaticResource MutedText}" Margin="0,10,0,0"

@@ -1,45 +1,51 @@
-﻿<Application x:Class="DeskrawlLab.App.App"
+<Application x:Class="DeskrawlLab.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              StartupUri="MainWindow.xaml">
   <Application.Resources>
     <ResourceDictionary>
 
-      <!-- 配色：深色，参照游戏内面板（暗铜 + 米白字） -->
-      <SolidColorBrush x:Key="Bg" Color="#0E1015"/>
-      <SolidColorBrush x:Key="Panel" Color="#161922"/>
-      <SolidColorBrush x:Key="Panel2" Color="#1C2029"/>
-      <SolidColorBrush x:Key="Line" Color="#2A2F3C"/>
-      <SolidColorBrush x:Key="Fg" Color="#E7E9EF"/>
-      <SolidColorBrush x:Key="Muted" Color="#8A91A4"/>
-      <SolidColorBrush x:Key="Accent" Color="#D8B36A"/>
-      <SolidColorBrush x:Key="AccentDim" Color="#3A3222"/>
-      <SolidColorBrush x:Key="Ok" Color="#5FC08A"/>
-      <SolidColorBrush x:Key="Warn" Color="#E0A94F"/>
+      <!-- 配色：与 web 共用一张调色板（DESIGN §3.2 / §3.5）。key 去掉 web 变量的两个连字符前缀后
+           逐字符相同；全仓库只在这里写颜色值，视图里一律用 StaticResource 引用同名 token。 -->
+      <SolidColorBrush x:Key="bg" Color="#080706"/>
+      <SolidColorBrush x:Key="surface" Color="#0f0d0a"/>
+      <SolidColorBrush x:Key="surface-2" Color="#0a0908"/>
+      <SolidColorBrush x:Key="surface-3" Color="#141009"/>
+      <SolidColorBrush x:Key="surface-wash" Color="#0fc9a24d"/>
+      <SolidColorBrush x:Key="line" Color="#2b2318"/>
+      <SolidColorBrush x:Key="line-strong" Color="#3a2f1f"/>
+      <SolidColorBrush x:Key="text" Color="#e9e2d4"/>
+      <SolidColorBrush x:Key="text-muted" Color="#9a8f7e"/>
+      <SolidColorBrush x:Key="text-on-accent" Color="#1a1610"/>
+      <SolidColorBrush x:Key="accent" Color="#c9a24d"/>
+      <SolidColorBrush x:Key="accent-dim" Color="#8a6d33"/>
+      <SolidColorBrush x:Key="accent-wash" Color="#1ac9a24d"/>
+      <SolidColorBrush x:Key="success" Color="#8fb28f"/>
+      <SolidColorBrush x:Key="warn" Color="#d9a05a"/>
 
       <Style TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+        <Setter Property="Foreground" Value="{StaticResource text}"/>
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
       </Style>
 
       <Style x:Key="MutedText" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+        <Setter Property="Foreground" Value="{StaticResource text-muted}"/>
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
         <Setter Property="FontSize" Value="12"/>
       </Style>
 
       <Style x:Key="Cap" TargetType="TextBlock">
-        <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+        <Setter Property="Foreground" Value="{StaticResource text-muted}"/>
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
         <Setter Property="FontSize" Value="11"/>
         <Setter Property="Margin" Value="0,0,0,4"/>
       </Style>
 
       <Style x:Key="Card" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource Panel}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+        <Setter Property="Background" Value="{StaticResource surface}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource line-strong}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="8"/>
         <Setter Property="Padding" Value="14"/>
@@ -47,7 +53,7 @@
 
       <!-- 深色下拉 -->
       <Style TargetType="ComboBoxItem">
-        <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+        <Setter Property="Foreground" Value="{StaticResource text}"/>
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Padding" Value="10,7"/>
@@ -59,11 +65,11 @@
               </Border>
               <ControlTemplate.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                  <Setter TargetName="b" Property="Background" Value="#232838"/>
+                  <Setter TargetName="b" Property="Background" Value="{StaticResource surface-3}"/>
                 </Trigger>
                 <Trigger Property="IsSelected" Value="True">
-                  <Setter TargetName="b" Property="Background" Value="{StaticResource AccentDim}"/>
-                  <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                  <Setter TargetName="b" Property="Background" Value="{StaticResource accent-wash}"/>
+                  <Setter Property="Foreground" Value="{StaticResource accent}"/>
                 </Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>
@@ -72,7 +78,7 @@
       </Style>
 
       <Style TargetType="ComboBox">
-        <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+        <Setter Property="Foreground" Value="{StaticResource text}"/>
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Height" Value="30"/>
@@ -86,7 +92,7 @@
                               IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
                   <ToggleButton.Template>
                     <ControlTemplate TargetType="ToggleButton">
-                      <Border x:Name="bd" Background="{StaticResource Panel2}" BorderBrush="{StaticResource Line}"
+                      <Border x:Name="bd" Background="{StaticResource surface-2}" BorderBrush="{StaticResource line-strong}"
                               BorderThickness="1" CornerRadius="5">
                         <Grid>
                           <Grid.ColumnDefinitions>
@@ -96,17 +102,17 @@
                           <ContentPresenter Grid.Column="0" Margin="10,0,4,0" VerticalAlignment="Center"
                                             Content="{Binding SelectionBoxItem, RelativeSource={RelativeSource AncestorType=ComboBox}}"
                                             ContentTemplate="{Binding SelectionBoxItemTemplate, RelativeSource={RelativeSource AncestorType=ComboBox}}"
-                                            TextBlock.Foreground="{StaticResource Fg}"/>
-                          <Path Grid.Column="1" Data="M0,0 L3.5,3.5 L7,0" Stroke="#8A91A4" StrokeThickness="1.4"
+                                            TextBlock.Foreground="{StaticResource text}"/>
+                          <Path Grid.Column="1" Data="M0,0 L3.5,3.5 L7,0" Stroke="{StaticResource text-muted}" StrokeThickness="1.4"
                                 VerticalAlignment="Center" HorizontalAlignment="Center"/>
                         </Grid>
                       </Border>
                       <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                          <Setter TargetName="bd" Property="BorderBrush" Value="#4A5165"/>
+                          <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource accent-dim}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
-                          <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource Accent}"/>
+                          <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource accent}"/>
                         </Trigger>
                       </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -115,7 +121,7 @@
 
                 <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" Focusable="False"
                        IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="Fade">
-                  <Border Background="{StaticResource Panel2}" BorderBrush="{StaticResource Line}" BorderThickness="1"
+                  <Border Background="{StaticResource surface-2}" BorderBrush="{StaticResource line-strong}" BorderThickness="1"
                           CornerRadius="6" MinWidth="{TemplateBinding ActualWidth}" Margin="0,3,0,0" Padding="4">
                     <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}" VerticalScrollBarVisibility="Auto">
                       <ItemsPresenter/>
@@ -134,21 +140,21 @@
       </Style>
 
       <Style TargetType="TextBox">
-        <Setter Property="Background" Value="{StaticResource Panel2}"/>
-        <Setter Property="Foreground" Value="{StaticResource Fg}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+        <Setter Property="Background" Value="{StaticResource surface-2}"/>
+        <Setter Property="Foreground" Value="{StaticResource text}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource line-strong}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="8,6"/>
         <Setter Property="Height" Value="32"/>
         <Setter Property="VerticalContentAlignment" Value="Center"/>
-        <Setter Property="CaretBrush" Value="{StaticResource Accent}"/>
+        <Setter Property="CaretBrush" Value="{StaticResource accent}"/>
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
         <Setter Property="FontSize" Value="13"/>
       </Style>
 
       <!-- 左侧导航项 -->
       <Style x:Key="NavItem" TargetType="RadioButton">
-        <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+        <Setter Property="Foreground" Value="{StaticResource text-muted}"/>
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
         <Setter Property="FontSize" Value="13"/>
         <Setter Property="Margin" Value="0,2"/>
@@ -161,11 +167,11 @@
               </Border>
               <ControlTemplate.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                  <Setter TargetName="b" Property="Background" Value="#1B1F29"/>
+                  <Setter TargetName="b" Property="Background" Value="{StaticResource surface-3}"/>
                 </Trigger>
                 <Trigger Property="IsChecked" Value="True">
-                  <Setter TargetName="b" Property="Background" Value="{StaticResource AccentDim}"/>
-                  <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                  <Setter TargetName="b" Property="Background" Value="{StaticResource accent-wash}"/>
+                  <Setter Property="Foreground" Value="{StaticResource accent}"/>
                 </Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>
@@ -175,8 +181,8 @@
 
       <!-- 主按钮 -->
       <Style x:Key="Primary" TargetType="Button">
-        <Setter Property="Background" Value="{StaticResource Accent}"/>
-        <Setter Property="Foreground" Value="#1A1610"/>
+        <Setter Property="Background" Value="{StaticResource accent}"/>
+        <Setter Property="Foreground" Value="{StaticResource text-on-accent}"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Padding" Value="14,7"/>
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
@@ -203,13 +209,13 @@
       </Style>
 
       <Style x:Key="Ghost" TargetType="Button" BasedOn="{StaticResource Primary}">
-        <Setter Property="Background" Value="{StaticResource Panel2}"/>
-        <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+        <Setter Property="Background" Value="{StaticResource surface-2}"/>
+        <Setter Property="Foreground" Value="{StaticResource text}"/>
       </Style>
 
       <!-- 状态勾选：方块按钮 -->
       <Style x:Key="StateChip" TargetType="CheckBox">
-        <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+        <Setter Property="Foreground" Value="{StaticResource text-muted}"/>
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
         <Setter Property="FontSize" Value="12"/>
         <Setter Property="Margin" Value="0,0,8,8"/>
@@ -217,18 +223,18 @@
         <Setter Property="Template">
           <Setter.Value>
             <ControlTemplate TargetType="CheckBox">
-              <Border x:Name="b" Background="{StaticResource Panel2}" BorderBrush="{StaticResource Line}"
+              <Border x:Name="b" Background="{StaticResource surface-2}" BorderBrush="{StaticResource line-strong}"
                       BorderThickness="1" CornerRadius="5" Padding="10,5">
                 <ContentPresenter VerticalAlignment="Center"/>
               </Border>
               <ControlTemplate.Triggers>
                 <Trigger Property="IsChecked" Value="True">
-                  <Setter TargetName="b" Property="Background" Value="{StaticResource AccentDim}"/>
-                  <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Accent}"/>
-                  <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+                  <Setter TargetName="b" Property="Background" Value="{StaticResource accent-wash}"/>
+                  <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource accent}"/>
+                  <Setter Property="Foreground" Value="{StaticResource accent}"/>
                 </Trigger>
                 <Trigger Property="IsMouseOver" Value="True">
-                  <Setter TargetName="b" Property="BorderBrush" Value="#4A5165"/>
+                  <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource accent-dim}"/>
                 </Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>
@@ -241,13 +247,13 @@
         <Setter Property="Template">
           <Setter.Value>
             <ControlTemplate TargetType="Thumb">
-              <Border x:Name="Bar" Background="#3A4150" CornerRadius="4" Margin="2"/>
+              <Border x:Name="Bar" Background="{StaticResource line-strong}" CornerRadius="4" Margin="2"/>
               <ControlTemplate.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                  <Setter TargetName="Bar" Property="Background" Value="#4A5163"/>
+                  <Setter TargetName="Bar" Property="Background" Value="{StaticResource accent-dim}"/>
                 </Trigger>
                 <Trigger Property="IsDragging" Value="True">
-                  <Setter TargetName="Bar" Property="Background" Value="#6C7590"/>
+                  <Setter TargetName="Bar" Property="Background" Value="{StaticResource accent}"/>
                 </Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>
@@ -309,10 +315,10 @@
 
       <Style TargetType="DataGrid">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+        <Setter Property="Foreground" Value="{StaticResource text}"/>
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="RowBackground" Value="Transparent"/>
-        <Setter Property="AlternatingRowBackground" Value="#151821"/>
+        <Setter Property="AlternatingRowBackground" Value="{StaticResource surface-wash}"/>
         <Setter Property="GridLinesVisibility" Value="None"/>
         <Setter Property="HeadersVisibility" Value="Column"/>
         <Setter Property="AutoGenerateColumns" Value="False"/>
@@ -328,19 +334,19 @@
         <Setter Property="Background" Value="Transparent"/>
         <Style.Triggers>
           <Trigger Property="IsSelected" Value="True">
-            <Setter Property="Background" Value="#2A2418"/>
+            <Setter Property="Background" Value="{StaticResource accent-wash}"/>
           </Trigger>
           <Trigger Property="IsMouseOver" Value="True">
-            <Setter Property="Background" Value="#1E222C"/>
+            <Setter Property="Background" Value="{StaticResource surface-3}"/>
           </Trigger>
         </Style.Triggers>
       </Style>
 
       <Style TargetType="DataGridColumnHeader">
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{StaticResource Muted}"/>
+        <Setter Property="Foreground" Value="{StaticResource text-muted}"/>
         <Setter Property="BorderThickness" Value="0,0,0,1"/>
-        <Setter Property="BorderBrush" Value="{StaticResource Line}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource line}"/>
         <Setter Property="Padding" Value="6,6"/>
         <Setter Property="FontSize" Value="11"/>
         <Setter Property="HorizontalContentAlignment" Value="Left"/>
@@ -349,7 +355,7 @@
       <Style TargetType="DataGridCell">
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Background" Value="Transparent"/>
-        <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+        <Setter Property="Foreground" Value="{StaticResource text}"/>
         <Setter Property="Template">
           <Setter.Value>
             <ControlTemplate TargetType="DataGridCell">

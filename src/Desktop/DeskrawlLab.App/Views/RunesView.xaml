@@ -3,22 +3,22 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
   <UserControl.Resources>
     <Style x:Key="SlotItem" TargetType="ListBoxItem">
-      <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+      <Setter Property="Foreground" Value="{StaticResource text}"/>
       <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="ListBoxItem">
-            <Border x:Name="b" Background="{StaticResource Panel2}" BorderBrush="{StaticResource Line}"
+            <Border x:Name="b" Background="{StaticResource surface-2}" BorderBrush="{StaticResource line-strong}"
                     BorderThickness="1" CornerRadius="6" Padding="12,9" Margin="0,0,0,7">
               <ContentPresenter/>
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="b" Property="BorderBrush" Value="#3B4152"/>
+                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource accent-dim}"/>
               </Trigger>
               <Trigger Property="IsSelected" Value="True">
-                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource Accent}"/>
-                <Setter TargetName="b" Property="Background" Value="{StaticResource AccentDim}"/>
+                <Setter TargetName="b" Property="BorderBrush" Value="{StaticResource accent}"/>
+                <Setter TargetName="b" Property="Background" Value="{StaticResource accent-wash}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>
@@ -27,7 +27,7 @@
     </Style>
 
     <Style x:Key="RuneItem" TargetType="ListBoxItem">
-      <Setter Property="Foreground" Value="{StaticResource Fg}"/>
+      <Setter Property="Foreground" Value="{StaticResource text}"/>
       <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
       <Setter Property="Template">
         <Setter.Value>
@@ -37,10 +37,10 @@
             </Border>
             <ControlTemplate.Triggers>
               <Trigger Property="IsMouseOver" Value="True">
-                <Setter TargetName="b" Property="Background" Value="#1E2230"/>
+                <Setter TargetName="b" Property="Background" Value="{StaticResource surface-3}"/>
               </Trigger>
               <Trigger Property="IsSelected" Value="True">
-                <Setter TargetName="b" Property="Background" Value="{StaticResource AccentDim}"/>
+                <Setter TargetName="b" Property="Background" Value="{StaticResource accent-wash}"/>
               </Trigger>
             </ControlTemplate.Triggers>
           </ControlTemplate>

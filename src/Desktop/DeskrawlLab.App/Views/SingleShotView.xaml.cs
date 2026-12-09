@@ -332,7 +332,7 @@ public partial class SingleShotView : UserControl
         BigUnit.Text = r.Hits > 1 ? $"这一发 · {r.Hits} 段" : "这一发";
         SkillName.Text = r.Skill?.Name ?? "";
         Badge.Text = r.Untouched ? "上限参照" : "已确认";
-        Badge.Foreground = (System.Windows.Media.Brush)FindResource(r.Untouched ? "Warn" : "Ok");
+        Badge.Foreground = (System.Windows.Media.Brush)FindResource(r.Untouched ? "warn" : "success");
         ConfText.Text = r.Untouched
             ? $"当前 {r.StatesOn.Count} 项状态全开，暴击按期望 —— 这是理论上限，不是实战值。取消不成立的勾选，数字立刻按你确认的状态重算。"
             : $"按你勾选的 {r.StatesOn.Count} 项成立生效，其余一律按 0 计；暴击：{CritText(r.CritHit)}，不摊覆盖率。";
@@ -410,7 +410,7 @@ public partial class SingleShotView : UserControl
         {
             var b = new Border
             {
-                Background = (System.Windows.Media.Brush)FindResource("Panel2"),
+                Background = (System.Windows.Media.Brush)FindResource("surface-2"),
                 CornerRadius = new CornerRadius(5),
                 Padding = new Thickness(9, 6, 9, 6),
                 Margin = new Thickness(0, 0, 8, 8),
@@ -420,7 +420,7 @@ public partial class SingleShotView : UserControl
                     Children =
                     {
                         new TextBlock { Text = k, FontSize = 10, TextWrapping = TextWrapping.NoWrap,
-                                        Foreground = (System.Windows.Media.Brush)FindResource("Muted") },
+                                        Foreground = (System.Windows.Media.Brush)FindResource("text-muted") },
                         new TextBlock { Text = v, FontSize = 13, Margin = new Thickness(0, 2, 0, 0),
                                         TextWrapping = TextWrapping.NoWrap }
                     }

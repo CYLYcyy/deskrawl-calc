@@ -146,14 +146,14 @@ public partial class RunesView : UserControl
             {
                 Text = SlotNames[i],
                 FontSize = 10,
-                Foreground = (Brush)FindResource("Muted")
+                Foreground = (Brush)FindResource("text-muted")
             });
             panel.Children.Add(new TextBlock
             {
                 Text = rune == null ? "空" : rune.Name,
                 FontSize = 13,
                 Margin = new Thickness(0, 2, 0, 0),
-                Foreground = rune == null ? (Brush)FindResource("Muted") : (Brush)FindResource("Fg"),
+                Foreground = rune == null ? (Brush)FindResource("text-muted") : (Brush)FindResource("text"),
                 TextTrimming = TextTrimming.CharacterEllipsis
             });
             if (rune != null && pick != null)
@@ -161,7 +161,7 @@ public partial class RunesView : UserControl
                 {
                     Text = $"Lv{pick.Level} · {StatLine(rune, pick.Level)}",
                     FontSize = 11,
-                    Foreground = (Brush)FindResource("Muted"),
+                    Foreground = (Brush)FindResource("text-muted"),
                     Margin = new Thickness(0, 2, 0, 0),
                     TextWrapping = TextWrapping.Wrap
                 });
@@ -188,7 +188,7 @@ public partial class RunesView : UserControl
                 head.Children.Add(new TextBlock
                 {
                     Text = "已装", FontSize = 10, Margin = new Thickness(6, 1, 0, 0),
-                    Foreground = (Brush)FindResource("Warn")
+                    Foreground = (Brush)FindResource("warn")
                 });
             }
             panel.Children.Add(head);
@@ -197,7 +197,7 @@ public partial class RunesView : UserControl
                 panel.Children.Add(new TextBlock
                 {
                     Text = line, FontSize = 10.5, Margin = new Thickness(0, 2, 0, 0),
-                    Foreground = (Brush)FindResource("Muted"), TextWrapping = TextWrapping.Wrap
+                    Foreground = (Brush)FindResource("text-muted"), TextWrapping = TextWrapping.Wrap
                 });
             var item = new ListBoxItem { Content = panel, Tag = r, IsEnabled = !used };
             RuneList.Items.Add(item);
@@ -245,7 +245,7 @@ public partial class RunesView : UserControl
             SetWrap.Children.Add(new TextBlock
             {
                 Text = "还没装带套装的符文。",
-                Foreground = (Brush)FindResource("Muted"),
+                Foreground = (Brush)FindResource("text-muted"),
                 FontSize = 12,
                 TextWrapping = TextWrapping.Wrap
             });
@@ -261,7 +261,7 @@ public partial class RunesView : UserControl
             {
                 Text = $"已装 {kv.Value} 件",
                 FontSize = 10.5,
-                Foreground = kv.Value >= 2 ? (Brush)FindResource("Accent") : (Brush)FindResource("Muted"),
+                Foreground = kv.Value >= 2 ? (Brush)FindResource("accent") : (Brush)FindResource("text-muted"),
                 Margin = new Thickness(0, 2, 0, 4)
             });
             if (set != null)
@@ -275,7 +275,7 @@ public partial class RunesView : UserControl
                         FontSize = 10.5,
                         TextWrapping = TextWrapping.Wrap,
                         Margin = new Thickness(0, 0, 0, 3),
-                        Foreground = on ? (Brush)FindResource("Fg") : (Brush)FindResource("Muted")
+                        Foreground = on ? (Brush)FindResource("text") : (Brush)FindResource("text-muted")
                     });
                 }
             }

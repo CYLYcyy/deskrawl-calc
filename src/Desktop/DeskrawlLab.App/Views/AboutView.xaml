@@ -19,9 +19,9 @@
         <StackPanel>
           <TextBlock Text="两条口径，绝不混用" FontSize="14" FontWeight="SemiBold"/>
           <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="20">
-            <Run FontWeight="SemiBold" Foreground="#D8B36A">单跳口径</Run>（本程序的主力）：对敌状态与暴击一律取命中瞬间的 0/1，
+            <Run FontWeight="SemiBold" Foreground="{StaticResource accent}">单跳口径</Run>（本程序的主力）：对敌状态与暴击一律取命中瞬间的 0/1，
             禁止乘任何覆盖率。默认全部勾上 = 理论上限参照，取消不成立的勾选才变成实战值。<LineBreak/>
-            <Run FontWeight="SemiBold" Foreground="#8A91A4">周期口径</Run>（秒伤，下一步）：按对敌模型取简化覆盖率。
+            <Run FontWeight="SemiBold" Foreground="{StaticResource text-muted}">周期口径</Run>（秒伤，下一步）：按对敌模型取简化覆盖率。
             易伤 / 健康 / 受伤 / 减速 / 定身 / 远距 / 静电层数 / 脆裂层数一视同仁。
           </TextBlock>
         </StackPanel>
@@ -48,7 +48,7 @@
       <Border Style="{StaticResource Card}" Margin="0,12,0,0">
         <StackPanel>
           <TextBlock Text="对账台账（可脚本重跑）" FontSize="14" FontWeight="SemiBold"/>
-          <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" FontSize="12" Foreground="{StaticResource Muted}"
+          <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" FontSize="12" Foreground="{StaticResource text-muted}"
                      Text="每一条都是「我们的实现 / 游戏事实 / 证据等级 / 一条能跑起来的探针」。跑 node deskrawl-damage-lab/agent/tools/reconcile.mjs 就重算一遍，不符会非零退出。"/>
           <TextBlock x:Name="LedgerHead" FontSize="13" Margin="0,10,0,0" TextWrapping="Wrap"/>
           <StackPanel x:Name="LedgerList" Margin="0,6,0,0"/>
@@ -59,7 +59,7 @@
         <StackPanel>
           <TextBlock Text="已知边界" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
           <TextBlock x:Name="GapText" TextWrapping="Wrap" LineHeight="20" FontSize="12"
-                     Foreground="{StaticResource Muted}"/>
+                     Foreground="{StaticResource text-muted}"/>
         </StackPanel>
       </Border>
 

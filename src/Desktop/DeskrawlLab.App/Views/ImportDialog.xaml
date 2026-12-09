@@ -3,10 +3,10 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="从存档导入角色" Width="560" SizeToContent="Height"
         WindowStartupLocation="CenterOwner" ResizeMode="NoResize"
-        Background="{StaticResource Bg}" FontFamily="Microsoft YaHei UI, Segoe UI">
-  <Border Padding="20" Background="{StaticResource Bg}">
+        Background="{StaticResource bg}" FontFamily="Microsoft YaHei UI, Segoe UI">
+  <Border Padding="20" Background="{StaticResource bg}">
     <StackPanel>
-      <TextBlock Text="从存档导入角色" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource Fg}"/>
+      <TextBlock Text="从存档导入角色" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource text}"/>
       <TextBlock x:Name="PathText" Style="{StaticResource MutedText}" Margin="0,6,0,14" TextWrapping="Wrap"/>
 
       <TextBlock Style="{StaticResource Cap}" Text="选择角色"/>
