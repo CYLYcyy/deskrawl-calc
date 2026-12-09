@@ -118,7 +118,6 @@ main{padding-top:22px}
 .btn.gold:hover{background:rgba(201,162,77,.2)}
 .btn.ghost{background:none;color:var(--muted)}
 .btn.ghost:hover{color:var(--text)}
-.btn.danger:hover{border-color:#7a3226;color:var(--red2)}
 .quick{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 .dhint{font-size:11px;line-height:1.8;color:#8a8070;letter-spacing:.2px}
 .savelist{display:grid;gap:8px;margin:14px 0}
@@ -303,6 +302,9 @@ select option{background:#12100d}
 .btn.primary:hover{background:linear-gradient(180deg,#933424,#5c2016)}
 .btn.ghost{background:none}
 .btn.on{border-color:var(--gold);color:#fff2cf;background:linear-gradient(180deg,#3a2c17,#241b10)}
+/* C2：求解中的「停止」用 danger 语义（DESIGN §4.3）。基态也给红边红字，否则和普通按钮分不出来 */
+.btn.danger{border-color:#5c2b21;color:var(--red2);background:rgba(122,50,38,.14)}
+.btn.danger:hover{border-color:#8a3a2a;color:#ff9b7a;background:rgba(122,50,38,.24)}
 
 .seg{display:flex;border:1px solid var(--line2)}
 .seg button{flex:1;background:none;border:none;border-right:1px solid var(--line2);color:var(--muted);font-family:inherit;font-size:11px;padding:6px 4px;cursor:pointer;letter-spacing:.5px}

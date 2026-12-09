@@ -4070,6 +4070,68 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
 
   /* ------------------------------------------------------------ 组合最优解 */
   let _comboResult = null;
+  /* C2：进行中的组合求解句柄（null = 空闲）。停止 = 置 cancelled + 清下一片定时器，
+     pump 在切片边界退出；生成器被丢弃后不会再跑任何一次试算，不是「只藏进度、后台照跑」。 */
+  let _comboJob = null;
+  const COMBO_STOP_GUARD = 250;   /* 启动后 250ms 内的第二下视为双击，不误停 */
+
+  /* C2：Worker 路径（可选）。单文件产物里 build-standalone 把 data/minion-data/engine/
+     affix/runes/combo-solver 拼进 <script type="text/plain" id="comboWorkerSrc">，运行期
+     Blob→Worker；开发态 index.html 没有该元素 → 回落下面的主线程切片。file:// 下 blob:
+     Worker 可用（2026-12-09 实测 27.8ms 往返，.workbuddy/c2-worker-probe.json）。
+     Worker 只收数据、只跑 ComboSolver.solveComboGen，不摸 DOM。 */
+  const COMBO_WORKER_ID = 'comboWorkerSrc';
+  let _comboWorkerSrc = null;      /* 内联源文本（null = 还没查过） */
+  let _comboWorkerUrl = null;      /* Blob URL：页面生命周期内只建一次 */
+  function comboWorkerSource() {
+    if (_comboWorkerSrc !== null) return _comboWorkerSrc;
+    const el = document.getElementById(COMBO_WORKER_ID);
+    const txt = el && typeof el.textContent === 'string' ? el.textContent : '';
+    _comboWorkerSrc = txt.length > 2000 ? txt : '';   /* 太小 = 占位/没打包，别拿去建 Worker */
+    return _comboWorkerSrc;
+  }
+  function comboCanWorker() {
+    return typeof Worker === 'function' && typeof Blob === 'function' &&
+      typeof URL !== 'undefined' && typeof URL.createObjectURL === 'function' &&
+      !!comboWorkerSource();
+  }
+  function comboNewWorker() {
+    if (!_comboWorkerUrl) {
+      _comboWorkerUrl = URL.createObjectURL(new Blob([comboWorkerSource()], { type: 'text/javascript' }));
+    }
+    return new Worker(_comboWorkerUrl);
+  }
+
+  function comboSetIdle(run) {
+    if (!run) return;
+    run.disabled = false;
+    run.textContent = '求组合最优';
+    run.className = 'btn gold';
+    run.title = '在当前构筑上交替优化所选系统；求解中同一按钮变为「停止」';
+  }
+
+  function comboStop() {
+    const job = _comboJob;
+    if (!job) return false;
+    job.cancelled = true;                       /* 先置位：pump 下一个切片入口直接退出 */
+    if (job.timer) { clearTimeout(job.timer); job.timer = null; }
+    /* Worker 路径：terminate 立刻停，不留给它跑完当前候选；下次求解会新建一个 */
+    if (job.worker) { try { job.worker.terminate(); } catch (e) { } job.worker = null; }
+    _comboJob = null;
+    _comboResult = null;                        /* 半成品绝不落到「可应用」的结果上 */
+    comboSetIdle($('#comboRun'));
+    const applyBtn = $('#comboApply'); if (applyBtn) applyBtn.disabled = true;
+    const box = $('#comboResult');
+    if (box) {
+      box.setAttribute('aria-busy', 'false');
+      const at = job.lastSeen ? Math.max(0, Math.min(100, Math.round(job.lastSeen.frac * 100))) : 0;
+      const where = job.lastSeen ? '（停在 ' + at + '% · ' + comboEsc(job.lastSeen.note || '') + '，这段进度已丢弃）' : '';
+      box.innerHTML = '<div class="note">已停止，未应用任何改动' + where + '</div>';
+    }
+    console.info('[组合求解] 已停止（用时 ' + (Date.now() - job.t0) + 'ms，引擎 ' + job.mode + '），未应用任何改动');
+    return true;
+  }
+
   function renderComboBoxes() {
     const box = $('#comboSystems');
     if (!box || !window.ComboSolver) return;
@@ -4175,7 +4237,14 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
   function bindCombo() {
     renderComboBoxes();
     const run = $('#comboRun');
+    comboSetIdle(run);
     if (run) run.onclick = () => {
+      /* 忙态：这枚按钮此刻是「停止」。启动后 250ms 内的第二下按双击处理，避免连点两下把自己停掉。 */
+      if (_comboJob) {
+        if (Date.now() - _comboJob.t0 < COMBO_STOP_GUARD) { toast('求解中…（再点一次即停止）'); return; }
+        comboStop();
+        return;
+      }
       if (!window.ComboSolver) { toast('组合求解模块未加载', true); return; }
       const unlock = $$('[data-combo-sys]').filter(x => x.checked).map(x => x.dataset.comboSys);
       const locked = [];
@@ -4185,35 +4254,55 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       state._comboUnlock = unlock;
       const resBox = $('#comboResult');
       const applyBtn = $('#comboApply'); if (applyBtn) applyBtn.disabled = true;
-      if (run.disabled) return;
-      run.disabled = true;
+      _comboResult = null;              /* 新一次求解开始：上一次未应用的完整结果立即作废 */
+      const job = { t0: Date.now(), cancelled: false, timer: null, lastSeen: null, worker: null, mode: 'main' };
+      _comboJob = job;
+      /* 按钮不 disabled：求解中它就是「停止」入口 */
+      run.textContent = '停止';
+      run.className = 'btn danger';
+      run.title = '点击停止：丢弃本次进度并回到可操作状态，不改动当前构筑';
       /* 分片执行：每片 ≤12ms，界面不冻结、进度是真的（否则一次同步跑 20~40 秒整页假死） */
-      const t0 = Date.now();
-      const it = window.ComboSolver.solveComboGen({
-        cfg: cfg(), unlock, locked, rounds: 2, duration: Math.min(20, state.duration)
-      });
-      let last = null, fail = null;
+      const t0 = job.t0;
+      const opts = { cfg: cfg(), unlock, locked, rounds: 2, duration: Math.min(20, state.duration) };
+      let last = null, fail = null, logAt = 0, logPct = -1;
       const paint = () => {
         const b = $('#comboResult');
         if (!b || !last) return;
-        b.innerHTML = `<div class="note">${last.note} · ${Math.round(last.frac * 100)}% · 当前 ${fmt(last.dps || 0)}</div>
-          <div style="height:3px;background:var(--line);margin-top:6px"><div style="height:3px;width:${Math.round(last.frac * 100)}%;background:var(--gold2);transition:width .1s"></div></div>`;
+        const pctDone = Math.max(0, Math.min(100, Math.round(last.frac * 100)));
+        b.innerHTML = `<div class="note">${last.note} · ${pctDone}% · 当前 ${fmt(last.dps || 0)}</div>
+          <div style="height:3px;background:var(--line);margin-top:6px"><div style="height:3px;width:${pctDone}%;background:var(--gold2);transition:width .1s"></div></div>`;
+        /* 进度日志：诊断用，也是 c2-stop 判「停止后不再有进度输出」的 console 证据；≥5% 或 ≥1s 一条 */
+        const now = Date.now();
+        if (pctDone >= logPct + 5 || now - logAt >= 1000) {
+          logPct = pctDone; logAt = now;
+          console.debug('[组合求解] 进度 ' + pctDone + '% · ' + (last.note || '') + ' · 当前 ' + fmt(last.dps || 0));
+        }
       };
-      if (resBox) resBox.innerHTML = '<div class="note">求解中… 交替优化 ' + unlock.length + ' 个系统，逐一黑盒试算中</div>';
+      if (resBox) { resBox.setAttribute('aria-busy', 'true'); resBox.innerHTML = '<div class="note">求解中… 交替优化 ' + unlock.length + ' 个系统，逐一黑盒试算中</div>'; }
       const pump = () => {
+        job.timer = null;
+        if (job.cancelled) return;              /* 停止后绝不再进下一片 */
         try {
           const start = Date.now();
           while (Date.now() - start < 12) {
+            if (job.cancelled) return;          /* 切片内也检查：点停止后最迟本片结束时退出 */
             const st = it.next();
             if (st.done) { finish(st.value); return; }
-            last = st.value;
+            last = st.value; job.lastSeen = last;
           }
           paint();
-          setTimeout(pump, 0);
+          /* 切片之间留一个真实宏任务间隙：否则连片的 setTimeout(0) 会把输入事件排到后面，
+             用户点「停止」时要等好几个候选 sweep 才被派发（实测 400~700ms）。 */
+          if (!job.cancelled) job.timer = setTimeout(pump, 16);
         } catch (e) { fail = e; console.warn('[组合求解] 试算中断', e); finish(null); }
       };
       const finish = res => {
-        run.disabled = false;
+        if (job.cancelled || _comboJob !== job) return;   /* 已停止：半成品一律丢弃，不覆盖已有结果 */
+        if (job.timer) { clearTimeout(job.timer); job.timer = null; }
+        if (job.worker) { try { job.worker.terminate(); } catch (e) { } job.worker = null; }
+        _comboJob = null;
+        comboSetIdle(run);
+        if (resBox) resBox.setAttribute('aria-busy', 'false');
         if (fail || !res) {
           const b = $('#comboResult');
           if (b) b.innerHTML = '<div class="note red">求解失败：' + String((fail && fail.message) || fail || '未知错误') + '</div>';
@@ -4244,7 +4333,42 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         };
         if (applyBtn) applyBtn.disabled = false;
       };
-      setTimeout(pump, 30);
+      /* 优先 Worker：停止 = terminate()，点击到界面复原不再被任何一次试算时长拖住。
+         每次求解新建一个 Worker：terminate 过的实例绝不复用到下一次。 */
+      if (comboCanWorker()) {
+        let w = null;
+        try { w = comboNewWorker(); } catch (e) { console.warn('[组合求解] Worker 建不起来，回落主线程切片', e); }
+        if (w) {
+          job.mode = 'worker';
+          job.worker = w;
+          run.dataset.engine = 'worker';
+          console.info('[组合求解] 引擎：Web Worker（内联源 ' + Math.round(comboWorkerSource().length / 1024) + 'KB）');
+          w.onmessage = ev => {
+            const m = ev.data || {};
+            if (job.cancelled || _comboJob !== job) return;      /* 已停止：迟到消息一律丢弃 */
+            if (m.kind === 'progress') { last = m.last; job.lastSeen = last; paint(); return; }
+            if (m.kind === 'done') { finish(m.res); return; }
+            if (m.kind === 'error') { fail = new Error(m.message || 'Worker 求解失败'); finish(null); return; }
+            /* ready / stopped / pong 都不需要处理 */
+          };
+          w.onerror = ev => {
+            if (job.cancelled || _comboJob !== job) return;
+            fail = new Error('Worker 运行错误：' + ((ev && ev.message) || 'unknown'));
+            finish(null);
+          };
+          try { w.postMessage({ kind: 'solve', opts: opts }); return; }
+          catch (e) {
+            console.warn('[组合求解] 参数不能结构化克隆，回落主线程切片', e);
+            try { w.terminate(); } catch (e2) { }
+            job.worker = null; job.mode = 'main';
+          }
+        }
+      }
+      /* 回落：主线程分片（开发态 index.html，或 Worker 不可用/启动失败） */
+      run.dataset.engine = 'main';
+      console.info('[组合求解] 引擎：主线程切片（' + (comboCanWorker() ? 'Worker 启动失败' : '未找到内联 Worker 源') + '），单次停止延迟受单次试算时长约束');
+      const it = window.ComboSolver.solveComboGen(opts);
+      job.timer = setTimeout(pump, 30);
     };
     const apply = $('#comboApply');
     if (apply) apply.onclick = () => {
