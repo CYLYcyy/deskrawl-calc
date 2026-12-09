@@ -72,7 +72,7 @@ public partial class AboutView : UserControl
                 {
                     TextWrapping = System.Windows.TextWrapping.Wrap,
                     Margin = new System.Windows.Thickness(0, 3, 0, 3),
-                    FontSize = 12,
+                    Style = (System.Windows.Style)FindResource("FsSmall"),
                     Foreground = mark == "⚠" ? warn : mark == "❌" ? muted : muted
                 };
                 tb.Inlines.Add(new System.Windows.Documents.Run(mark + " " + id + "  ") { Foreground = mark == "⚠" ? warn : muted });
@@ -83,7 +83,7 @@ public partial class AboutView : UserControl
                 LedgerList.Children.Add(new TextBlock
                 {
                     Text = $"… 还有 {open.Count - 10} 条，见仓库根 VERIFICATION.md",
-                    FontSize = 12, Foreground = muted, Margin = new System.Windows.Thickness(0, 4, 0, 0)
+                    Style = (System.Windows.Style)FindResource("FsSmall"), Foreground = muted, Margin = new System.Windows.Thickness(0, 4, 0, 0)
                 });
         }
         catch (Exception ex)
@@ -125,8 +125,8 @@ public partial class AboutView : UserControl
         var g = new Grid { Margin = new System.Windows.Thickness(0, 3, 0, 3) };
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new System.Windows.GridLength(110) });
         g.ColumnDefinitions.Add(new ColumnDefinition { Width = new System.Windows.GridLength(1, System.Windows.GridUnitType.Star) });
-        var a = new TextBlock { Text = k, FontSize = 12, Foreground = (System.Windows.Media.Brush)FindResource("text-muted") };
-        var b = new TextBlock { Text = v, FontSize = 12, TextWrapping = System.Windows.TextWrapping.Wrap };
+        var a = new TextBlock { Text = k, Style = (System.Windows.Style)FindResource("FsSmall"), Foreground = (System.Windows.Media.Brush)FindResource("text-muted") };
+        var b = new TextBlock { Text = v, Style = (System.Windows.Style)FindResource("FsSmall"), TextWrapping = System.Windows.TextWrapping.Wrap };
         Grid.SetColumn(b, 1);
         g.Children.Add(a);
         g.Children.Add(b);

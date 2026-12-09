@@ -6,7 +6,7 @@
 
       <Border Style="{StaticResource Card}">
         <StackPanel>
-          <TextBlock Text="这个程序在算什么" FontSize="15" FontWeight="SemiBold"/>
+          <TextBlock Text="这个程序在算什么" Style="{StaticResource FsSubtitle}" FontWeight="SemiBold"/>
           <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="20">
             一句话：任何技能「这一发」打多少。<LineBreak/>
             界面上的数字由 deskrawl-damage-lab/engine.js 算出来，桌面端不重写任何算法 ——
@@ -17,7 +17,7 @@
 
       <Border Style="{StaticResource Card}" Margin="0,12,0,0">
         <StackPanel>
-          <TextBlock Text="两条口径，绝不混用" FontSize="14" FontWeight="SemiBold"/>
+          <TextBlock Text="两条口径，绝不混用" Style="{StaticResource FsSubtitle}" FontWeight="SemiBold"/>
           <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="20">
             <Run FontWeight="SemiBold" Foreground="{StaticResource accent}">单跳口径</Run>（本程序的主力）：对敌状态与暴击一律取命中瞬间的 0/1，
             禁止乘任何覆盖率。默认全部勾上 = 理论上限参照，取消不成立的勾选才变成实战值。<LineBreak/>
@@ -29,14 +29,14 @@
 
       <Border Style="{StaticResource Card}" Margin="0,12,0,0">
         <StackPanel>
-          <TextBlock Text="版本与数据来源" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+          <TextBlock Text="版本与数据来源" Style="{StaticResource FsSubtitle}" FontWeight="SemiBold" Margin="0,0,0,8"/>
           <StackPanel x:Name="VerPanel"/>
         </StackPanel>
       </Border>
 
       <Border Style="{StaticResource Card}" Margin="0,12,0,0">
         <StackPanel>
-          <TextBlock Text="证据等级（回答数值时必须带）" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
+          <TextBlock Text="证据等级（回答数值时必须带）" Style="{StaticResource FsSubtitle}" FontWeight="SemiBold" Margin="0,0,0,8"/>
           <TextBlock TextWrapping="Wrap" LineHeight="20">
             官方公告 &gt; 游戏本体逆向（SO 直出）&gt; 社区数据库 &gt; 推断 &gt; 查不到（不编造）。<LineBreak/>
             冲突时说清取了谁、弃了谁、依据是什么。<LineBreak/>
@@ -47,18 +47,18 @@
 
       <Border Style="{StaticResource Card}" Margin="0,12,0,0">
         <StackPanel>
-          <TextBlock Text="对账台账（可脚本重跑）" FontSize="14" FontWeight="SemiBold"/>
-          <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" FontSize="12" Foreground="{StaticResource text-muted}"
+          <TextBlock Text="对账台账（可脚本重跑）" Style="{StaticResource FsSubtitle}" FontWeight="SemiBold"/>
+          <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" Style="{StaticResource FsSmall}" Foreground="{StaticResource text-muted}"
                      Text="每一条都是「我们的实现 / 游戏事实 / 证据等级 / 一条能跑起来的探针」。跑 node deskrawl-damage-lab/agent/tools/reconcile.mjs 就重算一遍，不符会非零退出。"/>
-          <TextBlock x:Name="LedgerHead" FontSize="13" Margin="0,10,0,0" TextWrapping="Wrap"/>
+          <TextBlock x:Name="LedgerHead" Style="{StaticResource FsBody}" Margin="0,10,0,0" TextWrapping="Wrap"/>
           <StackPanel x:Name="LedgerList" Margin="0,6,0,0"/>
         </StackPanel>
       </Border>
 
       <Border Style="{StaticResource Card}" Margin="0,12,0,0">
         <StackPanel>
-          <TextBlock Text="已知边界" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,8"/>
-          <TextBlock x:Name="GapText" TextWrapping="Wrap" LineHeight="20" FontSize="12"
+          <TextBlock Text="已知边界" Style="{StaticResource FsSubtitle}" FontWeight="SemiBold" Margin="0,0,0,8"/>
+          <TextBlock x:Name="GapText" TextWrapping="Wrap" LineHeight="20" Style="{StaticResource FsSmall}"
                      Foreground="{StaticResource text-muted}"/>
         </StackPanel>
       </Border>

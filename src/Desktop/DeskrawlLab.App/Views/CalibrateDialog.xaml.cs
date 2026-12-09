@@ -52,7 +52,7 @@ public partial class CalibrateDialog : Window
             Rows.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
             var (k, v, hint) = rows[i];
             var kt = new TextBlock { Text = k, Style = (Style)FindResource("MutedText"), Margin = new Thickness(0, 4, 12, 4) };
-            var vt = new TextBlock { Text = v, Foreground = (Brush)FindResource("text"), FontSize = 15, Margin = new Thickness(0, 4, 12, 4) };
+            var vt = new TextBlock { Text = v, Style = (Style)FindResource("FsSubtitle"), Foreground = (Brush)FindResource("text"), Margin = new Thickness(0, 4, 12, 4) };
             var ht = new TextBlock { Text = hint, Style = (Style)FindResource("MutedText"), Margin = new Thickness(0, 4, 0, 4), TextWrapping = TextWrapping.Wrap };
             Grid.SetRow(kt, i); Grid.SetColumn(kt, 0);
             Grid.SetRow(vt, i); Grid.SetColumn(vt, 1);

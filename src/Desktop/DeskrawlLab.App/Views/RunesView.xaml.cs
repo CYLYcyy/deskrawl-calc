@@ -145,13 +145,13 @@ public partial class RunesView : UserControl
             panel.Children.Add(new TextBlock
             {
                 Text = SlotNames[i],
-                FontSize = 10,
+                Style = (Style)FindResource("FsCaption"),
                 Foreground = (Brush)FindResource("text-muted")
             });
             panel.Children.Add(new TextBlock
             {
                 Text = rune == null ? "空" : rune.Name,
-                FontSize = 13,
+                Style = (Style)FindResource("FsBody"),
                 Margin = new Thickness(0, 2, 0, 0),
                 Foreground = rune == null ? (Brush)FindResource("text-muted") : (Brush)FindResource("text"),
                 TextTrimming = TextTrimming.CharacterEllipsis
@@ -160,7 +160,7 @@ public partial class RunesView : UserControl
                 panel.Children.Add(new TextBlock
                 {
                     Text = $"Lv{pick.Level} · {StatLine(rune, pick.Level)}",
-                    FontSize = 11,
+                    Style = (Style)FindResource("FsCaption"),
                     Foreground = (Brush)FindResource("text-muted"),
                     Margin = new Thickness(0, 2, 0, 0),
                     TextWrapping = TextWrapping.Wrap
@@ -182,12 +182,12 @@ public partial class RunesView : UserControl
             var used = occupied.Contains(r.Id);
             var panel = new StackPanel { Opacity = used ? 0.42 : 1.0 };
             var head = new StackPanel { Orientation = Orientation.Horizontal };
-            head.Children.Add(new TextBlock { Text = r.Name, FontSize = 12.5 });
+            head.Children.Add(new TextBlock { Text = r.Name, Style = (Style)FindResource("FsSmall") });
             if (used)
             {
                 head.Children.Add(new TextBlock
                 {
-                    Text = "已装", FontSize = 10, Margin = new Thickness(6, 1, 0, 0),
+                    Text = "已装", Style = (Style)FindResource("FsCaption"), Margin = new Thickness(6, 1, 0, 0),
                     Foreground = (Brush)FindResource("warn")
                 });
             }
@@ -196,7 +196,7 @@ public partial class RunesView : UserControl
             if (line.Length > 0)
                 panel.Children.Add(new TextBlock
                 {
-                    Text = line, FontSize = 10.5, Margin = new Thickness(0, 2, 0, 0),
+                    Text = line, Style = (Style)FindResource("FsCaption"), Margin = new Thickness(0, 2, 0, 0),
                     Foreground = (Brush)FindResource("text-muted"), TextWrapping = TextWrapping.Wrap
                 });
             var item = new ListBoxItem { Content = panel, Tag = r, IsEnabled = !used };
@@ -246,7 +246,7 @@ public partial class RunesView : UserControl
             {
                 Text = "还没装带套装的符文。",
                 Foreground = (Brush)FindResource("text-muted"),
-                FontSize = 12,
+                Style = (Style)FindResource("FsSmall"),
                 TextWrapping = TextWrapping.Wrap
             });
             return;
@@ -256,11 +256,11 @@ public partial class RunesView : UserControl
         {
             var set = _plan.Sets.FirstOrDefault(s => s.Id == kv.Key);
             var box = new StackPanel { Margin = new Thickness(0, 0, 0, 12) };
-            box.Children.Add(new TextBlock { Text = set?.Name ?? kv.Key, FontSize = 12.5, FontWeight = FontWeights.SemiBold });
+            box.Children.Add(new TextBlock { Text = set?.Name ?? kv.Key, Style = (Style)FindResource("FsSmall"), FontWeight = FontWeights.SemiBold });
             box.Children.Add(new TextBlock
             {
                 Text = $"已装 {kv.Value} 件",
-                FontSize = 10.5,
+                Style = (Style)FindResource("FsCaption"),
                 Foreground = kv.Value >= 2 ? (Brush)FindResource("accent") : (Brush)FindResource("text-muted"),
                 Margin = new Thickness(0, 2, 0, 4)
             });
@@ -272,7 +272,7 @@ public partial class RunesView : UserControl
                     box.Children.Add(new TextBlock
                     {
                         Text = $"{(on ? "●" : "○")} {t.Count} 件 · {t.Text}",
-                        FontSize = 10.5,
+                        Style = (Style)FindResource("FsCaption"),
                         TextWrapping = TextWrapping.Wrap,
                         Margin = new Thickness(0, 0, 0, 3),
                         Foreground = on ? (Brush)FindResource("text") : (Brush)FindResource("text-muted")

@@ -58,7 +58,7 @@
 
     <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,12" Padding="14,10">
       <StackPanel>
-        <TextBlock Text="六个符文槽" FontSize="13" FontWeight="SemiBold"/>
+        <TextBlock Text="六个符文槽" Style="{StaticResource FsBody}" FontWeight="SemiBold"/>
         <TextBlock Style="{StaticResource MutedText}" Margin="0,3,0,0" TextWrapping="Wrap"
                    Text="套装只能由这六件逐件统计出 2 / 4 / 6 件来触发，没有「直接勾一个套装」的开关。点左边选槽位，点右边装上去。"/>
       </StackPanel>
@@ -90,7 +90,7 @@
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
               <TextBlock Style="{StaticResource MutedText}" Text="等级" VerticalAlignment="Center" Margin="0,0,6,0"/>
               <Button x:Name="LvDown" Style="{StaticResource Ghost}" Content="−" Width="26" Height="24" Click="LvDown_Click"/>
-              <TextBlock x:Name="LvText" Text="1" Width="30" TextAlignment="Center" VerticalAlignment="Center" FontSize="13"/>
+              <TextBlock x:Name="LvText" Text="1" Width="30" TextAlignment="Center" VerticalAlignment="Center" Style="{StaticResource FsBody}"/>
               <Button x:Name="LvUp" Style="{StaticResource Ghost}" Content="+" Width="26" Height="24" Click="LvUp_Click"/>
             </StackPanel>
           </Grid>
@@ -116,7 +116,7 @@
 
     <Border Grid.Row="2" Style="{StaticResource Card}" Margin="0,12,0,0" Padding="14,10">
       <StackPanel>
-        <TextBlock x:Name="SumText" FontSize="13" Text="六槽都空着"/>
+        <TextBlock x:Name="SumText" Style="{StaticResource FsBody}" Text="六槽都空着"/>
         <TextBlock x:Name="SumDetail" Style="{StaticResource MutedText}" Margin="0,4,0,0"
                    TextWrapping="Wrap" Text=""/>
       </StackPanel>

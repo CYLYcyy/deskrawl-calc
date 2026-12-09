@@ -1,6 +1,7 @@
 <Application x:Class="DeskrawlLab.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:sys="clr-namespace:System;assembly=System.Runtime"
              StartupUri="MainWindow.xaml">
   <Application.Resources>
     <ResourceDictionary>
@@ -37,25 +38,76 @@
       <SolidColorBrush x:Key="ele-poison" Color="#6d9b6f"/>
       <SolidColorBrush x:Key="ele-arcane" Color="#a97bd4"/>
 
+      <!-- 字号：DESIGN §3.1 的 8 档里桌面用得到的 7 档，与 web 的 fs-* 变量同一套 token（值逐字符相同）。
+           FsHero(64) 是首页总览大数字的专用档，桌面没有对应位置，按「不留 0 引用样式」的规矩不定义。
+           全桌面只有这一组 fs-* 写数字：视图里的 TextBlock 一律挂 Fs* 样式；Button/CheckBox 这类
+           Control 派生类吃不到 TargetType=TextBlock 的样式，就用 {StaticResource fs-*} 取同一个值。 -->
+      <sys:Double x:Key="fs-caption">11</sys:Double>
+      <sys:Double x:Key="fs-small">12</sys:Double>
+      <sys:Double x:Key="fs-body">13</sys:Double>
+      <sys:Double x:Key="fs-subtitle">15</sys:Double>
+      <sys:Double x:Key="fs-title">20</sys:Double>
+      <sys:Double x:Key="fs-heading">28</sys:Double>
+      <sys:Double x:Key="fs-display">44</sys:Double>
+
+      <Style x:Key="FsCaption" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
+        <Setter Property="FontSize" Value="{StaticResource fs-caption}"/>
+      </Style>
+
+      <Style x:Key="FsSmall" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
+        <Setter Property="FontSize" Value="{StaticResource fs-small}"/>
+      </Style>
+
+      <Style x:Key="FsBody" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
+        <Setter Property="FontSize" Value="{StaticResource fs-body}"/>
+      </Style>
+
+      <Style x:Key="FsSubtitle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
+        <Setter Property="FontSize" Value="{StaticResource fs-subtitle}"/>
+      </Style>
+
+      <Style x:Key="FsTitle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
+        <Setter Property="FontSize" Value="{StaticResource fs-title}"/>
+      </Style>
+
+      <Style x:Key="FsHeading" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
+        <Setter Property="FontSize" Value="{StaticResource fs-heading}"/>
+      </Style>
+
+      <Style x:Key="FsDisplay" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
+        <Setter Property="FontSize" Value="{StaticResource fs-display}"/>
+      </Style>
+
       <!-- 这里**不许**写 Foreground：隐式 TextBlock 样式会盖过属性继承，
            把按钮/勾选框自己设的前景色全压成同一个颜色（Primary 的金底黑字因此从来没生效过）。
            文字色统一由各 Window 的 Foreground 往下继承，控件要改色就设自己的 Foreground。 -->
       <Style TargetType="TextBlock">
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="{StaticResource fs-body}"/>
         <Setter Property="TextOptions.TextFormattingMode" Value="Ideal"/>
       </Style>
 
-      <Style x:Key="MutedText" TargetType="TextBlock">
+      <Style x:Key="MutedText" TargetType="TextBlock" BasedOn="{StaticResource FsSmall}">
         <Setter Property="Foreground" Value="{StaticResource text-muted}"/>
-        <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
-        <Setter Property="FontSize" Value="12"/>
       </Style>
 
-      <Style x:Key="Cap" TargetType="TextBlock">
+      <!-- MutedText 的 11px 变体：脚注/徽标位的次要说明（GearView 的 DetailText/DeltaSub/PickerHint、
+           MainWindow 的状态栏）。同一条语义（text-muted 的次要文字）被 12 与 11 两个 token 共用，
+           WPF 一个元素只能挂一个 Style，故加变体；不合并是因为 12 档还要留给正文次要信息。
+           跟 Cap 不重复：Cap 是「字段标签」（自带 4px 下间距），这个是「无默认外边距的说明文字」。 -->
+      <Style x:Key="MutedTextCaption" TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
+        <Setter Property="FontSize" Value="{StaticResource fs-caption}"/>
+      </Style>
+
+      <Style x:Key="Cap" TargetType="TextBlock" BasedOn="{StaticResource FsCaption}">
         <Setter Property="Foreground" Value="{StaticResource text-muted}"/>
-        <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
-        <Setter Property="FontSize" Value="11"/>
         <Setter Property="Margin" Value="0,0,0,4"/>
       </Style>
 
@@ -71,7 +123,7 @@
       <Style TargetType="ComboBoxItem">
         <Setter Property="Foreground" Value="{StaticResource text}"/>
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="{StaticResource fs-body}"/>
         <Setter Property="Padding" Value="10,7"/>
         <Setter Property="Template">
           <Setter.Value>
@@ -96,7 +148,7 @@
       <Style TargetType="ComboBox">
         <Setter Property="Foreground" Value="{StaticResource text}"/>
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="{StaticResource fs-body}"/>
         <Setter Property="Height" Value="30"/>
         <Setter Property="MaxDropDownHeight" Value="320"/>
         <Setter Property="SnapsToDevicePixels" Value="True"/>
@@ -165,14 +217,14 @@
         <Setter Property="VerticalContentAlignment" Value="Center"/>
         <Setter Property="CaretBrush" Value="{StaticResource accent}"/>
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="{StaticResource fs-body}"/>
       </Style>
 
       <!-- 左侧导航项 -->
       <Style x:Key="NavItem" TargetType="RadioButton">
         <Setter Property="Foreground" Value="{StaticResource text-muted}"/>
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="{StaticResource fs-body}"/>
         <Setter Property="Margin" Value="0,2"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
@@ -202,7 +254,7 @@
         <Setter Property="BorderThickness" Value="0"/>
         <Setter Property="Padding" Value="14,7"/>
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
-        <Setter Property="FontSize" Value="13"/>
+        <Setter Property="FontSize" Value="{StaticResource fs-body}"/>
         <Setter Property="FontWeight" Value="SemiBold"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
@@ -238,7 +290,7 @@
       <Style x:Key="StateChip" TargetType="CheckBox">
         <Setter Property="Foreground" Value="{StaticResource text-muted}"/>
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{StaticResource fs-small}"/>
         <Setter Property="Margin" Value="0,0,8,8"/>
         <Setter Property="Cursor" Value="Hand"/>
         <Setter Property="Template">
@@ -347,7 +399,7 @@
         <Setter Property="SelectionMode" Value="Single"/>
         <Setter Property="CanUserAddRows" Value="False"/>
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
-        <Setter Property="FontSize" Value="12"/>
+        <Setter Property="FontSize" Value="{StaticResource fs-small}"/>
         <Setter Property="RowHeight" Value="28"/>
       </Style>
 
@@ -369,7 +421,7 @@
         <Setter Property="BorderThickness" Value="0,0,0,1"/>
         <Setter Property="BorderBrush" Value="{StaticResource line}"/>
         <Setter Property="Padding" Value="6,6"/>
-        <Setter Property="FontSize" Value="11"/>
+        <Setter Property="FontSize" Value="{StaticResource fs-caption}"/>
         <Setter Property="HorizontalContentAlignment" Value="Left"/>
       </Style>
 

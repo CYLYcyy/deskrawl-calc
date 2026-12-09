@@ -220,12 +220,12 @@ public partial class TalentView : UserControl
             head.Children.Add(new TextBlock
             {
                 Text = "Lv." + tier.Level.ToString(CultureInfo.InvariantCulture) + " 解锁",
-                FontSize = 13,
+                Style = (Style)FindResource("FsBody"),
                 FontWeight = FontWeights.SemiBold
             });
             var tag = new TextBlock
             {
-                FontSize = 10.5,
+                Style = (Style)FindResource("FsCaption"),
                 HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Center,
                 Foreground = (Brush)FindResource("text-muted")
@@ -286,13 +286,13 @@ public partial class TalentView : UserControl
         head.Children.Add(new TextBlock
         {
             Text = node.Name,
-            FontSize = 12.5,
+            Style = (Style)FindResource("FsSmall"),
             FontWeight = FontWeights.SemiBold,
             TextTrimming = TextTrimming.CharacterEllipsis
         });
         var rank = new TextBlock
         {
-            FontSize = 11,
+            Style = (Style)FindResource("FsCaption"),
             Margin = new Thickness(8, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Center
         };
@@ -305,11 +305,11 @@ public partial class TalentView : UserControl
         body.Children.Add(new TextBlock
         {
             Text = node.Text,
-            FontSize = 10.5,
+            Style = (Style)FindResource("FsCaption"),
             Foreground = (Brush)FindResource("text-muted"),
             TextWrapping = TextWrapping.Wrap,
             TextTrimming = TextTrimming.CharacterEllipsis,
-            Height = 42,
+            Height = 44,
             ToolTip = node.Text,
             Margin = new Thickness(0, 4, 0, 8)
         });
@@ -326,7 +326,7 @@ public partial class TalentView : UserControl
             Width = 26,
             Height = 24,
             Padding = new Thickness(0),
-            FontSize = 13,
+            FontSize = (double)FindResource("fs-body"),
             IsTabStop = false
         };
         minus.Click += (_, _) => ApplyNode(tier, node, -1);
@@ -338,7 +338,7 @@ public partial class TalentView : UserControl
             Width = 26,
             Height = 24,
             Padding = new Thickness(0),
-            FontSize = 13,
+            FontSize = (double)FindResource("fs-body"),
             IsTabStop = false,
             Margin = new Thickness(6, 0, 0, 0)
         };
@@ -351,7 +351,7 @@ public partial class TalentView : UserControl
 
         var delta = new TextBlock
         {
-            FontSize = 10.5,
+            Style = (Style)FindResource("FsCaption"),
             MaxWidth = 140,
             Margin = new Thickness(8, 0, 0, 0),
             HorizontalAlignment = HorizontalAlignment.Right,
@@ -641,7 +641,7 @@ public partial class TalentView : UserControl
             Breakdown.Children.Add(new TextBlock
             {
                 Text = "Lv." + tier.Level.ToString(CultureInfo.InvariantCulture) + " · " + string.Join("、", parts),
-                FontSize = 11,
+                Style = (Style)FindResource("FsCaption"),
                 Foreground = (Brush)FindResource("text"),
                 TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 0, 0, 4)
@@ -651,7 +651,7 @@ public partial class TalentView : UserControl
         Breakdown.Children.Add(new TextBlock
         {
             Text = "还没投任何一点。",
-            FontSize = 11,
+            Style = (Style)FindResource("FsCaption"),
             Foreground = (Brush)FindResource("text-muted"),
             TextWrapping = TextWrapping.Wrap
         });

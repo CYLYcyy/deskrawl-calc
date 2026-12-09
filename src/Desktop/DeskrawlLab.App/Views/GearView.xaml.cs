@@ -592,13 +592,13 @@ public partial class GearView : UserControl
             stack.Children.Add(new TextBlock
             {
                 Text = (secondary ? "副" : "主") + Circled(i),
-                FontSize = 10,
+                Style = (Style)FindResource("FsCaption"),
                 Foreground = _muted
             });
             stack.Children.Add(new TextBlock
             {
                 Text = id.HasValue ? StatName(plan, id.Value) : "空着 · 点开挑",
-                FontSize = 12,
+                Style = (Style)FindResource("FsSmall"),
                 Margin = new Thickness(0, 2, 0, 0),
                 Foreground = id.HasValue ? _accent : _muted
             });
@@ -705,7 +705,7 @@ public partial class GearView : UserControl
             b.Content = new TextBlock
             {
                 Text = (selected ? "✓ " : "") + a.Name,
-                FontSize = 12,
+                Style = (Style)FindResource("FsSmall"),
                 Foreground = selected ? _accent : _fg
             };
             if (selected)
@@ -884,11 +884,11 @@ public partial class GearView : UserControl
     private void AddTile(string label, string value, bool hot = false)
     {
         var stack = new StackPanel();
-        stack.Children.Add(new TextBlock { Text = label, FontSize = 10, Foreground = _muted });
+        stack.Children.Add(new TextBlock { Text = label, Style = (Style)FindResource("FsCaption"), Foreground = _muted });
         stack.Children.Add(new TextBlock
         {
             Text = value,
-            FontSize = hot ? 17 : 14,
+            Style = (Style)FindResource(hot ? "FsTitle" : "FsSubtitle"),
             FontWeight = FontWeights.SemiBold,
             Foreground = hot ? _accent : _fg,
             Margin = new Thickness(0, 2, 0, 0)

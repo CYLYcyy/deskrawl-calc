@@ -104,7 +104,7 @@ public partial class SingleShotView : UserControl
     {
         _ready = false;
         ClassBox.SelectedItem = _s.Meta.Classes.FirstOrDefault(c => c.Key == _s.ClassKey);
-        EleBox.SelectedItem = _s.Meta.Elements.FirstOrDefault(x => x.Key == _s.Element);
+        UpdateElementChip();
         EnemyBox.SelectedItem = _s.Meta.Enemies.FirstOrDefault(x => x.Id == _s.EnemyId);
         SelectRarity(_s.Rarity);
         IlvlBox.Text = _s.Ilvl.ToString();
@@ -126,8 +126,7 @@ public partial class SingleShotView : UserControl
     {
         ClassBox.ItemsSource = _s.Meta.Classes;
         ClassBox.SelectedItem = _s.Meta.Classes.FirstOrDefault(c => c.Key == _s.ClassKey);
-        EleBox.ItemsSource = _s.Meta.Elements;
-        EleBox.SelectedItem = _s.Meta.Elements.FirstOrDefault(e => e.Key == _s.Element);
+        UpdateElementChip();
         EnemyBox.ItemsSource = _s.Meta.Enemies;
         EnemyBox.SelectedItem = _s.Meta.Enemies.FirstOrDefault(e => e.Id == _s.EnemyId);
         BuildRarityBox();
@@ -223,6 +222,41 @@ public partial class SingleShotView : UserControl
 
     private static string LabelOf(string key) => StateLabels.TryGetValue(key, out var label) ? label : key;
 
+    /// <summary>
+    /// 元素跟着技能走。技能自带元素（data.js 里每个技能的 ele），装备的元素词条按同一系计入；
+    /// 所以「法师 + 火球术 + 元素物理」算出来的不是火球术 —— 装备按物理生成，这一发吃不到火系词条，
+    /// 数字接近腰斩，面板还显示「元素伤 0%」。技能没有元素（增益 / 位移类）就保持上一个，不来回跳。
+    /// </summary>
+    private void SyncElementToSkill(SkillDto? sk)
+    {
+        if (sk != null && !string.IsNullOrEmpty(sk.Ele) && sk.Ele != _s.Element) _s.Element = sk.Ele!;
+        UpdateElementChip();
+    }
+
+    /// <summary>元素只读回显：色点 + 名字，值等于会话里的元素（= 所选技能的元素）。</summary>
+    private void UpdateElementChip()
+    {
+        var el = _s.Meta.Elements.FirstOrDefault(x => x.Key == _s.Element);
+        var name = el?.Name ?? _s.Element;
+        EleText.Text = name;
+        EleDot.Background = BrushOf(el?.Color) ?? (System.Windows.Media.Brush)FindResource("text-muted");
+
+        var sk = _skills.FirstOrDefault(x => x.Id == _skillId);
+        if (sk == null)
+            EleChip.ToolTip = "元素随技能：选一个技能，元素就跟到它那一系（还没选技能时用职业默认）。";
+        else if (string.IsNullOrEmpty(sk.Ele))
+            EleChip.ToolTip = $"{sk.Name} 没有元素（增益 / 位移类），元素保持上一项：{name}。";
+        else
+            EleChip.ToolTip = $"元素随技能：{sk.Name} 是{name}。装备的元素词条按这一系计入，换技能会跟着换。";
+    }
+
+    private static System.Windows.Media.Brush? BrushOf(string? hex)
+    {
+        if (string.IsNullOrWhiteSpace(hex)) return null;
+        try { return (System.Windows.Media.Brush)new System.Windows.Media.BrushConverter().ConvertFromString(hex)!; }
+        catch { return null; }
+    }
+
     private void WireEvents()
     {
         ClassBox.SelectionChanged += async (_, _) =>
@@ -233,15 +267,9 @@ public partial class SingleShotView : UserControl
                 _s.ClassKey = c.Key;
                 _s.Element = c.Element;
                 _s.PrimaryType = c.PrimaryType;
-                EleBox.SelectedItem = _s.Meta.Elements.FirstOrDefault(x => x.Key == c.Element);
+                UpdateElementChip();
                 await LoadSkillsAsync();
             }
-        };
-        EleBox.SelectionChanged += (_, _) =>
-        {
-            if (!_ready || EleBox.SelectedItem is not ElementDto em) return;
-            _s.Element = em.Key;
-            Recalc();
         };
         EnemyBox.SelectionChanged += (_, _) =>
         {
@@ -282,6 +310,7 @@ public partial class SingleShotView : UserControl
         {
             if (!_ready || SkillList.SelectedItem is not SkillDto sk) return;
             _skillId = sk.Id;
+            SyncElementToSkill(sk);
             Recalc();
         };
         CritExpect.Checked += (_, _) => { _s.CritHit = null; Recalc(); };
@@ -324,7 +353,7 @@ public partial class SingleShotView : UserControl
         SkillList.ItemsSource = _skills;
         var keep = _skills.FirstOrDefault(x => x.Id == _skillId);
         SkillList.SelectedItem = keep ?? _skills.FirstOrDefault();
-        if (SkillList.SelectedItem is SkillDto sk) _skillId = sk.Id;
+        if (SkillList.SelectedItem is SkillDto sk) { _skillId = sk.Id; SyncElementToSkill(sk); }
         Recalc();
     }
 
@@ -581,9 +610,9 @@ public partial class SingleShotView : UserControl
                 {
                     Children =
                     {
-                        new TextBlock { Text = k, FontSize = 10, TextWrapping = TextWrapping.NoWrap,
+                        new TextBlock { Text = k, Style = (Style)FindResource("FsCaption"), TextWrapping = TextWrapping.NoWrap,
                                         Foreground = (System.Windows.Media.Brush)FindResource("text-muted") },
-                        new TextBlock { Text = v, FontSize = 13, Margin = new Thickness(0, 2, 0, 0),
+                        new TextBlock { Text = v, Style = (Style)FindResource("FsBody"), Margin = new Thickness(0, 2, 0, 0),
                                         TextWrapping = TextWrapping.NoWrap }
                     }
                 }
@@ -626,9 +655,9 @@ public partial class SingleShotView : UserControl
             ImportBtn.IsEnabled = true;
             if (sum == null) { ImportNote.Text = "导入失败"; return; }
 
-            // 存档可能换了职业/元素：下拉框要跟着走，再重算
+            // 存档可能换了职业/元素：回显要跟着走，再重算
             ClassBox.SelectedItem = _s.Meta.Classes.FirstOrDefault(c => c.Key == _s.ClassKey);
-            EleBox.SelectedItem = _s.Meta.Elements.FirstOrDefault(x => x.Key == _s.Element);
+            UpdateElementChip();
             _skillId = "";
             await LoadSkillsAsync();
             Recalc();

@@ -15,13 +15,13 @@
     <Border Grid.Column="0" Background="{StaticResource surface}" BorderBrush="{StaticResource line}" BorderThickness="0,0,1,0">
       <DockPanel Margin="14,18,14,14">
         <StackPanel DockPanel.Dock="Top" Margin="4,0,0,20">
-          <TextBlock Text="DESKRAWL" FontSize="11" Foreground="{StaticResource accent}" FontWeight="SemiBold"/>
-          <TextBlock Text="伤害实验室" FontSize="19" FontWeight="Light" Margin="0,2,0,0"/>
+          <TextBlock Text="DESKRAWL" Style="{StaticResource FsCaption}" Foreground="{StaticResource accent}" FontWeight="SemiBold"/>
+          <TextBlock Text="伤害实验室" Style="{StaticResource FsHeading}" FontWeight="Light" Margin="0,2,0,0"/>
           <TextBlock x:Name="VerText" Style="{StaticResource MutedText}" Margin="0,6,0,0" Text="引擎加载中…"/>
         </StackPanel>
 
-        <TextBlock DockPanel.Dock="Bottom" x:Name="StatusText" Style="{StaticResource MutedText}"
-                   TextWrapping="Wrap" FontSize="11" Margin="4,12,0,0"/>
+        <TextBlock DockPanel.Dock="Bottom" x:Name="StatusText" Style="{StaticResource MutedTextCaption}"
+                   TextWrapping="Wrap" Margin="4,12,0,0"/>
 
         <StackPanel>
           <RadioButton x:Name="NavSingle" Style="{StaticResource NavItem}" GroupName="nav" IsChecked="True" Content="单跳计算"/>
@@ -39,7 +39,7 @@
       <ContentControl x:Name="Host"/>
       <Border x:Name="Splash" Background="{StaticResource bg}">
         <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-          <TextBlock Text="正在唤醒伤害引擎…" HorizontalAlignment="Center" FontSize="14"/>
+          <TextBlock Text="正在唤醒伤害引擎…" HorizontalAlignment="Center" Style="{StaticResource FsSubtitle}"/>
           <TextBlock x:Name="SplashMsg" Style="{StaticResource MutedText}" Margin="0,10,0,0"
                      HorizontalAlignment="Center" TextWrapping="Wrap" MaxWidth="560" TextAlignment="Center"/>
         </StackPanel>

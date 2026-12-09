@@ -42,7 +42,7 @@
     <Style x:Key="OffChip" TargetType="CheckBox">
       <Setter Property="Foreground" Value="{StaticResource text-muted}"/>
       <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
-      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="FontSize" Value="{StaticResource fs-small}"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Template">
         <Setter.Value>
@@ -50,7 +50,7 @@
             <Border x:Name="b" Background="{StaticResource surface}" BorderBrush="{StaticResource line-strong}"
                     BorderThickness="1" CornerRadius="5" Padding="9,4">
               <StackPanel Orientation="Horizontal">
-                <TextBlock x:Name="mark" Text="☐" FontSize="12" Margin="0,0,6,0" VerticalAlignment="Center"/>
+                <TextBlock x:Name="mark" Text="☐" Style="{StaticResource FsSmall}" Margin="0,0,6,0" VerticalAlignment="Center"/>
                 <ContentPresenter VerticalAlignment="Center"/>
               </StackPanel>
             </Border>
@@ -121,10 +121,10 @@
     <Border Grid.Row="0" Style="{StaticResource Card}" Padding="14,11" Margin="0,0,0,12">
       <DockPanel LastChildFill="False">
         <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
-          <TextBlock x:Name="HeadLine" FontSize="13" FontWeight="SemiBold" Text="正在读这套装备…"/>
+          <TextBlock x:Name="HeadLine" Style="{StaticResource FsBody}" FontWeight="SemiBold" Text="正在读这套装备…"/>
           <TextBlock x:Name="HeadSub" Style="{StaticResource MutedText}" Margin="0,3,0,0"
                      Text="界面只负责搬参数，词条值全部由引擎按装分/稀有度算。"/>
-          <TextBlock x:Name="WarnText" Foreground="{StaticResource warn}" FontSize="11.5"
+          <TextBlock x:Name="WarnText" Style="{StaticResource FsSmall}" Foreground="{StaticResource warn}"
                      TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"/>
         </StackPanel>
         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
@@ -147,8 +147,8 @@
       <Border Grid.Column="0" Style="{StaticResource Card}" Padding="10,12">
         <DockPanel>
           <TextBlock DockPanel.Dock="Top" Style="{StaticResource Cap}" Text="12 件装备" Margin="4,0,0,2"/>
-          <TextBlock DockPanel.Dock="Top" Style="{StaticResource MutedText}" TextWrapping="Wrap"
-                     FontSize="11" Margin="4,0,6,8"
+          <TextBlock DockPanel.Dock="Top" Style="{StaticResource MutedTextCaption}" TextWrapping="Wrap"
+                     Margin="4,0,6,8"
                      Text="点一件看右边。改词条不用确认，改完立刻按引擎重算。"/>
           <ListBox x:Name="GearList" Background="Transparent" BorderThickness="0"
                    ItemContainerStyle="{StaticResource GearRowItem}"
@@ -162,12 +162,12 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                   </Grid.ColumnDefinitions>
-                  <TextBlock Text="{Binding IndexText}" FontFamily="Consolas" FontSize="10"
+                  <TextBlock Text="{Binding IndexText}" FontFamily="Consolas" Style="{StaticResource FsCaption}"
                              Foreground="{StaticResource text-muted}" VerticalAlignment="Center"
                              Margin="0,0,9,0" Width="16"/>
                   <StackPanel Grid.Column="1">
-                    <TextBlock Text="{Binding Name}" FontSize="13"/>
-                    <TextBlock Text="{Binding DetailText}" Style="{StaticResource MutedText}" FontSize="10.5"
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource FsBody}"/>
+                    <TextBlock Text="{Binding DetailText}" Style="{StaticResource MutedTextCaption}"
                                TextTrimming="CharacterEllipsis" Margin="0,1,0,0"
                                ToolTip="{Binding DetailText}"/>
                     <!-- A5d：引擎报「传奇缺词条」时显示。文字与判定都不在这里，来自 engine.js/bridge。 -->
@@ -183,13 +183,13 @@
                           </Style.Triggers>
                         </Style>
                       </Border.Style>
-                      <TextBlock Text="传奇被动未生效" FontSize="10.5" Foreground="{StaticResource warn}"/>
+                      <TextBlock Text="传奇被动未生效" Style="{StaticResource FsCaption}" Foreground="{StaticResource warn}"/>
                     </Border>
                   </StackPanel>
                   <StackPanel Grid.Column="2" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding RarityText}" FontSize="11" Foreground="{Binding RarityBrush}"
+                    <TextBlock Text="{Binding RarityText}" Style="{StaticResource FsCaption}" Foreground="{Binding RarityBrush}"
                                HorizontalAlignment="Right"/>
-                    <TextBlock Text="{Binding AffixText}" FontSize="10" Foreground="{StaticResource text-muted}"
+                    <TextBlock Text="{Binding AffixText}" Style="{StaticResource FsCaption}" Foreground="{StaticResource text-muted}"
                                HorizontalAlignment="Right" Margin="0,1,0,0"/>
                   </StackPanel>
                 </Grid>
@@ -206,11 +206,11 @@
             <StackPanel>
               <DockPanel LastChildFill="False">
                 <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
-                  <TextBlock x:Name="DetailName" FontSize="18" FontWeight="Light" Text="装备"/>
-                  <TextBlock x:Name="DetailSub" Style="{StaticResource MutedText}" FontSize="11" Margin="0,3,0,0"/>
+                  <TextBlock x:Name="DetailName" Style="{StaticResource FsTitle}" FontWeight="Light" Text="装备"/>
+                  <TextBlock x:Name="DetailSub" Style="{StaticResource MutedTextCaption}" Margin="0,3,0,0"/>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                  <TextBlock Text="稀有度" Foreground="{StaticResource text-muted}" FontSize="11"
+                  <TextBlock Text="稀有度" Style="{StaticResource FsCaption}" Foreground="{StaticResource text-muted}"
                              VerticalAlignment="Center" Margin="0,0,7,0"/>
                   <ComboBox x:Name="RarityBox" Width="156" ItemContainerStyle="{StaticResource RarityItem}"/>
                 </StackPanel>
@@ -222,9 +222,9 @@
                       Background="{StaticResource surface-2}" BorderBrush="{StaticResource warn}"
                       BorderThickness="3,1,1,1" CornerRadius="6" Padding="11,9">
                 <StackPanel>
-                  <TextBlock x:Name="IssueHead" FontSize="12" FontWeight="SemiBold"
+                  <TextBlock x:Name="IssueHead" Style="{StaticResource FsSmall}" FontWeight="SemiBold"
                              Foreground="{StaticResource warn}" TextWrapping="Wrap"/>
-                  <TextBlock x:Name="IssueBody" FontSize="11.5" Foreground="{StaticResource text}"
+                  <TextBlock x:Name="IssueBody" Style="{StaticResource FsSmall}" Foreground="{StaticResource text}"
                              TextWrapping="Wrap" Margin="0,4,0,0"/>
                 </StackPanel>
               </Border>
@@ -238,7 +238,7 @@
                               Content="不装这件（卸下）" VerticalAlignment="Center"
                               ToolTip="卸下 = 整槽冻结：词条、传奇、宝石全部退出计算"/>
                     <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
-                      <TextBlock Text="传奇" Foreground="{StaticResource text-muted}" FontSize="11"
+                      <TextBlock Text="传奇" Style="{StaticResource FsCaption}" Foreground="{StaticResource text-muted}"
                                  VerticalAlignment="Center" Margin="0,0,7,0"/>
                       <ComboBox x:Name="LegBox" Width="214" ToolTip="候选只列本部位、本职业能用的传奇；引擎不认的会自己跳过">
                         <ComboBox.ItemTemplate>
@@ -249,12 +249,12 @@
                       </ComboBox>
                     </StackPanel>
                   </DockPanel>
-                  <TextBlock x:Name="GemText" Style="{StaticResource MutedText}" FontSize="10.5"
+                  <TextBlock x:Name="GemText" Style="{StaticResource MutedTextCaption}"
                              TextWrapping="Wrap" Margin="0,7,0,0"/>
-                  <TextBlock x:Name="OffText" Foreground="{StaticResource warn}" FontSize="11.5"
+                  <TextBlock x:Name="OffText" Style="{StaticResource FsSmall}" Foreground="{StaticResource warn}"
                              TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed"
                              Text="这件已卸下，先穿上再改：词条、传奇、宝石全部退出计算。"/>
-                  <TextBlock x:Name="LegNote" Foreground="{StaticResource warn}" FontSize="11.5"
+                  <TextBlock x:Name="LegNote" Style="{StaticResource FsSmall}" Foreground="{StaticResource warn}"
                              TextWrapping="Wrap" Margin="0,6,0,0" Visibility="Collapsed"/>
                 </StackPanel>
               </Border>
@@ -262,8 +262,8 @@
               <!-- 这一件的面板差：跟「同稀有度空白件」对照 -->
               <Border Background="{StaticResource surface-2}" CornerRadius="6" Padding="11,8" Margin="0,13,0,0">
                 <StackPanel>
-                  <TextBlock x:Name="DeltaText" FontSize="13" Text="正在算这一件的贡献…"/>
-                  <TextBlock x:Name="DeltaSub" Style="{StaticResource MutedText}" FontSize="10.5"
+                  <TextBlock x:Name="DeltaText" Style="{StaticResource FsBody}" Text="正在算这一件的贡献…"/>
+                  <TextBlock x:Name="DeltaSub" Style="{StaticResource MutedTextCaption}"
                              Margin="0,2,0,0" TextWrapping="Wrap"
                              Text="对照物：把这个部位换成同稀有度的空白件（没有词条、没有固定表、没有传奇），同一技能、同一套状态，差额就是它真正加的那部分。"/>
                 </StackPanel>
@@ -271,7 +271,7 @@
 
               <!-- 神圣固定表 -->
               <StackPanel x:Name="FixedPanel" Visibility="Collapsed" Margin="0,14,0,0">
-                <TextBlock Text="神圣固定词条" Foreground="{StaticResource text-muted}" FontSize="11" Margin="0,0,0,4"/>
+                <TextBlock Text="神圣固定词条" Style="{StaticResource FsCaption}" Foreground="{StaticResource text-muted}" Margin="0,0,0,4"/>
                 <!-- 用 ItemTemplate 而不是 DisplayMemberPath：App.xaml 的 ComboBox 模板只认 ItemTemplate 生成的选择框内容 -->
                 <ComboBox x:Name="DivineBox" MinWidth="240" MaxWidth="330" HorizontalAlignment="Left">
                   <ComboBox.ItemTemplate>
@@ -280,17 +280,16 @@
                     </DataTemplate>
                   </ComboBox.ItemTemplate>
                 </ComboBox>
-                <TextBlock x:Name="DivineStatsText" Style="{StaticResource MutedText}" FontSize="11"
+                <TextBlock x:Name="DivineStatsText" Style="{StaticResource MutedTextCaption}"
                            TextWrapping="Wrap" Margin="0,7,0,0"/>
               </StackPanel>
 
               <!-- 主词条 -->
               <StackPanel x:Name="MainPanel" Margin="0,16,0,0">
                 <DockPanel LastChildFill="False">
-                  <TextBlock DockPanel.Dock="Left" Text="主词条" Foreground="{StaticResource text-muted}"
-                             FontSize="11" Margin="0,0,0,5"/>
-                  <TextBlock x:Name="MainHint" DockPanel.Dock="Right" Style="{StaticResource MutedText}"
-                             FontSize="10.5" Foreground="{StaticResource text-muted}"/>
+                  <TextBlock DockPanel.Dock="Left" Text="主词条" Style="{StaticResource FsCaption}"
+                             Foreground="{StaticResource text-muted}" Margin="0,0,0,5"/>
+                  <TextBlock x:Name="MainHint" DockPanel.Dock="Right" Style="{StaticResource MutedTextCaption}"/>
                 </DockPanel>
                 <WrapPanel x:Name="MainWrap"/>
               </StackPanel>
@@ -298,18 +297,17 @@
               <!-- 副词条 -->
               <StackPanel x:Name="SecPanel" Margin="0,4,0,0">
                 <DockPanel LastChildFill="False">
-                  <TextBlock DockPanel.Dock="Left" Text="副词条" Foreground="{StaticResource text-muted}"
-                             FontSize="11" Margin="0,0,0,5"/>
-                  <TextBlock x:Name="SecHint" DockPanel.Dock="Right" Style="{StaticResource MutedText}"
-                             FontSize="10.5" Foreground="{StaticResource text-muted}"/>
+                  <TextBlock DockPanel.Dock="Left" Text="副词条" Style="{StaticResource FsCaption}"
+                             Foreground="{StaticResource text-muted}" Margin="0,0,0,5"/>
+                  <TextBlock x:Name="SecHint" DockPanel.Dock="Right" Style="{StaticResource MutedTextCaption}"/>
                 </DockPanel>
                 <WrapPanel x:Name="SecWrap"/>
               </StackPanel>
 
-              <TextBlock x:Name="NoPoolText" Style="{StaticResource MutedText}" FontSize="11"
+              <TextBlock x:Name="NoPoolText" Style="{StaticResource MutedTextCaption}"
                          TextWrapping="Wrap" Visibility="Collapsed" Margin="0,14,0,0"/>
 
-              <TextBlock Style="{StaticResource MutedText}" FontSize="10.5" Margin="0,10,0,0"
+              <TextBlock Style="{StaticResource MutedTextCaption}" Margin="0,10,0,0"
                          TextWrapping="Wrap"
                          Text="同一件里不会重复堆同一条词条；点开浮层再点一次已选中的那条，就等于清空这一格。"/>
             </StackPanel>
@@ -322,9 +320,9 @@
     <Border Grid.Row="2" Style="{StaticResource Card}" Padding="16,12" Margin="0,12,0,0">
       <StackPanel>
         <DockPanel LastChildFill="False">
-          <TextBlock DockPanel.Dock="Left" Text="这套装备的面板" FontSize="13" FontWeight="SemiBold"/>
-          <TextBlock x:Name="PanelNote" DockPanel.Dock="Right" Style="{StaticResource MutedText}"
-                     FontSize="11" VerticalAlignment="Center"/>
+          <TextBlock DockPanel.Dock="Left" Text="这套装备的面板" Style="{StaticResource FsBody}" FontWeight="SemiBold"/>
+          <TextBlock x:Name="PanelNote" DockPanel.Dock="Right" Style="{StaticResource MutedTextCaption}"
+                     VerticalAlignment="Center"/>
         </DockPanel>
         <WrapPanel x:Name="PanelWrap" Margin="0,9,0,0"/>
       </StackPanel>
@@ -340,9 +338,9 @@
         </Border.Effect>
         <StackPanel Width="392">
           <DockPanel LastChildFill="False" Margin="0,0,0,8">
-            <TextBlock x:Name="PickerTitle" DockPanel.Dock="Left" FontSize="12" FontWeight="SemiBold"/>
-            <TextBlock x:Name="PickerHint" DockPanel.Dock="Right" Style="{StaticResource MutedText}"
-                       FontSize="10.5" VerticalAlignment="Center"/>
+            <TextBlock x:Name="PickerTitle" DockPanel.Dock="Left" Style="{StaticResource FsSmall}" FontWeight="SemiBold"/>
+            <TextBlock x:Name="PickerHint" DockPanel.Dock="Right" Style="{StaticResource MutedTextCaption}"
+                       VerticalAlignment="Center"/>
           </DockPanel>
           <ScrollViewer MaxHeight="286" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <WrapPanel x:Name="PickerWrap"/>
