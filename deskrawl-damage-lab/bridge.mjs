@@ -31,14 +31,31 @@ const AF = sandbox.window.AffixMath;
 
 const PRIMARY = { warrior: 'strength', sorcerer: 'intelligence', hunter: 'dexterity', monk: 'dexterity' };
 
-/* 未知稀有度只提示、不改行为：真正的回退在 affix.js:462（RARITY_MODEL[rar] || legendary）。
-   桌面端曾写死 'magic'，结果界面上选「蓝装」实际按传奇 4+1 算，看不出来——这类键必须留痕。
-   同一键只提示一次，免得每次重算刷屏。 */
-const warnedRarity = new Set();
+/* 留痕只走这一个出口：同一键只提示一次，免得每次重算刷屏。
+   桌面端看不到引擎内部的静默回退（未知稀有度按传奇算、未知传奇直接跳过），
+   这类「键打错但界面照常出数」的坑必须在这里留痕——别在每个调用点再复制一份 Set。 */
+const warned = new Set();
+function warnOnce(key, msg) {
+  if (!key || warned.has(key)) return;
+  warned.add(key);
+  console.warn(msg);
+}
+
+/* 未知稀有度只提示、不改行为：真正的回退在 affix.js RARITY_MODEL 查不到时按传奇处理。
+   桌面端曾写死 'magic'，结果界面上选「蓝装」实际按传奇 4+1 算，看不出来。 */
 function warnUnknownRarity(rar) {
-  if (!rar || AF.RARITY_MODEL[rar] || warnedRarity.has(rar)) return;
-  warnedRarity.add(rar);
-  console.warn('[bridge] 未知稀有度 "' + rar + '" 不在 affix.js RARITY_MODEL 里，引擎会按传奇处理');
+  if (!rar || AF.RARITY_MODEL[rar]) return;
+  warnOnce('rarity:' + rar, '[bridge] 未知稀有度 "' + rar + '" 不在 affix.js RARITY_MODEL 里，引擎会按传奇处理');
+}
+
+/* 传奇身份只存在于 gearBuild.slots[].leg（AGENTS.md 禁区 4），真源是 data.js 的 LEGENDARIES。
+   引擎遇到不认识的 leg 会静默跳过（engine.js _legIdentity → unknown-leg），桌面端只会看到
+   「这件传奇没效果」却没有任何线索。这里按真源留痕；职业/部位不符由引擎判定，不在这里重复。 */
+const LEG_BY_ID = {};
+(D.LEGENDARIES || []).forEach(L => { LEG_BY_ID[L.id] = L; });
+function warnUnknownLeg(leg) {
+  if (!leg || LEG_BY_ID[leg]) return;
+  warnOnce('leg:' + leg, '[bridge] 未知传奇 "' + leg + '" 不在 data.js LEGENDARIES 里，引擎不会认它（这件只按普通装备算）');
 }
 const DEFAULT_ELEMENT = { warrior: 'physical', sorcerer: 'fire', hunter: 'poison', monk: 'physical' };
 
@@ -117,6 +134,20 @@ const SKILL_ALIAS = {
 /* 客户端传上来的 gearBuild 是不可信输入（可能被手改过的构筑文件喂进来），
    这里只做「结构合法就放行」的浅校验：12 个槽位、每个槽位有 key/slot，
    main/secondary 必须是数字数组。数值本身由 affix.js 的公式决定，不做二次解释。 */
+/* 宝石形状跟着引擎走：每孔一个 { fam, lv } 或 null（engine.js gemsToMods 逐项 if (!gem) continue，
+   null 就是空格占位）。这里只清洗结构，不按 G.SLOT_CAP 截断——上限只在 engine.js 一处生效，
+   两处截断就是两个真源，将来改上限必定一边改一边忘。 */
+function sanitizeSockets(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.map(g => {
+    if (!g || typeof g !== 'object') return null;
+    const fam = typeof g.fam === 'string' ? g.fam : '';
+    const lv = Number(g.lv);
+    if (!fam || !isFinite(lv)) return null;
+    return { fam, lv };
+  });
+}
+
 function sanitizeGearBuild(raw) {
   if (!raw || typeof raw !== 'object' || !Array.isArray(raw.slots)) return null;
   if (raw.slots.length !== 12) return null;
@@ -128,13 +159,23 @@ function sanitizeGearBuild(raw) {
     if (!key || !isFinite(slot) || slot <= 0) return null;
     const nums = a => Array.isArray(a) ? a.map(Number).filter(x => isFinite(x)) : [];
     warnUnknownRarity(s.rarity);   // 旧存档里的 'magic' 会在这里被发现
+    // 卸下件：桌面端切装备通常只置 none，leg/gems 会留在原地，真源里这两个旗标同义
+    const none = !!(s.none || s.unequipped);
+    const leg = (typeof s.leg === 'string' && s.leg) ? s.leg : '';
+    if (leg) warnUnknownLeg(leg);
+    /* 卸下 = 整槽冻结：leg/gems 一律清掉。engine.js 的 deriveLegendaries 与 gemsToMods 都先看
+       none/unequipped，但「卸下后残留的传奇身份」不该走到 cfg 里——这里断掉，只有一个出口。 */
+    const gems = none ? [] : sanitizeSockets(s.gems);
     slots.push({
       key, slot,
       rarity: s.rarity || 'legendary',
       divineId: s.divineId || undefined,
       roll: isFinite(Number(s.roll)) ? Number(s.roll) : 1,
       main: nums(s.main),
-      secondary: nums(s.secondary)
+      secondary: nums(s.secondary),
+      none,
+      ...(leg && !none ? { leg } : {}),
+      ...(gems.length ? { gems } : {})
     });
   }
   return {
@@ -164,16 +205,42 @@ function buildCfg(p) {
   const panel = (o.gearPanel && typeof o.gearPanel === 'object') ? o.gearPanel : null;
   const built = panel ? { gearBuild: null }
     : (given ? { gearBuild: given } : AF.buildFullGear(ilvl, o.rarity || 'legendary', classKey, element, primaryType, 1));
+  /* 宝石：装备页把宝石存在 slots[].gems（每孔一个），引擎只认 cfg.gems 这个平铺表。
+     显式 o.gems 优先（调用方按槽位指定时以它为准），没被覆盖的槽位才用台账里的。
+     这里不替引擎删「未穿槽位」——engine.js gemsToMods 的 worn 判定是唯一出口。 */
+  const gems = {};
+  if (built.gearBuild) {
+    for (const sl of built.gearBuild.slots) {
+      if (sl.gems && sl.gems.length) gems[sl.slot] = sl.gems.slice();
+    }
+  }
+  if (o.gems && typeof o.gems === 'object') {
+    for (const k in o.gems) if (Array.isArray(o.gems[k])) gems[k] = o.gems[k];
+  }
+  /* 传奇：唯一真源是 gearBuild.slots[].leg，legendaries 只能是它的派生投影（AGENTS.md 禁区 4，
+     与 web / 求解器 / CLI 同一个派生点 Engine.deriveLegendaries）。旧版这里写死 []，
+     桌面端因此永远「没带传奇」。显式 legendaries 只在【没有 gearBuild】时保留
+     （存档面板通道 / 旧调用方）；两者同时给时以台账为准并留痕，绝不出现两个写入口。 */
+  const explicitLegs = Array.isArray(o.legendaries) ? o.legendaries.map(String).filter(Boolean) : null;
+  let legendaries;
+  if (built.gearBuild) {
+    legendaries = E.deriveLegendaries(built.gearBuild, classKey);
+    if (explicitLegs && explicitLegs.length) {
+      warnOnce('legs:both', '[bridge] 同时收到 legendaries 与 gearBuild：以装备台账 slots[].leg 为准，忽略显式 legendaries');
+    }
+  } else {
+    legendaries = explicitLegs || [];
+  }
   const cfg = {
     classKey, element, primaryType,
     // gearBuild 生效时 cfg.gear 只放「装备之外」的面板基数
     gear: Object.assign({}, E.BASE_GEAR, panel || {}),
     gearBuild: built.gearBuild,
-    gems: o.gems || null,
+    gems: Object.keys(gems).length ? gems : null,
     skills: o.skills || {}, talents: o.talents || {}, skillLevels: o.skillLevels || {},
     runes: o.runes || {},
     setId: null, setCount: 0,
-    legendaries: [],
+    legendaries,
     minionId: null, minionLevel: 10, minionReins: false, minionGear: 'none',
     brittleStacks: Number(o.brittleStacks) || 0,
     brittleZone: o.brittleZone || 'crit',
