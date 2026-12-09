@@ -3078,21 +3078,114 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     renderZones(r, { box: '#dmZoneTable', hint: '#dmZoneHint', note: '#dmNote', mode: 'cycle' });
   }
 
+  /* ------------------------------------------------------------ 单跳状态代价徽标（B2 / DESIGN §2.1 §2.2）
+     每个状态单独问引擎一次「这一位成立 vs 不成立」：其余 9 位、暴击判定、静电层数、
+     真气/近敌、技能全部保持当前值，只翻这一位。数字只来自 E.singleShot().hz.total，
+     这里没有系数表、也不乘任何覆盖率（单跳红线，AGENTS.md §五）。
+     缓存：同一份 cfg + 技能 + 档位下按 mask 缓存 hz.total。成对调用里重复的 mask 只算一次，
+     主计算那一发（当前 mask）直接复用 r.hz.total，所以一次冷渲染是 10 次单发而不是 20 次。 */
+  let hsCostCache = { sig: '', vals: new Map() };
+
+  function hitStateCostSig(c, skillId, o) {
+    try { return JSON.stringify([skillId, o.critHit, o.stacks, o.chi, o.near, c]); }
+    catch (e) { return ''; }
+  }
+
+  function hitStateCosts(c, skillId, o, on, base) {
+    let mask0 = 0;
+    HIT_STATE_IDS.forEach((k, i) => { if (on[k]) mask0 |= 1 << i; });
+    const sig = hitStateCostSig(c, skillId, o);
+    if (hsCostCache.sig !== sig) hsCostCache = { sig: sig, vals: new Map() };
+    const vals = hsCostCache.vals;
+    if (isFinite(base) && !vals.has(mask0)) vals.set(mask0, base);
+    const total = mask => {
+      if (vals.has(mask)) return vals.get(mask);
+      const states = {};
+      HIT_STATE_IDS.forEach((k, i) => { states[k] = ((mask >>> i) & 1) ? 1 : 0; });
+      const t = E.singleShot(c, skillId, {
+        states: states, critHit: o.critHit, stacks: o.stacks, chi: o.chi, near: o.near
+      }).hz.total;
+      if (vals.size > 240) vals.clear();
+      vals.set(mask, t);
+      return t;
+    };
+    const out = {};
+    HIT_STATE_IDS.forEach((k, i) => {
+      const bit = 1 << i, before = total(mask0 & ~bit), after = total((mask0 & ~bit) | bit);
+      out[k] = { pct: before > 0 ? (after / before - 1) * 100 : null, before: before, after: after };
+    });
+    return out;
+  }
+
+  function clearHitStateCosts() {
+    const box = $('#dmHitStates'); if (!box) return;
+    box.classList.add('costfail');
+    box.querySelectorAll('[data-hitcost]').forEach(n => {
+      n.textContent = ''; n.removeAttribute('title'); n.removeAttribute('aria-label');
+    });
+  }
+
+  function renderHitStateCosts(c, skillId, o, on, base) {
+    const box = $('#dmHitStates'); if (!box) return;
+    const nodes = box.querySelectorAll('[data-hitcost]');
+    if (!nodes.length) return;
+    let costs;
+    try { costs = hitStateCosts(c, skillId, o, on, base); }
+    catch (e) {
+      clearHitStateCosts();
+      console.warn('单跳状态徽标算不出，已整体隐藏（这一发的数字不受影响）：', e);
+      return;
+    }
+    box.classList.remove('costfail');
+    nodes.forEach(n => {
+      const k = n.dataset.hitcost, x = costs[k], label = HIT_STATE_LABEL[k] || k;
+      if (!x || x.pct == null) {
+        n.className = 'badge cost na';
+        n.textContent = '—';
+        n.title = label + '：基准为 0，算不出比率';
+        n.setAttribute('aria-label', n.title);
+        return;
+      }
+      const p = x.pct, checked = !!on[k];
+      const pair = '不成立 ' + fmt(x.before) + ' → 成立 ' + fmt(x.after) + '（' + fmtPct(p, 2) + '）';
+      if (p === 0) {
+        n.className = 'badge cost na';
+        n.textContent = '—';
+        n.title = label + '：这个状态对当前技能的这一发没有影响（引擎给的 Δ 正好是 0）';
+      } else if (Math.abs(p) < 0.05) {
+        n.className = 'badge cost zero';
+        n.textContent = '≈0';
+        n.title = label + '：' + pair + '，四舍五入不到 0.1%；' + (checked ? '当前已勾选' : '当前未勾选');
+      } else {
+        n.className = 'badge cost ' + (p > 0 ? 'up' : 'down');
+        n.textContent = (checked ? '已含 ' : '勾上 ') + fmtPct(p, 1);
+        n.title = label + '：' + (checked ? '当前已勾选，这一发已含它' : '当前未勾选，勾上才按这个数算')
+          + '；' + pair + '；其余状态按你当前勾选固定';
+      }
+      n.setAttribute('aria-label', n.title);
+    });
+  }
+
   function renderDamageSingle() {
     const c = cfg();
     const skillId = dmSkillId();
     /* 单跳口径只在引擎里实现一次（E.singleShot），本页只负责把结果排版。 */
+    const singleOpts = {
+      states: hitStates(),
+      critHit: (state.singleCrit != null && state.singleCrit >= 0) ? state.singleCrit : undefined,
+      stacks: state.singleStacks == null ? undefined : state.singleStacks,
+      chi: state.chi || 0,
+      near: state.near || 0,
+      triggers: state.triggers || {}
+    };
     let r;
     try {
-      r = E.singleShot(c, skillId, {
-        states: hitStates(),
-        critHit: (state.singleCrit != null && state.singleCrit >= 0) ? state.singleCrit : undefined,
-        stacks: state.singleStacks == null ? undefined : state.singleStacks,
-        chi: state.chi || 0,
-        near: state.near || 0,
-        triggers: state.triggers || {}
-      });
-    } catch (e) { showError('单跳口径', e); return; }
+      r = E.singleShot(c, skillId, singleOpts);
+    } catch (e) {
+      /* 主数字都算不出时，旁边那排徽标不能留着上一次技能的旧值。 */
+      clearHitStateCosts();
+      showError('单跳口径', e); return;
+    }
     const ab = r.ab, agg = r.agg, hz = r.hz, stacks = r.stacks, stConf = r.states, untouched = r.untouched;
     /* 状态横幅：放在大数字正上方，替用户回答「现在这个数是什么档」。
        勾选即视为确认（用户 2026-11-30 拍板），所以不再强制额外确认按钮，但必须一眼看出是全开还是已按实际勾选。 */
@@ -3140,6 +3233,8 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         命中瞬间成立的状态：${hitStateNames()}；其余状态一律按 0 计，不摊任何覆盖率。
         静电 ${stacks} 层 × 10%/层（线性加算），静电 × 易伤相乘（已定论）。
       </div>`;
+    /* 徽标放最后：先让「这一发」出来，再算 10 个状态各值多少（B2）。 */
+    renderHitStateCosts(c, skillId, singleOpts, singleOpts.states, hz.total);
   }
 
   function renderDamagePerHit() {

@@ -501,6 +501,24 @@ select option{background:#12100d}
 .badge.warn{color:#d9a05a;border-color:#5a4324}
 .badge.good{color:#8fb28f;border-color:#38513a}
 .badge.me{color:#a9a2d6;border-color:#453f63}
+/* B2 · 单跳状态代价徽标（DESIGN.md §2.1 §2.2 §2.5）
+   数字只来自 engine.singleShot 的成对调用，没有任何系数表；徽标的含义是
+   「这个状态成立时，这一发比它不成立时多打 x%」，与当前勾没勾无关。
+   未勾写「勾上」（假设），已勾写「已含」（已然），两种前缀不许互相替代。 */
+.badge.cost{min-width:48px;text-align:right;font-variant-numeric:tabular-nums;letter-spacing:.3px;white-space:nowrap}
+.badge.cost.up{color:var(--green)}
+.badge.cost.down{color:var(--red)}
+.badge.cost.zero,.badge.cost.na{color:var(--dim)}
+/* 10 个状态改成「名字 · 勾选 · 徽标」一行一项：面板只有一列宽，
+   原先把 checkbox 拉满整行会让 10 行占掉 600px 且看不出谁值钱。 */
+#dmHitStates{grid-template-columns:1fr!important;gap:5px 0}
+#dmHitStates>.fitem{grid-column:auto!important;display:grid;grid-template-columns:minmax(0,1fr) 15px max-content;
+  align-items:center;column-gap:10px;min-height:24px;font-size:11.5px}
+#dmHitStates>.fitem>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#dmHitStates>.fitem>input[type=checkbox]{width:15px;height:15px;padding:0;margin:0;background:none;border:0;accent-color:var(--gold)}
+#dmHitStates.costfail>.fitem>.badge.cost{visibility:hidden}
+@media(max-width:760px){#dmHitStates>.fitem{column-gap:6px}}
+
 .redline{border:1px solid #6a3527;background:rgba(210,75,52,.07);color:#e8b9a6;padding:9px 12px;font-size:11.5px;line-height:1.7}
 .bigresult{display:flex;align-items:baseline;gap:12px;padding:6px 0 14px;border-bottom:1px solid var(--line);margin-bottom:12px}
 .bigresult .v{font-size:38px;line-height:1;color:var(--gold2);font-family:var(--num,"DIN Alternate",Georgia,serif)}
@@ -2075,18 +2093,19 @@ tr:hover td{background:rgba(201,162,77,.045)}
               <div class="grouphead" style="margin-top:12px">单跳状态确认 <span class="badge single">命中瞬间 0/1</span></div>
               <div class="note" style="margin:5px 0 8px;font-size:10.5px">逐项确认<b>这一发命中瞬间目标是否真的处于该状态</b>：勾选=成立，不勾=不成立。这里<b>没有覆盖率</b>，不要用场景页的百分比替代；静电与脆裂填实际层数。</div>
               <div class="fgrid narrow" id="dmHitStates">
-                <label class="fitem"><span>易伤（×1.3）</span><input type="checkbox" id="hsVuln" checked></label>
-                <label class="fitem"><span>精英 / Boss</span><input type="checkbox" id="hsElite" checked></label>
-                <label class="fitem"><span>健康段</span><input type="checkbox" id="hsHealthy" checked></label>
-                <label class="fitem"><span>受伤段</span><input type="checkbox" id="hsInjured" checked></label>
-                <label class="fitem"><span>减速</span><input type="checkbox" id="hsSlow" checked></label>
-                <label class="fitem"><span>定身</span><input type="checkbox" id="hsImmob" checked></label>
-                <label class="fitem"><span>远处</span><input type="checkbox" id="hsDistant" checked></label>
-                <label class="fitem"><span>流血</span><input type="checkbox" id="hsBleed" checked></label>
-                <label class="fitem"><span>中毒</span><input type="checkbox" id="hsPoison" checked></label>
-                <label class="fitem"><span>燃烧</span><input type="checkbox" id="hsBurn" checked></label>
+                <label class="fitem"><span>易伤（×1.3）</span><input type="checkbox" id="hsVuln" checked><span class="badge cost na" data-hitcost="vulnerable">—</span></label>
+                <label class="fitem"><span>精英 / Boss</span><input type="checkbox" id="hsElite" checked><span class="badge cost na" data-hitcost="elite">—</span></label>
+                <label class="fitem"><span>健康段</span><input type="checkbox" id="hsHealthy" checked><span class="badge cost na" data-hitcost="healthy">—</span></label>
+                <label class="fitem"><span>受伤段</span><input type="checkbox" id="hsInjured" checked><span class="badge cost na" data-hitcost="injured">—</span></label>
+                <label class="fitem"><span>减速</span><input type="checkbox" id="hsSlow" checked><span class="badge cost na" data-hitcost="slowed">—</span></label>
+                <label class="fitem"><span>定身</span><input type="checkbox" id="hsImmob" checked><span class="badge cost na" data-hitcost="immobilized">—</span></label>
+                <label class="fitem"><span>远处</span><input type="checkbox" id="hsDistant" checked><span class="badge cost na" data-hitcost="distant">—</span></label>
+                <label class="fitem"><span>流血</span><input type="checkbox" id="hsBleed" checked><span class="badge cost na" data-hitcost="bleeding">—</span></label>
+                <label class="fitem"><span>中毒</span><input type="checkbox" id="hsPoison" checked><span class="badge cost na" data-hitcost="poisoned">—</span></label>
+                <label class="fitem"><span>燃烧</span><input type="checkbox" id="hsBurn" checked><span class="badge cost na" data-hitcost="burning">—</span></label>
               </div>
               <div class="note" style="margin-top:8px;font-size:10.5px">脆裂层数与归属见下方「目标状态 · 脆裂」；静电层数见上方。<b>默认全勾只是上限参照</b>，实战请按当时情况取消不成立的状态。</div>
+              <div class="note" style="margin-top:6px;font-size:10.5px">每个状态右侧的徽标 = <b>这个状态成立时，这一发比它不成立时多打多少</b>。只翻这一位，其余状态按你当前勾选固定；数字来自引擎的成对单跳计算，不乘任何覆盖率。未勾写作「勾上」（假设），已勾写作「已含」（已然），<b>两者不可相加</b>；「—」= 这个状态对当前技能的这一发没有影响。</div>
               <div id="dmTriggers" style="display:none;margin-top:10px">
                 <div class="grouphead">这一次触发了什么 <span class="badge single">概率取 0/1，不乘覆盖率</span></div>
                 <div class="note" style="margin:5px 0 8px;font-size:10.5px">只在你身上真有这件传奇、且当前技能对得上时才出现。勾上=这一次确实触发（按你在游戏里看到的），额外伤害单独列出，<b>不并入「这一发」</b>。</div>
@@ -11570,21 +11589,114 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     renderZones(r, { box: '#dmZoneTable', hint: '#dmZoneHint', note: '#dmNote', mode: 'cycle' });
   }
 
+  /* ------------------------------------------------------------ 单跳状态代价徽标（B2 / DESIGN §2.1 §2.2）
+     每个状态单独问引擎一次「这一位成立 vs 不成立」：其余 9 位、暴击判定、静电层数、
+     真气/近敌、技能全部保持当前值，只翻这一位。数字只来自 E.singleShot().hz.total，
+     这里没有系数表、也不乘任何覆盖率（单跳红线，AGENTS.md §五）。
+     缓存：同一份 cfg + 技能 + 档位下按 mask 缓存 hz.total。成对调用里重复的 mask 只算一次，
+     主计算那一发（当前 mask）直接复用 r.hz.total，所以一次冷渲染是 10 次单发而不是 20 次。 */
+  let hsCostCache = { sig: '', vals: new Map() };
+
+  function hitStateCostSig(c, skillId, o) {
+    try { return JSON.stringify([skillId, o.critHit, o.stacks, o.chi, o.near, c]); }
+    catch (e) { return ''; }
+  }
+
+  function hitStateCosts(c, skillId, o, on, base) {
+    let mask0 = 0;
+    HIT_STATE_IDS.forEach((k, i) => { if (on[k]) mask0 |= 1 << i; });
+    const sig = hitStateCostSig(c, skillId, o);
+    if (hsCostCache.sig !== sig) hsCostCache = { sig: sig, vals: new Map() };
+    const vals = hsCostCache.vals;
+    if (isFinite(base) && !vals.has(mask0)) vals.set(mask0, base);
+    const total = mask => {
+      if (vals.has(mask)) return vals.get(mask);
+      const states = {};
+      HIT_STATE_IDS.forEach((k, i) => { states[k] = ((mask >>> i) & 1) ? 1 : 0; });
+      const t = E.singleShot(c, skillId, {
+        states: states, critHit: o.critHit, stacks: o.stacks, chi: o.chi, near: o.near
+      }).hz.total;
+      if (vals.size > 240) vals.clear();
+      vals.set(mask, t);
+      return t;
+    };
+    const out = {};
+    HIT_STATE_IDS.forEach((k, i) => {
+      const bit = 1 << i, before = total(mask0 & ~bit), after = total((mask0 & ~bit) | bit);
+      out[k] = { pct: before > 0 ? (after / before - 1) * 100 : null, before: before, after: after };
+    });
+    return out;
+  }
+
+  function clearHitStateCosts() {
+    const box = $('#dmHitStates'); if (!box) return;
+    box.classList.add('costfail');
+    box.querySelectorAll('[data-hitcost]').forEach(n => {
+      n.textContent = ''; n.removeAttribute('title'); n.removeAttribute('aria-label');
+    });
+  }
+
+  function renderHitStateCosts(c, skillId, o, on, base) {
+    const box = $('#dmHitStates'); if (!box) return;
+    const nodes = box.querySelectorAll('[data-hitcost]');
+    if (!nodes.length) return;
+    let costs;
+    try { costs = hitStateCosts(c, skillId, o, on, base); }
+    catch (e) {
+      clearHitStateCosts();
+      console.warn('单跳状态徽标算不出，已整体隐藏（这一发的数字不受影响）：', e);
+      return;
+    }
+    box.classList.remove('costfail');
+    nodes.forEach(n => {
+      const k = n.dataset.hitcost, x = costs[k], label = HIT_STATE_LABEL[k] || k;
+      if (!x || x.pct == null) {
+        n.className = 'badge cost na';
+        n.textContent = '—';
+        n.title = label + '：基准为 0，算不出比率';
+        n.setAttribute('aria-label', n.title);
+        return;
+      }
+      const p = x.pct, checked = !!on[k];
+      const pair = '不成立 ' + fmt(x.before) + ' → 成立 ' + fmt(x.after) + '（' + fmtPct(p, 2) + '）';
+      if (p === 0) {
+        n.className = 'badge cost na';
+        n.textContent = '—';
+        n.title = label + '：这个状态对当前技能的这一发没有影响（引擎给的 Δ 正好是 0）';
+      } else if (Math.abs(p) < 0.05) {
+        n.className = 'badge cost zero';
+        n.textContent = '≈0';
+        n.title = label + '：' + pair + '，四舍五入不到 0.1%；' + (checked ? '当前已勾选' : '当前未勾选');
+      } else {
+        n.className = 'badge cost ' + (p > 0 ? 'up' : 'down');
+        n.textContent = (checked ? '已含 ' : '勾上 ') + fmtPct(p, 1);
+        n.title = label + '：' + (checked ? '当前已勾选，这一发已含它' : '当前未勾选，勾上才按这个数算')
+          + '；' + pair + '；其余状态按你当前勾选固定';
+      }
+      n.setAttribute('aria-label', n.title);
+    });
+  }
+
   function renderDamageSingle() {
     const c = cfg();
     const skillId = dmSkillId();
     /* 单跳口径只在引擎里实现一次（E.singleShot），本页只负责把结果排版。 */
+    const singleOpts = {
+      states: hitStates(),
+      critHit: (state.singleCrit != null && state.singleCrit >= 0) ? state.singleCrit : undefined,
+      stacks: state.singleStacks == null ? undefined : state.singleStacks,
+      chi: state.chi || 0,
+      near: state.near || 0,
+      triggers: state.triggers || {}
+    };
     let r;
     try {
-      r = E.singleShot(c, skillId, {
-        states: hitStates(),
-        critHit: (state.singleCrit != null && state.singleCrit >= 0) ? state.singleCrit : undefined,
-        stacks: state.singleStacks == null ? undefined : state.singleStacks,
-        chi: state.chi || 0,
-        near: state.near || 0,
-        triggers: state.triggers || {}
-      });
-    } catch (e) { showError('单跳口径', e); return; }
+      r = E.singleShot(c, skillId, singleOpts);
+    } catch (e) {
+      /* 主数字都算不出时，旁边那排徽标不能留着上一次技能的旧值。 */
+      clearHitStateCosts();
+      showError('单跳口径', e); return;
+    }
     const ab = r.ab, agg = r.agg, hz = r.hz, stacks = r.stacks, stConf = r.states, untouched = r.untouched;
     /* 状态横幅：放在大数字正上方，替用户回答「现在这个数是什么档」。
        勾选即视为确认（用户 2026-11-30 拍板），所以不再强制额外确认按钮，但必须一眼看出是全开还是已按实际勾选。 */
@@ -11632,6 +11744,8 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         命中瞬间成立的状态：${hitStateNames()}；其余状态一律按 0 计，不摊任何覆盖率。
         静电 ${stacks} 层 × 10%/层（线性加算），静电 × 易伤相乘（已定论）。
       </div>`;
+    /* 徽标放最后：先让「这一发」出来，再算 10 个状态各值多少（B2）。 */
+    renderHitStateCosts(c, skillId, singleOpts, singleOpts.states, hz.total);
   }
 
   function renderDamagePerHit() {
