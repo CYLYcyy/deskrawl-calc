@@ -40,6 +40,11 @@ public partial class SingleShotView : UserControl
     private bool _ready;
     private int _seq;
 
+    /* 状态徽标：状态 key → 勾选框右边那个「已含 +x%」。数字一个都不在这里算，
+       全部来自 bridge 的 singleShotStateCosts（引擎唯一实现），这里只按文案规则上色。
+       没有它就等于桌面端自己再拼一遍 20 次单跳，那就是第二份口径（AGENTS.md §六.2 禁区）。 */
+    private readonly Dictionary<string, TextBlock> _costBadges = new();
+
     public SingleShotView(LabSession session)
     {
         _s = session;
@@ -181,21 +186,42 @@ public partial class SingleShotView : UserControl
     private void BuildStateChips()
     {
         StateWrap.Children.Clear();
+        _costBadges.Clear();
         foreach (var key in _s.Meta.StateKeys)
         {
+            // 勾选框内容 = 状态名 + 代价徽标。徽标跟着勾选框走，位置才不会跳。
+            var badge = new TextBlock
+            {
+                Style = (Style)FindResource("CostBadge"),
+                Text = "—",
+                ToolTip = "代价：等这一发算出来"
+            };
+            var row = new StackPanel { Orientation = Orientation.Horizontal };
+            row.Children.Add(new TextBlock
+            {
+                Text = LabelOf(key),
+                VerticalAlignment = VerticalAlignment.Center
+            });
+            row.Children.Add(badge);
+
             var cb = new CheckBox
             {
-                Content = StateLabels.TryGetValue(key, out var label) ? label : key,
+                Content = row,
                 Style = (Style)FindResource("StateChip"),
                 IsChecked = _s.States.TryGetValue(key, out var on) ? on : true,
                 Tag = key
             };
             var k = key;
+            // Content 换成 StackPanel 后勾选框自己没有可读名字了（读屏读到空），显式补上
+            System.Windows.Automation.AutomationProperties.SetName(cb, LabelOf(key));
             cb.Checked += (_, _) => { _s.States[k] = true; Recalc(); };
             cb.Unchecked += (_, _) => { _s.States[k] = false; Recalc(); };
+            _costBadges[key] = badge;
             StateWrap.Children.Add(cb);
         }
     }
+
+    private static string LabelOf(string key) => StateLabels.TryGetValue(key, out var label) ? label : key;
 
     private void WireEvents()
     {
@@ -304,20 +330,156 @@ public partial class SingleShotView : UserControl
 
     private async void Recalc()
     {
-        if (_skillId.Length == 0) return;
+        if (_skillId.Length == 0) { RenderEmpty(); return; }
         var my = ++_seq;
+        SetBusy(true);
         try
         {
             var r = await _s.CalcAsync(_skillId);
             if (my != _seq) return;            // 有更新的请求在飞，丢掉旧结果
             Render(r);
+            await LoadStateCostsAsync(my);     // 一次 RPC 拿全表，绝不在这里自己相除
         }
         catch (Exception ex)
         {
+            if (my != _seq) return;
             BigNumber.Text = "—";
             ConfText.Text = "计算失败：" + ex.Message;
+            ClearCostBadges("这一项算不出：" + ex.Message);
+        }
+        finally
+        {
+            if (my == _seq) SetBusy(false);
         }
     }
+
+    /// <summary>忙态：按钮全禁用 + 大数字位置放占位文案（不是留着上一次的数冒充新结果）。</summary>
+    private void SetBusy(bool busy)
+    {
+        foreach (var b in ActionButtons()) b.IsEnabled = !busy;
+        if (busy) BigNumber.Text = "计算中…";
+    }
+
+    private IEnumerable<Button> ActionButtons()
+    {
+        yield return ImportBtn;
+        yield return CalibrateBtn;
+        yield return SaveBuildBtn;
+        yield return LoadBuildBtn;
+        yield return DelBuildBtn;
+    }
+
+    /// <summary>空态：没技能 / 算不出来时给一句人话，不留白屏也不留上一次的旧数。</summary>
+    private void RenderEmpty()
+    {
+        BigNumber.Text = "—";
+        BigUnit.Text = "这一发";
+        SkillName.Text = "";
+        Badge.Text = "未选技能";   // 空态不能挂「上限参照」：那是对某个数的声明，这里没有数
+        Badge.Foreground = (System.Windows.Media.Brush)FindResource("warn");
+        ConfText.Text = _skills.Count == 0
+            ? "这个职业没有可计算的技能：换一个职业，或者先从存档导入一份构筑。"
+            : "先选一个技能，才能算这一发，也才能算每位状态的代价。";
+        MetaHits.Text = "";
+        MetaPct.Text = "";
+        MetaStacks.Text = "";
+        MetaDot.Text = "";
+        ZoneList.ItemsSource = null;
+        PanelWrap.Children.Clear();
+        TriggerBox.Children.Clear();
+        TriggerCard.Visibility = Visibility.Collapsed;
+        ClearCostBadges("先选一个技能");
+        SetBusy(false);
+    }
+
+    /// <summary>
+    /// 一次 RPC 取全部 10 位的代价（bridge → Engine.singleShotStateCosts）。
+    /// 失败只影响徽标：主数字是另一条通道算出来的，不许因为徽标失败就清空它。
+    /// </summary>
+    private async Task LoadStateCostsAsync(int my)
+    {
+        StateCostsDto? dto = null;
+        string? err = null;
+        try
+        {
+            var p = _s.ToParams();
+            p["skillId"] = _skillId;
+            var el = await _s.Core.CallAsync("singleShotStateCosts", p);
+            dto = Json.To<StateCostsDto>(el);
+        }
+        catch (Exception ex)
+        {
+            err = ex.Message;
+        }
+        if (my != _seq) return;
+        RenderStateCosts(dto, err);
+    }
+
+    private void RenderStateCosts(StateCostsDto? dto, string? err)
+    {
+        if (dto == null || !dto.Ok)
+        {
+            ClearCostBadges(dto?.Message ?? err ?? "引擎没有给出这一发的状态代价");
+            return;
+        }
+
+        foreach (var kv in _costBadges)
+        {
+            var key = kv.Key;
+            var badge = kv.Value;
+            var on = _s.States.TryGetValue(key, out var v) ? v : true;
+            var label = LabelOf(key);
+
+            StateCostDto? c = null;
+            if (dto.Costs != null && dto.Costs.TryGetValue(key, out var hit)) c = hit;
+
+            if (c == null || c.Pct == null)
+            {
+                badge.Text = "—";
+                badge.Foreground = (System.Windows.Media.Brush)FindResource("text-muted");
+                badge.ToolTip = label + "：基准为 0，算不出比率";
+                continue;
+            }
+
+            var p = c.Pct.Value;
+            var pair = "不成立 " + Fmt(c.Before ?? 0) + " → 成立 " + Fmt(c.After ?? 0) + "（" + FmtPct(p, 2) + "）";
+
+            if (p == 0)
+            {
+                badge.Text = "—";
+                badge.Foreground = (System.Windows.Media.Brush)FindResource("text-muted");
+                badge.ToolTip = label + "：这个状态对当前技能的这一发没有影响（引擎给的 Δ 正好是 0）";
+            }
+            else if (Math.Abs(p) < 0.05)
+            {
+                badge.Text = "≈0";
+                badge.Foreground = (System.Windows.Media.Brush)FindResource("text-muted");
+                badge.ToolTip = label + "：" + pair + "，四舍五入不到 0.1%；" + (on ? "当前已勾选" : "当前未勾选");
+            }
+            else
+            {
+                badge.Text = (on ? "已含 " : "勾上 ") + FmtPct(p, 1);
+                // 负值本该是 danger；App.xaml 没有这个笔刷，先用 warn（token 缺口，不写 hex）。
+                badge.Foreground = (System.Windows.Media.Brush)FindResource(p > 0 ? "success" : "warn");
+                badge.ToolTip = label + "：" + (on ? "当前已勾选，这一发已含它" : "当前未勾选，勾上才按这个数算")
+                    + "；" + pair + "；其余状态按你当前勾选固定";
+            }
+        }
+    }
+
+    private void ClearCostBadges(string reason)
+    {
+        foreach (var kv in _costBadges)
+        {
+            kv.Value.Text = "—";
+            kv.Value.Foreground = (System.Windows.Media.Brush)FindResource("text-muted");
+            kv.Value.ToolTip = LabelOf(kv.Key) + "：" + reason;
+        }
+    }
+
+    /// <summary>与 web 的 fmtPct 同形：带符号、固定小数位、% 结尾。</summary>
+    private static string FmtPct(double v, int digits) =>
+        (v >= 0 ? "+" : "") + v.ToString("F" + digits, CultureInfo.InvariantCulture) + "%";
 
     private static string Fmt(double n)
     {
@@ -534,5 +696,24 @@ public partial class SingleShotView : UserControl
         {
             CalibrateBtn.IsEnabled = true;
         }
+    }
+
+    /* bridge 的 singleShotStateCosts 返回结构。只读展示：pct 是引擎给的比率，
+       before/after 是引擎给的两个绝对值；桌面上没有任何一处用它再算一次。 */
+    private sealed class StateCostsDto
+    {
+        public bool Ok { get; set; }
+        public string? Reason { get; set; }
+        public string? Message { get; set; }
+        public double? Base { get; set; }
+        public Dictionary<string, StateCostDto>? Costs { get; set; }
+    }
+
+    private sealed class StateCostDto
+    {
+        public double? Pct { get; set; }
+        public double? Before { get; set; }
+        public double? After { get; set; }
+        public bool On { get; set; }
     }
 }

@@ -1750,6 +1750,63 @@ window.Engine = (function () {
     }, prep);
   }
 
+  /* 单跳「这一位值多少」：把当前 10 位对敌状态里的某一位翻成相反值，
+     用 singleShot().hz.total 的比值回答「勾上它值多少」。
+     其余 9 位、暴击判定、静电层数、真气/近敌、技能、装备全部取当前值，只翻这一位；
+     不乘任何覆盖率、不走系数表（单跳红线，AGENTS.md §五）。
+     这是 web 徽标与桌面徽标的唯一实现：界面不许自己拼 mask、自己相除（AGENTS.md §六.2）。
+     纯函数、无缓存：缓存是 UI 事务，引擎保持可重复调用。 */
+  function singleShotStateCosts(cfg, skillId, opts) {
+    const o = opts || {};
+    const given = o.states || {};
+    const keys = STATE_KEYS;
+    /* 缺省与 _singlePrepare 同口径：没给的位按「成立」算，所以只有显式 0/false 才是关 */
+    const on = {};
+    keys.forEach(k => { on[k] = (k in given) ? !!given[k] : true; });
+
+    let baseMask = 0;
+    keys.forEach((k, i) => { if (on[k]) baseMask |= 1 << i; });
+
+    const totalOf = mask => {
+      const states = {};
+      keys.forEach((k, i) => { states[k] = ((mask >>> i) & 1) ? 1 : 0; });
+      return singleShot(cfg, skillId, {
+        states: states, critHit: o.critHit, stacks: o.stacks, chi: o.chi, near: o.near
+      }).hz.total;
+    };
+
+    let baseTotal;
+    try {
+      baseTotal = totalOf(baseMask);
+    } catch (e) {
+      /* 不抛裸 Error 给 UI：算不出就整表返回可展示的原因（DESIGN §2.4） */
+      const dead = {};
+      keys.forEach(k => { dead[k] = { pct: null, before: null, after: null, on: on[k] }; });
+      return {
+        ok: false, reason: 'engine-error', message: String((e && e.message) || e),
+        skillId: skillId, states: on, base: null, costs: dead
+      };
+    }
+
+    const costs = {};
+    const seen = {};   /* 同一个 mask 只算一次：全开或全关时 20 次会塌成 11 个 mask */
+    const cached = mask => {
+      if (!(mask in seen)) seen[mask] = totalOf(mask);
+      return seen[mask];
+    };
+    seen[baseMask] = baseTotal;   /* 基准那一发就是主计算同口径，不必再算一遍 */
+    keys.forEach((k, i) => {
+      const bit = 1 << i;
+      const before = cached(baseMask & ~bit);
+      const after = cached((baseMask & ~bit) | bit);
+      costs[k] = {
+        pct: before > 0 ? (after / before - 1) * 100 : null,
+        before: before, after: after, on: on[k]
+      };
+    });
+    return { ok: true, skillId: skillId, states: on, base: baseTotal, costs: costs };
+  }
+
   /* 同一套状态口径跑遍该职业全部技能（「全技能单发」表用；只做一次 aggregate） */
   function singleShotAll(cfg, opts) {
     const o = opts || {};
@@ -1964,5 +2021,5 @@ window.Engine = (function () {
     };
   }
 
-  return { GEAR_PRESETS, BASE_GEAR, FLEX_SLOTS, MECHANICS: MED, STATE_KEYS, makeStateView, aggregate, simulate, perHitTable, singleShot, singleShotAll, skillList, rankAffixes, autoTalents, solveGems, hitDamage, hitZones, zoneSet, takenMultiplier, findAb, dotTick, deriveLegendaries, gearIssues };
+  return { GEAR_PRESETS, BASE_GEAR, FLEX_SLOTS, MECHANICS: MED, STATE_KEYS, makeStateView, aggregate, simulate, perHitTable, singleShot, singleShotAll, singleShotStateCosts, skillList, rankAffixes, autoTalents, solveGems, hitDamage, hitZones, zoneSet, takenMultiplier, findAb, dotTick, deriveLegendaries, gearIssues };
 })();

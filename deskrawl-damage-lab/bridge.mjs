@@ -746,6 +746,37 @@ const METHODS = {
     };
   },
 
+  /** 只读：单跳「这一位值多少」。算数唯一实现是 Engine.singleShotStateCosts，这里只搬参数。
+      两种入参：{ cfg, skillId, opts? } —— 直接把网页同一个 cfg 对象喂给引擎（B3 对拍用）；
+      或者桌面端那套扁平参数（buildCfg 组装 + 平铺 states/critHit/stacks/chi/near）。
+      结果原样返回（ok/costs/base），不加工、不缓存：缓存是 UI 事务。 */
+  singleShotStateCosts(p) {
+    const o = p || {};
+    const cfg = (o.cfg && typeof o.cfg === 'object') ? o.cfg : buildCfg(o);
+    const cls = (cfg && cfg.classKey) || o.classKey || 'warrior';
+    const skills = E.skillList(cls);
+    const skillId = (o.skillId == null || o.skillId === '') ? (skills[0] && skills[0].id) : o.skillId;
+    /* 给了技能就必须真的属于当前职业：静默换成第一个会「选了 A 却看到 B 的代价」，
+       桌面端切职业时缓存里的旧 id 正好会踩到这一脚。 */
+    if (o.skillId != null && o.skillId !== '' && !skills.some(s => s.id === o.skillId)) {
+      const dead = {};
+      for (const k of E.STATE_KEYS) dead[k] = { pct: null, before: null, after: null, on: true };
+      return {
+        ok: false, reason: 'no-skill', skillId: String(o.skillId), states: {}, base: null, costs: dead,
+        message: '这个技能不属于当前职业（' + cls + '），先重选一个技能再看这一发的代价'
+      };
+    }
+    if (!skillId) throw new Error('该职业没有可用技能');
+    const src = (o.opts && typeof o.opts === 'object') ? o.opts : o;
+    return E.singleShotStateCosts(cfg, skillId, {
+      states: src.states || undefined,
+      critHit: (src.critHit === 0 || src.critHit === 1) ? src.critHit : undefined,
+      stacks: (src.stacks == null || src.stacks === '') ? undefined : Number(src.stacks),
+      chi: (src.chi == null || src.chi === '') ? undefined : Number(src.chi),
+      near: (src.near == null || src.near === '') ? undefined : Number(src.near)
+    });
+  },
+
   ping() { return { pong: Date.now() }; }
 };
 

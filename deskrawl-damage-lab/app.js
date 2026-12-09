@@ -3079,42 +3079,33 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
   }
 
   /* ------------------------------------------------------------ 单跳状态代价徽标（B2 / DESIGN §2.1 §2.2）
-     每个状态单独问引擎一次「这一位成立 vs 不成立」：其余 9 位、暴击判定、静电层数、
-     真气/近敌、技能全部保持当前值，只翻这一位。数字只来自 E.singleShot().hz.total，
-     这里没有系数表、也不乘任何覆盖率（单跳红线，AGENTS.md §五）。
-     缓存：同一份 cfg + 技能 + 档位下按 mask 缓存 hz.total。成对调用里重复的 mask 只算一次，
-     主计算那一发（当前 mask）直接复用 r.hz.total，所以一次冷渲染是 10 次单发而不是 20 次。 */
-  let hsCostCache = { sig: '', vals: new Map() };
+     「这一位值多少」的算数只在引擎里有一份：Engine.singleShotStateCosts 翻这一位、
+     用 singleShot().hz.total 相除；其余 9 位、暴击判定、静电层数、真气/近敌、技能全取当前值。
+     不乘任何覆盖率、不走系数表（单跳红线，AGENTS.md §五）。这里只剩缓存 + 渲染：
+     缓存是 UI 事务，引擎保持纯函数；同一份口径不许在界面里再实现一遍（AGENTS.md §六.2）。 */
+  let hsCostCache = { sig: '', table: null };
 
-  function hitStateCostSig(c, skillId, o) {
-    try { return JSON.stringify([skillId, o.critHit, o.stacks, o.chi, o.near, c]); }
+  function hitStateCostSig(c, skillId, o, on) {
+    try { return JSON.stringify([skillId, o.critHit, o.stacks, o.chi, o.near, on, c]); }
     catch (e) { return ''; }
   }
 
+  /* 返回引擎原样的 {ok, costs:{k:{pct,before,after,on}}, base, reason?}。
+     算不出（ok:false）时把原因抛给渲染层，由它整体隐藏徽标并 console.warn——
+     界面不许自己拿 before 再除一次，也不许拿主数字当基准（基准是引擎算的）。
+     base 参数保留只为调用点签名不变：以前拿它当「当前 mask 的 total」用，现在引擎自己算，
+     界面传进来的数一条都不参与运算。 */
   function hitStateCosts(c, skillId, o, on, base) {
-    let mask0 = 0;
-    HIT_STATE_IDS.forEach((k, i) => { if (on[k]) mask0 |= 1 << i; });
-    const sig = hitStateCostSig(c, skillId, o);
-    if (hsCostCache.sig !== sig) hsCostCache = { sig: sig, vals: new Map() };
-    const vals = hsCostCache.vals;
-    if (isFinite(base) && !vals.has(mask0)) vals.set(mask0, base);
-    const total = mask => {
-      if (vals.has(mask)) return vals.get(mask);
-      const states = {};
-      HIT_STATE_IDS.forEach((k, i) => { states[k] = ((mask >>> i) & 1) ? 1 : 0; });
-      const t = E.singleShot(c, skillId, {
-        states: states, critHit: o.critHit, stacks: o.stacks, chi: o.chi, near: o.near
-      }).hz.total;
-      if (vals.size > 240) vals.clear();
-      vals.set(mask, t);
-      return t;
-    };
-    const out = {};
-    HIT_STATE_IDS.forEach((k, i) => {
-      const bit = 1 << i, before = total(mask0 & ~bit), after = total((mask0 & ~bit) | bit);
-      out[k] = { pct: before > 0 ? (after / before - 1) * 100 : null, before: before, after: after };
-    });
-    return out;
+    const sig = hitStateCostSig(c, skillId, o, on);
+    if (hsCostCache.sig !== sig) hsCostCache = { sig: sig, table: null };
+    if (!hsCostCache.table) {
+      const t = E.singleShotStateCosts(c, skillId, {
+        states: on, critHit: o.critHit, stacks: o.stacks, chi: o.chi, near: o.near
+      });
+      if (!t || t.ok !== true) throw new Error((t && (t.message || t.reason)) || '引擎没有返回状态代价');
+      hsCostCache.table = t.costs;
+    }
+    return hsCostCache.table;
   }
 
   function clearHitStateCosts() {

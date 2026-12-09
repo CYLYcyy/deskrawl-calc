@@ -48,6 +48,17 @@
         </Setter.Value>
       </Setter>
     </Style>
+    <!-- 状态代价徽标：只显示引擎给的 Δ，颜色按符号分。没有 danger 笔刷（App.xaml 只迁了 15 个），
+         负值先用 warn —— 这是 token 缺口，别在这里写 hex。 -->
+    <Style x:Key="CostBadge" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{StaticResource text-muted}"/>
+      <Setter Property="FontFamily" Value="Consolas, Microsoft YaHei UI"/>
+      <Setter Property="FontSize" Value="11"/>
+      <Setter Property="MinWidth" Value="48"/>
+      <Setter Property="Margin" Value="6,0,0,0"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Text" Value="—"/>
+    </Style>
   </UserControl.Resources>
 
   <Grid Margin="20,18,20,16">
@@ -124,7 +135,7 @@
         <StackPanel>
           <Border Style="{StaticResource Card}">
             <StackPanel>
-              <TextBlock Style="{StaticResource Cap}" Text="技能（本职业全部 14 个，可滚动）"/>
+              <TextBlock Style="{StaticResource Cap}" Text="技能（本职业全部，可滚动）"/>
               <ListBox x:Name="SkillList" Background="Transparent" BorderThickness="0"
                        ItemContainerStyle="{StaticResource SkillItem}"
                        ScrollViewer.HorizontalScrollBarVisibility="Disabled"
@@ -149,8 +160,10 @@
           <Border Style="{StaticResource Card}" Margin="0,12,0,0">
             <StackPanel>
               <TextBlock Text="这一发的状态" FontSize="13" FontWeight="SemiBold"/>
-              <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,4,0,8"
+              <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,4,0,0"
                          Text="全部取命中瞬间的 0/1，勾上 = 你确认这一刻成立。"/>
+              <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,2,0,8"
+                         Text="右边那个数 = 只把这一位从不成立翻成成立，这一发会变多少；其余 9 位、暴击、静电都按你当前的选择固定。"/>
               <WrapPanel x:Name="StateWrap"/>
 
               <Border Background="{StaticResource surface-2}" CornerRadius="6" Padding="10" Margin="0,4,0,0">
