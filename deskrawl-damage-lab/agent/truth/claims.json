@@ -536,7 +536,7 @@
    "area": "桌面端",
    "claim": "执行层的数字必须来自引擎，UI 不许有公式",
    "ours": "单跳/全技能/装备/天赋/符文都走 bridge → engine；符文页原来在 UI 里重算 base+per 与技能等级，已改为读 bridge 的 runeDelta（引擎算两遍相减），公式已从 C# 删除",
-   "truth": "ARCHITECTURE-DECISIONS.md 的 M2 验收",
+   "truth": "项目手册 02 桌面端工程约束",
    "grade": "推断",
    "status": "aligned",
    "note": "闭环证据：src/Desktop/DeskrawlLab.App/Views/RunesView.xaml.cs 的 StatLine 只做排版，数值来自 RuneDeltaDto；`TalentView` 的边际收益同样是「改一点再算一次」的差值，不是公式。",
@@ -562,7 +562,7 @@
    "area": "武器",
    "claim": "武器伤害是三态字段：null/0 = 未填（按 面板DPS÷速度 兜底），>0 = 确定白字",
    "ours": "engine.js 里 weaponDamage>0 才用，否则 dps/max(0.2,speed)",
-   "truth": "CONTRIBUTING.md §91-92 已定：0 必须当未填清成 null，否则整站 DPS 归零",
+   "truth": "项目手册 01/03 已定：0 必须当未填清成 null，否则整站 DPS 归零",
    "grade": "推断",
    "status": "aligned",
    "probe": {

@@ -45,9 +45,9 @@
 | E04 | 敌方 | 秘境 18M 与 Lv70 系数吻合 | deskrawl-damage-lab/data.js ENEMIES.rift | ENEMIES.rift.hp = 18000000 | 40,000 × 447.85 ≈ 17.9M | 逆向SO | ✅ | ✓ | 18000000 |
 | P01 | 药水附魔 | 1.2.0 附魔 3 种 + 药剂 11 种，进计算的是 11 条 | deskrawl-damage-lab/data.js CONSUMABLES + deskrawl-damage-lab/engine.js consumablesToMods() | CONSUMABLES 14 条，11 条进计算 | 逆向 SO：ItemData Type=2 & BuffCategory=1 共 14 条 | 逆向SO | ✅ | ✓ | 14 |
 | P02 | 药水附魔 | 附魔「狩猎」= 对精英 +70%（不是全伤） | deskrawl-damage-lab/data.js CONSUMABLES（狩猎 → Stat 32） | ench_hunt → vs.elite 70 | 逆向 SO：Stat 32（DamageVsElite）× 0.7 | 逆向SO | ✅ | ✓ | 70 |
-| M01 | 桌面端 | 执行层的数字必须来自引擎，UI 不许有公式 | src/Desktop/DeskrawlLab.App/Views/RunesView.xaml.cs StatLine（已改为读引擎） | 单跳/全技能/装备/天赋/符文都走 bridge → engine；符文页原来在 UI 里重算 base+per 与技能等级，已改为读 bridge 的 runeDelta（引擎算两遍相减），公式已从 C# 删除 | ARCHITECTURE-DECISIONS.md 的 M2 验收 | 推断 | ✅ |  |  |
+| M01 | 桌面端 | 执行层的数字必须来自引擎，UI 不许有公式 | src/Desktop/DeskrawlLab.App/Views/RunesView.xaml.cs StatLine（已改为读引擎） | 单跳/全技能/装备/天赋/符文都走 bridge → engine；符文页原来在 UI 里重算 base+per 与技能等级，已改为读 bridge 的 runeDelta（引擎算两遍相减），公式已从 C# 删除 | 项目手册 02 桌面端工程约束 | 推断 | ✅ |  |  |
 | Z04 | 乘区骨架 | 带直接倍率的技能全部有等级成长（perLevel 是数字），不存在「只有 10 级值、加点不涨」的死技能 | deskrawl-damage-lab/data.js CLASSES[].basics/strongs/specials 的 perLevel | data.js 里每个 pct>0 的技能都写了 perLevel | 逆向 docs/04：技能倍率随等级线性，10 级为面板基准 | 逆向SO | ✅ | ✓ | 44/0 |
-| W01 | 武器 | 武器伤害是三态字段：null/0 = 未填（按 面板DPS÷速度 兜底），>0 = 确定白字 | deskrawl-damage-lab/engine.js resolveGear() + wdOf() + deskrawl-damage-lab/engine.js BASE_GEAR.weaponDamage | engine.js 里 weaponDamage>0 才用，否则 dps/max(0.2,speed) | CONTRIBUTING.md §91-92 已定：0 必须当未填清成 null，否则整站 DPS 归零 | 推断 | ✅ | ✓ | 200/200/268 |
+| W01 | 武器 | 武器伤害是三态字段：null/0 = 未填（按 面板DPS÷速度 兜底），>0 = 确定白字 | deskrawl-damage-lab/engine.js resolveGear() + wdOf() + deskrawl-damage-lab/engine.js BASE_GEAR.weaponDamage | engine.js 里 weaponDamage>0 才用，否则 dps/max(0.2,speed) | 项目手册 01/03 已定：0 必须当未填清成 null，否则整站 DPS 归零 | 推断 | ✅ | ✓ | 200/200/268 |
 | C06 | 主属性 | 主属性按职业取：战士力量 / 法师智力 / 猎人敏捷 / 武僧敏捷 | deskrawl-damage-lab/engine.js attrOf() | D.CLASSES[k].stat 单向决定 attrOf 读哪个池 | 官方职业页 + 存档 AllocatedTalents 交叉验证 | 官方 | ✅ | ✓ | str,int,dex,dex |
 | R02 | 符文 | 符文套装效果只能由六槽符文逐件统计触发，cfg.setId/setCount 不得直接套效果 | deskrawl-damage-lab/runes.js applyRuneSets() | runes.js applyRuneSets 按 SETS 统计件数；aggregate 不看 setId/setCount | 禁区清单第 3 条（踩过的坑：两个可写入口） | 推断 | ✅ | ✓ | 1111 |
 | T01 | 天赋 | 四职业各 9 层天赋，节点数 40/41/40/41 | deskrawl-damage-lab/data.js CLASSES[].talents | data.js CLASSES[k].talents | 逆向 TalentData 全量导出 | 逆向SO | ✅ | ✓ | 9/40,9/41,9/40,9/41 |
@@ -122,7 +122,7 @@
 
 ## 这份表怎么用
 
-1. **⚠️ 冲突** = 我们知道两边不一样，但还没裁决。这些条目在 `OPEN-QUESTIONS.md` 里各有一条「在游戏里怎么验」。
+1. **⚠️ 冲突** = 我们知道两边不一样，但还没裁决。这些条目在项目手册 01「尚未定论」里各有一条「游戏内怎么验证」。
 2. **❌ 缺口** = 游戏里有、我们根本没建。看 `note` 里写的量级，决定要不要排期。
 3. **❔ 未验证** = 我们填了个数，但没有硬证据。别拿去对外当结论。
 4. **探针 ✗** = 代码和记录分家了。先跑 `invariants.mjs`，再决定是改代码还是改这条记录。

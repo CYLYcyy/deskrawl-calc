@@ -1,8 +1,8 @@
 # 桌面端架构与桥协议
 
 > 面向要改桌面端结构的人。只想构建/运行，看同目录的 `README.md`；
-> 引擎口径看 `CONTRIBUTING.md` → §数值口径红线 与 `SKILL.md` → §四；
-> 本机踩到的 PowerShell / WPF 坑在 `CONTRIBUTING.md` → §取证与调试手册 **8. 桌面端（WPF）开发**。
+> 引擎口径看项目手册 01（游戏机制）与 `SKILL.md` → §四；
+> 桌面端工程约束与踩坑见项目手册 02「桌面端实现约束」、手册 01-AI执行版「取证与调试」。
 
 ## 一、它是什么
 
@@ -172,7 +172,7 @@ affixRank(p) {
 规矩：只允许「组装 cfg → 调引擎 → 把结果整成扁平 JSON」；不要在这里做计算、不要返回 DOM
 概念、不要返回循环引用（`JSON.stringify` 会炸）。同时把方法名补进 `bridge.mjs` 文件头与本文
 第三节的方法表。口径也要照实传出去（上面返回了 `scope:'cycle'`）：词条边际是 **周期口径**，
-界面上必须与单跳数字分开呈现，不能混排——这是 `AGENTS.md` §五的红线，桥不替 UI 决定。若要做
+界面上必须与单跳数字分开呈现，不能混排——这是项目手册 01 的单跳红线，桥不替 UI 决定。若要做
 单跳口径的同类页，就基于 `singleShot` / `singleShotAll` 的返回聚合，别借用 DPS 数。
 
 **3）WPF 侧接线。** 三个位置：
@@ -183,7 +183,7 @@ affixRank(p) {
   但保持一处写法）；
 - `Views/`：新建 `XxxView.xaml(.cs)`，构造参数收 `LabSession`；在 `MainWindow.xaml` 加一个
   `RadioButton GroupName="nav"`，在 `MainWindow.xaml.cs` 的 `ShowPage(int)` 里加分支。
-  资源 key（笔刷/样式）**不能重名**，见 `CONTRIBUTING.md` §8。
+  资源 key（笔刷/样式）**不能重名**，见项目手册 02「桌面端实现约束」。
 
 然后 `build.cmd` → `run.cmd` → 截图核对（构建/启动细节见 `README.md`）。验收标准不是
 「界面出来了」，而是「界面上的数和 `node deskrawl-damage-lab/agent/tools/calc.mjs` 对得上」。
@@ -192,7 +192,7 @@ affixRank(p) {
 
 | 现象 | 大概率原因 | 处理 |
 | --- | --- | --- |
-| 进程在、窗口没有 | XAML 解析异常（如资源 key 重名）或启动期异常被吞 | 重定向 stdout/stderr 拿 `EXIT=`，见 `CONTRIBUTING.md` §8 |
+| 进程在、窗口没有 | XAML 解析异常（如资源 key 重名）或启动期异常被吞 | 重定向 stdout/stderr 拿 `EXIT=`，见项目手册 02「桌面端实现约束」 |
 | `XamlParseException: Item has already been added` | 两个资源用了同一个 `x:Key` | 改 key，笔刷与样式分开命名 |
 | 状态栏「引擎启动失败」+ 找不到引擎目录 | `core\bridge.mjs` 没拷 / 不在仓库结构里 | 重新构建（csproj 会拷 `core\`），或检查 exe 相对路径 |
 | 「引擎进程未运行」/「引擎进程意外退出」 | node 不在 PATH，或 `core\` 下的 JS 被删 | 装 node 或放 `core\node.exe`；看 stderr 日志 |

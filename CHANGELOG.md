@@ -20,7 +20,7 @@ Electron 那套「把 `deskrawl-lab.html` 装进浏览器窗口」的纯套壳�
 - **页面**：桌面端已有「单跳计算」「全技能单发」「关于与证据」三页，共用一份当前构筑状态
   （`LabSession`），改一次三页同步；状态缺省全开并在界面上标为上限参照，与网页端口径一致。
 - 架构、桥协议、新增页面的接法见新增的 `src/Desktop/ARCHITECTURE.md`；本机踩到的 PowerShell / WPF 坑
-  记进 `CONTRIBUTING.md` → §取证与调试手册 8。
+  记进项目手册 02「桌面端实现约束」。
 
 ## v1.2.0 — 对齐游戏 1.0.5（Steam 展示号 1.2.0）真源
 
@@ -139,7 +139,7 @@ C#/WPF（参考 MaaAssistantArknights 的 `MaaWpfGui`）后定为 Electron：现
   真机窗口需在你自己的桌面终端跑 `npm run smoke`。当前环境 `smoke:browser` 6/6 通过。
 - 文件读写只接受绝对路径 `.json`、上限 2 MB；配置目录为 `userData/configs`。
 - CI 把 `desktop/*.js` 纳入语法门禁，并新增零依赖的「桌面壳入口 / 打包资源路径」校验
-  （防开发能跑、打包 exe 白屏），不下载 Electron；`CONTRIBUTING.md` 同步记录。
+  （防开发能跑、打包 exe 白屏），不下载 Electron；开发规范同步更新（现并入项目手册）。
 
 ## Unreleased（CI 按提交历史补覆盖）
 
@@ -151,13 +151,13 @@ C#/WPF（参考 MaaAssistantArknights 的 `MaaWpfGui`）后定为 Electron：现
 现在 `selfCheck=FAIL` 给非零退出码；`test-brittle.mjs` 同步改为把异常转成可读的失败项。
 
 ### CI 新增门禁（全部在仓库根 cwd 执行）
-- 撤掉 `working-directory: deskrawl-damage-lab`：POSTMORTEM 明写过「CI 的 working-directory 掩盖了真实运行 cwd」，构建器本身用 `import.meta.url` 定位，cwd 无关。
-- 补跑 `invariants.mjs`（38 条，专抓「写了但没人读」的死字段）与 `test-brittle.mjs`——两者早已列在 CONTRIBUTING 必跑清单，CI 一直没跑。
-- Skill 冒烟补成三条（自洽 / 秒伤 / 单跳），兑现 POSTMORTEM 的防回归规则；路径断言从 `SKILL.md` 扩到 `CONTRIBUTING.md`。
+- 撤掉 `working-directory: deskrawl-damage-lab`：路径教训（CI 的 working-directory 掩盖真实运行 cwd）已并入项目手册 03，构建器本身用 `import.meta.url` 定位，cwd 无关。
+- 补跑 `invariants.mjs`（38 条，专抓「写了但没人读」的死字段）与 `test-brittle.mjs`——两者早已列在必跑清单，CI 一直没跑。
+- Skill 冒烟补成三条（自洽 / 秒伤 / 单跳），兑现路径教训的防回归规则（见项目手册 03）；路径断言覆盖 `SKILL.md`。
 - 产物门禁：单文件必须无 `<script src=` 且内联数等于 `index.html` 引用数；知识库 / `kb.json` / `kb-data.js` 不得含 `undefined`/`NaN`；全部前端与工具脚本 `node --check`；`git diff --exit-code` 换成 `git status --porcelain`（能抓到新增未提交的生成物）。
 - `permissions: contents: read`、`timeout-minutes`、按 sha 的 `concurrency`（一次提交同时触发 branch + tag 两条重复 run）。
 
-`baseline.mjs --compare` 不进 CI：它只打印 diffs、不做判定，且基线快照允许预期 diff。理由写进 CONTRIBUTING。
+`baseline.mjs --compare` 不进 CI：它只打印 diffs、不做判定，且基线快照允许预期 diff。理由已并入项目手册 01。
 
 ## Unreleased（装备主词条：部位自带的伤害/速度/护甲）
 
@@ -201,7 +201,7 @@ C#/WPF（参考 MaaAssistantArknights 的 `MaaWpfGui`）后定为 Electron：现
 - **给卸下的装备挂传奇会造幽灵**：`eqSetLeg` 没检查 `none`，传奇身份挂在一件不参与计算的件上，界面上看得见、引擎里不存在。现在先穿上再说。
 
 ### 新增
-- **`agent/tools/invariants.mjs`（28 条性质测试）**：不需要知道正确答案也能验的性质——单调性、卸下必降、主词条摘掉必降、护甲/魔抗只对该吃的伤害生效、条件不成立必归零、跨职业被拦、`perHitTable` 与 `simulate` 口径一致、`simulate` 不改入参、存档规范化不产 NaN、符文不许出现 `statNN` 机器键。已加入 `CONTRIBUTING.md` 必跑清单。
+- **`agent/tools/invariants.mjs`（28 条性质测试）**：不需要知道正确答案也能验的性质——单调性、卸下必降、主词条摘掉必降、护甲/魔抗只对该吃的伤害生效、条件不成立必归零、跨职业被拦、`perHitTable` 与 `simulate` 口径一致、`simulate` 不改入参、存档规范化不产 NaN、符文不许出现 `statNN` 机器键。已加入必跑清单（现并入项目手册 01/03）。
 
 ### 口径影响
 - 带奥术暴露的构筑会变高（易伤覆盖率抬了 35 个百分点）；荆棘流会变高。
@@ -265,13 +265,13 @@ C#/WPF（参考 MaaAssistantArknights 的 `MaaWpfGui`）后定为 Electron：现
 - **稀有参数折叠**：脆裂层数 / 脆裂归属 / 清算锤层数收进「高级参数」`<details>`，默认收起（多数构筑为 0）。
 - **天赋每点收益**（兑现页头"每点收益用引擎实测"的承诺）：每个节点底部显示真实试算结果——能加点的显示「再投 1 点 ↑x%」，已满点的显示「洗掉亏 x%」（满 70 点时这才是玩家需要的判断依据）。按构筑指纹缓存，只算当前可投/可减的节点。
 - **仆从装备去下拉**：部位 / 稀有度 / 主词条 / 副词条 / 协同被动 5 个原生 `select` 全部换成按钮 + 搜索浮层；主副词条复用词条库的分组与实时数值。原 `select` 保留为隐藏的值载体，计算链路零改动。
-- **开发说明移出玩家界面**：仆从页底部「可在 data.js MINIONS 追加仆从：字段 bonus…」之类技术说明移到新建的 `CONTRIBUTING.md`。
+- **开发说明移出玩家界面**：仆从页底部「可在 data.js MINIONS 追加仆从：字段 bonus…」之类技术说明移到独立开发说明（现并入项目手册 01）。
 - **角色页瘦身**：删除右栏「配装入口」（与左侧导航重复）与「怎么填才准」常驻说明；面板两组常用项（输出 / 暴击 / 元素伤 / 类型伤）保持展开，「全伤与条件增伤 11 项」与「资源」收进折叠块；展开状态记到 localStorage。
 - **命名统一**：总览「下一步变强」与装备页「词条收益」是同一个 `rankAffixes`，统一改称「词条边际收益」。
 - **总览首屏不再跑全量试算**：词条边际区块改为滚动进入视口才计算（`IntersectionObserver`），未滚动时显示占位；与装备页共用同一份缓存。
 
 ### 文档分层（回答"易用性经验该写进 skill 吗"）
-- 新建 `CONTRIBUTING.md`：收纳**只有改代码才需要**的知识（数据扩展字段、六条前端约定、改动后必跑命令）。
+- 建立独立开发说明：收纳**只有改代码才需要**的知识（数据扩展字段、六条前端约定、改动后必跑命令）——现并入项目手册 01/02/03。
 - 判断标准：**装了 skill 的用户用不用得上**。用不上就是开发知识；它仍随仓库分发，但 SKILL.md 不引用，因此不占用户的 context。
 - 数值口径、采信度、两条口径红线仍留在 `SKILL.md`——那是 skill 的本体，每次算数都要遵守。
 
@@ -433,7 +433,7 @@ C#/WPF（参考 MaaAssistantArknights 的 `MaaWpfGui`）后定为 Electron：现
 ### 修复
 - `SKILL.md` 上移到根目录后，内部工具命令仍是 `agent/tools/...` 子目录视角；Skill 被加载后 cwd 为仓库根，导致所有算数工具（`calc.mjs` / `cross_validate.py` / `build-kb.mjs` / `build-standalone.mjs`）定位失败。全部改为自带 `deskrawl-damage-lab/` 前缀的 cwd 无关路径，并移除 `cd` 假设。
 - CI 新增两步防回归：从仓库根直接跑 Skill 等价命令；断言 `SKILL.md` 不再含裸的 `agent/` 前缀命令。
-- 复盘见根目录 `POSTMORTEM-skill-path.md`。
+- 复盘教训已并入项目手册 03 的路径章节。
 
 ## Unreleased（多段/多目标口径修复 + 回归基线）
 

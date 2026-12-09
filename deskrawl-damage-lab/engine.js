@@ -1516,7 +1516,7 @@ window.Engine = (function () {
     if (!cfg || !cfg.classKey) throw new Error('singleShot: 缺少 classKey');
     if (!CLASSES[cfg.classKey]) throw new Error('singleShot: 未知职业 ' + cfg.classKey);
 
-    // 只读入参：一律深拷贝后再改（simulate/aggregate 不得写回，AGENTS.md 禁区 6）
+    // 只读入参：一律深拷贝后再改（simulate/aggregate 不得写回，见项目手册 01/03 红线）
     const sc = JSON.parse(JSON.stringify(cfg));
     const raw = (o.stacks == null || o.stacks === '') ? null : Number(o.stacks);
     if (raw != null && isFinite(raw)) sc.electroStacks = raw;   // 必须在 aggregate 之前，与 web 页一致

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* 对账器：拿 agent/truth/claims.json 里每一条「我们怎么算」去真的跑一遍引擎，
-   看它和 claims.json 里记的期望值是否一致，然后渲染成 VERIFICATION.md。
+   看它和 claims.json 里记的期望值是否一致，然后渲染成 VERIFICATION.md（生成物，勿手改）。
 
    设计原则（为什么要有这个文件）：
    - 手抄的常量表一定会漂。凡是能由脚本从引擎里读出来的，就不要写死在文档里。
@@ -55,10 +55,14 @@ const badSite = [];
 const noLedger = [];
 const siteCache = new Map();
 
-/* 未对齐（冲突/缺口/未验证）的条目，必须在 OPEN-QUESTIONS.md 里有对应台账，
-   用「（对账 X））标在标题上。否则「整理成高优先级未决项」就只是口号。 */
-const LEDGER = path.resolve(ROOT, 'OPEN-QUESTIONS.md');
-const ledgerText = fs.existsSync(LEDGER) ? fs.readFileSync(LEDGER, 'utf8') : '';
+/* 未对齐（冲突/缺口/未验证）的条目，必须在项目手册01的「尚未定论」表里有对应行，
+   用表格的编号列（如 | C05 |）登记。否则「整理成高优先级未决项」就只是口号。
+   给人读版与 AI 执行版任一含该编号即视为已登记。 */
+const LEDGERS = [
+  path.resolve(ROOT, '项目手册/01-游戏机制/01-游戏机制.md'),
+  path.resolve(ROOT, '项目手册/01-游戏机制/01-游戏机制-AI执行版.md'),
+].filter(f => fs.existsSync(f));
+const ledgerText = LEDGERS.map(f => fs.readFileSync(f, 'utf8')).join('\n');
 
 /* site 形如 "deskrawl-damage-lab/engine.js hitZones()"：核对文件在、符号在。
    有的 site 用 " + " 串起多处（data.js + engine.js），逐个核。 */
@@ -85,7 +89,7 @@ for (const c of data.claims) {
   // 「落点」是硬要求：说不清规则在哪实现的条目，等于没法审计
   if (!c.site) noSite.push(c.id);
   else checkSite(c);
-  if (c.status !== 'aligned' && !ledgerText.includes('对账 ' + c.id)) noLedger.push(c.id);
+  if (c.status !== 'aligned' && !ledgerText.includes('| ' + c.id + ' |')) noLedger.push(c.id);
   if (!c.probe) noProbe.push(c.id);
   if (c.probe) {
     try {
@@ -146,7 +150,7 @@ function md() {
   L.push('');
   L.push('## 这份表怎么用');
   L.push('');
-  L.push('1. **⚠️ 冲突** = 我们知道两边不一样，但还没裁决。这些条目在 `OPEN-QUESTIONS.md` 里各有一条「在游戏里怎么验」。');
+  L.push('1. **⚠️ 冲突** = 我们知道两边不一样，但还没裁决。这些条目在项目手册 01「尚未定论」里各有一条「游戏内怎么验证」。');
   L.push('2. **❌ 缺口** = 游戏里有、我们根本没建。看 `note` 里写的量级，决定要不要排期。');
   L.push('3. **❔ 未验证** = 我们填了个数，但没有硬证据。别拿去对外当结论。');
   L.push('4. **探针 ✗** = 代码和记录分家了。先跑 `invariants.mjs`，再决定是改代码还是改这条记录。');
@@ -181,7 +185,7 @@ if (badSite.length) {
   console.error(`\n✗ ${badSite.length} 条落点对不上（文件或符号不在了）：\n  ` + badSite.join('\n  '));
 }
 if (noLedger.length) {
-  console.error(`\n✗ ${noLedger.length} 条未对齐但 OPEN-QUESTIONS.md 里没有台账：${noLedger.join(', ')}`);
+  console.error(`\n✗ ${noLedger.length} 条未对齐但项目手册01「尚未定论」里没有台账：${noLedger.join(', ')}`);
 }
 if (fail > 0 || noSite.length || badSite.length || noLedger.length) process.exit(1);
 if (noProbe.length) {

@@ -468,7 +468,7 @@ ${rows}
       for (const c of open) {
         body += `| ${c.id} | ${st[c.status] || c.status} | ${c.claim.replace(/\|/g, '/')} | ${(c.ours || '—').replace(/\|/g, '/')} |\n`;
       }
-      body += `\n逐条的「为什么定不了 / 你怎么在游戏里验 / 判读阈值 / 影响面」写在仓库根 \`OPEN-QUESTIONS.md\`，实测步骤写在 \`TESTPLAN.md\`。\n`;
+      body += `\n逐条的「我们的做法 / 游戏内验证方法 / 对拍三条原则」见项目手册 01「尚未定论」一节。\n`;
     }
 
     if (pct.length) {
