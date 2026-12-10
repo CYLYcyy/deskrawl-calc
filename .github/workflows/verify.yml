@@ -130,14 +130,14 @@ jobs:
 
       - name: Root-facing docs use repo-root-relative tool paths
         # SKILL.md:86 曾漏改 baseline 命令，让这条断言 exit 1（52ab7b0）。
-        # CONTRIBUTING.md 同样以仓库根为 cwd，一并纳入；README / 生成的
+        # 项目手册（编写守则 + 三份手册）同样以仓库根为 cwd，一并纳入；README / 生成的
         # knowledge 是子目录视角，合法，不扫。
         run: |
-          if grep -nE '(node|python3) (agent/|build-standalone|solver)' SKILL.md CONTRIBUTING.md; then
+          if grep -rnE '(node|python3) (agent/|build-standalone|solver)' SKILL.md 项目手册; then
             echo "ERROR: 根视角文档含子目录裸命令；应统一带 deskrawl-damage-lab/ 前缀"
             exit 1
           fi
-          echo "OK: SKILL.md / CONTRIBUTING.md 工具命令均为仓库根相对路径"
+          echo "OK: SKILL.md / 项目手册 的工具命令均为仓库根相对路径"
 
       - name: Fail if generated artifacts are stale or untracked
         # git diff --exit-code 看不到新增的未跟踪生成物（如新增一篇 knowledge），
