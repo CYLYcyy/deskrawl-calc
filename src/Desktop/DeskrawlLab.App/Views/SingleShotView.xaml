@@ -227,7 +227,7 @@
                 <TextBlock x:Name="SkillName" Style="{StaticResource MutedText}" VerticalAlignment="Center"/>
               </StackPanel>
               <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
-                <TextBlock x:Name="BigNumber" Text="—" Style="{StaticResource FsDisplay}" FontWeight="Light"
+                <TextBlock x:Name="BigNumber" Text="—" Style="{StaticResource FsDisplay}" FontWeight="Normal"
                            Foreground="{StaticResource accent}" FontFamily="Segoe UI Light, Microsoft YaHei UI"/>
                 <TextBlock x:Name="BigUnit" Text="这一发" Style="{StaticResource FsBody}" Foreground="{StaticResource text-muted}"
                            VerticalAlignment="Bottom" Margin="10,0,0,12"/>

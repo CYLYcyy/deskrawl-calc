@@ -206,7 +206,7 @@
             <StackPanel>
               <DockPanel LastChildFill="False">
                 <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
-                  <TextBlock x:Name="DetailName" Style="{StaticResource FsTitle}" FontWeight="Light" Text="装备"/>
+                  <TextBlock x:Name="DetailName" Style="{StaticResource FsTitle}" FontWeight="Normal" Text="装备"/>
                   <TextBlock x:Name="DetailSub" Style="{StaticResource MutedTextCaption}" Margin="0,3,0,0"/>
                 </StackPanel>
                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">

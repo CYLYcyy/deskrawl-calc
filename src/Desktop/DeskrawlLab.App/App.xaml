@@ -17,6 +17,25 @@
       <SolidColorBrush x:Key="line" Color="#233032"/>
       <SolidColorBrush x:Key="line-strong" Color="#33464A"/>
       <SolidColorBrush x:Key="line-inset" Color="#141C1E"/>
+
+      <!-- 玻璃砖材质（手册02 §1.1）。桌面端没有 backdrop-filter，也没地方铺海报：
+           把「canvas 上叠 15% 白」的效果直接算成不透明梯度（顶亮底暗），再配一条亮边，
+           视觉上等价于 web 的玻璃砖，但不依赖背景透出。 -->
+      <LinearGradientBrush x:Key="glass-fill" StartPoint="0,0" EndPoint="0.7,1">
+        <GradientStop Color="#FF283234" Offset="0"/>
+        <GradientStop Color="#FF1F282A" Offset="0.55"/>
+        <GradientStop Color="#FF192123" Offset="1"/>
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="glass-fill-soft" StartPoint="0,0" EndPoint="0.7,1">
+        <GradientStop Color="#FF242E30" Offset="0"/>
+        <GradientStop Color="#FF1A2224" Offset="1"/>
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="glass-edge" Color="#FF2B3638"/>
+      <SolidColorBrush x:Key="glass-edge-dim" Color="#FF262F31"/>
+      <!-- 顶栏 / 侧栏 / 底栏的实底：比 canvas 略亮一档，负责把内容压进中间 -->
+      <SolidColorBrush x:Key="nav-on-fill" Color="#FF27302D"/>
+      <SolidColorBrush x:Key="chrome-fill" Color="#FF12181A"/>
+      <SolidColorBrush x:Key="aside-fill" Color="#FF141B1D"/>
       <SolidColorBrush x:Key="text" Color="#D6E2E0"/>
       <SolidColorBrush x:Key="text-muted" Color="#8FA3A1"/>
       <SolidColorBrush x:Key="text-dim" Color="#5B6E6D"/>
@@ -139,11 +158,14 @@
       </Style>
 
       <Style x:Key="Card" TargetType="Border">
-        <Setter Property="Background" Value="{StaticResource surface}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource line-strong}"/>
+        <Setter Property="Background" Value="{StaticResource glass-fill}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource glass-edge}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="CornerRadius" Value="14"/>
         <Setter Property="Padding" Value="14,16"/>
+        <!-- 不在卡片上用 DropShadowEffect：WPF 的 Effect 会把整棵子树先栅格化，
+             大圆角模糊（BlurRadius 26）在 RenderTargetBitmap 截图里会留下条纹与发糊的字。
+             材质的重量交给渐变面 + 亮边，和 web 的 border/inset 高光是同一套语言。 -->
       </Style>
 
       <!-- 紧凑卡片（工具条那类）：11px 14px 内边距，圆角同 Card -->
@@ -263,27 +285,79 @@
         <Setter Property="Foreground" Value="{StaticResource text-muted}"/>
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
         <Setter Property="FontSize" Value="{StaticResource fs-body}"/>
-        <Setter Property="Margin" Value="0,2"/>
+        <Setter Property="Margin" Value="0,1"/>
         <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
         <Setter Property="Template">
           <Setter.Value>
             <ControlTemplate TargetType="RadioButton">
-              <Border x:Name="b" Background="Transparent" CornerRadius="10" Padding="12,9">
-                <ContentPresenter VerticalAlignment="Center"/>
-              </Border>
+              <Grid>
+                <Border x:Name="b" Background="Transparent" CornerRadius="10"/>
+                <Border x:Name="bar" Width="2" HorizontalAlignment="Left" Margin="1,9,0,9"
+                        CornerRadius="2" Background="Transparent"/>
+                <ContentPresenter Margin="20,7,8,7" VerticalAlignment="Center"/>
+              </Grid>
               <ControlTemplate.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                   <Setter TargetName="b" Property="Background" Value="{StaticResource surface-3}"/>
                 </Trigger>
                 <Trigger Property="IsChecked" Value="True">
-                  <Setter TargetName="b" Property="Background" Value="{StaticResource PrimaryFill}"/>
-                  <Setter Property="Foreground" Value="{StaticResource text-on-accent}"/>
-                  <Setter Property="FontWeight" Value="SemiBold"/>
+                  <Setter TargetName="b" Property="Background" Value="{StaticResource nav-on-fill}"/>
+                  <Setter TargetName="bar" Property="Background" Value="{StaticResource PrimaryFill}"/>
+                  <Setter Property="Foreground" Value="{StaticResource TitleFg}"/>
                 </Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>
           </Setter.Value>
         </Setter>
+      </Style>
+
+      <!-- 侧栏导航项三段：序号 / 名称 / 一行说明。Foreground 由父级 RadioButton 统一管，选中态自动跟随 -->
+      <Style x:Key="NavNum" TargetType="TextBlock" BasedOn="{StaticResource FsCaption}">
+        <Setter Property="Foreground" Value="{StaticResource accent-dim}"/>
+        <Setter Property="VerticalAlignment" Value="Top"/>
+        <Setter Property="Margin" Value="0,2,0,6"/>
+      </Style>
+      <Style x:Key="NavName" TargetType="TextBlock">
+        <Setter Property="FontSize" Value="{StaticResource fs-body}"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+      </Style>
+      <!-- 顶栏能力域：五个平级域，选中用 2px 星光绿下划线，不抢内容焦点 -->
+      <Style x:Key="TopNav" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{StaticResource text-muted}"/>
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
+        <Setter Property="FontSize" Value="{StaticResource fs-body}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="RadioButton">
+              <Grid Background="Transparent">
+                <ContentPresenter Margin="12,0" VerticalAlignment="Center"/>
+                <Border x:Name="u" Height="2" Margin="8,0" VerticalAlignment="Bottom" Background="Transparent"/>
+              </Grid>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter Property="Foreground" Value="{StaticResource BodyFg}"/>
+                </Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                  <Setter TargetName="u" Property="Background" Value="{StaticResource PrimaryFill}"/>
+                  <Setter Property="Foreground" Value="{StaticResource TitleFg}"/>
+                  <Setter Property="FontWeight" Value="SemiBold"/>
+                </Trigger>
+                <Trigger Property="IsEnabled" Value="False">
+                  <Setter Property="Opacity" Value="0.34"/>
+                  <Setter Property="Cursor" Value="Arrow"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+      <Style x:Key="NavDesc" TargetType="TextBlock" BasedOn="{StaticResource FsCaption}">
+        <Setter Property="Opacity" Value="0.62"/>
+        <Setter Property="Margin" Value="0,2,0,0"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
       </Style>
 
       <!-- 主按钮 -->

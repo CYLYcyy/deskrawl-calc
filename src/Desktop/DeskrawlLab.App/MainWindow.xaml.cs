@@ -158,6 +158,17 @@ public partial class MainWindow : Window
         else if (i == 5) NavAbout.IsChecked = true;
         else NavSingle.IsChecked = true;
         if (i == 3) _ = _runes?.LoadAsync();
+
+        // 顶栏能力域跟着内容走：诊断台 = 伤害计算/全技能单发/关于与证据，配点台 = 装备/符文/天赋
+        if (i >= 2 && i <= 4) TopAlloc.IsChecked = true;
+        else TopDiag.IsChecked = true;
+    }
+
+    /// <summary>顶栏能力域：点一下落到该域的第一个页面（域之间平级，没有先后）。</summary>
+    private void TopDomain_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is System.Windows.Controls.RadioButton rb && (rb.Tag as string) == "配点台") ShowPage(2);
+        else ShowPage(0);
     }
 
     /// <summary>支持 --page=N 指定首屏（截图与自动化验证用）</summary>

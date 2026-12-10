@@ -14,7 +14,7 @@
     </Grid.RowDefinitions>
 
     <!-- 顶栏：品牌 + 数据版本 + 引擎状态 -->
-    <Border Grid.Row="0" Background="{StaticResource Surface}" BorderBrush="{StaticResource line}" BorderThickness="0,0,0,1">
+    <Border Grid.Row="0" Background="{StaticResource chrome-fill}" BorderBrush="{StaticResource line}" BorderThickness="0,0,0,1">
       <Grid Margin="18,0">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="Auto"/>
@@ -28,6 +28,20 @@
           <Border Width="1" Height="12" Background="{StaticResource line-strong}" Margin="10,0" VerticalAlignment="Center"/>
           <TextBlock Text="伤害实验室" Style="{StaticResource FsSubtitle}" Foreground="{StaticResource TitleFg}"
                      VerticalAlignment="Center"/>
+        </StackPanel>
+
+        <!-- 能力域：平级五个，未实现的三个先占位并禁用（手册02 §2：不许拿线性流程假装是它们） -->
+        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Stretch" Margin="26,0,0,0">
+          <RadioButton x:Name="TopDiag" Style="{StaticResource TopNav}" GroupName="domain" IsChecked="True"
+                       Content="诊断台" Click="TopDomain_Click" Tag="诊断台"/>
+          <RadioButton Style="{StaticResource TopNav}" GroupName="domain" Content="取舍台" IsEnabled="False"
+                       ToolTip="手册02 里与诊断台平级；桌面端还没做，先占位"/>
+          <RadioButton x:Name="TopAlloc" Style="{StaticResource TopNav}" GroupName="domain"
+                       Content="配点台" Click="TopDomain_Click" Tag="配点台"/>
+          <RadioButton Style="{StaticResource TopNav}" GroupName="domain" Content="最优台" IsEnabled="False"
+                       ToolTip="手册02 里与诊断台平级；桌面端还没做，先占位"/>
+          <RadioButton Style="{StaticResource TopNav}" GroupName="domain" Content="验算台" IsEnabled="False"
+                       ToolTip="手册02 里与诊断台平级；桌面端还没做，先占位"/>
         </StackPanel>
 
         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
@@ -47,7 +61,7 @@
       </Grid.ColumnDefinitions>
 
       <!-- 左导航：能力域平级，分组只是归类，没有先后 -->
-      <Border Grid.Column="0" Background="{StaticResource Surface}" BorderBrush="{StaticResource line}" BorderThickness="0,0,1,0">
+      <Border Grid.Column="0" Background="{StaticResource aside-fill}" BorderBrush="{StaticResource line}" BorderThickness="0,0,1,0">
         <DockPanel Margin="10,10,10,12">
           <TextBlock DockPanel.Dock="Bottom" x:Name="StatusText" Style="{StaticResource MutedTextCaption}"
                      TextWrapping="Wrap" Margin="6,10,4,0"/>
@@ -55,16 +69,69 @@
           <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
             <StackPanel>
               <TextBlock Text="诊断台" Style="{StaticResource GroupCap}"/>
-              <RadioButton x:Name="NavSingle" Style="{StaticResource NavItem}" GroupName="nav" IsChecked="True" Content="伤害计算"/>
-              <RadioButton x:Name="NavAll" Style="{StaticResource NavItem}" GroupName="nav" Content="全技能单发"/>
+              <RadioButton x:Name="NavSingle" Style="{StaticResource NavItem}" GroupName="nav" IsChecked="True">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Text="1" Style="{StaticResource NavNum}"/>
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Text="伤害计算" Style="{StaticResource NavName}"/>
+                    <TextBlock Text="当前这一跳打多少" Style="{StaticResource NavDesc}"/>
+                  </StackPanel>
+                </Grid>
+              </RadioButton>
+              <RadioButton x:Name="NavAll" Style="{StaticResource NavItem}" GroupName="nav">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Text="2" Style="{StaticResource NavNum}"/>
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Text="全技能单发" Style="{StaticResource NavName}"/>
+                    <TextBlock Text="每个技能单发排名" Style="{StaticResource NavDesc}"/>
+                  </StackPanel>
+                </Grid>
+              </RadioButton>
 
               <TextBlock Text="配点台" Style="{StaticResource GroupCap}"/>
-              <RadioButton x:Name="NavGear" Style="{StaticResource NavItem}" GroupName="nav" Content="装备"/>
-              <RadioButton x:Name="NavRunes" Style="{StaticResource NavItem}" GroupName="nav" Content="符文"/>
-              <RadioButton x:Name="NavTalent" Style="{StaticResource NavItem}" GroupName="nav" Content="天赋"/>
+              <RadioButton x:Name="NavGear" Style="{StaticResource NavItem}" GroupName="nav">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Text="3" Style="{StaticResource NavNum}"/>
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Text="装备" Style="{StaticResource NavName}"/>
+                    <TextBlock Text="12 件 + 传奇词条" Style="{StaticResource NavDesc}"/>
+                  </StackPanel>
+                </Grid>
+              </RadioButton>
+              <RadioButton x:Name="NavRunes" Style="{StaticResource NavItem}" GroupName="nav">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Text="4" Style="{StaticResource NavNum}"/>
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Text="符文" Style="{StaticResource NavName}"/>
+                    <TextBlock Text="六槽 × 等级 × 套装" Style="{StaticResource NavDesc}"/>
+                  </StackPanel>
+                </Grid>
+              </RadioButton>
+              <RadioButton x:Name="NavTalent" Style="{StaticResource NavItem}" GroupName="nav">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Text="5" Style="{StaticResource NavNum}"/>
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Text="天赋" Style="{StaticResource NavName}"/>
+                    <TextBlock Text="70 点分配与专精" Style="{StaticResource NavDesc}"/>
+                  </StackPanel>
+                </Grid>
+              </RadioButton>
 
-              <TextBlock Text="资料" Style="{StaticResource GroupCap}"/>
-              <RadioButton x:Name="NavAbout" Style="{StaticResource NavItem}" GroupName="nav" Content="关于与证据"/>
+              <RadioButton x:Name="NavAbout" Style="{StaticResource NavItem}" GroupName="nav">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Text="6" Style="{StaticResource NavNum}"/>
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Text="关于与证据" Style="{StaticResource NavName}"/>
+                    <TextBlock Text="公式出处与验算台账" Style="{StaticResource NavDesc}"/>
+                  </StackPanel>
+                </Grid>
+              </RadioButton>
             </StackPanel>
           </ScrollViewer>
         </DockPanel>
