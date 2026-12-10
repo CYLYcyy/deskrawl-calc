@@ -125,9 +125,11 @@ const DATA_RE = {
   caps: /caps:\s*\{\s*cc:\s*(\d+),\s*cdr:\s*(\d+),\s*dr:\s*(\d+),\s*costRed:\s*(\d+),\s*dodge:\s*(\d+)\s*\}/,
   spread: /spread:\s*\{\s*min:\s*([\d.]+),\s*max:\s*([\d.]+)/,
   vulnerable: /vulnerable:\s*\{\s*taken:\s*(\d+),\s*dur:\s*(\d+)/,
+  electrostatic: /electrostatic:\s*\{\s*perStack:\s*(\d+),\s*max:\s*(\d+),\s*dur:\s*(\d+)/,
+  brittle: /brittle:\s*\{\s*perStackCD:\s*(\d+),\s*max:\s*(\d+)/,
   playerLevel: /playerLevel:\s*(\d+)/
 };
-// data.js 的 caps 用百分数（85）、易伤用百分数加成（30），需先换算成 spec 的比例/倍率口径
+// data.js 的 caps 用百分数（85）、易伤/静电/脆裂用百分数加成，需先换算成 spec 的比例/倍率口径
 const pct = (v) => Number(v) / 100;
 const pctToMult = (v) => Number(v) / 100 + 1;
 const DATA_CHECKS = [
@@ -140,6 +142,10 @@ const DATA_CHECKS = [
   { id: 'DC.SPREAD.MAX', re: DATA_RE.spread, pick: 1, label: 'data.js spread.max' },
   { id: 'DC.VULN.MULT', re: DATA_RE.vulnerable, pick: 0, label: 'data.js vulnerable.taken(30%→1.3)', convert: pctToMult },
   { id: 'DC.VULN.DUR', re: DATA_RE.vulnerable, pick: 1, label: 'data.js vulnerable.dur' },
+  { id: 'DC.ELEC.PER', re: DATA_RE.electrostatic, pick: 0, label: 'data.js electrostatic.perStack(10%→0.1)', convert: pct },
+  { id: 'DC.ELEC.MAX', re: DATA_RE.electrostatic, pick: 1, label: 'data.js electrostatic.max' },
+  { id: 'DC.ELEC.DUR', re: DATA_RE.electrostatic, pick: 2, label: 'data.js electrostatic.dur' },
+  { id: 'DC.BRITTLE.PER', re: DATA_RE.brittle, pick: 0, label: 'data.js brittle.perStackCD(5%→0.05)', convert: pct },
   { id: 'LC.MAXLV', re: DATA_RE.playerLevel, pick: 0, label: 'data.js playerLevel' }
 ];
 
