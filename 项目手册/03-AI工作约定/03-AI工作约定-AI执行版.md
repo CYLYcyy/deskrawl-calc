@@ -12,7 +12,7 @@
 
 1. **核对**：本次改动是否触及机制（手册01）、前端功能/视觉（手册02）、协作约定（本手册）？触及了 → 提示用户，按 §10 确认后再更新对应文档。核对是**只读检查**，不等于可以自行改。
 2. **盖章**：在被改动文档的「维护台账」追加一行：日期 / 会话（用"—"或具体标识，禁止写"本会话"）/ 当前 commit 或版本 / 变更摘要。
-3. **标注版本**：数值类改动同步更新手册01 的版本基线（游戏 1.2.0）与基线真值（dps 150371 / invariants 100）。
+3. **标注版本**：数值类改动同步更新手册01 的版本基线（游戏 1.2.0）与基线真值（dps 150371 / invariants 106）。
 4. **历史文档**：项目里可能并存历史文档，部分数字已过时。**以三份手册为准**；冲突时改历史文档或标注"以手册为准"，禁止反向改手册迎合历史文档。整合后保留的仓库文档仅：功能入口 `SKILL.md`、生成物 `COVERAGE.md`/`VERIFICATION.md`、版本历史 `CHANGELOG.md`、仓库门面 `README.md`——都不是手册。
 5. **自问判据**："下一个 AI 只信这三份手册，会不会因为没更新而做错？"——会，就是没做完。
 
@@ -70,7 +70,7 @@
 node deskrawl-damage-lab/agent/tools/build-kb.mjs              # 改了 truth 才需要
 node deskrawl-damage-lab/build-standalone.mjs                  # 改了 web 源码才需要
 node deskrawl-damage-lab/agent/tools/calc.mjs --check          # 必须 PASS（基线 dps 150371）
-node deskrawl-damage-lab/agent/tools/invariants.mjs            # 必须全通过（当前 100 条）
+node deskrawl-damage-lab/agent/tools/invariants.mjs            # 必须全通过（当前 106 条）
 node deskrawl-damage-lab/agent/tools/test-brittle.mjs          # 必须全通过
 node deskrawl-damage-lab/agent/tools/reconcile.mjs --write     # 探针/落点/台账三项不能红
 node deskrawl-damage-lab/agent/tools/ability-pct.mjs --check   # 技能倍率 × 真源 46 条
@@ -189,4 +189,5 @@ git status --porcelain                                         # 产物应已同
 
 | 最后核对日期 | 对应版本 | 变更摘要 |
 |---|---|---|
+| 2026-12-10 | 手册基线 r2 | 基线真值 invariants 100→106 |
 <!-- 盖章历史已清空；每次任务结束按第0步在此追加一行 -->

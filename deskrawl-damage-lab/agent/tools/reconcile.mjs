@@ -66,11 +66,20 @@ const ledgerText = LEDGERS.map(f => fs.readFileSync(f, 'utf8')).join('\n');
 
 /* site 形如 "deskrawl-damage-lab/engine.js hitZones()"：核对文件在、符号在。
    有的 site 用 " + " 串起多处（data.js + engine.js），逐个核。 */
+/* site 允许两种写法：字符串 "a.js fn()"，或对象 { file, symbol }（历史遗留）。
+   统一成字符串再核对，否则对象会被 String() 成 "[object Object]"，落点列等于没写。 */
+function siteStr(s) {
+  if (s == null) return '';
+  if (typeof s === 'string') return s;
+  return [s.file, s.symbol].filter(Boolean).join(' ');
+}
+
 function checkSite(c) {
-  const parts = String(c.site || '').split(' + ').map(s => s.trim()).filter(Boolean);
+  const parts = siteStr(c.site).split(' + ').map(s => s.trim()).filter(Boolean);
   if (!parts.length) return;
   for (const p of parts) {
-    const m = p.match(/^([A-Za-z0-9_./\\-]+\.(?:js|mjs|cs|json|md))/);
+    // 注意：`\\.json` 必须以 json 优先匹配，否则 `ability-pct.json` 会被正则回退成 `ability-pct.js`。
+    const m = p.match(/^([A-Za-z0-9_./\\-]+?\.(?:json|mjs|js|cs|md))(?![A-Za-z0-9])/);
     if (!m) continue;                       // 纯文字说明，跳过
     const rel = m[1].replace(/\\/g, '/');
     const abs = path.resolve(ROOT, rel);
@@ -138,7 +147,7 @@ function md() {
   L.push('| # | 环节 | 结论 | 落点（规则在哪实现） | 我们怎么算 | 游戏事实 | 证据 | 状态 | 探针 | 实际值 |');
   L.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
   for (const r of show) {
-    L.push(`| ${r.id} | ${r.area} | ${esc(r.claim)} | ${esc(r.site || '—')} | ${esc(r.ours)} | ${esc(r.truth)} | ${r.grade} | ${ICON[r.status] || r.status} | ${PROBE(r.probeOk)} | ${esc(r.actual || '')} |`);
+    L.push(`| ${r.id} | ${r.area} | ${esc(r.claim)} | ${esc(siteStr(r.site) || '—')} | ${esc(r.ours)} | ${esc(r.truth)} | ${r.grade} | ${ICON[r.status] || r.status} | ${PROBE(r.probeOk)} | ${esc(r.actual || '')} |`);
   }
   const notes = show.filter(r => r.note);
   if (notes.length) {
