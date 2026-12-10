@@ -19,9 +19,9 @@ select,input,button{color-scheme:dark}
   --line:#2b2318; --line2:#3a2f1f; --gold:#c9a24d; --gold2:#e8cd8a; --gold3:#8a6d33;
   --text:#e9e2d4; --muted:#8f8474; --dim:#655c4e;
   --red:#d24b34; --red2:#f26a4d; --green:#6d9b6f; --blue:#5f8fc4; --purple:#a97bd4;
-  /* DESIGN.md §3.2 已定的语义 token（A5 起用到；不是新颜色，值照抄规范表） */
+  /* 项目手册 02 §13.1 语义色 token（A5 起用到；不是新颜色，值照抄规范表） */
   --warn:#d9a05a; --warn-wash:rgba(217,160,90,.12);
-  /* DESIGN.md §3.1 字号 8 档：全站 font-size 只允许引用这 8 个 token，不写 px、不写半像素 */
+  /* 项目手册 02 §0.4.2 字号档位：全站 font-size 只允许引用这些 token，不写 px、不写半像素 */
   --fs-caption:11px; --fs-small:12px; --fs-body:13px; --fs-subtitle:15px;
   --fs-title:20px; --fs-heading:28px; --fs-display:44px; --fs-hero:64px;
 }
@@ -510,7 +510,7 @@ select option{background:#12100d}
 .badge.me{color:#a9a2d6;border-color:#453f63}
 .badge.bad{color:var(--red2);border-color:var(--line2)}
 .badge.mute{color:var(--dim);border-color:var(--line2)}
-/* B2 · 单跳状态代价徽标（DESIGN.md §2.1 §2.2 §2.5）
+/* B2 · 单跳状态代价徽标（项目手册 02 §6.2）
    数字只来自 engine.singleShot 的成对调用，没有任何系数表；徽标的含义是
    「这个状态成立时，这一发比它不成立时多打 x%」，与当前勾没勾无关。
    未勾写「勾上」（假设），已勾写「已含」（已然），两种前缀不许互相替代。 */
@@ -518,7 +518,7 @@ select option{background:#12100d}
 .badge.cost.up{color:var(--green)}
 .badge.cost.down{color:var(--red)}
 .badge.cost.zero,.badge.cost.na{color:var(--dim)}
-/* C1 · 最优解「逐步明细」表（DESIGN.md §4.4 ①）。Δ 只来自真实 dps 差，
+/* C1 · 最优解「逐步明细」表（项目手册 02 §4 故事5 结果区）。Δ 只来自真实 dps 差，
    没生效的步整行压暗但照旧列出——白跑的试算本身也是结果的一部分。 */
 .cs-sum{margin-top:8px;font-size:var(--fs-small);line-height:1.75}
 .cs-sum b{color:var(--gold2);font-weight:600}
