@@ -4367,8 +4367,8 @@ window.Engine = (function () {
         { id: 'attr', name: '主属性', mult: attr, value: attr, note: '1 + 主属性/100' },
         { id: 'element', name: '元素 + 全伤', mult: eleM, value: eleM, note: '加算：1 + 元素伤% + 全伤%' },
         { id: 'crit', name: critName, mult: crit, value: crit, note: s.mode === 'instant' && s.critHit != null
-          ? (s.critHit === 1 ? '命中瞬间暴击：1 + (暴伤−100%)×(1−暴伤减免)' : '命中瞬间未暴击：不乘暴击区')
-          : '1 + 暴率×(暴伤−100%)×(1−暴伤减免)｜' + cc.toFixed(1) + '% / ' + cd.toFixed(0) + '%'
+          ? (s.critHit === 1 ? '命中瞬间暴击：1 + 暴伤×(1−暴伤减免)' : '命中瞬间未暴击：不乘暴击区')
+          : '1 + 暴率×暴伤×(1−暴伤减免)｜' + cc.toFixed(1) + '% / ' + cd.toFixed(0) + '%'
             + ((s.brittleStacks || 0) && (s.brittleZone || 'crit') === 'crit' ? '（暴伤含脆裂 +' + (MED.status.brittle.perStackCD * s.brittleStacks).toFixed(0) + '%）' : '') },
         { id: 'vs', name: '条件伤', mult: vs, value: vs, note: '对精英/健康/减速等，内部加算' },
         { id: 'type', name: '类型伤', mult: type, value: type, note: '普通/强力/特殊' },
@@ -17337,8 +17337,8 @@ window.Engine = (function () {
         { id: 'attr', name: '主属性', mult: attr, value: attr, note: '1 + 主属性/100' },
         { id: 'element', name: '元素 + 全伤', mult: eleM, value: eleM, note: '加算：1 + 元素伤% + 全伤%' },
         { id: 'crit', name: critName, mult: crit, value: crit, note: s.mode === 'instant' && s.critHit != null
-          ? (s.critHit === 1 ? '命中瞬间暴击：1 + (暴伤−100%)×(1−暴伤减免)' : '命中瞬间未暴击：不乘暴击区')
-          : '1 + 暴率×(暴伤−100%)×(1−暴伤减免)｜' + cc.toFixed(1) + '% / ' + cd.toFixed(0) + '%'
+          ? (s.critHit === 1 ? '命中瞬间暴击：1 + 暴伤×(1−暴伤减免)' : '命中瞬间未暴击：不乘暴击区')
+          : '1 + 暴率×暴伤×(1−暴伤减免)｜' + cc.toFixed(1) + '% / ' + cd.toFixed(0) + '%'
             + ((s.brittleStacks || 0) && (s.brittleZone || 'crit') === 'crit' ? '（暴伤含脆裂 +' + (MED.status.brittle.perStackCD * s.brittleStacks).toFixed(0) + '%）' : '') },
         { id: 'vs', name: '条件伤', mult: vs, value: vs, note: '对精英/健康/减速等，内部加算' },
         { id: 'type', name: '类型伤', mult: type, value: type, note: '普通/强力/特殊' },
