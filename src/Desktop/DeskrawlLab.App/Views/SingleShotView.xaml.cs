@@ -191,7 +191,7 @@ public partial class SingleShotView : UserControl
             // 勾选框内容 = 状态名 + 代价徽标。徽标跟着勾选框走，位置才不会跳。
             var badge = new TextBlock
             {
-                Style = (Style)FindResource("CostBadge"),
+                Style = Res.Style(this, "CostBadge"),
                 Text = "—",
                 ToolTip = "代价：等这一发算出来"
             };
@@ -206,7 +206,7 @@ public partial class SingleShotView : UserControl
             var cb = new CheckBox
             {
                 Content = row,
-                Style = (Style)FindResource("StateChip"),
+                Style = Res.Style("StateChip"),
                 IsChecked = _s.States.TryGetValue(key, out var on) ? on : true,
                 Tag = key
             };
@@ -239,7 +239,7 @@ public partial class SingleShotView : UserControl
         var el = _s.Meta.Elements.FirstOrDefault(x => x.Key == _s.Element);
         var name = el?.Name ?? _s.Element;
         EleText.Text = name;
-        EleDot.Background = BrushOf(el?.Color) ?? (System.Windows.Media.Brush)FindResource("text-muted");
+        EleDot.Background = BrushOf(el?.Color) ?? Res.Brush("text-muted");
 
         var sk = _skills.FirstOrDefault(x => x.Id == _skillId);
         if (sk == null)
@@ -405,7 +405,7 @@ public partial class SingleShotView : UserControl
         BigUnit.Text = "这一发";
         SkillName.Text = "";
         Badge.Text = "未选技能";   // 空态不能挂「上限参照」：那是对某个数的声明，这里没有数
-        Badge.Foreground = (System.Windows.Media.Brush)FindResource("warn");
+        Badge.Foreground = Res.Brush("warn");
         ConfText.Text = _skills.Count == 0
             ? "这个职业没有可计算的技能：换一个职业，或者先从存档导入一份构筑。"
             : "先选一个技能，才能算这一发，也才能算每位状态的代价。";
@@ -465,7 +465,7 @@ public partial class SingleShotView : UserControl
             if (c == null || c.Pct == null)
             {
                 badge.Text = "—";
-                badge.Foreground = (System.Windows.Media.Brush)FindResource("text-dim");
+                badge.Foreground = Res.Brush("text-dim");
                 badge.ToolTip = label + "：基准为 0，算不出比率";
                 continue;
             }
@@ -476,20 +476,20 @@ public partial class SingleShotView : UserControl
             if (p == 0)
             {
                 badge.Text = "—";
-                badge.Foreground = (System.Windows.Media.Brush)FindResource("text-dim");
+                badge.Foreground = Res.Brush("text-dim");
                 badge.ToolTip = label + "：这个状态对当前技能的这一发没有影响（引擎给的 Δ 正好是 0）";
             }
             else if (Math.Abs(p) < 0.05)
             {
                 badge.Text = "≈0";
-                badge.Foreground = (System.Windows.Media.Brush)FindResource("text-dim");
+                badge.Foreground = Res.Brush("text-dim");
                 badge.ToolTip = label + "：" + pair + "，四舍五入不到 0.1%；" + (on ? "当前已勾选" : "当前未勾选");
             }
             else
             {
                 badge.Text = (on ? "已含 " : "勾上 ") + FmtPct(p, 1);
                 // 正收益 success、负收益 danger（不是 warn：warn 是「注意/上限参照」，会跟错误混色）
-                badge.Foreground = (System.Windows.Media.Brush)FindResource(p > 0 ? "success" : "danger");
+                badge.Foreground = Res.Brush(p > 0 ? "success" : "danger");
                 badge.ToolTip = label + "：" + (on ? "当前已勾选，这一发已含它" : "当前未勾选，勾上才按这个数算")
                     + "；" + pair + "；其余状态按你当前勾选固定";
             }
@@ -501,7 +501,7 @@ public partial class SingleShotView : UserControl
         foreach (var kv in _costBadges)
         {
             kv.Value.Text = "—";
-            kv.Value.Foreground = (System.Windows.Media.Brush)FindResource("text-dim");
+            kv.Value.Foreground = Res.Brush("text-dim");
             kv.Value.ToolTip = LabelOf(kv.Key) + "：" + reason;
         }
     }
@@ -523,7 +523,7 @@ public partial class SingleShotView : UserControl
         BigUnit.Text = r.Hits > 1 ? $"这一发 · {r.Hits} 段" : "这一发";
         SkillName.Text = r.Skill?.Name ?? "";
         Badge.Text = r.Untouched ? "上限参照" : "已确认";
-        Badge.Foreground = (System.Windows.Media.Brush)FindResource(r.Untouched ? "warn" : "success");
+        Badge.Foreground = Res.Brush(r.Untouched ? "warn" : "success");
         ConfText.Text = r.Untouched
             ? $"当前 {r.StatesOn.Count} 项状态全开，暴击按期望 —— 这是理论上限，不是实战值。取消不成立的勾选，数字立刻按你确认的状态重算。"
             : $"按你勾选的 {r.StatesOn.Count} 项成立生效，其余一律按 0 计；暴击：{CritText(r.CritHit)}，不摊覆盖率。";
@@ -567,7 +567,7 @@ public partial class SingleShotView : UserControl
                 TriggerBox.Children.Add(new TextBlock
                 {
                     Text = t.Reason,
-                    Style = (Style)FindResource("MutedText"),
+                    Style = Res.Style("MutedText"),
                     Margin = new Thickness(20, 0, 0, 2),
                     TextWrapping = TextWrapping.Wrap
                 });
@@ -601,7 +601,7 @@ public partial class SingleShotView : UserControl
         {
             var b = new Border
             {
-                Background = (System.Windows.Media.Brush)FindResource("surface-2"),
+                Background = Res.Brush("surface-2"),
                 CornerRadius = new CornerRadius(5),
                 Padding = new Thickness(9, 6, 9, 6),
                 Margin = new Thickness(0, 0, 8, 8),
@@ -610,9 +610,9 @@ public partial class SingleShotView : UserControl
                 {
                     Children =
                     {
-                        new TextBlock { Text = k, Style = (Style)FindResource("FsCaption"), TextWrapping = TextWrapping.NoWrap,
-                                        Foreground = (System.Windows.Media.Brush)FindResource("text-muted") },
-                        new TextBlock { Text = v, Style = (Style)FindResource("FsBody"), Margin = new Thickness(0, 2, 0, 0),
+                        new TextBlock { Text = k, Style = Res.Style("FsCaption"), TextWrapping = TextWrapping.NoWrap,
+                                        Foreground = Res.Brush("text-muted") },
+                        new TextBlock { Text = v, Style = Res.Style("FsBody"), Margin = new Thickness(0, 2, 0, 0),
                                         TextWrapping = TextWrapping.NoWrap }
                     }
                 }

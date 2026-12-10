@@ -206,7 +206,7 @@ public partial class TalentView : UserControl
             TierWrap.Children.Add(new TextBlock
             {
                 Text = "这个职业还没有天赋数据。",
-                Foreground = (Brush)FindResource("text-muted"),
+                Foreground = Res.Brush("text-muted"),
                 Margin = new Thickness(0, 6, 0, 0)
             });
             return;
@@ -220,15 +220,15 @@ public partial class TalentView : UserControl
             head.Children.Add(new TextBlock
             {
                 Text = "Lv." + tier.Level.ToString(CultureInfo.InvariantCulture) + " 解锁",
-                Style = (Style)FindResource("FsBody"),
+                Style = Res.Style("FsBody"),
                 FontWeight = FontWeights.SemiBold
             });
             var tag = new TextBlock
             {
-                Style = (Style)FindResource("FsCaption"),
+                Style = Res.Style("FsCaption"),
                 HorizontalAlignment = HorizontalAlignment.Right,
                 VerticalAlignment = VerticalAlignment.Center,
-                Foreground = (Brush)FindResource("text-muted")
+                Foreground = Res.Brush("text-muted")
             };
             head.Children.Add(tag);
             block.Children.Add(head);
@@ -269,8 +269,8 @@ public partial class TalentView : UserControl
         var box = new Border
         {
             HorizontalAlignment = HorizontalAlignment.Stretch,
-            Background = (Brush)FindResource("surface-2"),
-            BorderBrush = (Brush)FindResource("line-strong"),
+            Background = Res.Brush("surface-2"),
+            BorderBrush = Res.Brush("line-strong"),
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(6),
             Padding = new Thickness(11, 9, 11, 9),
@@ -286,13 +286,13 @@ public partial class TalentView : UserControl
         head.Children.Add(new TextBlock
         {
             Text = node.Name,
-            Style = (Style)FindResource("FsSmall"),
+            Style = Res.Style("FsSmall"),
             FontWeight = FontWeights.SemiBold,
             TextTrimming = TextTrimming.CharacterEllipsis
         });
         var rank = new TextBlock
         {
-            Style = (Style)FindResource("FsCaption"),
+            Style = Res.Style("FsCaption"),
             Margin = new Thickness(8, 0, 0, 0),
             VerticalAlignment = VerticalAlignment.Center
         };
@@ -305,8 +305,8 @@ public partial class TalentView : UserControl
         body.Children.Add(new TextBlock
         {
             Text = node.Text,
-            Style = (Style)FindResource("FsCaption"),
-            Foreground = (Brush)FindResource("text-muted"),
+            Style = Res.Style("FsCaption"),
+            Foreground = Res.Brush("text-muted"),
             TextWrapping = TextWrapping.Wrap,
             TextTrimming = TextTrimming.CharacterEllipsis,
             Height = 44,
@@ -322,11 +322,11 @@ public partial class TalentView : UserControl
         var minus = new Button
         {
             Content = "−",
-            Style = (Style)FindResource("Ghost"),
+            Style = Res.Style("Ghost"),
             Width = 26,
             Height = 24,
             Padding = new Thickness(0),
-            FontSize = (double)FindResource("fs-body"),
+            FontSize = Res.Num("fs-body"),
             IsTabStop = false
         };
         minus.Click += (_, _) => ApplyNode(tier, node, -1);
@@ -334,11 +334,11 @@ public partial class TalentView : UserControl
         var plus = new Button
         {
             Content = "+",
-            Style = (Style)FindResource("Ghost"),
+            Style = Res.Style("Ghost"),
             Width = 26,
             Height = 24,
             Padding = new Thickness(0),
-            FontSize = (double)FindResource("fs-body"),
+            FontSize = Res.Num("fs-body"),
             IsTabStop = false,
             Margin = new Thickness(6, 0, 0, 0)
         };
@@ -351,12 +351,12 @@ public partial class TalentView : UserControl
 
         var delta = new TextBlock
         {
-            Style = (Style)FindResource("FsCaption"),
+            Style = Res.Style("FsCaption"),
             MaxWidth = 140,
             Margin = new Thickness(8, 0, 0, 0),
             HorizontalAlignment = HorizontalAlignment.Right,
             VerticalAlignment = VerticalAlignment.Center,
-            Foreground = (Brush)FindResource("text-muted"),
+            Foreground = Res.Brush("text-muted"),
             Text = "…"
         };
         Grid.SetColumn(delta, 1);
@@ -511,7 +511,7 @@ public partial class TalentView : UserControl
             SumDelta.Text = TotalPoints() == 0
                 ? "还没投点，这就是基准"
                 : "相对无点 " + PctText(pct) + " 单跳";
-            SumDelta.Foreground = (Brush)FindResource(pct >= -0.004 ? "accent" : "warn");
+            SumDelta.Foreground = Res.Brush(pct >= -0.004 ? "accent" : "warn");
         }
         catch (Exception ex)
         {
@@ -526,7 +526,7 @@ public partial class TalentView : UserControl
             if (step == 0)
             {
                 ui.Delta.Text = "—";
-                ui.Delta.Foreground = (Brush)FindResource("text-muted");
+                ui.Delta.Foreground = Res.Brush("text-muted");
                 continue;
             }
 
@@ -534,7 +534,7 @@ public partial class TalentView : UserControl
             if (!ApplyMove(map, ui.Tier, ui.Node, step, out _))
             {
                 ui.Delta.Text = "—";
-                ui.Delta.Foreground = (Brush)FindResource("text-muted");
+                ui.Delta.Foreground = Res.Brush("text-muted");
                 continue;
             }
 
@@ -554,7 +554,7 @@ public partial class TalentView : UserControl
 
             var pct = baseTotal > 0 ? (alt / baseTotal - 1) * 100 : 0;
             ui.Delta.Text = (step > 0 ? "加 1 点 " : "洗 1 点 ") + PctText(pct);
-            ui.Delta.Foreground = (Brush)FindResource(
+            ui.Delta.Foreground = Res.Brush(
                 step > 0 ? (pct > 0.004 ? "accent" : "text-muted") : (pct < -0.004 ? "warn" : "text-muted"));
         }
     }
@@ -590,9 +590,9 @@ public partial class TalentView : UserControl
             var locked = total < ui.Tier.Level;
 
             ui.Rank.Text = rank.ToString(CultureInfo.InvariantCulture) + "/" + max.ToString(CultureInfo.InvariantCulture);
-            ui.Rank.Foreground = (Brush)FindResource(rank > 0 ? "accent" : "text-muted");
+            ui.Rank.Foreground = Res.Brush(rank > 0 ? "accent" : "text-muted");
             ui.Box.Opacity = locked ? 0.85 : 1.0;
-            ui.Box.BorderBrush = (Brush)FindResource(rank > 0 ? "accent" : "line");
+            ui.Box.BorderBrush = Res.Brush(rank > 0 ? "accent" : "line");
             ui.Plus.IsEnabled = !locked && rank < max && total < PointCap;
             ui.Minus.IsEnabled = rank > 0;
         }
@@ -607,7 +607,7 @@ public partial class TalentView : UserControl
                 t.Tag.Text = spent > 0 ? "专精 · 同排已选一个" : "专精 · 同排只能点一个";
             else
                 t.Tag.Text = "本层 " + spent.ToString(CultureInfo.InvariantCulture) + " 点";
-            t.Tag.Foreground = (Brush)FindResource(locked ? "warn" : "text-muted");
+            t.Tag.Foreground = Res.Brush(locked ? "warn" : "text-muted");
         }
 
         RenderBreakdown();
@@ -641,8 +641,8 @@ public partial class TalentView : UserControl
             Breakdown.Children.Add(new TextBlock
             {
                 Text = "Lv." + tier.Level.ToString(CultureInfo.InvariantCulture) + " · " + string.Join("、", parts),
-                Style = (Style)FindResource("FsCaption"),
-                Foreground = (Brush)FindResource("text"),
+                Style = Res.Style("FsCaption"),
+                Foreground = Res.Brush("text"),
                 TextWrapping = TextWrapping.Wrap,
                 Margin = new Thickness(0, 0, 0, 4)
             });
@@ -651,8 +651,8 @@ public partial class TalentView : UserControl
         Breakdown.Children.Add(new TextBlock
         {
             Text = "还没投任何一点。",
-            Style = (Style)FindResource("FsCaption"),
-            Foreground = (Brush)FindResource("text-muted"),
+            Style = Res.Style("FsCaption"),
+            Foreground = Res.Brush("text-muted"),
             TextWrapping = TextWrapping.Wrap
         });
     }
@@ -662,14 +662,14 @@ public partial class TalentView : UserControl
         foreach (var ui in _nodeUis)
         {
             ui.Delta.Text = text;
-            ui.Delta.Foreground = (Brush)FindResource("text-muted");
+            ui.Delta.Foreground = Res.Brush("text-muted");
         }
     }
 
     private void SetHint(string text, bool warn)
     {
         HintText.Text = text;
-        HintText.Foreground = (Brush)FindResource(warn ? "warn" : "text");
+        HintText.Foreground = Res.Brush(warn ? "warn" : "text");
     }
 
     /// <summary>百分比只做显示，不参与任何后续计算。</summary>

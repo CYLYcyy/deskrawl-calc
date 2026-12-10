@@ -69,12 +69,12 @@ public partial class GearView : UserControl
         _s = session;
         InitializeComponent();
 
-        _muted = (Brush)FindResource("text-muted");
-        _fg = (Brush)FindResource("text");
-        _accent = (Brush)FindResource("accent");
-        _accentWash = (Brush)FindResource("accent-wash");
-        _ok = (Brush)FindResource("success");
-        _lineStrong = (Brush)FindResource("line-strong");
+        _muted = Res.Brush("text-muted");
+        _fg = Res.Brush("text");
+        _accent = Res.Brush("accent");
+        _accentWash = Res.Brush("accent-wash");
+        _ok = Res.Brush("success");
+        _lineStrong = Res.Brush("line-strong");
 
         RegenBtn.Click += (_, _) => _ = RegenAsync(null);
         AllLegendaryBtn.Click += (_, _) => _ = RegenAsync("legendary");
@@ -134,7 +134,7 @@ public partial class GearView : UserControl
         {
             HeadLine.Text = "这套装备没读出来";
             HeadSub.Text = ex.Message;
-            HeadSub.Foreground = (Brush)FindResource("warn");
+            HeadSub.Foreground = Res.Brush("warn");
         }
     }
 
@@ -587,18 +587,18 @@ public partial class GearView : UserControl
         {
             int index = i;
             int? id = i < ids.Count ? ids[i] : (int?)null;
-            var btn = new Button { Style = (Style)FindResource("AffixChip") };
+            var btn = new Button { Style = Res.Style(this, "AffixChip") };
             var stack = new StackPanel();
             stack.Children.Add(new TextBlock
             {
                 Text = (secondary ? "副" : "主") + Circled(i),
-                Style = (Style)FindResource("FsCaption"),
+                Style = Res.Style("FsCaption"),
                 Foreground = _muted
             });
             stack.Children.Add(new TextBlock
             {
                 Text = id.HasValue ? StatName(plan, id.Value) : "空着 · 点开挑",
-                Style = (Style)FindResource("FsSmall"),
+                Style = Res.Style("FsSmall"),
                 Margin = new Thickness(0, 2, 0, 0),
                 Foreground = id.HasValue ? _accent : _muted
             });
@@ -701,11 +701,11 @@ public partial class GearView : UserControl
         foreach (var a in pool)
         {
             bool selected = current == a.Id;
-            var b = new Button { Style = (Style)FindResource("PickerChip") };
+            var b = new Button { Style = Res.Style(this, "PickerChip") };
             b.Content = new TextBlock
             {
                 Text = (selected ? "✓ " : "") + a.Name,
-                Style = (Style)FindResource("FsSmall"),
+                Style = Res.Style("FsSmall"),
                 Foreground = selected ? _accent : _fg
             };
             if (selected)
@@ -884,18 +884,18 @@ public partial class GearView : UserControl
     private void AddTile(string label, string value, bool hot = false)
     {
         var stack = new StackPanel();
-        stack.Children.Add(new TextBlock { Text = label, Style = (Style)FindResource("FsCaption"), Foreground = _muted });
+        stack.Children.Add(new TextBlock { Text = label, Style = Res.Style("FsCaption"), Foreground = _muted });
         stack.Children.Add(new TextBlock
         {
             Text = value,
-            Style = (Style)FindResource(hot ? "FsTitle" : "FsSubtitle"),
+            Style = Res.Style(hot ? "FsTitle" : "FsSubtitle"),
             FontWeight = FontWeights.SemiBold,
             Foreground = hot ? _accent : _fg,
             Margin = new Thickness(0, 2, 0, 0)
         });
         PanelWrap.Children.Add(new Border
         {
-            Background = (Brush)FindResource("surface-2"),
+            Background = Res.Brush("surface-2"),
             BorderBrush = _lineStrong,
             BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(6),

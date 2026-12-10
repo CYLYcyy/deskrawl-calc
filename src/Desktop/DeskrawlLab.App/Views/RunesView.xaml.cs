@@ -145,23 +145,23 @@ public partial class RunesView : UserControl
             panel.Children.Add(new TextBlock
             {
                 Text = SlotNames[i],
-                Style = (Style)FindResource("FsCaption"),
-                Foreground = (Brush)FindResource("text-muted")
+                Style = Res.Style("FsCaption"),
+                Foreground = Res.Brush("text-muted")
             });
             panel.Children.Add(new TextBlock
             {
                 Text = rune == null ? "空" : rune.Name,
-                Style = (Style)FindResource("FsBody"),
+                Style = Res.Style("FsBody"),
                 Margin = new Thickness(0, 2, 0, 0),
-                Foreground = rune == null ? (Brush)FindResource("text-muted") : (Brush)FindResource("text"),
+                Foreground = rune == null ? Res.Brush("text-muted") : Res.Brush("text"),
                 TextTrimming = TextTrimming.CharacterEllipsis
             });
             if (rune != null && pick != null)
                 panel.Children.Add(new TextBlock
                 {
                     Text = $"Lv{pick.Level} · {StatLine(rune, pick.Level)}",
-                    Style = (Style)FindResource("FsCaption"),
-                    Foreground = (Brush)FindResource("text-muted"),
+                    Style = Res.Style("FsCaption"),
+                    Foreground = Res.Brush("text-muted"),
                     Margin = new Thickness(0, 2, 0, 0),
                     TextWrapping = TextWrapping.Wrap
                 });
@@ -182,13 +182,13 @@ public partial class RunesView : UserControl
             var used = occupied.Contains(r.Id);
             var panel = new StackPanel { Opacity = used ? 0.42 : 1.0 };
             var head = new StackPanel { Orientation = Orientation.Horizontal };
-            head.Children.Add(new TextBlock { Text = r.Name, Style = (Style)FindResource("FsSmall") });
+            head.Children.Add(new TextBlock { Text = r.Name, Style = Res.Style("FsSmall") });
             if (used)
             {
                 head.Children.Add(new TextBlock
                 {
-                    Text = "已装", Style = (Style)FindResource("FsCaption"), Margin = new Thickness(6, 1, 0, 0),
-                    Foreground = (Brush)FindResource("warn")
+                    Text = "已装", Style = Res.Style("FsCaption"), Margin = new Thickness(6, 1, 0, 0),
+                    Foreground = Res.Brush("warn")
                 });
             }
             panel.Children.Add(head);
@@ -196,8 +196,8 @@ public partial class RunesView : UserControl
             if (line.Length > 0)
                 panel.Children.Add(new TextBlock
                 {
-                    Text = line, Style = (Style)FindResource("FsCaption"), Margin = new Thickness(0, 2, 0, 0),
-                    Foreground = (Brush)FindResource("text-muted"), TextWrapping = TextWrapping.Wrap
+                    Text = line, Style = Res.Style("FsCaption"), Margin = new Thickness(0, 2, 0, 0),
+                    Foreground = Res.Brush("text-muted"), TextWrapping = TextWrapping.Wrap
                 });
             var item = new ListBoxItem { Content = panel, Tag = r, IsEnabled = !used };
             RuneList.Items.Add(item);
@@ -245,8 +245,8 @@ public partial class RunesView : UserControl
             SetWrap.Children.Add(new TextBlock
             {
                 Text = "还没装带套装的符文。",
-                Foreground = (Brush)FindResource("text-muted"),
-                Style = (Style)FindResource("FsSmall"),
+                Foreground = Res.Brush("text-muted"),
+                Style = Res.Style("FsSmall"),
                 TextWrapping = TextWrapping.Wrap
             });
             return;
@@ -256,12 +256,12 @@ public partial class RunesView : UserControl
         {
             var set = _plan.Sets.FirstOrDefault(s => s.Id == kv.Key);
             var box = new StackPanel { Margin = new Thickness(0, 0, 0, 12) };
-            box.Children.Add(new TextBlock { Text = set?.Name ?? kv.Key, Style = (Style)FindResource("FsSmall"), FontWeight = FontWeights.SemiBold });
+            box.Children.Add(new TextBlock { Text = set?.Name ?? kv.Key, Style = Res.Style("FsSmall"), FontWeight = FontWeights.SemiBold });
             box.Children.Add(new TextBlock
             {
                 Text = $"已装 {kv.Value} 件",
-                Style = (Style)FindResource("FsCaption"),
-                Foreground = kv.Value >= 2 ? (Brush)FindResource("accent") : (Brush)FindResource("text-muted"),
+                Style = Res.Style("FsCaption"),
+                Foreground = kv.Value >= 2 ? Res.Brush("accent") : Res.Brush("text-muted"),
                 Margin = new Thickness(0, 2, 0, 4)
             });
             if (set != null)
@@ -272,10 +272,10 @@ public partial class RunesView : UserControl
                     box.Children.Add(new TextBlock
                     {
                         Text = $"{(on ? "●" : "○")} {t.Count} 件 · {t.Text}",
-                        Style = (Style)FindResource("FsCaption"),
+                        Style = Res.Style("FsCaption"),
                         TextWrapping = TextWrapping.Wrap,
                         Margin = new Thickness(0, 0, 0, 3),
-                        Foreground = on ? (Brush)FindResource("text") : (Brush)FindResource("text-muted")
+                        Foreground = on ? Res.Brush("text") : Res.Brush("text-muted")
                     });
                 }
             }

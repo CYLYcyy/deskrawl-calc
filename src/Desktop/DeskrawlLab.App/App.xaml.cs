@@ -129,6 +129,9 @@ public partial class App : Application
         base.OnStartup(e);
     }
 
+    /// <summary>给 Res 之类的兜底路径记一行，不抛异常、不影响启动。</summary>
+    internal static void LogNote(string note) => Log("Note", null, note);
+
     private static void Log(string where, Exception? ex, string? note = null)
     {
         try
