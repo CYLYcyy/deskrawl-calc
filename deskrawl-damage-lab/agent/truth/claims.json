@@ -78,20 +78,20 @@
   {
    "id": "C02",
    "area": "暴击",
-   "claim": "面板「暴击伤害」是总倍率：150% = 暴击打出 1.5 倍（超额 0.5），不是 +150%",
-   "ours": "agg.cd 存面板总值（BASE_GEAR.cd = 150），暴击倍率 = 1 + (cd − 100)/100",
-   "truth": "用户 2026-12-02 实拍：32 级裸装武僧面板「暴击伤害 150%」；旧仓库 2026-11-21 的「基础暴击伤害 150%，超额部分 0.5」与此一致",
-   "grade": "官方",
+   "claim": "面板「暴击伤害」是状态值 5 的裸值：150% = 额外 +150%，实际倍率 = 1 + cd/100 = ×2.5（不是 ×1.5）",
+   "ours": "agg.cd 存面板裸值（BASE_GEAR.cd = 150），critTotal = 1 + max(0, cd/100) × (1 − critDR)",
+   "truth": "2026-12-11 实测（33 级、仅怒拳7级98%、训练假人）：非暴击 77–93、暴击 191–232 → 比值 2.49；上下界与 ×U(0.9,1.1) 双吻合。反汇编 7 链：stat5 取 boh 聚合终值、ctor 播种 1.5 无归一、c$$vn 在 0x4A033E addsd 1.0 后才乘",
+   "grade": "逆向SO",
    "status": "aligned",
    "probe": {
     "expr": "(() => { const mk = (over) => ({ classKey:'warrior', gear:Object.assign({}, E.BASE_GEAR, {main:616, dps:200, speed:1}, over||{}), element:'physical', primaryType:'strength', legendaries:[], skills:{}, talents:{}, enemy:{} }); const a = E.singleShot(mk(),'w_val',{states:{},critHit:0}); const b = E.singleShot(mk(),'w_val',{states:{},critHit:1}); return [Math.round(b.hz.total / a.hz.total * 1000) / 1000]; })()",
     "expect": [
-     1.5
+     2.5
     ],
-    "note": "裸装暴伤 150% → 暴击正好 1.5 倍"
+    "note": "裸装暴伤 150%（stat5=1.5）→ 暴击 1+1.5 = 2.5 倍；2026-12-02 的 1.5 读数为误判，已撤销"
    },
    "site": "deskrawl-damage-lab/engine.js BASE_GEAR.cd / deskrawl-damage-lab/engine.js hitZones() 暴击段",
-   "note": "2026-12-02 用户面板实拍裁决：面板值是总倍率。旧实现按 1 + cd/100 算成 2.5 倍，整条暴击区高估。"
+   "note": "2026-12-11 复测定案：面板值是裸加成，1 + cd/100 才是倍率。2026-12-02 用「面板 150% → 打 1.5 倍」推翻了正确实现，属误判，现改回并按实测留痕。"
   },
   {
    "id": "C03",
@@ -125,7 +125,7 @@
    "id": "C05",
    "area": "暴击",
    "claim": "直击的暴击段是否吃「目标暴伤减免」",
-   "ours": "吃。暴击段 = 1 + (暴伤−100%)×(1−目标暴伤减免)；critDR 0.2 时暴击那一发 = 不减免的 0.933（被削掉的是 50% 加成里的 20%）",
+   "ours": "吃。暴击段 = 1 + 暴伤×(1−目标暴伤减免)；裸装暴伤 150%、critDR 0.2 时暴击那一发 = 不减免的 0.88（被削掉的是 +150% 加成里的 20%）",
    "truth": "官方文档 04:177-184 直击段无此步，04:287 只对 DoT 写",
    "grade": "逆向SO",
    "status": "conflict",
@@ -137,7 +137,7 @@
    "site": "deskrawl-damage-lab/engine.js hitZones() 的 crit 段（只乘 1-critDR）",
    "probe": {
     "expr": "(()=>{const mk=(g,en)=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},g||{}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:en||{},takenMode:'multiplicative'});\n    const a=E.singleShot(mk({},{}),'w_val',{states:{},critHit:1}).hz.total;\n    const b=E.singleShot(mk({},{critDR:0.2}),'w_val',{states:{},critHit:1}).hz.total;\n    return (b/a).toFixed(3)})()",
-    "expect": "0.933",
+    "expect": "0.880",
     "tol": 0.001
    }
   },
@@ -869,20 +869,20 @@
   {
    "id": "C07",
    "area": "暴击",
-   "claim": "暴击期望 = 1 + 暴率 × (暴伤总值 − 100%)",
-   "ours": "critExpected(cc, cd) = 1 + min(100, cc)/100 × max(0, cd/100 − 1)",
-   "truth": "面板暴伤是总倍率（C02），所以暴击带来的增量是 cd − 100%；50% 暴率 + 200% 暴伤 → 期望 1.5 倍",
+   "claim": "暴击期望 = 1 + 暴率 × (cd/100)，cd 是面板裸值（不是「减 100%」的加成）",
+   "ours": "critExpected(cc, cd, critDR) = 1 + min(100, cc)/100 × max(0, cd/100) × (1 − critDR)",
+   "truth": "面板暴伤是裸加成（C02）；50% 暴率 + 200% 暴伤 → 峰值 ×3.0、期望 1 + 0.5×2 = 2.0",
    "grade": "逆向SO",
    "status": "aligned",
    "probe": {
     "expr": "(() => { const mk = (over) => ({ classKey:'warrior', gear:Object.assign({}, E.BASE_GEAR, {main:616, dps:200, speed:1}, over||{}), element:'physical', primaryType:'strength', legendaries:[], skills:{}, talents:{}, enemy:{} }); const a = E.singleShot(mk({cc:50, cd:200}),'w_val',{states:{},critHit:0}); const b = E.singleShot(mk({cc:50, cd:200}),'w_val',{states:{},critHit:1}); const e = E.singleShot(mk({cc:50, cd:200}),'w_val',{states:{}}); return [Math.round(b.hz.total / a.hz.total * 1000) / 1000, Math.round(e.hz.total / a.hz.total * 1000) / 1000]; })()",
     "expect": [
-     2,
-     1.5
+     3,
+     2
     ],
-    "note": "暴击峰值 2 倍；期望 1 + 0.5×(2−1) = 1.5"
+    "note": "cd=200 → 峰值 1+2 = 3 倍；期望 1 + 0.5×2 = 2.0"
    },
-   "note": "2026-12-02 随 C02 改口径：峰值倍率 = cd/100，期望增量 = cd/100 − 1。",
+   "note": "2026-12-11 随 C02 复测定案：峰值倍率 = 1 + cd/100，期望增量 = 暴率 × cd/100。",
    "site": "deskrawl-damage-lab/engine.js hitZones() 的 crit 段"
   },
   {

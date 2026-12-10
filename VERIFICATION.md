@@ -15,10 +15,10 @@
 | Z02 | 乘区骨架 | 全伤 INC 与元素 INC 同池加算（不独立成区） | deskrawl-damage-lab/engine.js eleMultOf() | element 区 = 1 + all + ele | 用户 2026-11-21 裁决（旧仓库 game-mechanics.md:52） | 官方 | ✅ | ✓ | additive |
 | Z03 | 乘区骨架 | 普攻/强力/特殊三类技能 INC 各自独立成区（不相乘、不合并） | deskrawl-damage-lab/engine.js zoneSet() 的 type 段 | type 区只取当前技能所属类型 | 逆向文档 04 §3 + 社区 | 逆向SO | ✅ | ✓ | separate |
 | C01 | 主属性 | 主属性乘区 = 1 + 主属性/100 | deskrawl-damage-lab/engine.js attrOf() | engine.js attrOf 同式 | deskrawl.tools/stats + 逆向 04 | 社区 | ✅ | ✓ | 7.16 |
-| C02 | 暴击 | 面板「暴击伤害」是总倍率：150% = 暴击打出 1.5 倍（超额 0.5），不是 +150% | deskrawl-damage-lab/engine.js BASE_GEAR.cd / deskrawl-damage-lab/engine.js hitZones() 暴击段 | agg.cd 存面板总值（BASE_GEAR.cd = 150），暴击倍率 = 1 + (cd − 100)/100 | 用户 2026-12-02 实拍：32 级裸装武僧面板「暴击伤害 150%」；旧仓库 2026-11-21 的「基础暴击伤害 150%，超额部分 0.5」与此一致 | 官方 | ✅ | ✓ | [1.5] |
+| C02 | 暴击 | 面板「暴击伤害」是裸加成：150% = 额外 +150%，实际倍率 = 1 + cd/100 = ×2.5（不是 ×1.5） | deskrawl-damage-lab/engine.js BASE_GEAR.cd / deskrawl-damage-lab/engine.js hitZones() 暴击段 | agg.cd 存面板裸值（BASE_GEAR.cd = 150），critTotal = 1 + max(0, cd/100) × (1 − critDR) | 2026-12-11 复测：33 级仅怒拳7级(98%)打训练假人，非暴击 77–93 / 暴击 191–232 → 比值 2.49；反汇编 7 条独立链同结论（stat5 取 boh 聚合终值、ctor 播种 1.5 无归一、c$vn 在 0x4A033E addsd 1.0） | 逆向SO | ✅ | ✓ | [2.5] |
 | C03 | 暴击 | 暴击率上限 85% | deskrawl-damage-lab/engine.js critChance() + deskrawl-damage-lab/data.js MECHANICS.caps.cc | critChance 里 Math.min(caps.cc, …) | 逆向文档 08 §13.3 逐项给 0.85 | 逆向SO | ✅ | ✓ | 85 |
 | C04 | 暴击 | CDR / 减伤 / 蓝耗 / 闪避上限：80 / 90 / 85 / 85 | deskrawl-damage-lab/data.js MECHANICS.caps | caps.cdr/dr/costRed/dodge | 逆向 08 §13.3（补丁后数值级） | 逆向SO | ✅ | ✓ | 80/90/85/85 |
-| C05 | 暴击 | 直击的暴击段是否吃「目标暴伤减免」 | deskrawl-damage-lab/engine.js hitZones() 的 crit 段（只乘 1-critDR） | 吃。暴击段 = 1 + (暴伤−100%)×(1−目标暴伤减免)；critDR 0.2 时暴击那一发 = 不减免的 0.933（被削掉的是 50% 加成里的 20%） | 官方文档 04:177-184 直击段无此步，04:287 只对 DoT 写 | 逆向SO | ⚠️ | ✓ | 0.933 |
+| C05 | 暴击 | 直击的暴击段是否吃「目标暴伤减免」 | deskrawl-damage-lab/engine.js hitZones() 的 crit 段（只乘 1-critDR） | 吃。暴击段 = 1 + 暴伤×(1−目标暴伤减免)；裸装暴伤 150%、critDR 0.2 时暴击那一发 = 不减免的 0.88（被削掉的是 +150% 加成里的 20%） | 官方文档 04:177-184 直击段无此步，04:287 只对 DoT 写 | 逆向SO | ⚠️ | ✓ | 0.880 |
 | V01 | 状态/易伤 | 易伤内置 +30%，对所有组分、按覆盖率计入独立乘区 | deskrawl-damage-lab/engine.js takenMultiplier() + zoneSet() 的 taken 段 | takenMultiplier 里 vuln = 30% × vulnerable | 30%；独立乘区（用户 2026-11-21 裁决） | 官方 | ✅ | ✓ | 30 |
 | V02 | 状态/易伤 | 易伤持续 3 秒 | deskrawl-damage-lab/data.js MECHANICS.status.vulnerable.dur | MECHANICS.status.vulnerable.dur = 3 | 逆向 SO：Vulnerable MaxStacks=1 / Duration 3 / Stackable=false | 逆向SO | ✅ | ✓ | 3 |
 | V03 | 状态/易伤 | 「易伤 × 静电」是相乘，不是同池加算 | deskrawl-damage-lab/engine.js takenMultiplier() | 默认相乘：(1+vuln)×(1+elec)×(1+brittle)；additive 可一键切换 | 用户 2026-11-21 木桩实测裁决（各归独立乘区）+ 两种不同 Behavior | 官方 | ✅ | ✓ | multiplicative |
@@ -67,7 +67,7 @@
 | Z08 | 乘区骨架 | 强力攻击 INC 只进强力区：给 +100% 强力伤，强力技能翻倍，普通攻击一点不动 | deskrawl-damage-lab/engine.js zoneSet() 的 type 段 | gear.strong 进 s.strong，type 区只对 group=strong 的技能生效 | 逆向 docs/04 §6.3 技能类型乘区（Stat 34 只作用于强力攻击） | 逆向SO | ✅ | ✓ | 2.000 / 1.000 |
 | Z09 | 乘区骨架 | 条件区内部加算：对精英 +50% 与对受伤 +50% 同时成立时是 ×2.00，不是 ×2.25 | deskrawl-damage-lab/engine.js vsMultiplier() | vsMultiplier 把所有命中的 vs.* 加在一起再 1+ | 逆向 docs/04 §6.4 条件乘区同池加算 | 逆向SO | ✅ | ✓ | 2.000 |
 | Z10 | 乘区骨架 | 攻击速度不参与单跳：把攻速从 0% 拉到 200%，这一发的数字必须一模一样 | deskrawl-damage-lab/engine.js hitZones()（不含攻速） | singleShot 走 hitZones，攻速只影响周期口径的出手频率 | 口径定义：单跳是「这一发」，与出手快慢无关 | 官方 | ✅ | ✓ | 1.000000 |
-| C07 | 暴击 | 暴击期望 = 1 + 暴率 × (暴伤总值 − 100%) | deskrawl-damage-lab/engine.js hitZones() 的 crit 段 | critExpected(cc, cd) = 1 + min(100, cc)/100 × max(0, cd/100 − 1) | 面板暴伤是总倍率（C02），所以暴击带来的增量是 cd − 100%；50% 暴率 + 200% 暴伤 → 期望 1.5 倍 | 逆向SO | ✅ | ✓ | [2,1.5] |
+| C07 | 暴击 | 暴击期望 = 1 + 暴率 × (cd/100)，cd 是面板裸值 | deskrawl-damage-lab/engine.js hitZones() 的 crit 段 | critExpected(cc, cd, critDR) = 1 + min(100, cc)/100 × max(0, cd/100) × (1 − critDR) | 面板暴伤是裸加成（C02）；50% 暴率 + 200% 暴伤 → 峰值 3.0、期望 2.0 | 逆向SO | ✅ | ✓ | [3,2] |
 | A05 | 减伤 | 护甲减免 = R / (R + 50×攻击方等级)：护甲 3500、等级 70 时恰好减半 | deskrawl-damage-lab/engine.js mitigation() | mitigation() 用 ctx.attackerLevel（70）算 50×70=3500 | 逆向 docs/04 §6.2.4 + 01 属性文档 | 逆向SO | ✅ | ✓ | 0.500 |
 | R03 | 符文 | 符文授予的技能等级真的会提高该技能伤害（不是只显示） | deskrawl-damage-lab/engine.js applyRuneSkillLevels() + pctAtLevel() | runes 经 applyRunes 写进 runeAbilityLevels，技能等级 = 基础 + 授予 | 逆向 RuneData 的 ability 字段；游戏内符文说明「+N 级」 | 逆向SO | ✅ | ✓ | up |
 | L01 | 传奇 | 条件传奇在条件不成立时整条失效（不给折扣价） | {E} legendCondMiss() + applyLegendary() | _instant 下 up 只有 0 或 1；cond 不满足 → 0 | 单跳口径：状态只有 0/1，没有「打折生效」 | 官方 | ✅ | ✓ | 1.750 / 1.000 |
@@ -87,8 +87,8 @@
 
 ## 逐条说明（只列有话说得清的）
 
-- **C02**（暴击）：2026-12-02 用户面板实拍裁决：面板值是总倍率。旧实现按 1 + cd/100 算成 2.5 倍，整条暴击区高估。
-- **C05**（暴击）：原来这条写的「直击不吃」是错的：engine.js 的 zoneSet 暴击段一直乘 (1-critDR)，只是文档 04:177-184 没写这一步。真正要裁决的是「游戏里精英/BOSS 是否真有暴伤减免」，以及若有、数值是多少（面板看不到）。
+- **C02**（暴击）：2026-12-11 复测定案，**撤销 2026-12-02 的旧裁决**。旧裁决把面板 150% 当成总倍率（×1.5），据此把 `1 + cd/100`（正确，×2.5）改成 `1 + (cd−100)/100`。复测数据（非暴击 77–93 / 暴击 191–232）+ 反汇编 7 条独立链共同否掉了它：面板 150% 是「额外 +150%」。
+- **C05**（暴击）：原来这条写的「直击不吃」是错的：engine.js 的 zoneSet 暴击段一直乘 (1-critDR)，只是文档 04:177-184 没写这一步。真正要裁决的是「游戏里精英/BOSS 是否真有暴伤减免」，以及若有、数值是多少（面板看不到）。口径随 C02 改为 `1 + 暴伤×(1−critDR)` 后，critDR=0.2 的探针值从 0.933 变为 **0.880**（削的是 +150% 加成里的 20%）。
 - **E01**（状态/静电）：层内线性加算（1+0.10×层数），不是 1.1^层数；跨通道与易伤相乘。用户 2026-12-02 确认采信真源，旧 5%/6.6% 推断已删除。
 - **B01**（状态/脆裂）：文案直接写「受到的暴击伤害」，因此进的是暴伤池（我们的 cd += perStackCD × stacks），不是独立乘区。数值 5%/层有 SO 与官方文案双重证据。
 - **A02**（减伤）：不确定性已经从「数值多少」下移到「怪到底有没有隐藏减免」。若游戏按地图/难度偷偷加一层，最多高估 2.86 倍；若没有（数据层看不到承接点，概率更高），我们是对的。判定靠 A 组定标：系统性低于计算值且比例稳定 = 有减免。
