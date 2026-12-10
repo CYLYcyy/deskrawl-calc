@@ -198,7 +198,7 @@ async function shootWeb(tabs) {
     await page.eval('document.fonts.ready.then(()=>1)').catch(() => {});
     await sleep(1500);
     for (const t of tabs) {
-      const ok = await page.eval('(()=>{const b=document.querySelector(\'nav button[data-tab="' + t + '"]\');if(!b)return false;b.click();return true;})()');
+      const ok = await page.eval('(()=>{if(window.gotoTab){window.gotoTab("' + t + '");return true;}const b=document.querySelector(\'#subnav button[data-page="' + t + '"]\')||document.querySelector(\'#nav .dom[data-dom="' + t + '"]\');if(!b)return false;b.click();return true;})()');
       await sleep(900);
       await page.shot(path.join(OUT, t + '.png'));
       console.log('shot web/' + t + (ok ? '' : '  [警告] 未找到该页签'));

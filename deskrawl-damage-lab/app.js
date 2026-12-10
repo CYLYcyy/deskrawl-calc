@@ -6,6 +6,18 @@
   const E = window.Engine;
   const $ = s => document.querySelector(s);
   const $$ = s => Array.from(document.querySelectorAll(s));
+  /* ---------- 手册02 §1.3 / §1.5：方案中心 + 五个平级能力域 ---------- */
+  const DOMAINS = [
+    { id: 'plan', n: '', name: '方案中心', sub: '当前构筑：分板块保存 / 组合 / 手输', side: false, pages: [['builder', '方案库'], ['character', '角色']] },
+    { id: 'diag', n: '1', name: '诊断台', sub: '构筑现状 · 打多少、卡在哪', pages: [['overview', '总览'], ['damage', '单发验算'], ['rotation', '技能轴']] },
+    { id: 'pick', n: '2', name: '取舍台', sub: '换哪个更赚 · A/B 对比', pages: [['compare', '装备取舍']] },
+    { id: 'alloc', n: '3', name: '配点台', sub: '各系统怎么点 · 装备/天赋/技能/符文', pages: [['gear', '装备'], ['talents', '天赋'], ['skills', '技能'], ['runes', '符文'], ['minions', '仆从']] },
+    { id: 'best', n: '4', name: '最优台', sub: '全局与约束下怎么最优', pages: [['solver', '最优解']] },
+    { id: 'verify', n: '5', name: '验算台', sub: '疑问与依据 · 公式/证据/问答', pages: [['agent', '智能问答'], ['model', '公式与数据']] }
+  ];
+  const DOM_BY_ID = {};
+  const PAGE_DOMAIN = {};
+  DOMAINS.forEach(d => { DOM_BY_ID[d.id] = d; d.pages.forEach(pg => { PAGE_DOMAIN[pg[0]] = d.id; }); });
 
   const CLASS_UI = {
     // 元素 = 职业首个基础技能自带的元素（真源：data.js 里每个技能的 ele）。桌面端与
@@ -338,7 +350,10 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     if (!page) return;
     if (state._eqPick) closePick();   // 词条库是浮层，离开装备页时收起
     if (state._pickAll) closePickAll();
-    $$('#nav button').forEach(x => x.classList.toggle('on', x.dataset.tab === tab));
+    const domId = PAGE_DOMAIN[tab] || '';
+    $$('#topnav button').forEach(x => x.classList.toggle('on', x.dataset.dom === domId));
+   $$('#nav .dom').forEach(x => x.classList.toggle('on', x.dataset.dom === domId));
+    renderSubnav(domId, tab);
     $$('.page').forEach(p => p.classList.remove('on'));
     page.classList.add('on');
     state._tab = tab;
@@ -348,12 +363,49 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     try {
       const sc = $('.shell');
       if (sc) sc.scrollTop = 0; else window.scrollTo(0, 0);
-      const on = $('#nav button.on');
+      const on = $('#nav .dom.on');
       if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
     } catch (e) { console.warn('[导航] 回到顶部失败', e); }
   }
 
-  $$('#nav button').forEach(b => b.addEventListener('click', () => goto(b.dataset.tab)));
+  /* 外壳渲染：顶栏 = 方案中心 + 五域；侧栏 = 五域入口；主区 = 当前域的子页 */
+  function renderShellNav() {
+    const hdr = $('#topnav'), side = $('#nav');
+    if (hdr) hdr.innerHTML = DOMAINS.map(d =>
+      '<button type="button" data-dom="' + d.id + '">' +
+      (d.n ? '<span class="n">' + d.n + '</span>' : '') + d.name + '</button>').join('');
+    if (side) side.innerHTML = DOMAINS.filter(d => d.side !== false).map(d =>
+      '<button type="button" class="dom" data-dom="' + d.id + '">' +
+      '<span class="n">' + d.n + '</span>' +
+      '<span><span class="dt">' + d.name + '</span><span class="ds">' + d.sub + '</span></span></button>').join('');
+    [hdr, side].forEach(nav => {
+      if (!nav) return;
+      nav.addEventListener('click', e => {
+        const b = e.target.closest('button[data-dom]');
+        if (!b) return;
+        const d = DOM_BY_ID[b.dataset.dom];
+        if (d) goto(d.pages[0][0]);
+      });
+    });
+  }
+  function renderSubnav(domId, tab) {
+    const box = $('#subnav');
+    if (!box) return;
+    const d = DOM_BY_ID[domId];
+    if (!d || d.pages.length < 2) { box.innerHTML = ''; return; }
+    box.innerHTML = d.pages.map(pg =>
+      '<button type="button" data-page="' + pg[0] + '" class="' + (pg[0] === tab ? 'on' : '') + '">' + pg[1] + '</button>').join('');
+    if (!box._bound) {
+      box._bound = true;
+      box.addEventListener('click', e => {
+        const b = e.target.closest('button[data-page]');
+        if (b) goto(b.dataset.page);
+      });
+    }
+  }
+  window.gotoTab = goto;  // 截图/自动化工具用的入口，行为与点击导航一致
+  renderShellNav();
+  goto(PAGE_DOMAIN[state._tab] ? state._tab : 'overview');
 
   /* 角色页子标签 */
   /* 折叠块记忆：角色页的分组、伤害页的高级参数，展开状态存本地，下次进来保持原样 */

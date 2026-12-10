@@ -58,9 +58,22 @@ const workerTag = `<script type="text/plain" id="comboWorkerSrc">\n${workerSrc}\
 if (!out.includes('</body>')) { console.error('HTML 里没有 </body>，无法插入 Worker 源'); process.exit(1); }
 out = out.replace('</body>', () => workerTag + '\n</body>');
 
+/* 视觉资产内联：单文件产物不许有外链，海报等图按 data URI 嵌入（站内 /* .webp 是文档稿，不进产物） */
+const assetRe = /url\("(\.\.\/assets\/[^"]+)"\)/g;
+const assetHits = new Set();
+out = out.replace(assetRe, (whole, rel) => {
+  const fp = path.join(root, rel);
+  if (!fs.existsSync(fp)) { console.error('缺少资产:', rel); process.exit(1); }
+  const ext = path.extname(fp).toLowerCase();
+  const mime = ext === '.png' ? 'image/png' : ext === '.webp' ? 'image/webp' : 'image/jpeg';
+  const b64 = fs.readFileSync(fp).toString('base64');
+  assetHits.add(rel);
+  return 'url("data:' + mime + ';base64,' + b64 + '")';
+});
 const outPath = path.join(root, '..', 'deskrawl-lab.html');
 fs.writeFileSync(outPath, out, 'utf8');
 console.log('已打包:', outPath);
+console.log('内联资产:', assetHits.size, [...assetHits].join(', '));
 console.log('内联脚本数:', files.length);
 console.log('内联文件:', files.join(', '));
 console.log('单文件大小:', (Buffer.byteLength(out, 'utf8') / 1024).toFixed(0) + ' KB');
