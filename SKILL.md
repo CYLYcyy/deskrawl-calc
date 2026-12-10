@@ -123,7 +123,7 @@ agent_created: true
 
 ## 五、算数优先用工具
 
-在**本 skill 根目录（= 仓库根）**执行，命令已自带 `engine/` 前缀：
+在**仓库根**执行（工具在 `tools/`、数据在 `engine/`、真源在 `truth/`，命令已按仓库根相对路径写好）：
 
 ```bash
 node tools/calc.mjs --class sorcerer --element lightning --enemy boss --diff 6   # 秒伤+伤害构成
@@ -151,7 +151,7 @@ python3 tools/cross_validate.py                                                 
 改任何真源或前端代码后，按顺序：
 
 ```bash
-# 从仓库根目录执行：命令已自带 engine/ 前缀，无需 cd
+# 从仓库根目录执行：命令已按仓库根相对路径写好（tools/），无需 cd
 node tools/build-kb.mjs      # 重建知识库（漏掉 → 网页问答读旧数据）
 node tools/build-standalone.mjs          # 重建根目录单文件（漏掉 → 玩家拿到旧逻辑）
 node tools/calc.mjs --check  # 自洽校验
