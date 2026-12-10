@@ -8,10 +8,13 @@
   const $$ = s => Array.from(document.querySelectorAll(s));
 
   const CLASS_UI = {
-    warrior: { element: 'fire', type: 'strong', skills: ['w_val', 'w_flame', 'w_hook', 'w_molten'], set: 'w_eye', legs: ['vigor', 'draught', 'serrated', 'kabuto'] },
-    sorcerer: { element: 'lightning', type: 'strong', skills: ['s_electro', 's_storm', 's_cloud', 's_elemental'], set: 's_storm', legs: ['vigor', 'stormgaunt', 'amberskull', 'charged'] },
-    hunter: { element: 'physical', type: 'strong', skills: ['h_poison', 'h_rapid', 'h_flare', 'h_trap'], set: 'h_deadeye', legs: ['vigor', 'deadeye', 'wolfhunger', 'revelation'] },
-    monk: { element: 'lightning', type: 'strong', skills: ['m_fist', 'm_judgment', 'm_orbs', 'm_twin'], set: 'm_hundred', legs: ['vigor', 'spiritbound', 'thirdverdict', 'focus'] }
+    // 元素 = 职业首个基础技能自带的元素（真源：data.js 里每个技能的 ele）。桌面端与
+    // bridge.mjs DEFAULT_ELEMENT（warrior physical / sorcerer fire / hunter poison / monk physical）
+    // 用的就是这一口径；两端同一个技能必须同数，所以这里不再各写一套。
+    warrior: { element: 'physical', type: 'strong', skills: ['w_val', 'w_flame', 'w_hook', 'w_molten'], set: 'w_eye', legs: ['vigor', 'draught', 'serrated', 'kabuto'] },
+    sorcerer: { element: 'fire', type: 'strong', skills: ['s_electro', 's_storm', 's_cloud', 's_elemental'], set: 's_storm', legs: ['vigor', 'stormgaunt', 'amberskull', 'charged'] },
+    hunter: { element: 'poison', type: 'strong', skills: ['h_poison', 'h_rapid', 'h_flare', 'h_trap'], set: 'h_deadeye', legs: ['vigor', 'deadeye', 'wolfhunger', 'revelation'] },
+    monk: { element: 'physical', type: 'strong', skills: ['m_fist', 'm_judgment', 'm_orbs', 'm_twin'], set: 'm_hundred', legs: ['vigor', 'spiritbound', 'thirdverdict', 'focus'] }
   };
 
   const ELEMENT_KEYS = Object.keys(D.ELEMENTS || { physical: {}, fire: {}, cold: {}, lightning: {}, poison: {}, arcane: {} });
@@ -64,13 +67,40 @@
     eqSyncLegs();
   }
 
-  function defaultGearBuild(key, withLegs) {
+  function defaultGearBuild(key, withLegs, element) {
     const ui = CLASS_UI[key] || CLASS_UI.warrior;
     const AF = window.AffixMath;
     if (!AF || typeof AF.buildFullGear !== 'function') return null;
-    const gb = AF.buildFullGear(700, 'legendary', key, ui.element, ui.type, 1).gearBuild;
+    const ele = element || ui.element;   // 不能读 state：初始化时（下方 state 字面量）它还在 TDZ
+    const gb = AF.buildFullGear(700, 'legendary', key, ele, ui.type, 1).gearBuild;
     // withLegs === false：只出一套空身份的裸装备（重掷/换稀有度时用，避免把用户换过的传奇重置）
     return withLegs === false ? gb : attachLegs(gb, ui.legs);
+  }
+
+  /* 元素随技能走（与桌面端 A9 同一口径）：命中桶由技能自己的 ele 决定
+     （engine.js:944 用 ab.ele 归桶），装备的元素伤按六系分桶。
+     装备是用户的劳动成果，所以只在它还是「按旧元素生成的默认 12 件」时才跟着重生成；
+     用户改过的一律保留，界面只提示「这套不是这系堆的」。 */
+  function eleOfSkill(id) {
+    const a = allAbilities().find(x => x.id === id);
+    return (a && a.ele) || null;
+  }
+  function gearIsDefault() {
+    if (!state.gearBuild) return false;
+    const fresh = defaultGearBuild(state.classKey, undefined, state.element);
+    if (!fresh) return false;
+    try { return JSON.stringify(state.gearBuild) === JSON.stringify(fresh); } catch (e) { return false; }
+  }
+  function applySkillElement(id) {
+    const ele = eleOfSkill(id);
+    if (!ele || ele === state.element) return { changed: false, regenerated: false, ele: state.element };
+    const untouched = gearIsDefault();
+    state.element = ele;
+    if (untouched) {
+      state.gearBuild = defaultGearBuild(state.classKey, undefined, ele);
+      eqSyncLegs();
+    }
+    return { changed: true, regenerated: untouched, ele };
   }
 
   const DEFAULT_TALENTS = {
@@ -2810,6 +2840,36 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
   }
 
   /* ------------------------------------------------------------ 伤害计算（一期） */
+  function eleMetaOf(ele) { return (D.ELEMENTS || {})[ele] || null; }
+  function eleName(ele) {
+    if (!ele) return '无元素';
+    const m = eleMetaOf(ele);
+    return m ? m.name : ele;
+  }
+  /* 只读回显：元素不给用户选，它随技能走；装备按哪个元素生成也在这里只提示不替换。 */
+  function renderSkillElementChip(a) {
+    const chip = $('#dmEleChip'), dot = $('#dmEleDot'), nm = $('#dmEleName'), note = $('#dmEleNote');
+    const ele = (a && a.ele) || null;
+    if (chip) {
+      chip.classList.toggle('off', !ele);
+      if (dot) dot.style.background = ele ? ((eleMetaOf(ele) || {}).color || 'var(--dim)') : 'var(--dim)';
+      if (nm) nm.textContent = ele ? eleName(ele) : '无元素';
+      chip.title = ele
+        ? '元素随技能：' + (a.name || '') + ' 是' + eleName(ele) + '。命中桶由技能决定，装备的元素伤按六系分桶。'
+        : '这个技能不带元素伤害：命中桶沿用上一项，切到带元素的技能才会变。';
+    }
+    if (!note) return;
+    const gbEle = state.gearBuild && state.gearBuild.element;
+    if (ele && gbEle && gbEle !== ele) {
+      note.style.display = '';
+      note.innerHTML = '这套装备是按<b class="gold">' + esc(eleName(gbEle)) + '</b>生成的，'
+        + esc(eleName(ele)) + '技能吃不到它的元素伤（面板里' + esc(eleName(ele)) + '伤为 0%）。'
+        + '要按' + esc(eleName(ele)) + '算，去「装备」页重生成。';
+    } else if (note.style.display !== 'none') {
+      note.style.display = 'none';
+      note.innerHTML = '';
+    }
+  }
   function dmSkillId() {
     const all = allAbilities();
     const cur = state.singleSkill;
@@ -2836,6 +2896,13 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         state.singleSkill = id;
         const a = allAbilities().find(x => x.id === id);
         txt('#dmSkillBtn', a ? a.name : '—');
+        const r = applySkillElement(id);
+        if (r.changed) {
+          recomputeAll();   // 元素变了：面板元素伤、乘区、装备侧显示一起刷新
+          toast(r.regenerated
+            ? '元素随技能：' + eleName(r.ele) + '（12 件默认装已按这个元素重生成）'
+            : '元素随技能：' + eleName(r.ele) + '（这套装备改过，保留原样；元素伤仍按原系计）');
+        }
         safeRun('单跳结果', renderDamageSingle);
         scheduleDraft();
       }
@@ -2982,6 +3049,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const dur = $('#dmDur'); if (dur && document.activeElement !== dur) dur.value = state.duration;
     const curAb = allAbilities().find(a => a.id === dmSkillId());
     txt('#dmSkillBtn', curAb ? curAb.name : '—');
+    renderSkillElementChip(curAb);
     const confBar = $('#dmConf'); if (confBar) confBar.style.display = single ? '' : 'none';
     const ie = $('#dmElectro'); if (ie && document.activeElement !== ie) ie.value = state.singleStacks == null ? '' : state.singleStacks;
     const ichi = $('#dmChi'); if (ichi && document.activeElement !== ichi) ichi.value = state.chi ? state.chi : '';

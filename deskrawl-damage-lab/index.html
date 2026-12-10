@@ -585,6 +585,11 @@ select option{background:#12100d}
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .psel::after{content:'▾';position:absolute;right:7px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:var(--fs-caption)}
 .psel:hover{border-color:var(--gold3);color:var(--gold2)}
+/* 元素随技能：只读回显，不给选（与桌面端 A9 同一口径——命中桶由技能自己的 ele 决定） */
+.elechip{display:inline-flex;align-items:center;gap:6px;padding:4px 9px;border:1px solid var(--line2);
+  border-radius:6px;background:#0c0a07;color:var(--text);font-size:var(--fs-small);white-space:nowrap}
+.elechip i{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:0 0 auto}
+.elechip.off{color:var(--dim);border-style:dashed}
 /* 原 select 改成值载体：界面用 .psel 按钮 + 搜索浮层，逻辑仍读 select，避免动计算链路 */
 .selhide{display:none}
 /* 高级参数折叠：把只有少数构筑才改的项收起来，主路径只留常用项 */
@@ -2190,7 +2195,9 @@ tr:hover td{background:rgba(201,162,77,.045)}
             <div id="dmPaneSingle" style="display:none">
               <div class="field"><label>看哪个技能</label><div class="val">
                 <button type="button" class="psel" id="dmSkillBtn" aria-haspopup="dialog" title="点开按普攻 / 强力 / 特殊分组挑选">—</button>
+                <span class="elechip" id="dmEleChip" title=""><i id="dmEleDot"></i><span id="dmEleName">—</span></span>
               </div></div>
+              <div class="note" id="dmEleNote" style="display:none;margin:-2px 0 10px;line-height:1.7"></div>
               <div class="field" title="静电层数：仅闪电伤害，1.0.5 真源每层 +10%，最多 10 层，层内线性加算（不是逐层连乘）"><label>静电层数（0–10）</label><div class="val">
                 <input type="number" id="dmElectro" min="0" max="10" step="1" style="width:64px">
                 <button class="btn ghost" id="dmElectroAuto" style="padding:3px 8px;font-size:var(--fs-caption)">自动</button>
