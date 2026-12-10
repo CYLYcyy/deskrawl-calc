@@ -107,7 +107,7 @@ StatCap.Clamp (baf@0x1804b8290):
 | a) SO 静态数据 | 25 张表齐全，已用于 calculator | 可用 |
 | b) 运行时内存只读 | **已是成熟管线**：`tools/deskrawl_gui/core/memory_reader.py`（OpenProcess 0x0410 + ReadProcessMemory，硬约束只读）、`memory_import.py`（43KB，`import_snapshot()` 一次读 7 个面板字典 + buff 三字典 + 装备 12 槽 + 天赋/条件/换算 + 巅峰 + 符文）、`memory_offsets.json`（含每次补丁的重锚记录，当前 sha 与盘上 DLL 一致）、`dps_meter.py`（读训练假人 `TrainingDpsMeterUI.total` 累计伤害 + start/last 时间） | **本会话内无法验证**：DSH 沙箱下 Toolhelp 只枚举到 28 个进程、Deskrawl 不在其中；`OpenProcess(25160)` 返回 err=5。这是沙箱限制，不是游戏反调试（文档记录过 OpenProcess 全程畅通） |
 | c) 游戏内实测 | 打 6–8 发看最小/最大 | 未做（需人肉） |
-| d) bridge.mjs（原以为在读内存） | **误判更正**：`deskrawl-damage-lab\bridge.mjs` 是 Desktop GUI ↔ 本地 JS 引擎（data.js/engine.js/affix.js）的 JSON-RPC 桥，**完全不碰游戏进程**，不能当取证手段 | 已读源码确认 |
+| d) bridge.mjs（原以为在读内存） | **误判更正**：`engine\bridge.mjs` 是 Desktop GUI ↔ 本地 JS 引擎（data.js/engine.js/affix.js）的 JSON-RPC 桥，**完全不碰游戏进程**，不能当取证手段 | 已读源码确认 |
 
 关键补充：`dps_meter` 暴露了 `total`（long）+ `start_time`，理论上**轮询 total 做差分就能拿到每一发的伤害值**（含暴击/未暴击），这是 R01 ±10%、C05 暴击减免最省的路子，但必须在沙箱外（管理员或非受限进程）跑。
 

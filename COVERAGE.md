@@ -1,6 +1,6 @@
 # 覆盖度总账（自动生成，勿手改）
 
-> 由 `node deskrawl-damage-lab/agent/tools/coverage.mjs --md` 生成。
+> 由 `node tools/coverage.mjs --md` 生成。
 > 判定口径：一条传奇「参与计算」= 它的 `fx` 里至少有一个引擎真的会读的键；天赋节点同理。
 
 Deskrawl 1.2.0 / 内部补丁 1.0.5 / buildid 27046220
@@ -44,7 +44,7 @@ Deskrawl 1.2.0 / 内部补丁 1.0.5 / buildid 27046220
 
 ### 文案有机制、已复核卡点
 
-这 7 件不是「都缺接线」——按机制分四类。完整规格见 `agent/truth/WIRING-GAPS.md`。
+这 7 件不是「都缺接线」——按机制分四类。完整规格见 `truth/WIRING-GAPS.md`。
 
 | 传奇 | 卡在哪 | 具体原因 |
 | --- | --- | --- |

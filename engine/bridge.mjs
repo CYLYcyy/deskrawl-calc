@@ -1,0 +1,803 @@
+#!/usr/bin/env node
+/**
+ * 桌面 GUI ↔ 引擎桥（JSON-RPC over stdio，一行一条 JSON）
+ *
+ * 桌面端（desktop/，WPF）不重写任何算法：起一个 node 子进程跑本文件，
+ * 通过 stdin/stdout 收发 JSON。所有数值口径都落在 engine.js 的唯一实现里
+ * （单跳 = E.singleShot），本文件只做「组装 cfg / 取数 / 排版无关的整理」。
+ *
+ * 请求： {"id":1,"method":"calc","params":{...}}
+ * 响应： {"id":1,"ok":true,"result":{...}}  或  {"id":1,"ok":false,"error":"..."}
+ *
+ * 手测： echo '{"id":1,"method":"meta"}' | node engine/bridge.mjs
+ */
+import fs from 'node:fs';
+import vm from 'node:vm';
+import path from 'node:path';
+import readline from 'node:readline';
+import { fileURLToPath } from 'node:url';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const sandbox = { console };
+vm.createContext(sandbox);
+vm.runInContext('var window = globalThis;', sandbox);
+// 加载顺序：纯数据 → 数值/符文模块 → 引擎（引擎运行时从 window 取 AffixMath / RuneData）
+for (const f of ['data.js', 'affix.js', 'runes.js', 'minion-data.js', 'engine.js']) {
+  vm.runInContext(fs.readFileSync(path.join(here, f), 'utf8'), sandbox, { filename: f });
+}
+const E = sandbox.window.Engine;
+const D = sandbox.window.DESKRAWL_DATA;
+const AF = sandbox.window.AffixMath;
+
+const PRIMARY = { warrior: 'strength', sorcerer: 'intelligence', hunter: 'dexterity', monk: 'dexterity' };
+
+/* 留痕只走这一个出口：同一键只提示一次，免得每次重算刷屏。
+   桌面端看不到引擎内部的静默回退（未知稀有度按传奇算、未知传奇直接跳过），
+   这类「键打错但界面照常出数」的坑必须在这里留痕——别在每个调用点再复制一份 Set。 */
+const warned = new Set();
+function warnOnce(key, msg) {
+  if (!key || warned.has(key)) return;
+  warned.add(key);
+  console.warn(msg);
+}
+
+/* 未知稀有度只提示、不改行为：真正的回退在 affix.js RARITY_MODEL 查不到时按传奇处理。
+   桌面端曾写死 'magic'，结果界面上选「蓝装」实际按传奇 4+1 算，看不出来。 */
+function warnUnknownRarity(rar) {
+  if (!rar || AF.RARITY_MODEL[rar]) return;
+  warnOnce('rarity:' + rar, '[bridge] 未知稀有度 "' + rar + '" 不在 affix.js RARITY_MODEL 里，引擎会按传奇处理');
+}
+
+/* 传奇身份只存在于 gearBuild.slots[].leg（AGENTS.md 禁区 4），真源是 data.js 的 LEGENDARIES。
+   引擎遇到不认识的 leg 会静默跳过（engine.js _legIdentity → unknown-leg），桌面端只会看到
+   「这件传奇没效果」却没有任何线索。这里按真源留痕；职业/部位不符由引擎判定，不在这里重复。 */
+const LEG_BY_ID = {};
+(D.LEGENDARIES || []).forEach(L => { LEG_BY_ID[L.id] = L; });
+function warnUnknownLeg(leg) {
+  if (!leg || LEG_BY_ID[leg]) return;
+  warnOnce('leg:' + leg, '[bridge] 未知传奇 "' + leg + '" 不在 data.js LEGENDARIES 里，引擎不会认它（这件只按普通装备算）');
+}
+const DEFAULT_ELEMENT = { warrior: 'physical', sorcerer: 'fire', hunter: 'poison', monk: 'physical' };
+
+function enemyOf(id) {
+  const list = D.ENEMIES || [];
+  const e = list.find(x => x.id === id) || list.find(x => x.id === 'boss') || list[0] || {};
+  return {
+    id: e.id, name: e.name, hp: e.hp,
+    elite: !!e.elite, count: e.count || 1,
+    armor: e.armor || 0, mr: e.mr || 0, critDR: e.critDR || 0,
+    distant: typeof e.distant === 'number' ? e.distant : (e.distant ? 1 : 0)
+  };
+}
+
+/* 存档里的 SelectedHero 是 "MageHero"/"MonkHero" 这种，不是 classKey */
+function classOfHero(hero) {
+  const h = String(hero || '').toLowerCase();
+  if (h.indexOf('mage') >= 0 || h.indexOf('sorcerer') >= 0) return { key: 'sorcerer' };
+  if (h.indexOf('monk') >= 0) return { key: 'monk' };
+  if (h.indexOf('hunter') >= 0 || h.indexOf('ranger') >= 0) return { key: 'hunter' };
+  return { key: 'warrior' };
+}
+
+function groupArray(classKey, kind) {
+  const c = D.CLASSES[classKey] || {};
+  if (kind === 'basic') return c.basics;
+  if (kind === 'strong') return c.strongs;
+  if (kind === 'special') return c.specials;
+  return null;
+}
+
+/* 存档里的技能英文名 → 计算器技能 id。
+   只有「有专属名」的技能需要写在这里；"Monk Basic Attack 3" 这种序号名由正则按位置解析。
+   没收录的名字会进 warnings，绝不猜。 */
+const SKILL_ALIAS = {
+  sorcerer: {
+    'fire ball': 's_fireball', 'ice shards': 's_ice', 'lightning attack': 's_electro',
+    'flame lightning': 's_flamelight', 'flame breathe': 's_breath', 'flame breath': 's_breath',
+    'ice meteor': 's_icemeteor', 'lightning storm': 's_storm', 'ice beam': 's_frostbeam',
+    'frost beam': 's_frostbeam', 'ice nova': 's_nova', 'fire elemental': 's_elemental',
+    'ice block': 's_iceblock', 'ice barrier': 's_iceblock', 'fire meteor': 's_meteor',
+    'flame aura': 's_aura', 'lightning cloud': 's_cloud'
+  },
+  monk: {
+    'chi bolt': 'm_chi', 'golden palms': 'm_palms', 'charge': 'm_charge',
+    'spirit twin': 'm_twin', 'wind steps': 'm_wind', 'divine thunder': 'm_thunder'
+  },
+  hunter: {
+    'poison arrow': 'h_poison', 'poison shot': 'h_poison',
+    'arcane bomb': 'h_bomb', 'knife throw': 'h_knife', 'knife barrage': 'h_knife',
+    'twin shot': 'h_twin', 'hunter basic attack 4': 'h_twin', 'hunter basic attack4': 'h_twin',
+    'steady shot': 'h_steady', 'multishot': 'h_multi',
+    'rapid fire': 'h_rapid', 'venom bolt': 'h_venom', 'poison trap': 'h_trap',
+    'shockwave': 'h_shock', 'flare': 'h_flare', 'hunter special 6': 'h_flare',
+    'arcane arrow storm': 'h_arrowstorm', 'rain of arrows': 'h_arrowstorm', 'hunter special 4': 'h_arrowstorm',
+    'phantom form': 'h_phantom', 'hunter special 5': 'h_phantom',
+    'arcane trap': 'h_arctrap', 'frost trap': 'h_arctrap', 'hunter special 3': 'h_arctrap'
+  },
+  warrior: {
+    // 官方英文名优先（rev 用 TalentData/AbilityData 目录核对过）；旧译名保留只为兼容手写构筑
+    'valiant strike': 'w_val', 'heroic strike': 'w_val',
+    'cleave': 'w_cleave',
+    'bloodblade': 'w_blood', 'blood blade': 'w_blood',
+    'steady blow': 'w_steady', 'flame strike': 'w_flame', 'half moon slash': 'w_half',
+    'whirlwind': 'w_whirl',
+    'rending onslaught': 'w_rend', 'rend': 'w_rend',
+    'rage shout': 'w_shout', 'battle shout': 'w_shout',
+    'rage shield': 'w_shield',
+    'deadly hook': 'w_hook', 'death hook': 'w_hook',
+    'earthstrike': 'w_earth', 'earthquake': 'w_earth',
+    'iron thorn': 'w_thorn', 'iron thorns': 'w_thorn',
+    'molten might': 'w_molten'
+  }
+};
+
+/* 客户端传上来的 gearBuild 是不可信输入（可能被手改过的构筑文件喂进来），
+   这里只做「结构合法就放行」的浅校验：12 个槽位、每个槽位有 key/slot，
+   main/secondary 必须是数字数组。数值本身由 affix.js 的公式决定，不做二次解释。 */
+/* 宝石形状跟着引擎走：每孔一个 { fam, lv } 或 null（engine.js gemsToMods 逐项 if (!gem) continue，
+   null 就是空格占位）。这里只清洗结构，不按 G.SLOT_CAP 截断——上限只在 engine.js 一处生效，
+   两处截断就是两个真源，将来改上限必定一边改一边忘。 */
+function sanitizeSockets(raw) {
+  if (!Array.isArray(raw)) return [];
+  return raw.map(g => {
+    if (!g || typeof g !== 'object') return null;
+    const fam = typeof g.fam === 'string' ? g.fam : '';
+    const lv = Number(g.lv);
+    if (!fam || !isFinite(lv)) return null;
+    return { fam, lv };
+  });
+}
+
+function sanitizeGearBuild(raw) {
+  if (!raw || typeof raw !== 'object' || !Array.isArray(raw.slots)) return null;
+  if (raw.slots.length !== 12) return null;
+  const slots = [];
+  for (const s of raw.slots) {
+    if (!s || typeof s !== 'object') return null;
+    const key = typeof s.key === 'string' ? s.key : null;
+    const slot = Number(s.slot);
+    if (!key || !isFinite(slot) || slot <= 0) return null;
+    const nums = a => Array.isArray(a) ? a.map(Number).filter(x => isFinite(x)) : [];
+    warnUnknownRarity(s.rarity);   // 旧存档里的 'magic' 会在这里被发现
+    // 卸下件：桌面端切装备通常只置 none，leg/gems 会留在原地，真源里这两个旗标同义
+    const none = !!(s.none || s.unequipped);
+    const leg = (typeof s.leg === 'string' && s.leg) ? s.leg : '';
+    if (leg) warnUnknownLeg(leg);
+    /* 卸下 = 整槽冻结：leg/gems 一律清掉。engine.js 的 deriveLegendaries 与 gemsToMods 都先看
+       none/unequipped，但「卸下后残留的传奇身份」不该走到 cfg 里——这里断掉，只有一个出口。 */
+    const gems = none ? [] : sanitizeSockets(s.gems);
+    slots.push({
+      key, slot,
+      rarity: s.rarity || 'legendary',
+      divineId: s.divineId || undefined,
+      roll: isFinite(Number(s.roll)) ? Number(s.roll) : 1,
+      main: nums(s.main),
+      secondary: nums(s.secondary),
+      none,
+      ...(leg && !none ? { leg } : {}),
+      ...(gems.length ? { gems } : {})
+    });
+  }
+  return {
+    name: typeof raw.name === 'string' ? raw.name : '自定义 12 件',
+    ilvl: Math.max(1, Math.min(1000, Number(raw.ilvl) || 700)),
+    rarity: raw.rarity || 'legendary',
+    roll: isFinite(Number(raw.roll)) ? Number(raw.roll) : 1,
+    classKey: raw.classKey || undefined,
+    element: raw.element || undefined,
+    slots
+  };
+}
+
+/** 组装一份完整的 cfg（与 web 页 cfg() 同构；差别只在没接 minion/gems 编辑） */
+function buildCfg(p) {
+  const o = p || {};
+  const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
+  const element = (D.ELEMENTS && D.ELEMENTS[o.element]) ? o.element : DEFAULT_ELEMENT[classKey];
+  const primaryType = o.primaryType || PRIMARY[classKey];
+  const ilvl = Math.max(1, Math.min(1000, Number(o.ilvl) || 700));
+  /* 装备来源：客户端带着自己编辑过的 gearBuild 就用它（装备页就是从这里落地的），
+     没有就按「装分 + 稀有度」生成一套传奇怪，保证任何调用方都能算。 */
+  warnUnknownRarity(o.rarity);
+  const given = sanitizeGearBuild(o.gearBuild);
+  /* 存档导入：装备数值取自游戏存档，是游戏自己算的那一份，重算只会漂。
+     所以走面板通道（cfg.gear），并把 gearBuild 清空——两者加算，同时给会双计。 */
+  const panel = (o.gearPanel && typeof o.gearPanel === 'object') ? o.gearPanel : null;
+  const built = panel ? { gearBuild: null }
+    : (given ? { gearBuild: given } : AF.buildFullGear(ilvl, o.rarity || 'legendary', classKey, element, primaryType, 1));
+  /* 宝石：装备页把宝石存在 slots[].gems（每孔一个），引擎只认 cfg.gems 这个平铺表。
+     显式 o.gems 优先（调用方按槽位指定时以它为准），没被覆盖的槽位才用台账里的。
+     这里不替引擎删「未穿槽位」——engine.js gemsToMods 的 worn 判定是唯一出口。 */
+  const gems = {};
+  if (built.gearBuild) {
+    for (const sl of built.gearBuild.slots) {
+      if (sl.gems && sl.gems.length) gems[sl.slot] = sl.gems.slice();
+    }
+  }
+  if (o.gems && typeof o.gems === 'object') {
+    for (const k in o.gems) if (Array.isArray(o.gems[k])) gems[k] = o.gems[k];
+  }
+  /* 传奇：唯一真源是 gearBuild.slots[].leg，legendaries 只能是它的派生投影（AGENTS.md 禁区 4，
+     与 web / 求解器 / CLI 同一个派生点 Engine.deriveLegendaries）。旧版这里写死 []，
+     桌面端因此永远「没带传奇」。显式 legendaries 只在【没有 gearBuild】时保留
+     （存档面板通道 / 旧调用方）；两者同时给时以台账为准并留痕，绝不出现两个写入口。 */
+  const explicitLegs = Array.isArray(o.legendaries) ? o.legendaries.map(String).filter(Boolean) : null;
+  let legendaries;
+  if (built.gearBuild) {
+    legendaries = E.deriveLegendaries(built.gearBuild, classKey);
+    if (explicitLegs && explicitLegs.length) {
+      warnOnce('legs:both', '[bridge] 同时收到 legendaries 与 gearBuild：以装备台账 slots[].leg 为准，忽略显式 legendaries');
+    }
+  } else {
+    legendaries = explicitLegs || [];
+  }
+  const cfg = {
+    classKey, element, primaryType,
+    // gearBuild 生效时 cfg.gear 只放「装备之外」的面板基数
+    gear: Object.assign({}, E.BASE_GEAR, panel || {}),
+    gearBuild: built.gearBuild,
+    gems: Object.keys(gems).length ? gems : null,
+    skills: o.skills || {}, talents: o.talents || {}, skillLevels: o.skillLevels || {},
+    runes: o.runes || {},
+    setId: null, setCount: 0,
+    legendaries,
+    minionId: null, minionLevel: 10, minionReins: false, minionGear: 'none',
+    brittleStacks: Number(o.brittleStacks) || 0,
+    brittleZone: o.brittleZone || 'crit',
+    reckoningStacks: Number(o.reckoningStacks) || 0,
+    // 引擎只认 'multiplicative'（engine.js takenMultiplier）；这里做命名归一，
+    // 不要把 'multiply' 直接透传——那会让「相乘」档静默退化成加算。
+    // 默认相乘（易伤/静电各自独立乘区，用户 2026-11-21 裁决）；只有显式要加算才退回
+    takenMode: (o.takenMode === 'additive' || o.takenMode === 'add') ? 'additive' : 'multiplicative',
+    enemy: enemyOf(o.enemyId),
+    vulnUptime: 0.45,
+    gcd: 0.45,
+    buffs: { combat: (o.buffs && o.buffs.combat) || '', util: (o.buffs && o.buffs.util) || '' }
+  };
+  if (o.autoTalents) {
+    try {
+      cfg.talents = E.autoTalents(cfg, 70) || {};
+    } catch (e) { cfg.talents = {}; }
+  }
+  return cfg;
+}
+
+const METHODS = {
+  meta() {
+    return {
+      version: D.VERSION,
+      stateKeys: E.STATE_KEYS,
+      classes: Object.keys(D.CLASSES).map(k => ({
+        key: k,
+        name: (D.CLASSES[k] && D.CLASSES[k].name) || k,
+        element: DEFAULT_ELEMENT[k],
+        primaryType: PRIMARY[k]
+      })),
+      elements: Object.keys(D.ELEMENTS || {}).map(k => ({ key: k, name: D.ELEMENTS[k].name, color: D.ELEMENTS[k].color })),
+      enemies: (D.ENEMIES || []).map(e => ({ id: e.id, name: e.name, hp: e.hp, elite: !!e.elite, count: e.count || 1 })),
+      gearPresets: Object.keys(E.GEAR_PRESETS || {}),
+      /* 稀有度以 affix.js 的 RARITY_MODEL 为唯一真源：逐键派生，不写死数组。
+         以前这里写死过 ['common','magic',...]，magic 在真源里根本不存在，
+         桌面端一选它就静默按传奇 4+1 算（affix.js:462 的回退）。以后加稀有度只改真源。 */
+      rarities: Object.keys(AF.RARITY_MODEL).map(k => {
+        const r = AF.RARITY_MODEL[k];
+        return {
+          key: k,
+          name: r.name,
+          main: typeof r.main === 'number' ? r.main : null,
+          secondary: typeof r.secondary === 'number' ? r.secondary : null,
+          // 缺省一律按「无真源」处理：宁可禁用，也不许猜词条数（AGENTS.md 禁区 8）
+          supported: r.supported === true,
+          fixed: !!r.fixed
+        };
+      }),
+      consumables: (D.CONSUMABLES || []).map(c => ({ id: c.id, name: c.name, slot: c.slot, kind: c.kind, dur: c.dur, text: c.text })),
+      /* 传奇清单：只做字段投影，喂给桌面端的「某部位有哪些传奇」下拉。
+         过滤/排序/职业匹配一律在消费端按 cls+slot 自己做（web 的 legOfSlot 同口径），
+         这里不许写任何判定——身份与生效判定唯一实现是 engine.js 的 deriveLegendaries。
+         cls 为 null 表示不限职业（与 data.js 一致）。 */
+      legendaries: (D.LEGENDARIES || []).map(L => ({ id: L.id, name: L.name, slot: L.slot, cls: L.cls || null }))
+    };
+  },
+
+  skills(p) {
+    const classKey = (p && p.classKey) || 'warrior';
+    return E.skillList(classKey);
+  },
+
+  /* ── 装备编辑 ─────────────────────────────────────────────────────────────
+     装备页需要的是「这一件允许出现哪些词条」这件事实，不是数值：数值由
+     affix.affixValue 按装分/稀有度/掷骰算，所以这里只给池子和数量上限。
+     传奇身份（slots[].leg）与神圣固定词条（divineId）都在 buildGear 里消费，此处一并列出。 */
+  gearPlan() {
+    const statName = id => AF.STAT_NAMES[id] || ('stat' + id);
+    const pairs = arr => (arr || []).map(id => ({ id: Number(id), name: statName(id) }));
+    const slots = AF.SLOT_ORDER_FULL.map(({ key, slot, name }) => ({
+      key, slot, name,
+      base: (AF.BASE_SLOTS[slot] || []).map(k => ({ key: k, label: AF.BASE_LABEL[k] || k })),
+      main: pairs((AF.SLOT_POOLS[slot] || []).length ? AF.SLOT_POOLS[slot] : []),
+      secondary: pairs((AF.SLOT_POOLS[slot] || {}).secondary || []),
+      divine: Object.keys(AF.DIVINE_FIXED)
+        .filter(id => AF.DIVINE_FIXED[id].slot === String(name).replace(/\s*[①②]/g, ''))
+        .map(id => ({
+          id,
+          name: AF.DIVINE_FIXED[id].name,
+          stats: Object.keys(AF.DIVINE_FIXED[id].stats).map(st => ({
+            id: Number(st), name: statName(st), value: AF.DIVINE_FIXED[id].stats[st]
+          }))
+        }))
+    }));
+    return {
+      slots,
+      statNames: AF.STAT_NAMES,
+      rarityModel: Object.keys(AF.RARITY_MODEL).map(r => ({
+        key: r, name: AF.RARITY_MODEL[r].name, main: AF.RARITY_MODEL[r].main || 0,
+        secondary: AF.RARITY_MODEL[r].secondary || 0, fixed: !!AF.RARITY_MODEL[r].fixed
+      })),
+      classExclude: AF.CLASS_EXCLUDE
+    };
+  },
+
+  /** 按「装分 + 稀有度 + 职业」生成一套 12 件，作为装备页的起点 */
+  defaultGear(p) {
+    const o = p || {};
+    const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
+    const element = (D.ELEMENTS && D.ELEMENTS[o.element]) ? o.element : DEFAULT_ELEMENT[classKey];
+    const primaryType = o.primaryType || PRIMARY[classKey];
+    warnUnknownRarity(o.rarity);
+    const built = AF.buildFullGear(
+      Math.max(1, Math.min(1000, Number(o.ilvl) || 700)),
+      o.rarity || 'legendary', classKey, element, primaryType, 1
+    );
+    return { gearBuild: built.gearBuild, parts: built.parts };
+  },
+
+  /* 只读：当前这套台账里「传奇身份没生效」的部位。判定只有 engine.js 的 gearIssues 一处，
+     这里不写任何规则、不自己拼 code，只把引擎返回的数组原样带出去（key/code/leg）。
+     入参：{ gearBuild, classKey }；gearBuild 缺省 = 空表（页面还没读到装备时不算错）。 */
+  gearIssues(p) {
+    const o = p || {};
+    if (!o.gearBuild || typeof o.gearBuild !== 'object') return { issues: [] };
+    const gb = sanitizeGearBuild(o.gearBuild);
+    if (!gb) throw new Error('gearIssues: gearBuild 需要 12 个槽位（每槽 key/slot），当前结构不合法');
+    const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
+    return { issues: E.gearIssues(gb, classKey) };
+  },
+
+  /* ── 符文 / 天赋 ─────────────────────────────────────────────────────────
+     符文套装只能由六槽逐件统计触发（禁区 3），所以这里只给「有哪些符文、每一级给什么」，
+     套装档位由引擎按槽位算，界面不许自己套 setId+setCount。 */
+  runePlan(p) {
+    const o = p || {};
+    const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
+    const bit = AF.CLASS_BITS[classKey] || 0;
+    const R = sandbox.window.RuneData || { RUNES: [], SETS: [] };
+    const skillName = {};
+    try { E.skillList(classKey).forEach(sk => { skillName[sk.id] = sk.name; }); } catch (e) { /* 无技能表就只显示 id */ }
+    const runes = (R.RUNES || [])
+      .filter(r => !r.cls || !bit || (r.cls & bit))
+      .map(r => ({
+        id: r.id, name: r.name, type: r.type, rarity: r.rarity,
+        setId: r.setId || null,
+        levelBase: r.levelBase || 0, levelGrow: r.levelGrow || 0,
+        stat: r.stat || {},
+        ability: (r.ability || []).map(a => ({
+          id: a.id, name: skillName[a.id] || a.id, levels: a.levels || 0, everyN: a.everyN || 0
+        }))
+      }));
+    const sets = (R.SETS || [])
+      .filter(s => !s.cls || !bit || (s.cls & bit))
+      .map(s => ({
+        id: s.id, name: s.name,
+        tiers: [2, 4, 6].filter(t => s.bonus && s.bonus[t]).map(t => ({ count: t, text: s.bonus[t].text || '' , bonus: s.bonus[t] }))
+      }));
+    return { runes, sets };
+  },
+
+  /* 符文「这一枚到底给了什么」：不写任何公式，靠引擎自己算两遍再相减。
+     桌面端原来在 RunesView 里重算 base+(lv-1)*per，是真源漂移，这里把它收回引擎。 */
+  runeDelta(p) {
+    const o = p || {};
+    const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
+    const level = Math.max(1, Math.min(6, Number(o.level) || 1));
+    const bit = AF.CLASS_BITS[classKey] || 0;
+    const R = sandbox.window.RuneData || { RUNES: [] };
+    const cls = D.CLASSES[classKey] || {};
+    const primaryType = o.primaryType || (cls.stat === 'int' ? 'intelligence' : cls.stat === 'dex' ? 'dexterity' : 'strength');
+    const element = o.element || 'physical';
+    const mk = (runes) => E.aggregate({
+      classKey,
+      gear: Object.assign({}, E.BASE_GEAR),
+      element, primaryType,
+      legendaries: [], runes, gems: [], skills: {}, talents: {}, enemy: {}
+    });
+    const zero = mk([]);
+    const skillName = {};
+    try { E.skillList(classKey).forEach(sk => { skillName[sk.id] = sk.name; }); } catch (e) { /* 没技能表就显示 id */ }
+    const round = (n) => Math.round(n * 1e6) / 1e6;
+    const picks = Array.isArray(o.picks) && o.picks.length
+      ? o.picks.filter(x => x && x.id).map(x => ({ id: String(x.id), level: Math.max(1, Math.min(6, Number(x.level) || 1)) }))
+      : (R.RUNES || [])
+        .filter(r => !r.cls || !bit || (r.cls & bit))
+        .map(r => ({ id: r.id, level }));
+    const rows = picks.map(pk => {
+      const a = mk([{ id: pk.id, level: pk.level }]);
+      const stats = {};
+      for (const k of Object.keys(a)) {
+        const av = a[k], zv = zero[k];
+        if (typeof av !== 'number' || typeof zv !== 'number') continue;
+        const d = round(av - zv);
+        if (Math.abs(d) > 1e-9) stats[k] = d;
+      }
+      const ability = [];
+      const za = zero.runeAbilityLevels || {}, aa = a.runeAbilityLevels || {};
+      for (const k of Object.keys(aa)) {
+        const d = (aa[k] || 0) - (za[k] || 0);
+        if (d) ability.push({ id: k, name: skillName[k] || k, levels: d });
+      }
+      return { id: pk.id, level: pk.level, stats, ability };
+    });
+    return { level, rows };
+  },
+
+  talentPlan(p) {
+    const o = p || {};
+    const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
+    const tiers = ((D.CLASSES[classKey] || {}).talents || []).map(t => ({
+      level: t.at, nodes: (t.items || []).map(n => ({
+        id: n.id, name: n.name, max: n.max, text: n.text, mods: n.mods || {}
+      }))
+    }));
+    return { tiers };
+  },
+
+  /* ── 从存档导入角色 ────────────────────────────────────────────────────────
+     存档（DDS2，AES-256-CBC + HMAC）由 C# 解开后把 Data 原样送进来，这里只做两件事：
+     ① 把 C# 枚举名译成引擎字段；② 换算单位（存档里 0.135 表示 13.5%）。
+     **不重算任何一行装备数值**——存档里写的就是游戏自己算的那一份，重算只会漂。
+     因为 affix.js 的 buildGear 是按公式从 (装分, 稀有度, 投骰) 反推的，表达不了实测值，
+     所以这里走 cfg.gear（面板）通道，并且明确告诉调用方：不要把 gearBuild 一起喂进来。 */
+  cfgFromSave(p) {
+    /* 入参必须是「解密后的槽位 Data 对象」，不是文件路径。
+       以前传错类型会静默退化成默认战士，算出一个看似正常的数 —— 这种错必须吵出来。 */
+    const raw = p && p.save;
+    if (typeof raw === 'string') {
+      throw new Error('cfgFromSave 需要解密后的 Data 对象，不接受路径；解密在桌面端 SaveReader 做');
+    }
+    const save = (raw && typeof raw === 'object') ? raw : {};
+    if (!save.SelectedHero && !save.Level && !(save.EquipmentSlots || []).length) {
+      throw new Error('cfgFromSave 拿到的 Data 里没有 SelectedHero / Level / EquipmentSlots，可能选错了槽位或没解密');
+    }
+    const warnings = [];
+    const cls = classOfHero(save.SelectedHero);
+    const itemByUid = {};
+    (save.ItemRegistryEntries || []).forEach(it => { if (it && it.Uid) itemByUid[it.Uid] = it; });
+
+    /* 存档 → 引擎字段。单位：PCT 的 ×100 变成百分点；其余原样。
+       键是 C# 的 StatType 枚举名（docs/02 属性表与 affix.STAT_NAMES 同源）。 */
+    const FLAT = {
+      Strength: 'main', Dexterity: 'main', Intelligence: 'main',
+      Armor: 'armor', MagicResist: 'mr', MaxHealth: 'maxHealth', MaxMana: 'manaMax',
+      LifeRegen: 'regen', LifeOnHit: 'lifeOnHit', Thorns: 'thorns',
+      WeaponDamage: 'weaponDamage', WeaponSpeed: 'speed',
+      GoldFind: 'goldFind', MagicFind: 'magicFind', XPGain: 'xpGain',
+      MoveSpeed: 'moveSpeed'
+    };
+    const PCT = {
+      CritChance: 'cc', CritDamage: 'cd', AttackSpeed: 'as', DamagePercent: 'all',
+      Dodge: 'dodge', CooldownReduction: 'cdr', ManaCostReduction: 'costRed',
+      DamageOverTime: 'dot',
+      StrongAttackDamage: '@strong', BasicAttackDamage: '@basic',
+      SpecialAbilityDamage: '@special', MaxHealthPercent: 'hpPct', ArmorPercent: 'armorPct',
+      MagicResistPercent: 'mrPct', VulnerableDamage: 'vs.vulnerable',
+      DamageVsElite: 'vs.elite', DamageVsHealthy: 'vs.healthy', DamageVsInjured: 'vs.injured',
+      DamageVsSlowed: 'vs.slowed', DamageVsImmobilized: 'vs.immobilized',
+      DamageVsBleeding: 'vs.bleeding', DamageVsPoisoned: 'vs.poisoned',
+      DamageVsBurning: 'vs.burning', DamageVsDistant: 'vs.distant'
+    };
+    const ELE = {
+      DamagePhysical: 'physical', DamageFire: 'fire', DamageCold: 'cold',
+      DamageLightning: 'lightning', DamagePoison: 'poison', DamageArcane: 'arcane'
+    };
+
+    const gear = { main: 0, cc: 0, cd: 0, as: 0, all: 0, flat: 0, cdr: 0, dot: 0,
+      manaMax: 0, regen: 0, costRed: 0, weaponDamage: null, speed: null,
+      eleBonus: {}, typeBonus: {}, vsBonus: {}, other: {} };
+    const ignore = new Set(['LifeOnHit', 'Thorns', 'GoldFind', 'MagicFind', 'XPGain',
+      'MoveSpeed', 'MoveSpeedPercent', 'PhysicalDamageReduction', 'FireDamageReduction', 'ColdDamageReduction',
+      'PoisonDamageReduction', 'LifeOnKill', 'HpPotionFind', 'Armor', 'MagicResist']);
+    const unmapped = new Set();
+
+    const apply = (name, type, value) => {
+      const v = Number(value);
+      if (!isFinite(v)) return;
+      if (name === 'WeaponDamage') { gear.weaponDamage = v; return; }
+      if (name === 'WeaponSpeed') { gear.speed = v; return; }
+      if (ELE[name]) { const k = ELE[name]; gear.eleBonus[k] = (gear.eleBonus[k] || 0) + v * 100; return; }
+      if (PCT[name]) {
+        const k = PCT[name];
+        if (k.charAt(0) === '@') {
+          const t = k.slice(1);
+          gear.typeBonus[t] = (gear.typeBonus[t] || 0) + v * 100;
+        } else if (k.indexOf('vs.') === 0) { const s = k.slice(3); gear.vsBonus[s] = (gear.vsBonus[s] || 0) + v * 100; }
+        else gear[k] = (gear[k] || 0) + v * 100;
+        return;
+      }
+      if (FLAT[name]) {
+        const k = FLAT[name];
+        const pctKey = { hpPct: 1, armorPct: 1, mrPct: 1 };
+        if (pctKey[k]) return;
+        gear[k] = (gear[k] || 0) + v;
+        return;
+      }
+      if (ignore.has(name)) return;
+      unmapped.add(name);
+    };
+
+    /* 装备：存档里是 {SlotId, ItemUid} 指向 ItemRegistryEntries 的词条清单 */
+    const equipped = [];
+    const slotNum = { Weapon: 1, Helm: 2, Chest: 3, Pants: 4, Boots: 5, Belt: 6,
+      Ring: 7, Ring1: 7, Ring2: 7, Necklace: 8, Gloves: 9, Shoulder: 10, Back: 11, Cloak: 11 };
+    for (const s of (save.EquipmentSlots || [])) {
+      const it = itemByUid[s.ItemUid];
+      if (!it) { warnings.push(`装备 ${s.SlotId}(${s.ItemName}) 在物品表里找不到，已跳过`); continue; }
+      (it.Modifiers || []).forEach(m => apply(m.Stat, m.Type, m.Value));
+      equipped.push({
+        slotId: s.SlotId, name: s.ItemName, slot: slotNum[s.SlotId] || 0,
+        ilvl: it.ItemLevel, rarity: it.Rarity, ancient: !!it.IsAncient,
+        blackMist: !!it.IsBlackMist, socket: it.SocketCount || 0,
+        mods: (it.Modifiers || []).length
+      });
+    }
+
+    /* 主属性：存档里角色自带 BasePrimaryStat + Paragon 加点 */
+    if (isFinite(Number(save.BasePrimaryStat))) {
+      gear.main += Number(save.BasePrimaryStat);
+    }
+    (save.ParagonStats || []).forEach(ps => {
+      if (!ps || !ps.Stat) return;
+      if (FLAT[ps.Stat] === 'main') gear.main += Number(ps.Points) || 0;
+      else { unmapped.add('Paragon:' + ps.Stat); }
+    });
+    if (isFinite(Number(save.BaseMaxHealth))) { /* 只用于展示，不参与伤害 */ }
+    if (gear.weaponDamage != null && gear.speed != null) gear.dps = gear.weaponDamage * gear.speed;
+
+    /* 技能等级：存档用英文名/序号名，data.js 用中文名 —— 两边都得对得上才导 */
+    const skillIds = {};
+    try { E.skillList(cls.key).forEach(sk => { skillIds[sk.id] = sk.name; }); } catch (e) { /* 忽略 */ }
+    const alias = SKILL_ALIAS[cls.key] || {};
+    const idByName = {};
+    for (const id in skillIds) idByName[skillIds[id]] = id;
+    const groups = { basic: ['basics', 1], strong: ['strongs', 2], special: ['specials', 3] };
+    const skillLevels = {};
+    const skillsSeen = [];
+    const resolveAbility = raw => {
+      const n = String(raw || '').trim();
+      if (!n) return null;
+      const low = n.toLowerCase();
+      if (alias[low]) return alias[low];
+      // 占位名形态不止 "hunter special 6"：还有 "hunter basic attack4"（attack 和数字之间没空格，
+      // 甚至 attack 直接粘着数字），正则必须同时吃下空格与无空格两种写法。
+      const g = low.match(/^(?:monk |mage |hunter |warrior )?(basic|heavy|strong|special)s?[ ]?(?:attack[ ]?)?(\d+)$/);
+      if (g) {
+        const kind = g[1] === 'heavy' ? 'strong' : g[1];
+        const idx = Number(g[2]) - 1;
+        const arr = groupArray(cls.key, kind);
+        if (arr && arr[idx]) return arr[idx].id;
+      }
+      // 英文名直配（部分职业在 data 里也存了英文名，命中就算）
+      const hit = Object.keys(idByName).find(k => String(k).toLowerCase() === low);
+      return hit ? idByName[hit] : null;
+    };
+    (save.LearnedAbilities || []).forEach(a => {
+      const id = resolveAbility(a.AbilityName);
+      if (!id) { warnings.push(`技能「${a.AbilityName}」没有对应到计算器里的技能，已跳过`); return; }
+      const lv = Number(a.Level) || 1;
+      // 引擎以 10 级为基准，存档里可能是 9 级（未满）——原样传，不许补成 10
+      if (lv !== 10) skillLevels[id] = lv;
+      skillsSeen.push({ id, level: lv, raw: a.AbilityName });
+    });
+
+    /* 符文：ItemName 就是 runes.js 的 id（LegendaryRune_Xxx），等级在物品条目里 */
+    const runes = [];
+    (save.RuneSlots || []).forEach(rs => {
+      if (!rs || !rs.ItemName) return;
+      const it = itemByUid[rs.ItemUid];
+      const lv = it && isFinite(Number(it.UpgradeLevel)) ? Number(it.UpgradeLevel) + 1 : 1;
+      runes.push({ id: rs.ItemName, level: Math.max(1, Math.min(6, lv)) });
+    });
+
+    if (unmapped.size) warnings.push('这些属性没进计算：' + [...unmapped].join('、'));
+    /* 元素：取装备上最高的一条元素伤当构筑元素（存档里没有「我主玩哪个元素」这个字段，
+       只能从词条反推；并列时按 physical/fire/cold/lightning/poison/arcane 的顺序取第一个）。 */
+    const ORDER = ['physical', 'fire', 'cold', 'lightning', 'poison', 'arcane'];
+    let element = null, best = 0;
+    ORDER.forEach(k => { const v = gear.eleBonus[k] || 0; if (v > best) { best = v; element = k; } });
+    return {
+      classKey: cls.key, hero: save.SelectedHero || '',
+      level: Number(save.Level) || 0,
+      element, primaryType: PRIMARY[cls.key],
+      gear, gearBuild: null,
+      skillLevels, runes, equipped,
+      skills: skillsSeen,
+      equips: equipped,
+      talents: {},
+      warnings,
+      note: '装备数值取自存档实测，没有按装分公式重算；因此这套构筑不再叠加 gearBuild。'
+    };
+  },
+
+  /** 单跳口径：这一发打多少（状态 0/1，不摊覆盖率） */
+  calc(p) {
+    const o = p || {};
+    const cfg = buildCfg(o);
+    const skills = E.skillList(o.classKey || 'warrior');
+    const skillId = o.skillId && skills.some(s => s.id === o.skillId) ? o.skillId : (skills[0] && skills[0].id);
+    if (!skillId) throw new Error('该职业没有可用技能');
+    const r = E.singleShot(cfg, skillId, {
+      states: o.states || undefined,
+      critHit: (o.critHit === 0 || o.critHit === 1) ? o.critHit : undefined,
+      stacks: (o.stacks == null || o.stacks === '') ? undefined : Number(o.stacks),
+      chi: (o.chi == null || o.chi === '') ? undefined : Number(o.chi),
+      near: (o.near == null || o.near === '') ? undefined : Number(o.near),
+      triggers: (o.triggers && typeof o.triggers === 'object') ? o.triggers : undefined
+    });
+    const parts = r.hz.parts || [];
+    /* hitZones 的 zones 就是第一段的乘区链（z.list），多段技能按段返回 */
+    const zones = parts.length ? (parts[0].zones || []) : (r.hz.zones || []);
+    return {
+      total: r.hz.total,
+      hits: r.hz.hits,
+      perHit: r.hz.perHit,
+      dot: r.dot ? { total: r.dot.total, dur: r.dot.dur, ticks: r.dot.ticks, ele: r.dot.ele, canCrit: r.dot.canCrit, stacks: r.dot.stacks } : null,
+      triggers: (r.triggers || []).map(t => ({ id: t.id, name: t.name, why: t.why, active: !!t.active, reason: t.reason || '', total: t.total || 0, dur: t.dur, ticks: t.ticks, ele: t.ele })),
+      cc: r.agg.cc,
+      cd: r.agg.cd,
+      weaponDamage: r.agg.weaponDamage,
+      untouched: r.untouched,
+      stacks: r.stacks,
+      chi: r.chi,
+      near: r.near,
+      states: r.states,
+      statesOn: r.statesOn,
+      critHit: r.critHit,
+      skill: { id: r.ab.id, name: r.ab.name, type: r.ab.type, ele: r.ab.ele, group: (skills.find(s => s.id === skillId) || {}).group },
+      zones: zones.map(x => ({ id: x.id, name: x.name, mult: x.mult, note: x.note })),
+      parts: parts.map(x => ({ ele: x.ele, pct: x.pct, value: x.value })),
+      panel: {
+        primary: r.agg[(D.CLASSES[cfg.classKey] || {}).stat] || 0,
+        critChance: r.agg.cc, critDamage: r.agg.cd,
+        attackSpeed: r.agg.as, allDmg: r.agg.all, ele: r.agg[r.ab.ele] || 0,
+        strong: r.agg.strong || 0, special: r.agg.special || 0, basic: r.agg.basic || 0,
+        dot: r.agg.dot || 0
+      }
+    };
+  },
+
+  /** 对拍卡：给「导入的真实角色 + 一个技能」，算出游戏里应当看到的白字 / 暴击 / 区间。
+      这是唯一能确认「计算器 == 游戏」的路径：同一个角色、同一发、同一组状态，比一个数字。
+      参数：{ save, skillId?, states?（10 个 0/1，缺省全关）, stacks?, element?, primaryType? } */
+  calibrate(p) {
+    const o = p || {};
+    const s = METHODS.cfgFromSave({ save: o.save });
+    const cfg = buildCfg({
+      classKey: s.classKey,
+      element: o.element || s.element,
+      primaryType: o.primaryType || s.primaryType,
+      gearPanel: s.gear,
+      runes: s.runes,
+      skillLevels: s.skillLevels,
+      talents: {},
+      buffs: { combat: '', util: '' }
+    });
+    const list = E.skillList(s.classKey);
+    const skillId = o.skillId && list.some(x => x.id === o.skillId) ? o.skillId : (list[0] && list[0].id);
+    if (!skillId) throw new Error('该职业没有可用技能');
+    const sk = list.find(x => x.id === skillId) || {};
+
+    /* 对拍要的是「可复现的干净条件」：默认十个状态全关，用户只需站在木桩前不挂任何 debuff */
+    const states = {};
+    for (const k of E.STATE_KEYS) states[k] = o.states && o.states[k] != null ? (o.states[k] ? 1 : 0) : 0;
+    const stacks = (o.stacks == null || o.stacks === '') ? 0 : Number(o.stacks);
+    const common = { states, stacks };
+
+    const white = E.singleShot(cfg, skillId, Object.assign({ critHit: 0 }, common));
+    const crit = E.singleShot(cfg, skillId, Object.assign({ critHit: 1 }, common));
+    const exp = E.singleShot(cfg, skillId, common);
+
+    /* 直伤有 ±10% 随机浮动（DoT 没有），所以「落在区间内」就算对上 */
+    const SP = (D.MECHANICS && D.MECHANICS.spread) || { min: 0.9, max: 1.1 };
+    const round = v => Math.round(v);
+    return {
+      classKey: s.classKey,
+      hero: s.hero,
+      level: s.level,
+      skill: { id: skillId, name: sk.name, group: sk.groupLabel, ele: sk.ele, hits: white.hz.hits },
+      states,
+      stacks,
+      weaponDamage: white.agg.weaponDamage,
+      panel: { primary: white.agg[(D.CLASSES[s.classKey] || {}).stat] || 0, cc: white.agg.cc, cd: white.agg.cd },
+      white: round(white.hz.total),
+      whiteRange: [round(white.hz.total * SP.min), round(white.hz.total * SP.max)],
+      crit: round(crit.hz.total),
+      critRange: [round(crit.hz.total * SP.min), round(crit.hz.total * SP.max)],
+      expected: round(exp.hz.total),
+      hits: white.hz.hits,
+      perHit: round(white.hz.perHit),
+      warnings: s.warnings || []
+    };
+  },
+
+  /** 全技能单发一览：同一套状态口径跑遍本职业全部技能（只做一次 aggregate） */
+  allSkills(p) {
+    const o = p || {};
+    const cfg = buildCfg(o);
+    const r = E.singleShotAll(cfg, {
+      states: o.states || undefined,
+      critHit: (o.critHit === 0 || o.critHit === 1) ? o.critHit : undefined,
+      stacks: (o.stacks == null || o.stacks === '') ? undefined : Number(o.stacks)
+    });
+    return {
+      rows: r.rows,
+      weaponDamage: r.weaponDamage,
+      untouched: r.untouched,
+      stacks: r.stacks,
+      statesOn: r.statesOn
+    };
+  },
+
+  /** 只读：单跳「这一位值多少」。算数唯一实现是 Engine.singleShotStateCosts，这里只搬参数。
+      两种入参：{ cfg, skillId, opts? } —— 直接把网页同一个 cfg 对象喂给引擎（B3 对拍用）；
+      或者桌面端那套扁平参数（buildCfg 组装 + 平铺 states/critHit/stacks/chi/near）。
+      结果原样返回（ok/costs/base），不加工、不缓存：缓存是 UI 事务。 */
+  singleShotStateCosts(p) {
+    const o = p || {};
+    const cfg = (o.cfg && typeof o.cfg === 'object') ? o.cfg : buildCfg(o);
+    const cls = (cfg && cfg.classKey) || o.classKey || 'warrior';
+    const skills = E.skillList(cls);
+    const skillId = (o.skillId == null || o.skillId === '') ? (skills[0] && skills[0].id) : o.skillId;
+    /* 给了技能就必须真的属于当前职业：静默换成第一个会「选了 A 却看到 B 的代价」，
+       桌面端切职业时缓存里的旧 id 正好会踩到这一脚。 */
+    if (o.skillId != null && o.skillId !== '' && !skills.some(s => s.id === o.skillId)) {
+      const dead = {};
+      for (const k of E.STATE_KEYS) dead[k] = { pct: null, before: null, after: null, on: true };
+      return {
+        ok: false, reason: 'no-skill', skillId: String(o.skillId), states: {}, base: null, costs: dead,
+        message: '这个技能不属于当前职业（' + cls + '），先重选一个技能再看这一发的代价'
+      };
+    }
+    if (!skillId) throw new Error('该职业没有可用技能');
+    const src = (o.opts && typeof o.opts === 'object') ? o.opts : o;
+    return E.singleShotStateCosts(cfg, skillId, {
+      states: src.states || undefined,
+      critHit: (src.critHit === 0 || src.critHit === 1) ? src.critHit : undefined,
+      stacks: (src.stacks == null || src.stacks === '') ? undefined : Number(src.stacks),
+      chi: (src.chi == null || src.chi === '') ? undefined : Number(src.chi),
+      near: (src.near == null || src.near === '') ? undefined : Number(src.near)
+    });
+  },
+
+  ping() { return { pong: Date.now() }; }
+};
+
+const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });
+rl.on('line', (line) => {
+  const s = line.trim();
+  if (!s) return;
+  let req;
+  try { req = JSON.parse(s); } catch (e) {
+    process.stdout.write(JSON.stringify({ id: null, ok: false, error: 'JSON 解析失败: ' + e.message }) + '\n');
+    return;
+  }
+  const id = req.id == null ? null : req.id;
+  try {
+    const fn = METHODS[req.method];
+    if (!fn) throw new Error('未知方法: ' + req.method);
+    const result = fn(req.params || {});
+    process.stdout.write(JSON.stringify({ id, ok: true, result }) + '\n');
+  } catch (e) {
+    process.stdout.write(JSON.stringify({ id, ok: false, error: String((e && e.message) || e) }) + '\n');
+  }
+});
+rl.on('close', () => process.exit(0));
+process.stdout.write(JSON.stringify({ id: 0, ok: true, event: 'ready', result: { version: D.VERSION.game } }) + '\n');

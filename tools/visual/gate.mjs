@@ -20,9 +20,9 @@ const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
 const OUT = path.join(ROOT, '.workbuddy', 'visual');
 const FIG = path.join(ROOT, '项目手册', '02-两个前端需求', '图');
-const WEB_URL = 'file:///' + path.join(ROOT, 'deskrawl-lab.html').split(path.sep).join('/');
+const WEB_URL = 'file:///' + path.join(ROOT, 'dist', 'deskrawl-lab.html').split(path.sep).join('/');
 const CHROME = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
-const WPF_EXE = path.join(ROOT, 'src', 'Desktop', 'DeskrawlLab.App', 'bin', 'Release', 'net8.0-windows', 'DeskrawlLab.exe');
+const WPF_EXE = path.join(ROOT, 'desktop', 'DeskrawlLab.App', 'bin', 'Release', 'net8.0-windows', 'DeskrawlLab.exe');
 
 // 参考稿映射：页面 → 02 里的对应设计稿（参考用，可改）
 const REF = {

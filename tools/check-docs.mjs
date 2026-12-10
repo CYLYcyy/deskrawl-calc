@@ -4,7 +4,7 @@
  *
  * 用法：node tools/check-docs.mjs
  *
- * 职责：以 spec/mechanics.json 为唯一数值真源，反向校验：
+ * 职责：以 truth/mechanics.json 为唯一数值真源，反向校验：
  *   1) 01 手册（项目手册/01-游戏机制/01-游戏机制.md）里出现的对应数值必须与 spec 一致；
  *   2) data.js 里硬编码的同名常量必须与 spec 一致（data.js 对照项）；
  *   3) spec 内部跨组引用（等级曲线 ↔ GameConfig）必须一致。
@@ -18,9 +18,9 @@ import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
-const SPEC_PATH = path.join(ROOT, 'spec', 'mechanics.json');
+const SPEC_PATH = path.join(ROOT, 'truth', 'mechanics.json');
 const DOC_PATH = path.join(ROOT, '项目手册', '01-游戏机制', '01-游戏机制.md');
-const DATA_PATH = path.join(ROOT, 'deskrawl-damage-lab', 'data.js');
+const DATA_PATH = path.join(ROOT, 'engine', 'data.js');
 
 function fail(msg) {
   console.error(`ERROR: ${msg}`);
@@ -31,7 +31,7 @@ let spec, doc, data;
 try {
   spec = JSON.parse(fs.readFileSync(SPEC_PATH, 'utf8'));
 } catch (e) {
-  fail(`无法读取 spec/mechanics.json: ${e.message}`);
+  fail(`无法读取 truth/mechanics.json: ${e.message}`);
 }
 try {
   doc = fs.readFileSync(DOC_PATH, 'utf8');
@@ -207,8 +207,8 @@ for (const c of CROSS_CHECKS) {
   }
 }
 
-console.log('Deskrawl 文档一致性校验（真源: spec/mechanics.json）');
-console.log(`spec 条目 ${entries.size} 条 / ${spec.groups.length} 组；比对 ${checked} 项`);
+console.log('Deskrawl 文档一致性校验（真源: truth/mechanics.json）');
+console.log(`truth 条目 ${entries.size} 条 / ${spec.groups.length} 组；比对 ${checked} 项`);
 if (diffs.length) {
   console.error(`\n发现 ${diffs.length} 处不一致：`);
   for (const d of diffs) console.error(`  - ${d}`);

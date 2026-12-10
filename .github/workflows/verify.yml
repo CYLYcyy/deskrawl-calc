@@ -25,23 +25,23 @@ jobs:
           node-version: '20'
 
       # 全部步骤统一在仓库根执行。旧 CI 给构建/自检设了 working-directory:
-      # deskrawl-damage-lab，恰好掩盖了 SKILL.md 里子目录视角的裸命令——
+      # 旧 lab 目录，恰好掩盖了 SKILL.md 里子目录视角的裸命令——
       # CI 绿不等于 Skill 被加载后可用（见 POSTMORTEM-skill-path.md）。
       - name: Rebuild generated artifacts
         run: |
-          node deskrawl-damage-lab/agent/tools/build-kb.mjs
-          node deskrawl-damage-lab/build-standalone.mjs
+          node tools/build-kb.mjs
+          node tools/build-standalone.mjs
 
       - name: Generated single-file HTML is self-contained
         # 单文件分发的立项目的就是消除 <script src> 相对路径加载失败导致 app 不初始化。
         # 断言「index.html 里每个外部脚本都被内联」，而不是只检查能重建。
         run: |
-          if grep -q '<script src=' deskrawl-lab.html; then
+          if grep -q '<script src=' dist/deskrawl-lab.html; then
             echo "ERROR: 单文件仍含外部脚本引用"
             exit 1
           fi
-          expected=$(grep -o '<script src=' deskrawl-damage-lab/index.html | wc -l)
-          actual=$(grep -o 'data-src=' deskrawl-lab.html | wc -l)
+          expected=$(grep -o '<script src=' web/index.html | wc -l)
+          actual=$(grep -o 'data-src=' dist/deskrawl-lab.html | wc -l)
           if [ "$actual" -ne "$expected" ] || [ "$expected" -lt 1 ]; then
             echo "ERROR: 内联脚本数 $actual ≠ index.html 引用数 $expected"
             exit 1
@@ -53,9 +53,9 @@ jobs:
         # 只扫纯数据产物；单文件内含 JS 源码，undefined/NaN 是合法字面量，不扫。
         run: |
           if grep -nE 'undefined|NaN|\[object Object\]' \
-            deskrawl-damage-lab/agent/knowledge/*.md \
-            deskrawl-damage-lab/agent/kb.json \
-            deskrawl-damage-lab/agent/kb-data.js; then
+            knowledge/*.md \
+            knowledge/kb.json \
+            knowledge/kb-data.js; then
             echo "ERROR: 生成物含未解析值（真源字段被删或读取路径失效）"
             exit 1
           fi
@@ -63,11 +63,11 @@ jobs:
 
       - name: All frontend, tool and desktop-bridge scripts parse cleanly
         # 前端逻辑改动占提交历史大半，此前没有任何语法门禁。
-        # 旧 Electron 壳（desktop/，12 个文件）已整目录删除，桌面端改为 src/Desktop 的 C#/WPF，
-        # 那里没有 JS 可校验；桌面端唯一的 JS 落点是引擎桥 deskrawl-damage-lab/bridge.mjs，
+        # 旧 Electron 壳（desktop/，12 个文件）已整目录删除，桌面端改为 desktop/ 的 C#/WPF，
+        # 那里没有 JS 可校验；桌面端唯一的 JS 落点是引擎桥 engine/bridge.mjs，
         # 所以把语法门禁的「桌面」覆盖面挪到这里（bridge.mjs 是 WPF 进程拉起的唯一入口）。
         run: |
-          for f in deskrawl-damage-lab/*.js deskrawl-damage-lab/*.mjs deskrawl-damage-lab/agent/*.js deskrawl-damage-lab/agent/tools/*.mjs; do
+          for f in engine/*.js engine/*.mjs knowledge/*.js tools/*.mjs tools/visual/*.mjs; do
             node --check "$f" || { echo "ERROR: 语法错误 $f"; exit 1; }
           done
           echo "OK: 全部脚本语法通过"
@@ -75,14 +75,14 @@ jobs:
       - name: Desktop app wiring is valid (no .NET build)
         # 旧 Electron 壳的「开发路径 ≠ 打包路径」事故（extraResources 写错 → 打包出的 exe 白屏）
         # 换了载体但仍然存在：WPF 端 CoreClient 只认 core\bridge.mjs（打包形态）或向上找到
-        # deskrawl-damage-lab\bridge.mjs（开发形态），而「引擎随包」靠 csproj 的 CoreScripts
+        # engine\bridge.mjs（开发形态），而「引擎随包」靠 csproj 的 CoreScripts
         # 相对路径 + LinkBase=core 拷过去。路径写错时本地能跑、装完的 exe 直接没有引擎。
         # 这里只做零依赖静态校验（文件结构 / sln 引用 / 每个随包文件真实存在 / 拷到 core\），
         # 不跑 dotnet build：CI 保持 ubuntu + 10 分钟预算，C# 编译留给本地与发布流程。
         run: |
           node -e '
             const fs = require("node:fs"), path = require("node:path");
-            const base = path.join(process.cwd(), "src", "Desktop");
+            const base = path.join(process.cwd(), "desktop");
             const app = path.join(base, "DeskrawlLab.App");
             const slnPath = path.join(base, "DeskrawlLab.sln");
             const csprojPath = path.join(app, "DeskrawlLab.App.csproj");
@@ -110,23 +110,23 @@ jobs:
       - name: Self-check damage model
         # calc.mjs --check 过去无论 PASS/FAIL 都 exit 0，CI 只能发现「进程崩了」；
         # 现在工具侧在 selfCheck=FAIL 时给非零退出码，这一步才真正把关。
-        run: node deskrawl-damage-lab/agent/tools/calc.mjs --check
+        run: node tools/calc.mjs --check
 
       - name: Invariants (wired-but-unread fields and model contracts)
         # 历史上反复出现「字段写进 s 但没人消费」的死写入（荆棘链路、奥术暴露、
         # 传奇条件等），--check 只验同一公式算两次一样，抓不到；这层专抓它。
-        run: node deskrawl-damage-lab/agent/tools/invariants.mjs
+        run: node tools/invariants.mjs
 
       - name: Adjudicated multiplicative structure
-        run: node deskrawl-damage-lab/agent/tools/test-brittle.mjs
+        run: node tools/test-brittle.mjs
 
       - name: Skill entrypoints work from repo root (loaded-skill cwd)
         # POSTMORTEM 防回归规则要求：--check + 一次秒伤 + 一次单跳，
         # 全部直接在 skill 根目录（= 仓库根）执行，不先 cd。
         run: |
-          node deskrawl-damage-lab/agent/tools/calc.mjs --check
-          node deskrawl-damage-lab/agent/tools/calc.mjs --class monk --json >/dev/null
-          node deskrawl-damage-lab/agent/tools/calc.mjs --class warrior --hit w_flame --states vuln,elite --crit no --json >/dev/null
+          node tools/calc.mjs --check
+          node tools/calc.mjs --class monk --json >/dev/null
+          node tools/calc.mjs --class warrior --hit w_flame --states vuln,elite --crit no --json >/dev/null
 
       - name: Root-facing docs use repo-root-relative tool paths
         # SKILL.md:86 曾漏改 baseline 命令，让这条断言 exit 1（52ab7b0）。
@@ -134,7 +134,7 @@ jobs:
         # knowledge 是子目录视角，合法，不扫。
         run: |
           if grep -rnE '(node|python3) (agent/|build-standalone|solver)' SKILL.md 项目手册; then
-            echo "ERROR: 根视角文档含子目录裸命令；应统一带 deskrawl-damage-lab/ 前缀"
+            echo "ERROR: 根视角文档含子目录裸命令；应统一带 tools/ 前缀"
             exit 1
           fi
           echo "OK: SKILL.md / 项目手册 的工具命令均为仓库根相对路径"
@@ -156,11 +156,11 @@ jobs:
         # U12 事故（暴击 ×1.5 写进引擎、影响所有结论）正是内部自洽但错的形态：
         # 所有自检都过，模型整体却偏离真实游戏。判定用实测区间而非单点，
         # 因为逐发伤害有 ±10% 浮动，单点比较会误报。不达标 exit 1。
-        run: node deskrawl-damage-lab/agent/tools/anchor-e2e.mjs
+        run: node tools/anchor-e2e.mjs
 
-      - name: 机制真源一致性（文档/代码对齐 spec）
-        # 单一真源门禁：spec/mechanics.json 是机制数值的唯一定义，
+      - name: 机制真源一致性（文档/代码对齐 truth/mechanics.json）
+        # 单一真源门禁：truth/mechanics.json 是机制数值的唯一定义，
         # check-docs.mjs 解析 01 手册表格与 data.js 的对应值逐条比对。
         # 防 U12（暴击 ×1.5）与 399.9/62.8（少滚一级）那类「人写数字无机器校验」事故：
-        # 同一个数在 spec 与文档/代码里出现分歧必须当场变红。不达标 exit 1。
+        # 同一个数在 truth/mechanics.json 与文档/代码里出现分歧必须当场变红。不达标 exit 1。
         run: node tools/check-docs.mjs

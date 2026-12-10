@@ -2,16 +2,16 @@
 
 ## v1.2.0-desktop — 桌面端重做（WPF）
 
-Electron 那套「把 `deskrawl-lab.html` 装进浏览器窗口」的纯套壳不做了：界面仍是网页，
+Electron 那套「把 `dist/deskrawl-lab.html` 装进浏览器窗口」的纯套壳不做了：界面仍是网页，
 桌面端能加的只有一层窗口和文件对话框，前端一改就要重打一个 89 MB 的包。桌面端改为
 **C# WPF**，界面重排，算法一行不重写。
 
 - **移除**：整目录删除 `desktop/`（Electron 主进程 / preload / bootstrap / 打包脚本 / 冒烟脚本）。
   历史版本仍在 git 里，`v1.2.0` 之前的条目保留原样。
-- **新增 `src/Desktop/`**：`DeskrawlLab.sln` + `DeskrawlLab.App`，`net8.0-windows`，WinExe，
-  工程版本 1.2.0，标题与状态栏显示引擎返回的 `VERSION.game`。`src/Desktop/build.cmd` / `run.cmd`
+- **新增 `desktop/`**：`DeskrawlLab.sln` + `DeskrawlLab.App`，`net8.0-windows`，WinExe，
+  工程版本 1.2.0，标题与状态栏显示引擎返回的 `VERSION.game`。`desktop/build.cmd` / `run.cmd`
   负责构建与分离启动（本机 SDK 在用户级目录，脚本优先用 `%LOCALAPPDATA%\dotnet\dotnet.exe`）。
-- **算法复用走子进程桥**：新增 `deskrawl-damage-lab/bridge.mjs`，桌面端起 node 子进程跑它，
+- **算法复用走子进程桥**：新增 `engine/bridge.mjs`，桌面端起 node 子进程跑它，
   通过 stdin/stdout 一行一条 JSON-RPC 取数（`meta` / `skills` / `calc` / `allSkills` / `ping`）。
   选子进程而不是把引擎翻成 C#，是因为两套实现必然漂移——数值红线要求网页端、桌面端、命令行
   给出同一个数，只能共享同一份 `engine.js`。
@@ -19,7 +19,7 @@ Electron 那套「把 `deskrawl-lab.html` 装进浏览器窗口」的纯套壳�
   唯一落点，网页端与桌面端共用；`bridge.mjs` 只负责组装 cfg 与整形返回，WPF 只负责排版。
 - **页面**：桌面端已有「单跳计算」「全技能单发」「关于与证据」三页，共用一份当前构筑状态
   （`LabSession`），改一次三页同步；状态缺省全开并在界面上标为上限参照，与网页端口径一致。
-- 架构、桥协议、新增页面的接法见新增的 `src/Desktop/ARCHITECTURE.md`；本机踩到的 PowerShell / WPF 坑
+- 架构、桥协议、新增页面的接法见新增的 `desktop/ARCHITECTURE.md`；本机踩到的 PowerShell / WPF 坑
   记进项目手册 02「桌面端实现约束」。
 
 ## v1.2.0 — 对齐游戏 1.0.5（Steam 展示号 1.2.0）真源
@@ -30,7 +30,7 @@ Electron 那套「把 `deskrawl-lab.html` 装进浏览器窗口」的纯套壳�
 ### 版本口径
 - `VERSION` 改为 `game: 1.2.0` / `patch: 1.0.5` / `buildId: 27046220`，新增 `trueSource`；
   `PATCHES` 增加 1.2.0 条目（赛季 3、深渊利维坦、塔赞荒漠、附魔、魔方改动、5 件新传奇、四职业符文套装改动、雷霆重做）。
-- 界面与文档（`#hdVer`、页脚、`SKILL.md`、`deskrawl-damage-lab/README.md`）同步为 1.2.0；
+- 界面与文档（`#hdVer`、页脚、`SKILL.md`、`README-lab.md`）同步为 1.2.0；
   正文里所有「1.0.4 真源」标注核对后改为「1.0.5 真源」——这些数值在 1.0.5 dump 里逐项复核无变化。
 
 ### 伤害引擎（`engine.js`）
@@ -64,7 +64,7 @@ Electron 那套「把 `deskrawl-lab.html` 装进浏览器窗口」的纯套壳�
   新增 3 条针对本次口径：不暴击的 DoT 不吃暴伤、62 与元素/全伤同池加算（倍数 3.000 而非 4.000）、
   DoT 数值与真源一致（含 Stacks/canCrit）。
 - 浏览器实测：版本显示 1.2.0、传奇 75 件、首屏 208.0万 → 刷新后仍 208.0万、控制台零错误。
-- 基线刷新：旧基线留档为 `deskrawl-damage-lab/baseline-1.1.11a.json`，`baseline-before.json` 重建为 1.2.0，
+- 基线刷新：旧基线留档为 `truth/baseline-1.1.11a.json`，`baseline-before.json` 重建为 1.2.0，
   自比对 0 diff。
 
 ## Unreleased（数值上限统一真源 + UI 与引擎口径对齐）
@@ -94,7 +94,7 @@ Electron 那套「把 `deskrawl-lab.html` 装进浏览器窗口」的纯套壳�
 
 用户确认 exe 入口走 **A 方案**（独立窗口应用，不是轻量启动器）。把 `desktop/` 的 Electron 壳
 真正打成可双击的 `desktop/dist/DeskrawlLab.exe`：双击即开原生窗口，不需要 Node / npm /
-命令行，界面与算法仍是根目录 `deskrawl-lab.html`，**一行 UI 未改**。
+命令行，界面与算法仍是根目录 `dist/deskrawl-lab.html`，**一行 UI 未改**。
 
 - `desktop/package.json`：补 `author`；`build.artifactName` 与 `portable.artifactName` 固定为
   `DeskrawlLab.exe`；`build.electronDist = node_modules/electron/dist` 让打包直接用本地已解压的
@@ -110,7 +110,7 @@ Electron 那套「把 `deskrawl-lab.html` 装进浏览器窗口」的纯套壳�
   不打包、不下载 Electron。
 - **验收（实跑）**：`dist/DeskrawlLab.exe` 89 MB，PE 头 `MZ`/`PE` 有效；7z 归档 78 个文件
   CRC 全过；`resources/app.asar` 含 `main.js` / `preload.js` / `bootstrap.js` / `package.json`；
-  用 7za 从 exe 提取 `resources/deskrawl-lab.html` 与当时根目录单文件 SHA-256 **逐位一致**。
+  用 7za 从 exe 提取 `resources/dist/deskrawl-lab.html` 与当时根目录单文件 SHA-256 **逐位一致**。
   中途发现 `skipped archiving` 会复用旧归档把旧前端打进 exe，已强制重建归档，并把
   「重复打包必须校验 exe 内前端 hash」写进 README。
 
@@ -118,11 +118,11 @@ Electron 那套「把 `deskrawl-lab.html` 装进浏览器窗口」的纯套壳�
 
 用户确认「本仓库内子项目 + 伤害计算器桌面版 + Electron」。选型对比过纯静态 PWA、Tauri、
 C#/WPF（参考 MaaAssistantArknights 的 `MaaWpfGui`）后定为 Electron：现有 UI 与算法已在
-`deskrawl-lab.html` 单文件里完整实现，Electron 是唯一不用重写一行界面就能给原生窗口 +
+`dist/deskrawl-lab.html` 单文件里完整实现，Electron 是唯一不用重写一行界面就能给原生窗口 +
 本地文件 IO 的方案。
 
 - `desktop/main.js`：BrowserWindow + 应用菜单（文件/视图/帮助）、文件对话框与受限文件 IO；
-  `app.isPackaged` 切换开发路径与打包后的 `resources/deskrawl-lab.html`。
+  `app.isPackaged` 切换开发路径与打包后的 `resources/dist/deskrawl-lab.html`。
 - `desktop/preload.js`：`contextBridge` 白名单桥，页面拿不到 Node；开 `contextIsolation` /
   `sandbox` / 关 `nodeIntegration`。
 - `desktop/bootstrap.js`：由主进程注入页面主 world，复用 `window.__lab.snapshot()/load()`、
@@ -151,7 +151,7 @@ C#/WPF（参考 MaaAssistantArknights 的 `MaaWpfGui`）后定为 Electron：现
 现在 `selfCheck=FAIL` 给非零退出码；`test-brittle.mjs` 同步改为把异常转成可读的失败项。
 
 ### CI 新增门禁（全部在仓库根 cwd 执行）
-- 撤掉 `working-directory: deskrawl-damage-lab`：路径教训（CI 的 working-directory 掩盖真实运行 cwd）已并入项目手册 03，构建器本身用 `import.meta.url` 定位，cwd 无关。
+- 撤掉 `working-directory: engine`：路径教训（CI 的 working-directory 掩盖真实运行 cwd）已并入项目手册 03，构建器本身用 `import.meta.url` 定位，cwd 无关。
 - 补跑 `invariants.mjs`（38 条，专抓「写了但没人读」的死字段）与 `test-brittle.mjs`——两者早已列在必跑清单，CI 一直没跑。
 - Skill 冒烟补成三条（自洽 / 秒伤 / 单跳），兑现路径教训的防回归规则（见项目手册 03）；路径断言覆盖 `SKILL.md`。
 - 产物门禁：单文件必须无 `<script src=` 且内联数等于 `index.html` 引用数；知识库 / `kb.json` / `kb-data.js` 不得含 `undefined`/`NaN`；全部前端与工具脚本 `node --check`；`git diff --exit-code` 换成 `git status --porcelain`（能抓到新增未提交的生成物）。
@@ -201,7 +201,7 @@ C#/WPF（参考 MaaAssistantArknights 的 `MaaWpfGui`）后定为 Electron：现
 - **给卸下的装备挂传奇会造幽灵**：`eqSetLeg` 没检查 `none`，传奇身份挂在一件不参与计算的件上，界面上看得见、引擎里不存在。现在先穿上再说。
 
 ### 新增
-- **`agent/tools/invariants.mjs`（28 条性质测试）**：不需要知道正确答案也能验的性质——单调性、卸下必降、主词条摘掉必降、护甲/魔抗只对该吃的伤害生效、条件不成立必归零、跨职业被拦、`perHitTable` 与 `simulate` 口径一致、`simulate` 不改入参、存档规范化不产 NaN、符文不许出现 `statNN` 机器键。已加入必跑清单（现并入项目手册 01/03）。
+- **`tools/invariants.mjs`（28 条性质测试）**：不需要知道正确答案也能验的性质——单调性、卸下必降、主词条摘掉必降、护甲/魔抗只对该吃的伤害生效、条件不成立必归零、跨职业被拦、`perHitTable` 与 `simulate` 口径一致、`simulate` 不改入参、存档规范化不产 NaN、符文不许出现 `statNN` 机器键。已加入必跑清单（现并入项目手册 01/03）。
 
 ### 口径影响
 - 带奥术暴露的构筑会变高（易伤覆盖率抬了 35 个百分点）；荆棘流会变高。
@@ -431,7 +431,7 @@ C#/WPF（参考 MaaAssistantArknights 的 `MaaWpfGui`）后定为 Electron：现
 ## Unreleased（Skill 工具命令路径修复）
 
 ### 修复
-- `SKILL.md` 上移到根目录后，内部工具命令仍是 `agent/tools/...` 子目录视角；Skill 被加载后 cwd 为仓库根，导致所有算数工具（`calc.mjs` / `cross_validate.py` / `build-kb.mjs` / `build-standalone.mjs`）定位失败。全部改为自带 `deskrawl-damage-lab/` 前缀的 cwd 无关路径，并移除 `cd` 假设。
+- `SKILL.md` 上移到根目录后，内部工具命令仍是 `tools/...` 子目录视角；Skill 被加载后 cwd 为仓库根，导致所有算数工具（`calc.mjs` / `cross_validate.py` / `build-kb.mjs` / `build-standalone.mjs`）定位失败。全部改为自带 `engine/` 前缀的 cwd 无关路径，并移除 `cd` 假设。
 - CI 新增两步防回归：从仓库根直接跑 Skill 等价命令；断言 `SKILL.md` 不再含裸的 `agent/` 前缀命令。
 - 复盘教训已并入项目手册 03 的路径章节。
 
@@ -444,7 +444,7 @@ C#/WPF（参考 MaaAssistantArknights 的 `MaaWpfGui`）后定为 Electron：现
 - **易伤窗口诊断**：`st.vulnUntil` 原本写 5 次读 0 次。新增 `simulate` 返回值 `vulnUptimeActual`（技能轴实际易伤时间占比）与 `vulnUptimeModel`（模型假设值）供校准；诊断值不参与伤害计算，周期侧仍取模型覆盖率。
 
 ### 新增
-- `agent/tools/baseline.mjs` + `baseline-before.json`：固定配置的 DPS/乘区回归基线，含冷启动/预热对照与多目标放大关系，改动前后逐项对比。
+- `tools/baseline.mjs` + `baseline-before.json`：固定配置的 DPS/乘区回归基线，含冷启动/预热对照与多目标放大关系，改动前后逐项对比。
 
 ### 验证
 - `calc --check` PASS、`test-brittle` PASS、四职业标准配置 DPS 不变；基准 diff 44 项均为上述预期改动。
@@ -492,7 +492,7 @@ C#/WPF（参考 MaaAssistantArknights 的 `MaaWpfGui`）后定为 Electron：现
 - 词条：目标装分 400/700/850 一键生成 12 部位词条
 - 组合最优求解：黑盒坐标式近似（非严格全局最优），支持锁定任意板块求剩余最优
 - 构筑方案：分板块保存/套用；存档用"构筑指纹"而非裸 DPS
-- 单文件 `deskrawl-lab.html`：10 脚本内联，零外部请求，可直接双击打开
+- 单文件 `dist/deskrawl-lab.html`：10 脚本内联，零外部请求，可直接双击打开
 - 知识库智能体：`agent/` 下 10 篇知识 + SKILL + CLI 工具
 
 ### 验证

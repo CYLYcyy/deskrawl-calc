@@ -2,7 +2,7 @@
 
 Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）的伤害实验室：回答"这一发打多少、为什么伤害低、装备/词条/天赋/宝石/仆从/符文/巅峰怎么取舍、全局怎么最优、铆定约束下怎么最优"。
 
-一套引擎（`engine.js`），两个前端：浏览器单文件页（`deskrawl-lab.html`）与 Windows 桌面端（WPF，`src/Desktop/`）。三者共用同一份数值与算法，保证同一个数。
+一套引擎（`engine.js`），两个前端：浏览器单文件页（`dist/deskrawl-lab.html`）与 Windows 桌面端（WPF，`desktop/`）。三者共用同一份数值与算法，保证同一个数。
 
 <!-- 数值版本：游戏 1.2.0（Steam 展示号，对应内部补丁 1.0.5 / SO dump buildid 27046220） -->
 
@@ -23,19 +23,30 @@ Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）的伤害实验室：回答"�
 
 ```text
 .
-├── 项目手册/                  唯一真相入口（机制 / 需求 / 协作约定 + 编写守则 + 图）
+├── truth/                     结构化游戏机制真源（唯一可改的事实层）
+│   ├── mechanics.json         机制标量真源索引（check-docs 门禁基准）
+│   ├── claims.json            对账台账：每条结论 + 证据等级 + 落点
+│   ├── ability-pct/bosses/enemies.json + WIRING-GAPS.md
+│   └── baseline-*.json        DPS 回归基线
+├── engine/                    计算核心（运行时 JS，同目录按 window 全局加载）
+│   ├── data.js / affix.js / runes.js / minion-data.js   ← 数值数据层
+│   ├── engine.js / solver.js / combo-solver.js / *-worker.js  ← 算法（机制变了才改）
+│   ├── store.js               配置存档：schema 校验 / 导入导出 / 分享链接
+│   └── bridge.mjs             桌面端 JSON-RPC 薄桥（禁止写计算）
+├── web/                       浏览器前端源码
+│   ├── index.html / app.js
+├── knowledge/                 生成物，禁止手改（由 truth + engine 生成）
+│   ├── 01-…11-*.md / kb.json / kb-data.js
+├── tools/                     全部生成 / 校验 / 视觉门禁脚本
+│   ├── calc / invariants / reconcile / anchor-e2e / check-docs / build-kb / build-standalone …
+│   └── visual/gate.mjs
+├── dist/deskrawl-lab.html     单文件网页产物（由脚本生成，禁止手改）
+├── desktop/                   WPF 桌面端（C# / .NET 8，Windows）
+│   ├── ARCHITECTURE.md        架构与桥协议
+│   └── README.md              构建与运行说明
+├── 项目手册/                  人读规格与核查（机制 / 需求 / 协作约定 + 编写守则 + 图）
 ├── SKILL.md                   产品功能入口（作为 Agent Skill 安装给最终用户独立运行）
-├── deskrawl-damage-lab/       计算核心 + web 源码 + 知识库 + 命令行工具
-│   ├── data.js / affix.js / runes.js / minion-data.js   ← 数值真源（改数值只改这里）
-│   ├── engine.js / solver.js / combo-solver.js          ← 算法（机制变了才改）
-│   ├── bridge.mjs                                       ← 桌面端 JSON-RPC 薄桥（禁止写计算）
-│   ├── agent/knowledge/*.md / kb.json / kb-data.js      ← 生成物，禁止手改
-│   ├── agent/tools/*.mjs                                ← 生成与验证脚本
-│   └── README.md                                        实验室使用说明
-├── deskrawl-lab.html           单文件网页产物（由脚本生成，禁止手改）
-├── src/Desktop/                WPF 桌面端（C# / .NET 8，Windows）
-│   ├── ARCHITECTURE.md         架构与桥协议
-│   └── README.md               构建与运行说明
+├── README-lab.md              原 lab 目录手册留存
 ├── CHANGELOG.md               版本历史档案
 ├── COVERAGE.md                机制覆盖报告（生成物）
 └── VERIFICATION.md            真源对账报告（生成物）
@@ -47,10 +58,10 @@ Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）的伤害实验室：回答"�
 
 ```bash
 # 自检：验证引擎基线（从仓库根执行）
-node deskrawl-damage-lab/agent/tools/calc.mjs --check
+node tools/calc.mjs --check
 
 # 网页：直接用浏览器打开单文件产物
-#   deskrawl-lab.html
+#   dist/deskrawl-lab.html
 
 # 命令行分析：见 SKILL.md
 ```
@@ -58,22 +69,22 @@ node deskrawl-damage-lab/agent/tools/calc.mjs --check
 改过源码后重建产物：
 
 ```bash
-node deskrawl-damage-lab/agent/tools/build-kb.mjs         # 改了 truth 才需要
-node deskrawl-damage-lab/build-standalone.mjs             # 改了 web 源码才需要
+node tools/build-kb.mjs         # 改了 truth 才需要
+node tools/build-standalone.mjs             # 改了 web 源码才需要
 ```
 
-桌面端构建见 `src/Desktop/README.md`（需要 Windows + .NET 8 SDK；非 Windows 环境无法本地编译/截图，须如实标注未验收）。
+桌面端构建见 `desktop/README.md`（需要 Windows + .NET 8 SDK；非 Windows 环境无法本地编译/截图，须如实标注未验收）。
 
 ## 验证链（改完必跑，顺序固定，从仓库根执行）
 
 ```bash
-node deskrawl-damage-lab/agent/tools/build-kb.mjs
-node deskrawl-damage-lab/build-standalone.mjs
-node deskrawl-damage-lab/agent/tools/calc.mjs --check
-node deskrawl-damage-lab/agent/tools/invariants.mjs
-node deskrawl-damage-lab/agent/tools/test-brittle.mjs
-node deskrawl-damage-lab/agent/tools/reconcile.mjs --write
-node deskrawl-damage-lab/agent/tools/ability-pct.mjs --check
+node tools/build-kb.mjs
+node tools/build-standalone.mjs
+node tools/calc.mjs --check
+node tools/invariants.mjs
+node tools/test-brittle.mjs
+node tools/reconcile.mjs --write
+node tools/ability-pct.mjs --check
 ```
 
 产物同步用 SHA256 幂等判定，不用 `git diff --exit-code`。数值红线、提交格式、push 时机、多 agent 分工边界等约定，全部以 `项目手册/03-AI工作约定/` 为准。

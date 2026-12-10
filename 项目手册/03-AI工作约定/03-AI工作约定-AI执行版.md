@@ -29,7 +29,7 @@
 | 数值/词条/传奇/符文/仆从/敌人 | 手册01 + 手册01-AI执行版 §5 数据扩展字段规范 |
 | 引擎/求解器/乘区/DoT | 手册01 + 手册01-AI执行版 §2/§6 + `SKILL.md` §四 |
 | 前端交互/页面 | 手册02 + 手册02-AI执行版 §8 |
-| WPF 任何改动 | 手册02 + 手册02-AI执行版 §9 + `src/Desktop/ARCHITECTURE.md` |
+| WPF 任何改动 | 手册02 + 手册02-AI执行版 §9 + `desktop/ARCHITECTURE.md` |
 | 回答"这一发打多少" | `SKILL.md` §四 §五，**必须先问后算** |
 
 **规则**：不确定就查真源，禁止凭记忆、禁止把推断当事实。数据只有两种状态——有真源路径，或明确标红待查。配装问题先问三件事：打什么敌人 / 什么档位 / 卡在哪（伤害/生存/法力）。
@@ -45,7 +45,7 @@
 - 只有"官方"和"逆向SO"可讲"这是游戏事实"；其余必须标注推断/未验证，冲突时说清取谁弃谁。
 
 ### 工程结构
-1. 禁止手改生成物：`agent/knowledge/*.md`、`agent/kb.json`、`agent/kb-data.js`、根目录 `deskrawl-lab.html`。改源头后跑脚本重建。
+1. 禁止手改生成物：`knowledge/*.md`、`knowledge/kb.json`、`knowledge/kb-data.js`、根目录 `dist/deskrawl-lab.html`。改源头后跑脚本重建。
 2. 禁止同一信息两个可写入口——改数据模型，不加同步代码。
 3. 禁止 `cfg.setId`/`cfg.setCount` 套符文套装——只能六槽逐件统计 2/4/6 触发。
 4. 禁止把传奇做成独立开关面板——身份只在 `gearBuild.slots[].leg`，`legendaries` 是派生只读。
@@ -57,7 +57,7 @@
 10. 禁止在 bridge.mjs / C# 里写任何计算——唯一实现是 `engine.js`。
 
 ### 路径
-- 命令路径写成 cwd 无关：以仓库根为基准带 `deskrawl-damage-lab/` 前缀，或命令块正上方给可执行的 `cd`。文档写了"该 cd 到哪"≠ 执行时真在那个目录。
+- 命令路径写成 cwd 无关：以仓库根为基准带 `engine/` 前缀，或命令块正上方给可执行的 `cd`。文档写了"该 cd 到哪"≠ 执行时真在那个目录。
 - 移动入口文件（如 SKILL.md 上移）时，把所有相对路径引用一起改，并检查 CI 的 working-directory 是否掩盖真实 cwd。
 - 交付前冒烟验证：从仓库根直接跑 `--check`、一次秒伤、一次单跳，不看 CI 绿不绿就下结论。
 
@@ -67,13 +67,13 @@
 
 ```bash
 # 在仓库根目录执行
-node deskrawl-damage-lab/agent/tools/build-kb.mjs              # 改了 truth 才需要
-node deskrawl-damage-lab/build-standalone.mjs                  # 改了 web 源码才需要
-node deskrawl-damage-lab/agent/tools/calc.mjs --check          # 必须 PASS（基线 dps 150371）
-node deskrawl-damage-lab/agent/tools/invariants.mjs            # 必须全通过（当前 106 条）
-node deskrawl-damage-lab/agent/tools/test-brittle.mjs          # 必须全通过
-node deskrawl-damage-lab/agent/tools/reconcile.mjs --write     # 探针/落点/台账三项不能红
-node deskrawl-damage-lab/agent/tools/ability-pct.mjs --check   # 技能倍率 × 真源 46 条
+node tools/build-kb.mjs              # 改了 truth 才需要
+node tools/build-standalone.mjs                  # 改了 web 源码才需要
+node tools/calc.mjs --check          # 必须 PASS（基线 dps 150371）
+node tools/invariants.mjs            # 必须全通过（当前 106 条）
+node tools/test-brittle.mjs          # 必须全通过
+node tools/reconcile.mjs --write     # 探针/落点/台账三项不能红
+node tools/ability-pct.mjs --check   # 技能倍率 × 真源 46 条
 git status --porcelain                                         # 产物应已同步
 ```
 
@@ -84,7 +84,7 @@ git status --porcelain                                         # 产物应已同
 
 ## 4. 四条自检（内化，每次自检）
 
-1. **改字段前先列消费者**：`rg "<字段名>" deskrawl-damage-lab/ src/Desktop/` 逐个确认再跑链。
+1. **改字段前先列消费者**：`rg "<字段名>" engine/ desktop/` 逐个确认再跑链。
 2. **口径类改动端到端对拍**：至少一次"真实存档/真实面板 → 引擎 → 数字"，判据是数字不是断言。
 3. **界面上的数必须能从面板复核**：用户能一眼看出"暴伤150%""腰带没护甲""巅峰加了17敏捷"这类错。
 4. **不确定不许写成结论**：宁可写"查不到"，也不把反推值当已知。
@@ -98,7 +98,7 @@ git status --porcelain                                         # 产物应已同
 - **做完一小块就提交，不攒**。判据是"能编译/能跑/能截图/验证链绿"，不是"全部做完"。
 - **用中文回复**。数值结论必须带证据等级：官方 > 游戏本体逆向(SO直出) > 社区数据库 > 推断 > 查不到（不编造）。
 - **审美对齐靠 token，不靠形容词**：改前端前对照手册02 §0 色板/字体/气质，复用现有样式 key，改完截图比对。
-- 临时探针/日志/截图/基线快照放 `.workbuddy/`（已 gitignore）；产品代码只在 `deskrawl-damage-lab/`。
+- 临时探针/日志/截图/基线快照放 `.workbuddy/`（已 gitignore）；产品代码只在 `engine/`。
 - 浏览器验证用零依赖 CDP：`.workbuddy/lab/cdp.mjs`；批量点按钮时跳过求解器"开始计算"，否则卡死。
 - 回答配装问题结构：结论 → 依据（进哪个乘区、当前多少）→ 代价（换掉什么、净收益）→ 验证方法（游戏里怎么确认）。
 
