@@ -1,49 +1,113 @@
 <Window x:Class="DeskrawlLab.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Deskrawl 伤害实验室" Height="860" Width="1320" MinHeight="640" MinWidth="1040"
-        Background="{StaticResource bg}" Foreground="{StaticResource text}" WindowStartupLocation="CenterScreen"
+        Title="Deskrawl 伤害实验室" Height="880" Width="1360" MinHeight="640" MinWidth="1040"
+        Background="{StaticResource Canvas}" Foreground="{StaticResource BodyFg}" WindowStartupLocation="CenterScreen"
         TextOptions.TextFormattingMode="Ideal" UseLayoutRounding="True">
 
+  <!-- 外壳（手册02 §2）：顶栏 54 / 侧栏 196 / 常驻条 46。能力域平级，不做线性进度条。 -->
   <Grid>
-    <Grid.ColumnDefinitions>
-      <ColumnDefinition Width="212"/>
-      <ColumnDefinition Width="*"/>
-    </Grid.ColumnDefinitions>
+    <Grid.RowDefinitions>
+      <RowDefinition Height="54"/>
+      <RowDefinition Height="*"/>
+      <RowDefinition Height="46"/>
+    </Grid.RowDefinitions>
 
-    <!-- 左导航 -->
-    <Border Grid.Column="0" Background="{StaticResource surface}" BorderBrush="{StaticResource line}" BorderThickness="0,0,1,0">
-      <DockPanel Margin="14,18,14,14">
-        <StackPanel DockPanel.Dock="Top" Margin="4,0,0,20">
-          <TextBlock Text="DESKRAWL" Style="{StaticResource FsCaption}" Foreground="{StaticResource accent}" FontWeight="SemiBold"/>
-          <TextBlock Text="伤害实验室" Style="{StaticResource FsHeading}" FontWeight="Light" Margin="0,2,0,0"/>
-          <TextBlock x:Name="VerText" Style="{StaticResource MutedText}" Margin="0,6,0,0" Text="引擎加载中…"/>
+    <!-- 顶栏：品牌 + 数据版本 + 引擎状态 -->
+    <Border Grid.Row="0" Background="{StaticResource Surface}" BorderBrush="{StaticResource line}" BorderThickness="0,0,0,1">
+      <Grid Margin="18,0">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="DESKRAWL" Style="{StaticResource FsCaption}" Foreground="{StaticResource PrimaryFill}"
+                     FontWeight="SemiBold" VerticalAlignment="Center"/>
+          <Border Width="1" Height="12" Background="{StaticResource line-strong}" Margin="10,0" VerticalAlignment="Center"/>
+          <TextBlock Text="伤害实验室" Style="{StaticResource FsSubtitle}" Foreground="{StaticResource TitleFg}"
+                     VerticalAlignment="Center"/>
         </StackPanel>
 
-        <TextBlock DockPanel.Dock="Bottom" x:Name="StatusText" Style="{StaticResource MutedTextCaption}"
-                   TextWrapping="Wrap" Margin="4,12,0,0"/>
-
-        <StackPanel>
-          <RadioButton x:Name="NavSingle" Style="{StaticResource NavItem}" GroupName="nav" IsChecked="True" Content="单跳计算"/>
-          <RadioButton x:Name="NavAll" Style="{StaticResource NavItem}" GroupName="nav" Content="全技能单发"/>
-          <RadioButton x:Name="NavGear" Style="{StaticResource NavItem}" GroupName="nav" Content="装备"/>
-          <RadioButton x:Name="NavRunes" Style="{StaticResource NavItem}" GroupName="nav" Content="符文"/>
-          <RadioButton x:Name="NavTalent" Style="{StaticResource NavItem}" GroupName="nav" Content="天赋"/>
-          <RadioButton x:Name="NavAbout" Style="{StaticResource NavItem}" GroupName="nav" Content="关于与证据"/>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock x:Name="VerText" Style="{StaticResource MutedText}" VerticalAlignment="Center"
+                     Text="引擎加载中…" Margin="0,0,12,0"/>
+          <Border Style="{StaticResource ScopeBadge}">
+            <TextBlock x:Name="ScopeText" Style="{StaticResource ScopeBadgeText}" Text="单跳口径"/>
+          </Border>
         </StackPanel>
-      </DockPanel>
+      </Grid>
     </Border>
 
-    <!-- 内容 -->
-    <Grid Grid.Column="1">
-      <ContentControl x:Name="Host"/>
-      <Border x:Name="Splash" Background="{StaticResource bg}">
-        <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-          <TextBlock Text="正在唤醒伤害引擎…" HorizontalAlignment="Center" Style="{StaticResource FsSubtitle}"/>
-          <TextBlock x:Name="SplashMsg" Style="{StaticResource MutedText}" Margin="0,10,0,0"
-                     HorizontalAlignment="Center" TextWrapping="Wrap" MaxWidth="560" TextAlignment="Center"/>
-        </StackPanel>
+    <Grid Grid.Row="1">
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="196"/>
+        <ColumnDefinition Width="*"/>
+      </Grid.ColumnDefinitions>
+
+      <!-- 左导航：能力域平级，分组只是归类，没有先后 -->
+      <Border Grid.Column="0" Background="{StaticResource Surface}" BorderBrush="{StaticResource line}" BorderThickness="0,0,1,0">
+        <DockPanel Margin="10,10,10,12">
+          <TextBlock DockPanel.Dock="Bottom" x:Name="StatusText" Style="{StaticResource MutedTextCaption}"
+                     TextWrapping="Wrap" Margin="6,10,4,0"/>
+
+          <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <StackPanel>
+              <TextBlock Text="诊断台" Style="{StaticResource GroupCap}"/>
+              <RadioButton x:Name="NavSingle" Style="{StaticResource NavItem}" GroupName="nav" IsChecked="True" Content="伤害计算"/>
+              <RadioButton x:Name="NavAll" Style="{StaticResource NavItem}" GroupName="nav" Content="全技能单发"/>
+
+              <TextBlock Text="配点台" Style="{StaticResource GroupCap}"/>
+              <RadioButton x:Name="NavGear" Style="{StaticResource NavItem}" GroupName="nav" Content="装备"/>
+              <RadioButton x:Name="NavRunes" Style="{StaticResource NavItem}" GroupName="nav" Content="符文"/>
+              <RadioButton x:Name="NavTalent" Style="{StaticResource NavItem}" GroupName="nav" Content="天赋"/>
+
+              <TextBlock Text="资料" Style="{StaticResource GroupCap}"/>
+              <RadioButton x:Name="NavAbout" Style="{StaticResource NavItem}" GroupName="nav" Content="关于与证据"/>
+            </StackPanel>
+          </ScrollViewer>
+        </DockPanel>
       </Border>
+
+      <!-- 内容 -->
+      <Grid Grid.Column="1">
+        <ContentControl x:Name="Host"/>
+        <Border x:Name="Splash" Background="{StaticResource Canvas}">
+          <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock Text="正在唤醒伤害引擎…" HorizontalAlignment="Center" Style="{StaticResource FsSubtitle}"/>
+            <TextBlock x:Name="SplashMsg" Style="{StaticResource MutedText}" Margin="0,10,0,0"
+                       HorizontalAlignment="Center" TextWrapping="Wrap" MaxWidth="560" TextAlignment="Center"/>
+          </StackPanel>
+        </Border>
+      </Grid>
     </Grid>
+
+    <!-- 常驻条：构筑状态 + 待应用暂存区 + 约束清单。没有就明说 0，不假装有。 -->
+    <Border Grid.Row="2" Style="{StaticResource Dock}">
+      <Grid>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="构筑" Style="{StaticResource Cap}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+          <TextBlock x:Name="DockBuild" Style="{StaticResource MutedText}" VerticalAlignment="Center"
+                     Text="未载入 · 手输/导入后可保存"/>
+        </StackPanel>
+
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+          <TextBlock Text="待应用" Style="{StaticResource Cap}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+          <TextBlock x:Name="DockPending" Style="{StaticResource MutedText}" VerticalAlignment="Center"
+                     Text="0 项" ToolTip="暂存区：改了还没落地的项会列在这里"/>
+          <Border Width="1" Height="12" Background="{StaticResource line}" Margin="14,0" VerticalAlignment="Center"/>
+          <TextBlock Text="约束" Style="{StaticResource Cap}" Margin="0,0,6,0" VerticalAlignment="Center"/>
+          <TextBlock x:Name="DockConstraints" Style="{StaticResource MutedText}" VerticalAlignment="Center"
+                     Text="0 条" ToolTip="约束清单：取舍/配点铆定的节点会变成这里的约束"/>
+        </StackPanel>
+      </Grid>
+    </Border>
   </Grid>
 </Window>

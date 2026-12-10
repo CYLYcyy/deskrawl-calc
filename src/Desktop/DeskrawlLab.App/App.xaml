@@ -6,49 +6,67 @@
   <Application.Resources>
     <ResourceDictionary>
 
-      <!-- 配色：与 web 共用一张调色板（DESIGN §3.2 / §3.5）。key 去掉 web 变量的两个连字符前缀后
-           逐字符相同；全仓库只在这里写颜色值，视图里一律用 StaticResource 引用同名 token。 -->
-      <SolidColorBrush x:Key="bg" Color="#080706"/>
-      <SolidColorBrush x:Key="surface" Color="#0f0d0a"/>
-      <SolidColorBrush x:Key="surface-2" Color="#0a0908"/>
-      <SolidColorBrush x:Key="surface-3" Color="#141009"/>
-      <SolidColorBrush x:Key="surface-wash" Color="#0fc9a24d"/>
-      <SolidColorBrush x:Key="line" Color="#2b2318"/>
-      <SolidColorBrush x:Key="line-strong" Color="#3a2f1f"/>
-      <SolidColorBrush x:Key="line-inset" Color="#221b13"/>
-      <SolidColorBrush x:Key="text" Color="#e9e2d4"/>
-      <SolidColorBrush x:Key="text-muted" Color="#9a8f7e"/>
-      <SolidColorBrush x:Key="text-dim" Color="#726857"/>
-      <SolidColorBrush x:Key="text-on-accent" Color="#1a1610"/>
-      <SolidColorBrush x:Key="accent" Color="#c9a24d"/>
-      <SolidColorBrush x:Key="accent-bright" Color="#e8cd8a"/>
-      <SolidColorBrush x:Key="accent-dim" Color="#8a6d33"/>
-      <SolidColorBrush x:Key="accent-wash" Color="#1ac9a24d"/>
-      <SolidColorBrush x:Key="danger" Color="#d24b34"/>
-      <SolidColorBrush x:Key="danger-bright" Color="#f26a4d"/>
-      <SolidColorBrush x:Key="danger-line" Color="#7a3226"/>
-      <SolidColorBrush x:Key="success" Color="#8fb28f"/>
-      <SolidColorBrush x:Key="warn" Color="#d9a05a"/>
-      <SolidColorBrush x:Key="warn-wash" Color="#1fd9a05a"/>
+      <!-- 配色：与 web 共用一张调色板（手册02 · 第十三部分）。key 去掉 web 变量的两个连字符前缀后
+           逐字符相同；全仓库只在这里写颜色值，视图里一律用 StaticResource 引用同名 token。
+           桌面端不铺海报：实色深灰底 + 星光绿强调，色板/圆角/状态语义与 web 一致。 -->
+      <SolidColorBrush x:Key="bg" Color="#12181A"/>
+      <SolidColorBrush x:Key="surface" Color="#1A2224"/>
+      <SolidColorBrush x:Key="surface-2" Color="#0E1416"/>
+      <SolidColorBrush x:Key="surface-3" Color="#283538"/>
+      <SolidColorBrush x:Key="surface-wash" Color="#1AD6E7B4"/>
+      <SolidColorBrush x:Key="line" Color="#233032"/>
+      <SolidColorBrush x:Key="line-strong" Color="#33464A"/>
+      <SolidColorBrush x:Key="line-inset" Color="#141C1E"/>
+      <SolidColorBrush x:Key="text" Color="#D6E2E0"/>
+      <SolidColorBrush x:Key="text-muted" Color="#8FA3A1"/>
+      <SolidColorBrush x:Key="text-dim" Color="#5B6E6D"/>
+      <SolidColorBrush x:Key="text-on-accent" Color="#1B2A0E"/>
+      <SolidColorBrush x:Key="accent" Color="#D6E7B4"/>
+      <SolidColorBrush x:Key="accent-bright" Color="#C3D89C"/>
+      <SolidColorBrush x:Key="accent-dim" Color="#93A87A"/>
+      <SolidColorBrush x:Key="accent-wash" Color="#24D6E7B4"/>
+      <SolidColorBrush x:Key="danger" Color="#FF6B8A"/>
+      <SolidColorBrush x:Key="danger-bright" Color="#FF6B8A"/>
+      <SolidColorBrush x:Key="danger-line" Color="#7A3C4A"/>
+      <SolidColorBrush x:Key="success" Color="#D6E7B4"/>
+      <SolidColorBrush x:Key="warn" Color="#E2C7A8"/>
+      <SolidColorBrush x:Key="warn-wash" Color="#2AE2C7A8"/>
+      <!-- 语义别名：手册02 §13「web 与桌面端的视觉对应」逐行对应的资源 key。
+           新代码优先用这几个名字，老 key 留作兼容，别在同一文件里混用两套叫法。 -->
+      <SolidColorBrush x:Key="Canvas" Color="#12181A"/>
+      <SolidColorBrush x:Key="Surface" Color="#1A2224"/>
+      <SolidColorBrush x:Key="Sunken" Color="#0E1416"/>
+      <SolidColorBrush x:Key="Raised" Color="#283538"/>
+      <SolidColorBrush x:Key="NodeGreen" Color="#0A3324"/>
+      <SolidColorBrush x:Key="TitleFg" Color="#F2F5F7"/>
+      <SolidColorBrush x:Key="BodyFg" Color="#D6E2E0"/>
+      <SolidColorBrush x:Key="FaintFg" Color="#8FA3A1"/>
+      <!-- 主色的 brush 叫 PrimaryFill：Primary 这个名字已经被「主按钮」样式占了（手册02 的 key 表里
+           主按钮与主色同名，WPF 资源字典不分类型，这里只能给颜色加后缀区分）。 -->
+      <SolidColorBrush x:Key="PrimaryFill" Color="#D6E7B4"/>
+      <SolidColorBrush x:Key="PrimaryPress" Color="#C3D89C"/>
+      <SolidColorBrush x:Key="AccentText" Color="#5FE3F5"/>
+      <SolidColorBrush x:Key="Up" Color="#D6E7B4"/>
+      <SolidColorBrush x:Key="Down" Color="#FF6B8A"/>
       <!-- 元素色：只给元素徽标/图例用，别拿去当状态色 -->
-      <SolidColorBrush x:Key="ele-physical" Color="#b6a68a"/>
-      <SolidColorBrush x:Key="ele-fire" Color="#d9694a"/>
-      <SolidColorBrush x:Key="ele-cold" Color="#5f8fc4"/>
-      <SolidColorBrush x:Key="ele-lightning" Color="#e8cd8a"/>
-      <SolidColorBrush x:Key="ele-poison" Color="#6d9b6f"/>
-      <SolidColorBrush x:Key="ele-arcane" Color="#a97bd4"/>
+      <SolidColorBrush x:Key="ele-physical" Color="#C7D2CE"/>
+      <SolidColorBrush x:Key="ele-fire" Color="#E8896B"/>
+      <SolidColorBrush x:Key="ele-cold" Color="#7FB6E0"/>
+      <SolidColorBrush x:Key="ele-lightning" Color="#5FE3F5"/>
+      <SolidColorBrush x:Key="ele-poison" Color="#9BC08A"/>
+      <SolidColorBrush x:Key="ele-arcane" Color="#B59BE0"/>
 
       <!-- 字号：DESIGN §3.1 的 8 档里桌面用得到的 7 档，与 web 的 fs-* 变量同一套 token（值逐字符相同）。
            FsHero(64) 是首页总览大数字的专用档，桌面没有对应位置，按「不留 0 引用样式」的规矩不定义。
            全桌面只有这一组 fs-* 写数字：视图里的 TextBlock 一律挂 Fs* 样式；Button/CheckBox 这类
            Control 派生类吃不到 TargetType=TextBlock 的样式，就用 {StaticResource fs-*} 取同一个值。 -->
       <sys:Double x:Key="fs-caption">11</sys:Double>
-      <sys:Double x:Key="fs-small">12</sys:Double>
+      <sys:Double x:Key="fs-small">11</sys:Double>
       <sys:Double x:Key="fs-body">13</sys:Double>
-      <sys:Double x:Key="fs-subtitle">15</sys:Double>
-      <sys:Double x:Key="fs-title">20</sys:Double>
-      <sys:Double x:Key="fs-heading">28</sys:Double>
-      <sys:Double x:Key="fs-display">44</sys:Double>
+      <sys:Double x:Key="fs-subtitle">14</sys:Double>
+      <sys:Double x:Key="fs-title">26</sys:Double>
+      <sys:Double x:Key="fs-heading">26</sys:Double>
+      <sys:Double x:Key="fs-display">27</sys:Double>
 
       <Style x:Key="FsCaption" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
@@ -73,16 +91,25 @@
       <Style x:Key="FsTitle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
         <Setter Property="FontSize" Value="{StaticResource fs-title}"/>
+        <Setter Property="Foreground" Value="{StaticResource TitleFg}"/>
       </Style>
 
       <Style x:Key="FsHeading" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
         <Setter Property="FontSize" Value="{StaticResource fs-heading}"/>
+        <Setter Property="Foreground" Value="{StaticResource TitleFg}"/>
       </Style>
 
       <Style x:Key="FsDisplay" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
         <Setter Property="FontSize" Value="{StaticResource fs-display}"/>
+      </Style>
+
+      <!-- 大数字：等宽 + 表格数字，列才对得齐（手册02 §13「数字用比例字体非等宽」是反模式） -->
+      <Style x:Key="FsNum" TargetType="TextBlock" BasedOn="{StaticResource FsDisplay}">
+        <Setter Property="FontFamily" Value="Consolas"/>
+        <Setter Property="Foreground" Value="{StaticResource PrimaryFill}"/>
+        <Setter Property="Typography.NumeralAlignment" Value="Tabular"/>
       </Style>
 
       <!-- 这里**不许**写 Foreground：隐式 TextBlock 样式会盖过属性继承，
@@ -115,8 +142,19 @@
         <Setter Property="Background" Value="{StaticResource surface}"/>
         <Setter Property="BorderBrush" Value="{StaticResource line-strong}"/>
         <Setter Property="BorderThickness" Value="1"/>
-        <Setter Property="CornerRadius" Value="8"/>
-        <Setter Property="Padding" Value="14"/>
+        <Setter Property="CornerRadius" Value="14"/>
+        <Setter Property="Padding" Value="14,16"/>
+      </Style>
+
+      <!-- 紧凑卡片（工具条那类）：11px 14px 内边距，圆角同 Card -->
+      <Style x:Key="CardTight" TargetType="Border" BasedOn="{StaticResource Card}">
+        <Setter Property="Padding" Value="11,14"/>
+      </Style>
+
+      <!-- 侧栏分组小标题：11px、次字色、全大写间距 -->
+      <Style x:Key="GroupCap" TargetType="TextBlock" BasedOn="{StaticResource FsCaption}">
+        <Setter Property="Foreground" Value="{StaticResource text-dim}"/>
+        <Setter Property="Margin" Value="12,12,0,4"/>
       </Style>
 
       <!-- 深色下拉 -->
@@ -161,7 +199,7 @@
                   <ToggleButton.Template>
                     <ControlTemplate TargetType="ToggleButton">
                       <Border x:Name="bd" Background="{StaticResource surface-2}" BorderBrush="{StaticResource line-strong}"
-                              BorderThickness="1" CornerRadius="5">
+                              BorderThickness="1" CornerRadius="10">
                         <Grid>
                           <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
@@ -190,7 +228,7 @@
                 <Popup x:Name="PART_Popup" AllowsTransparency="True" Placement="Bottom" Focusable="False"
                        IsOpen="{TemplateBinding IsDropDownOpen}" PopupAnimation="Fade">
                   <Border Background="{StaticResource surface-2}" BorderBrush="{StaticResource line-strong}" BorderThickness="1"
-                          CornerRadius="6" MinWidth="{TemplateBinding ActualWidth}" Margin="0,3,0,0" Padding="4">
+                          CornerRadius="18" MinWidth="{TemplateBinding ActualWidth}" Margin="0,3,0,0" Padding="4">
                     <ScrollViewer MaxHeight="{TemplateBinding MaxDropDownHeight}" VerticalScrollBarVisibility="Auto">
                       <ItemsPresenter/>
                     </ScrollViewer>
@@ -230,7 +268,7 @@
         <Setter Property="Template">
           <Setter.Value>
             <ControlTemplate TargetType="RadioButton">
-              <Border x:Name="b" Background="Transparent" CornerRadius="6" Padding="12,9">
+              <Border x:Name="b" Background="Transparent" CornerRadius="10" Padding="12,9">
                 <ContentPresenter VerticalAlignment="Center"/>
               </Border>
               <ControlTemplate.Triggers>
@@ -238,8 +276,9 @@
                   <Setter TargetName="b" Property="Background" Value="{StaticResource surface-3}"/>
                 </Trigger>
                 <Trigger Property="IsChecked" Value="True">
-                  <Setter TargetName="b" Property="Background" Value="{StaticResource accent-wash}"/>
-                  <Setter Property="Foreground" Value="{StaticResource accent}"/>
+                  <Setter TargetName="b" Property="Background" Value="{StaticResource PrimaryFill}"/>
+                  <Setter Property="Foreground" Value="{StaticResource text-on-accent}"/>
+                  <Setter Property="FontWeight" Value="SemiBold"/>
                 </Trigger>
               </ControlTemplate.Triggers>
             </ControlTemplate>
@@ -260,12 +299,15 @@
         <Setter Property="Template">
           <Setter.Value>
             <ControlTemplate TargetType="Button">
-              <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}">
+              <Border x:Name="b" Background="{TemplateBinding Background}" CornerRadius="10" Padding="{TemplateBinding Padding}">
                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
               </Border>
               <ControlTemplate.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
                   <Setter TargetName="b" Property="Opacity" Value="0.88"/>
+                </Trigger>
+                <Trigger Property="IsPressed" Value="True">
+                  <Setter TargetName="b" Property="Background" Value="{StaticResource PrimaryPress}"/>
                 </Trigger>
                 <Trigger Property="IsEnabled" Value="False">
                   <Setter TargetName="b" Property="Opacity" Value="0.4"/>
@@ -297,7 +339,7 @@
           <Setter.Value>
             <ControlTemplate TargetType="CheckBox">
               <Border x:Name="b" Background="{StaticResource surface-2}" BorderBrush="{StaticResource line-strong}"
-                      BorderThickness="1" CornerRadius="5" Padding="10,5">
+                      BorderThickness="1" CornerRadius="999" Padding="10,5">
                 <ContentPresenter VerticalAlignment="Center"/>
               </Border>
               <ControlTemplate.Triggers>
@@ -435,6 +477,57 @@
               <Border Background="{TemplateBinding Background}" Padding="6,0">
                 <ContentPresenter VerticalAlignment="Center"/>
               </Border>
+            </ControlTemplate>
+          </Setter.Value>
+        </Setter>
+      </Style>
+
+
+      <!-- 常驻条（底部 46px）：构筑状态条 + 待应用暂存区 + 约束清单的落地位 -->
+      <Style x:Key="Dock" TargetType="Border">
+        <Setter Property="Height" Value="46"/>
+        <Setter Property="Background" Value="{StaticResource surface}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource line}"/>
+        <Setter Property="BorderThickness" Value="0,1,0,0"/>
+        <Setter Property="Padding" Value="14,0"/>
+      </Style>
+
+      <!-- 口径徽标：单跳/周期这类必须一眼看清的口径，只做标签，不当按钮 -->
+      <Style x:Key="ScopeBadge" TargetType="Border">
+        <Setter Property="Background" Value="{StaticResource accent-wash}"/>
+        <Setter Property="BorderBrush" Value="{StaticResource accent-dim}"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="CornerRadius" Value="999"/>
+        <Setter Property="Padding" Value="9,2"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+      </Style>
+
+      <Style x:Key="ScopeBadgeText" TargetType="TextBlock" BasedOn="{StaticResource FsCaption}">
+        <Setter Property="Foreground" Value="{StaticResource accent}"/>
+      </Style>
+
+      <!-- 分段控件（手册02 的 .seg）：一组单选胶囊，选中用 Primary 实底深墨字 -->
+      <Style x:Key="Seg" TargetType="RadioButton">
+        <Setter Property="Foreground" Value="{StaticResource text-muted}"/>
+        <Setter Property="FontFamily" Value="Microsoft YaHei UI, Segoe UI"/>
+        <Setter Property="FontSize" Value="{StaticResource fs-small}"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Margin" Value="0,0,4,0"/>
+        <Setter Property="Template">
+          <Setter.Value>
+            <ControlTemplate TargetType="RadioButton">
+              <Border x:Name="b" Background="Transparent" CornerRadius="999" Padding="11,4">
+                <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="Center"/>
+              </Border>
+              <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                  <Setter TargetName="b" Property="Background" Value="{StaticResource surface-3}"/>
+                </Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                  <Setter TargetName="b" Property="Background" Value="{StaticResource PrimaryFill}"/>
+                  <Setter Property="Foreground" Value="{StaticResource text-on-accent}"/>
+                </Trigger>
+              </ControlTemplate.Triggers>
             </ControlTemplate>
           </Setter.Value>
         </Setter>

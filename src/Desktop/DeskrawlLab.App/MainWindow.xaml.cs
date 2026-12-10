@@ -99,10 +99,19 @@ public partial class MainWindow : Window
 
     private void CaptureTo(string path)
     {
+        // 先强制走一遍布局：窗口刚 Loaded 时 ActualWidth 可能还是 0，直接量会截出一张 1x1 的图。
+        UpdateLayout();
+        Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Loaded);
         var root = Content as Visual ?? this;
         var fw = (FrameworkElement)root;
         var w = (int)Math.Ceiling(fw.ActualWidth <= 0 ? ActualWidth : fw.ActualWidth);
         var h = (int)Math.Ceiling(fw.ActualHeight <= 0 ? ActualHeight : fw.ActualHeight);
+        try
+        {
+            System.IO.File.AppendAllText(path + ".size.txt",
+                $"content={fw.ActualWidth}x{fw.ActualHeight} window={ActualWidth}x{ActualHeight} state={WindowState}\n");
+        }
+        catch { /* 诊断写不进去不影响截图 */ }
         var rtb = new RenderTargetBitmap(Math.Max(1, w), Math.Max(1, h), 96, 96, PixelFormats.Pbgra32);
         rtb.Render(root);
         var enc = new PngBitmapEncoder();
