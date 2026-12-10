@@ -1419,8 +1419,10 @@ tr.on td,tr.sel td{background:rgba(214,231,180,.07)}
     background:linear-gradient(180deg,rgba(46,60,62,.13),rgba(14,22,24,.10))}
   #nav{flex-direction:row;flex-wrap:wrap;gap:6px;padding:8px 12px}
   .navgroup{flex-direction:row;flex-wrap:wrap;align-items:center}
-  .navgroup+.navgroup{margin-top:0;padding-top:0;border-top:0;padding-left:8px;border-left:1px solid rgba(200,225,225,.14)}
-  .nglabel{padding:0 4px 0 0}
+  /* 窄屏下分组标签和竖分隔线会把「资料」这种小分组顶到下一行开头，
+     横排里它们只是噪音：按钮自己说得清，标签收掉，让所有入口连成一条可换行的胶囊带。 */
+  .navgroup+.navgroup{margin-top:0;padding-top:0;border-top:0;padding-left:0;border-left:0}
+  .nglabel{display:none}
   #nav button{width:auto;padding:6px 10px}
   .shell{position:static;top:auto;bottom:auto;left:auto;right:auto;padding:14px 14px 64px;overflow:visible}
   .dock{left:0}
