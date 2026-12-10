@@ -149,3 +149,18 @@ jobs:
             exit 1
           fi
           echo "OK: 工作区干净，产物与源码一致"
+
+      - name: 实测锚点校验（模型还原游戏手感）
+        # 防「模型自洽但错」：reconcile.mjs 守的是内部一致（代码/文档与 claims 一致），
+        # 本步守的是外部一致——拿游戏里真实打出的飘字校引擎能否还原手感。
+        # U12 事故（暴击 ×1.5 写进引擎、影响所有结论）正是内部自洽但错的形态：
+        # 所有自检都过，模型整体却偏离真实游戏。判定用实测区间而非单点，
+        # 因为逐发伤害有 ±10% 浮动，单点比较会误报。不达标 exit 1。
+        run: node deskrawl-damage-lab/agent/tools/anchor-e2e.mjs
+
+      - name: 机制真源一致性（文档/代码对齐 spec）
+        # 单一真源门禁：spec/mechanics.json 是机制数值的唯一定义，
+        # check-docs.mjs 解析 01 手册表格与 data.js 的对应值逐条比对。
+        # 防 U12（暴击 ×1.5）与 399.9/62.8（少滚一级）那类「人写数字无机器校验」事故：
+        # 同一个数在 spec 与文档/代码里出现分歧必须当场变红。不达标 exit 1。
+        run: node tools/check-docs.mjs
