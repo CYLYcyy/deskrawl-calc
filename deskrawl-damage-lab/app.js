@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    UI 控制器
    ========================================================================== */
 (function () {
@@ -275,7 +275,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
   const fmtInt = n => (isFinite(n) ? Math.round(n).toLocaleString('en-US') : '—');
   const pct = n => (isFinite(n) ? (n >= 100 ? n.toFixed(0) : n.toFixed(1)) + '%' : '—');
   const el = (tag, cls, html) => { const x = document.createElement(tag); if (cls) x.className = cls; if (html != null) x.innerHTML = html; return x; };
-  const elColor = e => (D.ELEMENTS[e] || {}).color || '#c9a24d';
+  const elColor = e => (D.ELEMENTS[e] || {}).color || '#D6E7B4';
   const cfgGcd = () => parseFloat($('#gGcd') ? $('#gGcd').value : 0.45) || 0.45;
   const AB = (id) => {
     const c = D.CLASSES[state.classKey];
@@ -289,10 +289,10 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
   };
 
   const CRESTS = {
-    sword: '<path d="M20 4v20l-4 4-3-3 4-4V4z" stroke="#e8cd8a" stroke-width="1.3" fill="none"/><path d="M10 24l6 6M8 30l4 4" stroke="#c9a24d" stroke-width="1.2"/>',
-    staff: '<path d="M20 6v28" stroke="#e8cd8a" stroke-width="1.3"/><circle cx="20" cy="7" r="4" stroke="#e8cd8a" stroke-width="1.2" fill="none"/><path d="M14 14h12" stroke="#c9a24d" stroke-width="1.2"/>',
-    bow: '<path d="M13 5c9 5 9 25 0 30" stroke="#e8cd8a" stroke-width="1.3" fill="none"/><path d="M13 5v30" stroke="#c9a24d" stroke-width="1"/><path d="M13 20h16M29 20l-3-2M29 20l-3 2" stroke="#e8cd8a" stroke-width="1.2"/>',
-    fist: '<path d="M11 22v-6a3 3 0 016 0v6M17 22V12a3 3 0 016 0v10M23 22V15a3 3 0 016 0v9c0 6-4 10-9 10s-9-4-9-10v-2" stroke="#e8cd8a" stroke-width="1.25" fill="none" stroke-linejoin="round"/>'
+    sword: '<path d="M20 4v20l-4 4-3-3 4-4V4z" stroke="#D6E7B4" stroke-width="1.3" fill="none"/><path d="M10 24l6 6M8 30l4 4" stroke="#93A87A" stroke-width="1.2"/>',
+    staff: '<path d="M20 6v28" stroke="#D6E7B4" stroke-width="1.3"/><circle cx="20" cy="7" r="4" stroke="#D6E7B4" stroke-width="1.2" fill="none"/><path d="M14 14h12" stroke="#93A87A" stroke-width="1.2"/>',
+    bow: '<path d="M13 5c9 5 9 25 0 30" stroke="#D6E7B4" stroke-width="1.3" fill="none"/><path d="M13 5v30" stroke="#93A87A" stroke-width="1"/><path d="M13 20h16M29 20l-3-2M29 20l-3 2" stroke="#D6E7B4" stroke-width="1.2"/>',
+    fist: '<path d="M11 22v-6a3 3 0 016 0v6M17 22V12a3 3 0 016 0v10M23 22V15a3 3 0 016 0v9c0 6-4 10-9 10s-9-4-9-10v-2" stroke="#D6E7B4" stroke-width="1.25" fill="none" stroke-linejoin="round"/>'
   };
   const crestSVG = key => `<svg viewBox="0 0 40 40" fill="none">${CRESTS[key] || CRESTS.sword}</svg>`;
 
@@ -344,7 +344,13 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     state._tab = tab;
     const fn = RENDER_ON_ENTER[tab];
     if (fn) safeRun('渲染 ' + tab, fn);
-    try { window.scrollTo(0, 0); } catch (e) { console.warn('[导航] 回到顶部失败', e); }
+    // 手册02：页面滚动容器从 window 移到 .shell（顶栏/侧栏/常驻条固定）
+    try {
+      const sc = $('.shell');
+      if (sc) sc.scrollTop = 0; else window.scrollTo(0, 0);
+      const on = $('#nav button.on');
+      if (on && on.scrollIntoView) on.scrollIntoView({ block: 'nearest' });
+    } catch (e) { console.warn('[导航] 回到顶部失败', e); }
   }
 
   $$('#nav button').forEach(b => b.addEventListener('click', () => goto(b.dataset.tab)));
@@ -1394,7 +1400,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const total = entries.reduce((a, b) => a + b[1].dmg, 0) || 1;
     const bar = $('#compBar'); bar.innerHTML = '';
     const list = $('#compList'); list.innerHTML = '';
-    const palette = ['#c9a24d', '#b7433a', '#5f8fc4', '#6d9b6f', '#a97bd4', '#d9834a', '#8a8f9c', '#7fa6d4'];
+    const palette = ['#D6E7B4', '#5FE3F5', '#93A87A', '#FFB3C4', '#A8B8F0', '#C3D89C', '#7FCFC0', '#E2C7A8'];
     entries.slice(0, 8).forEach(([k, v], i) => {
       const p = (v.dmg / total) * 100;
       const col = palette[i % palette.length];
@@ -1457,11 +1463,11 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const padL = 46, padB = 22, padT = 10, padR = 8;
     const iw = w - padL - padR, ih = h - padT - padB;
     // grid
-    ctx.strokeStyle = 'rgba(201,162,77,.10)'; ctx.lineWidth = 1;
+    ctx.strokeStyle = 'rgba(200,225,225,.10)'; ctx.lineWidth = 1;
     for (let i = 0; i <= 3; i++) {
       const y = padT + ih * i / 3;
       ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-      ctx.fillStyle = '#655c4e'; ctx.font = '9px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillStyle = '#5B6E6D'; ctx.font = '9px sans-serif'; ctx.textAlign = 'right';
       ctx.fillText(fmt(max * (1 - i / 3)), padL - 6, y + 3);
     }
     const bw = iw / vals.length;
@@ -1469,8 +1475,8 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       const bh = (v / max) * ih;
       const x = padL + i * bw, y = padT + ih - bh;
       const g = ctx.createLinearGradient(0, y, 0, padT + ih);
-      g.addColorStop(0, 'rgba(232,205,138,.95)');
-      g.addColorStop(1, 'rgba(183,67,58,.55)');
+      g.addColorStop(0, 'rgba(214,231,180,.95)');
+      g.addColorStop(1, 'rgba(95,227,245,.30)');
       ctx.fillStyle = g;
       ctx.fillRect(x + 1, y, Math.max(1.5, bw - 2), bh);
     });
@@ -1478,18 +1484,18 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
     const yA = padT + ih - (avg / max) * ih;
     ctx.save();
-    ctx.strokeStyle = 'rgba(10,8,6,.85)'; ctx.lineWidth = 3;
+    ctx.strokeStyle = 'rgba(6,14,16,.85)'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(padL, yA); ctx.lineTo(w - padR, yA); ctx.stroke();
-    ctx.setLineDash([5, 4]); ctx.strokeStyle = 'rgba(232,205,138,.9)'; ctx.lineWidth = 1;
+    ctx.setLineDash([5, 4]); ctx.strokeStyle = 'rgba(214,231,180,.9)'; ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(padL, yA); ctx.lineTo(w - padR, yA); ctx.stroke();
     ctx.restore();
     // 均值放到坐标轴下方，避免压住柱体与纵轴刻度
     ctx.font = '9px sans-serif'; ctx.textAlign = 'left';
-    ctx.fillStyle = '#655c4e';
+    ctx.fillStyle = '#5B6E6D';
     ctx.fillText('1s', padL, h - 6);
     ctx.textAlign = 'right'; ctx.fillText((vals.length + 1) + 's', w - padR, h - 6);
     ctx.textAlign = 'center';
-    ctx.fillStyle = 'rgba(232,205,138,.9)';
+    ctx.fillStyle = 'rgba(214,231,180,.9)';
     ctx.fillText('虚线＝稳态均值 ' + fmt(avg), padL + iw / 2, h - 6);
   }
 
@@ -1633,7 +1639,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
 
     const note = $(opt.note || '#zoneNote');
     if (note) note.innerHTML = single
-      ? `<div style="margin-bottom:6px;color:#e8cd8a">单跳口径</div>
+      ? `<div style="margin-bottom:6px;color:#D6E7B4">单跳口径</div>
          <div class="dim" style="font-size:var(--fs-caption);line-height:1.7">
            假设这一发命中时：目标带易伤、处于健康/受伤段、被减速与定身、且在远处，全部条件按 <b>100%</b> 计。
            这是<b>上限参照</b>，不是平均。实战请按目标此刻的真实状态取 0 或 1。
@@ -1665,11 +1671,11 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const max = Math.max(...vals, r.agg.manaMax, 1);
     const padL = 44, padR = 10, padT = 10, padB = 18;
     const iw = w - padL - padR, ih = h - padT - padB;
-    ctx.strokeStyle = 'rgba(201,162,77,.10)';
+    ctx.strokeStyle = 'rgba(200,225,225,.10)';
     for (let i = 0; i <= 2; i++) {
       const y = padT + ih * i / 2;
       ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(w - padR, y); ctx.stroke();
-      ctx.fillStyle = '#655c4e'; ctx.font = '9px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillStyle = '#5B6E6D'; ctx.font = '9px sans-serif'; ctx.textAlign = 'right';
       ctx.fillText(Math.round(max * (1 - i / 2)), padL - 6, y + 3);
     }
     ctx.beginPath();
@@ -1678,10 +1684,10 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       const y = padT + ih - (v / max) * ih;
       i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     });
-    ctx.strokeStyle = '#5f8fc4'; ctx.lineWidth = 1.4; ctx.stroke();
+    ctx.strokeStyle = '#5FE3F5'; ctx.lineWidth = 1.4; ctx.stroke();
     ctx.lineTo(padL + iw, padT + ih); ctx.lineTo(padL, padT + ih); ctx.closePath();
-    ctx.fillStyle = 'rgba(95,143,196,.12)'; ctx.fill();
-    ctx.fillStyle = '#655c4e'; ctx.font = '9px sans-serif'; ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(95,227,245,.12)'; ctx.fill();
+    ctx.fillStyle = '#5B6E6D'; ctx.font = '9px sans-serif'; ctx.textAlign = 'left';
     ctx.fillText('0s', padL, h - 5);
     ctx.textAlign = 'right'; ctx.fillText(vals.length + 's', w - padR, h - 5);
   }
@@ -1700,17 +1706,17 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const span = Math.min(30, r.duration);
     const x = t => padL + (t / span) * (w - padL - padR);
     // axis
-    ctx.strokeStyle = 'rgba(201,162,77,.14)';
+    ctx.strokeStyle = 'rgba(200,225,225,.14)';
     for (let s2 = 0; s2 <= span; s2 += 5) {
       ctx.beginPath(); ctx.moveTo(x(s2), top - 4); ctx.lineTo(x(s2), top + rowH * ids.length); ctx.stroke();
-      ctx.fillStyle = '#655c4e'; ctx.font = '9px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#5B6E6D'; ctx.font = '9px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText(s2 + 's', x(s2), top + rowH * ids.length + 12);
     }
     ids.forEach((id, i) => {
       const y = top + i * rowH;
       const ab = AB(id);
       const col = elColor(ab ? ab.ele : 'physical');
-      ctx.fillStyle = '#8f8474'; ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
+      ctx.fillStyle = '#8FA3A1'; ctx.font = '10px sans-serif'; ctx.textAlign = 'right';
       ctx.fillText(abName(id).slice(0, 9), padL - 10, y + 11);
       ctx.strokeStyle = 'rgba(255,255,255,.05)';
       ctx.beginPath(); ctx.moveTo(padL, y + 6); ctx.lineTo(w - padR, y + 6); ctx.stroke();
@@ -1722,7 +1728,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         ctx.fillRect(x(e.t) - bw / 2, y + (isTick ? 9 : 2), bw, isTick ? 5 : 9);
       });
     });
-    ctx.textAlign = 'left'; ctx.fillStyle = '#655c4e'; ctx.font = '9px sans-serif';
+    ctx.textAlign = 'left'; ctx.fillStyle = '#5B6E6D'; ctx.font = '9px sans-serif';
     ctx.fillText('前 30 秒施放节奏 · 粗线＝强力攻击，中线＝特殊技能，细线＝基础攻击，底部浅点＝引导逐跳', padL, h - 4);
   }
 
@@ -4247,7 +4253,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     SYS.forEach(sys => {
       const on = state._comboUnlock ? (state._comboUnlock.indexOf(sys) >= 0) : true;
       const lbl = el('label', 'switchrow');
-      lbl.style.cssText = 'font-size:var(--fs-caption);border:1px solid var(--line2);padding:4px 8px;background:#0c0a07';
+      lbl.style.cssText = 'font-size:var(--fs-caption);border:1px solid rgba(255,255,255,.12);padding:4px 10px;background:rgba(10,16,18,.34);border-radius:999px;backdrop-filter:blur(8px)';
       lbl.innerHTML = `<input type="checkbox" data-combo-sys="${sys}" ${on ? 'checked' : ''}><span>${LABEL[sys] || sys}</span>`;
       box.appendChild(lbl);
     });
