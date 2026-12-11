@@ -28,9 +28,8 @@ jobs:
       # 旧 lab 目录，恰好掩盖了 SKILL.md 里子目录视角的裸命令——
       # CI 绿不等于 Skill 被加载后可用（见 POSTMORTEM-skill-path.md）。
       - name: Rebuild generated artifacts
-        run: |
-          node tools/build-kb.mjs
-          node tools/build-standalone.mjs
+        # 生成物只有一条路径：tools/flow.mjs build（knowledge/ + dist/ 单文件 + skill 包）。
+        run: node tools/flow.mjs build
 
       - name: Generated single-file HTML is self-contained
         # 单文件分发的立项目的就是消除 <script src> 相对路径加载失败导致 app 不初始化。
@@ -107,18 +106,12 @@ jobs:
             console.log("OK: WPF 桌面端结构、sln 引用与 " + names.length + " 个引擎随包路径有效");
           '
 
-      - name: Self-check damage model
-        # calc.mjs --check 过去无论 PASS/FAIL 都 exit 0，CI 只能发现「进程崩了」；
-        # 现在工具侧在 selfCheck=FAIL 时给非零退出码，这一步才真正把关。
-        run: node tools/calc.mjs --check
-
-      - name: Invariants (wired-but-unread fields and model contracts)
-        # 历史上反复出现「字段写进 s 但没人消费」的死写入（荆棘链路、奥术暴露、
-        # 传奇条件等），--check 只验同一公式算两次一样，抓不到；这层专抓它。
-        run: node tools/invariants.mjs
-
-      - name: Adjudicated multiplicative structure
-        run: node tools/test-brittle.mjs
+      - name: 跨层门禁（flow verify：10 项，本地同一条命令）
+        # 顺序与失败即停都在 tools/flow.mjs 里：calc / invariants / test-brittle /
+        # check-docs / check-handbook / ability-pct / check-skill-cycles /
+        # check-progression / anchor-e2e / reconcile。
+        # 本地与 CI 跑同一个入口，不再两处各自维护清单（这是过去文档漂移的同款病因）。
+        run: node tools/flow.mjs verify
 
       - name: Skill entrypoints work from repo root (loaded-skill cwd)
         # POSTMORTEM 防回归规则要求：--check + 一次秒伤 + 一次单跳，
@@ -150,39 +143,3 @@ jobs:
           fi
           echo "OK: 工作区干净，产物与源码一致"
 
-      - name: 实测锚点校验（模型还原游戏手感）
-        # 防「模型自洽但错」：reconcile.mjs 守的是内部一致（代码/文档与 claims 一致），
-        # 本步守的是外部一致——拿游戏里真实打出的飘字校引擎能否还原手感。
-        # U12 事故（暴击 ×1.5 写进引擎、影响所有结论）正是内部自洽但错的形态：
-        # 所有自检都过，模型整体却偏离真实游戏。判定用实测区间而非单点，
-        # 因为逐发伤害有 ±10% 浮动，单点比较会误报。不达标 exit 1。
-        run: node tools/anchor-e2e.mjs
-
-      - name: 机制真源一致性（文档/代码对齐 truth/mechanics.json）
-        # 单一真源门禁：truth/mechanics.json 是机制数值的唯一定义，
-        # check-docs.mjs 解析 01 手册表格与 data.js 的对应值逐条比对。
-        # 防 U12（暴击 ×1.5）与 399.9/62.8（少滚一级）那类「人写数字无机器校验」事故：
-        # 同一个数在 truth/mechanics.json 与文档/代码里出现分歧必须当场变红。不达标 exit 1。
-        run: node tools/check-docs.mjs
-
-      - name: 技能倍率真源一致性（data.js 对齐 truth/ability-pct.json）
-        # 与上一步同源同构：ability-pct.json 是技能倍率的唯一定义（SO 反汇编直出），
-        # ability-pct.mjs 把 data.js 各职业 pct 逐条比对。此前只能手动跑，未进 CI，
-        # 出现「改了 data.js 技能倍率却没同步真源」时无人把关。冲突 exit 1。
-        run: node tools/ability-pct.mjs --check
-
-      - name: 03 手册口径防复发（流动数值与已证伪口径不得写回）
-        # U12 事故：03 手册写死 dps 150371 与"暴伤总值−100%"，CI 全绿却在文档层长期存活。
-        # 根因是文档层无门禁 + 数值双写。本步断言 03 不含断言性错误值/流动数字；
-        # 否定语境（"150371 是错误值""禁止用暴伤总值−100%"）放行。冲突 exit 1。
-        run: node tools/check-handbook.mjs
-
-      - name: 技能周期真源一致性（01 §3.5.2 对齐 SO 直出）
-        # Q1 扩集：truth/skill-cycles.json 由 build-skill-cycles.mjs 从 SO dump 直出（非手抄）。
-        # 本步校验 01 手册 §3.5.2 的 CD/引导/蓝耗/站定逐字段与真源一致，防散文表漂移。
-        run: node tools/check-skill-cycles.mjs
-
-      - name: 成长系统真源一致性（01 §12.5.2 / §8.5.1 对齐 SO 直出）
-        # Q3+Q4 扩集：truth/progression.json 由 build-progression.mjs 从 MapData/GameConfig 直出。
-        # 校验大秘境乘数表与强化成功率表与真源一致。
-        run: node tools/check-progression.mjs

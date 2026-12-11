@@ -1,0 +1,17 @@
+# 行尾统一：仓库内一律 LF，工作区也一律 LF。
+# 原因：core.autocrlf=true 时 git 期望工作区 CRLF，而生成器（build-kb/build-standalone）写 LF，
+# 于是每次跑生成器都会出现 14 个「diff 为空却是 M」的假变更，
+# 「生成物是否同步」这条工作流在本地彻底不可判（git diff 也看不见）。
+# 统一成 LF 后，git status 重新成为可信的新鲜度信号，与 ubuntu CI 行为一致。
+* text=auto eol=lf
+
+# 二进制，不做行尾转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.zip binary
+*.dll binary
+*.exe binary
+*.pdb binary

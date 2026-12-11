@@ -1,0 +1,230 @@
+#!/usr/bin/env node
+/**
+ * flow.mjs —— 仓库唯一的工作流入口（零依赖）
+ *
+ * 为什么存在：全链原本是 12 条散落命令 + CI 里另写一遍，
+ * 跑完会脏工作区（core.autocrlf=mixed 导致 14 个空 diff 的 "M"），
+ * 于是"产物是否同步"这条工作流在本地无法判定。这里把每一跳变成一个命名阶段，
+ * 顺序、依赖、失败即停都在代码里，人只需记一条命令。
+ *
+ * 用法：
+ *   node tools/flow.mjs verify    只读门禁（改完代码必跑）
+ *   node tools/flow.mjs build     生成 knowledge/ + dist/（engine/truth 变更后跑）
+ *   node tools/flow.mjs ingest    从 Deskrawl-Reverse 的 SO dump 重抽 truth/（逆向仓更新后跑）
+ *   node tools/flow.mjs ship      build + verify + 产物新鲜度判定（提交前跑）
+ *   node tools/flow.mjs visual    设计图视觉回归（需 Chrome，默认不进 verify）
+ *   node tools/flow.mjs all       ingest(可跳) + build + verify + fresh
+ *
+ * 选项：--json 机读输出；--only=a,b 只跑指定 step id；--verbose 失败时打全量输出。
+ *
+ * 阶段与层级对应（见 AGENTS.md）：
+ *   ingest  = L0  truth/  ← Deskrawl-Reverse 证据
+ *   build   = L1→L2  engine/ + truth/ → knowledge/ dist/
+ *   verify  = 跨层断言（散文↔truth↔engine、实机锚点、不变量）
+ *   fresh   = 生成物与已提交版本一致（本地也能判，不再依赖 git status 的假阳性）
+ */
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+
+const STEPS = [
+  // ---- L0：从外部证据仓重抽真源 ----
+  { id: 'ingest:skill-cycles', stage: 'ingest', cmd: ['node', 'tools/build-skill-cycles.mjs'], writes: true,
+    why: 'SO dump → truth/skill-cycles.json' },
+  { id: 'ingest:progression', stage: 'ingest', cmd: ['node', 'tools/build-progression.mjs'], writes: true,
+    why: 'SO dump → truth/progression.json' },
+
+  // ---- L1 → L2：生成物 ----
+  { id: 'build:kb', stage: 'build', cmd: ['node', 'tools/build-kb.mjs'], writes: true,
+    why: 'engine/data.js → knowledge/（11 篇 md + kb.json + kb-data.js）' },
+  { id: 'build:standalone', stage: 'build', cmd: ['node', 'tools/build-standalone.mjs'], writes: true,
+    why: 'web/ + engine/ → dist/deskrawl-lab.html 单文件' },
+  { id: 'build:skill', stage: 'build', cmd: ['node', 'tools/build-skill.mjs'], writes: true,
+    why: 'SKILL.md + tools + engine + truth + knowledge → dist/skill/' },
+
+  // ---- 跨层断言 ----
+  { id: 'verify:calc', stage: 'verify', cmd: ['node', 'tools/calc.mjs', '--check'],
+    why: '计算引擎自检（公式自洽）' },
+  { id: 'verify:invariants', stage: 'verify', cmd: ['node', 'tools/invariants.mjs'],
+    why: '不变量 106 条（写了但没人读的字段、模型契约）' },
+  { id: 'verify:brittle', stage: 'verify', cmd: ['node', 'tools/test-brittle.mjs'],
+    why: '裁决过的乘区结构' },
+  { id: 'verify:docs', stage: 'verify', cmd: ['node', 'tools/check-docs.mjs'],
+    why: '01 散文 ↔ data.js ↔ truth/mechanics.json 双向比对' },
+  { id: 'verify:handbook', stage: 'verify', cmd: ['node', 'tools/check-handbook.mjs'],
+    why: '手册口径防复发 + 文档身份断言' },
+  { id: 'verify:ability-pct', stage: 'verify', cmd: ['node', 'tools/ability-pct.mjs', '--check'],
+    why: 'data.js 技能倍率 ↔ truth/ability-pct.json' },
+  { id: 'verify:skill-cycles', stage: 'verify', cmd: ['node', 'tools/check-skill-cycles.mjs'],
+    why: '01 §3.5.2 周期表 ↔ SO 直出真源' },
+  { id: 'verify:progression', stage: 'verify', cmd: ['node', 'tools/check-progression.mjs'],
+    why: '01 §12.5.2 / §8.5.1 ↔ SO 直出真源' },
+  { id: 'verify:anchor', stage: 'verify', cmd: ['node', 'tools/anchor-e2e.mjs'],
+    why: '实机锚点：模型能否还原真游戏飘字' },
+  { id: 'verify:reconcile', stage: 'verify', cmd: ['node', 'tools/reconcile.mjs'], writes: true,
+    why: '探针/落点/未决登记 → VERIFICATION.md' },
+
+  // ---- 视觉回归（重，默认不进 verify）----
+  { id: 'visual:gate', stage: 'visual', cmd: ['node', 'tools/visual/gate.mjs'],
+    why: '设计图 ↔ 网页截图逐块对比（需 Chrome）' },
+];
+
+const STAGE_ORDER = ['ingest', 'build', 'verify', 'visual'];
+
+function findDump() {
+  const cands = [
+    process.env.REVERSE_DUMP,
+    'C:/Code/Deskrawl-Reverse/data/so_dump',
+    path.resolve(ROOT, '../Deskrawl-Reverse/data/so_dump'),
+  ].filter(Boolean);
+  for (const c of cands) {
+    try { if (fs.statSync(c).isDirectory()) return c; } catch {}
+  }
+  return null;
+}
+
+function run(step, opts) {
+  const t0 = Date.now();
+  const r = spawnSync(step.cmd[0], step.cmd.slice(1), {
+    cwd: ROOT, encoding: 'utf8', timeout: 600000,
+    env: { ...process.env, FORCE_COLOR: '0' },
+  });
+  const ms = Date.now() - t0;
+  const out = ((r.stdout || '') + (r.stderr || '')).trim();
+  const lines = out.split(/\r?\n/).map((s) => s.trimEnd()).filter((s) => s && !/^[\s{}\[\](),]+$/.test(s));
+  const tail = lines.slice(-1)[0] || '';
+  return { id: step.id, stage: step.stage, ok: r.status === 0, code: r.status, ms, tail, out,
+           error: r.error ? String(r.error.message) : null };
+}
+
+const GEN_PATHS = ['dist', 'knowledge', 'truth', 'VERIFICATION.md'];
+
+function git(args, input) {
+  return spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', input });
+}
+
+// 产物是否同步：按**内容哈希**比对 HEAD，不用 git status。
+// 为什么不用 status：build 会在同一秒内重写 13 个文件，git 的 stat 缓存因此进入
+// racy 状态，之后 status 一直报「M」而 diff 为空（工作区字节与 HEAD 完全相同），
+// 「产物同步」这条工作流就此失去可信信号。哈希比对对 stat 免疫。
+function freshCheck() {
+  const tree = git(['ls-tree', '-r', 'HEAD', '--', ...GEN_PATHS]);
+  const tracked = new Map();
+  for (const line of (tree.stdout || '').split(/\r?\n/)) {
+    const m = line.match(/^\d+ blob ([0-9a-f]+)\t(.+)$/);
+    if (m) tracked.set(m[2], m[1]);
+  }
+  const paths = [...tracked.keys()];
+  const changed = [];
+  const equal = [];
+  if (paths.length) {
+    const h = git(['hash-object', '--stdin-paths'], paths.join('\n') + '\n');
+    const oids = (h.stdout || '').split(/\r?\n/);
+    paths.forEach((p, i) => {
+      if (!oids[i]) { changed.push(p + '（工作区缺失）'); return; }
+      if (oids[i] !== tracked.get(p)) changed.push(p);
+      else equal.push(p);
+    });
+  }
+  const un = git(['ls-files', '--others', '--exclude-standard', '--', ...GEN_PATHS]);
+  const added = (un.stdout || '').split(/\r?\n/).filter(Boolean);
+
+  // 假 M 提示：内容与 HEAD 一致，但 status 仍报改动（racy stat）
+  const st = git(['status', '--porcelain', '--', ...GEN_PATHS]);
+  const statusDirty = (st.stdout || '').split(/\r?\n/).filter(Boolean).length;
+  const falseM = statusDirty > 0 && changed.length === 0 && added.length === 0;
+
+  return { ok: changed.length === 0 && added.length === 0, changed, added, falseM };
+}
+
+function main() {
+  const argv = process.argv.slice(2);
+  const json = argv.includes('--json');
+  const verbose = argv.includes('--verbose');
+  const onlyArg = argv.find((a) => a.startsWith('--only='));
+  const only = onlyArg ? onlyArg.slice(7).split(',').map((s) => s.trim()).filter(Boolean) : null;
+  const stage = argv.find((a) => !a.startsWith('--')) || 'verify';
+
+  const known = ['ingest', 'build', 'verify', 'visual', 'ship', 'all'];
+  if (!known.includes(stage)) {
+    console.error('用法: node tools/flow.mjs <' + known.join('|') + '> [--json] [--only=a,b] [--verbose]');
+    process.exit(2);
+  }
+
+  const day = findDump();
+  let plan;
+  if (stage === 'ship') plan = STEPS.filter((s) => s.stage === 'build' || s.stage === 'verify');
+  else if (stage === 'all') plan = STEPS.filter((s) => s.stage !== 'visual');
+  else plan = STEPS.filter((s) => s.stage === stage);
+  if (only) plan = STEPS.filter((s) => only.includes(s.id));
+
+  const results = [];
+  const skips = [];
+  if (!json) console.log('flow ' + stage + (day ? '' : '  (未找到 SO dump：ingest 将跳过)'));
+
+  for (const step of plan) {
+    if (step.stage === 'ingest' && !day) {
+      skips.push({ id: step.id, reason: 'SO dump 不存在（设 REVERSE_DUMP 或克隆 Deskrawl-Reverse 到同级目录）' });
+      if (!json) console.log('  - ' + step.id.padEnd(20) + ' 跳过：' + skips[skips.length - 1].reason);
+      continue;
+    }
+    const res = run(step);
+    results.push(res);
+    if (!json) {
+      console.log((res.ok ? '  \u2714 ' : '  \u2718 ') + res.id.padEnd(20) +
+        String(res.ms).padStart(6) + 'ms  ' + (res.ok ? res.tail : 'exit=' + res.code + '  ' + res.tail));
+    }
+    if (!res.ok) {
+      if (!json) {
+        const lines = (res.out || res.error || '').split(/\r?\n/).filter(Boolean);
+        const show = verbose ? lines : lines.slice(-12);
+        console.log('  ---- ' + res.id + ' 输出 ----');
+        for (const l of show) console.log('  | ' + l);
+        console.log('FAIL: ' + res.id + ' 退出码 ' + res.code + '（后续步骤已停止）');
+      }
+      emit({ json, stage, results, skips, failed: res.id, fresh: null });
+      process.exit(1);
+    }
+  }
+
+  // ship / all：产物新鲜度
+  let fresh = null;
+  if (stage === 'ship' || stage === 'all') {
+    fresh = freshCheck();
+    if (!json) {
+      if (fresh.ok) {
+        console.log('  \u2714 fresh             生成物与已提交版本一致');
+        if (fresh.falseM) console.log('     （git status 仍报改动：build 在同一秒重写导致 stat 失真，内容与 HEAD 字节相同；提交前 git add --renormalize 即可清）');
+      } else {
+        console.log('  \u2718 fresh             生成物与已提交版本不一致：');
+        for (const l of fresh.changed) console.log('     M ' + l);
+        for (const l of fresh.added) console.log('     ? ' + l);
+        console.log('     → 这些是 build 的产出，确认无误后一并提交；否则说明生成器读到了你未预期的输入');
+      }
+    }
+  }
+
+  const total = results.reduce((a, r) => a + r.ms, 0);
+  const failed = results.filter((r) => !r.ok).length + (fresh && !fresh.ok ? 1 : 0);
+  if (!json) {
+    console.log((failed ? 'FAIL: ' : 'OK: ') + results.length + '/' + (results.length + skips.length) +
+      ' 通过 · ' + (total / 1000).toFixed(1) + 's');
+  }
+  emit({ json, stage, results, skips, failed: failed ? 'fresh' : null, fresh });
+  process.exit(failed ? 1 : 0);
+}
+
+function emit({ json, stage, results, skips, failed, fresh }) {
+  if (!json) return;
+  console.log(JSON.stringify({
+    stage, ok: !failed, failed,
+    steps: results.map((r) => ({ id: r.id, ok: r.ok, code: r.code, ms: r.ms, tail: r.tail })),
+    skipped: skips,
+    fresh: fresh ? { ok: fresh.ok, changed: fresh.changed, added: fresh.added, falseM: fresh.falseM } : null,
+  }, null, 2));
+}
+
+main();

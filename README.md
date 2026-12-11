@@ -8,17 +8,17 @@ Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）的伤害实验室：回答"�
 
 ## 先读这个
 
-**动手前先读 [`项目手册/00-文档身份与权威链.md`](<项目手册/00-文档身份与权威链.md>)。** 这一页定义本项目的四层权威链——证据（`Deskrawl-Reverse`）→ 事实定义（`truth/`）→ 表述（`项目手册/` 与 `SKILL.md`）→ 可执行（`engine/`）→ 交付物（`dist/`、`desktop/`、`knowledge/`）——并说明每份文档的身份与冲突裁决顺序。无论是人接手还是 AI 干活，都先读它，再按任务读下面的手册：
+**动手前先读 [`AGENTS.md`](<AGENTS.md>)。** 它是全仓唯一的入口文档：这是干什么的、我该走哪条工作流、哪层依赖哪层、什么不该存在、命令怎么跑。系统会自动把它注入 AI 的上下文（所以它是"机器保证会被读到"的那一份）。任务相关的规格再按下面找：
 
 | 文件 | 管什么 |
 |---|---|
-| `项目手册/00-文档身份与权威链.md` | 谁说了算：四层权威链、每份文档的身份与裁决顺序、三条红线 |
-| `项目手册/编写守则.md` | 这套文档怎么写、怎么维护；整套手册的基线锚点 |
-| `项目手册/01-游戏机制/` | 全部游戏机制、数值口径、证据等级、未决项——给 AI 提供"游戏理解" |
+| `AGENTS.md` | 结构、工作流、作业纪律（唯一入口文档） |
+| `项目手册/01-游戏机制/` | 全部游戏机制、数值口径、证据等级、未决项——"游戏理解" |
 | `项目手册/02-两个前端需求/` | web 与桌面端逐功能逐流程的目标态需求、用户故事、效果分镜图 |
-| `项目手册/03-AI工作约定/` | 红线、验证链、第0步铁律、Git 约定、多 agent 分工的收益边界 |
+| `truth/` | 事实定义：数值的唯一定义处 |
+| `SKILL.md` | 对外交付的 skill 源（`dist/skill/` 是产物） |
 
-三份手册各有两版：`原名.md` 给人读，`原名-AI执行版.md` 给 AI 读（命令式、机器可判定）。命中数值以 `truth/` 为准，命中写法以 `编写守则` 为准，命中流程以 `03` 为准。基线锚点是 git 标签 `milestone-project-handbook`（标签名稳定，不用 commit 哈希做锚点）。
+两份手册各有两版：`原名.md` 给人读，`原名-AI执行版.md` 给 AI 读（命令式、机器可判定）。命中数值以 `truth/` 为准，命中结构与工作流以 `AGENTS.md` 为准。基线锚点是 git 标签 `milestone-project-handbook`（标签名稳定，不用 commit 哈希做锚点）。
 
 ## 仓库地图
 
@@ -45,7 +45,7 @@ Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）的伤害实验室：回答"�
 ├── desktop/                   WPF 桌面端（C# / .NET 8，Windows）
 │   ├── ARCHITECTURE.md        架构与桥协议
 │   └── README.md              构建与运行说明
-├── 项目手册/                  人读规格与核查（机制 / 需求 / 协作约定 + 编写守则 + 图）
+├── 项目手册/                  机制全解、前端需求、核查与实测记录（+ 图）
 ├── SKILL.md                   仓库内认知协议（源）：口径红线、工具用法、改动纪律；对外 skill 包由 build-skill.mjs 生成
 ├── README-lab.md              原 lab 目录手册留存
 ├── CHANGELOG.md               版本历史档案
@@ -77,17 +77,12 @@ node tools/build-skill.mjs      # 对外分发 skill 时才需要（源 SKILL.md
 
 桌面端构建见 `desktop/README.md`（需要 Windows + .NET 8 SDK；非 Windows 环境无法本地编译/截图，须如实标注未验收）。
 
-## 验证链（改完必跑，顺序固定，从仓库根执行）
+## 验证链（一条命令）
 
 ```bash
-node tools/build-kb.mjs
-node tools/build-standalone.mjs
-node tools/calc.mjs --check
-node tools/invariants.mjs
-node tools/test-brittle.mjs
-node tools/reconcile.mjs --write
-node tools/ability-pct.mjs --check
-node tools/check-handbook.mjs     # 改过项目手册/README/SKILL 必跑
+node tools/flow.mjs verify     # 改完代码必跑：10 项只读门禁，约 1.2s
+node tools/flow.mjs ship       # 提交前：build + verify + 生成物与 HEAD 逐字节比对
 ```
 
-产物同步用 SHA256 幂等判定，不用 `git diff --exit-code`。数值红线、提交格式、push 时机、多 agent 分工边界等约定，全部以 `项目手册/03-AI工作约定/` 为准。
+产物是否同步看 `flow ship` 的 `fresh` 行，**不看 `git status`**：build 会在同一秒重写生成物，git 的 stat 缓存因此失真，status 会报「M」而字节与 HEAD 完全相同。
+提交格式、push 时机、红线等约定见 `AGENTS.md` §8。
