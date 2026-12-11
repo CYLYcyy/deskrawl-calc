@@ -126,16 +126,16 @@
       "area": "暴击",
       "claim": "直击的暴击段是否吃「目标暴伤减免」",
       "ours": "吃。暴击段 = 1 + 暴伤×(1−目标暴伤减免)；裸装暴伤 150%、critDR 0.2 时暴击那一发 = 不减免的 0.88（被削掉的是 +150% 加成里的 20%）",
-      "truth": "官方文档 04:177-184 直击段无此步，04:287 只对 DoT 写",
+      "truth": "反汇编定论：`Character.bqa` RVA 0x698760 的暴击段乘 (1−目标暴伤减免)（0x6989E3 ×1.3 之后、ApplyDamage 之前）；官方文档 04:177-184 漏写这一步。PvE 侧 Enemy 76/76 无 `CritDamageReduction` 字段 ⇒ 目标值恒 0，实际退化为 `1 + 暴伤`",
       "grade": "逆向SO",
-      "status": "conflict",
+      "status": "aligned",
       "impact": "打精英/BOSS 的暴击那一发可能高估十几到二十个百分点；critDR 默认 0 时这一步是空转，无害。",
       "how": "普通怪与精英各记一次白字和暴击，比较「暴击÷白字」两个比值：一致 = 精英没有暴伤减免；明显更小 = 有，差值就是减免值。",
       "affects": [
         "single"
       ],
       "short": "精英暴伤减免",
-      "note": "原来这条写的「直击不吃」是错的：engine.js 的 zoneSet 暴击段一直乘 (1-critDR)，只是文档 04:177-184 没写这一步。真正要裁决的是「游戏里精英/BOSS 是否真有暴伤减免」，以及若有、数值是多少（面板看不到）。",
+      "note": "2026-12-12 定案：吃，由反汇编确认；PvE 侧因 Enemy 无该字段而恒 0，所以玩家打怪时这一步是空转，只有 PvP/特殊怪才可能生效。这条从 conflict 转 aligned。",
       "site": "engine/engine.js hitZones() 的 crit 段（只乘 1-critDR）",
       "probe": {
         "expr": "(()=>{const mk=(g,en)=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},g||{}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:en||{},takenMode:'multiplicative'});\n    const a=E.singleShot(mk({},{}),'w_val',{states:{},critHit:1}).hz.total;\n    const b=E.singleShot(mk({},{critDR:0.2}),'w_val',{states:{},critHit:1}).hz.total;\n    return (b/a).toFixed(3)})()",
@@ -236,10 +236,10 @@
       "id": "A02",
       "area": "减伤",
       "claim": "元素减伤 / 全局减伤 / 最终减伤 66（这三层减伤）",
-      "ours": "【未建模】engine.js 算了 takenDR 但无人读取；对敌模型的护甲与魔抗默认 0，所以单跳实际等于「怪身上没有减免」",
-      "truth": "逆向 08 里三段独立减伤（元素/全局/最终），但 Enemy.json 的 34 个字段里没有任何减伤/抗性/护甲字段，没有承载点",
+      "ours": "进攻侧不涉及：单跳/周期的目标侧减伤层恒 1（等于没有减免）。engine.js 的 takenDR 字段保留为对敌模型扩展口，当前无人读取 —— 与定论一致",
+      "truth": "【2026-12-12 定案】玩家承伤侧三层公式见 01§3.6.2：×(1−元素)×(1−DR64) − DR66（Stat49/51–55 元素、Stat64 乘法、Stat66 减绝对值，各段连乘）；目标侧 Enemy.json 无任何减伤/抗性字段 ⇒ 敌人在减伤层上恒 1。进攻计算器不需要这三层，只有当模型扩充到「怪打玩家」时才会用到",
       "grade": "逆向SO",
-      "status": "gap",
+      "status": "aligned",
       "impact": "若游戏按地图/难度偷偷加了一层减伤，单跳最多高估 2.86 倍；数据层看不到承接点，概率不高但影响面最大。",
       "how": "定标时同一技能连打 6~8 发，比较「实际飘字 ÷ 计算值」：系统性低于 1 且比例稳定（如 0.7 / 0.5）= 存在隐藏减免；落在 ±10% 浮动内 = 没有。",
       "affects": [
@@ -278,10 +278,10 @@
       "id": "R01",
       "area": "随机浮动",
       "claim": "直伤有 ±10% 随机浮动，DoT 没有",
-      "ours": "MECHANICS.spread = 0.9~1.1，但只是展示用常量，全库无 Math.random",
-      "truth": "逆向 SO + 实测飘字范围",
+      "ours": "计算器取中值（×1.0）并对外给区间：MECHANICS.spread = 0.9~1.1 只作展示常量，全库无 Math.random —— 这是刻意的（DPS 必须可复现），不是没建模",
+      "truth": "【2026-12-12 定案】`DamageEffect.wl` RVA 0x4A57B0：0x1804A5C17 call Random.Range(0.9f, 1.1f)（常量 @0x18373C80C/…80A）后乘逐目标含暴击伤害，每目标独立；DoT 每跳直接调 bqa、不吃浮动。实测 33 级怒拳飘字 77–93 / 191–232 两次印证",
       "grade": "逆向SO",
-      "status": "unverified",
+      "status": "aligned",
       "impact": "计算器给的是中值，不能指望和单次飘字逐位相等；±10% 能解释绝大多数「差一点」的报数。",
       "how": "同条件连打 6~8 发，记录最小与最大飘字，最大值 ÷ 最小值就是真实浮动幅度（≈1.22 即 ±10%）。",
       "affects": [
@@ -1134,10 +1134,10 @@
       "area": "护甲",
       "claim": "敌人的护甲与魔抗是否有真值（决定减伤乘区是否为 1）",
       "ours": "ctx.armor / ctx.mr 取 cfg.enemy.armor / .mr，缺省 0（= 不减伤）；界面允许手填",
-      "truth": "Enemy.json 76 个对象里**没有任何 Armor / MagicResist / DamageReduction 字段**（字段表：BaseMaxHealth、BaseDamage、BaseMoveSpeed、BaseCritChance、BaseCritDamage、BaseAttackSpeed、BaseDodgeChance、BaseMaxMana、SizeRadius、HighDifficultyHpOverride/DmgOverride、MythicSize、StartingStatus、Abilities、Phases、PlannedXP、EncounterType、IsEncounterBoss、Lane、DropsLoot、SpecialDrops）",
+      "truth": "【2026-12-12 定案】PvE 恒 0：Enemy.json 76 个对象里**没有任何 Armor / MagicResist / DamageReduction / CritDamageReduction 字段**（字段表：BaseMaxHealth、BaseDamage、BaseMoveSpeed、BaseCritChance、BaseCritDamage、BaseAttackSpeed、BaseDodgeChance、BaseMaxMana、SizeRadius、HighDifficultyHpOverride/DmgOverride、MythicSize、StartingStatus、Abilities、Phases、PlannedXP、EncounterType、IsEncounterBoss、Lane、DropsLoot、SpecialDrops）",
       "grade": "逆向SO",
-      "status": "unverified",
-      "impact": "若怪真有护甲而我们按 0 算，物理系会系统性高估（3500 护甲 ≈ 高估 2 倍）；元素侧对应魔抗。",
+      "status": "aligned",
+      "impact": "已定论：怪没有护甲/魔抗字段 ⇒ 目标侧减伤层恒 1，界面上的 enemy.armor / enemy.mr 只是留给特殊场景的手填口。",
       "how": "用物理技能与元素技能各打同一只普通怪一发，比较「实际飘字 ÷ 计算值」：两者都 ≈1（±10%）= 无护甲无魔抗；物理明显偏低 = 有护甲。",
       "affects": [
         "single",
@@ -1208,6 +1208,34 @@
         "symbol": "ENEMIES"
       },
       "note": "难度系数也一并确认：世界首领普通/噩梦/地狱 = 0.55/3.3/22（利维坦）与 0.5/3.0/20（南瓜王），来自 MapData 的 WorldBoss*HealthMultiplier 字段。"
+    },
+    {
+      "id": "S14",
+      "area": "周期",
+      "claim": "普攻间隔 = 1/aps，没有 max(CD, 1/aps)、也不吃 CDR；SO 里 1.0–1.5s 的普攻冷却字段是死数据",
+      "ours": "engine.js simulate 普攻分支 interval = 1/((1+AS/100)×武器速度)，不读 basic.cd",
+      "truth": "PlayerAbilityController$$bhd RVA 0x4D7A00：BasicAttack tag 直接 1.0/Player$$fwo(0x556D40) 后 ret，无 maxss、不读 Cooldown",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.MECHANICS.rotation.basicInterval",
+        "expect": "1/aps"
+      },
+      "site": "engine/data.js MECHANICS.rotation + engine/engine.js interval"
+    },
+    {
+      "id": "V04",
+      "area": "周期",
+      "claim": "公共冷却 1.5×(1−CDR) 真实存在，夹全部 4 个技能槽（含 slot0 普攻）；UI 上不可见",
+      "ours": "engine.js castSpecial/castStrong 成功后置 st.gcd，普攻与技能都受它夹",
+      "truth": "GlobalCooldown +0x40 = 1.5（.ctor RVA 0x4DF8D4）；bhr RVA 0x4D914D 置 1.5×(1−max(0,Final(13)))，普攻跳过置位；bhl RVA 0x4D8474 闸门",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "probe": {
+        "expr": "D.MECHANICS.rotation.gcdBase",
+        "expect": 1.5
+      },
+      "site": "engine/data.js MECHANICS.rotation + engine/engine.js castSpecial"
     }
   ]
 }

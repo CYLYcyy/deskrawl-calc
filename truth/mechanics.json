@@ -16,7 +16,7 @@
       "truth/claims.json (CRLF)",
       "项目手册/01-游戏机制/01-游戏机制.md"
     ],
-    "group_count": 4
+    "group_count": 5
   },
   "groups": [
     {
@@ -172,6 +172,17 @@
         { "id": "DC.VULN.AFTER_TRUNC", "值": true, "单位": "布尔", "证据等级": "L2", "出处": "01手册§3 取整位置「易伤吃整数」", "被谁引用": "engine.js taken 段顺序" },
         { "id": "DC.MITIGATION.FORMULA", "值": "R/(R+50×max(1,攻击方等级))", "单位": "公式", "证据等级": "L2", "出处": "01手册§3.6.2；claims.json A01；data.js:564", "被谁引用": "engine.js mitigation()" },
         { "id": "DC.CRITDR.FORMULA", "值": "1 + 暴伤×(1−critDR)", "单位": "公式", "证据等级": "L2", "出处": "claims.json C05；engine.js hitZones() 暴击段", "被谁引用": "engine.js critTotal()" }
+      ]
+    },
+    {
+      "id": "rotation",
+      "name": "周期与公共冷却",
+      "entries": [
+        { "id": "RO.BASIC.INTERVAL", "值": "1/aps", "单位": "秒", "证据等级": "L1", "出处": "PlayerAbilityController$bhd RVA 0x4D7A00（BasicAttack tag 直接 1.0/Player$fwo，无 maxss、不读 Cooldown）", "被谁引用": "engine.js simulate 普攻间隔、01手册§3.5.1(A)" },
+        { "id": "RO.BASIC.CDR", "值": "不吃 CDR", "单位": "口径", "证据等级": "L1", "出处": "PlayerAbilityController$bhd RVA 0x4D7A00（BasicAttack 分支不读 stat13）", "被谁引用": "01手册§3.5.1(A)" },
+        { "id": "RO.GCD.BASE", "值": 1.5, "单位": "秒", "证据等级": "L1", "出处": "PlayerAbilityController.GlobalCooldown +0x40，.ctor RVA 0x4DF8D4 写 0x3F400000；bhr RVA 0x4D914D 置位", "被谁引用": "data.js MECHANICS.rotation.gcdBase、engine.js castSpecial/castStrong、01手册§3.5.1(A′)" },
+        { "id": "RO.GCD.FORMULA", "值": "1.5×(1−CDR)", "单位": "公式", "证据等级": "L1", "出处": "bhr RVA 0x4D914D：mzv = 1.5 × (1 − max(0, Final(13)))", "被谁引用": "engine.js st.gcd、01手册§3.5.1(A′)" },
+        { "id": "RO.GCD.SCOPE", "值": "全部 4 槽（含普攻）", "单位": "口径", "证据等级": "L1", "出处": "bhl RVA 0x4D8474 闸门；普攻循环同样受 gcd 夹", "被谁引用": "engine.js simulate、01手册§3.5.1(A′)" }
       ]
     }
   ]

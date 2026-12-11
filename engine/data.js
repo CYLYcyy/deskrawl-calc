@@ -564,6 +564,8 @@ window.DESKRAWL_DATA = (function () {
     },
 
     caps: { cc: 85, cdr: 80, dr: 90, costRed: 85, dodge: 85 },
+  // 周期口径（truth/mechanics.json RO.*，S5/S6 定论）：公共冷却与普攻间隔
+  rotation: { gcdBase: 1.5, basicInterval: '1/aps', gcdScope: 'all4' },
 
     /* 角色等级：护甲/魔抗曲线的分母用 **攻击方** 等级（真源 docs/04 §6.2.4：
        armorResist = resist / (resist + 50 × max(1, attackerLevel))），不是受击方等级。

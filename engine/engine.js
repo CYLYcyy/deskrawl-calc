@@ -1130,6 +1130,7 @@ window.Engine = (function () {
       vulnUntil: 0,
       stacks: { fist: 0, fistUntil: 0, focus: 0, charge: 0 },
       castLock: 0,
+      gcd: 0, // 公共冷却剩余（S5）：放任何非普攻技能后 1.5×(1−CDR)，夹全部 4 槽含普攻
       vulnActiveTime: 0,
       total: 0,
       taken: 0,
@@ -1290,6 +1291,8 @@ window.Engine = (function () {
 
     function castSpecial(ab) {
       if (!ab || (st.cd[ab.id] || 0) > 0) return false;
+      if (st.gcd > 0) return false;
+      st.gcd = Math.max(st.gcd, MED.rotation.gcdBase * (1 - agg.cdr / 100)); // S5：GlobalCooldown 1.5×(1−CDR)
       const cdBase = ab.cd || 20;
       st.cd[ab.id] = cdBase * (1 - agg.cdr / 100);
       st.castLock = Math.max(st.castLock, Math.min(0.3, cfg.gcd || 0.45));
@@ -1343,9 +1346,13 @@ window.Engine = (function () {
       cost = Math.max(0, cost);
       if (st.mana < cost - 0.01) return false;
       if ((st.strongCd || 0) > 0) return false;
+      if (st.gcd > 0) return false;
+      st.gcd = Math.max(st.gcd, MED.rotation.gcdBase * (1 - agg.cdr / 100)); // S5
       st.mana -= cost;
       st.spent = (st.spent || 0) + cost;
-      st.strongCd = ab.cd || (cfg.gcd || 0.45);
+      /* S6 附带定论：重击类 SO 的 cdBase 全是 0（蓝耗限速），原来的 `|| cfg.gcd(0.45)`
+         是历史占位——真实限速是「蓝耗 + 公共冷却」，不能用假冷却再压一道。 */
+      st.strongCd = ab.cd || 0;
       const dur = ab.channel ? ab.channel.dur : 0;
       if (dur) st.channelUntil = st.t + dur;
       st.castLock = Math.max(st.castLock, dur || (cfg.gcd || 0.45));
@@ -1444,6 +1451,7 @@ window.Engine = (function () {
       for (const k in st.cd) st.cd[k] = Math.max(0, st.cd[k] - dt);
       st.strongCd = Math.max(0, st.strongCd - dt);
       st.castLock = Math.max(0, st.castLock - dt);
+      st.gcd = Math.max(0, st.gcd - dt);
 
       // 特殊技能（按优先级）
       if (st.castLock <= 0) {
@@ -1474,8 +1482,10 @@ window.Engine = (function () {
 
       // 基础攻击：自动攻击，与动作条并行（仅被引导类技能打断）
       // 允许留空：basic 为 null 时不普攻、不回蓝，只靠法力自然回复。
-      if (basic && st.t >= (st.channelUntil || 0)) {
-        const interval = Math.max(1 / ((1 + curAS() / 100) * agg.gear.speed), basic.cd || 0);
+      if (basic && st.gcd <= 0 && st.t >= (st.channelUntil || 0)) {
+        // S6 定论：普攻间隔就是 1/aps，没有 max(CD, 1/aps)、也不吃 CDR
+        //（PlayerAbilityController.bhd 对 BasicAttack tag 直接 1.0/aps；SO 里的 1.0–1.5s 普攻 CD 是死数据）
+        const interval = 1 / ((1 + curAS() / 100) * agg.gear.speed);
         st.basicT -= dt;
         if (st.basicT <= 0) {
           st.basicT += interval;

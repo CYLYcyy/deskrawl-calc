@@ -81,7 +81,10 @@ const RE = {
   spread: /Uniform\((\d+\.\d+), (\d+\.\d+)\)/,
   vuln: /目标受到伤害 \*\*×([\d.]+)\*\*/,
   armor: /R \+ (\d+) × max\(1, 攻击方等级\)/,
-  dot: /TickRate \/ max\(([\d.]+), 1 \+/
+  dot: /TickRate \/ max\(([\d.]+), 1 \+/,
+  // S5/S6（r27）：01§3.5.1(A)/(A′)
+  gcd: /1\.(\d)×\(1−CDR\) 秒内连普攻也打不出/,
+  basic: /普攻间隔就是 `([^`]+)`/
 };
 
 // 01 手册校验规则：id → 从手册捕获的第几个分组（pick），可选 transform
@@ -111,7 +114,9 @@ const DOC_CHECKS = [
   { id: 'DC.SPREAD.MAX', re: RE.spread, pick: 1, label: '01§3 浮动上界' },
   { id: 'DC.VULN.MULT', re: RE.vuln, pick: 0, label: '01§3 易伤倍率' },
   { id: 'DC.ARMOR.FACTOR', re: RE.armor, pick: 0, label: '01§3.6.2 护甲分母系数' },
-  { id: 'DC.DOT.ACCEL_FLOOR', re: RE.dot, pick: 0, label: '01§3.5.5 DoT加速下限' }
+  { id: 'DC.DOT.ACCEL_FLOOR', re: RE.dot, pick: 0, label: '01§3.5.5 DoT加速下限' },
+  { id: 'RO.GCD.BASE', re: RE.gcd, pick: 0, label: '01§3.5.1(A′) 公共冷却', convert: (v) => Number('1.' + v) },
+  { id: 'RO.BASIC.INTERVAL', re: RE.basic, pick: 0, label: '01§3.5.1(A) 普攻间隔' }
 ];
 
 // 符文槽：GameConfig 行第 7 组是 "40/45/50/55/60/65"，逐个比对
@@ -127,7 +132,9 @@ const DATA_RE = {
   vulnerable: /vulnerable:\s*\{\s*taken:\s*(\d+),\s*dur:\s*(\d+)/,
   electrostatic: /electrostatic:\s*\{\s*perStack:\s*(\d+),\s*max:\s*(\d+),\s*dur:\s*(\d+)/,
   brittle: /brittle:\s*\{\s*perStackCD:\s*(\d+),\s*max:\s*(\d+)/,
-  playerLevel: /playerLevel:\s*(\d+)/
+  playerLevel: /playerLevel:\s*(\d+)/,
+  rotationGcd: /rotation:\s*\{\s*gcdBase:\s*([\d.]+)/,
+  rotationBasic: /basicInterval:\s*'([^']+)'/
 };
 // data.js 的 caps 用百分数（85）、易伤/静电/脆裂用百分数加成，需先换算成 spec 的比例/倍率口径
 const pct = (v) => Number(v) / 100;
@@ -146,7 +153,9 @@ const DATA_CHECKS = [
   { id: 'DC.ELEC.MAX', re: DATA_RE.electrostatic, pick: 1, label: 'data.js electrostatic.max' },
   { id: 'DC.ELEC.DUR', re: DATA_RE.electrostatic, pick: 2, label: 'data.js electrostatic.dur' },
   { id: 'DC.BRITTLE.PER', re: DATA_RE.brittle, pick: 0, label: 'data.js brittle.perStackCD(5%→0.05)', convert: pct },
-  { id: 'LC.MAXLV', re: DATA_RE.playerLevel, pick: 0, label: 'data.js playerLevel' }
+  { id: 'LC.MAXLV', re: DATA_RE.playerLevel, pick: 0, label: 'data.js playerLevel' },
+  { id: 'RO.GCD.BASE', re: DATA_RE.rotationGcd, pick: 0, label: 'data.js MECHANICS.rotation.gcdBase' },
+  { id: 'RO.BASIC.INTERVAL', re: DATA_RE.rotationBasic, pick: 0, label: 'data.js MECHANICS.rotation.basicInterval' }
 ];
 
 // spec 内部跨组一致性（等级曲线 ↔ GameConfig）

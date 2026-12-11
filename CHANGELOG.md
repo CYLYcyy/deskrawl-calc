@@ -1,5 +1,13 @@
 # Changelog
 
+## 未发布 — 周期模型进引擎：普攻 1/aps + 公共冷却 1.5×(1−CDR)
+
+- **truth/mechanics.json 新增第 5 组 `rotation`（136 条）**：`RO.BASIC.INTERVAL`（1/aps，`PlayerAbilityController$$bhd` 0x4D7A00）、`RO.BASIC.CDR`（不吃 CDR）、`RO.GCD.BASE`（1.5）、`RO.GCD.FORMULA`（1.5×(1−CDR)）、`RO.GCD.SCOPE`（4 槽含普攻）。
+- **引擎接线**：`st.gcd` 状态；`castSpecial`/`castStrong` 施放前置 `gcd<=0`、成功后置 `1.5×(1−cdr)`；普攻分支要求 `gcd<=0` 且不置 GCD；普攻间隔由 `max(1/aps, cd)` 改为**纯 1/aps**；`strongCd` 由 `ab.cd || cfg.gcd(0.45)` 改为 `ab.cd || 0`（SO 里重击类 cdBase 全 0，旧的 0.45 是历史占位）。
+- **为什么夹普攻**：`Update` 0x4D7CF0 的 4 槽循环里，全体技能（含 slot0 普攻）唯一执行入口是 `bhr`，而它只在闸门 `bhl`（内部 0x4D8474 读 `mzv`）通过后被调用。旁路仅 `bhu`（双发）与 `bl$$MoveNext`（协程直调）。证据页见 `项目手册/核查/2026-12-12-周期与秘境反汇编.md` §2.1。
+- **DPS 基线变化（真实修正，非回归）**：warrior 183,540→43,646、monk 139,289→75,030、sorcerer 111,357→71,603、hunter 2,300 不变（纯普攻流不受公冷影响）。
+- **claims 状态订正**：`C05`/`A07`/`A02`/`R01` 转 aligned（各补 RVA 或数据面证据），新增 `S14`/`V04`；现 75 条 = aligned 72 + gap 3（`D03` DoT 稳态、`G01` 传奇台账、`P03` 巅峰输入口）。
+- `tools/check-docs.mjs` 新增 4 组断言（`RO.GCD.BASE`/`RO.BASIC.INTERVAL` ↔ 01 §3.5.1 与 data.js `rotation` 双向），比对项 52→56。
 ## 未发布 — Lv70 系数纠正 + 秘境/周期四项定论
 
 ### 等级倍率：×399.87 / ×62.78（此前的 447.85 / 69.05 是错的）
