@@ -63,6 +63,7 @@ if (has('help') || argv.length === 0) {
 --legendaries a,b,c
 --talents    auto | JSON（如 {"str":10}）
 --minion     id --minion-level 1-10 --reins --minion-gear none|atk|sup|def
+--paragon    巅峰点数 如 cc:50,cd:50 或 4:50,5:50（键=StatType 编号或 str/dex/int/cc/cd/as/cdr/manaMax）
 --electro    静电层数 0-10
 --brittle    脆裂层数（1.0.4 真源：进暴伤池 +5%/层，来自传奇戒指，默认 0）
 --brittle-zone crit|taken|off                    脆裂归属（默认 crit=暴击区；1.0.4 真源进暴伤池）
@@ -183,6 +184,22 @@ if (gearArg && /[,\d]/.test(String(gearArg)) && !E.GEAR_PRESETS[gearArg]) {
   }
 }
 
+/* 巅峰点数：--paragon "cc:50,cd:50" 或 {"4":50}。点数按 data.js paragon.stats 的 max 截断，
+   超投计入 agg.paragon.capped（游戏里面板本来就不让再投，这里不静默接受）。 */
+function parseParagon(v) {
+  if (v == null || v === true) return null;
+  const t = String(v).trim();
+  if (!t) return null;
+  if (t[0] === '{') { try { return JSON.parse(t); } catch (e) { console.error('--paragon JSON 解析失败'); process.exit(1); } }
+  const out = {};
+  for (const part of t.split(',')) {
+    const m = part.match(/^\s*([A-Za-z0-9_]+)\s*:\s*(\d+)\s*$/);
+    if (!m) { console.error('--paragon 用 key:数字 形式（如 cc:50,cd:50）'); process.exit(1); }
+    out[m[1]] = parseInt(m[2], 10);
+  }
+  return out;
+}
+
 const skillLevels = parseSkillLevels(arg('skill-level'));
 const runes = parseRunes(arg('runes'));
 const takenMode = parseTakenMode(arg('taken-mode'));
@@ -222,6 +239,7 @@ const c = {
   skillLevels,
   runes,
   takenMode,
+  paragon: parseParagon(arg('paragon')),
   enemy,
   vulnUptime: parseFloat(arg('vuln', 0.45)),
   gcd: 0.45
@@ -419,6 +437,7 @@ if (gs) out.gear = { build: c.gearBuild, values: gs.parts, dps: gs.dps, speed: g
 if (skillLevels) out.skillLevels = skillLevels;
 if (runes) out.runes = runes;
 if (takenMode) out.takenMode = takenMode;
+if (r.paragon) out.paragon = r.paragon;
 
 if (has('json')) { console.log(JSON.stringify(out, null, 1)); process.exit(0); }
 

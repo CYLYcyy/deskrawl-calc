@@ -84,7 +84,14 @@ const RE = {
   dot: /TickRate \/ max\(([\d.]+), 1 \+/,
   // S5/S6（r27）：01§3.5.1(A)/(A′)
   gcd: /1\.(\d)×\(1−CDR\) 秒内连普攻也打不出/,
-  basic: /普攻间隔就是 `([^`]+)`/
+  basic: /普攻间隔就是 `([^`]+)`/,
+  // P03（r28）：01§2.4 巅峰点数表
+  paCount: /共 (\d+) 条加成/,
+  paMain: /\|\s*基础\s*\|\s*力量 \/ 敏捷 \/ 智力\s*\|\s*([\d.]+) 点\s*\|/,
+  paCc: /\|\s*战斗\s*\|\s*暴击几率\s*\|\s*([\d.]+)%/,
+  paCd: /\|\s*战斗\s*\|\s*暴击伤害\s*\|\s*([\d.]+)%/,
+  paAs: /\|\s*战斗\s*\|\s*攻击速度\s*\|\s*([\d.]+)%/,
+  paCdr: /\|\s*战斗\s*\|\s*冷却缩减\s*\|\s*([\d.]+)%/
 };
 
 // 01 手册校验规则：id → 从手册捕获的第几个分组（pick），可选 transform
@@ -116,7 +123,13 @@ const DOC_CHECKS = [
   { id: 'DC.ARMOR.FACTOR', re: RE.armor, pick: 0, label: '01§3.6.2 护甲分母系数' },
   { id: 'DC.DOT.ACCEL_FLOOR', re: RE.dot, pick: 0, label: '01§3.5.5 DoT加速下限' },
   { id: 'RO.GCD.BASE', re: RE.gcd, pick: 0, label: '01§3.5.1(A′) 公共冷却', convert: (v) => Number('1.' + v) },
-  { id: 'RO.BASIC.INTERVAL', re: RE.basic, pick: 0, label: '01§3.5.1(A) 普攻间隔' }
+  { id: 'RO.BASIC.INTERVAL', re: RE.basic, pick: 0, label: '01§3.5.1(A) 普攻间隔' },
+  { id: 'PA.COUNT', re: RE.paCount, pick: 0, label: '01§2.4 巅峰加成条数' },
+  { id: 'PA.STAT.0', re: RE.paMain, pick: 0, label: '01§2.4 主属性每点' },
+  { id: 'PA.STAT.4', re: RE.paCc, pick: 0, label: '01§2.4 暴击几率每点', convert: (v) => Number(v) / 100 },
+  { id: 'PA.STAT.5', re: RE.paCd, pick: 0, label: '01§2.4 暴击伤害每点', convert: (v) => Number(v) / 100 },
+  { id: 'PA.STAT.6', re: RE.paAs, pick: 0, label: '01§2.4 攻击速度每点', convert: (v) => Number(v) / 100 },
+  { id: 'PA.STAT.13', re: RE.paCdr, pick: 0, label: '01§2.4 冷却缩减每点', convert: (v) => Number(v) / 100 }
 ];
 
 // 符文槽：GameConfig 行第 7 组是 "40/45/50/55/60/65"，逐个比对
@@ -206,6 +219,26 @@ for (const c of DOC_CHECKS) compareDocCheck(c, doc, '01手册');
 }
 
 for (const c of DATA_CHECKS) compareDocCheck(c, data, 'data.js');
+
+// 巅峰 15 条：data.js MECHANICS.paragon.stats ↔ spec PA.STAT.*（逐条比每点值与上限）
+{
+  const m = data.match(/paragon:\s*\{[\s\S]*?stats:\s*\[([\s\S]*?)\n\s*\]/);
+  if (!m) {
+    diffs.push('data.js MECHANICS.paragon.stats: 未找到');
+  } else {
+    const rows = [...m[1].matchAll(/\{\s*stat:\s*(\d+),[\s\S]*?per:\s*([\d.]+),\s*max:\s*(\d+)/g)];
+    if (rows.length !== 15) diffs.push(`data.js paragon.stats 条数=${rows.length}，spec=15`);
+    for (const [, stat, per, max] of rows) {
+      const id = `PA.STAT.${stat}`;
+      if (!entries.has(id)) { diffs.push(`data.js paragon 出现 spec 未登记的 Stat${stat}`); continue; }
+      const e = entries.get(id);
+      const specMax = /不封顶/.test(String(e.上限)) ? 0 : Number(e.上限);
+      checked += 2;
+      if (!eq(Number(per), e.值)) diffs.push(`data.js paragon Stat${stat} per=${per} ≠ spec=${show(e.值)}`);
+      if (!eq(specMax, Number(max))) diffs.push(`data.js paragon Stat${stat} max=${max} ≠ spec=${show(specMax)}`);
+    }
+  }
+}
 
 for (const c of CROSS_CHECKS) {
   const a = specValue(c.id);

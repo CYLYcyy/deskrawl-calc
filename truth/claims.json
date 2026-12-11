@@ -1162,23 +1162,24 @@
       "id": "P03",
       "area": "面板",
       "claim": "巅峰（Paragon）每点数值与点数上限（面板加成的非装备来源）",
-      "ours": "aggregate 只由 BASE_GEAR + 12 件装备 + 符文 + 天赋 + 宝石 + 药水构成，没有「巅峰点」这一层输入（15 条 ParagonStats 未接入），一律按 0 点算",
+      "ours": "aggregate 已接入：`cfg.paragon` 按 StatType 编号或别名给点，`MECHANICS.paragon.stats`（15 条）逐项按 `max` 截断后加进 s.str/dex/int/cc/cd/as/cdr/manaMax，并回报 { total, capped, used }；不给点时与旧行为完全一致",
       "truth": "2026-12-11 实测（Lv70 法师、巅峰 90、每轮重置后只投一项）：点数 = 巅峰等级 × 1；主属性 1.0/点且**无 50 点上限**（SO MaxPoints=0，面板不显示 /50）、暴击几率 0.001/点（50 点 → 44.6→49.6%）、暴击伤害 0.02/点（353→453%）、攻击速度加成 0.004/点（52→72%）、冷却缩减 0.002/点（50 点 = +10%）、最大法力 2.0/点（50 点 = +100）；与 GameConfig.ParagonStats(IsDemo=false) 逐位一致；巅峰重置免费（收费的只有天赋洗点 8 金/点）",
       "grade": "实测",
-      "status": "gap",
-      "impact": "裸装 / 低配角色的绝对值偏低（90 点巅峰可以是 +90 主属性或 +100% 暴伤）；满装时相对被装备淹没，但面板与 DPS 都系统性偏低。机制已定论，缺的只是「巅峰点数」这个输入口。",
+      "status": "aligned",
+      "impact": "接入前裸装 / 低配角色绝对值偏低（90 点巅峰可以是 +90 主属性或 +100% 暴伤）；已接入，不再偏低（给点即生效）。",
       "how": "已闭环（2026-12-11 五张面板）。要复核就重置后单投 50 点看面板增量；接入侧只需给用户一张「已投点数 × 15 项」的输入表。",
       "affects": [
         "single"
       ],
       "short": "非装备面板加成",
       "probe": {
-        "expr": "(() => { const a = E.aggregate({ classKey:'monk', element:'physical', primaryType:'dexterity', legendaries:[], runes:[], gems:[], skills:{}, talents:{}, gear:Object.assign({}, E.BASE_GEAR), enemy:{} }); return [a.dex, a.physical]; })()",
+        "expr": "(() => { const base={ classKey:'monk', element:'physical', primaryType:'dexterity', legendaries:[], runes:[], gems:[], skills:{}, talents:{}, gear:Object.assign({}, E.BASE_GEAR), enemy:{} }; const off=E.aggregate(base); const on=E.aggregate(Object.assign({}, base, { paragon: { dex: 100, cc: 60 } })); return [on.dex-off.dex, on.cc-off.cc, (on.paragon||{}).capped]; })()",
         "expect": [
-          0,
-          0
+          100,
+          5,
+          1
         ],
-        "note": "引擎没有巅峰输入口，裸装主属性与元素伤仍是 0；接入前这条探针恒为 0，接入后要同步改期望值"
+        "note": "dex:100 → +100 主属性；cc:60 → 被 50 点上限截断成 5 个百分点且 capped=1；上限只对 max>0 的项生效"
       },
       "site": {
         "file": "engine/engine.js",

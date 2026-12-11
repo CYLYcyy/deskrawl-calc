@@ -16,7 +16,7 @@
       "truth/claims.json (CRLF)",
       "项目手册/01-游戏机制/01-游戏机制.md"
     ],
-    "group_count": 5
+    "group_count": 6
   },
   "groups": [
     {
@@ -183,6 +183,29 @@
         { "id": "RO.GCD.BASE", "值": 1.5, "单位": "秒", "证据等级": "L1", "出处": "PlayerAbilityController.GlobalCooldown +0x40，.ctor RVA 0x4DF8D4 写 0x3F400000；bhr RVA 0x4D914D 置位", "被谁引用": "data.js MECHANICS.rotation.gcdBase、engine.js castSpecial/castStrong、01手册§3.5.1(A′)" },
         { "id": "RO.GCD.FORMULA", "值": "1.5×(1−CDR)", "单位": "公式", "证据等级": "L1", "出处": "bhr RVA 0x4D914D：mzv = 1.5 × (1 − max(0, Final(13)))", "被谁引用": "engine.js st.gcd、01手册§3.5.1(A′)" },
         { "id": "RO.GCD.SCOPE", "值": "全部 4 槽（含普攻）", "单位": "口径", "证据等级": "L1", "出处": "bhl RVA 0x4D8474 闸门；普攻循环同样受 gcd 夹", "被谁引用": "engine.js simulate、01手册§3.5.1(A′)" }
+      ]
+    },
+    {
+      "id": "paragon",
+      "name": "巅峰点数（ParagonStats）",
+      "entries": [
+        { "id": "PA.COUNT", "值": 15, "单位": "条", "证据等级": "L1", "出处": "GameConfig.ParagonStats 条目数（两份 GameConfig 相同）", "被谁引用": "01手册§2.4、engine/data.js paragon.stats" },
+        { "id": "PA.POINTS.PER_LEVEL", "值": 1, "单位": "点/巅峰等级", "证据等级": "L4", "出处": "用户实测 2026-12-11：巅峰 0/90 → 投入 40/90 → 90/90 与等级 1:1；重置免费", "被谁引用": "engine/data.js paragon.pointsPerLevel、01手册§2.3" },
+        { "id": "PA.STAT.0", "值": 1, "单位": "点/点", "证据等级": "L1", "出处": "GameConfig.ParagonStats Stat0（力量）ValuePerPoint=1，MaxPoints=0；SO dump 两份 GameConfig 逐位相同，引擎字段 str", "上限": "不封顶（MaxPoints=0）", "被谁引用": "engine/data.js paragon.stats、01手册§2.3" },
+        { "id": "PA.STAT.1", "值": 1, "单位": "点/点", "证据等级": "L1", "出处": "GameConfig.ParagonStats Stat1（敏捷）ValuePerPoint=1，MaxPoints=0；SO dump 两份 GameConfig 逐位相同，引擎字段 dex", "上限": "不封顶（MaxPoints=0）", "被谁引用": "engine/data.js paragon.stats、01手册§2.3" },
+        { "id": "PA.STAT.2", "值": 1, "单位": "点/点", "证据等级": "L1", "出处": "GameConfig.ParagonStats Stat2（智力）ValuePerPoint=1，MaxPoints=0；SO dump 两份 GameConfig 逐位相同，引擎字段 int", "上限": "不封顶（MaxPoints=0）", "被谁引用": "engine/data.js paragon.stats、01手册§2.3" },
+        { "id": "PA.STAT.57", "值": 0.005, "单位": "点/点", "证据等级": "L1", "出处": "GameConfig.ParagonStats Stat57（移动速度）ValuePerPoint=0.005，MaxPoints=50；SO dump 两份 GameConfig 逐位相同", "上限": "50", "被谁引用": "engine/data.js paragon.stats、01手册§2.3" },
+        { "id": "PA.STAT.14", "值": 2, "单位": "点/点", "证据等级": "L1", "出处": "GameConfig.ParagonStats Stat14（最大法力）ValuePerPoint=2，MaxPoints=50；SO dump 两份 GameConfig 逐位相同，引擎字段 manaMax", "上限": "50", "被谁引用": "engine/data.js paragon.stats、01手册§2.3" },
+        { "id": "PA.STAT.4", "值": 0.001, "单位": "点/点", "证据等级": "L1", "出处": "GameConfig.ParagonStats Stat4（暴击几率）ValuePerPoint=0.001，MaxPoints=50；SO dump 两份 GameConfig 逐位相同，引擎字段 cc", "上限": "50", "被谁引用": "engine/data.js paragon.stats、01手册§2.3" },
+        { "id": "PA.STAT.5", "值": 0.02, "单位": "点/点", "证据等级": "L1", "出处": "GameConfig.ParagonStats Stat5（暴击伤害）ValuePerPoint=0.02，MaxPoints=50；SO dump 两份 GameConfig 逐位相同，引擎字段 cd", "上限": "50", "被谁引用": "engine/data.js paragon.stats、01手册§2.3" },
+        { "id": "PA.STAT.6", "值": 0.004, "单位": "点/点", "证据等级": "L1", "出处": "GameConfig.ParagonStats Stat6（攻击速度）ValuePerPoint=0.004，MaxPoints=50；SO dump 两份 GameConfig 逐位相同，引擎字段 as", "上限": "50", "被谁引用": "engine/data.js paragon.stats、01手册§2.3" },
+        { "id": "PA.STAT.13", "值": 0.002, "单位": "点/点", "证据等级": "L1", "出处": "GameConfig.ParagonStats Stat13（冷却缩减）ValuePerPoint=0.002，MaxPoints=50；SO dump 两份 GameConfig 逐位相同，引擎字段 cdr", "上限": "50", "被谁引用": "engine/data.js paragon.stats、01手册§2.3" },
+        { "id": "PA.STAT.44", "值": 0.01, "单位": "点/点", "证据等级": "L1", "出处": "GameConfig.ParagonStats Stat44（护甲）ValuePerPoint=0.01，MaxPoints=50；SO dump 两份 GameConfig 逐位相同", "上限": "50", "被谁引用": "engine/data.js paragon.stats、01手册§2.3" },
+        { "id": "PA.STAT.59", "值": 0.01, "单位": "点/点", "证据等级": "L1", "出处": "GameConfig.ParagonStats Stat59（魔法抗性）ValuePerPoint=0.01，MaxPoints=50；SO dump 两份 GameConfig 逐位相同", "上限": "50", "被谁引用": "engine/data.js paragon.stats、01手册§2.3" },
+        { "id": "PA.STAT.42", "值": 0.005, "单位": "点/点", "证据等级": "L1", "出处": "GameConfig.ParagonStats Stat42（最大生命）ValuePerPoint=0.005，MaxPoints=50；SO dump 两份 GameConfig 逐位相同", "上限": "50", "被谁引用": "engine/data.js paragon.stats、01手册§2.3" },
+        { "id": "PA.STAT.36", "值": 4, "单位": "点/点", "证据等级": "L1", "出处": "GameConfig.ParagonStats Stat36（生命回复）ValuePerPoint=4，MaxPoints=50；SO dump 两份 GameConfig 逐位相同", "上限": "50", "被谁引用": "engine/data.js paragon.stats、01手册§2.3" },
+        { "id": "PA.STAT.11", "值": 5, "单位": "点/点", "证据等级": "L1", "出处": "GameConfig.ParagonStats Stat11（击中回复）ValuePerPoint=5，MaxPoints=25；SO dump 两份 GameConfig 逐位相同", "上限": "25", "被谁引用": "engine/data.js paragon.stats、01手册§2.3" },
+        { "id": "PA.STAT.17", "值": 0.05, "单位": "点/点", "证据等级": "L1", "出处": "GameConfig.ParagonStats Stat17（药水发现）ValuePerPoint=0.05，MaxPoints=0；SO dump 两份 GameConfig 逐位相同", "上限": "不封顶（MaxPoints=0）", "被谁引用": "engine/data.js paragon.stats、01手册§2.3" }
       ]
     }
   ]

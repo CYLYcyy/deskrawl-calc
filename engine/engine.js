@@ -208,6 +208,30 @@ window.Engine = (function () {
        13 CDR → s.cdr   37 ManaCostReduction → s.costRed   22 Dodge → s.dodge
      护甲%/生命%/魔抗% 不进伤害链路，只在角色页展示，故不写 mods。
      一个槽位只挂一条：游戏里战斗位/辅助位各一格，附魔与药剂互斥占位。 */
+  /* 巅峰点数（P03 接入）：cfg.paragon 可用两种键——StatType 编号或 data.js 登记的别名，
+       { "4": 50, "0": 64 }   /   { cc: 50, str: 64 }
+     `points` 字段（巅峰等级）只用于校验总投入，不参与数值。超过单场上限的点数按上限截断
+     并计入 capped（游戏里面板就不让再投，这里照抄同一个上限，避免静默超投）。 */
+  function paragonToMods(cfg, s) {
+    const P = D.MECHANICS && D.MECHANICS.paragon;
+    if (!P || !cfg || !cfg.paragon) return null;
+    const alloc = cfg.paragon.stat || cfg.paragon.points || cfg.paragon;
+    const used = {};
+    let total = 0, capped = 0;
+    for (const e of P.stats) {
+      const keys = [String(e.stat)].concat(e.aliases || []);
+      let pts = 0;
+      for (const k of keys) if (typeof alloc[k] === 'number') { pts = alloc[k]; break; }
+      if (!pts) continue;
+      pts = Math.max(0, Math.floor(pts));
+      if (e.max > 0 && pts > e.max) { capped++; pts = e.max; }
+      total += pts;
+      if (!e.field) continue;
+      used[e.stat] = pts;
+      s[e.field] = (s[e.field] || 0) + pts * e.per * (e.factor || 1);
+    }
+    return { total, capped, used };
+  }
   function consumablesToMods(cfg, s) {
     const list = D.CONSUMABLES;
     if (!list || !cfg || !cfg.buffs) return;
@@ -398,6 +422,9 @@ window.Engine = (function () {
 
     // 药水 / 附魔（真源 ItemData+StatusEffectData）：与装备词条同为加法，并进同一批加算池
     consumablesToMods(cfg, s);
+
+    // 巅峰点数（P03）：与装备/天赋/宝石同属加算池，进 s.str/dex/int/cc/cd/as/cdr/manaMax
+    const paragonInfo = paragonToMods(cfg, s);
 
     // 天赋
     const ranks = cfg.talents || {};
@@ -602,6 +629,7 @@ window.Engine = (function () {
       : (gear.dps / Math.max(0.2, gear.speed));
     s.manaMax = Math.max(50, s.manaMax);
     s.electroStacks = cfg.electroStacks != null ? cfg.electroStacks : 0;
+    s.paragon = paragonInfo;
     s.minion = minionInfo;
     // B2/B4: 把等级/口径配置带在 agg 上，供 hitZones/dotTick/takenMultiplier 读取（轻量引用，避免循环）
     // 职业主属性键（真源 Player.fak 返回 STR/DEX/INT 中英雄对应的那一个，
@@ -1564,6 +1592,7 @@ window.Engine = (function () {
       targetMax: enemy.hp,
       minion: agg.minion || null,
       electroStacks: ctx.electroStacks,
+      paragon: agg.paragon || null,
       // 主技能单跳的乘区明细，供"乘区验算"面板使用
       zones: strong ? hitZones(agg, strong, ctx) : (basic ? hitZones(agg, basic, ctx) : null)
     };

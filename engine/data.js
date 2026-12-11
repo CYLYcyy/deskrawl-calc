@@ -567,6 +567,32 @@ window.DESKRAWL_DATA = (function () {
   // 周期口径（truth/mechanics.json RO.*，S5/S6 定论）：公共冷却与普攻间隔
   rotation: { gcdBase: 1.5, basicInterval: '1/aps', gcdScope: 'all4' },
 
+    /* 巅峰点数（truth/mechanics.json PA.*；真源 GameConfig.ParagonStats，15 条）。
+       点数 = 巅峰等级 × 1，每项独立上限（MaxPoints=0 表示不封顶）；重置免费。
+       `field`/`factor` 是引擎侧落点与单位换算：引擎的暴击/攻速/冷却都用「百分点」，
+       所以 SO 的 0.001/点 在这里记 factor:100；没有 field 的项不进伤害链，只作界面展示。 */
+    paragon: {
+      pointsPerLevel: 1,
+      source: 'GameConfig.ParagonStats（IsDemo=false 那份；demo 那份 15 条逐位相同）',
+      stats: [
+        { stat: 0,  zh: '力量',     per: 1.0,   max: 0,  aliases: ['str'], field: 'str' },
+        { stat: 1,  zh: '敏捷',     per: 1.0,   max: 0,  aliases: ['dex'], field: 'dex' },
+        { stat: 2,  zh: '智力',     per: 1.0,   max: 0,  aliases: ['int'], field: 'int' },
+        { stat: 57, zh: '移动速度', per: 0.005, max: 50, aliases: ['moveSpeed'] },
+        { stat: 14, zh: '最大法力', per: 2.0,   max: 50, aliases: ['manaMax'], field: 'manaMax' },
+        { stat: 4,  zh: '暴击几率', per: 0.001, max: 50, aliases: ['cc'], field: 'cc', factor: 100 },
+        { stat: 5,  zh: '暴击伤害', per: 0.02,  max: 50, aliases: ['cd'], field: 'cd', factor: 100 },
+        { stat: 6,  zh: '攻击速度', per: 0.004, max: 50, aliases: ['as'], field: 'as', factor: 100 },
+        { stat: 13, zh: '冷却缩减', per: 0.002, max: 50, aliases: ['cdr'], field: 'cdr', factor: 100 },
+        { stat: 44, zh: '护甲',     per: 0.01,  max: 50 },
+        { stat: 59, zh: '魔法抗性', per: 0.01,  max: 50 },
+        { stat: 42, zh: '最大生命', per: 0.005, max: 50 },
+        { stat: 36, zh: '生命回复', per: 4.0,   max: 50 },
+        { stat: 11, zh: '击中回复', per: 5.0,   max: 25, aliases: ['lifeOnHit'] },
+        { stat: 17, zh: '药水发现', per: 0.05,  max: 0 }
+      ]
+    },
+
     /* 角色等级：护甲/魔抗曲线的分母用 **攻击方** 等级（真源 docs/04 §6.2.4：
        armorResist = resist / (resist + 50 × max(1, attackerLevel))），不是受击方等级。
        计算器里玩家恒为满级，故此值只影响减伤曲线的陡峭度。 */

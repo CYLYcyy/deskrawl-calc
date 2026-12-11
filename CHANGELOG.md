@@ -1,5 +1,12 @@
 # Changelog
 
+## 未发布 — 巅峰点数接入引擎（P03）
+
+- **`truth/mechanics.json` 新增第 6 组 `paragon`（153 条）**：`PA.COUNT`（15 条加成）+ `PA.POINTS.PER_LEVEL`（1 点/级）+ `PA.STAT.<StatType>` 15 条（值 = `ValuePerPoint`，带 `上限`：数字或「不封顶（MaxPoints=0）」）。真源 `GameConfig.ParagonStats`，两份 GameConfig（Demo / 正式）逐位相同；主属性 0/1/2 与药水发现 17 不封顶，击中回复 11 上限 25，其余 50。
+- **引擎输入口**：`engine/data.js` 的 `MECHANICS.paragon` 15 条 → `engine/engine.js` 的 `paragonToMods(cfg, s)`，接在 `consumablesToMods` 之后（同属加算池）；`cfg.paragon` 支持 StatType 编号或 `str/dex/int/cc/cd/as/cdr/manaMax` 别名，`floor` 取整、超上限截断并回报 `{ total, capped, used }`；`tools/calc.mjs` 新增 `--paragon`。
+- **为什么之前少一层**：`aggregate` 只由 BASE_GEAR + 12 件装备 + 符文 + 天赋 + 宝石 + 药水构成，巅峰点数没有入口 —— 这是 `claims.P03` 的 gap 性质（机制已定论、缺接入），现已 aligned。
+- **实测**：warrior 默认 43,646 → `cc:50` 46,539 / `str:100` 49,708（无上限）/ `cc:80` 仍 46,539 且 `capped:1` / `cc:50,cd:50` 55,741。
+- **文档**：01 新增 §2.4（15 条表 + 三条读表规则），§14 的 P03 行改为「机制与接入都已闭环」；AI 执行版新增 **C56**（自检 C1–C56）；结构审计页改 73/75 已对拍。`check-docs` 新增 6 组标量 + data.js 15 条逐项比对（比对项 56→92）。
 ## 未发布 — 周期模型进引擎：普攻 1/aps + 公共冷却 1.5×(1−CDR)
 
 - **truth/mechanics.json 新增第 5 组 `rotation`（136 条）**：`RO.BASIC.INTERVAL`（1/aps，`PlayerAbilityController$$bhd` 0x4D7A00）、`RO.BASIC.CDR`（不吃 CDR）、`RO.GCD.BASE`（1.5）、`RO.GCD.FORMULA`（1.5×(1−CDR)）、`RO.GCD.SCOPE`（4 槽含普攻）。
