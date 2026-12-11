@@ -64,6 +64,23 @@ for (const chain of CHAINS) {
   }
 }
 
+// 01 §2.2：上限表的唯一机器定义是 truth/mechanics.json 的 CAP.* 组
+const mech = JSON.parse(fs.readFileSync(path.join(ROOT, 'truth', 'mechanics.json'), 'utf8'));
+const mIds = new Set((mech.groups || []).flatMap((g) => g.entries.map((e) => e.id)));
+const CAPS = ['CAP.STAT4.CC','CAP.STAT13.CDR','CAP.STAT22.DODGE','CAP.STAT37.COSTRED','CAP.STAT49.POISON_DR',
+  'CAP.STAT51.PHYS_DR','CAP.STAT52.FIRE_DR','CAP.STAT53.COLD_DR','CAP.STAT54.LIGHT_DR','CAP.STAT55.ARCANE_DR',
+  'CAP.STAT60.CRIT_DR','CAP.STAT64.DR','CAP.OTHER.UNBOUNDED'];
+for (const id of CAPS) if (!mIds.has(id)) fails.push('truth/mechanics.json 缺上限条目 ' + id);
+const s2 = md.indexOf('## 2.2');
+const e2 = md.indexOf('## 2.3', s2);
+if (s2 < 0) fails.push('01 里找不到 §2.2');
+else {
+  const sec2 = md.slice(s2, e2 < 0 ? undefined : e2);
+  if (!sec2.includes('truth/mechanics.json')) fails.push('§2.2 必须指向 truth/mechanics.json 的 CAP.* 组');
+  const dup = sec2.split(/\r?\n/).filter((l) => /^\|\s*\d+(?:\s*[–-]\s*\d+)?\s*\|/.test(l) && /\*\*0\.\d+\*\*/.test(l));
+  if (dup.length) fails.push('§2.2 又在复制上限表（' + dup.length + ' 行）：上限值只能定义在 truth/mechanics.json');
+}
+
 if (fails.length) {
   console.error('FAIL 属性全表（stat-registry）：');
   for (const f of fails) console.error('  - ' + f);
