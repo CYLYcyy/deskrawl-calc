@@ -41,6 +41,10 @@ const STEPS = [
     why: 'SO dump → truth/status-effects.json（护盾/免疫/控制递减）' },
 
   // ---- L1 → L2：生成物 ----
+  { id: 'ingest:loot', stage: 'ingest', cmd: ['node', 'tools/build-loot.mjs'], writes: true,
+    why: 'LootConfig.json → truth/loot.json（五档掉率 + 全局常数 + Beta 差异）',
+    needsDump: true },
+
   { id: 'build:kb', stage: 'build', cmd: ['node', 'tools/build-kb.mjs'], writes: true,
     why: 'engine/data.js → knowledge/（11 篇 md + kb.json + kb-data.js）' },
   { id: 'build:standalone', stage: 'build', cmd: ['node', 'tools/build-standalone.mjs'], writes: true,
@@ -85,6 +89,8 @@ const STEPS = [
     why: '结构自洽：每个脚本都有入口、truth 无孤儿、无构建残留入库、CI 调 flow' },
   { id: 'verify:status-effects', stage: 'verify', cmd: ['node', 'tools/check-status-effects.mjs'],
     why: 'truth/status-effects.json 自洽 + 01 §3.6.3–3.6.5 只给口径（护盾/免疫/控制的机器定义在 truth/）' },
+  { id: 'verify:loot', stage: 'verify', cmd: ['node', 'tools/check-loot.mjs'],
+    why: 'truth/loot.json 自洽（实例不带 Beta、向量和=100、关键常数）+ 01 §12.5.3 只给口径' },
   { id: 'verify:maps', stage: 'verify', cmd: ['node', 'tools/check-maps.mjs'],
     why: 'truth/maps.json 自洽 + 01 §12.5.1 只给口径（81 张图的机器定义在 truth/）' },
   { id: 'verify:progression', stage: 'verify', cmd: ['node', 'tools/check-progression.mjs'],

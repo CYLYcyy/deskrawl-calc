@@ -44,7 +44,7 @@ const DOMAINS = [
   { name: '宝石、符文与消耗品', sections: ['§9', '§10', '§10.5'], truth: [], areas: [] },
   { name: '仆从', sections: ['§11'], truth: [], areas: [] },
   { name: '敌人、关卡与档位', sections: ['§12', '§12.5'], truth: ['truth/enemies.json', 'truth/bosses.json', 'truth/maps.json'], areas: ['敌人', '秘境'] },
-  { name: '经济与掉落', sections: ['§8.5', '§12.5'], truth: ['truth/progression.json'], areas: ['掉落'] },
+  { name: '经济与掉落', sections: ['§8.5', '§12.5'], truth: ['truth/progression.json', 'truth/loot.json'], areas: ['掉落'] },
   { name: '版本与证据等级', sections: ['§13'], truth: ['truth/baseline-1.1.11a.json', 'truth/baseline-before.json'], areas: [] },
 ];
 
