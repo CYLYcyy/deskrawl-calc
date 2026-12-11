@@ -1254,6 +1254,18 @@
       }
     },
     {
+      "id": "S16",
+      "area": "资源",
+      "claim": "真气的计次粒度 = 每次「施法事件」一次：一次 AOE 命中多个目标仍只算 1 次 Special",
+      "ours": "engine/engine.js castSpecial 每次施法只做一次 chi 计次，与 enemy.count 无关；多目标只影响伤害结算",
+      "truth": "PlayerAbilityController.bhs RVA 0x4D9C70：0x4D9D73 mov rcx,[rax+0x88] → 0x4D9D95 call rax 是 bhs 内唯一一处派发，夹在两个委托列表循环之间、不在任何目标循环内；bhs 只被 bhr(0x4D8C20) 0x4D91CF 与 bhx(0x4DA990) 0x4DB168 各调一次且无回边。eo.nuv = static_fields+0x88（Action<c,long>，c 为一次施法上下文）；订阅侧 cpx 0x7B90C0（+0x88@0x7B93E3）；Special 标签过滤在 cqw 内部（AbilityData.wd 0x4A1020）。对照：逐目标事件走 eo.nvx(+0x168)，由 DamageEffect.wl 0x4A57B0 的 0x4A6192 派发",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "impact": "AOE 施法不加速真气攒层；若按每目标计次，武僧多目标场景的强击频率会被高估",
+      "site": "engine/engine.js castSpecial 的 chi 分支",
+      "note": "残余不确定：MethodInfo 槽 0x183B0C958 的 usage 编码解不出名字，靠签名匹配 + 无直接 E8 调用者双证；报告 Deskrawl-Reverse/.audit/rev-g16.md"
+    },
+    {
       "id": "S4",
       "area": "周期",
       "claim": "多目标命中数 N_hit 由几何决定、没有上限：半径口径 1.1×(技能半径+目标 SizeRadius)，扇形是 Vector3.Angle 与 ConeAngle×0.5 比较，线形还要 perp≤1.1×(LineWidth/2+r)，只在 XZ 平面判定；TargetCount 不参与命中控制",
