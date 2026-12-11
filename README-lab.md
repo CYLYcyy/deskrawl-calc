@@ -1,5 +1,8 @@
 # 桌面破坏神 · 伤害实验室 (Deskrawl Damage Lab)
 
+> 本文件是原 `deskrawl-damage-lab/` 目录手册的历史留存，其"目录结构"表已过时（文件名未带 `truth/`/`engine/`/`web/` 层前缀）。
+> 当前仓库地图与命令入口见根目录 **`README.md`**；机制真源见 `truth/`，算法见 `engine/`。本文件仅作历史参考。
+
 纯静态、零依赖的伤害计算工作台 + 可调用的知识库智能体。双击 `dist/deskrawl-lab.html` 即可用（单文件自包含），或开发态打开 `web/index.html`。数据版本 **1.2.0（2026-12-01，内部补丁 1.0.5）**。
 
 > 本文件是原 `deskrawl-damage-lab/` 目录手册的留存。仓库已按职能分层：`truth/` 真源、`engine/` 算法、`web/` 前端、`knowledge/` 生成物、`tools/` 工具、`desktop/` 桌面端、`dist/` 产物。下表路径以**文件名**列出，实际所在层见各节说明。
