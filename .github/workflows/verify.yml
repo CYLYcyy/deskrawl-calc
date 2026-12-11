@@ -176,3 +176,8 @@ jobs:
         # 根因是文档层无门禁 + 数值双写。本步断言 03 不含断言性错误值/流动数字；
         # 否定语境（"150371 是错误值""禁止用暴伤总值−100%"）放行。冲突 exit 1。
         run: node tools/check-handbook.mjs
+
+      - name: 技能周期真源一致性（01 §3.5.2 对齐 SO 直出）
+        # Q1 扩集：truth/skill-cycles.json 由 build-skill-cycles.mjs 从 SO dump 直出（非手抄）。
+        # 本步校验 01 手册 §3.5.2 的 CD/引导/蓝耗/站定逐字段与真源一致，防散文表漂移。
+        run: node tools/check-skill-cycles.mjs
