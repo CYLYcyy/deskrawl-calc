@@ -23,3 +23,6 @@ src/Desktop/**/obj/
 
 # dotnet 首次运行会在 cwd 造出字面量 %SystemDrive% 目录（2026-12-09 发现）
 /%SystemDrive%/
+
+# 生成物出库：self-contained skill 包由 tools/build-skill.mjs 生成，禁止入库
+dist/skill/

@@ -101,7 +101,7 @@ node tools/calc.mjs --class warrior --runes RareRune_WarriorBasicAttack:6
 node tools/calc.mjs --class sorcerer --taken-mode multiply
 ```
 
-仓库根目录的 `SKILL.md` 是 AI 协作技能定义（真源、口径红线、工具、改动纪律），已包含采信度排序、未明项选项卡与唯一未决项（静电×易伤结构）。需要作为技能加载时，把该文件放进 `~/.workbuddy/skills/deskrawl-damage-analyst/SKILL.md`。
+仓库根目录的 `SKILL.md` 是仓库内认知协议（源：真源、口径红线、工具、改动纪律），已包含采信度排序、未明项选项卡与唯一未决项（静电×易伤结构）。需要作为技能加载时，跑 `node tools/build-skill.mjs` 生成 self-contained 包 `dist/skill/deskrawl-damage-analyst/`，再把**整个目录**放进 `~/.workbuddy/skills/` 或 `~/.codebuddy/skills/`（不要直接拷源 SKILL.md——它按仓库根相对路径写命令，脱离仓库跑不起来）。
 
 ## 仆从模型
 

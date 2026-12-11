@@ -45,7 +45,7 @@ Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）的伤害实验室：回答"�
 │   ├── ARCHITECTURE.md        架构与桥协议
 │   └── README.md              构建与运行说明
 ├── 项目手册/                  人读规格与核查（机制 / 需求 / 协作约定 + 编写守则 + 图）
-├── SKILL.md                   产品功能入口（作为 Agent Skill 安装给最终用户独立运行）
+├── SKILL.md                   仓库内认知协议（源）：口径红线、工具用法、改动纪律；对外 skill 包由 build-skill.mjs 生成
 ├── README-lab.md              原 lab 目录手册留存
 ├── CHANGELOG.md               版本历史档案
 ├── COVERAGE.md                机制覆盖报告（生成物）
@@ -71,6 +71,7 @@ node tools/calc.mjs --check
 ```bash
 node tools/build-kb.mjs         # 改了 truth 才需要
 node tools/build-standalone.mjs             # 改了 web 源码才需要
+node tools/build-skill.mjs      # 对外分发 skill 时才需要（源 SKILL.md → dist/skill/ 自包含包）
 ```
 
 桌面端构建见 `desktop/README.md`（需要 Windows + .NET 8 SDK；非 Windows 环境无法本地编译/截图，须如实标注未验收）。

@@ -8,6 +8,8 @@ agent_created: true
 
 这个技能是**算数字 + 裁来源 + 给实测步骤**，不是查资料。每个结论都要能落到"哪个乘区、当前多少、所以收益多少"，并说明证据等级。
 
+> **源 / 产物分工**：本文件是**仓库内的认知协议（源）**——命令按仓库根相对路径写好（`tools/`、`engine/`、`truth/`），只在仓库内维护，不承诺脱离仓库独立运行。对外分发由 `node tools/build-skill.mjs` 从本源生成一份 self-contained skill 包（落 `dist/skill/deskrawl-damage-analyst/`），包内原样保留 `SKILL.md` + `tools/` + `engine/` + `truth/` + `knowledge/` 的相对目录结构、安装即用。**改口径只改源（本文件）后重跑生成脚本，不要手改产物副本**；这与 `dist/deskrawl-lab.html` 由 `build-standalone.mjs` 生成是同一条"生成物出库"原则。
+
 ## 一、数据分层（唯一真源）
 
 | 层 | 目录 / 文件 | 规则 |
