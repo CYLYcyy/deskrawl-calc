@@ -69,6 +69,13 @@ for (const line of sec.split('\n')) {
 }
 // §8.5.1 强化成功率：| 成功率 | 100% | 75% | 50% | 40% | 30% | 20% | 10% | 100% | 100% | 50% |
 // SO 序列 [1,1,1,1,0.75,0.5,0.4,0.3,0.2,0.1,1,1,0.5]，手册把 1-4 压成"100%"一格 + 5..13 共 10 格
+// §8.5：三张表已搬进 truth/progression.json 的 equipment 组，散文只许给指针（防「表删了但门禁静默零比对」）
+const s85 = doc.indexOf('## 8.5'), e85 = doc.indexOf('## 9.', s85);
+const sec85 = doc.slice(s85, e85);
+for (const id of ['EQ.UPGRADE.CHANCES', 'EQ.CUBE.RECIPES', 'EQ.SALVAGE.YIELDS', 'EQ.SOCKET.MATERIAL_AMOUNT']) {
+  if (!sec85.includes(id)) diffs.push('§8.5 必须点名 ' + id + '（明细在 truth/progression.json）');
+}
+checked++;
 const chances = equip.get('EQ.UPGRADE.CHANCES');
 const row = doc.match(/\|\s*成功率\s*\|\s*([^\n]+)/);
 if (row && chances) {
