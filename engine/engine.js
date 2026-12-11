@@ -952,18 +952,24 @@ window.Engine = (function () {
       parts.push({ ele: ab.extraElement.ele, pct: pctAtLevel({ pct: ab.extraElement.pct, perLevel: ab.extraElement.perLevel }, agg._cfg, ab.id) });
     }
     let per = 0;
+    let perRaw = 0;   // 截断前的乘区乘积和：给自洽性门禁做「乘区 = 总量」的精确对拍
     let zones = null;
     const partInfo = [];
     for (const p of parts) {
       const z = zoneSet(agg, ab, ctx, p.ele, p.pct);
-      const v = wd * (p.pct / 100) * z.attr * z.ele * z.crit * z.vs * z.type * z.ab * z.taken * (1 - z.mit);
+      const raw = wd * (p.pct / 100) * z.attr * z.ele * z.crit * z.vs * z.type * z.ab * z.taken * (1 - z.mit);
+      /* 取整与保底 1（claims A03，指令级）：DamageEffect.wl 0x4A5F71 是 cvttsd2si
+         （截断而非四舍五入），ApplyDamage 之后再保底 max(1,·)。
+         逐段各自取整：双元素是两次独立跳字，游戏里每段都单独截断。 */
+      const v = raw > 0 ? Math.max(1, Math.trunc(raw)) : 0;
       if (!zones) zones = z.list;
       // 每段独立跳字、独立元素乘区：把该段的完整乘区链随段返回，供 UI/CLI 逐段展示
       partInfo.push({ ele: p.ele, pct: p.pct, value: v, zones: z.list });
       per += v;
+      perRaw += raw;
     }
     const hits = resolveHits(ab);
-    return { total: per * hits, perHit: per, hits, zones, cc: zones ? 0 : 0, parts: partInfo };
+    return { total: per * hits, perHit: per, hits, rawTotal: perRaw * hits, zones, cc: zones ? 0 : 0, parts: partInfo };
   }
 
   function hitDamage(agg, ab, ctx, pctOverride) {

@@ -243,7 +243,10 @@ if (has('check')) {
   const z = r.zones;
   let acc = z ? z.zones[0].value : 0;
   if (z) z.zones.forEach((x, i) => { if (i) acc *= x.mult; });
-  const err = z ? Math.abs(acc * z.hits - z.total) / Math.max(1, z.total) : 0;
+  /* 用截断前的乘区乘积对拍：A03 的 cvttsd2si+保底 1 会让 total 与「乘区连乘」差 <1/段，
+     拿 total 比会让自洽性门禁把「正确的取整」判成「乘区接错」。 */
+  const rawTotal = z && z.rawTotal != null ? z.rawTotal : (z ? z.total : 0);
+  const err = z ? Math.abs(acc * z.hits - rawTotal) / Math.max(1, rawTotal) : 0;
   // 技能等级外推一致性：对每个有 perLevel 的技能，验证 11/20/50 级倍率严格按
   // pct + (N-10)*perLevel 线性增长且单调。防止 perLevel 漏跟版本（如横扫 2.5→3）再次漏检。
   let levelCheckError = 0;

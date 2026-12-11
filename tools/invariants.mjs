@@ -588,7 +588,8 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
       const z = list.find(x => x.id === 'crit');
       return z ? z.mult : NaN;
     };
-    const ratio = yes.hz.total / no.hz.total;
+    const rt = s => (s.hz.rawTotal != null ? s.hz.rawTotal : s.hz.total);
+    const ratio = rt(yes) / rt(no);
     const cm = critMult(yes) / critMult(no);
     ok('暴击倍率 == 乘区面板 crit 倍率', cm > 1 && Math.abs(ratio / cm - 1) <= 1e-9,
       `total ×${ratio.toFixed(4)} / 乘区 ×${cm.toFixed(4)}`);
@@ -743,8 +744,9 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
       skills: { basic: lit.id, strong: lit.id, special1: lit.id, special2: '' }
     });
     const o = { states: { vulnerable: 1 }, stacks: 6 };
-    const add = E.singleShot(Object.assign({}, cfg, { takenMode: 'additive' }), lit.id, o).hz.total;
-    const mul = E.singleShot(Object.assign({}, cfg, { takenMode: 'multiplicative' }), lit.id, o).hz.total;
+    const rt = s => (s.hz.rawTotal != null ? s.hz.rawTotal : s.hz.total);
+    const add = rt(E.singleShot(Object.assign({}, cfg, { takenMode: 'additive' }), lit.id, o));
+    const mul = rt(E.singleShot(Object.assign({}, cfg, { takenMode: 'multiplicative' }), lit.id, o));
     const ratio = mul / add;
     // 加算 1+0.3+0.6=1.9；相乘 1.3×1.6=2.08 → 比值 1.0947
     ok('takenMode 相乘/加算真的不同（不是死参数）', Math.abs(ratio - 2.08 / 1.9) < 1e-6,
