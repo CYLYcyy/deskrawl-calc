@@ -26,3 +26,6 @@ src/Desktop/**/obj/
 
 # 生成物出库：self-contained skill 包由 tools/build-skill.mjs 生成，禁止入库
 dist/skill/
+
+# 临时探针 / 反汇编中间产物 / 一次性审计脚本（见 AGENTS.md §8）
+.audit/
