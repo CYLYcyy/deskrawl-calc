@@ -81,6 +81,21 @@ for (const [area, n] of Object.entries(byArea)) {
   if (Number(cell) !== n) fail('§14.5 领域行 ' + area + ' 写 ' + cell + ' 条，json 实为 ' + n + ' 条');
 }
 
+
+// 01 §14：曾待对拍的 8 条已全部关闭，本节只许给指针（结论正文在 truth/claims.json）
+const s14 = md.indexOf('## 14.');
+const e14 = md.indexOf('## 14.5', s14);
+if (s14 < 0) fail('01 里找不到 §14');
+else {
+  const sec14 = md.slice(s14, e14 < 0 ? undefined : e14);
+  if (!sec14.includes('truth/claims.json')) fail('§14 必须指向 truth/claims.json（已关闭结论的机器定义）');
+  const closedIds = ['C05', 'A02', 'A03', 'R01', 'D03', 'A07', 'P03', 'M02'];
+  const back = sec14.split(/\r?\n/).filter((l) => {
+    const cells = l.split('|').map((c) => c.trim());
+    return cells[1] && closedIds.includes(cells[1]);
+  });
+  if (back.length) fail('§14 又在复制已关闭结论表（' + back.length + ' 行）：结论只能放 truth/claims.json');
+}
 if (fails.length) {
   console.error('FAIL 未决台账（' + fails.length + ' 处）');
   for (const f of fails) console.error('  - ' + f);
