@@ -570,12 +570,17 @@
    "id": "M02",
    "area": "仆从",
    "claim": "仆从被动是否计入面板主属性",
-   "ours": "引擎按「不重复计入」处理：仆从被动不叠进面板主属性",
-   "truth": "未验证：同一套装备带 / 不带仆从各看一次面板主属性，带 +5 缰绳再测一次",
-   "grade": "推断",
-   "status": "unverified",
-   "impact": "若仆从被动其实会叠进面板，带仆从的构筑会被低估一份主属性；不叠则当前算法正确。",
-   "how": "同一套装备，带仆从 / 不带仆从各看一次面板主属性；再用 +5 缰绳测一次。面板变了 = 进面板，没变 = 不进。",
+   "ours": "计入，且只计一次：主仆从被动按 Base + PerLevel×(L−1) 合并进玩家的同一条 stat 通道（南瓜王 L1 对受伤 +50、L2 +55），面板与伤害链看到的是同一个数",
+   "truth": "用户实机 2026-12-11 三张面板（同一角色换仆从）：浅滩娜迦 → 对受伤 156.4%；南瓜王 III → 206.4%；III+1 → 211.4%，增量恰为 +50 / +55，与真源 Base 0.5 / PerLevel 0.05 的 Base+PerLevel×(L−1) 逐位吻合",
+   "grade": "实测",
+   "status": "aligned",
+   "impact": "此前担心「带仆从会被低估一份」，实测与引擎一致；反过来若把仆从被动再单独加一次就是双计。",
+   "note": "同批截图附带两条：①仆从不能卸下（无取消召唤，只能换另一只上场）；②被动标题里的罗马数字（Damage to Injured III）是 SO Title 固定文本、不是档位，卡片 +N 是「额外等级 N」，有效等级 L = 1 + N。",
+   "how": "已闭环：m02835 / m02837 / m02839 三张面板；回归探针见 probe。",
+   "probe": {
+    "expr": "(()=>{const mk=lv=>E.aggregate({classKey:'monk',gear:{},element:'physical',primaryType:'intelligence',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{count:1},minionId:'pumpkin',minionLevel:5,minionSkillLevel:lv}).vs.injured;return [mk(1),mk(2)].join('/')})()",
+    "expect": "50/55"
+   },
    "affects": ["single", "period"],
    "short": "仆从被动",
    "site": "engine/engine.js 面板聚合"
