@@ -34,6 +34,7 @@ const STEPS = [
   // ---- L0：从外部证据仓重抽真源 ----
   { id: 'ingest:skill-cycles', stage: 'ingest', cmd: ['node', 'tools/build-skill-cycles.mjs'], writes: true,
     why: 'SO dump → truth/skill-cycles.json' },
+  { id: 'ingest:maps', stage: 'ingest', cmd: ['node', 'tools/build-maps.mjs'] },
   { id: 'ingest:progression', stage: 'ingest', cmd: ['node', 'tools/build-progression.mjs'], writes: true,
     why: 'SO dump → truth/progression.json' },
 
@@ -72,6 +73,8 @@ const STEPS = [
     why: '未决台账：truth/unresolved.json 自洽 + 01 §14.5 不复制条目' },
   { id: 'verify:skill-cycles', stage: 'verify', cmd: ['node', 'tools/check-skill-cycles.mjs'],
     why: '01 §3.5.2 周期表 ↔ SO 直出真源' },
+  { id: 'verify:maps', stage: 'verify', cmd: ['node', 'tools/check-maps.mjs'],
+    why: 'truth/maps.json 自洽 + 01 §12.5.1 只给口径（81 张图的机器定义在 truth/）' },
   { id: 'verify:progression', stage: 'verify', cmd: ['node', 'tools/check-progression.mjs'],
     why: '01 §12.5.2 / §8.5.1 ↔ SO 直出真源' },
   { id: 'verify:anchor', stage: 'verify', cmd: ['node', 'tools/anchor-e2e.mjs'],

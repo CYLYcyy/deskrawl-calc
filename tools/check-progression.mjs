@@ -20,19 +20,53 @@ const diffs = [];
 let checked = 0;
 const near = (a, b, tol = 0.0011) => Math.abs(a - b) <= tol;
 
-// §12.5.2 大秘境表：| `字段名` | 值 | 默认值 | 语义 |
+// §12.5.2 大秘境：散文只给口径，参数表在 truth/progression.json（SO 直出）
+// 三条断言：① 必须指 truth/progression.json ② 六个关键数逐位一致 ③ 若又长出参数表，逐行照旧校验（防退化）
 const s = doc.indexOf('### 12.5.2'), e = doc.indexOf('### 12.5.3');
 const sec = doc.slice(s, e);
+if (!sec.includes('truth/progression.json')) diffs.push('§12.5.2 必须指向 truth/progression.json（参数表已搬进真源）');
+const grab = (re) => { const m = sec.match(re); return m ? parseFloat(m[1].replace(/\*/g, '')) : null; };
+const keyNums = [
+  ['MythicBaseHP', /小怪基血\s*\*{0,2}([\d.]+)/],
+  ['MythicBaseDamage', /小怪基伤\s*\*{0,2}([\d.]+)/],
+  ['MythicBossBaseHP', /首领基血\s*\*{0,2}([\d.]+)/],
+  ['MythicBossBaseDamage', /首领基伤\s*\*{0,2}([\d.]+)/],
+  ['MythicBand1EndTier', /MythicBand1EndTier\s*=\s*([\d.]+)/],
+];
+for (const [field, re] of keyNums) {
+  const v = grab(re);
+  if (v === null) { diffs.push(`${field}: §12.5.2 里找不到这个数（口径被删或改写）`); continue; }
+  const tt = mythic.get(field);
+  if (tt == null) { diffs.push(`${field}: truth 无此字段`); continue; }
+  checked++;
+  if (!near(v, tt)) diffs.push(`${field}: 手册 ${v} ≠ truth ${tt}`);
+}
+const b1 = sec.match(/Band1 生命\s*([\d.]+)\/层、伤害\s*([\d.]+)\/层/);
+const b2 = sec.match(/Band2 是\s*([\d.]+)\s*\/\s*([\d.]+)/);
+if (!b1) diffs.push('§12.5.2 缺「Band1 生命 x/层、伤害 y/层」口径');
+if (!b2) diffs.push('§12.5.2 缺「Band2 是 x / y」口径');
+if (b1 && b2) {
+  const pairs = [
+    ['MythicBand1HealthMultiplierPerTier', parseFloat(b1[1])],
+    ['MythicBand1DamageMultiplierPerTier', parseFloat(b1[2])],
+    ['MythicBand2HealthMultiplierPerTier', parseFloat(b2[1])],
+    ['MythicBand2DamageMultiplierPerTier', parseFloat(b2[2])],
+  ];
+  for (const [field, v] of pairs) {
+    const tt = mythic.get(field);
+    checked++;
+    if (tt == null || !near(v, tt)) diffs.push(`${field}: 手册 ${v} ≠ truth ${tt}`);
+  }
+}
 for (const line of sec.split('\n')) {
   const m = line.match(/^\|\s*`(Mythic\w+)`\s*\|\s*\*{0,2}([\d.]+)\*{0,2}\s*\|/);
   if (!m) continue;
   const [, field, raw] = m;
-  const t = mythic.get(field);
-  if (t == null) { diffs.push(`${field}: 手册有、truth 无`); continue; }
+  const tt = mythic.get(field);
+  if (tt == null) { diffs.push(`${field}: 手册有、truth 无`); continue; }
   checked++;
-  if (!near(parseFloat(raw), t)) diffs.push(`${field}: 手册 ${raw} ≠ truth ${t}`);
+  if (!near(parseFloat(raw), tt)) diffs.push(`${field}: 手册 ${raw} ≠ truth ${tt}`);
 }
-
 // §8.5.1 强化成功率：| 成功率 | 100% | 75% | 50% | 40% | 30% | 20% | 10% | 100% | 100% | 50% |
 // SO 序列 [1,1,1,1,0.75,0.5,0.4,0.3,0.2,0.1,1,1,0.5]，手册把 1-4 压成"100%"一格 + 5..13 共 10 格
 const chances = equip.get('EQ.UPGRADE.CHANCES');

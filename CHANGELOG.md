@@ -1,5 +1,13 @@
 # Changelog
 
+## 未发布 — 01 三节瘦身 + 地图搬进 truth（§3.6.6 / §12.5）
+
+- `truth/maps.json`（新）：81 张图 / 10 章 / Demo 可玩 31 张（锁 49、不可用 2），由 `tools/build-maps.mjs` 从 `MapData.json` 直出；`verify:maps` 守自洽并禁止 §12.5.1 再复制档位表与章节表。章节分组是脚本内 `MAP_GROUPS` 唯一人工输入。
+- 01 §12.5.1 从 50 行压到 32 行（删 5 行分层表、6 行 MapType 表、70 行章节明细），§12.5.2 的 16 行 `MythicDungeon` 参数表改指 `truth/progression.json` 的 `mythic` 组，只留六个影响算数的数。
+- 01 §3.6.6 九条旧争议压成单行结论（结论 + 方法名/RVA，不写推导）；§2.1 属性全表已改为 9 条链路摘要（见上一版）。01 行数 1353 → 1225。
+- 修 `check-progression.mjs` 的**静默零比对**：参数表删掉后它仍 exit 0；改为「指针 + 六个关键数逐位对拍」，并给三个新门禁都加了自咬测试（删掉被守对象必须变红）。
+- AI 执行版新增 **C58**（地图机器定义在 truth/maps.json），自检改 C1–C58。
+
 ## 未发布 — 属性全表搬进 truth（§2.1 瘦身）
 
 - 新增 `truth/stat-registry.json`：`StatType` 67 项（0–66 连续）的唯一机器定义，每项带中文名、所属链路、证据等级；由 `.audit/gen-stat-registry.cjs` 从 `dump.cs:376485` + SO dump 生成，内置断言（无缺号/无重复/无越界）。
