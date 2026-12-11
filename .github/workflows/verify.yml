@@ -170,3 +170,9 @@ jobs:
         # ability-pct.mjs 把 data.js 各职业 pct 逐条比对。此前只能手动跑，未进 CI，
         # 出现「改了 data.js 技能倍率却没同步真源」时无人把关。冲突 exit 1。
         run: node tools/ability-pct.mjs --check
+
+      - name: 03 手册口径防复发（流动数值与已证伪口径不得写回）
+        # U12 事故：03 手册写死 dps 150371 与"暴伤总值−100%"，CI 全绿却在文档层长期存活。
+        # 根因是文档层无门禁 + 数值双写。本步断言 03 不含断言性错误值/流动数字；
+        # 否定语境（"150371 是错误值""禁止用暴伤总值−100%"）放行。冲突 exit 1。
+        run: node tools/check-handbook.mjs
