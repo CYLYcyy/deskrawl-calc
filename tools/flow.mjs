@@ -77,6 +77,8 @@ const STEPS = [
     why: '未决台账：truth/unresolved.json 自洽 + 01 §14.5 不复制条目' },
   { id: 'verify:skill-cycles', stage: 'verify', cmd: ['node', 'tools/check-skill-cycles.mjs'],
     why: '01 §3.5.2 周期表 ↔ SO 直出真源' },
+  { id: 'verify:structure', stage: 'verify', cmd: ['node', 'tools/check-repo-structure.mjs'],
+    why: '结构自洽：每个脚本都有入口、truth 无孤儿、无构建残留入库、CI 调 flow' },
   { id: 'verify:status-effects', stage: 'verify', cmd: ['node', 'tools/check-status-effects.mjs'],
     why: 'truth/status-effects.json 自洽 + 01 §3.6.3–3.6.5 只给口径（护盾/免疫/控制的机器定义在 truth/）' },
   { id: 'verify:maps', stage: 'verify', cmd: ['node', 'tools/check-maps.mjs'],
