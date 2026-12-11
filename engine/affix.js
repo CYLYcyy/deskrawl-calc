@@ -239,7 +239,7 @@ const BASE_SLOTS = {
 };
 const BASE_LABEL = { damage: '武器伤害', speed: '武器速度', armor: '护甲' };
 
-/* 仆从装备（真源 ItemData：RareMinionGear1–3 / LegendaryMinionGear1）
+/* 仆从装备（真源 ItemData：RareMinionGear1–3 / LegendaryMinionGear1；游戏内 5 档稀有度见 01 §11.3）
    - 独立单槽，不分部位；
    - **没有主词条**：所有词条同权，从合并池随机（无主/副之分，仅用于计算平伤/回复之类的落桶）；
    - 只有稀有 / 传奇两档；传奇 3 条（用户游戏内实测），稀有 2 条（按档位推算，待实测）。

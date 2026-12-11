@@ -549,7 +549,9 @@ window.DESKRAWL_DATA = (function () {
          解锁判定一律用训练星级 trainLv，禁止用 eff（含缰绳）判定。 */
       reinsNoUnlock: true,
       /* 仆从装备是独立单槽：不分部位、没有主/副词条之分，词条从合并池随机。
-         真源 ItemData 只有 RareMinionGear1–3 与 LegendaryMinionGear1，即只有稀有/传奇两档。
+         游戏里稀有度 5 档（普通/稀有/传奇/远古传奇/黑雾，用户 2026-12-11 实机）；SO 侧 ItemData 只有
+  RareMinionGear1–3 与 LegendaryMinionGear1 四件资产（rarity 2/3）——远古传奇是实例上的 IsAncient
+  布尔，黑雾是未显现态（BlackMistReveal*），都不是新的 rarity 值。词条数按 rarity：稀有 2 / 传奇 3。
          传奇 3 条为用户游戏内实测；稀有 2 条按档位推算（待实测）。 */
       gear: {
         single: true,
