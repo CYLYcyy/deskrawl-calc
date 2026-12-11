@@ -105,7 +105,7 @@ L2  web/ → dist/deskrawl-lab.html 单文件
 ## 7. 工作流命令（唯一入口）
 
 ```bash
-node tools/flow.mjs verify   # 改完代码必跑：10 项只读门禁，约 1.2s
+node tools/flow.mjs verify   # 改完代码必跑：全量只读门禁（数量以输出为准，约 1.3s）
 node tools/flow.mjs build    # engine/ 或 truth/ 改动后重建 knowledge/ 与 dist/
 node tools/flow.mjs ingest   # 逆向仓更新后从 SO dump 重抽 truth/（需 Deskrawl-Reverse）
 node tools/flow.mjs ship     # 提交前：build + verify + 生成物与 HEAD 逐字节比对
