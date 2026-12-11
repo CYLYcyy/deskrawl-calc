@@ -929,6 +929,24 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
     Math.abs(war.on - war.off) < 1e-9, `warrior ${Math.round(war.on)} vs ${Math.round(war.off)}`);
 }
 
+/* ---------- 25. 条件伤池（G13）：Stat40 与 29/30/31/32/43/45/46/58/63 同池加算、base 0、无上限 ----------
+   真源：Character.bpv 0x698080 初值 1.0，40 是第 10 个加项（0x18069859F edx=0x28 → 0x1806985C7 addsd）；
+   base 0.0（Character.boi 0x696A20 只覆盖 3–14/22）；cap +∞（bj.bad 0x4B81C0）。 */
+{
+  const vs = (bonus, states) => {
+    const cfg = Object.assign(base(), { states: states, gear: Object.assign({}, E.BASE_GEAR, { vsBonus: bonus }) });
+    const shot = E.singleShot(cfg, c0.basics[0].id);
+    const zone = shot.hz.zones.find((z) => z.id === 'vs');
+    return zone ? zone.mult : null;
+  };
+  const zero = vs({}, { vulnerable: 1 });
+  const big = vs({ vulnerable: 500 }, { vulnerable: 1 });
+  const sum = vs({ elite: 50, vulnerable: 500 }, { vulnerable: 1 });
+  ok('条件伤池：只有易伤状态、没有对应词条时 vs 段 = 1（Stat40 base 是 0）', zero === 1 || Math.abs(zero - 1) < 1e-9, 'vs = ' + zero);
+  ok('条件伤池：对易伤 500% 不被截断（Stat40 无上限）', Math.abs(big - 6) < 1e-9, 'vs = ' + big);
+  ok('条件伤池：40 与精英伤同池加算（+500% 与 +50% → ×6.5，不是 ×9）', Math.abs(sum - 6.5) < 1e-9, 'vs = ' + sum);
+}
+
 /* ---------- 输出 ---------- */
 const fail = P.filter(x => !x.pass);
 P.forEach(x => console.log((x.pass ? '  ok  ' : '  FAIL') + ' ' + x.name + (x.detail ? '  · ' + x.detail : '')));

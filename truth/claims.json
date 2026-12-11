@@ -15,7 +15,17 @@
       "unverified"
     ],
     "lastReview": "2026-12-10",
-    "updated": "2026-12-10"
+    "updated": "2026-12-12",
+    "l1": {
+      "note": "L1 对齐状态：每条 claim 必须说明引擎怎么对待它。computed=参与计算（必须有 probe 或 verifiedBy）；ledger=数量/参与度台账；structural=架构断言；inert=机制存在但当前数据下恒为 1。由 tools/check-claims-l1.mjs 守。",
+      "values": [
+        "computed",
+        "ledger",
+        "structural",
+        "inert"
+      ],
+      "updated": "2026-12-12"
+    }
   },
   "claims": [
     {
@@ -30,7 +40,8 @@
         "expr": "D.MECHANICS.zones.order.join('>')",
         "expect": "base>ability>attr>element>crit>vs>type>abilityMod>taken>mitigation"
       },
-      "site": "engine/engine.js hitZones()"
+      "site": "engine/engine.js hitZones()",
+      "l1": "computed"
     },
     {
       "id": "Z02",
@@ -44,7 +55,8 @@
         "expr": "D.MECHANICS.zones.allDamage",
         "expect": "additive"
       },
-      "site": "engine/engine.js eleMultOf()"
+      "site": "engine/engine.js eleMultOf()",
+      "l1": "computed"
     },
     {
       "id": "Z03",
@@ -58,7 +70,8 @@
         "expr": "D.MECHANICS.zones.type",
         "expect": "separate"
       },
-      "site": "engine/engine.js zoneSet() 的 type 段"
+      "site": "engine/engine.js zoneSet() 的 type 段",
+      "l1": "computed"
     },
     {
       "id": "C01",
@@ -73,7 +86,8 @@
         "expect": 7.16,
         "tol": 1e-9
       },
-      "site": "engine/engine.js attrOf()"
+      "site": "engine/engine.js attrOf()",
+      "l1": "computed"
     },
     {
       "id": "C02",
@@ -91,7 +105,8 @@
         "note": "裸装暴伤 150%（stat5=1.5）→ 暴击 1+1.5 = 2.5 倍；2026-12-02 的 1.5 读数为误判，已撤销"
       },
       "site": "engine/engine.js BASE_GEAR.cd / engine/engine.js hitZones() 暴击段",
-      "note": "2026-12-11 复测定案：面板值是裸加成，1 + cd/100 才是倍率。2026-12-02 用「面板 150% → 打 1.5 倍」推翻了正确实现，属误判，现改回并按实测留痕。"
+      "note": "2026-12-11 复测定案：面板值是裸加成，1 + cd/100 才是倍率。2026-12-02 用「面板 150% → 打 1.5 倍」推翻了正确实现，属误判，现改回并按实测留痕。",
+      "l1": "computed"
     },
     {
       "id": "C03",
@@ -105,7 +120,8 @@
         "expr": "D.MECHANICS.caps.cc",
         "expect": 85
       },
-      "site": "engine/engine.js critChance() + engine/data.js MECHANICS.caps.cc"
+      "site": "engine/engine.js critChance() + engine/data.js MECHANICS.caps.cc",
+      "l1": "computed"
     },
     {
       "id": "C04",
@@ -119,7 +135,8 @@
         "expr": "D.MECHANICS.caps.cdr + '/' + D.MECHANICS.caps.dr + '/' + D.MECHANICS.caps.costRed + '/' + D.MECHANICS.caps.dodge",
         "expect": "80/90/85/85"
       },
-      "site": "engine/data.js MECHANICS.caps"
+      "site": "engine/data.js MECHANICS.caps",
+      "l1": "computed"
     },
     {
       "id": "C05",
@@ -141,7 +158,8 @@
         "expr": "(()=>{const mk=(g,en)=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},g||{}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:en||{},takenMode:'multiplicative'});\n    const a=E.singleShot(mk({},{}),'w_val',{states:{},critHit:1}).hz.total;\n    const b=E.singleShot(mk({},{critDR:0.2}),'w_val',{states:{},critHit:1}).hz.total;\n    return (b/a).toFixed(3)})()",
         "expect": "0.880",
         "tol": 0.001
-      }
+      },
+      "l1": "computed"
     },
     {
       "id": "V01",
@@ -155,7 +173,8 @@
         "expr": "D.MECHANICS.status.vulnerable.taken",
         "expect": 30
       },
-      "site": "engine/engine.js takenMultiplier() + zoneSet() 的 taken 段"
+      "site": "engine/engine.js takenMultiplier() + zoneSet() 的 taken 段",
+      "l1": "computed"
     },
     {
       "id": "V02",
@@ -169,7 +188,8 @@
         "expr": "D.MECHANICS.status.vulnerable.dur",
         "expect": 3
       },
-      "site": "engine/data.js MECHANICS.status.vulnerable.dur"
+      "site": "engine/data.js MECHANICS.status.vulnerable.dur",
+      "l1": "computed"
     },
     {
       "id": "V03",
@@ -183,7 +203,8 @@
         "expr": "D.MECHANICS.zones.taken",
         "expect": "multiplicative"
       },
-      "site": "engine/engine.js takenMultiplier()"
+      "site": "engine/engine.js takenMultiplier()",
+      "l1": "computed"
     },
     {
       "id": "E01",
@@ -198,7 +219,8 @@
         "expect": "10/10"
       },
       "note": "层内线性加算（1+0.10×层数），不是 1.1^层数；跨通道与易伤相乘。用户 2026-12-02 确认采信真源，旧 5%/6.6% 推断已删除。",
-      "site": "engine/data.js MECHANICS.status.electrostatic + engine/engine.js takenMultiplier()"
+      "site": "engine/data.js MECHANICS.status.electrostatic + engine/engine.js takenMultiplier()",
+      "l1": "computed"
     },
     {
       "id": "B01",
@@ -216,7 +238,8 @@
       "site": {
         "file": "engine/data.js",
         "symbol": "perStackCD"
-      }
+      },
+      "l1": "computed"
     },
     {
       "id": "A01",
@@ -230,7 +253,8 @@
         "expr": "D.MECHANICS.playerLevel",
         "expect": 70
       },
-      "site": "engine/engine.js mitigation()"
+      "site": "engine/engine.js mitigation()",
+      "l1": "computed"
     },
     {
       "id": "A02",
@@ -251,7 +275,9 @@
       "probe": {
         "expr": "(()=>{const mk=(g,en)=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},g||{}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:en||{},takenMode:'multiplicative'});\n    const base=E.singleShot(mk({},{}),'w_val',{states:{}}).hz.total;\n    const dr=E.singleShot(mk({takenDR:0.5},{}),'w_val',{states:{}}).hz.total;\n    const agg=E.aggregate(mk({takenDR:0.5},{}));\n    return (dr/base).toFixed(4)+' / takenDR='+agg.takenDR})()",
         "expect": "1.0000 / takenDR=0"
-      }
+      },
+      "l1": "inert",
+      "l1Note": "机制真实存在，但当前数据下恒等于 1：敌人没有元素/全局减伤字段（A07、C05 已定论），引擎不建模这三层，所以它不影响任何输出数字"
     },
     {
       "id": "A03",
@@ -272,7 +298,8 @@
       "probe": {
         "expr": "(()=>{const mk=(g,en)=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},g||{}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:en||{},takenMode:'multiplicative'});\n    const t=E.singleShot(mk({},{}),'w_cleave',{states:{}}).hz.total;\n    return (t%1!==0)?'未截断':'已截断'})()",
         "expect": "已截断"
-      }
+      },
+      "l1": "computed"
     },
     {
       "id": "R01",
@@ -294,7 +321,8 @@
         "expect": "0.9/1.1"
       },
       "note": "计算器给的是中值（期望）——这是对的，但不能指望和单次飘字逐位相等。±10% 能解释绝大多数「差一点」的报数。要不要在界面显示区间，是个产品选择。",
-      "site": "engine/engine.js hitZones()（无随机项）"
+      "site": "engine/engine.js hitZones()（无随机项）",
+      "l1": "computed"
     },
     {
       "id": "D01",
@@ -308,7 +336,8 @@
         "expr": "D.CLASSES.hunter.basics.find(x => x.id === 'h_poison').dot.canCrit",
         "expect": false
       },
-      "site": "engine/engine.js dotTick() 的 canCrit 分支"
+      "site": "engine/engine.js dotTick() 的 canCrit 分支",
+      "l1": "computed"
     },
     {
       "id": "D02",
@@ -324,7 +353,8 @@
         "expr": "(()=>{const mk=(o)=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},o||{}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});\n  const ctx={enemyLevel:70,attackerLevel:70,critDR:0};ctx._state=E.makeStateView({},{mode:'instant',states:{},confirmed:true});\n  const dot={pct:250,dur:5,ele:'physical',canCrit:false};\n    const a=E.dotTick(E.aggregate(mk({dot:100,eleBonus:{physical:100}})),dot,ctx);\n    const b=E.dotTick(E.aggregate(mk({})),dot,ctx);\n    return (a/b).toFixed(3)})()",
         "expect": "3.000",
         "note": "dot 池 100% + 物理元素 100% → 1+(1+1)=3；若按相乘会是 4.000"
-      }
+      },
+      "l1": "computed"
     },
     {
       "id": "D03",
@@ -346,7 +376,8 @@
         "expr": "(()=>{const mk=(o)=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},o||{}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});\n  const ctx={enemyLevel:70,attackerLevel:70,critDR:0};ctx._state=E.makeStateView({},{mode:'instant',states:{},confirmed:true});\n  const dot={pct:250,dur:5,ele:'physical',canCrit:false};\n    const g=E.aggregate(mk({}));\n    return (E.dotTick(g,Object.assign({},dot,{stacks:3}),ctx)/E.dotTick(g,Object.assign({},dot,{stacks:1}),ctx)).toFixed(3)})()",
         "expect": "3.000",
         "note": "stacks 是线性相乘；稳态层数 = min(MaxStacks, 施放频率×持续) 仍未建模（这条只锁住「叠上去怎么算」）"
-      }
+      },
+      "l1": "computed"
     },
     {
       "id": "D04",
@@ -361,7 +392,8 @@
         "expect": "300/300/300"
       },
       "note": "HunterPoison 66367：每跳 1.0 倍武器伤害、持续 6 秒、每 2 秒一跳（共 3 跳 = 300%），Chance 0.20+0.01/级、Stacks 1/2/3。",
-      "site": "engine/data.js CLASSES[].specials/strongs 的 dot 字段"
+      "site": "engine/data.js CLASSES[].specials/strongs 的 dot 字段",
+      "l1": "computed"
     },
     {
       "id": "S01",
@@ -375,7 +407,8 @@
         "expr": "D.CLASSES.sorcerer.strongs.find(x => x.id === 's_storm').pct",
         "expect": 217
       },
-      "site": "engine/data.js CLASSES.sorcerer.strongs s_storm.pct"
+      "site": "engine/data.js CLASSES.sorcerer.strongs s_storm.pct",
+      "l1": "computed"
     },
     {
       "id": "S02",
@@ -390,7 +423,8 @@
       "probe": {
         "expr": "(()=>{const mk=(o)=>({classKey:'sorcerer',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},o||{}),element:'lightning',primaryType:'intelligence',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});\n    const r=(id)=>{const a=E.singleShot(mk({eleBonus:{lightning:100},all:100}),id,{states:{}}).hz.total;const b=E.singleShot(mk({eleBonus:{lightning:100},all:0}),id,{states:{}}).hz.total;return (a/b).toFixed(3)};\n    return [r('s_storm'),r('s_electro')].join(' / ')})()",
         "expect": "1.500 / 1.500"
-      }
+      },
+      "l1": "computed"
     },
     {
       "id": "S03",
@@ -409,7 +443,8 @@
         "expr": "D.CLASSES.hunter.basics[0].pct",
         "expect": 132,
         "note": "毒液射击：真源 131.5% 取整 132%"
-      }
+      },
+      "l1": "computed"
     },
     {
       "id": "S04",
@@ -427,7 +462,8 @@
       "probe": {
         "expr": "D.CLASSES.sorcerer.basics.map(b=>b.id.replace('s_','')+':'+b.pct).join(',')",
         "expect": "fireball:102,ice:170,electro:92,flamelight:88"
-      }
+      },
+      "l1": "computed"
     },
     {
       "id": "S05",
@@ -441,7 +477,8 @@
         "expr": "D.CLASSES.sorcerer.strongs.find(x => x.id === 's_storm').hits",
         "expect": 3
       },
-      "site": "engine/engine.js resolveHits() + hitZones()"
+      "site": "engine/engine.js resolveHits() + hitZones()",
+      "l1": "computed"
     },
     {
       "id": "G01",
@@ -463,7 +500,9 @@
       "probe": {
         "expr": "(()=>{\n    const n=(D.LEGENDARIES||[]).length;\n    const fx=(D.LEGENDARIES||[]).filter(l=>l.fx&&Object.keys(l.fx).length).length;\n    return [n,fx].join(' / ')})()",
         "expect": "75 / 54"
-      }
+      },
+      "l1": "ledger",
+      "l1Note": "台账级断言：数量与参与度由 coverage.mjs / ability-pct.mjs 守，不参与单次伤害计算"
     },
     {
       "id": "G02",
@@ -477,7 +516,9 @@
       "probe": {
         "expr": "[(R.RUNES||[]).length,(R.SETS||[]).length].join(' / ')",
         "expect": "241 / 20"
-      }
+      },
+      "l1": "ledger",
+      "l1Note": "台账级断言：数量与参与度由 coverage.mjs / ability-pct.mjs 守，不参与单次伤害计算"
     },
     {
       "id": "G03",
@@ -491,7 +532,9 @@
       "probe": {
         "expr": "(()=>{\n    const ks=['warrior','sorcerer','hunter','monk'];\n    const tiers=ks.map(k=>D.CLASSES[k].talents.length).join(',');\n    const nodes=ks.map(k=>D.CLASSES[k].talents.reduce((n,r)=>n+r.items.length,0)).join(',');\n    return tiers+' / '+nodes})()",
         "expect": "9,9,9,9 / 40,41,40,41"
-      }
+      },
+      "l1": "ledger",
+      "l1Note": "台账级断言：数量与参与度由 coverage.mjs / ability-pct.mjs 守，不参与单次伤害计算"
     },
     {
       "id": "E02",
@@ -506,7 +549,8 @@
         "expect": 3,
         "tol": 1e-9
       },
-      "site": "engine/data.js ENEMIES.elite"
+      "site": "engine/data.js ENEMIES.elite",
+      "l1": "computed"
     },
     {
       "id": "E03",
@@ -525,7 +569,8 @@
       "site": {
         "file": "engine/data.js",
         "symbol": "world_leviathan"
-      }
+      },
+      "l1": "computed"
     },
     {
       "id": "E04",
@@ -539,7 +584,8 @@
         "expr": "D.ENEMIES.find(x => x.id === 'rift').hp",
         "expect": 15994800
       },
-      "site": "engine/data.js ENEMIES.rift"
+      "site": "engine/data.js ENEMIES.rift",
+      "l1": "computed"
     },
     {
       "id": "P01",
@@ -553,7 +599,8 @@
         "expr": "D.CONSUMABLES.length",
         "expect": 14
       },
-      "site": "engine/data.js CONSUMABLES + engine/engine.js consumablesToMods()"
+      "site": "engine/data.js CONSUMABLES + engine/engine.js consumablesToMods()",
+      "l1": "computed"
     },
     {
       "id": "P02",
@@ -567,7 +614,8 @@
         "expr": "D.CONSUMABLES.find(x => x.id === 'ench_hunt').stats['vs.elite']",
         "expect": 70
       },
-      "site": "engine/data.js CONSUMABLES（狩猎 → Stat 32）"
+      "site": "engine/data.js CONSUMABLES（狩猎 → Stat 32）",
+      "l1": "computed"
     },
     {
       "id": "M01",
@@ -578,7 +626,9 @@
       "grade": "推断",
       "status": "aligned",
       "note": "闭环证据：desktop/DeskrawlLab.App/Views/RunesView.xaml.cs 的 StatLine 只做排版，数值来自 RuneDeltaDto；`TalentView` 的边际收益同样是「改一点再算一次」的差值，不是公式。",
-      "site": "desktop/DeskrawlLab.App/Views/RunesView.xaml.cs StatLine（已改为读引擎）"
+      "site": "desktop/DeskrawlLab.App/Views/RunesView.xaml.cs StatLine（已改为读引擎）",
+      "l1": "structural",
+      "l1Note": "架构断言：桌面端只经 bridge 调引擎，由 CI 的 WPF 接线静态校验守，本身不产生数字"
     },
     {
       "id": "M02",
@@ -600,7 +650,8 @@
         "period"
       ],
       "short": "仆从被动",
-      "site": "engine/engine.js 面板聚合"
+      "site": "engine/engine.js 面板聚合",
+      "l1": "computed"
     },
     {
       "id": "Z04",
@@ -615,7 +666,8 @@
         "expect": "44/0"
       },
       "note": "这条防的是「新增技能忘写 perLevel → 加点不涨伤害」这类静默退化。每级具体增量未逐条对真源。",
-      "site": "engine/data.js CLASSES[].basics/strongs/specials 的 perLevel"
+      "site": "engine/data.js CLASSES[].basics/strongs/specials 的 perLevel",
+      "l1": "computed"
     },
     {
       "id": "W01",
@@ -630,7 +682,8 @@
         "expect": "200/200/268"
       },
       "note": "三态是从「刷新归零」那次事故倒推出来的工程约束，游戏里是否真有「未填」状态无真源。",
-      "site": "engine/engine.js resolveGear() + wdOf() + engine/engine.js BASE_GEAR.weaponDamage"
+      "site": "engine/engine.js resolveGear() + wdOf() + engine/engine.js BASE_GEAR.weaponDamage",
+      "l1": "computed"
     },
     {
       "id": "C06",
@@ -644,7 +697,8 @@
         "expr": "['warrior','sorcerer','hunter','monk'].map(k=>D.CLASSES[k].stat).join(',')",
         "expect": "str,int,dex,dex"
       },
-      "site": "engine/engine.js attrOf()"
+      "site": "engine/engine.js attrOf()",
+      "l1": "computed"
     },
     {
       "id": "R02",
@@ -658,7 +712,8 @@
         "expr": "(()=>{const mk=x=>E.aggregate(Object.assign({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{}},x));const a=mk({}),b=mk({setId:'molten_might',setCount:6});return ['cc','cd','as','all'].map(k=>a[k]===b[k]?'1':'0').join('')})()",
         "expect": "1111"
       },
-      "site": "engine/runes.js applyRuneSets()"
+      "site": "engine/runes.js applyRuneSets()",
+      "l1": "computed"
     },
     {
       "id": "T01",
@@ -672,7 +727,9 @@
         "expr": "['warrior','sorcerer','hunter','monk'].map(k=>{const t=D.CLASSES[k].talents;return t.length+'/'+t.reduce((a,x)=>a+x.items.length,0)}).join(',')",
         "expect": "9/40,9/41,9/40,9/41"
       },
-      "site": "engine/data.js CLASSES[].talents"
+      "site": "engine/data.js CLASSES[].talents",
+      "l1": "ledger",
+      "l1Note": "台账级断言：数量与参与度由 coverage.mjs / ability-pct.mjs 守，不参与单次伤害计算"
     },
     {
       "id": "T02",
@@ -687,7 +744,9 @@
         "expect": "0/162"
       },
       "note": "这条防的是「加了新天赋忘了写 def，于是静默不生效」——bad 必须恒为 0。",
-      "site": "engine/data.js CLASSES[].talents 的 def 标记"
+      "site": "engine/data.js CLASSES[].talents 的 def 标记",
+      "l1": "computed",
+      "verifiedBy": "tools/coverage.mjs"
     },
     {
       "id": "G04",
@@ -701,7 +760,9 @@
         "expr": "(()=>{const ks=['warrior','sorcerer','hunter','monk'];let n=0,d=0;ks.forEach(k=>{const x=D.CLASSES[k];const all=[].concat(x.basics,x.strongs,x.specials);n+=all.length;d+=all.filter(s=>(s.pct||0)>0).length});return n+'/'+d})()",
         "expect": "56/44"
       },
-      "site": "engine/data.js CLASSES"
+      "site": "engine/data.js CLASSES",
+      "l1": "ledger",
+      "l1Note": "台账级断言：数量与参与度由 coverage.mjs / ability-pct.mjs 守，不参与单次伤害计算"
     },
     {
       "id": "G05",
@@ -715,7 +776,9 @@
         "expr": "R.RUNES.length + \"/\" + R.SETS.length",
         "expect": "241/20"
       },
-      "site": "engine/runes.js RUNES / SETS"
+      "site": "engine/runes.js RUNES / SETS",
+      "l1": "ledger",
+      "l1Note": "台账级断言：数量与参与度由 coverage.mjs / ability-pct.mjs 守，不参与单次伤害计算"
     },
     {
       "id": "G06",
@@ -729,7 +792,9 @@
         "expr": "(()=>{const e=D.CONSUMABLES.filter(x=>x.kind==='enchant'),p=D.CONSUMABLES.filter(x=>x.kind==='potion');return [D.CONSUMABLES.length,e.length,p.length,e.every(x=>x.dur===172800),p.every(x=>x.dur===3600)].join('/')})()",
         "expect": "14/3/11/true/true"
       },
-      "site": "engine/data.js CONSUMABLES"
+      "site": "engine/data.js CONSUMABLES",
+      "l1": "ledger",
+      "l1Note": "台账级断言：数量与参与度由 coverage.mjs / ability-pct.mjs 守，不参与单次伤害计算"
     },
     {
       "id": "G07",
@@ -743,7 +808,9 @@
         "expr": "D.LEGENDARIES.length",
         "expect": "75"
       },
-      "site": "engine/data.js LEGENDARIES"
+      "site": "engine/data.js LEGENDARIES",
+      "l1": "ledger",
+      "l1Note": "台账级断言：数量与参与度由 coverage.mjs / ability-pct.mjs 守，不参与单次伤害计算"
     },
     {
       "id": "G08",
@@ -757,7 +824,9 @@
         "expr": "Object.keys(D.ENEMIES).length",
         "expect": "6"
       },
-      "site": "engine/data.js ENEMIES"
+      "site": "engine/data.js ENEMIES",
+      "l1": "ledger",
+      "l1Note": "台账级断言：数量与参与度由 coverage.mjs / ability-pct.mjs 守，不参与单次伤害计算"
     },
     {
       "id": "A04",
@@ -771,7 +840,8 @@
         "expr": "[D.MECHANICS.caps.cc,D.MECHANICS.caps.cdr,D.MECHANICS.caps.dr,D.MECHANICS.caps.costRed,D.MECHANICS.caps.dodge].join('/')",
         "expect": "85/80/90/85/85"
       },
-      "site": "engine/data.js MECHANICS.caps"
+      "site": "engine/data.js MECHANICS.caps",
+      "l1": "computed"
     },
     {
       "id": "Z05",
@@ -785,7 +855,8 @@
         "expr": "(()=>{const mk=()=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});const a=E.singleShot(mk(),'w_whirl',{states:{vulnerable:0}}).hz.total;const c=mk();c.enemy={count:5};const b=E.singleShot(c,'w_whirl',{states:{vulnerable:0}}).hz.total;return Math.abs(a-b)<1e-9?'1':'0'})()",
         "expect": "1"
       },
-      "site": "engine/engine.js hitZones()（total 与目标数无关）"
+      "site": "engine/engine.js hitZones()（total 与目标数无关）",
+      "l1": "computed"
     },
     {
       "id": "Z06",
@@ -799,7 +870,8 @@
         "expr": "(()=>{const mk=()=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});const r=E.singleShot(mk(),'w_whirl',{states:{vulnerable:0}}).hz;return Math.abs(r.total-r.perHit*r.hits)<1e-6?'1':'0'})()",
         "expect": "1"
       },
-      "site": "engine/engine.js hitZones() 的 hits/perHit/total"
+      "site": "engine/engine.js hitZones() 的 hits/perHit/total",
+      "l1": "computed"
     },
     {
       "id": "S07",
@@ -814,7 +886,8 @@
         "expect": "11"
       },
       "note": "把等级写进 cfg.skills 会被静默忽略（本探针就是在防这个）。",
-      "site": "engine/engine.js pctAtLevel()"
+      "site": "engine/engine.js pctAtLevel()",
+      "l1": "computed"
     },
     {
       "id": "Z07",
@@ -828,7 +901,8 @@
         "expr": "(()=>{const mk=()=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1}),element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});const a=E.singleShot(mk(),'w_val',{states:{vulnerable:0}}).hz.total;const b=E.singleShot(mk(),'w_val',{states:{vulnerable:1}}).hz.total;return (b/a).toFixed(3)})()",
         "expect": "1.300"
       },
-      "site": "engine/engine.js takenMultiplier()"
+      "site": "engine/engine.js takenMultiplier()",
+      "l1": "computed"
     },
     {
       "id": "G09",
@@ -842,7 +916,9 @@
         "expr": "D.MINIONS.length + '/' + D.GEMS.GRADES.length",
         "expect": "39/7"
       },
-      "site": "engine/data.js MINIONS / GEMS"
+      "site": "engine/data.js MINIONS / GEMS",
+      "l1": "ledger",
+      "l1Note": "台账级断言：数量与参与度由 coverage.mjs / ability-pct.mjs 守，不参与单次伤害计算"
     },
     {
       "id": "Z08",
@@ -857,7 +933,8 @@
         "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n    const f=(id,tb)=>{const a=E.singleShot(mk({typeBonus:tb}),id,{states:{}}).hz.total;const b=E.singleShot(mk({}),id,{states:{}}).hz.total;return a/b};\n    return [f('w_flame',{strong:100}).toFixed(3),f('w_val',{strong:100}).toFixed(3)].join(' / ')})()",
         "expect": "2.000 / 1.000"
       },
-      "site": "engine/engine.js zoneSet() 的 type 段"
+      "site": "engine/engine.js zoneSet() 的 type 段",
+      "l1": "computed"
     },
     {
       "id": "Z09",
@@ -871,7 +948,8 @@
         "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n    const a=E.singleShot(mk({vsBonus:{elite:50,injured:50}}),'w_val',{states:{elite:1,injured:1}}).hz.total;\n    const b=E.singleShot(mk({}),'w_val',{states:{elite:1,injured:1}}).hz.total;\n    return (a/b).toFixed(3)})()",
         "expect": "2.000"
       },
-      "site": "engine/engine.js vsMultiplier()"
+      "site": "engine/engine.js vsMultiplier()",
+      "l1": "computed"
     },
     {
       "id": "Z10",
@@ -886,7 +964,8 @@
         "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return Object.assign({classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'},{})};\n        const a=E.singleShot(mk({as:200}),'w_val',{states:{}}).hz.total;\n        const b=E.singleShot(mk({as:0}),'w_val',{states:{}}).hz.total;\n        return (a/b).toFixed(6)})()",
         "expect": "1.000000"
       },
-      "site": "engine/engine.js hitZones()（不含攻速）"
+      "site": "engine/engine.js hitZones()（不含攻速）",
+      "l1": "computed"
     },
     {
       "id": "C07",
@@ -905,7 +984,8 @@
         "note": "cd=200 → 峰值 1+2 = 3 倍；期望 1 + 0.5×2 = 2.0"
       },
       "note": "2026-12-11 随 C02 复测定案：峰值倍率 = 1 + cd/100，期望增量 = 暴率 × cd/100。",
-      "site": "engine/engine.js hitZones() 的 crit 段"
+      "site": "engine/engine.js hitZones() 的 crit 段",
+      "l1": "computed"
     },
     {
       "id": "A05",
@@ -919,7 +999,8 @@
         "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return Object.assign({classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'},{})};\n        const c=mk({}); c.enemy={armor:3500};\n        const a=E.singleShot(c,'w_val',{states:{}}).hz.total;\n        const c0=mk({}); c0.enemy={armor:0};\n        const b=E.singleShot(c0,'w_val',{states:{}}).hz.total;\n        return (a/b).toFixed(3)})()",
         "expect": "0.500"
       },
-      "site": "engine/engine.js mitigation()"
+      "site": "engine/engine.js mitigation()",
+      "l1": "computed"
     },
     {
       "id": "R03",
@@ -933,7 +1014,8 @@
         "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return Object.assign({classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'},{})};\n        const a=E.singleShot(mk({}),'w_val',{states:{}}).hz.total;\n        const c=mk({}); c.runes=[{id:'LegendaryRune_WarriorBasicAttack',level:1}];\n        const b=E.singleShot(c,'w_val',{states:{}}).hz.total;\n        return (b/a>1.05)?'up':'flat'})()",
         "expect": "up"
       },
-      "site": "engine/engine.js applyRuneSkillLevels() + pctAtLevel()"
+      "site": "engine/engine.js applyRuneSkillLevels() + pctAtLevel()",
+      "l1": "computed"
     },
     {
       "id": "L01",
@@ -947,7 +1029,8 @@
         "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n    const on=mk({}); on.legendaries=['vigor']; const off=mk({});\n    const a=E.singleShot(on,'w_val',{states:{healthy:1}}).hz.total;\n    const b=E.singleShot(off,'w_val',{states:{healthy:1}}).hz.total;\n    const c=E.singleShot(on,'w_val',{states:{healthy:0}}).hz.total;\n    return [(a/b).toFixed(3),(c/b).toFixed(3)].join(' / ')})()",
         "expect": "1.750 / 1.000"
       },
-      "site": "{E} legendCondMiss() + applyLegendary()"
+      "site": "{E} legendCondMiss() + applyLegendary()",
+      "l1": "computed"
     },
     {
       "id": "T03",
@@ -961,7 +1044,8 @@
         "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n    const t1=mk({}); t1.talents={str:1};\n    const t2=mk({}); t2.talents={str:2};\n    const a=E.singleShot(t1,'w_val',{states:{}}).hz.rawTotal;\n    const b=E.singleShot(t2,'w_val',{states:{}}).hz.rawTotal;\n    const want=(1+626/100)/(1+621/100);\n    return Math.abs((b/a)/want-1)<1e-9?'linear':'drift'})()",
         "expect": "linear"
       },
-      "site": "engine/engine.js applyTalent()"
+      "site": "engine/engine.js applyTalent()",
+      "l1": "computed"
     },
     {
       "id": "Z11",
@@ -975,7 +1059,8 @@
         "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n        const f=(id)=>{const a=E.singleShot(mk({eleBonus:{fire:100}}),id,{states:{}}).hz.total;const b=E.singleShot(mk({}),id,{states:{}}).hz.total;return (a/b).toFixed(3)};\n        return [f('w_flame'),f('w_val')].join(' / ')})()",
         "expect": "2.000 / 1.000"
       },
-      "site": "engine/engine.js eleMultOf()"
+      "site": "engine/engine.js eleMultOf()",
+      "l1": "computed"
     },
     {
       "id": "S08",
@@ -990,7 +1075,8 @@
         "expect": "exact"
       },
       "note": "这条口径对存档导入很关键：存档里技能不足 10 级时，伤害必须按 10 级往下扣，不能直接套 10 级倍率。",
-      "site": "engine/engine.js pctAtLevel()"
+      "site": "engine/engine.js pctAtLevel()",
+      "l1": "computed"
     },
     {
       "id": "G10",
@@ -1004,7 +1090,9 @@
         "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n        const n=(D.GEMS.GRADES||[]).length, m=(D.MINIONS||[]).length;\n        const c=mk({}); c.gems=[];\n        const a=E.singleShot(c,'w_val',{states:{}}).hz.total;\n        const b=E.singleShot(mk({}),'w_val',{states:{}}).hz.total;\n        return [n,m,(a/b).toFixed(3)].join(' / ')})()",
         "expect": "7 / 39 / 1.000"
       },
-      "site": "engine/data.js GEMS.GRADES / MINIONS"
+      "site": "engine/data.js GEMS.GRADES / MINIONS",
+      "l1": "ledger",
+      "l1Note": "台账级断言：数量与参与度由 coverage.mjs / ability-pct.mjs 守，不参与单次伤害计算"
     },
     {
       "id": "S09",
@@ -1018,7 +1106,9 @@
         "file": "tools/ability-pct.mjs",
         "symbol": "MAP"
       },
-      "note": "43 条全部一致。闪电风暴 217.5、火焰陨石 535、半月斩 213、旋风斩 145、圣雷 370、冲锋 252 这些非整数值精确吻合，证明 AttackScaling × 100 就是面板百分比，没有隐藏系数。多段技能（连击 380+122.5、神圣裁决 508+136、震地击 107.5+174、烈焰闪电 87.5+78）我们只记主段，段数由 hits/连击另算。"
+      "note": "43 条全部一致。闪电风暴 217.5、火焰陨石 535、半月斩 213、旋风斩 145、圣雷 370、冲锋 252 这些非整数值精确吻合，证明 AttackScaling × 100 就是面板百分比，没有隐藏系数。多段技能（连击 380+122.5、神圣裁决 508+136、震地击 107.5+174、烈焰闪电 87.5+78）我们只记主段，段数由 hits/连击另算。",
+      "l1": "computed",
+      "verifiedBy": "tools/ability-pct.mjs"
     },
     {
       "id": "D05",
@@ -1037,7 +1127,8 @@
         "expect": 3,
         "note": "毒陷阱一次挂 3 层（真源 Stacks=3）"
       },
-      "note": "实测：英勇打击挂 Vulnerable 10%+1%/级 → 10 级 20%；血刃/裂血挂 Bleeding Stacks 1；猎人三技能挂 HunterPoison Stacks 1/2/3、几率 20%+1%/级、82%+2%/级、100%"
+      "note": "实测：英勇打击挂 Vulnerable 10%+1%/级 → 10 级 20%；血刃/裂血挂 Bleeding Stacks 1；猎人三技能挂 HunterPoison Stacks 1/2/3、几率 20%+1%/级、82%+2%/级、100%",
+      "l1": "computed"
     },
     {
       "id": "E06",
@@ -1058,7 +1149,8 @@
           1.1
         ],
         "note": "32,989,275 / 29,990,250 = 1.1（0.55 对 0.5 的比例，两档系数都已确证）"
-      }
+      },
+      "l1": "computed"
     },
     {
       "id": "S11",
@@ -1079,7 +1171,8 @@
         "file": "engine/engine.js",
         "symbol": "_singleDot"
       },
-      "note": "Bleeding / Burn / HunterPoison 三个 DoT 的 CanCrit 均为 false，所以「这一发暴击」不放大持续部分。"
+      "note": "Bleeding / Burn / HunterPoison 三个 DoT 的 CanCrit 均为 false，所以「这一发暴击」不放大持续部分。",
+      "l1": "computed"
     },
     {
       "id": "S12",
@@ -1102,7 +1195,8 @@
         "file": "engine/engine.js",
         "symbol": "_singleTriggers"
       },
-      "note": "通道是为概率型/资源型/近敌型共用而建的；目前只接了烬心束带一件，另两件（真气层数、近敌数）仍需输入通道。"
+      "note": "通道是为概率型/资源型/近敌型共用而建的；目前只接了烬心束带一件，另两件（真气层数、近敌数）仍需输入通道。",
+      "l1": "computed"
     },
     {
       "id": "S13",
@@ -1127,7 +1221,8 @@
         "file": "engine/engine.js",
         "symbol": "TRIGGERS"
       },
-      "note": "逆向 SO 直出，不再是「按官方文案建模」。"
+      "note": "逆向 SO 直出，不再是「按官方文案建模」。",
+      "l1": "computed"
     },
     {
       "id": "A07",
@@ -1156,7 +1251,8 @@
         "file": "engine/engine.js",
         "symbol": "mitigation"
       },
-      "note": "SO 里敌人没有护甲字段，最可能的结论是**怪根本没有护甲/魔抗**（减伤恒 1）。但要先确认高难度覆盖字段（HighDifficultyHpOverride/DmgOverride）不是隐身减伤，故保持 unverified，交用户在游戏里用「物理 vs 元素同一只怪」对比确认。"
+      "note": "SO 里敌人没有护甲字段，最可能的结论是**怪根本没有护甲/魔抗**（减伤恒 1）。但要先确认高难度覆盖字段（HighDifficultyHpOverride/DmgOverride）不是隐身减伤，故保持 unverified，交用户在游戏里用「物理 vs 元素同一只怪」对比确认。",
+      "l1": "computed"
     },
     {
       "id": "P03",
@@ -1185,7 +1281,8 @@
         "file": "engine/engine.js",
         "symbol": "aggregate"
       },
-      "note": "机制已定论、缺的是接入（见 truth/WIRING-GAPS.md）。另：「攻击力」评分里还有一个随最大法力增长的因子（法力 +100 → +4.08%，CDR 不进评分），见 01 §14.5 U14。"
+      "note": "机制已定论、缺的是接入（见 truth/WIRING-GAPS.md）。另：「攻击力」评分里还有一个随最大法力增长的因子（法力 +100 → +4.08%，CDR 不进评分），见 01 §14.5 U14。",
+      "l1": "computed"
     },
     {
       "id": "E07",
@@ -1208,7 +1305,8 @@
         "file": "engine/data.js",
         "symbol": "ENEMIES"
       },
-      "note": "难度系数也一并确认：世界首领普通/噩梦/地狱 = 0.55/3.3/22（利维坦）与 0.5/3.0/20（南瓜王），来自 MapData 的 WorldBoss*HealthMultiplier 字段。"
+      "note": "难度系数也一并确认：世界首领普通/噩梦/地狱 = 0.55/3.3/22（利维坦）与 0.5/3.0/20（南瓜王），来自 MapData 的 WorldBoss*HealthMultiplier 字段。",
+      "l1": "computed"
     },
     {
       "id": "S14",
@@ -1222,7 +1320,8 @@
         "expr": "D.MECHANICS.rotation.basicInterval",
         "expect": "1/aps"
       },
-      "site": "engine/data.js MECHANICS.rotation + engine/engine.js interval"
+      "site": "engine/data.js MECHANICS.rotation + engine/engine.js interval",
+      "l1": "computed"
     },
     {
       "id": "V04",
@@ -1236,7 +1335,8 @@
         "expr": "D.MECHANICS.rotation.gcdBase",
         "expect": 1.5
       },
-      "site": "engine/data.js MECHANICS.rotation + engine/engine.js castSpecial"
+      "site": "engine/data.js MECHANICS.rotation + engine/engine.js castSpecial",
+      "l1": "computed"
     },
     {
       "id": "S15",
@@ -1251,7 +1351,8 @@
       "probe": {
         "expr": "D.MECHANICS.chi.castsRequired + '|' + D.MECHANICS.chi.strongBonus",
         "expect": "2|0.8"
-      }
+      },
+      "l1": "computed"
     },
     {
       "id": "S16",
@@ -1263,7 +1364,9 @@
       "status": "aligned",
       "impact": "AOE 施法不加速真气攒层；若按每目标计次，武僧多目标场景的强击频率会被高估",
       "site": "engine/engine.js castSpecial 的 chi 分支",
-      "note": "残余不确定：MethodInfo 槽 0x183B0C958 的 usage 编码解不出名字，靠签名匹配 + 无直接 E8 调用者双证；报告 Deskrawl-Reverse/.audit/rev-g16.md"
+      "note": "残余不确定：MethodInfo 槽 0x183B0C958 的 usage 编码解不出名字，靠签名匹配 + 无直接 E8 调用者双证；报告 Deskrawl-Reverse/.audit/rev-g16.md",
+      "l1": "computed",
+      "verifiedBy": "项目手册/核查/2026-12-12-反汇编-真气触发粒度.md"
     },
     {
       "id": "S4",
@@ -1275,7 +1378,9 @@
       "status": "aligned",
       "impact": "多目标总伤害不再被 6 个截断；单目标 DPS 不受影响",
       "site": "engine/engine.js targetsFor / dealMultiHit（S4 注释）",
-      "note": "几何本身进不了引擎：需要敌人坐标输入。引擎口径 = 用户给「命中几个」，再按每目标独立结算。"
+      "note": "几何本身进不了引擎：需要敌人坐标输入。引擎口径 = 用户给「命中几个」，再按每目标独立结算。",
+      "l1": "computed",
+      "verifiedBy": "tools/invariants.mjs"
     },
     {
       "id": "G13",
@@ -1287,7 +1392,12 @@
       "status": "aligned",
       "impact": "面板「对易伤目标伤害 0%」不再被当成显示 bug；该天赋收益按同池相加算，只有其余同池为 0 时才是 ×2.5",
       "site": "engine/engine.js 条件伤池（vs.vulnerable 累加处）",
-      "note": "面板链路：属性面板 CharacterStatsUI.gqy 0x5A1550 只在值触顶时打印 cap×100，否则只出名字（stat40 的 cap 是 +∞ ⇒ 永远只出名字）；天赋 tooltip 走 float.ToString(\"0%\")（ku.fol 0x18053A8E0 → Single.ToString 0x181B91FC0），1.5 只能渲染成 150% 或未注册时的 {damage}。"
+      "note": "面板链路：属性面板 CharacterStatsUI.gqy 0x5A1550 只在值触顶时打印 cap×100，否则只出名字（stat40 的 cap 是 +∞ ⇒ 永远只出名字）；天赋 tooltip 走 float.ToString(\"0%\")（ku.fol 0x18053A8E0 → Single.ToString 0x181B91FC0），1.5 只能渲染成 150% 或未注册时的 {damage}。",
+      "l1": "computed",
+      "probe": {
+        "expr": "(function(){const vs = (b) => E.singleShot(Object.assign({classKey:'warrior',element:'physical',primaryType:'strong',gear:Object.assign({},E.BASE_GEAR,{vsBonus:b}),legendaries:[],skills:{basic:'w_val',strong:'w_flame',special1:'w_hook',special2:'w_molten'},talents:{},runes:[],runeSlots:[null,null,null,null,null,null],equippedSets:[],setId:null,setCount:0,gems:{},minionId:null,states:{vulnerable:1},enemy:{hp:1e7,armor:0,mr:0,count:1,elite:true,critDR:0}}),'w_val').hz.zones.find((z)=>z.id==='vs').mult; return [vs({}),vs({vulnerable:500}),vs({elite:50,vulnerable:500})].join('/');})()",
+        "expect": "1/6/6.5"
+      }
     }
   ]
 }

@@ -77,6 +77,8 @@ const STEPS = [
     why: '未决台账：truth/unresolved.json 自洽 + 01 §14.5 不复制条目' },
   { id: 'verify:skill-cycles', stage: 'verify', cmd: ['node', 'tools/check-skill-cycles.mjs'],
     why: '01 §3.5.2 周期表 ↔ SO 直出真源' },
+  { id: 'verify:claims-l1', stage: 'verify', cmd: ['node', 'tools/check-claims-l1.mjs'],
+    why: 'L1 对齐台账：每条 claim 写明引擎怎么对待它（计算/台账/架构/恒为1），路径不得漂移' },
   { id: 'verify:structure', stage: 'verify', cmd: ['node', 'tools/check-repo-structure.mjs'],
     why: '结构自洽：每个脚本都有入口、truth 无孤儿、无构建残留入库、CI 调 flow' },
   { id: 'verify:status-effects', stage: 'verify', cmd: ['node', 'tools/check-status-effects.mjs'],
