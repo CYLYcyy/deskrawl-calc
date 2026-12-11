@@ -1,0 +1,374 @@
+{
+ "meta": {
+  "id": "deskrawl-progression",
+  "title": "成长系统真源（大秘境 + 装备成长链，SO 直出）",
+  "generatedBy": "tools/build-progression.mjs",
+  "source": "so_dump/MapData.json + GameConfig.json",
+  "note": "MYTHIC.MIN/MAX_TIER 两项是手册 L1 常量，SO dump 顶层未直出字段，已如实标注来源",
+  "groupCount": 2
+ },
+ "groups": [
+  {
+   "id": "mythic",
+   "name": "大秘境 1-100 层",
+   "entries": [
+    {
+     "id": "MYTHIC.MythicBaseHP",
+     "字段": "MythicBaseHP",
+     "值": 30,
+     "来源": "MapData/MythicDungeon(_pathid=66123).MythicBaseHP",
+     "证据等级": "L1"
+    },
+    {
+     "id": "MYTHIC.MythicBaseDamage",
+     "字段": "MythicBaseDamage",
+     "值": 2,
+     "来源": "MapData/MythicDungeon(_pathid=66123).MythicBaseDamage",
+     "证据等级": "L1"
+    },
+    {
+     "id": "MYTHIC.MythicBossBaseHP",
+     "字段": "MythicBossBaseHP",
+     "值": 5000,
+     "来源": "MapData/MythicDungeon(_pathid=66123).MythicBossBaseHP",
+     "证据等级": "L1"
+    },
+    {
+     "id": "MYTHIC.MythicBossBaseDamage",
+     "字段": "MythicBossBaseDamage",
+     "值": 30,
+     "来源": "MapData/MythicDungeon(_pathid=66123).MythicBossBaseDamage",
+     "证据等级": "L1"
+    },
+    {
+     "id": "MYTHIC.MythicBand1EndTier",
+     "字段": "MythicBand1EndTier",
+     "值": 50,
+     "来源": "MapData/MythicDungeon(_pathid=66123).MythicBand1EndTier",
+     "证据等级": "L1"
+    },
+    {
+     "id": "MYTHIC.MythicBand1HealthMultiplierPerTier",
+     "字段": "MythicBand1HealthMultiplierPerTier",
+     "值": 1.16,
+     "来源": "MapData/MythicDungeon(_pathid=66123).MythicBand1HealthMultiplierPerTier",
+     "证据等级": "L1"
+    },
+    {
+     "id": "MYTHIC.MythicBand1DamageMultiplierPerTier",
+     "字段": "MythicBand1DamageMultiplierPerTier",
+     "值": 1.03,
+     "来源": "MapData/MythicDungeon(_pathid=66123).MythicBand1DamageMultiplierPerTier",
+     "证据等级": "L1"
+    },
+    {
+     "id": "MYTHIC.MythicBand2HealthMultiplierPerTier",
+     "字段": "MythicBand2HealthMultiplierPerTier",
+     "值": 1.17,
+     "来源": "MapData/MythicDungeon(_pathid=66123).MythicBand2HealthMultiplierPerTier",
+     "证据等级": "L1"
+    },
+    {
+     "id": "MYTHIC.MythicBand2DamageMultiplierPerTier",
+     "字段": "MythicBand2DamageMultiplierPerTier",
+     "值": 1.025,
+     "来源": "MapData/MythicDungeon(_pathid=66123).MythicBand2DamageMultiplierPerTier",
+     "证据等级": "L1"
+    },
+    {
+     "id": "MYTHIC.MythicGoldBonusPerTier",
+     "字段": "MythicGoldBonusPerTier",
+     "值": 0.02,
+     "来源": "MapData/MythicDungeon(_pathid=66123).MythicGoldBonusPerTier",
+     "证据等级": "L1"
+    },
+    {
+     "id": "MYTHIC.MythicExpBonusPerTier",
+     "字段": "MythicExpBonusPerTier",
+     "值": 0.03,
+     "来源": "MapData/MythicDungeon(_pathid=66123).MythicExpBonusPerTier",
+     "证据等级": "L1"
+    },
+    {
+     "id": "MYTHIC.MythicBossMaterialBonusPerTier",
+     "字段": "MythicBossMaterialBonusPerTier",
+     "值": 0.5,
+     "来源": "MapData/MythicDungeon(_pathid=66123).MythicBossMaterialBonusPerTier",
+     "证据等级": "L1"
+    },
+    {
+     "id": "MYTHIC.MythicMinEnemiesPerEncounter",
+     "字段": "MythicMinEnemiesPerEncounter",
+     "值": 40,
+     "来源": "MapData/MythicDungeon(_pathid=66123).MythicMinEnemiesPerEncounter",
+     "证据等级": "L1"
+    },
+    {
+     "id": "MYTHIC.MythicMaxEnemiesPerEncounter",
+     "字段": "MythicMaxEnemiesPerEncounter",
+     "值": 50,
+     "来源": "MapData/MythicDungeon(_pathid=66123).MythicMaxEnemiesPerEncounter",
+     "证据等级": "L1"
+    },
+    {
+     "id": "MYTHIC.MythicMinEnemyTypesPerRun",
+     "字段": "MythicMinEnemyTypesPerRun",
+     "值": 4,
+     "来源": "MapData/MythicDungeon(_pathid=66123).MythicMinEnemyTypesPerRun",
+     "证据等级": "L1"
+    },
+    {
+     "id": "MYTHIC.MythicMaxEnemyTypesPerRun",
+     "字段": "MythicMaxEnemyTypesPerRun",
+     "值": 6,
+     "来源": "MapData/MythicDungeon(_pathid=66123).MythicMaxEnemyTypesPerRun",
+     "证据等级": "L1"
+    },
+    {
+     "id": "MYTHIC.MIN_TIER",
+     "字段": "MinMythicTier",
+     "值": 1,
+     "来源": "手册 §12.5.2（MapData 常量，SO dump 顶层未直出）",
+     "证据等级": "L1"
+    },
+    {
+     "id": "MYTHIC.MAX_TIER",
+     "字段": "MaxMythicTier",
+     "值": 100,
+     "来源": "手册 §12.5.2（MapData 常量，SO dump 顶层未直出）",
+     "证据等级": "L1"
+    }
+   ]
+  },
+  {
+   "id": "equipment",
+   "name": "装备成长链",
+   "entries": [
+    {
+     "id": "EQ.UPGRADE.MAX_LEVEL",
+     "名称": "强化上限",
+     "值": 13,
+     "来源": "GameConfig.MaxEquipmentUpgradeLevel",
+     "证据等级": "L1"
+    },
+    {
+     "id": "EQ.UPGRADE.CHANCES",
+     "名称": "各等级成功率",
+     "值": [
+      1,
+      1,
+      1,
+      1,
+      0.75,
+      0.5,
+      0.4,
+      0.3,
+      0.2,
+      0.1,
+      1,
+      1,
+      0.5
+     ],
+     "来源": "GameConfig.UpgradeSuccessChances",
+     "证据等级": "L1"
+    },
+    {
+     "id": "EQ.SOCKET.MATERIAL_AMOUNT",
+     "名称": "镶嵌材料/孔",
+     "值": 100,
+     "来源": "GameConfig.SocketMaterialAmount",
+     "证据等级": "L1"
+    },
+    {
+     "id": "EQ.SOCKET.GOLD_PER_ILVL",
+     "名称": "镶嵌金币/装等",
+     "值": 400,
+     "来源": "GameConfig.SocketGoldPerItemLevel",
+     "证据等级": "L1"
+    },
+    {
+     "id": "EQ.CUBE.RECIPES",
+     "名称": "熔铸配方",
+     "值": [
+      {
+       "input": 0,
+       "count": 9,
+       "output": 1,
+       "chance": 1,
+       "gold": 80000,
+       "minILvl": 0
+      },
+      {
+       "input": 1,
+       "count": 9,
+       "output": 2,
+       "chance": 0.15,
+       "gold": 150000,
+       "minILvl": 0
+      },
+      {
+       "input": 2,
+       "count": 9,
+       "output": 3,
+       "chance": 0.5,
+       "gold": 450000,
+       "minILvl": 0
+      },
+      {
+       "input": 3,
+       "count": 6,
+       "output": 3,
+       "chance": 0,
+       "gold": 500000,
+       "minILvl": 0
+      },
+      {
+       "input": 4,
+       "count": 9,
+       "output": 5,
+       "chance": 0.4,
+       "gold": 2500000,
+       "minILvl": 0
+      },
+      {
+       "input": 4,
+       "count": 3,
+       "output": 4,
+       "chance": 0,
+       "gold": 700000,
+       "minILvl": 0
+      },
+      {
+       "input": 5,
+       "count": 3,
+       "output": 6,
+       "chance": 0.5,
+       "gold": 3500000,
+       "minILvl": 0
+      },
+      {
+       "input": 6,
+       "count": 3,
+       "output": 6,
+       "chance": 0,
+       "gold": 1000000,
+       "minILvl": 0
+      },
+      {
+       "input": 7,
+       "count": 9,
+       "output": 4,
+       "chance": 0.5,
+       "gold": 1500000,
+       "minILvl": 800
+      },
+      {
+       "input": 5,
+       "count": 1,
+       "output": 8,
+       "chance": 1,
+       "gold": 500000,
+       "minILvl": 0
+      },
+      {
+       "input": 3,
+       "count": 1,
+       "output": 9,
+       "chance": 1,
+       "gold": 250000,
+       "minILvl": 0
+      }
+     ],
+     "来源": "GameConfig.CubeRecipes",
+     "证据等级": "L1"
+    },
+    {
+     "id": "EQ.SALVAGE.YIELDS",
+     "名称": "分解产出",
+     "值": [
+      {
+       "rarity": 0,
+       "base": 1,
+       "perILvl": 0.02,
+       "chance": 1
+      },
+      {
+       "rarity": 0,
+       "base": 1,
+       "perILvl": 0.003,
+       "chance": 0.1
+      },
+      {
+       "rarity": 1,
+       "base": 2,
+       "perILvl": 0.05,
+       "chance": 1
+      },
+      {
+       "rarity": 1,
+       "base": 1,
+       "perILvl": 0.005,
+       "chance": 0.2
+      },
+      {
+       "rarity": 2,
+       "base": 1,
+       "perILvl": 0.05,
+       "chance": 1
+      },
+      {
+       "rarity": 2,
+       "base": 2,
+       "perILvl": 0.025,
+       "chance": 1
+      },
+      {
+       "rarity": 2,
+       "base": 1,
+       "perILvl": 0.008,
+       "chance": 0.4
+      },
+      {
+       "rarity": 3,
+       "base": 10,
+       "perILvl": 0.05,
+       "chance": 1
+      },
+      {
+       "rarity": 3,
+       "base": 5,
+       "perILvl": 0.025,
+       "chance": 1
+      },
+      {
+       "rarity": 3,
+       "base": 2,
+       "perILvl": 0.02,
+       "chance": 0.7
+      },
+      {
+       "rarity": 4,
+       "base": 25,
+       "perILvl": 0.5,
+       "chance": 1
+      },
+      {
+       "rarity": 4,
+       "base": 10,
+       "perILvl": 0.15,
+       "chance": 1
+      },
+      {
+       "rarity": 4,
+       "base": 4,
+       "perILvl": 0.04,
+       "chance": 1
+      }
+     ],
+     "来源": "GameConfig.SalvageYields",
+     "证据等级": "L1"
+    }
+   ]
+  }
+ ]
+}

@@ -181,3 +181,8 @@ jobs:
         # Q1 扩集：truth/skill-cycles.json 由 build-skill-cycles.mjs 从 SO dump 直出（非手抄）。
         # 本步校验 01 手册 §3.5.2 的 CD/引导/蓝耗/站定逐字段与真源一致，防散文表漂移。
         run: node tools/check-skill-cycles.mjs
+
+      - name: 成长系统真源一致性（01 §12.5.2 / §8.5.1 对齐 SO 直出）
+        # Q3+Q4 扩集：truth/progression.json 由 build-progression.mjs 从 MapData/GameConfig 直出。
+        # 校验大秘境乘数表与强化成功率表与真源一致。
+        run: node tools/check-progression.mjs

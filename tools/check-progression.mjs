@@ -1,0 +1,64 @@
+#!/usr/bin/env node
+/**
+ * check-progression.mjs — 成长系统真源一致性门禁（Q3+Q4 配套，零依赖）
+ *
+ * 用法：node tools/check-progression.mjs
+ * 校验 01 手册 §12.5.2 大秘境表、§8.5.1 强化成功率表与 truth/progression.json（SO 直出）一致。
+ */
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '..');
+const doc = fs.readFileSync(path.join(ROOT, '项目手册', '01-游戏机制', '01-游戏机制.md'), 'utf8');
+const truth = JSON.parse(fs.readFileSync(path.join(ROOT, 'truth', 'progression.json'), 'utf8'));
+const mythic = new Map(truth.groups.find((g) => g.id === 'mythic').entries.map((e) => [e.字段, e.值]));
+const equip = new Map(truth.groups.find((g) => g.id === 'equipment').entries.map((e) => [e.id, e.值]));
+
+const diffs = [];
+let checked = 0;
+const near = (a, b, tol = 0.0011) => Math.abs(a - b) <= tol;
+
+// §12.5.2 大秘境表：| `字段名` | 值 | 默认值 | 语义 |
+const s = doc.indexOf('### 12.5.2'), e = doc.indexOf('### 12.5.3');
+const sec = doc.slice(s, e);
+for (const line of sec.split('\n')) {
+  const m = line.match(/^\|\s*`(Mythic\w+)`\s*\|\s*\*{0,2}([\d.]+)\*{0,2}\s*\|/);
+  if (!m) continue;
+  const [, field, raw] = m;
+  const t = mythic.get(field);
+  if (t == null) { diffs.push(`${field}: 手册有、truth 无`); continue; }
+  checked++;
+  if (!near(parseFloat(raw), t)) diffs.push(`${field}: 手册 ${raw} ≠ truth ${t}`);
+}
+
+// §8.5.1 强化成功率：| 成功率 | 100% | 75% | 50% | 40% | 30% | 20% | 10% | 100% | 100% | 50% |
+// SO 序列 [1,1,1,1,0.75,0.5,0.4,0.3,0.2,0.1,1,1,0.5]，手册把 1-4 压成"100%"一格 + 5..13 共 10 格
+const chances = equip.get('EQ.UPGRADE.CHANCES');
+const row = doc.match(/\|\s*成功率\s*\|\s*([^\n]+)/);
+if (row && chances) {
+  const cells = row[1].split('|').map((x) => x.trim()).filter(Boolean);
+  const got = cells.map((c) => parseFloat(c) / 100);
+  // 手册第 1 格是 "100%" 代表 1-4 级，展开成 4 个 1
+  const expanded = [got[0], got[0], got[0], got[0], ...got.slice(1)];
+  checked++;
+  if (expanded.length !== chances.length || expanded.some((v, i) => !near(v, chances[i]))) {
+    diffs.push(`强化成功率: 手册展开 ${JSON.stringify(expanded)} ≠ truth ${JSON.stringify(chances)}`);
+  }
+}
+const maxLv = equip.get('EQ.UPGRADE.MAX_LEVEL');
+if (maxLv != null && !new RegExp(`MaxEquipmentUpgradeLevel = ${maxLv}`).test(doc)) {
+  diffs.push(`强化上限: 手册未见 ${maxLv}`);
+}
+checked++;
+
+console.log('成长系统真源一致性（真源: truth/progression.json，SO 直出）');
+console.log(`mythic ${mythic.size} 条 / equipment ${equip.size} 组；比对 ${checked} 项`);
+if (diffs.length) {
+  console.error(`\n发现 ${diffs.length} 处不一致：`);
+  for (const d of diffs) console.error('  - ' + d);
+  process.exit(1);
+}
+console.log('OK: 手册 §12.5.2 / §8.5.1 与 SO 真源一致');
+process.exit(0);
