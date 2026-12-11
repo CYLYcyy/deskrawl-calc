@@ -1006,7 +1006,8 @@ window.Engine = (function () {
 
   function dotTick(agg, dot, ctx) {
     // B2: DoT 倍率随来源技能等级成长（无 src 时按 10 级，与旧版一致）
-    const pct = pctAtLevel(dot, agg._cfg, dot.src || dot.id);
+    /* 池化（Bleeding Pooling）：多次命中的伤害已并进 pool，按池内总量算每跳 */
+    const pct = dot.pool > 0 ? dot.pool : pctAtLevel(dot, agg._cfg, dot.src || dot.id);
     const wd = wdOf(agg);
     const dps = wd * (pct / 100) / Math.max(0.1, dot.dur);
     let d = dps * (1 + attrOf(agg) / 100);
@@ -1300,18 +1301,36 @@ window.Engine = (function () {
       const dot = dotOverride || ab.dot;
       if (!dot) return;
       const existing = st.dots.find(d => d.src === ab.id);
+      /* DoT 叠层语义（D03 定论，见 data.js MECHANICS.dotStack）：
+           poison → 每命中 +1 层（上限 MaxStacks=200）、刷新时长、每跳 × 层数；
+           bleed  → Pooling：不叠层，把多次命中的伤害池化合并到同一个 dot.pool；
+           burn   → HighestDamageOverwrite：取伤害最高的一次并刷新时长。 */
+      const ds = (MED.dotStack && MED.dotStack[dot.st]) || null;
+      const add = dot.stacks || 1;
       if (existing) {
-        // 刷新并结转剩余
         existing.until = st.t + dot.dur;
-        existing.pct = dot.pct;
         existing.ele = dot.ele;
         existing.canCrit = !!dot.canCrit;
-        existing.stacks = dot.stacks || 1;
         existing.bleed = (ab.tags || []).includes('bleed');
+        if (ds && ds.mode === 'stack') {
+          existing.stacks = Math.min(Math.max(1, ds.max || 1), (existing.stacks || 1) + add);
+          existing.pct = dot.pct;
+        } else if (ds && ds.mode === 'pool') {
+          existing.pool = (existing.pool || 0) + dot.pct;
+          existing.stacks = 1;
+        } else if (ds && ds.mode === 'overwrite') {
+          if (dot.pct * add >= (existing.pct || 0) * (existing.stacks || 1)) {
+            existing.pct = dot.pct;
+            existing.stacks = add;
+          }
+        } else {
+          existing.pct = dot.pct;
+          existing.stacks = add;
+        }
       } else {
         st.dots.push({
           src: ab.id, pct: dot.pct, dur: dot.dur, ele: dot.ele,
-          canCrit: !!dot.canCrit, stacks: dot.stacks || 1,
+          canCrit: !!dot.canCrit, stacks: add, pool: 0,
           until: st.t + dot.dur, bleed: (ab.tags || []).includes('bleed')
         });
       }

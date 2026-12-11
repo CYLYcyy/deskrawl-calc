@@ -118,14 +118,14 @@ window.DESKRAWL_DATA = (function () {
     basics: [
       { id: 'w_val', name: '英勇打击', ele: 'physical', pct: 107, perLevel: 3.0, mana: 8, vuln: { chance: 20, dur: 3 }, tags: ['single'], text: '单体重击，20% 概率施加易伤。' },
       { id: 'w_cleave', name: '横扫', ele: 'physical', pct: 97, perLevel: 3.0, mana: 6, tags: ['aoe'], text: '横扫前方所有敌人。1.1.11 基础值 70%，每级 +3%（基准 pct=97 为 10 级值，待游戏面板实测 97/100/75 定稿）。' },
-      { id: 'w_blood', name: '血刃', ele: 'physical', pct: 72, perLevel: 2.5, mana: 7, dot: { pct: 250, dur: 5, ele: 'physical', canCrit: false, so: 'Bleeding 66326' }, tags: ['single', 'bleed'], text: '直伤 + 5 秒流血 250%（真源 Bleeding：0.5 倍武器伤害/秒 × 5 秒，不暴击）。' },
+      { id: 'w_blood', name: '血刃', ele: 'physical', pct: 72, perLevel: 2.5, mana: 7, dot: { pct: 250, dur: 5, ele: 'physical', canCrit: false, st: 'bleed', so: 'Bleeding 66326' }, tags: ['single', 'bleed'], text: '直伤 + 5 秒流血 250%（真源 Bleeding：0.5 倍武器伤害/秒 × 5 秒，不暴击）。' },
       { id: 'w_steady', name: '稳固重击', ele: 'physical', pct: 82, perLevel: 2.5, mana: 6, tags: ['single'], text: '叠加壁垒，偏防御。' }
     ],
     strongs: [
       { id: 'w_flame', name: '烈焰打击', ele: 'fire', pct: 340, perLevel: 10.0, mana: 35, tags: ['single'], text: '单体火焰爆发，战士最高单发。' },
       { id: 'w_half', name: '半月斩', ele: 'physical', pct: 213, perLevel: 7.0, mana: 55, tags: ['aoe', 'pierce'], text: '穿透所有敌人。' },
       { id: 'w_whirl', name: '旋风斩', ele: 'physical', pct: 145, perLevel: 5.0, mana: 85, channel: { dur: 3, interval: 0.4 }, tags: ['aoe', 'channel'], text: '持续旋转，每 0.4 秒一跳。' },
-      { id: 'w_rend', name: '撕裂猛击', ele: 'physical', pct: 127, perLevel: 3.0, hits: 3, mana: 28, dot: { pct: 250, dur: 5, ele: 'physical', canCrit: false, so: 'Bleeding 66326' }, tags: ['aoe', 'bleed'], text: '三段斩击，每段附带流血（真源 Bleeding：0.5 倍/跳、TickRate 1、5 秒，不暴击）。' }
+      { id: 'w_rend', name: '撕裂猛击', ele: 'physical', pct: 127, perLevel: 3.0, hits: 3, mana: 28, dot: { pct: 250, dur: 5, ele: 'physical', canCrit: false, st: 'bleed', so: 'Bleeding 66326' }, tags: ['aoe', 'bleed'], text: '三段斩击，每段附带流血（真源 Bleeding：0.5 倍/跳、TickRate 1、5 秒，不暴击）。' }
     ],
     specials: [
       { id: 'w_shout', name: '狂暴怒吼', perLevel: 1, cd: 25, buff: { as: 35, dur: 4 }, tags: ['warcry'], text: '攻速 +35%，持续 4 秒。' },
@@ -156,7 +156,7 @@ window.DESKRAWL_DATA = (function () {
       { id: 's_flamelight', name: '烈焰闪电', ele: 'lightning', pct: 88, perLevel: 2.5, extraElement: { ele: 'fire', pct: 80 }, mana: 9, tags: ['single'], text: '同一目标同时造成 88% 闪电 + 80% 火焰，各自元素乘区独立结算、分开跳字（用户 2026-11-30 裁定）。' }
     ],
     strongs: [
-      { id: 's_breath', name: '烈焰吐息', ele: 'fire', pct: 234, perLevel: 6.0, mana: 65, cd: 1.5, dot: { pct: 240, dur: 4, ele: 'fire', canCrit: false, so: 'Burn 66328' }, tags: ['aoe'], text: '直线火焰并点燃（真源 Burn：0.3 倍/跳、TickRate 0.5、4 秒共 8 跳 = 240%，不暴击）。' },
+      { id: 's_breath', name: '烈焰吐息', ele: 'fire', pct: 234, perLevel: 6.0, mana: 65, cd: 1.5, dot: { pct: 240, dur: 4, ele: 'fire', canCrit: false, st: 'burn', so: 'Burn 66328' }, tags: ['aoe'], text: '直线火焰并点燃（真源 Burn：0.3 倍/跳、TickRate 0.5、4 秒共 8 跳 = 240%，不暴击）。' },
       { id: 's_icemeteor', name: '冰陨石', ele: 'cold', pct: 83, perLevel: 2.0, mana: 80, cd: 4, channel: { dur: 3, interval: 0.5 }, tags: ['aoe', 'field'], text: '留下 3 秒冰霜领域，每 0.5 秒一跳。' },
       { id: 's_storm', name: '闪电风暴', ele: 'lightning', pct: 217, perLevel: 7.5, hits: 3, spread: true, mana: 50, tags: ['aoe'], text: '随机打击 3 个敌人。3 下随机分布：对单集中 3 下，对多分散到不同目标，总伤害不随目标数放大（用户 2026-11-30 实测裁定）。' },
       { id: 's_frostbeam', name: '寒冰射线', ele: 'cold', pct: 78, perLevel: 2.0, mana: 45, cd: 3.3, channel: { dur: 3, interval: 0.5 }, tags: ['aoe', 'channel'], text: '引导 3 秒，每 0.5 秒一跳。' }
@@ -165,7 +165,7 @@ window.DESKRAWL_DATA = (function () {
       { id: 's_nova', name: '冰霜新星', ele: 'cold', pct: 39, perLevel: 1.0, cd: 22, tags: ['aoe', 'freeze'], text: '冻结周围敌人。' },
       { id: 's_elemental', name: '火焰元素', perLevel: 3, cd: 30, summon: { pct: 110, dur: 12, interval: 1 }, tags: ['summon'], text: '召唤火元素持续攻击。' },
       { id: 's_iceblock', name: '寒冰屏障', perLevel: 10, cd: 30, tags: ['def'], text: '5 秒无敌但无法行动。' },
-      { id: 's_meteor', name: '火焰陨石', ele: 'fire', pct: 535, perLevel: 15.0, cd: 24, dot: { pct: 240, dur: 4, ele: 'fire', canCrit: false, so: 'Burn 66328' }, tags: ['aoe', 'burn'], text: '大范围爆发并点燃（真源 Burn：240% 火伤、4 秒、不暴击）。' },
+      { id: 's_meteor', name: '火焰陨石', ele: 'fire', pct: 535, perLevel: 15.0, cd: 24, dot: { pct: 240, dur: 4, ele: 'fire', canCrit: false, st: 'burn', so: 'Burn 66328' }, tags: ['aoe', 'burn'], text: '大范围爆发并点燃（真源 Burn：240% 火伤、4 秒、不暴击）。' },
       { id: 's_aura', name: '烈焰光环', perLevel: 10, cd: 21, buff: { cc: 10, cd: 150, dur: 5 }, tags: ['buff'], text: '5 秒内暴击率 +10%、暴伤 +150%。' },
       { id: 's_cloud', name: '闪电云', ele: 'lightning', pct: 68, perLevel: 2.0, hits: 8, cd: 24, tags: ['aoe', 'field'], text: '4 秒内 8 道闪电。' }
     ],
@@ -183,7 +183,7 @@ window.DESKRAWL_DATA = (function () {
     tagline: '远程物理 · 速射与陷阱',
     weapon: { name: '黑鸦反曲弓', dps: 230, speed: 1.0 },
     basics: [
-      { id: 'h_poison', name: '毒液射击', ele: 'poison', pct: 132, perLevel: 3.5, mana: 8, dot: { pct: 300, dur: 6, ele: 'poison', canCrit: false, stacks: 1, so: 'HunterPoison 66367' }, tags: ['single', 'poison'], text: '每 2 秒 100% 武器伤害，持续 6 秒（共 300%）。真源 HunterPoison：1.0 倍/跳、TickRate 2、持续 6 秒、不暴击；命中后 30% 几率挂上（10 级）。' },
+      { id: 'h_poison', name: '毒液射击', ele: 'poison', pct: 132, perLevel: 3.5, mana: 8, dot: { pct: 300, dur: 6, ele: 'poison', canCrit: false, stacks: 1, st: 'poison', so: 'HunterPoison 66367' }, tags: ['single', 'poison'], text: '每 2 秒 100% 武器伤害，持续 6 秒（共 300%）。真源 HunterPoison：1.0 倍/跳、TickRate 2、持续 6 秒、不暴击；命中后 30% 几率挂上（10 级）。' },
       { id: 'h_bomb', name: '奥术炸弹', ele: 'arcane', pct: 88, perLevel: 2.0, mana: 10, tags: ['aoe'], text: '小范围爆炸。' },
       { id: 'h_knife', name: '飞刀弹幕', ele: 'physical', pct: 117, perLevel: 3.0, hits: 3, mana: 7, tags: ['aoe'], text: '同时打 3 个目标，单体时集中。' },
       { id: 'h_twin', name: '双箭', ele: 'physical', pct: 88, perLevel: 2.0, hits: 2, mana: 9, tags: ['single'], text: '单体时两箭都命中同一目标。' }
@@ -192,10 +192,10 @@ window.DESKRAWL_DATA = (function () {
       { id: 'h_steady', name: '稳固射击', ele: 'physical', pct: 322, perLevel: 8.0, mana: 55, cd: 0.8, tags: ['pierce'], text: '穿透直线。' },
       { id: 'h_multi', name: '多重射击', ele: 'arcane', pct: 258, perLevel: 6.5, mana: 65, cd: 0.6, tags: ['aoe'], text: '宽锥形 AOE。' },
       { id: 'h_rapid', name: '快速射击', ele: 'physical', pct: 59, perLevel: 1.6, mana: 70, cd: 2.5, channel: { dur: 2, interval: 0.25 }, tags: ['channel'], text: '引导 2 秒，每 0.25 秒一箭。' },
-      { id: 'h_venom', name: '毒液弩矢', ele: 'poison', pct: 205, perLevel: 5.0, mana: 80, cd: 0.8, dot: { pct: 300, dur: 6, ele: 'poison', canCrit: false, stacks: 2, so: 'HunterPoison 66367' }, tags: ['aoe', 'poison'], text: '范围爆发并叠 2 层中毒（真源 Stacks=2：2 × 300% = 600%）。10 级命中必挂。' }
+      { id: 'h_venom', name: '毒液弩矢', ele: 'poison', pct: 205, perLevel: 5.0, mana: 80, cd: 0.8, dot: { pct: 300, dur: 6, ele: 'poison', canCrit: false, stacks: 2, st: 'poison', so: 'HunterPoison 66367' }, tags: ['aoe', 'poison'], text: '范围爆发并叠 2 层中毒（真源 Stacks=2：2 × 300% = 600%）。10 级命中必挂。' }
     ],
     specials: [
-      { id: 'h_trap', name: '毒陷阱', ele: 'poison', pct: 340, perLevel: 10.0, cd: 30, tags: ['aoe', 'trap'], dot: { pct: 300, dur: 6, ele: 'poison', canCrit: false, stacks: 3, so: 'HunterPoison 66367' }, text: '3 层中毒（真源 Stacks=3）：每层 2 秒 100%、持续 6 秒，合计 3 × 300% = 900%。命中必挂。' },
+      { id: 'h_trap', name: '毒陷阱', ele: 'poison', pct: 340, perLevel: 10.0, cd: 30, tags: ['aoe', 'trap'], dot: { pct: 300, dur: 6, ele: 'poison', canCrit: false, stacks: 3, st: 'poison', so: 'HunterPoison 66367' }, text: '3 层中毒（真源 Stacks=3）：每层 2 秒 100%、持续 6 秒，合计 3 × 300% = 900%。命中必挂。' },
       { id: 'h_shock', name: '震荡波', ele: 'physical', pct: 127, perLevel: 3.0, cd: 20, tags: ['aoe'] },
       { id: 'h_flare', name: '照明弹', perLevel: 0, cd: 25, vuln: { chance: 100, dur: 3 }, tags: ['aoe'], text: '施加易伤与眩晕 3 秒。' },
       { id: 'h_arrowstorm', name: '奥术箭雨', ele: 'arcane', pct: 205, perLevel: 5.0, hits: 6, cd: 24, tags: ['aoe', 'field'] },
@@ -527,6 +527,16 @@ window.DESKRAWL_DATA = (function () {
        - 易伤固定 +30%（×1.3 硬编码）真源实证，与本地一致；真源 dur=3s，本地 4s 存疑。
        - 脆裂 Brittle 真源 SO Behaviors:[] 无数值，5%/层仅见于本地化文案、SO max=100；
          乘区归属无实证（文案方向=暴击乘区）。本地维持 5%/层 max10，标为文案级。 */
+    /* DoT 叠层语义（D03，真源 §4 / 反汇编 DamageOverTimeBehavior.bbs 0x4BB7F0）：
+       - poison（HunterPoison 66367）：Stackable=true、MaxStacks=200（敌人版 100），每命中 +1 层并刷新时长，
+         **每跳 × 层数** —— 稳态层数 = min(MaxStacks, 施放频率 × 持续)。
+       - bleed（Bleeding 66326）：Pooling，**不叠层**，多次命中把伤害池化合并，每跳随命中次数上升。
+       - burn（Burn 66328）：HighestDamageOverwrite，不叠层，取伤害最高的一次并刷新时长。 */
+    dotStack: {
+      poison: { mode: 'stack', max: 200, perHit: 1, note: 'HunterPoison 66367 Stackable=true / MaxStacks=200（敌人 66357 与蝎尾 66382 是 100）；每命中 +1 层、刷新时长、每跳 × 层数' },
+      bleed:  { mode: 'pool',  max: 100, note: 'Bleeding 66326 非 Stackable（MaxStacks=100 无效），Pooling：多次命中伤害池化合并' },
+      burn:   { mode: 'overwrite', note: 'Burn 66328 HighestDamageOverwrite：不叠层，最高伤害覆盖并刷新时长' }
+    },
     status: {
       vulnerable:      { taken: 30, dur: 3, note: 'Take 30% more damage；真源 ×1.3 硬编码实证；1.0.5 真源 dur=3s' },
       electrostatic:   { perStack: 10, max: 10, dur: 4, ele: 'lightning', linear: true, note: '真源 StaticElectricity DamageAmplificationBehavior.AmplificationPercent=0.10：每层 +10%、仅闪电、最多 10 层、层内线性加算（1 + 0.10×层数，不是 1.1^层数）' },

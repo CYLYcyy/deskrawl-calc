@@ -854,6 +854,52 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
     `${Math.round(chiOff.hz.total)}`);
 }
 
+/* ---------- 23. DoT 叠层语义（D03）：毒叠层、毒有硬上限、流血池化、燃烧取最高 ----------
+   真源：HunterPoison 66367 Stackable/MaxStacks=200（每跳 × 层数）、Bleeding 66326 Pooling、
+   Burn 66328 HighestDamageOverwrite（见 engine/data.js MECHANICS.dotStack 与 01 §4）。 */
+{
+  const stackRun = (stKey, max) => {
+    const saved = D.MECHANICS.dotStack[stKey].max;
+    D.MECHANICS.dotStack[stKey].max = max;
+    const cfg = Object.assign(base(), {
+      classKey: 'hunter', element: 'poison', primaryType: 'strong',
+      skills: { basic: 'h_poison', strong: 'h_venom', special1: 'h_trap', special2: '' },
+      talents: {}, legendaries: []
+    });
+    const r = E.simulate(cfg, { duration: 30, lite: true });
+    D.MECHANICS.dotStack[stKey].max = saved;
+    return r.dps;
+  };
+  const s200 = stackRun('poison', 200);
+  const s1 = stackRun('poison', 1);
+  const s4 = stackRun('poison', 4);
+  ok('中毒每命中 +1 层：叠层后周期 DPS 明显高于不叠层', s200 > s1 * 1.3,
+    `上限 200 ${Math.round(s200)} vs 上限 1 ${Math.round(s1)}`);
+  ok('中毒有硬上限：上限 4 必须低于上限 200', s4 < s200 - 1e-6 && s4 > s1,
+    `上限 4 ${Math.round(s4)}（介于 ${Math.round(s1)} 与 ${Math.round(s200)} 之间）`);
+
+  const bleedRun = (mode) => {
+    const saved = D.MECHANICS.dotStack.bleed.mode;
+    D.MECHANICS.dotStack.bleed.mode = mode;
+    const cfg = Object.assign(base(), {
+      classKey: 'warrior', element: 'physical', primaryType: 'strength',
+      skills: { basic: 'w_blood', strong: 'w_blood', special1: 'w_rend', special2: '' },
+      talents: {}, legendaries: []
+    });
+    const r = E.simulate(cfg, { duration: 30, lite: true });
+    D.MECHANICS.dotStack.bleed.mode = saved;
+    return r.dps;
+  };
+  const pooled = bleedRun('pool');
+  const overwrite = bleedRun('overwrite');
+  ok('流血池化：多次命中的伤害要合并，不能只留最后一次', pooled > overwrite * 1.05,
+    `池化 ${Math.round(pooled)} vs 覆盖 ${Math.round(overwrite)}`);
+
+  ok('dotStack 三态齐备且毒上限=200',
+    D.MECHANICS.dotStack.poison.mode === 'stack' && D.MECHANICS.dotStack.poison.max === 200
+    && D.MECHANICS.dotStack.bleed.mode === 'pool' && D.MECHANICS.dotStack.burn.mode === 'overwrite',
+    `poison ${D.MECHANICS.dotStack.poison.mode}/${D.MECHANICS.dotStack.poison.max} · bleed ${D.MECHANICS.dotStack.bleed.mode} · burn ${D.MECHANICS.dotStack.burn.mode}`);
+}
 /* ---------- 输出 ---------- */
 const fail = P.filter(x => !x.pass);
 P.forEach(x => console.log((x.pass ? '  ok  ' : '  FAIL') + ' ' + x.name + (x.detail ? '  · ' + x.detail : '')));

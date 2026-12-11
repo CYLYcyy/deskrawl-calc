@@ -201,6 +201,40 @@ out.enemies = {
   note: 'ENEMIES 是粗档位，ENCOUNTERS 是具体战斗；血量均非逆向真值',
 };
 
+/* ---------- --check：G01 参与度台账的严格档 ---------- */
+// 这条门禁守的不是「数值对不对」（那由 calc/invariants 守），而是「有没有东西被静默漏掉」：
+// ① 死数据：fx 有键但引擎不读 ⇒ 玩家看到文案、引擎没算，等于假账。
+// ② 疑似影响伤害的文案级传奇必须有人工复核记录（WIRING），否则就是没查过。
+// ③ 天赋里「影响伤害却未接线」或「未知」= 伤害模型缺项。
+if (process.argv.includes('--check')) {
+  const bad = [];
+  const L = out.legendaries;
+  const sum = Object.values(L.state).reduce((a, b) => a + b, 0);
+  if (sum !== L.total) bad.push('传奇分类没覆盖全：state 合计 ' + sum + ' ≠ 总数 ' + L.total);
+  if (L.dead.length) bad.push('死数据 ' + L.dead.length + ' 件（fx 有键但引擎不读）：' + L.dead.map(r => r.name).join('、'));
+  const unreviewed = L.none.filter(r => !r.wiring && r.vote === '疑似影响伤害');
+  if (unreviewed.length) bad.push('疑似影响伤害却无复核记录 ' + unreviewed.length + ' 件：' + unreviewed.map(r => r.name).join('、'));
+  const known = new Set(legRows.map(r => r.id));
+  const stale = Object.keys(WIRING).filter(k => !known.has(k));
+  if (stale.length) bad.push('WIRING 表里有已不存在的传奇 id：' + stale.join('、'));
+  const emptyWhy = legRows.filter(r => r.wiring && !String(r.wiring.why || '').trim());
+  if (emptyWhy.length) bad.push('WIRING 条目缺 why：' + emptyWhy.map(r => r.name).join('、'));
+  for (const [cls, v] of Object.entries(talentReport)) {
+    if (v.unwiredDamage.length) bad.push(cls + ' 天赋影响伤害却未接线：' + v.unwiredDamage.map(u => u.name + '(' + u.id + ')').join('、'));
+    if (v.unwiredUnknown.length) bad.push(cls + ' 天赋接线状态未知：' + v.unwiredUnknown.map(u => u.name + '(' + u.id + ')').join('、'));
+  }
+  const total = Object.values(talentReport).reduce((a, v) => a + v.nodes, 0);
+  if (!total) bad.push('天赋总数为 0，数据没装上');
+  if (bad.length) {
+    console.error('FAIL 覆盖度台账（G01）：');
+    for (const b of bad) console.error('  - ' + b);
+    console.error('  → 逐条规格见 truth/claims.json 的 G01 与项目手册/核查/；未查清的登记到 truth/unresolved.json。');
+    process.exit(1);
+  }
+  console.log('OK: 传奇 ' + L.total + ' 件（参与 ' + (L.state['参与计算'] || 0) + ' / 文案 ' + (L.state['文案级'] || 0) + ' / 死数据 0）· 天赋 ' + total + ' 节点无未接线 ');
+  process.exit(0);
+}
+
 if (process.argv.includes('--json')) {
   process.stdout.write(JSON.stringify(out, null, 2));
   process.exit(0);

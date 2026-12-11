@@ -60,6 +60,8 @@ const STEPS = [
     why: '手册口径防复发 + 文档身份断言' },
   { id: 'verify:ability-pct', stage: 'verify', cmd: ['node', 'tools/ability-pct.mjs', '--check'],
     why: 'data.js 技能倍率 ↔ truth/ability-pct.json' },
+  { id: 'verify:coverage', stage: 'verify', cmd: ['node', 'tools/coverage.mjs', '--check'],
+    why: '传奇/天赋参与度台账（G01）：死数据、未接线、未复核的疑似伤害项一律失败' },
   { id: 'verify:ai-doc', stage: 'verify', cmd: ['node', 'tools/check-ai-doc.mjs'],
     why: '01-AI 执行版不漂移（数值必有出处 + C 编号自洽）' },
   { id: 'verify:l0-index', stage: 'verify', cmd: ['node', 'tools/build-l0-index.mjs', '--check'],

@@ -1,5 +1,14 @@
 # Changelog
 
+## 未发布 — DoT 叠层进引擎 + 覆盖率台账门禁（D03 / G01）
+
+- **D03：DoT 三种叠层语义进引擎**（`engine/data.js` 的 `MECHANICS.dotStack` + `engine/engine.js` 的 `applyDot`）：`poison` 叠层至 `MaxStacks=200`（`HunterPoison` 66367；敌人 66357 与蝎尾 66382 是 100）、每命中 +1 层并刷新时长、每跳 × 层数（`DamageOverTimeBehavior.bbs` 0x4BB7F0）；`bleed` 是**池化**（66326 Pooling，`MaxStacks` 无效，伤害相加）；`burn` 是**最高覆盖**（66328）。原实现只会「+1 层」，池化与覆盖两种语义被误当叠层。
+- **反例型断言**：`invariants` 新增第 23 组 4 条（毒叠层必须显著高于不叠层、上限 4 必须低于上限 200、流血池化必须高于覆盖、三态必须齐备且毒上限=200），总数 106→110。实测带毒配置 30s：毒上限 200 时 DPS 39,057，上限 1 时 14,975。
+- **G01：覆盖率台账从报告变成门禁**：`node tools/coverage.mjs --check`（`flow verify` 的 `verify:coverage`）守传奇 75 件 / 天赋 162 节点 —— 死数据必须 0、文案级 21 件逐件归类、被判「疑似影响伤害」的必须有 `WIRING` 复核记录、天赋不得有「影响伤害却未接线」或状态未知。它守的是「有没有东西被静默漏掉」，数值对不对仍归 calc/invariants。
+- **G-15 新登记**：终斩印戒文案的能力 id 64251 在 1.0.5 `AbilityData` 里不存在（全 dump 唯一命中是 `RuneData.json:21044` 的 `ObscuredFloat.hiddenValue` 巧合），触发倍率禁止猜 —— `truth/unresolved.json` 现有 8 条（open 7 / 不可解 1）。
+- **claims**：D03、G01 转 aligned，**75 条全部对拍完成（gap 0）**；文档侧同步 01 §14.5 加「传奇」领域行、AI 执行版新增 **C57**（自检 C1–C57）。
+
+
 ## 未发布 — 巅峰点数接入引擎（P03）
 
 - **`truth/mechanics.json` 新增第 6 组 `paragon`（153 条）**：`PA.COUNT`（15 条加成）+ `PA.POINTS.PER_LEVEL`（1 点/级）+ `PA.STAT.<StatType>` 15 条（值 = `ValuePerPoint`，带 `上限`：数字或「不封顶（MaxPoints=0）」）。真源 `GameConfig.ParagonStats`，两份 GameConfig（Demo / 正式）逐位相同；主属性 0/1/2 与药水发现 17 不封顶，击中回复 11 上限 25，其余 50。
