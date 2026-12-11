@@ -5720,13 +5720,14 @@ const BASE_LABEL = { damage: '武器伤害', speed: '武器速度', armor: '护�
 /* 仆从装备（真源 ItemData：RareMinionGear1–3 / LegendaryMinionGear1；游戏内 5 档稀有度见 01 §11.3）
    - 独立单槽，不分部位；
    - **没有主词条**：所有词条同权，从合并池随机（无主/副之分，仅用于计算平伤/回复之类的落桶）；
-   - 只有稀有 / 传奇两档；传奇 3 条（用户游戏内实测），稀有 2 条（按档位推算，待实测）。
+   - 词条条数按 rarity（2026-12-11 用户实测）：稀有 2 条（「铁马铠」暴击伤害 +71.2% / 物品发现 +25.8%）、
+     传奇 3 条；远古传奇同为 3 条、roll 更高。词条池含减伤类（如冰霜减伤 stat53，来自胸甲/靴子主池）。
    合并池 = 全部人物部位的 主池 ∪ 副池（去重）。武器白字 stat20 不是仆从装备词条，排除。 */
 const MINION_GEAR = {
   single: true,
   mainAffix: false,
   rarities: {
-    rare:      { name: '稀有', affixes: 2, support: true, note: '2 条 · 待实测' },
+    rare:      { name: '稀有', affixes: 2, support: true, note: '2 条 · 用户实测' },
     legendary: { name: '传奇', affixes: 3, support: true, note: '3 条 · 用户实测' },
     ancient:   { name: '远古传奇', affixes: 3, support: true, note: '传奇基底满掷 1.15' }
   },
@@ -18694,13 +18695,14 @@ const BASE_LABEL = { damage: '武器伤害', speed: '武器速度', armor: '护�
 /* 仆从装备（真源 ItemData：RareMinionGear1–3 / LegendaryMinionGear1；游戏内 5 档稀有度见 01 §11.3）
    - 独立单槽，不分部位；
    - **没有主词条**：所有词条同权，从合并池随机（无主/副之分，仅用于计算平伤/回复之类的落桶）；
-   - 只有稀有 / 传奇两档；传奇 3 条（用户游戏内实测），稀有 2 条（按档位推算，待实测）。
+   - 词条条数按 rarity（2026-12-11 用户实测）：稀有 2 条（「铁马铠」暴击伤害 +71.2% / 物品发现 +25.8%）、
+     传奇 3 条；远古传奇同为 3 条、roll 更高。词条池含减伤类（如冰霜减伤 stat53，来自胸甲/靴子主池）。
    合并池 = 全部人物部位的 主池 ∪ 副池（去重）。武器白字 stat20 不是仆从装备词条，排除。 */
 const MINION_GEAR = {
   single: true,
   mainAffix: false,
   rarities: {
-    rare:      { name: '稀有', affixes: 2, support: true, note: '2 条 · 待实测' },
+    rare:      { name: '稀有', affixes: 2, support: true, note: '2 条 · 用户实测' },
     legendary: { name: '传奇', affixes: 3, support: true, note: '3 条 · 用户实测' },
     ancient:   { name: '远古传奇', affixes: 3, support: true, note: '传奇基底满掷 1.15' }
   },
