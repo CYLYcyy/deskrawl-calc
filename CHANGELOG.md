@@ -1,5 +1,12 @@
 # Changelog
 
+## 未发布 — 属性全表搬进 truth（§2.1 瘦身）
+
+- 新增 `truth/stat-registry.json`：`StatType` 67 项（0–66 连续）的唯一机器定义，每项带中文名、所属链路、证据等级；由 `.audit/gen-stat-registry.cjs` 从 `dump.cs:376485` + SO dump 生成，内置断言（无缺号/无重复/无越界）。
+- `项目手册/01-游戏机制/01-游戏机制.md` §2.1 从 113 行逐条表压成 20 行：只留「为什么要有全表 + 查法 + 9 条链路摘要 + 证据标记 + 四条纪律」，明细一律指 `truth/stat-registry.json`。全书 1353 → 1268 行。
+- 新增 `tools/check-stat-registry.mjs`（`flow verify` 的 `verify:stat-registry`）：registry 结构自洽 + §2.1 不许再长出逐条编号行 + 链路摘要的编号集合必须与 registry 逐链相等。自咬验证：临时插一行编号表 → exit 1。
+- `tools/build-l0-index.mjs` 的属性领域载体加上 `stat-registry.json`，索引显示 67 条。
+
 ## 未发布 — DoT 叠层进引擎 + 覆盖率台账门禁（D03 / G01）
 
 - **D03：DoT 三种叠层语义进引擎**（`engine/data.js` 的 `MECHANICS.dotStack` + `engine/engine.js` 的 `applyDot`）：`poison` 叠层至 `MaxStacks=200`（`HunterPoison` 66367；敌人 66357 与蝎尾 66382 是 100）、每命中 +1 层并刷新时长、每跳 × 层数（`DamageOverTimeBehavior.bbs` 0x4BB7F0）；`bleed` 是**池化**（66326 Pooling，`MaxStacks` 无效，伤害相加）；`burn` 是**最高覆盖**（66328）。原实现只会「+1 层」，池化与覆盖两种语义被误当叠层。

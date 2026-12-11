@@ -54,6 +54,8 @@ const STEPS = [
     why: '不变量 106 条（写了但没人读的字段、模型契约）' },
   { id: 'verify:brittle', stage: 'verify', cmd: ['node', 'tools/test-brittle.mjs'],
     why: '裁决过的乘区结构' },
+  { id: 'verify:stat-registry', stage: 'verify', cmd: ['node', 'tools/check-stat-registry.mjs'],
+    why: 'StatType 67 项齐备（0–66）+ 01 §2.1 只给链路摘要（属性全表的机器定义在 truth/）' },
   { id: 'verify:docs', stage: 'verify', cmd: ['node', 'tools/check-docs.mjs'],
     why: '01 散文 ↔ data.js ↔ truth/mechanics.json 双向比对' },
   { id: 'verify:handbook', stage: 'verify', cmd: ['node', 'tools/check-handbook.mjs'],

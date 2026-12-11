@@ -26,6 +26,7 @@ const countOf = (rel) => {
   if (Array.isArray(j)) return j.length;
   if (Array.isArray(j.claims)) return j.claims.length;
   if (Array.isArray(j.items)) return j.items.length;
+  if (Array.isArray(j.stats)) return j.stats.length;
   if (Array.isArray(j.groups)) return j.groups.reduce((a, g) => a + ((g.entries || []).length), 0);
   if (j.classes) return Object.keys(j.classes).length;
   return 0;
@@ -33,7 +34,7 @@ const countOf = (rel) => {
 
 // 领域 → 载体。改索引结构就改这里（唯一可写入口）
 const DOMAINS = [
-  { name: '属性、面板与上限', sections: ['§2', '§2.1', '§2.2', '§2.3'], truth: ['truth/mechanics.json'], areas: ['面板', '属性'] },
+  { name: '属性、面板与上限', sections: ['§2', '§2.1', '§2.2', '§2.3'], truth: ['truth/stat-registry.json', 'truth/mechanics.json'], areas: ['面板', '属性'] },
   { name: '伤害链（单跳 / 每秒）', sections: ['§3', '§3.5'], truth: ['truth/mechanics.json', 'truth/ability-pct.json', 'truth/skill-cycles.json'], areas: ['周期'] },
   { name: '承伤口径（减伤 / 护盾 / 控制）', sections: ['§3.6'], truth: ['truth/mechanics.json'], areas: [] },
   { name: '状态效果与资源叠层', sections: ['§4'], truth: ['truth/mechanics.json'], areas: ['资源'] },
