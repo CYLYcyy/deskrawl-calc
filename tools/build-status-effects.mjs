@@ -9,7 +9,8 @@
  *
  * 输出：truth/status-effects.json —— 125 条 StatusEffectData 里
  *   按行为类筛选的三组：shields(ShieldBehavior) / immune(ImmuneBehavior) / cc(Stunned|ImmobilizedBehavior)
- *   外加递减参数（CCDiminishBehavior）。全部取自 SO，不从手册抄写。
+ *   外加递减参数（CCDiminishBehavior）与两类减伤（DamageReductionBehavior 4 条 / DamageDealtReductionBehavior 2 条）。
+ *   全部取自 SO，不从手册抄写。
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -83,6 +84,36 @@ const cc = all
   })
   .sort(byId);
 
+const damageReduction = all
+  .filter((s) => types(s).includes("DamageReductionBehavior"))
+  .map((s) => {
+    const b = behavior(s, "DamageReductionBehavior");
+    return {
+      name: s._name,
+      pathid: s._pathid,
+      reductionPercent: span(b.ReductionPercent),
+      filterByDamageType: b.FilterByDamageType === true,
+      affectedDamageType: b.AffectedDamageType,
+      duration: dur(s),
+      behaviors: types(s),
+    };
+  })
+  .sort(byId);
+
+const dealtReduction = all
+  .filter((s) => types(s).includes("DamageDealtReductionBehavior"))
+  .map((s) => {
+    const b = behavior(s, "DamageDealtReductionBehavior");
+    return {
+      name: s._name,
+      pathid: s._pathid,
+      reductionPercent: span(b.ReductionPercent),
+      duration: dur(s),
+      behaviors: types(s),
+    };
+  })
+  .sort(byId);
+
 const diminish = all
   .filter((s) => types(s).includes("CCDiminishBehavior"))
   .map((s) => {
@@ -106,10 +137,11 @@ const out = {
     source: "so_dump/StatusEffectData.json（" + all.length + " 条）",
     generatedBy: "node tools/build-status-effects.mjs",
     updated: "2026-12-12",
-    counts: { total: all.length, shields: shields.length, immune: immune.length, cc: cc.length, diminish: diminish.length },
+    counts: { total: all.length, shields: shields.length, immune: immune.length, cc: cc.length, diminish: diminish.length, damageReduction: damageReduction.length, dealtReduction: dealtReduction.length },
     consumedBy: [
       "项目手册/01-游戏机制/01-游戏机制.md §3.6.3–§3.6.5",
       "tools/check-status-effects.mjs",
+      "项目手册/01-游戏机制/01-游戏机制.md §3.6.2（状态减伤/攻方减伤两小表）",
     ],
     notes: [
       "百分比字段是倍数不是百分数：MaxManaPercent 5.0 = 500% 法力（ShieldBehavior.bcf 0x4BF410 全程无除以 100）。",
@@ -118,6 +150,8 @@ const out = {
     ],
   },
   diminish,
+  damageReduction,
+  dealtReduction,
   shields,
   immune,
   cc,
@@ -127,8 +161,8 @@ const text = JSON.stringify(out, null, 2) + "\n";
 if (CHECK) {
   const cur = fs.existsSync(OUT) ? fs.readFileSync(OUT, "utf8") : "";
   if (cur !== text) { console.error("FAIL: truth/status-effects.json 与 SO dump 不一致，跑 node tools/build-status-effects.mjs 重建"); process.exit(1); }
-  console.log("OK: truth/status-effects.json 与 SO dump 一致（护盾 " + shields.length + " / 免疫 " + immune.length + " / 控制 " + cc.length + "）");
+  console.log("OK: truth/status-effects.json 与 SO dump 一致（护盾 " + shields.length + " / 免疫 " + immune.length + " / 控制 " + cc.length + " / 状态减伤 " + damageReduction.length + " / 攻方减伤 " + dealtReduction.length + "）");
   process.exit(0);
 }
 fs.writeFileSync(OUT, text);
-console.log("写入 truth/status-effects.json（护盾 " + shields.length + " / 免疫 " + immune.length + " / 控制 " + cc.length + " / 递减 " + diminish.length + "）");
+console.log("写入 truth/status-effects.json（护盾 " + shields.length + " / 免疫 " + immune.length + " / 控制 " + cc.length + " / 递减 " + diminish.length + " / 状态减伤 " + damageReduction.length + " / 攻方减伤 " + dealtReduction.length + "）");

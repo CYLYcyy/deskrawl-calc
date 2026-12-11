@@ -10,11 +10,14 @@
       "shields": 9,
       "immune": 5,
       "cc": 7,
-      "diminish": 1
+      "diminish": 1,
+      "damageReduction": 4,
+      "dealtReduction": 2
     },
     "consumedBy": [
       "项目手册/01-游戏机制/01-游戏机制.md §3.6.3–§3.6.5",
-      "tools/check-status-effects.mjs"
+      "tools/check-status-effects.mjs",
+      "项目手册/01-游戏机制/01-游戏机制.md §3.6.2（状态减伤/攻方减伤两小表）"
     ],
     "notes": [
       "百分比字段是倍数不是百分数：MaxManaPercent 5.0 = 500% 法力（ShieldBehavior.bcf 0x4BF410 全程无除以 100）。",
@@ -34,6 +37,108 @@
       },
       "stackable": false,
       "maxStacks": 1
+    }
+  ],
+  "damageReduction": [
+    {
+      "name": "HunterSetRune2_RapidFireGuard",
+      "pathid": 66359,
+      "reductionPercent": {
+        "base": 0.25,
+        "perLevel": 0
+      },
+      "filterByDamageType": false,
+      "affectedDamageType": 0,
+      "duration": {
+        "base": 2,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "DamageReductionBehavior"
+      ]
+    },
+    {
+      "name": "LegendaryPants2",
+      "pathid": 66364,
+      "reductionPercent": {
+        "base": 0.3,
+        "perLevel": 0
+      },
+      "filterByDamageType": false,
+      "affectedDamageType": 0,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "DamageReductionBehavior"
+      ]
+    },
+    {
+      "name": "MonkIronConstitution",
+      "pathid": 66393,
+      "reductionPercent": {
+        "base": 0.6,
+        "perLevel": 0
+      },
+      "filterByDamageType": false,
+      "affectedDamageType": 0,
+      "duration": {
+        "base": 6,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "DamageReductionBehavior"
+      ]
+    },
+    {
+      "name": "MonkSpiritStreamDamageReduction",
+      "pathid": 66394,
+      "reductionPercent": {
+        "base": 0.03,
+        "perLevel": 0.03
+      },
+      "filterByDamageType": false,
+      "affectedDamageType": 0,
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "DamageReductionBehavior"
+      ]
+    }
+  ],
+  "dealtReduction": [
+    {
+      "name": "NumbingCold",
+      "pathid": 5857,
+      "reductionPercent": {
+        "base": 0.3,
+        "perLevel": 0
+      },
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "DamageDealtReductionBehavior"
+      ]
+    },
+    {
+      "name": "WarriorDemoralized",
+      "pathid": 66398,
+      "reductionPercent": {
+        "base": 0.05,
+        "perLevel": 0.05
+      },
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "DamageDealtReductionBehavior"
+      ]
     }
   ],
   "shields": [
