@@ -29,3 +29,4 @@ dist/skill/
 
 # 临时探针 / 反汇编中间产物 / 一次性审计脚本（见 AGENTS.md §8）
 .audit/
+tools/methods_index.json
