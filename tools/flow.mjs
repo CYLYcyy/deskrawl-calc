@@ -42,6 +42,8 @@ const STEPS = [
     why: 'engine/data.js → knowledge/（11 篇 md + kb.json + kb-data.js）' },
   { id: 'build:standalone', stage: 'build', cmd: ['node', 'tools/build-standalone.mjs'], writes: true,
     why: 'web/ + engine/ → dist/deskrawl-lab.html 单文件' },
+  { id: 'build:l0-index', stage: 'build', cmd: ['node', 'tools/build-l0-index.mjs'], writes: true,
+    why: 'truth/ + unresolved → 项目手册/01-游戏机制/01-机制索引.md（L0 一页总览）' },
   { id: 'build:skill', stage: 'build', cmd: ['node', 'tools/build-skill.mjs'], writes: true,
     why: 'SKILL.md + tools + engine + truth + knowledge → dist/skill/' },
 
@@ -60,6 +62,8 @@ const STEPS = [
     why: 'data.js 技能倍率 ↔ truth/ability-pct.json' },
   { id: 'verify:ai-doc', stage: 'verify', cmd: ['node', 'tools/check-ai-doc.mjs'],
     why: '01-AI 执行版不漂移（数值必有出处 + C 编号自洽）' },
+  { id: 'verify:l0-index', stage: 'verify', cmd: ['node', 'tools/build-l0-index.mjs', '--check'],
+    why: 'L0 索引与 truth/ 一致（生成物不得手改）' },
   { id: 'verify:unresolved', stage: 'verify', cmd: ['node', 'tools/check-unresolved.mjs'],
     why: '未决台账：truth/unresolved.json 自洽 + 01 §14.5 不复制条目' },
   { id: 'verify:skill-cycles', stage: 'verify', cmd: ['node', 'tools/check-skill-cycles.mjs'],
@@ -104,7 +108,7 @@ function run(step, opts) {
            error: r.error ? String(r.error.message) : null };
 }
 
-const GEN_PATHS = ['dist', 'knowledge', 'truth', 'VERIFICATION.md'];
+const GEN_PATHS = ['dist', 'knowledge', 'truth', 'VERIFICATION.md', '项目手册/01-游戏机制/01-机制索引.md'];
 
 function git(args, input) {
   return spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', input });
