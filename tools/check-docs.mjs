@@ -113,11 +113,6 @@ const DOC_CHECKS = [
   { id: 'RO.GCD.BASE', re: RE.gcd, pick: 0, label: '01§3.5.1(A′) 公共冷却', convert: (v) => Number('1.' + v) },
   { id: 'RO.BASIC.INTERVAL', re: RE.basic, pick: 0, label: '01§3.5.1(A) 普攻间隔' },
   { id: 'PA.COUNT', re: RE.paCount, pick: 0, label: '01§2.4 巅峰加成条数' },
-  { id: 'PA.STAT.0', re: RE.paMain, pick: 0, label: '01§2.4 主属性每点' },
-  { id: 'PA.STAT.4', re: RE.paCc, pick: 0, label: '01§2.4 暴击几率每点', convert: (v) => Number(v) / 100 },
-  { id: 'PA.STAT.5', re: RE.paCd, pick: 0, label: '01§2.4 暴击伤害每点', convert: (v) => Number(v) / 100 },
-  { id: 'PA.STAT.6', re: RE.paAs, pick: 0, label: '01§2.4 攻击速度每点', convert: (v) => Number(v) / 100 },
-  { id: 'PA.STAT.13', re: RE.paCdr, pick: 0, label: '01§2.4 冷却缩减每点', convert: (v) => Number(v) / 100 }
 ];
 
 // 符文槽：GameConfig 行第 7 组是 "40/45/50/55/60/65"，逐个比对
@@ -220,6 +215,20 @@ for (const c of DATA_CHECKS) compareDocCheck(c, data, 'data.js');
       if (!eq(Number(per), e.值)) diffs.push(`data.js paragon Stat${stat} per=${per} ≠ spec=${show(e.值)}`);
       if (!eq(specMax, Number(max))) diffs.push(`data.js paragon Stat${stat} max=${max} ≠ spec=${show(specMax)}`);
     }
+  }
+}
+
+// 01§2.4 只许给口径与指针：逐条巅峰数值只能存在于 truth/mechanics.json（r35 起）
+{
+  const s14 = doc.indexOf('## 2.4 ');
+  const e14 = s14 < 0 ? -1 : doc.indexOf('\n## 3. ', s14);
+  checked++;
+  if (s14 < 0 || e14 < 0) {
+    diffs.push('01 里找不到 §2.4 巅峰点数小节');
+  } else {
+    const sec = doc.slice(s14, e14);
+    if (!sec.includes('truth/mechanics.json')) diffs.push('01§2.4 必须指向 truth/mechanics.json 的 PA.* 真源');
+    if (/^\|\s*(基础|战斗|防御|效用)\s*\|/m.test(sec)) diffs.push('01§2.4 又长回逐条巅峰表：逐条数值只能放 truth/mechanics.json');
   }
 }
 
