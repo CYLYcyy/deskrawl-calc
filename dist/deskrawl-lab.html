@@ -2374,7 +2374,10 @@ tr:hover td{background:rgba(201,162,77,.045)}
    说明: 技能数值为技能等级 10/10、角色 70 级。2026-12-01 对齐 1.0.5 真源：
          44 个技能倍率按 AttackScaling.value 重灌、静电 5%→10%（真源实锤）。
          标注 approx 的为社区推算值（真源未覆盖部分）。
-   更新方式: 只改本文件，engine.js 与界面无需改动。
+   更新方式: 数值落地只改本文件，engine.js 与界面无需改动。
+   真源边界: 涉及机制标量（等级曲线/两份 GameConfig/StatCap 上限/伤害链常量）时，
+             唯一可改的事实层是 truth/mechanics.json；本文件的对应常量由
+             tools/check-docs.mjs 逐条校验，两边分歧即 CI 变红。勿在两处各写一份。
    ========================================================================== */
 window.DESKRAWL_DATA = (function () {
   const VERSION = {
@@ -15346,7 +15349,10 @@ self.window = self;
    说明: 技能数值为技能等级 10/10、角色 70 级。2026-12-01 对齐 1.0.5 真源：
          44 个技能倍率按 AttackScaling.value 重灌、静电 5%→10%（真源实锤）。
          标注 approx 的为社区推算值（真源未覆盖部分）。
-   更新方式: 只改本文件，engine.js 与界面无需改动。
+   更新方式: 数值落地只改本文件，engine.js 与界面无需改动。
+   真源边界: 涉及机制标量（等级曲线/两份 GameConfig/StatCap 上限/伤害链常量）时，
+             唯一可改的事实层是 truth/mechanics.json；本文件的对应常量由
+             tools/check-docs.mjs 逐条校验，两边分歧即 CI 变红。勿在两处各写一份。
    ========================================================================== */
 window.DESKRAWL_DATA = (function () {
   const VERSION = {
