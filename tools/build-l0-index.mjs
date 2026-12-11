@@ -37,7 +37,7 @@ const countOf = (rel) => {
 const DOMAINS = [
   { name: '属性、面板与上限', sections: ['§2', '§2.1', '§2.2', '§2.3'], truth: ['truth/stat-registry.json', 'truth/mechanics.json'], areas: ['面板', '属性'] },
   { name: '伤害链（单跳 / 每秒）', sections: ['§3', '§3.5'], truth: ['truth/mechanics.json', 'truth/ability-pct.json', 'truth/skill-cycles.json'], areas: ['周期'] },
-  { name: '承伤口径（减伤 / 护盾 / 控制）', sections: ['§3.6'], truth: ['truth/mechanics.json'], areas: [] },
+  { name: '承伤口径（减伤 / 护盾 / 控制）', sections: ['§3.6'], truth: ['truth/mechanics.json', 'truth/status-effects.json'], areas: [] },
   { name: '状态效果与资源叠层', sections: ['§4'], truth: ['truth/mechanics.json'], areas: ['资源'] },
   { name: '职业、天赋与传奇', sections: ['§5', '§6', '§7'], truth: ['truth/ability-pct.json'], areas: [] },
   { name: '装备、词条与成长链', sections: ['§8', '§8.5'], truth: ['truth/progression.json'], areas: [] },

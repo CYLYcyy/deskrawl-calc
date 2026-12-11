@@ -1,0 +1,377 @@
+{
+  "meta": {
+    "layer": "L0",
+    "role": "护盾 / 免疫 / 控制递减的机器定义。01 §3.6.3–§3.6.5 只给公式、口径与例外，不再逐条抄表。",
+    "source": "so_dump/StatusEffectData.json（125 条）",
+    "generatedBy": "node tools/build-status-effects.mjs",
+    "updated": "2026-12-12",
+    "counts": {
+      "total": 125,
+      "shields": 9,
+      "immune": 5,
+      "cc": 7,
+      "diminish": 1
+    },
+    "consumedBy": [
+      "项目手册/01-游戏机制/01-游戏机制.md §3.6.3–§3.6.5",
+      "tools/check-status-effects.mjs"
+    ],
+    "notes": [
+      "百分比字段是倍数不是百分数：MaxManaPercent 5.0 = 500% 法力（ShieldBehavior.bcf 0x4BF410 全程无除以 100）。",
+      "护盾量在施加瞬间快照；多盾吸收是后加的先扣（LIFO）。",
+      "免疫/眩晕/定身的语义不在行为类里（ImmuneBehavior 与 Stunned/ImmobilizedBehavior 都是零字段空类），行为类只是分类标记；实际判定在 Character 状态位。"
+    ]
+  },
+  "diminish": [
+    {
+      "name": "BossTenacity",
+      "pathid": 66327,
+      "durationMultiplier": 0.5,
+      "resetTime": 12,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "stackable": false,
+      "maxStacks": 1
+    }
+  ],
+  "shields": [
+    {
+      "name": "LegendaryChest3",
+      "pathid": 5844,
+      "maxHpPercent": {
+        "base": 0.2,
+        "perLevel": 0
+      },
+      "maxManaPercent": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "addOnReapply": false,
+      "duration": {
+        "base": 8,
+        "perLevel": 0.1
+      },
+      "behaviors": [
+        "ShieldBehavior"
+      ]
+    },
+    {
+      "name": "MonkSetRune5_Effect4Status",
+      "pathid": 5855,
+      "maxHpPercent": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "maxManaPercent": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "addOnReapply": false,
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "ShieldBehavior"
+      ]
+    },
+    {
+      "name": "ChiWardShield",
+      "pathid": 66329,
+      "maxHpPercent": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "maxManaPercent": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "addOnReapply": false,
+      "duration": {
+        "base": 6,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "ShieldBehavior"
+      ]
+    },
+    {
+      "name": "RageShieldStatus",
+      "pathid": 66375,
+      "maxHpPercent": {
+        "base": 0.4,
+        "perLevel": 0.015
+      },
+      "maxManaPercent": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "addOnReapply": false,
+      "duration": {
+        "base": 8,
+        "perLevel": 0.1
+      },
+      "behaviors": [
+        "ShieldBehavior"
+      ]
+    },
+    {
+      "name": "SlaveIceHoundCapacitorShell",
+      "pathid": 66380,
+      "maxHpPercent": {
+        "base": 0.15,
+        "perLevel": 0.01
+      },
+      "maxManaPercent": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "addOnReapply": false,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "ShieldBehavior",
+        "OnEndEffectBehavior",
+        "ApplyStatusEffectEffect"
+      ]
+    },
+    {
+      "name": "SlaveLeviathanAbyssalShield",
+      "pathid": 66381,
+      "maxHpPercent": {
+        "base": 0.1,
+        "perLevel": 0.01
+      },
+      "maxManaPercent": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "addOnReapply": false,
+      "duration": {
+        "base": 8,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "ShieldBehavior"
+      ]
+    },
+    {
+      "name": "WarriorIronward",
+      "pathid": 66407,
+      "maxHpPercent": {
+        "base": 0.05,
+        "perLevel": 0
+      },
+      "maxManaPercent": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "addOnReapply": true,
+      "duration": {
+        "base": 4,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "ShieldBehavior"
+      ]
+    },
+    {
+      "name": "WorldBossLeviathanShield",
+      "pathid": 66412,
+      "maxHpPercent": {
+        "base": 0.05,
+        "perLevel": 0
+      },
+      "maxManaPercent": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "addOnReapply": false,
+      "duration": {
+        "base": 8,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "ShieldBehavior"
+      ]
+    },
+    {
+      "name": "WorldBossLeviathanShield2",
+      "pathid": 66413,
+      "maxHpPercent": {
+        "base": 0.05,
+        "perLevel": 0
+      },
+      "maxManaPercent": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "addOnReapply": false,
+      "duration": {
+        "base": 12,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "ShieldBehavior",
+        "PeriodicAreaEffectBehavior",
+        "DamageEffect"
+      ]
+    }
+  ],
+  "immune": [
+    {
+      "name": "EnemyImmune",
+      "pathid": 66356,
+      "duration": {
+        "base": 6.6,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "ImmuneBehavior"
+      ]
+    },
+    {
+      "name": "LegendaryChestArmor5",
+      "pathid": 66361,
+      "duration": {
+        "base": 4,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "ImmuneBehavior"
+      ]
+    },
+    {
+      "name": "IceBlock",
+      "pathid": 66369,
+      "duration": {
+        "base": 4,
+        "perLevel": 0.1
+      },
+      "behaviors": [
+        "ImmuneBehavior",
+        "OnEndEffectBehavior",
+        "DamageEffect",
+        "StunnedBehavior"
+      ]
+    },
+    {
+      "name": "WorldBossLeviathanDialogue",
+      "pathid": 66410,
+      "duration": {
+        "base": 9.5,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "ImmuneBehavior",
+        "DialogueBehavior"
+      ]
+    },
+    {
+      "name": "WorldBossPumpkinDialogue",
+      "pathid": 66414,
+      "duration": {
+        "base": 9.5,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "ImmuneBehavior",
+        "DialogueBehavior"
+      ]
+    }
+  ],
+  "cc": [
+    {
+      "name": "FrozenLong",
+      "pathid": 5853,
+      "kind": "immobilize",
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "ImmobilizedBehavior"
+      ]
+    },
+    {
+      "name": "ArcaneGrip",
+      "pathid": 66325,
+      "kind": "immobilize",
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "ImmobilizedBehavior"
+      ]
+    },
+    {
+      "name": "Frozen",
+      "pathid": 66366,
+      "kind": "immobilize",
+      "duration": {
+        "base": 3.5,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "ImmobilizedBehavior"
+      ]
+    },
+    {
+      "name": "IceBlock",
+      "pathid": 66369,
+      "kind": "stun",
+      "duration": {
+        "base": 4,
+        "perLevel": 0.1
+      },
+      "behaviors": [
+        "ImmuneBehavior",
+        "OnEndEffectBehavior",
+        "DamageEffect",
+        "StunnedBehavior"
+      ]
+    },
+    {
+      "name": "QuickStun",
+      "pathid": 66374,
+      "kind": "stun",
+      "duration": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "StunnedBehavior"
+      ]
+    },
+    {
+      "name": "Stunned",
+      "pathid": 66389,
+      "kind": "stun",
+      "duration": {
+        "base": 2,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "StunnedBehavior"
+      ]
+    },
+    {
+      "name": "WorldBossPumpkinStunDOT",
+      "pathid": 66417,
+      "kind": "stun",
+      "duration": {
+        "base": 3.5,
+        "perLevel": 0
+      },
+      "behaviors": [
+        "StunnedBehavior",
+        "DamageOverTimeBehavior"
+      ]
+    }
+  ]
+}

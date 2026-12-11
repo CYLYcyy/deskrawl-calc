@@ -37,6 +37,8 @@ const STEPS = [
   { id: 'ingest:maps', stage: 'ingest', cmd: ['node', 'tools/build-maps.mjs'] },
   { id: 'ingest:progression', stage: 'ingest', cmd: ['node', 'tools/build-progression.mjs'], writes: true,
     why: 'SO dump → truth/progression.json' },
+  { id: 'ingest:status-effects', stage: 'ingest', cmd: ['node', 'tools/build-status-effects.mjs'], writes: true,
+    why: 'SO dump → truth/status-effects.json（护盾/免疫/控制递减）' },
 
   // ---- L1 → L2：生成物 ----
   { id: 'build:kb', stage: 'build', cmd: ['node', 'tools/build-kb.mjs'], writes: true,
@@ -75,6 +77,8 @@ const STEPS = [
     why: '未决台账：truth/unresolved.json 自洽 + 01 §14.5 不复制条目' },
   { id: 'verify:skill-cycles', stage: 'verify', cmd: ['node', 'tools/check-skill-cycles.mjs'],
     why: '01 §3.5.2 周期表 ↔ SO 直出真源' },
+  { id: 'verify:status-effects', stage: 'verify', cmd: ['node', 'tools/check-status-effects.mjs'],
+    why: 'truth/status-effects.json 自洽 + 01 §3.6.3–3.6.5 只给口径（护盾/免疫/控制的机器定义在 truth/）' },
   { id: 'verify:maps', stage: 'verify', cmd: ['node', 'tools/check-maps.mjs'],
     why: 'truth/maps.json 自洽 + 01 §12.5.1 只给口径（81 张图的机器定义在 truth/）' },
   { id: 'verify:progression', stage: 'verify', cmd: ['node', 'tools/check-progression.mjs'],
