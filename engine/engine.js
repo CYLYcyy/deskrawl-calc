@@ -1153,6 +1153,8 @@ window.Engine = (function () {
       t: 0,
       basicT: 0,
       strongCd: 0,
+      chi: 0,        // 真气层数（S15）：每 castsRequired 次 Special +1 层
+      chiCast: 0,    // 距离下一层的 Special 计次
       cd: {},
       buffs: [],
       dots: [],
@@ -1266,10 +1268,14 @@ window.Engine = (function () {
       }
     }
 
+    /* 命中数（claims S4，指令级）：真源里 N_hit 由几何决定——半径口径 1.1×(技能半径 + 目标 SizeRadius)、
+       扇形比较 Vector3.Angle 与 ConeAngle×0.5、线形还要求 perp ≤ 1.1×(LineWidth/2+r)；只在 XZ 平面判定，
+       遍历全局敌列表，**没有上限**，也不读 TargetCount（11 个选中目标方法体对 [+0x80] 全为 0）。
+       引擎没有敌人坐标输入，所以 N_hit 就是用户给的 enemy.count：aoe 视为全部命中，不再截 6 个。 */
     function targetsFor(ab) {
-      let t = (ab.tags || []).includes('aoe') ? Math.min(enemy.count, 6) : 1;
+      let t = (ab.tags || []).includes('aoe') ? Math.max(1, enemy.count) : 1;
       const mt = agg.multiTarget[ab.id];
-      if (mt && enemy.count > 1) t = Math.min(enemy.count, t * mt);
+      if (mt && enemy.count > 1) t = Math.max(1, Math.min(enemy.count, t * mt));
       return t;
     }
 
@@ -1290,7 +1296,7 @@ window.Engine = (function () {
         // tags=single 的技能 targetsFor 返回 1，但溅射仍按敌人数量波及周围目标。
         doHit(ab, mult || 1, null, opts);
         const sp = pctAtLevel(ab.splash, cfg, ab.id);
-        const splashTargets = Math.max(targets, Math.min(enemy.count, 6));
+        const splashTargets = Math.max(targets, enemy.count); // S4：溅射不截 6 个（真源无上限）
         for (let i = 1; i < splashTargets; i++) doHit(ab, mult || 1, sp, opts);
         return;
       }
@@ -1344,6 +1350,10 @@ window.Engine = (function () {
       st.cd[ab.id] = cdBase * (1 - agg.cdr / 100);
       st.castLock = Math.max(st.castLock, Math.min(0.3, cfg.gcd || 0.45));
       st.events.push({ t: st.t, id: ab.id, kind: 'special' });
+      if (MED.chi && cfg.classKey === 'monk') { // S15：真气是武僧天赋（MonkTalent28 66559），每 2 次 Special 事件 +1 层（cqw 0x7B9EF0）
+        st.chiCast = (st.chiCast || 0) + 1;
+        if (st.chiCast >= MED.chi.castsRequired) { st.chiCast = 0; st.chi = (st.chi || 0) + MED.chi.stacksPerGrant; }
+      }
       abInfo(ab.id).casts++;
       if (pctAtLevel(ab, cfg, ab.id)) { // B2: 等级成长后的倍率大于 0 才结算
         dealMultiHit(ab, 1);
@@ -1403,6 +1413,8 @@ window.Engine = (function () {
       const dur = ab.channel ? ab.channel.dur : 0;
       if (dur) st.channelUntil = st.t + dur;
       st.castLock = Math.max(st.castLock, dur || (cfg.gcd || 0.45));
+      let chiBonus = 0; // S15：Strong 消耗 1 层真气、该次伤害 ×(1+0.8)（cqz 0x7BA390）
+      if (MED.chi && cfg.classKey === 'monk' && (st.chi || 0) > 0) { st.chi--; chiBonus = MED.chi.strongBonus; }
       st.events.push({ t: st.t, id: ab.id, kind: 'strong' });
       abInfo(ab.id).casts++;
       if (pctAtLevel(ab, cfg, ab.id)) { // B2
@@ -1425,7 +1437,7 @@ window.Engine = (function () {
             st.channelTicks.push({ at: st.t + i * ab.channel.interval, ab, i, n, overrides });
           }
         } else {
-          dealMultiHit(ab, 1);
+          dealMultiHit(ab, 1 + chiBonus); // S15：真气爆发 ×(1+0.8) 只作用于被消耗这一次
         }
       }
       if (ab.dot) applyDot(ab);
@@ -1520,7 +1532,7 @@ window.Engine = (function () {
           st.channelTicks = st.channelTicks.filter(t => !dueSet.has(t));
           due.sort((a, b) => a.at - b.at || a.i - b.i);
           for (const t of due) {
-            dealMultiHit(t.ab, 1, { oneHit: true, overrides: t.overrides });
+            dealMultiHit(t.ab, t.mult || 1, { oneHit: true, overrides: t.overrides }); // S15：真气爆发只作用于这一次施法的跳
             st.channelTickCount++;
             st.events.push({ t: st.t, id: t.ab.id, kind: 'channelTick', tick: t.i, ticks: t.n });
           }

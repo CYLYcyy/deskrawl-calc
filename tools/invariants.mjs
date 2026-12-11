@@ -900,6 +900,35 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
     && D.MECHANICS.dotStack.bleed.mode === 'pool' && D.MECHANICS.dotStack.burn.mode === 'overwrite',
     `poison ${D.MECHANICS.dotStack.poison.mode}/${D.MECHANICS.dotStack.poison.max} · bleed ${D.MECHANICS.dotStack.bleed.mode} · burn ${D.MECHANICS.dotStack.burn.mode}`);
 }
+/* ---------- 24. 真气（S15）：每 2 次 Special +1 层、Strong 消耗 1 层并 +80%，且只对武僧生效 ----------
+   真源：cqw 0x7B9EF0（计次与授予）/ cra 0x7BA410（绝对赋值）/ cqz 0x7BA390（每层 +80%）；
+   天赋 MonkTalent28 66559，效果 66609，状态 66392。见 engine/data.js MECHANICS.chi。 */
+{
+  const run = (cls, key, skills) => {
+    const saved = D.MECHANICS.chi;
+    const cfg = Object.assign(base(), { classKey: cls, element: 'physical', skills, talents: {}, legendaries: [] });
+    const on = E.simulate(cfg, { duration: 60, lite: true }).dps;
+    delete D.MECHANICS.chi;
+    const off = E.simulate(cfg, { duration: 60, lite: true }).dps;
+    D.MECHANICS.chi = saved;
+    return { on, off, key };
+  };
+  const monk = run('monk', 'chi', { basic: 'm_fist', strong: 'm_judgment', special1: 'm_orbs', special2: 'm_twin' });
+  ok('真气：武僧的 Strong 吃到攒下的层数，周期 DPS 更高', monk.on > monk.off * 1.05,
+    `有真气 ${Math.round(monk.on)} vs 无 ${Math.round(monk.off)}`);
+  const war = run('warrior', 'chi', { basic: 'w_val', strong: 'w_flame', special1: 'w_hook', special2: 'w_molten' });
+  /* S4：aoe 命中数不截 6 个（真源 N_hit 由几何决定、无上限，不读 TargetCount） */
+  const aoeDps = (count) => E.simulate(Object.assign(base(), {
+    classKey: 'monk', element: 'lightning', primaryType: 'strong', talents: {}, legendaries: [],
+    skills: { basic: 'm_fist', strong: 'm_judgment', special1: 'm_orbs', special2: 'm_twin' },
+    enemy: { count: count }
+  }), { duration: 60, lite: true }).dps;
+  const a6 = aoeDps(6), a10 = aoeDps(10);
+  ok('多目标：aoe 的命中数不截 6（10 个目标必须明显高于 6 个）', a10 > a6 * 1.1, `6 目标 ${Math.round(a6)} vs 10 目标 ${Math.round(a10)}`);
+  ok('真气：不是武僧就不生效（其它职业相同条件 dps 不因 MECHANICS.chi 变化）',
+    Math.abs(war.on - war.off) < 1e-9, `warrior ${Math.round(war.on)} vs ${Math.round(war.off)}`);
+}
+
 /* ---------- 输出 ---------- */
 const fail = P.filter(x => !x.pass);
 P.forEach(x => console.log((x.pass ? '  ok  ' : '  FAIL') + ' ' + x.name + (x.detail ? '  · ' + x.detail : '')));

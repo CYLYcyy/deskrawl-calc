@@ -576,6 +576,8 @@ window.DESKRAWL_DATA = (function () {
     caps: { cc: 85, cdr: 80, dr: 90, costRed: 85, dodge: 85 },
   // 周期口径（truth/mechanics.json RO.*，S5/S6 定论）：公共冷却与普攻间隔
   rotation: { gcdBase: 1.5, basicInterval: '1/aps', gcdScope: 'all4' },
+  // 真气层数（truth/claims.json S15，G-14 定论）：每 2 次 Special +1 层、Strong 消耗 1 层并 +80%
+  chi: { stacksPerGrant: 1, castsRequired: 2, strongBonus: 0.8, chargeStatus: 66392 },
 
     /* 巅峰点数（truth/mechanics.json PA.*；真源 GameConfig.ParagonStats，15 条）。
        点数 = 巅峰等级 × 1，每项独立上限（MaxPoints=0 表示不封顶）；重置免费。

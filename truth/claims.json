@@ -1237,6 +1237,45 @@
         "expect": 1.5
       },
       "site": "engine/data.js MECHANICS.rotation + engine/engine.js castSpecial"
+    },
+    {
+      "id": "S15",
+      "area": "资源",
+      "claim": "真气层数 = 效果实例 _charges 派生值（每累计 2 次 Special +1 层），Strong 攻击消耗 1 层并让该次伤害 ×(1+0.8)；层数是绝对赋值给状态实例，不是逐次累加",
+      "ours": "engine/engine.js simulate：castSpecial 每 2 次 Special 事件 chi++（仅 classKey==='monk'），castStrong 消耗 1 层并把该次伤害 ×(1+MED.chi.strongBonus=1.8)（引导跳同乘）；常量在 engine/data.js MECHANICS.chi；invariants 第 24 组两条守（武僧更高、非武僧不变）",
+      "truth": "cqw RVA 0x7B9EF0：0x1807BA083 inc [this+0x74] 计次、0x1807BA08B cmp 2、0x1807BA0C9 inc [this+0x78] 授予、0x1807BA0D1 call cra；cra 0x7BA410 用 0x1807BA58F mov r9d,[rbx+0x78] 重装 _charges 后 0x1807BA598 mov [rax+0x34],r9d 绝对赋值（未命中走 bkm 0x4E4F50，时长 FLT_MAX）；cqz 0x7BA390 DirectDamageOnly 分支 +0xA8 累加 0.8。效果 66609 / 状态 66392 / 天赋 66559",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "impact": "武僧周期 DPS 偏低：漏掉「每 2 次 Special 攒 1 层、Strong 时 +80%」的爆发节奏；单跳与其它职业不受影响",
+      "site": "engine/data.js MECHANICS.chi + engine/engine.js castSpecial/castStrong 的 chi 分支",
+      "probe": {
+        "expr": "D.MECHANICS.chi.castsRequired + '|' + D.MECHANICS.chi.strongBonus",
+        "expect": "2|0.8"
+      }
+    },
+    {
+      "id": "S4",
+      "area": "周期",
+      "claim": "多目标命中数 N_hit 由几何决定、没有上限：半径口径 1.1×(技能半径+目标 SizeRadius)，扇形是 Vector3.Angle 与 ConeAngle×0.5 比较，线形还要 perp≤1.1×(LineWidth/2+r)，只在 XZ 平面判定；TargetCount 不参与命中控制",
+      "ours": "engine/engine.js targetsFor：aoe 视为命中全部 enemy.count（不再截 6 个）；引擎没有敌人坐标输入，几何不是模拟出来的而是用户给命中数",
+      "truth": "PlayerAbilityController.biu RVA 0x4DD540（0x1804DDD5F mov eax,[r15+0x40] / cmp 9 / 跳转表 0x4DE3B8）与敌方 bk.bcj 0x4C0310；半径相加 0x18077AB20（y 置 0）；扇形 acos 0x4EBAD0 比 ConeAngle*0.5；11 个选中目标方法体对 [reg+0x80] 全为 0 ⇒ TargetCount 不参与",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "impact": "多目标总伤害不再被 6 个截断；单目标 DPS 不受影响",
+      "site": "engine/engine.js targetsFor / dealMultiHit（S4 注释）",
+      "note": "几何本身进不了引擎：需要敌人坐标输入。引擎口径 = 用户给「命中几个」，再按每目标独立结算。"
+    },
+    {
+      "id": "G13",
+      "area": "属性",
+      "claim": "Stat40（对易伤目标伤害）的 base 是 0.0、cap 是 +∞；它与 29/30/31/32/43/45/46/58/63 同池相加（acc = 1 + Σ），由目标易伤状态标志门控；SorcererTalent38 的 1.50 就是 +150%，不是配置错，收益 = (1+1.5+Σ)/(1+Σ)",
+      "ours": "engine/engine.js 条件伤池（G-01 已按同池实现）；data.js 的 vs.vulnerable 字段按百分比直接进 Σ，不做 max(0) 守卫",
+      "truth": "Character.bpv RVA 0x698080：0x1806980FC movsd xmm6,[0x18373C8F0]=1.0；第 10 个加项 0x18069859F edx=0x28 → 0x1806985C7 addsd；Character.boi 0x696A20 的 switch 只覆盖 StatType 3–14 与 22（0x180696A2C cmp eax,0xb / 0x180696AE5 cmp edx,0x16），其余 0x180696AF9 xorps xmm0,xmm0 ⇒ base 0.0；bj.bad 0x4B81C0 对 40 取 +∞（0x18373CD50）⇒ 无上限、无下界守卫",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "impact": "面板「对易伤目标伤害 0%」不再被当成显示 bug；该天赋收益按同池相加算，只有其余同池为 0 时才是 ×2.5",
+      "site": "engine/engine.js 条件伤池（vs.vulnerable 累加处）",
+      "note": "面板链路：属性面板 CharacterStatsUI.gqy 0x5A1550 只在值触顶时打印 cap×100，否则只出名字（stat40 的 cap 是 +∞ ⇒ 永远只出名字）；天赋 tooltip 走 float.ToString(\"0%\")（ku.fol 0x18053A8E0 → Single.ToString 0x181B91FC0），1.5 只能渲染成 150% 或未注册时的 {damage}。"
     }
   ]
 }

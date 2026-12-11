@@ -17,24 +17,12 @@
       "status": "open（完全未知）/ partial（机制已知、剩数值或来源）/ undecidable（已证明当前手段不可解）"
     },
     "updated": "2026-12-12",
-    "openCount": 7,
+    "openCount": 5,
     "undecidableCount": 1,
     "byArea": {
-      "周期": {
-        "total": 1,
-        "undecidable": 0
-      },
-      "属性": {
-        "total": 1,
-        "undecidable": 0
-      },
       "敌人": {
         "total": 1,
         "undecidable": 1
-      },
-      "资源": {
-        "total": 1,
-        "undecidable": 0
       },
       "面板": {
         "total": 3,
@@ -43,30 +31,14 @@
       "传奇": {
         "total": 1,
         "undecidable": 0
+      },
+      "资源": {
+        "total": 1,
+        "undecidable": 0
       }
     }
   },
   "items": [
-    {
-      "id": "S4",
-      "area": "周期",
-      "section": "§3.5.6 ⑤",
-      "question": "多目标命中数 N_hit 由 TargetCount / AoERadius / ConeAngle 决定，几何未建模",
-      "impact": "多目标总 DPS（单目标不受影响）",
-      "closeBy": "场景假设 + 界面分开口径",
-      "plan": "C7",
-      "status": "open"
-    },
-    {
-      "id": "G-13",
-      "area": "属性",
-      "section": "§2.1 乘区C",
-      "question": "SorcererTalent38 的 Stat40 = 1.50（面板显示 0%，其余 5 条来源最大 0.30）",
-      "impact": "若真生效，易伤目标吃 1.3 × (1+1.5) = 3.25，该天赋收益高估约 5 倍",
-      "closeBy": "实机天赋面板 / 木桩对拍",
-      "plan": "C2",
-      "status": "open"
-    },
     {
       "id": "G-11",
       "area": "敌人",
@@ -76,16 +48,6 @@
       "closeBy": "记录为不可解",
       "plan": "—",
       "status": "undecidable"
-    },
-    {
-      "id": "G-14",
-      "area": "资源",
-      "section": "§3.5.4 ②",
-      "question": "真气（MonkGatheredForce）每次授予几层：TalentEffect_CastSequenceDamage.cra 的层数字面量被虚调用覆盖，静态恢复不到（已排除恒 1 层与 =charges 两读）",
-      "impact": "武僧强击循环的层数上限与爆发频率",
-      "closeBy": "内存读一次施加后的层数 / 实机数层",
-      "plan": "B6",
-      "status": "open"
     },
     {
       "id": "U13",
@@ -126,9 +88,35 @@
       "closeBy": "更高版本 SO dump / 改版后再查 / 游戏内实测该戒指触发飘字",
       "plan": "—",
       "status": "open"
+    },
+    {
+      "id": "G-16",
+      "area": "资源",
+      "section": "§3.5.4",
+      "status": "open",
+      "question": "`TalentEffect_CastSequenceDamage.cqw`(0x7B9EF0) 的触发粒度：一次施法回调一次，还是每个命中目标各回调一次（AOE Special 会加速真气计次）",
+      "impact": "真气生成速率（每层 +80% 强击因此更频繁），只影响武僧周期 DPS",
+      "closeBy": "实测",
+      "plan": "B",
+      "note": "层数机制本身已定论（G-14 关闭）；此处只剩「多久算一次事件」——cqw 全镜像无直接 E8 调用者，由 cpx 委托注册到全局事件表 [0x183B2D0F8]+0xB8 的 +0x88/+0x98，静态不可定。运行时埋点（每次 cqw 打点 + 层数）可一次验掉。"
     }
   ],
   "recentlyClosed": [
+    {
+      "id": "G-13",
+      "oneLine": "Stat40 的 base 是 0.0、cap +∞（`Character.boi` 0x696A20 的 switch 只覆盖 3–14/22；`bj.bad` 0x4B81C0 取 +∞），与 29–32/43/45/46/58/63 同池 `acc=1+Σ`；`SorcererTalent38` 的 1.50 = **+150%**，收益 `(1+1.5+Σ)/(1+Σ)`，不是 `1.3×2.5`；属性面板 `gqy` 0x5A1550 未触顶只打印名字 ⇒「面板 0%」= 当期值为 0。",
+      "closedAt": "2026-12-12"
+    },
+    {
+      "id": "S4",
+      "oneLine": "多目标命中数 = 几何决定、无上限（`biu` 0x4DD540 按 Targeting 跳转表分派：半径 1.1×(技能半径+SizeRadius)、扇形 Vector3.Angle 比 ConeAngle/2、线形 perp≤1.1×(LineWidth/2+r)，仅 XZ 平面）；`TargetCount` 不参与（11 个方法体对 [+0x80] 全 0）。引擎改为 aoe 命中全部 enemy.count、不再截 6。",
+      "closedAt": "2026-12-12"
+    },
+    {
+      "id": "G-14",
+      "oneLine": "真气层数：每累计 2 次 Special 事件 +1 层（`cqw` 0x7B9EF0 `inc [this+0x74]` / `inc [this+0x78]`），层数 = `_charges` 派生值、绝对赋值给状态实例 `bn+0x34`；Strong 攻击消耗 1 层并 +80% 伤害（`cqz` 0x7BA390）。`0x180C3C1E0` 是 `List<T>.Find` 的 ICF 折叠实体，不是层数来源。",
+      "closedAt": "2026-12-12"
+    },
     {
       "id": "S6",
       "closedAt": "2026-12-12",
