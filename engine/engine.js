@@ -1352,7 +1352,7 @@ window.Engine = (function () {
       st.events.push({ t: st.t, id: ab.id, kind: 'special' });
       if (MED.chi && cfg.classKey === 'monk') { // S15：真气是武僧天赋（MonkTalent28 66559），每 2 次 Special 事件 +1 层（cqw 0x7B9EF0）
         st.chiCast = (st.chiCast || 0) + 1;
-        if (st.chiCast >= MED.chi.castsRequired) { st.chiCast = 0; st.chi = (st.chi || 0) + MED.chi.stacksPerGrant; }
+        if (st.chiCast >= MED.chi.castsRequired) { st.chiCast = 0; st.chi = (st.chi || 0) + MED.chi.stacksPerGrant; st.chiGranted = (st.chiGranted || 0) + MED.chi.stacksPerGrant; }
       }
       abInfo(ab.id).casts++;
       if (pctAtLevel(ab, cfg, ab.id)) { // B2: 等级成长后的倍率大于 0 才结算
@@ -1607,6 +1607,8 @@ window.Engine = (function () {
       vulnUptimeModel: ctx.vulnUptime,
       breakdown: st.byAb,
       casts: st.strongCasts,
+      // S16 诊断值：本次模拟实际授予的真气层数（按「施法事件」计次，与命中目标数无关）
+      chiGranted: st.chiGranted || 0,
       // P2 技能轴诊断：引导技能实际落轴的跳数（施法次数 × resolveHits）
       channelTickCount: st.channelTickCount,
       cycle,

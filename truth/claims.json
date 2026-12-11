@@ -628,7 +628,8 @@
       "note": "闭环证据：desktop/DeskrawlLab.App/Views/RunesView.xaml.cs 的 StatLine 只做排版，数值来自 RuneDeltaDto；`TalentView` 的边际收益同样是「改一点再算一次」的差值，不是公式。",
       "site": "desktop/DeskrawlLab.App/Views/RunesView.xaml.cs StatLine（已改为读引擎）",
       "l1": "structural",
-      "l1Note": "架构断言：桌面端只经 bridge 调引擎，由 CI 的 WPF 接线静态校验守，本身不产生数字"
+      "l1Note": "架构断言：桌面端只经 bridge 调引擎，由 CI 的 WPF 接线静态校验守，本身不产生数字",
+      "coveredBy": "verify:parity（tools/check-parity.mjs：三端拷贝与源逐字节一致，UI 侧不许出现公式实现）"
     },
     {
       "id": "M02",
@@ -1108,7 +1109,8 @@
       },
       "note": "43 条全部一致。闪电风暴 217.5、火焰陨石 535、半月斩 213、旋风斩 145、圣雷 370、冲锋 252 这些非整数值精确吻合，证明 AttackScaling × 100 就是面板百分比，没有隐藏系数。多段技能（连击 380+122.5、神圣裁决 508+136、震地击 107.5+174、烈焰闪电 87.5+78）我们只记主段，段数由 hits/连击另算。",
       "l1": "computed",
-      "verifiedBy": "tools/ability-pct.mjs"
+      "verifiedBy": "tools/ability-pct.mjs",
+      "coveredBy": "verify:ability-pct（tools/ability-pct.mjs --check：44 个技能倍率与 SO 逐条比对）"
     },
     {
       "id": "D05",
@@ -1366,7 +1368,12 @@
       "site": "engine/engine.js castSpecial 的 chi 分支",
       "note": "残余不确定：MethodInfo 槽 0x183B0C958 的 usage 编码解不出名字，靠签名匹配 + 无直接 E8 调用者双证；报告 Deskrawl-Reverse/.audit/rev-g16.md",
       "l1": "computed",
-      "verifiedBy": "项目手册/核查/2026-12-12-反汇编-真气触发粒度.md"
+      "verifiedBy": "项目手册/核查/2026-12-12-反汇编-真气触发粒度.md",
+      "probe": {
+        "expr": "(() => { const b = Object.assign({classKey:'monk',element:'lightning',primaryType:'strong',talents:{},legendaries:[],runes:[],runeSlots:[],equippedSets:[],gems:[],minionId:null,vulnUptime:0,gcd:1.2,states:{},skills:{basic:'m_fist',strong:'m_judgment',special1:'m_orbs',special2:'m_twin'},gear:Object.assign({},E.BASE_GEAR)}); const run = (n) => E.simulate(Object.assign({}, b, { enemy: { count: n } }), { duration: 60, lite: true }); const one = run(1), ten = run(10); return one.casts === ten.casts && one.chiGranted > 0 && one.chiGranted === ten.chiGranted; })()",
+        "expect": true,
+        "note": "真气按「施法事件」计次：同一技能轴下 1 个目标与 10 个目标的授予层数必须相同（chiGranted 是 simulate 的诊断值）"
+      }
     },
     {
       "id": "S4",
@@ -1380,7 +1387,12 @@
       "site": "engine/engine.js targetsFor / dealMultiHit（S4 注释）",
       "note": "几何本身进不了引擎：需要敌人坐标输入。引擎口径 = 用户给「命中几个」，再按每目标独立结算。",
       "l1": "computed",
-      "verifiedBy": "tools/invariants.mjs"
+      "verifiedBy": "tools/invariants.mjs",
+      "probe": {
+        "expr": "(() => { const b = Object.assign({classKey:'monk',element:'lightning',primaryType:'strong',talents:{},legendaries:[],runes:[],runeSlots:[],equippedSets:[],gems:[],minionId:null,vulnUptime:0,gcd:1.2,states:{},skills:{basic:'m_fist',strong:'m_judgment',special1:'m_orbs',special2:'m_twin'},gear:Object.assign({},E.BASE_GEAR)}); const run = (n) => E.simulate(Object.assign({}, b, { enemy: { count: n } }), { duration: 60, lite: true }).dps; return run(10) > run(6) * 1.1; })()",
+        "expect": true,
+        "note": "引擎不读 TargetCount、不截 6：10 目标周期 DPS 必须显著高于 6 目标（真源 biu 0x4DD540 逐目标循环、N_hit 由几何决定）"
+      }
     },
     {
       "id": "G13",

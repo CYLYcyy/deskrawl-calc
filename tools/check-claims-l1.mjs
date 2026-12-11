@@ -34,6 +34,7 @@ const exists = (p) => {
 
 const bad = [];
 const computedNoProbe = [];
+const gateCovered = [];
 const docPinned = [];
 const dist = { computed: 0, ledger: 0, structural: 0, inert: 0 };
 for (const c of claims.claims) {
@@ -41,9 +42,17 @@ for (const c of claims.claims) {
   dist[c.l1] = (dist[c.l1] || 0) + 1;
 
   if (c.l1 === "computed") {
-    if (!c.probe && !c.verifiedBy) bad.push(c.id + " 标 computed 但既没有 probe 也没有 verifiedBy（等于声称引擎算了，却没有任何东西钉住）");
+    if (c.coveredBy) {
+      // coveredBy：这条 claim 的机器断言不在 reconcile 里，而在别的门禁里 —— 必须指名 tools/ 下的脚本且文件存在，
+      // 否则「已被覆盖」就是一句空话。
+      const gs = c.coveredBy.match(/tools\/[A-Za-z0-9_.\-]+/g) || [];
+      if (!gs.length) bad.push(c.id + " 的 coveredBy 没有指名 tools/ 下的门禁脚本：" + c.coveredBy);
+      for (const g of gs) if (!exists(g)) bad.push(c.id + " 的 coveredBy 指向不存在的脚本：" + g);
+      gateCovered.push(c.id + "（" + gs.join(", ") + "）");
+    }
+    if (!c.probe && !c.verifiedBy && !c.coveredBy) bad.push(c.id + " 标 computed 但既没有 probe、没有 verifiedBy、也没有 coveredBy（等于声称引擎算了，却没有任何东西钉住）");
     if (c.verifiedBy && !exists(c.verifiedBy)) bad.push(c.id + " 的 verifiedBy 指向不存在的文件：" + c.verifiedBy);
-    if (!c.probe) {
+    if (!c.probe && !c.coveredBy) {
       computedNoProbe.push(c.id + (c.verifiedBy ? "（" + c.verifiedBy + "）" : ""));
       if (c.verifiedBy && !c.verifiedBy.startsWith("tools/")) docPinned.push(c.id + "（" + c.verifiedBy + "）");
     }
@@ -63,5 +72,6 @@ console.log("OK: " + claims.claims.length + " 条 claim 都写明了 L1 去向�
   + " / ledger " + dist.ledger + " / structurally " + dist.structural + " / inert " + dist.inert + "）");
 console.log("    可执行钉住 " + execPinned + " 条；由别的门禁钉住或只有静态证据 " + computedNoProbe.length + " 条："
   + (computedNoProbe.join(", ") || "无"));
+if (gateCovered.length) console.log("    另有 " + gateCovered.length + " 条由别的门禁覆盖：" + gateCovered.join("、"));
 if (docPinned.length) console.log("    注意：其中 " + docPinned.length + " 条只有指令级反汇编证据、没有可执行断言（"
   + docPinned.join(", ") + "）——它们是目前理解与实现之间最薄的一环，后续补不变量优先照顾。");

@@ -51,6 +51,7 @@ const rows = [];
 let pass = 0, fail = 0, na = 0;
 const noSite = [];
 const noProbe = [];
+const covered = [];
 const badSite = [];
 const noLedger = [];
 const siteCache = new Map();
@@ -99,7 +100,7 @@ for (const c of data.claims) {
   if (!c.site) noSite.push(c.id);
   else checkSite(c);
   if (c.status !== 'aligned' && !ledgerText.includes('| ' + c.id + ' |')) noLedger.push(c.id);
-  if (!c.probe) noProbe.push(c.id);
+  if (!c.probe) (c.coveredBy ? covered : noProbe).push(c.id);
   if (c.probe) {
     try {
       const actual = vm.runInContext(`(${c.probe.expr})`, vm.createContext({ ...scope }));
@@ -197,6 +198,10 @@ if (noLedger.length) {
   console.error(`\n✗ ${noLedger.length} 条未对齐但项目手册01「尚未定论」里没有台账：${noLedger.join(', ')}`);
 }
 if (fail > 0 || noSite.length || badSite.length || noLedger.length) process.exit(1);
+if (covered.length) {
+  const txt = covered.map((id) => { const c = data.claims.find((x) => x.id === id); return id + "（" + (c && c.coveredBy || "?") + "）"; }).join("、");
+  console.log("\n提示：" + covered.length + " 条没有内联探针，由门禁覆盖：" + txt);
+}
 if (noProbe.length) {
   console.log(`\n提示：${noProbe.length} 条没有可执行探针（只有文字判定）：${noProbe.join(', ')}`);
 }

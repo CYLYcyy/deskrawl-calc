@@ -927,6 +927,16 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   ok('多目标：aoe 的命中数不截 6（10 个目标必须明显高于 6 个）', a10 > a6 * 1.1, `6 目标 ${Math.round(a6)} vs 10 目标 ${Math.round(a10)}`);
   ok('真气：不是武僧就不生效（其它职业相同条件 dps 不因 MECHANICS.chi 变化）',
     Math.abs(war.on - war.off) < 1e-9, `warrior ${Math.round(war.on)} vs ${Math.round(war.off)}`);
+  /* S16：真气按「施法事件」计次，AOE 多目标不加速。1 目标与 10 目标的授予层数必须相同。 */
+  const grantRun = (count) => E.simulate(Object.assign(base(), {
+    classKey: 'monk', element: 'lightning', primaryType: 'strong', talents: {}, legendaries: [],
+    skills: { basic: 'm_fist', strong: 'm_judgment', special1: 'm_orbs', special2: 'm_twin' },
+    enemy: { count: count }
+  }), { duration: 60, lite: true });
+  const g1 = grantRun(1), g10 = grantRun(10);
+  ok('真气：授予层数与命中目标数无关（AOE 不加速攒层）',
+    g1.chiGranted > 0 && g1.chiGranted === g10.chiGranted && g1.casts === g10.casts,
+    `1 目标 授予 ${g1.chiGranted} 层 / 施法 ${g1.casts} 次 · 10 目标 授予 ${g10.chiGranted} 层 / 施法 ${g10.casts} 次`);
 }
 
 /* ---------- 25. 条件伤池（G13）：Stat40 与 29/30/31/32/43/45/46/58/63 同池加算、base 0、无上限 ----------
