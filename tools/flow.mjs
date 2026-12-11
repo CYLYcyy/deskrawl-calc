@@ -79,6 +79,8 @@ const STEPS = [
     why: '01 §3.5.2 周期表 ↔ SO 直出真源' },
   { id: 'verify:claims-l1', stage: 'verify', cmd: ['node', 'tools/check-claims-l1.mjs'],
     why: 'L1 对齐台账：每条 claim 写明引擎怎么对待它（计算/台账/架构/恒为1），路径不得漂移' },
+  { id: 'verify:parity', stage: 'verify', cmd: ['node', 'tools/check-parity.mjs'],
+    why: '三端拷贝与源一致：dist 内联脚本 / 内联 Worker / skill 包 engine+truth+knowledge / 桌面随包清单' },
   { id: 'verify:structure', stage: 'verify', cmd: ['node', 'tools/check-repo-structure.mjs'],
     why: '结构自洽：每个脚本都有入口、truth 无孤儿、无构建残留入库、CI 调 flow' },
   { id: 'verify:status-effects', stage: 'verify', cmd: ['node', 'tools/check-status-effects.mjs'],

@@ -123,6 +123,15 @@ const pkgTail = [
 ].join('\n');
 pkgMd = pkgMd.slice(0, pkgMd.indexOf(CUT)) + pkgTail + '\n';
 pkgMd = pkgMd.replace(/^(# .*)$/m, '$1' + '\n' + '\n' + '> 本文件是**生成产物**（源在 deskrawl-calc 仓库的 `SKILL.md`，由 `node tools/build-skill.mjs` 生成）。');
+// 源里那段「源 / 产物分工」是写给仓库维护者的（说本文件不能独立运行），装到别人机器上会自相矛盾；
+// 产物里换成对使用者有意义的一句。这是唯一允许「生成时改写散文」的地方，因为它是安装说明而不是口径。
+if (!/^> \*\*源 \/ 产物分工\*\*/m.test(pkgMd)) {
+  console.error('源 SKILL.md 缺「源 / 产物分工」说明段（生成器依赖它做替换，缺了会静默跳过）');
+  process.exit(1);
+}
+pkgMd = pkgMd.replace(/^> \*\*源 \/ 产物分工\*\*.*$/m,
+  '> **本包安装即用**：下面所有命令都在本目录内执行（cwd=包根），不依赖 deskrawl-calc 仓库。' +
+  '要改口径请回仓库改源 `SKILL.md` 后重跑 `node tools/build-skill.mjs`，不要手改本副本。');
 fs.writeFileSync(pkgSkillPath, pkgMd);
 
 /* ---------- 断言：产物 SKILL.md 里出现的每个 tools/ 文件都必须在包里 ---------- */
