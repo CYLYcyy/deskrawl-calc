@@ -164,3 +164,9 @@ jobs:
         # 防 U12（暴击 ×1.5）与 399.9/62.8（少滚一级）那类「人写数字无机器校验」事故：
         # 同一个数在 truth/mechanics.json 与文档/代码里出现分歧必须当场变红。不达标 exit 1。
         run: node tools/check-docs.mjs
+
+      - name: 技能倍率真源一致性（data.js 对齐 truth/ability-pct.json）
+        # 与上一步同源同构：ability-pct.json 是技能倍率的唯一定义（SO 反汇编直出），
+        # ability-pct.mjs 把 data.js 各职业 pct 逐条比对。此前只能手动跑，未进 CI，
+        # 出现「改了 data.js 技能倍率却没同步真源」时无人把关。冲突 exit 1。
+        run: node tools/ability-pct.mjs --check
