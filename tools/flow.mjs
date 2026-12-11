@@ -39,6 +39,8 @@ const STEPS = [
     why: 'SO dump → truth/progression.json' },
   { id: 'ingest:status-effects', stage: 'ingest', cmd: ['node', 'tools/build-status-effects.mjs'], writes: true,
     why: 'SO dump → truth/status-effects.json（护盾/免疫/控制递减）' },
+  { id: 'ingest:reduction-sources', stage: 'ingest', cmd: ['node', 'tools/build-reduction-sources.mjs'], writes: true,
+    why: 'SO dump → truth/reduction-sources.json（Stat 64/66 全部来源）' },
 
   // ---- L1 → L2：生成物 ----
   { id: 'ingest:loot', stage: 'ingest', cmd: ['node', 'tools/build-loot.mjs'], writes: true,
@@ -87,6 +89,8 @@ const STEPS = [
     why: '三端拷贝与源一致：dist 内联脚本 / 内联 Worker / skill 包 engine+truth+knowledge / 桌面随包清单' },
   { id: 'verify:structure', stage: 'verify', cmd: ['node', 'tools/check-repo-structure.mjs'],
     why: '结构自洽：每个脚本都有入口、truth 无孤儿、无构建残留入库、CI 调 flow' },
+  { id: 'verify:reduction-sources', stage: 'verify', cmd: ['node', 'tools/check-reduction-sources.mjs'],
+    why: 'truth/reduction-sources.json 自洽（64 九处 / 66 一处，SorcererTalent6 perLevel=0）+ 01 §3.6.2 只给口径' },
   { id: 'verify:status-effects', stage: 'verify', cmd: ['node', 'tools/check-status-effects.mjs'],
     why: 'truth/status-effects.json 自洽 + 01 §3.6.3–3.6.5 只给口径（护盾/免疫/控制的机器定义在 truth/）' },
   { id: 'verify:loot', stage: 'verify', cmd: ['node', 'tools/check-loot.mjs'],
