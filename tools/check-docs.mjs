@@ -10,7 +10,7 @@
  *   3) spec 内部跨组引用（等级曲线 ↔ GameConfig）必须一致。
  *
  * 任一处不一致 → 打印差异并 process.exit(1)；全部一致 → 打印 OK 并 exit(0)。
- * 典型验收：把 spec 的 LC.LV70.HP_COEF 从 447.85 改成 399.9 → 必须 exit 1。
+ * 典型验收：把 spec 的 LC.LV70.HP_COEF 从 399.87 改成 447.85 → 必须 exit 1。
  */
 import fs from 'node:fs';
 import path from 'node:path';

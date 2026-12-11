@@ -1,6 +1,6 @@
 {
  "generatedFrom": "MapData.BossEncounter.EnemyPrefab → sharedassets0.assets GameObject.m_Component → Enemy.json BaseMaxHealth",
- "note": "hpBase 是 1 级基数，实战血量 = hpBase × 等级系数（Lv70 = 447.85）× 地图/世界首领难度系数。",
+ "note": "hpBase 是 1 级基数，实战血量 = hpBase × 等级系数（Lv70 = 399.87，GameConfig$$ciq 0x79D290）× 地图/世界首领难度系数。",
  "rows": [
   {
    "map": "Beach4",
