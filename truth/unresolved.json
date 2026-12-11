@@ -1,0 +1,252 @@
+{
+  "meta": {
+    "layer": "L0",
+    "role": "未决台账的唯一机器定义。契约：每条机制要么「有值 + 证据等级」（mechanics.json / claims.json / 各表 json），要么在这里；不允许第三种状态。",
+    "consumedBy": [
+      "项目手册/01-游戏机制/01-游戏机制.md §14.5（只给领域摘要，不复制条目）",
+      "tools/check-unresolved.mjs（门禁）"
+    ],
+    "schema": {
+      "id": "稳定编号（U*/S*/G-*），全仓唯一",
+      "area": "周期/属性/资源/秘境/敌人/掉落/面板",
+      "section": "01 手册里的落点章节",
+      "question": "未知的是什么（一句话，写清已排除了什么）",
+      "impact": "答错会算错哪个数",
+      "closeBy": "怎么才能关（反汇编/实测/内存/不可解）",
+      "plan": "实测方案文档里的组号；无实测路径写 —",
+      "status": "open（完全未知）/ partial（机制已知、剩数值或来源）/ undecidable（已证明当前手段不可解）"
+    },
+    "updated": "2026-12-11",
+    "openCount": 13,
+    "undecidableCount": 1,
+    "byArea": {
+      "周期": {
+        "total": 3,
+        "undecidable": 0
+      },
+      "属性": {
+        "total": 1,
+        "undecidable": 0
+      },
+      "秘境": {
+        "total": 3,
+        "undecidable": 0
+      },
+      "敌人": {
+        "total": 2,
+        "undecidable": 1
+      },
+      "掉落": {
+        "total": 1,
+        "undecidable": 0
+      },
+      "资源": {
+        "total": 1,
+        "undecidable": 0
+      },
+      "面板": {
+        "total": 3,
+        "undecidable": 0
+      }
+    }
+  },
+  "items": [
+    {
+      "id": "S5",
+      "area": "周期",
+      "section": "§3.5.6 ②",
+      "question": "GlobalCooldown = 1.5 是公共冷却还是输入间隔",
+      "impact": "所有 Special 的周期最多 +1.5s",
+      "closeBy": "实测（两技能飘字间隔）",
+      "plan": "B3",
+      "status": "open"
+    },
+    {
+      "id": "S6",
+      "area": "周期",
+      "section": "§3.5.6 ①",
+      "question": "普攻的 CD 与攻速谁优先（T = max(CD, 1/aps) 还是 CD 只是防连点）",
+      "impact": "低攻速段攻速收益：武僧/战士/法师普攻可能完全不吃攻速",
+      "closeBy": "实测（0% vs +50% 各 10 次计时）",
+      "plan": "B2",
+      "status": "open"
+    },
+    {
+      "id": "S4",
+      "area": "周期",
+      "section": "§3.5.6 ⑤",
+      "question": "多目标命中数 N_hit 由 TargetCount / AoERadius / ConeAngle 决定，几何未建模",
+      "impact": "多目标总 DPS（单目标不受影响）",
+      "closeBy": "场景假设 + 界面分开口径",
+      "plan": "C7",
+      "status": "open"
+    },
+    {
+      "id": "G-13",
+      "area": "属性",
+      "section": "§2.1 乘区C",
+      "question": "SorcererTalent38 的 Stat40 = 1.50（面板显示 0%，其余 5 条来源最大 0.30）",
+      "impact": "若真生效，易伤目标吃 1.3 × (1+1.5) = 3.25，该天赋收益高估约 5 倍",
+      "closeBy": "实机天赋面板 / 木桩对拍",
+      "plan": "C2",
+      "status": "open"
+    },
+    {
+      "id": "G-06",
+      "area": "秘境",
+      "section": "§12.5.2",
+      "question": "Mythic 倍率指数取 tier−1 是推断；若取 tier，整表 ×1.16",
+      "impact": "高层血量整体偏移",
+      "closeBy": "反汇编",
+      "plan": "C1",
+      "status": "open"
+    },
+    {
+      "id": "G-07",
+      "area": "秘境",
+      "section": "§12.5.2",
+      "question": "tier100 首领血量 8.3×10¹² 明显不合理",
+      "impact": "高秘境绝对值",
+      "closeBy": "反汇编（公式必有未知乘区）",
+      "plan": "C1",
+      "status": "open"
+    },
+    {
+      "id": "G-08",
+      "area": "秘境",
+      "section": "§12.5.2",
+      "question": "秘境首领 18,000,000 = 40,000×447.85 的归属存疑",
+      "impact": "单只 Boss 血量",
+      "closeBy": "反汇编",
+      "plan": "C1",
+      "status": "open"
+    },
+    {
+      "id": "G-09",
+      "area": "敌人",
+      "section": "§12.5.3",
+      "question": "EncounterType 字符串拼写读不到（常量表不在 dump）",
+      "impact": "档位判定链最后一环",
+      "closeBy": "实机 / 内存",
+      "plan": "C9",
+      "status": "open"
+    },
+    {
+      "id": "G-10",
+      "area": "掉落",
+      "section": "§12.5.3",
+      "question": "LootManager 插值参数读不到",
+      "impact": "掉落期望",
+      "closeBy": "低优先（反汇编）",
+      "plan": "D2",
+      "status": "open"
+    },
+    {
+      "id": "G-11",
+      "area": "敌人",
+      "section": "§11",
+      "question": "地图↔怪 ID 空间零交集（prefab pathID vs SO pathID）",
+      "impact": "哪张图刷哪只怪不可解，只能给档位",
+      "closeBy": "记录为不可解",
+      "plan": "—",
+      "status": "undecidable"
+    },
+    {
+      "id": "G-14",
+      "area": "资源",
+      "section": "§3.5.4 ②",
+      "question": "真气（MonkGatheredForce）每次授予几层：TalentEffect_CastSequenceDamage.cra 的层数字面量被虚调用覆盖，静态恢复不到（已排除恒 1 层与 =charges 两读）",
+      "impact": "武僧强击循环的层数上限与爆发频率",
+      "closeBy": "内存读一次施加后的层数 / 实机数层",
+      "plan": "B6",
+      "status": "open"
+    },
+    {
+      "id": "U13",
+      "area": "面板",
+      "section": "§2 / A01",
+      "question": "角色页攻击力的构成：乘法式与 C = 470.7 已由八点实测定形式，C 的构成未定",
+      "impact": "不影响伤害链；禁止当 DPS 或每击伤害用",
+      "closeBy": "只换白字不同的武器再记（C 是否随白字线性）",
+      "plan": "A3",
+      "status": "partial"
+    },
+    {
+      "id": "U14",
+      "area": "面板",
+      "section": "§2",
+      "question": "评分里的资源项：最大法力 +100 → 攻击力 +4.08%，冷却缩减 +10% 三项不动",
+      "impact": "只影响展示评分；会误导「加蓝提升输出」",
+      "closeBy": "只换一件带最大法力词条的装备再记",
+      "plan": "A6",
+      "status": "partial"
+    },
+    {
+      "id": "U15",
+      "area": "面板",
+      "section": "§2.3.4",
+      "question": "面板闪电 196.6% = 池和 1.573 × 1.25：乘子机制已定（Player.boh 只乘同组最大值，写 poh 0x334、由 EquipmentEffect_HighestElementalDamageBonus.cdz 0x788C00 加 0.25），但该角色项链是 LegendaryNeck1、poh=0.25 的来源未对上",
+      "impact": "只影响元素伤面板读数；伤害链用池值",
+      "closeBy": "换一条无 Elemental 效果的项链看闪电是否回 157.3%",
+      "plan": "A7",
+      "status": "partial"
+    }
+  ],
+  "recentlyClosed": [
+    {
+      "id": "U11",
+      "closedAt": "2026-12-11",
+      "oneLine": "脆裂/静电是受击通道独立乘区（DamageAmplificationBehavior.bbm 0x4BA8D0，blf 尾部 Slot13，cvttsd2si 截断），不进 bpv 加算池"
+    },
+    {
+      "id": "U5",
+      "closedAt": "2026-12-11",
+      "oneLine": "ChiWardShield.MaxManaPercent = 5.0 就是 500% 法力（bcf 全程无 ÷100），当前角色 120 蓝 = 600 点盾"
+    },
+    {
+      "id": "U6",
+      "closedAt": "2026-12-11",
+      "oneLine": "四件套护盾由 EquipmentEffect_ChiHealingGuard.cfj 写字段 shield = min(shield + 治疗×0.5, maxHP×0.4)，0.4 是上限不是一次性量"
+    },
+    {
+      "id": "G-04",
+      "closedAt": "2026-12-11",
+      "oneLine": "护盾在施加瞬间快照（bcf 只被 bbq/bce 调用，伤害路径不重算）"
+    },
+    {
+      "id": "G-05",
+      "closedAt": "2026-12-11",
+      "oneLine": "多盾吸收是后加的先扣（bll 尾→头），bax/bay 只是「是否含某类行为」的谓词，旧读「两桶」作废"
+    },
+    {
+      "id": "S1",
+      "closedAt": "2026-12-11",
+      "oneLine": "九处资源授予点全部定位（TalentEffect_/EquipmentEffect_ 内调 bkn 0x4E5530 / bkm 0x4E4F50），残留为 G-14"
+    },
+    {
+      "id": "U8",
+      "closedAt": "2026-12-11",
+      "oneLine": "真气 = 存一次强击、下次按 ×(1+0.8+点级) 释放；内伤 = 10 层计数器满层触发 Burst 直伤（Ability 65660、AttackScaling 20.0、可暴击）"
+    },
+    {
+      "id": "G-02",
+      "closedAt": "2026-12-11",
+      "oneLine": "条件伤是双阈值带：健康 HP%>80%、受伤 HP%<30%，0.3–0.8 两者都不生效（严格不等式）"
+    },
+    {
+      "id": "S2",
+      "closedAt": "2026-12-11",
+      "oneLine": "ManaRegen 单位 = 点/秒（flat），不是最大法力百分比"
+    },
+    {
+      "id": "G-03",
+      "closedAt": "2026-12-11",
+      "oneLine": "宝石移除费 = 10,000 金币/次（prefab 常量），且移除即销毁宝石"
+    },
+    {
+      "id": "G-12",
+      "closedAt": "2026-12-11",
+      "oneLine": "仆从：星级只是闸门、被动只跟技能等级、同款全局唯一、装备数值进 pmu、稀有 2 词条/传奇 3 词条"
+    }
+  ]
+}
