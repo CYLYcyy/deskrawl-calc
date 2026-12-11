@@ -14,7 +14,7 @@
 | 网页前端 | `web/` | `dist/deskrawl-lab.html` | 只经 `engine/` 拿数，不解析 01 散文 | `flow build`（+ `flow visual`） |
 | 桌面端 | `desktop/` | WPF 安装包 | 只经 `bridge.mjs` 调 engine | `dotnet build` · `--shot` |
 | 02 需求写作 | 02 两份 | 需求与分镜 | **手艺活，不门禁化**（见 §6） | 人工评审 |
-| 回答玩家 / 分发 | `SKILL.md` | `dist/skill/` | 包内必须自洽（不依赖仓库 cwd） | `flow build` · 包内跑 `calc` |
+| 回答玩家 / 分发 | `SKILL.md` | `dist/skill/` | 包内必须自洽（不依赖仓库 cwd） | `flow build`（生成时真跑 calc/invariants）· `verify:skill-package` |
 
 ## 1. 这是什么
 
@@ -66,8 +66,10 @@ L2  web/ → dist/deskrawl-lab.html 单文件
 `truth/mechanics.json` 只是其中一部分的**校验索引**（131 条标量）。同一事实两处定义，
 被迫靠 `check-docs` 双向比对。
 
-**② skill 定位冲突。** `SKILL.md` 声明「独立安装即用」，但包内工具的命令与相对路径
-依赖整个仓库的 cwd；搬家就断链。这是产品缺陷，优先于任何文档整理。
+**② skill 定位（已收口）。** 曾经的缺陷是：源 `SKILL.md` 带着仓库维护段（`build-kb` / `build-standalone`）
+被原样打进产物，装到别人机器上必断。现在 `tools/build-skill.mjs` 会把该段换成**只依赖包内路径的 7 条命令**，
+并在生成时**真跑** `calc --check` 与 `invariants`（cwd = 包根）；`tools/check-skill-package.mjs` 守「产物无仓库维护段、
+引用的工具都在包内」。生成器与前端不进包——重建回仓库跑 `flow build`。
 
 **③ 认知账本没进生成链。** 01 的人读版与 AI 执行版双写、靠人工同步；
 它既不是纯源头也不是纯产物。

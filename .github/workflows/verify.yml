@@ -106,8 +106,8 @@ jobs:
             console.log("OK: WPF 桌面端结构、sln 引用与 " + names.length + " 个引擎随包路径有效");
           '
 
-      - name: 跨层门禁（flow verify：10 项，本地同一条命令）
-        # 顺序与失败即停都在 tools/flow.mjs 里：calc / invariants / test-brittle /
+      - name: 跨层门禁（flow verify：数量以输出为准，本地同一条命令）
+        # 顺序与失败即停都在 tools/flow.mjs 里：calc / invariants / test-brittle / skill-package /
         # check-docs / check-handbook / ability-pct / check-skill-cycles /
         # check-progression / anchor-e2e / reconcile。
         # 本地与 CI 跑同一个入口，不再两处各自维护清单（这是过去文档漂移的同款病因）。

@@ -1,5 +1,12 @@
 # Changelog
 
+## 未发布 — skill 产物做到真正自洽（装上就能用）
+
+- 事故形态：源 SKILL.md 的维护段（build-kb / build-standalone / git diff）被原样打进产物，装到别人机器上必断；而 build-skill.mjs 末尾那句自检只是 console.log，从没真跑过。
+- 生成器：产物 SKILL.md 该段替换为「包内命令」7 条（calc --check / invariants / baseline --compare / anchor-e2e / reconcile / ability-pct --check / coverage --check），并加「生成产物」横幅；生成时用 execFileSync 在包目录内真跑 calc --check 与 invariants，失败即 exit 1。
+- 门禁：新增 tools/check-skill-package.mjs（verify:skill-package）——产物无仓库维护段、node tools/X 引用的工具都在包内（生成器白名单只许出现在重建说明里）、包内必须有 calc/engine/truth/knowledge；源 SKILL.md 必须保留切分锚点。
+- 实测：把 dist/skill/deskrawl-damage-analyst 整目录复制到仓库外（%TEMP%）跑那 7 条命令，全部通过；flow verify 17/17。
+
 ## 未发布 — 三处逆向收口：真气层数 / 多目标命中 / Stat40
 
 - **G-14 真气进引擎**：层数是 `_charges` 派生值、`cra` 0x7BA410 绝对赋值（`0x1807BA598 mov [rax+0x34],r9d`），每累计 2 次 Special 事件 +1 层（`cqw` 0x7B9EF0）；Strong 消耗 1 层并 ×(1+0.8)（`cqz` 0x7BA390）。`MECHANICS.chi` + `classKey==='monk'` 门控（不加门控会让战士也 +16.9%），武僧默认 DPS 75030 → 84200。新登记 `G-16`（触发粒度）。

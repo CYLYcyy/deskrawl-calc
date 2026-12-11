@@ -27,6 +27,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { execFileSync } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'dist', 'skill', 'deskrawl-damage-analyst');
@@ -93,6 +94,60 @@ for (const name of TOOLS) put(path.join(ROOT, 'tools', name), path.join('tools',
 for (const dir of DIRS) putTree(path.join(ROOT, dir), dir);
 for (const [from, to] of FILES) put(path.join(ROOT, from), to);
 
+/* ---------- 产物 SKILL.md：把「改动纪律」换成只依赖包内路径的命令清单 ---------- */
+// 源 SKILL.md 是仓库内的认知协议（维护者视角，含 build-kb / build-standalone 等生成器命令）；
+// 装到别人机器上的产物不能带这些命令——包内没有 web/，也没有生成器。所以这一段在产物里替换掉。
+const pkgSkillPath = path.join(OUT, 'SKILL.md');
+let pkgMd = fs.readFileSync(pkgSkillPath, 'utf8');
+const CUT = '## 七、改动纪律';
+if (!pkgMd.includes(CUT)) {
+  console.error('源 SKILL.md 缺少「' + CUT + '」段：产物无法生成包内命令清单');
+  process.exit(1);
+}
+const pkgTail = [
+  '## 七、包内命令（本文件是生成产物）',
+  '',
+  '本 skill 是**生成产物**，不依赖 deskrawl-calc 仓库：下面每条命令都以本目录为 cwd。',
+  '要重建产物请回仓库跑 `node tools/flow.mjs build`（生成器 `build-kb` / `build-standalone` 不在包内）。',
+  '',
+  '```bash',
+  'node tools/calc.mjs --check                                   # 自洽校验（必须 PASS）',
+  'node tools/invariants.mjs                                     # 不变量',
+  'node tools/baseline.mjs --compare truth/baseline-before.json  # 回归比对',
+  'node tools/anchor-e2e.mjs                                     # 实机锚点对拍',
+  'node tools/reconcile.mjs                                      # 台账与探针一致',
+  'node tools/ability-pct.mjs --check                            # 技能倍率表',
+  'node tools/coverage.mjs --check                               # 覆盖率台账（传奇/天赋）',
+  '```',
+  ''
+].join('\n');
+pkgMd = pkgMd.slice(0, pkgMd.indexOf(CUT)) + pkgTail + '\n';
+pkgMd = pkgMd.replace(/^(# .*)$/m, '$1' + '\n' + '\n' + '> 本文件是**生成产物**（源在 deskrawl-calc 仓库的 `SKILL.md`，由 `node tools/build-skill.mjs` 生成）。');
+fs.writeFileSync(pkgSkillPath, pkgMd);
+
+/* ---------- 断言：产物 SKILL.md 里出现的每个 tools/ 文件都必须在包里 ---------- */
+const refs = [...pkgMd.matchAll(/node\s+tools\/([\w.-]+)/g)].map(m => m[1]);
+// 生成器类工具故意不进包（包内没有 web/，重建请回仓库）；它们只允许出现在「怎么重建产物」的说明里。
+const GENERATOR_ONLY = new Set(['build-kb.mjs', 'build-standalone.mjs', 'build-skill.mjs', 'flow.mjs']);
+const missing = [...new Set(refs)].filter(n => !GENERATOR_ONLY.has(n) && !fs.existsSync(path.join(OUT, 'tools', n)));
+if (missing.length) {
+  console.error('产物 SKILL.md 引用了包内不存在的工具:', missing.join(', '));
+  process.exit(1);
+}
+
+/* ---------- 真自检：在包目录内（cwd=包根）跑命令，证明「装上就能用」 ---------- */
+const SELF_CHECKS = [['tools/calc.mjs', ['--check']], ['tools/invariants.mjs', []]];
+for (const [script, args] of SELF_CHECKS) {
+  try {
+    execFileSync(process.execPath, [script, ...args], { cwd: OUT, stdio: 'pipe' });
+    console.log('  自检 ok  node ' + script + ' ' + args.join(' '));
+  } catch (e) {
+    console.error('  自检 FAIL  node ' + script + ' ' + args.join(' ') + '（cwd=包根）');
+    console.error(String(e.stderr || e.message).slice(-800));
+    process.exit(1);
+  }
+}
+
 manifest.sort();
 console.log('已生成 self-contained skill 产物:', path.relative(ROOT, OUT));
 console.log('包含文件（' + manifest.length + ' 个）:');
@@ -101,4 +156,4 @@ console.log('总大小:', (totalBytes / 1024).toFixed(0) + ' KB');
 console.log('\n安装：把整个目录放到下述任一 skills 目录后即可加载（源 SKILL.md 仍在仓库，此目录是产物）:');
 console.log('  ~/.workbuddy/skills/deskrawl-damage-analyst/');
 console.log('  ~/.codebuddy/skills/deskrawl-damage-analyst/');
-console.log('\n自检（在包目录内，cwd=包根）: node tools/calc.mjs --check');
+console.log('\n包内自检已实际执行（cwd=包根）：calc --check / invariants');

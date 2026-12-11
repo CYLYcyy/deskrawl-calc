@@ -49,6 +49,8 @@ const STEPS = [
     why: 'SKILL.md + tools + engine + truth + knowledge → dist/skill/' },
 
   // ---- 跨层断言 ----
+  { id: 'verify:skill-package', stage: 'verify', cmd: ['node', 'tools/check-skill-package.mjs'],
+    why: '产物 skill 自洽：SKILL.md 无仓库维护段、命令都在包内' },
   { id: 'verify:calc', stage: 'verify', cmd: ['node', 'tools/calc.mjs', '--check'],
     why: '计算引擎自检（公式自洽）' },
   { id: 'verify:invariants', stage: 'verify', cmd: ['node', 'tools/invariants.mjs'],
