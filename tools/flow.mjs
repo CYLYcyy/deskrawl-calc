@@ -97,6 +97,8 @@ const STEPS = [
     why: 'truth/loot.json 自洽（实例不带 Beta、向量和=100、关键常数）+ 01 §12.5.3 只给口径' },
   { id: 'verify:maps', stage: 'verify', cmd: ['node', 'tools/check-maps.mjs'],
     why: 'truth/maps.json 自洽 + 01 §12.5.1 只给口径（81 张图的机器定义在 truth/）' },
+  { id: 'verify:enemy-bosses', stage: 'verify', cmd: ['node', 'tools/check-enemy-bosses.mjs'],
+    why: 'truth/enemies(76)+bosses(61) 逐字段对齐 SO Enemy.json（补结构审计§41 门禁缺口；SO 不可用时跳过）' },
   { id: 'verify:progression', stage: 'verify', cmd: ['node', 'tools/check-progression.mjs'],
     why: '01 §12.5.2 / §8.5.1 ↔ SO 直出真源' },
   { id: 'verify:anchor', stage: 'verify', cmd: ['node', 'tools/anchor-e2e.mjs'],
