@@ -69,25 +69,25 @@ const STEPS = [
     why: '裁决过的乘区结构' },
   { id: 'verify:stat-registry', stage: 'verify', cmd: ['node', 'tools/check-stat-registry.mjs'],
     why: 'StatType 67 项齐备（0–66）+ 01 §2.1 只给链路摘要（属性全表的机器定义在 truth/）' },
-  { id: 'verify:docs', stage: 'verify', cmd: ['node', 'tools/check-docs.mjs'],
+  { id: 'verify:docs', stage: 'verify', group: 'docs', cmd: ['node', 'tools/check-docs.mjs'],
     why: '01 散文 ↔ truth/mechanics.json 一致（data.js 标量已由 build-mechanics 投影，本步只守手册层）' },
   { id: 'verify:mechanics', stage: 'verify', cmd: ['node', 'tools/build-mechanics.mjs', '--check'],
     why: 'data.js 机制投影块 == truth/mechanics.json（含 caps 5 项，消灭双写与漏挂盲区）' },
-  { id: 'verify:handbook', stage: 'verify', cmd: ['node', 'tools/check-handbook.mjs'],
+  { id: 'verify:handbook', stage: 'verify', group: 'docs', cmd: ['node', 'tools/check-handbook.mjs'],
     why: '手册口径防复发 + 文档身份断言' },
   { id: 'verify:ability-pct', stage: 'verify', cmd: ['node', 'tools/ability-pct.mjs', '--check'],
     why: 'data.js 技能倍率 ↔ truth/ability-pct.json' },
-  { id: 'verify:coverage', stage: 'verify', cmd: ['node', 'tools/coverage.mjs', '--check'],
+  { id: 'verify:coverage', stage: 'verify', group: 'docs', cmd: ['node', 'tools/coverage.mjs', '--check'],
     why: '传奇/天赋参与度台账（G01）：死数据、未接线、未复核的疑似伤害项一律失败' },
-  { id: 'verify:ai-doc', stage: 'verify', cmd: ['node', 'tools/check-ai-doc.mjs'],
+  { id: 'verify:ai-doc', stage: 'verify', group: 'docs', cmd: ['node', 'tools/check-ai-doc.mjs'],
     why: '01-AI 执行版不漂移（数值必有出处 + C 编号自洽）' },
-  { id: 'verify:l0-index', stage: 'verify', cmd: ['node', 'tools/build-l0-index.mjs', '--check'],
+  { id: 'verify:l0-index', stage: 'verify', group: 'docs', cmd: ['node', 'tools/build-l0-index.mjs', '--check'],
     why: 'L0 索引与 truth/ 一致（生成物不得手改）' },
-  { id: 'verify:unresolved', stage: 'verify', cmd: ['node', 'tools/check-unresolved.mjs'],
+  { id: 'verify:unresolved', stage: 'verify', group: 'docs', cmd: ['node', 'tools/check-unresolved.mjs'],
     why: '未决台账：truth/unresolved.json 自洽 + 01 §14.5 不复制条目' },
   { id: 'verify:skill-cycles', stage: 'verify', cmd: ['node', 'tools/check-skill-cycles.mjs'],
     why: '01 §3.5.2 周期表 ↔ SO 直出真源' },
-  { id: 'verify:claims-l1', stage: 'verify', cmd: ['node', 'tools/check-claims-l1.mjs'],
+  { id: 'verify:claims-l1', stage: 'verify', group: 'docs', cmd: ['node', 'tools/check-claims-l1.mjs'],
     why: 'L1 对齐台账：每条 claim 写明引擎怎么对待它（计算/台账/架构/恒为1），路径不得漂移' },
   { id: 'verify:parity', stage: 'verify', cmd: ['node', 'tools/check-parity.mjs'],
     why: '三端拷贝与源一致：dist 内联脚本 / 内联 Worker / skill 包 engine+truth+knowledge / 桌面随包清单' },
@@ -107,8 +107,13 @@ const STEPS = [
     why: '01 §12.5.2 / §8.5.1 ↔ SO 直出真源' },
   { id: 'verify:anchor', stage: 'verify', cmd: ['node', 'tools/anchor-e2e.mjs'],
     why: '实机锚点：模型能否还原真游戏飘字' },
-  { id: 'verify:reconcile', stage: 'verify', cmd: ['node', 'tools/reconcile.mjs'], writes: true,
+  { id: 'verify:reconcile', stage: 'verify', group: 'docs', cmd: ['node', 'tools/reconcile.mjs'], writes: true,
     why: '探针/落点/未决登记 → VERIFICATION.md' },
+
+  // C 类 8 条的聚合入口：默认 verify 只跑这一条，内部串行跑上面 8 条、语义不变。
+  // 单跑某条用 --only=verify:docs 等（step 定义保留，只是打了 group 标记）。
+  { id: 'verify:docs-all', stage: 'verify', cmd: ['node', 'tools/check-docs-all.mjs'], writes: true,
+    why: '文档/台账层 8 条门禁聚合（docs/handbook/ai-doc/l0-index/unresolved/claims-l1/coverage/reconcile）' },
 
   // ---- 视觉回归（重，默认不进 verify）----
   { id: 'visual:gate', stage: 'visual', cmd: ['node', 'tools/visual/gate.mjs'],
@@ -191,17 +196,22 @@ function main() {
   const only = onlyArg ? onlyArg.slice(7).split(',').map((s) => s.trim()).filter(Boolean) : null;
   const stage = argv.find((a) => !a.startsWith('--')) || 'verify';
 
-  const known = ['ingest', 'build', 'verify', 'visual', 'ship', 'all'];
+  const known = ['ingest', 'build', 'verify', 'visual', 'ship', 'all', 'fresh'];
   if (!known.includes(stage)) {
     console.error('用法: node tools/flow.mjs <' + known.join('|') + '> [--json] [--only=a,b] [--verbose]');
     process.exit(2);
   }
 
   const day = findDump();
+  // group 成员（如 C 类 8 条）默认不单列——由同阶段的聚合 step 统一调度；
+  // 但 --only= 显式点名时仍放行，保留单跑能力。
+  const inPlan = (s) => !only && !!s.group ? false : true;
   let plan;
-  if (stage === 'ship') plan = STEPS.filter((s) => s.stage === 'build' || s.stage === 'verify');
-  else if (stage === 'all') plan = STEPS.filter((s) => s.stage !== 'visual');
-  else plan = STEPS.filter((s) => s.stage === stage);
+  // fresh 阶段不跑任何 step，只做产物新鲜度判定（CI 用它取代旧的 git status 检查）
+  if (stage === 'fresh') plan = [];
+  else if (stage === 'ship') plan = STEPS.filter((s) => (s.stage === 'build' || s.stage === 'verify') && inPlan(s));
+  else if (stage === 'all') plan = STEPS.filter((s) => s.stage !== 'visual' && inPlan(s));
+  else plan = STEPS.filter((s) => s.stage === stage && inPlan(s));
   if (only) plan = STEPS.filter((s) => only.includes(s.id));
 
   const results = [];
@@ -235,7 +245,7 @@ function main() {
 
   // ship / all：产物新鲜度
   let fresh = null;
-  if (stage === 'ship' || stage === 'all') {
+  if (stage === 'ship' || stage === 'all' || stage === 'fresh') {
     fresh = freshCheck();
     if (!json) {
       if (fresh.ok) {
@@ -253,8 +263,12 @@ function main() {
   const total = results.reduce((a, r) => a + r.ms, 0);
   const failed = results.filter((r) => !r.ok).length + (fresh && !fresh.ok ? 1 : 0);
   if (!json) {
-    console.log((failed ? 'FAIL: ' : 'OK: ') + results.length + '/' + (results.length + skips.length) +
-      ' 通过 · ' + (total / 1000).toFixed(1) + 's');
+    if (stage === 'fresh') {
+      console.log(fresh && fresh.ok ? 'OK: 产物新鲜' : 'FAIL: 产物陈旧或与 HEAD 不一致');
+    } else {
+      console.log((failed ? 'FAIL: ' : 'OK: ') + results.length + '/' + (results.length + skips.length) +
+        ' 通过 · ' + (total / 1000).toFixed(1) + 's');
+    }
   }
   emit({ json, stage, results, skips, failed: failed ? 'fresh' : null, fresh });
   process.exit(failed ? 1 : 0);

@@ -132,14 +132,10 @@ jobs:
           fi
           echo "OK: SKILL.md / 项目手册 的工具命令均为仓库根相对路径"
 
-      - name: Fail if generated artifacts are stale or untracked
-        # git diff --exit-code 看不到新增的未跟踪生成物（如新增一篇 knowledge），
-        # 历史上有「知识库滞后」事故；改用 status --porcelain 一并覆盖。
-        run: |
-          if [ -n "$(git status --porcelain)" ]; then
-            git status --short
-            echo "ERROR: 构建产物与源码不同步，或新增生成物未提交"
-            exit 1
-          fi
-          echo "OK: 工作区干净，产物与源码一致"
+      - name: Fail if generated artifacts are stale (flow fresh)
+        # 产物新鲜度只认 flow 的 freshCheck：按内容哈希比对 HEAD，不用 git status。
+        # 旧实现 `git status --porcelain` 因 build 同秒重写多个文件进入 racy stat，
+        # 会报「M」而 diff 为空（假阳性），已被 freshCheck 取代；这里不再两套并存。
+        # freshCheck 同时覆盖未跟踪生成物（新增的 knowledge 等），比 status 更严。
+        run: node tools/flow.mjs fresh
 
