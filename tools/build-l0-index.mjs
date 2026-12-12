@@ -83,7 +83,7 @@ for (const it of openItems) {
   P('| ' + it.id + ' | ' + it.area + ' | ' + it.section + ' | ' + esc(it.question) + ' | ' + esc(it.impact) + ' | ' + esc(it.closeBy) + ' | ' + st + ' |');
 }
 P('');
-P('关闭路径编号（A1–A6 / B1–B6 / C…）指向 ' + code('项目手册/核查/实测方案-未决项-2026-12-11.md') + '。');
+P('关闭路径编号（A1–A6 / B1–B6 / C…）指向 ' + code('项目手册/核查/证据/实测方案-未决项.md') + '。');
 P('');
 P('## 3. 证据分布');
 P('');

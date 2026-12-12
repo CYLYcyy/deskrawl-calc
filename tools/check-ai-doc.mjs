@@ -31,10 +31,18 @@ let evidenceFiles = 1;
 for (const f of fs.readdirSync(TRUTH_DIR)) {
   if (f.endsWith(".json")) { hay += " " + strip(fs.readFileSync(path.join(TRUTH_DIR, f), "utf8")); evidenceFiles++; }
 }
-if (fs.existsSync(EVID_DIR)) {
-  for (const f of fs.readdirSync(EVID_DIR)) {
-    if (f.endsWith(".md")) { hay += " " + strip(fs.readFileSync(path.join(EVID_DIR, f), "utf8")); evidenceFiles++; }
+// 递归读核查树的全部 md（证据/决策/交接子目录）——文档按职责分组，脚本适配目录，不反过来限制文档不能建子目录。
+function walkMd(dir) {
+  let out = [];
+  for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, ent.name);
+    if (ent.isDirectory()) out = out.concat(walkMd(p));
+    else if (ent.isFile() && ent.name.endsWith(".md")) out.push(p);
   }
+  return out;
+}
+if (fs.existsSync(EVID_DIR)) {
+  for (const p of walkMd(EVID_DIR)) { hay += " " + strip(fs.readFileSync(p, "utf8")); evidenceFiles++; }
 }
 
 const diffs = [];

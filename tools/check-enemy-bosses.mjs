@@ -6,7 +6,7 @@
  * truth/bosses.json（61 行）此前只被 build 使用，没有「是否与 SO dump 一致」的校验。
  * 本门禁把它们从「只能靠重跑 build 间接发现漂移」升级为「只读、逐字段、失败即指明改哪条」。
  *
- * 断言（都是实测可判定的，见 项目手册/核查/2026-12-12-结构审计-L0收口期.md）：
+ * 断言（都是实测可判定的，见 项目手册/核查/决策/结构审计-L0收口期.md）：
  *  1. enemies 76 条：每条 pathid 能在 SO Enemy.json 找到；
  *     hpBase=BaseMaxHealth.value、damageBase=BaseDamage.value、level=_level.value、xp=PlannedXP 逐字段一致；
  *  2. enemies.abilities 每个名字都能在 SO AbilityData.json 反查（敌人 _name 全空，身份靠技能反查）；
