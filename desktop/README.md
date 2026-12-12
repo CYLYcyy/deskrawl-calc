@@ -18,28 +18,32 @@
 
 ## 构建
 
-在 `src\Desktop\` 目录下打开 cmd：
+仓库根目录双击 `build.cmd`：一次构建两个前端（网页单文件 + 桌面端）；本机缺 .NET 8 SDK 时只跳过桌面端。
+
+只构建桌面端（在仓库根或本目录都行）：
 
 ```bat
-build.cmd
+desktop\build.cmd
 ```
 
 默认 `Release`；需要 Debug 时传参：
 
 ```bat
-build.cmd debug
+desktop\build.cmd debug
 ```
 
 产物在：
 
 ```
-src\Desktop\DeskrawlLab.App\bin\<Config>\net8.0-windows\DeskrawlLab.exe
+desktop\DeskrawlLab.App\bin\<Config>\net8.0-windows\DeskrawlLab.exe
 ```
+
+退出码：`0` 成功 / `2` 本机没装 SDK（不是脚本坏了）/ 其它 = 真失败。
 
 ## 运行
 
 ```bat
-run.cmd
+desktop\run.cmd
 ```
 
 `run.cmd` 会先检查产物，不存在就自动调 `build.cmd`，然后用 `start` **分离启动** GUI

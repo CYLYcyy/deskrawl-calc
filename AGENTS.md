@@ -12,7 +12,7 @@
 | 机制挖掘 / 校正 | `Deskrawl-Reverse` 的证据 | `truth/*.json` + 01 | 实测与反汇编结论**只能**落成 `claims.json` 的 evidence 或 `unresolved.json` 条目 | `flow ingest` → `flow verify` |
 | 引擎与门禁改动 | `engine/` `tools/` | 确定性数字 | 机制标量只改 `truth/mechanics.json` 后 `flow build`（data.js 投影块勿手改）；其余新事实先进 `truth/` | `flow verify` |
 | 网页前端 | `web/` | `dist/deskrawl-lab.html` | 只经 `engine/` 拿数，不解析 01 散文 | `flow build`（+ `flow visual`） |
-| 桌面端 | `desktop/` | WPF 安装包 | 只经 `bridge.mjs` 调 engine；素材与 web 同一份、随包打进程序集 | `dotnet build` · `--shot` · `flow verify`（`verify:desktop-assets` 守素材接线） |
+| 桌面端 | `desktop/` | WPF 安装包 | 只经 `bridge.mjs` 调 engine；素材与 web 同一份、随包打进程序集 | `build.cmd`（根目录）· `desktop\build.cmd` · `--shot` · `flow verify`（`verify:desktop-assets` 守素材接线与构建脚本） |
 | 02 需求写作 | 02 两份 | 需求与分镜 | **手艺活，不门禁化**（见 §6） | 人工评审 |
 | 回答玩家 / 分发 | `SKILL.md` | `dist/skill/` | 包内必须自洽（不依赖仓库 cwd） | `flow build`（生成时真跑 calc/invariants）· `verify:skill-package` |
 
@@ -109,6 +109,10 @@ L2  web/ → dist/deskrawl-lab.html 单文件
 只为让门禁跑通而存在的文档、给维护者看却不承载任何断言的散文。
 
 ## 7. 工作流命令（唯一入口）
+
+两个**前端**的构建按钮：仓库根目录 `build.cmd`（双击或命令行）。它跑 `flow build`（网页单文件 + knowledge）
+再调 `desktop\build.cmd`（WPF）；本机缺 .NET 8 SDK 时只跳过桌面端并以 0 退出。
+`desktop\*.cmd` 必须保持 CRLF（`cmd.exe` 按字节偏移跳转，LF-only 会在 goto 里错位——`verify:desktop-assets` 守这条）。
 
 ```bash
 node tools/flow.mjs verify   # 改完代码必跑：全量只读门禁（数量与耗时以输出为准）

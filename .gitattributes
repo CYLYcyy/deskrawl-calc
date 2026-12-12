@@ -5,6 +5,10 @@
 # 统一成 LF 后，git status 重新成为可信的新鲜度信号，与 ubuntu CI 行为一致。
 * text=auto eol=lf
 
+# 例外：批处理必须 CRLF。cmd.exe 按字节偏移跳转，LF-only 的 .cmd 在 goto/循环里会错位执行
+# （实测症状：'SK' 不是内部或外部命令 / 无限循环）。门禁：check-desktop-assets 第 5 组。
+*.cmd text eol=crlf
+
 # 二进制，不做行尾转换
 *.png binary
 *.jpg binary

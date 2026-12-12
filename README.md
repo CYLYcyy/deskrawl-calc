@@ -65,15 +65,14 @@ node tools/calc.mjs --check
 # 命令行分析：见 SKILL.md
 ```
 
-改过源码后重建产物：
+改过源码后重建两个前端（一个入口，可双击）：
 
-```bash
-node tools/build-kb.mjs         # 改了 truth 才需要
-node tools/build-standalone.mjs             # 改了 web 源码才需要
-node tools/build-skill.mjs      # 对外分发 skill 时才需要（源 SKILL.md → dist/skill/ 自包含包）
+```bat
+build.cmd        # = node tools/flow.mjs build（网页单文件 + knowledge）+ desktop\build.cmd（WPF）
+                 # 本机缺 .NET 8 SDK 时只跳过桌面端；桌面端细节见 desktop/README.md
 ```
 
-桌面端构建见 `desktop/README.md`（需要 Windows + .NET 8 SDK；非 Windows 环境无法本地编译/截图，须如实标注未验收）。
+非 Windows 环境无法本地编译 WPF/截图，须如实标注未验收。
 
 ## 验证链（一条命令）
 

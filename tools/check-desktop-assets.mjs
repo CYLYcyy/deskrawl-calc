@@ -132,6 +132,31 @@ if (fs.existsSync(DIST)) {
   else if (m[1].length < 40000) fail('dist 内联的海报 base64 只有 ' + m[1].length + ' 字符，疑似占位图');
 }
 
+/* ---------- 5. 构建按钮（.cmd）真的能跑 ---------- */
+// 事故（2026-12-13）：仓库从 src\Desktop 搬到 desktop\ 后，desktop\build.cmd 里还写着
+// src\Desktop\DeskrawlLab.sln，一点就 MSB1009「项目文件不存在」——按钮在那儿，但早就坏了。
+// 第二个坑：.cmd 必须是 CRLF；LF-only 的批处理在 goto/循环里会错位，报「'SK' 不是内部或外部命令」。
+const CMDS = ['build.cmd', 'desktop/build.cmd', 'desktop/run.cmd', 'desktop/publish.cmd'];
+for (const c of CMDS) {
+  const abs = path.join(ROOT, c);
+  if (!fs.existsSync(abs)) { fail('缺构建入口: ' + c); continue; }
+  const raw = fs.readFileSync(abs).toString('latin1');
+  const lf = (raw.match(/\n/g) || []).length;
+  const crlf = (raw.match(/\r\n/g) || []).length;
+  if (lf !== crlf) fail(c + ' 是 LF 换行（cmd.exe 在 goto/循环里会错位执行，必须 CRLF）');
+  // 注释行（rem / ::）里提到旧路径是历史说明，不算错——只看真正会执行的命令行
+  const code = fs.readFileSync(abs, 'utf8')
+    .split(/\r?\n/)
+    .filter((l) => !/^\s*(rem\b|::)/i.test(l))
+    .join('\n');
+  if (/src[\\/]Desktop/i.test(code)) fail(c + ' 里还写着 src/Desktop（仓库已搬到 desktop/）');
+  for (const m of code.matchAll(/([A-Za-z0-9_.\\/-]+\.(?:sln|csproj))/g)) {
+    const p = m[1].replace(/[\\/]+/g, '/');
+    if (!/^(desktop|src)\.?\//.test(p) && !/^\.\//.test(p)) continue;
+    if (!fs.existsSync(path.join(ROOT, p))) fail(c + ' 指向不存在的工程文件: ' + m[1]);
+  }
+}
+
 /* ---------- 输出 ---------- */
 if (problems.length) {
   console.error('FAIL: 桌面端素材/资源接线 ' + problems.length + ' 处缺口');
@@ -139,4 +164,4 @@ if (problems.length) {
   process.exit(1);
 }
 console.log('OK: 海报随包、' + keys.size + ' 个资源 key 全部可解析、MainWindow 背景层已接上（' +
-  xamls.length + ' 个 xaml，' + refs.size + ' 个引用）');
+  xamls.length + ' 个 xaml，' + refs.size + ' 个引用）、' + CMDS.length + ' 个 .cmd 构建入口路径与换行正确');
