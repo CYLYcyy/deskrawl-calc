@@ -6,7 +6,7 @@
          44 个技能倍率按 AttackScaling.value 重灌、静电 5%→10%（真源实锤）。
          标注 approx 的为社区推算值（真源未覆盖部分）。
    更新方式: 表数据（技能/传奇/仆从/敌人）改本文件；机制标量见下方真源边界。
-   真源边界: 机制标量（caps/状态/等级/周期/浮动/巅峰 47 项）的唯一可编辑定义是
+   真源边界: 机制标量（caps/状态/等级/周期/浮动/巅峰，项数看 truth/mechanics.json）的唯一可编辑定义是
              truth/mechanics.json；本文件的 GENERATED:mechanics 块是它的投影产物，
              由 tools/build-mechanics.mjs 生成、--check 守护。改标量请改 truth 后跑
              node tools/build-mechanics.mjs（或 flow build），勿手改生成块。
