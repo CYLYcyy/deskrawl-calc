@@ -1376,6 +1376,25 @@
       }
     },
     {
+      "id": "S17",
+      "area": "属性",
+      "claim": "棱彩之心（LegendaryNeck8，effect 65648）把「组内最高的元素伤害加成」乘 (1+0.25)，不是加 25 个百分点",
+      "ours": "engine/engine.js 的 applyLegendary 记 s.eleMultPct；eleMultOf 只对当前组内最大的元素施加，再与全伤加算",
+      "truth": "全库 EquipmentEffect_HighestElementalDamageBonus 只有 EquipmentEffects.json index 149 _pathid 65648 LegendaryNeck8_Elemental BonusIncrease 0.25；拥有者 ItemData.json index 282 _pathid 65758 LegendaryNeck8（本地化 equipments_zh.json:286 棱彩之心、:287 文案「你最高的元素伤害加成提高{bonus}」）。机制：Player.boh 把 poh(Character+0x334) 以 ×(1+poh) 只施加给组内最大元素，写入点 EquipmentEffect_HighestElementalDamageBonus.cdz 0x788C00 += 0.25。面板实证 157.3% → 196.6% = ×1.25（火焰 155% 未被乘）",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "impact": "旧实现按 +25 点算：元素池 157.3 → 182.3 而非 196.6，元素乘区低约 7%；多元素 build 还会乘到错误的元素上",
+      "site": "engine/engine.js applyLegendary 的 fx.eleMult 与 eleMultOf",
+      "note": "组内边界（是否含物理）未实测：引擎按 data.js ELEMENTS 六种伤害类型取最大。存档快照的项链是 LegendaryNeck1（65757 涌动心智吊坠，效果 65647 = 每 100 法力 +20% 暴击 4 秒），与面板 1.25 不能同时成立，说明快照与面板实测不是同一次装备状态；不影响本条结论",
+      "l1": "computed",
+      "verifiedBy": "项目手册/01-游戏机制/01-游戏机制.md",
+      "probe": {
+        "expr": "(() => { const C = D.CLASSES.sorcerer; const cfg = { classKey:'sorcerer', element:'lightning', primaryType:'strong', level:70, gear:Object.assign({},E.BASE_GEAR,{eleBonus:{lightning:157.3}}), gearBuild:null, legendaries:['prismheart'], skills:{basic:'s_electro',strong:C.strongs[0].id,special1:C.specials[0].id,special2:C.specials[1].id}, talents:{}, runes:[], runeSlots:[null,null,null,null,null,null], equippedSets:[], setId:null, setCount:0, gems:{}, minionId:null, enemy:{count:1}, states:{}, gcd:1.2 }; const z = E.singleShot(cfg,'s_electro').hz.zones.find(x=>x.id==='element'); return Math.abs(z.mult - (1 + 196.625/100)) < 1e-9; })()",
+        "expect": true,
+        "note": "面板 1.573×1.25=1.9663：元素段 = 1 + 196.625/100 = 2.96625。若按旧「+25 点」实现会得到 2.823"
+      }
+    },
+    {
       "id": "S4",
       "area": "周期",
       "claim": "多目标命中数 N_hit 由几何决定、没有上限：半径口径 1.1×(技能半径+目标 SizeRadius)，扇形是 Vector3.Angle 与 ConeAngle×0.5 比较，线形还要 perp≤1.1×(LineWidth/2+r)，只在 XZ 平面判定；TargetCount 不参与命中控制",

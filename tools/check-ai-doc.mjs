@@ -57,7 +57,11 @@ for (const t of orphans) {
 }
 
 // ---- 2)(3) C 编号结构 ----
-const ids = [...ai.matchAll(/\|\s*C(\d+)\s*\|/g)].map((m) => Number(m[1]));
+// 规则条目表只在 §2；§4 的表格按 claim id 索引（C05/A02/G10…），不能混进规则编号
+const rStart = ai.indexOf("## 2.");
+const rEnd = ai.indexOf("\n## ", rStart + 5);
+const rulesSec = rStart >= 0 ? ai.slice(rStart, rEnd > 0 ? rEnd : ai.length) : ai;
+const ids = [...rulesSec.matchAll(/\|\s*C(\d+)\s*\|/g)].map((m) => Number(m[1]));
 const uniq = [...new Set(ids)].sort((a, b) => a - b);
 const maxId = uniq.length ? uniq[uniq.length - 1] : 0;
 for (let i = 1; i <= maxId; i++) if (!uniq.includes(i)) diffs.push("C 编号跳号：缺 C" + i);

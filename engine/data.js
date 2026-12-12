@@ -6,7 +6,7 @@
          44 个技能倍率按 AttackScaling.value 重灌、静电 5%→10%（真源实锤）。
          标注 approx 的为社区推算值（真源未覆盖部分）。
    更新方式: 表数据（技能/传奇/仆从/敌人）改本文件；机制标量见下方真源边界。
-   真源边界: 机制标量（caps/状态/等级/周期/浮动/巅峰 47 项）的唯一可编辑定义是
+   真源边界: 机制标量（caps/状态/等级/周期/浮动/巅峰，项数看 truth/mechanics.json）的唯一可编辑定义是
              truth/mechanics.json；本文件的 GENERATED:mechanics 块是它的投影产物，
              由 tools/build-mechanics.mjs 生成、--check 守护。改标量请改 truth 后跑
              node tools/build-mechanics.mjs（或 flow build），勿手改生成块。
@@ -879,8 +879,8 @@ window.DESKRAWL_DATA = (function () {
     /* ---- 1.0.4 新增传奇（真源 pathid 实证；机制依赖覆盖率/敌人数，暂不折算固定 fx） ---- */
     { id: 'prismheart', name: '棱彩之心', slot: '项链', lvl: 60, conf: 'modeled',
       text: '1.0.4 真源：HighestElementalDamageBonus BonusIncrease=0.25——玩家最高元素伤害加成 +25 个百分点。',
-      fx: { ele: 25 },
-      note: 'pathid 64193 EquipmentEffect_HighestElementalDamageBonus BonusIncrease=0.25。真源元素伤害为加算池（1+元素伤%+全伤%），"+25"按给最高元素加成 +25 个百分点处理；单主元素 build 下最高元素即 cfg.element，等价 fx.ele=25。多元素均衡堆叠且最高项非主元素时为近似（偏差随元素分布扩大），多元素构筑请手动换算' },
+      fx: { eleMult: 0.25 },
+      note: 'pathid 64193 / effect 65648（EquipmentEffect_HighestElementalDamageBonus BonusIncrease=0.25，拥有者 ItemData 65758 LegendaryNeck8 棱彩之心，文案「你最高的元素伤害加成提高{bonus}」）。语义 = 对同组最高的那项元素伤 ×(1+0.25)，不是加点：面板 157.3% → 196.6% 即 ×1.25。引擎记 eleMultPct，由 eleMultOf 判定当前最大元素后乘，再与全伤加算（boh 只乘同组最大值）' },
     { id: 'finalverdict', name: '终斩印戒', slot: '戒指', lvl: 50, cls: ['warrior'], conf: 'mechanism',
       text: '1.0.4 真源：AbilityStatusDamage DamageBonus=2.5——指定技能(64251 错落连击)对携带指定状态(64857 流血 DoT)目标伤害 +250%。',
       fx: {}, note: 'pathid 5185。真源特效绑定「特定技能 × 特定状态」，非全局增伤。若手动估算：仅该技能命中带此状态目标的部分按 ×3.5 计，覆盖率=目标带该状态时间占比；无覆盖率真值，不折算固定秒伤' },

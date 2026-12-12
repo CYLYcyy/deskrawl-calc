@@ -939,6 +939,7 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
     `1 目标 授予 ${g1.chiGranted} 层 / 施法 ${g1.casts} 次 · 10 目标 授予 ${g10.chiGranted} 层 / 施法 ${g10.casts} 次`);
 }
 
+
 /* ---------- 25. 条件伤池（G13）：Stat40 与 29/30/31/32/43/45/46/58/63 同池加算、base 0、无上限 ----------
    真源：Character.bpv 0x698080 初值 1.0，40 是第 10 个加项（0x18069859F edx=0x28 → 0x1806985C7 addsd）；
    base 0.0（Character.boi 0x696A20 只覆盖 3–14/22）；cap +∞（bj.bad 0x4B81C0）。 */
@@ -955,6 +956,30 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   ok('条件伤池：只有易伤状态、没有对应词条时 vs 段 = 1（Stat40 base 是 0）', zero === 1 || Math.abs(zero - 1) < 1e-9, 'vs = ' + zero);
   ok('条件伤池：对易伤 500% 不被截断（Stat40 无上限）', Math.abs(big - 6) < 1e-9, 'vs = ' + big);
   ok('条件伤池：40 与精英伤同池加算（+500% 与 +50% → ×6.5，不是 ×9）', Math.abs(sum - 6.5) < 1e-9, 'vs = ' + sum);
+}
+
+/* ---------- 26. 最高元素加成（U15）：棱彩之心把组内最大元素 ×(1+0.25)，不是 +25 点 ----------
+   真源：Player.boh 只对组内最大元素施加 poh(Character+0x334)，写入点 cdz 0x788C00 += 0.25；
+   全库唯一来源 EquipmentEffects.json index 149 pathid 65648 LegendaryNeck8_Elemental = 0.25
+   → ItemData 65758 LegendaryNeck8「棱彩之心」。面板实证 157.3% → 196.6%（×1.25，不是 182.3%）。 */
+{
+  const shot = (bonus, ele, legs) => {
+    const cfg = Object.assign(base(), {
+      classKey: 'sorcerer', element: ele, legendaries: legs,
+      skills: { basic: 's_electro', strong: D.CLASSES.sorcerer.strongs[0].id, special1: D.CLASSES.sorcerer.specials[0].id, special2: D.CLASSES.sorcerer.specials[1].id },
+      gear: Object.assign({}, E.BASE_GEAR, { eleBonus: bonus }), gearBuild: null,
+      talents: {}, runes: []
+    });
+    const s = E.singleShot(cfg, 's_electro');
+    return s.hz.zones.find((z) => z.id === 'element').mult;
+  };
+  const plain = shot({ lightning: 157.3 }, 'lightning', []);
+  const prism = shot({ lightning: 157.3 }, 'lightning', ['prismheart']);
+  const nonMax = shot({ lightning: 157.3, fire: 300 }, 'lightning', ['prismheart']);
+  ok('棱彩之心：最高元素 ×1.25（196.6% 而不是 +25 点后的 182.3%）',
+    Math.abs(prism - (1 + 196.625 / 100)) < 1e-9, `有棱彩 ${prism.toFixed(4)} vs 无 ${plain.toFixed(4)}`);
+  ok('棱彩之心：只乘组内最大元素，技能元素不是最大时不生效',
+    Math.abs(nonMax - plain) < 1e-9, `火 300% 时闪电 ${nonMax.toFixed(4)} vs 无棱彩 ${plain.toFixed(4)}`);
 }
 
 /* ---------- 输出 ---------- */
