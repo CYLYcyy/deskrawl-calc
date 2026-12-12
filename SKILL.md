@@ -15,10 +15,10 @@ agent_created: true
 | 层 | 目录 / 文件 | 规则 |
 | --- | --- | --- |
 | 机制真源 | `truth/mechanics.json`（机制标量索引）、`truth/claims.json`（对账台账 + 证据等级）、`truth/ability-pct/bosses/enemies.json`、`truth/WIRING-GAPS.md` | 唯一可改的事实层；回答「这条可信到什么程度」先读 `truth/claims.json` |
-| 数值数据 | `engine/data.js`（VERSION/MECHANICS/技能/天赋/传奇/仆从/敌人）、`engine/affix.js`（装备数值）、`engine/runes.js`（符文/套装）、`engine/minion-data.js`（仆从技能库） | 改数值只改这里，改后跑 `check-docs` 对齐 truth |
+| 数值数据 | `engine/data.js`（VERSION/MECHANICS/技能/天赋/传奇/仆从/敌人）、`engine/affix.js`（装备数值）、`engine/runes.js`（符文/套装）、`engine/minion-data.js`（仆从技能库） | 表数据（技能/传奇/仆从等）改这里并对拍 SO 真源；**机制标量**（caps/状态/等级/周期/浮动/巅峰）的唯一定义是 `truth/mechanics.json`，data.js 的 `GENERATED:mechanics` 块是其投影产物、勿手改（仓库内由 `flow build` 重灌） |
 | 算法 | `engine/engine.js`、`engine/solver.js`、`engine/combo-solver.js`、`engine/bridge.mjs` | 机制变化才改，改动前后跑回归 |
 | 生成物 | `knowledge/*.md`、`knowledge/kb.json`、`knowledge/kb-data.js`、`dist/deskrawl-lab.html` | 由真源生成，**禁止手改** |
-| 产品文档 | `README.md`、`CHANGELOG.md`、`README-lab.md` | 面向使用者，不是给 AI 的规则 |
+| 产品文档 | `README.md` | 面向使用者，不是给 AI 的规则 |
 
 知识库生成链：`engine/data.js` → `tools/build-kb.mjs` → 11 篇 md + `kb.json` + `kb-data.js`（落 `knowledge/`）→ `tools/build-standalone.mjs` → `dist/` 单文件。网页"智能体"页用 kb-data 检索，命令行技能直接调引擎。第 11 篇（`knowledge/11-evidence.md`）是从 `truth/claims.json` 生成的对账台账，回答「这条数值可信到什么程度」时先读它。
 
@@ -160,4 +160,4 @@ node tools/calc.mjs --check  # 自洽校验
 git diff --exit-code                                   # 有输出说明产物没同步；CI 也会拦截
 ```
 
-高风险改动（`engine.js` 的 `simulate`/`aggregate`、`rankAffixes` 与 `gearBuild` 的交互、`findAb` 的全局副作用、求解器评分口径）前后必须做 DPS 与循环回归比对。发布更新 `CHANGELOG.md`。
+高风险改动（`engine.js` 的 `simulate`/`aggregate`、`rankAffixes` 与 `gearBuild` 的交互、`findAb` 的全局副作用、求解器评分口径）前后必须做 DPS 与循环回归比对。变更历史由 git commit 承载，不维护 CHANGELOG。

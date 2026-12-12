@@ -21,7 +21,7 @@ const rel = (p) => path.relative(ROOT, p).split(path.sep).join("/");
 
 // 手动工具：不对应自动化阶段，但必须有理由（写在这里等于承认它靠人跑）
 const MANUAL = {
-  "tools/baseline.mjs": "DPS 前后对比，diff 需人工判读，故不进 verify（CHANGELOG 有记录）",
+  "tools/baseline.mjs": "DPS 前后对比，diff 需人工判读，故不进 verify（用法写在脚本头部）",
 };
 
 // 允许入库的生成物（其余生成物只该在 dist/ 且被 .gitignore 覆盖）

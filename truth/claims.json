@@ -1368,7 +1368,7 @@
       "site": "engine/engine.js castSpecial 的 chi 分支",
       "note": "残余不确定：MethodInfo 槽 0x183B0C958 的 usage 编码解不出名字，靠签名匹配 + 无直接 E8 调用者双证；报告 Deskrawl-Reverse/.audit/rev-g16.md",
       "l1": "computed",
-      "verifiedBy": "项目手册/核查/2026-12-12-反汇编-真气触发粒度.md",
+      "verifiedBy": "项目手册/核查/证据/反汇编-真气触发粒度.md",
       "probe": {
         "expr": "(() => { const b = Object.assign({classKey:'monk',element:'lightning',primaryType:'strong',talents:{},legendaries:[],runes:[],runeSlots:[],equippedSets:[],gems:[],minionId:null,vulnUptime:0,gcd:1.2,states:{},skills:{basic:'m_fist',strong:'m_judgment',special1:'m_orbs',special2:'m_twin'},gear:Object.assign({},E.BASE_GEAR)}); const run = (n) => E.simulate(Object.assign({}, b, { enemy: { count: n } }), { duration: 60, lite: true }); const one = run(1), ten = run(10); return one.casts === ten.casts && one.chiGranted > 0 && one.chiGranted === ten.chiGranted; })()",
         "expect": true,

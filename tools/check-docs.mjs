@@ -6,8 +6,12 @@
  *
  * 职责：以 truth/mechanics.json 为唯一数值真源，反向校验：
  *   1) 01 手册（项目手册/01-游戏机制/01-游戏机制.md）里出现的对应数值必须与 spec 一致；
- *   2) data.js 里硬编码的同名常量必须与 spec 一致（data.js 对照项）；
- *   3) spec 内部跨组引用（等级曲线 ↔ GameConfig）必须一致。
+ *   2) spec 内部跨组引用（等级曲线 ↔ GameConfig）必须一致；
+ *   3) 01 §2.4 只给口径与指针，不复刻逐条巅峰数值。
+ *
+ * data.js 的机制标量曾是第二处手抄副本（靠本脚本双向对拍），已改为从 truth 生成的
+ * 投影块——那部分一致性现由 tools/build-mechanics.mjs --check 全量校验（47 项，
+ * 含此前漏挂的 caps 5 项），本脚本不再对拍 data.js。
  *
  * 任一处不一致 → 打印差异并 process.exit(1)；全部一致 → 打印 OK 并 exit(0)。
  * 典型验收：把 spec 的 LC.LV70.HP_COEF 从 399.87 改成 447.85 → 必须 exit 1。
@@ -20,14 +24,13 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const SPEC_PATH = path.join(ROOT, 'truth', 'mechanics.json');
 const DOC_PATH = path.join(ROOT, '项目手册', '01-游戏机制', '01-游戏机制.md');
-const DATA_PATH = path.join(ROOT, 'engine', 'data.js');
 
 function fail(msg) {
   console.error(`ERROR: ${msg}`);
   process.exit(1);
 }
 
-let spec, doc, data;
+let spec, doc;
 try {
   spec = JSON.parse(fs.readFileSync(SPEC_PATH, 'utf8'));
 } catch (e) {
@@ -37,11 +40,6 @@ try {
   doc = fs.readFileSync(DOC_PATH, 'utf8');
 } catch (e) {
   fail(`无法读取 01 手册: ${e.message}`);
-}
-try {
-  data = fs.readFileSync(DATA_PATH, 'utf8');
-} catch (e) {
-  fail(`无法读取 data.js: ${e.message}`);
 }
 
 // ---- spec 索引 ----
@@ -121,33 +119,8 @@ const RUNE_IDS = [
   'GC.ACTIVE.RUNE.4', 'GC.ACTIVE.RUNE.5', 'GC.ACTIVE.RUNE.6'
 ];
 
-// data.js 校验规则
-const DATA_RE = {
-  caps: /caps:\s*\{\s*cc:\s*(\d+),\s*cdr:\s*(\d+),\s*dr:\s*(\d+),\s*costRed:\s*(\d+),\s*dodge:\s*(\d+)\s*\}/,
-  spread: /spread:\s*\{\s*min:\s*([\d.]+),\s*max:\s*([\d.]+)/,
-  vulnerable: /vulnerable:\s*\{\s*taken:\s*(\d+),\s*dur:\s*(\d+)/,
-  electrostatic: /electrostatic:\s*\{\s*perStack:\s*(\d+),\s*max:\s*(\d+),\s*dur:\s*(\d+)/,
-  brittle: /brittle:\s*\{\s*perStackCD:\s*(\d+),\s*max:\s*(\d+)/,
-  playerLevel: /playerLevel:\s*(\d+)/,
-  rotationGcd: /rotation:\s*\{\s*gcdBase:\s*([\d.]+)/,
-  rotationBasic: /basicInterval:\s*'([^']+)'/
-};
-// data.js 的 caps 用百分数（85）、易伤/静电/脆裂用百分数加成，需先换算成 spec 的比例/倍率口径
-const pct = (v) => Number(v) / 100;
-const pctToMult = (v) => Number(v) / 100 + 1;
-const DATA_CHECKS = [
-  { id: 'DC.SPREAD.MIN', re: DATA_RE.spread, pick: 0, label: 'data.js spread.min' },
-  { id: 'DC.SPREAD.MAX', re: DATA_RE.spread, pick: 1, label: 'data.js spread.max' },
-  { id: 'DC.VULN.MULT', re: DATA_RE.vulnerable, pick: 0, label: 'data.js vulnerable.taken(30%→1.3)', convert: pctToMult },
-  { id: 'DC.VULN.DUR', re: DATA_RE.vulnerable, pick: 1, label: 'data.js vulnerable.dur' },
-  { id: 'DC.ELEC.PER', re: DATA_RE.electrostatic, pick: 0, label: 'data.js electrostatic.perStack(10%→0.1)', convert: pct },
-  { id: 'DC.ELEC.MAX', re: DATA_RE.electrostatic, pick: 1, label: 'data.js electrostatic.max' },
-  { id: 'DC.ELEC.DUR', re: DATA_RE.electrostatic, pick: 2, label: 'data.js electrostatic.dur' },
-  { id: 'DC.BRITTLE.PER', re: DATA_RE.brittle, pick: 0, label: 'data.js brittle.perStackCD(5%→0.05)', convert: pct },
-  { id: 'LC.MAXLV', re: DATA_RE.playerLevel, pick: 0, label: 'data.js playerLevel' },
-  { id: 'RO.GCD.BASE', re: DATA_RE.rotationGcd, pick: 0, label: 'data.js MECHANICS.rotation.gcdBase' },
-  { id: 'RO.BASIC.INTERVAL', re: DATA_RE.rotationBasic, pick: 0, label: 'data.js MECHANICS.rotation.basicInterval' }
-];
+// data.js 的机制标量由 tools/build-mechanics.mjs 从 truth 投影，一致性由该脚本 --check 全量校验，
+// 本文件不再用正则对拍 data.js（那既是双写、也曾漏挂 caps 5 项）。
 
 // spec 内部跨组一致性（等级曲线 ↔ GameConfig）
 const CROSS_CHECKS = [
@@ -193,28 +166,6 @@ for (const c of DOC_CHECKS) compareDocCheck(c, doc, '01手册');
         diffs.push(`01手册 01§13.1 符文槽${i + 1} [${id}]: spec=${show(expected)} ≠ 01手册=${show(runes[i])}`);
       }
     });
-  }
-}
-
-for (const c of DATA_CHECKS) compareDocCheck(c, data, 'data.js');
-
-// 巅峰 15 条：data.js MECHANICS.paragon.stats ↔ spec PA.STAT.*（逐条比每点值与上限）
-{
-  const m = data.match(/paragon:\s*\{[\s\S]*?stats:\s*\[([\s\S]*?)\n\s*\]/);
-  if (!m) {
-    diffs.push('data.js MECHANICS.paragon.stats: 未找到');
-  } else {
-    const rows = [...m[1].matchAll(/\{\s*stat:\s*(\d+),[\s\S]*?per:\s*([\d.]+),\s*max:\s*(\d+)/g)];
-    if (rows.length !== 15) diffs.push(`data.js paragon.stats 条数=${rows.length}，spec=15`);
-    for (const [, stat, per, max] of rows) {
-      const id = `PA.STAT.${stat}`;
-      if (!entries.has(id)) { diffs.push(`data.js paragon 出现 spec 未登记的 Stat${stat}`); continue; }
-      const e = entries.get(id);
-      const specMax = /不封顶/.test(String(e.上限)) ? 0 : Number(e.上限);
-      checked += 2;
-      if (!eq(Number(per), e.值)) diffs.push(`data.js paragon Stat${stat} per=${per} ≠ spec=${show(e.值)}`);
-      if (!eq(specMax, Number(max))) diffs.push(`data.js paragon Stat${stat} max=${max} ≠ spec=${show(specMax)}`);
-    }
   }
 }
 

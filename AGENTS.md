@@ -10,7 +10,7 @@
 | 工作流 | 入口 | 产物 | 红线 | 验收命令 |
 |---|---|---|---|---|
 | 机制挖掘 / 校正 | `Deskrawl-Reverse` 的证据 | `truth/*.json` + 01 | 实测与反汇编结论**只能**落成 `claims.json` 的 evidence 或 `unresolved.json` 条目 | `flow ingest` → `flow verify` |
-| 引擎与门禁改动 | `engine/` `tools/` | 确定性数字 | 不得在 `data.js` 新增未登记事实；新事实先进 `truth/` | `flow verify` |
+| 引擎与门禁改动 | `engine/` `tools/` | 确定性数字 | 机制标量只改 `truth/mechanics.json` 后 `flow build`（data.js 投影块勿手改）；其余新事实先进 `truth/` | `flow verify` |
 | 网页前端 | `web/` | `dist/deskrawl-lab.html` | 只经 `engine/` 拿数，不解析 01 散文 | `flow build`（+ `flow visual`） |
 | 桌面端 | `desktop/` | WPF 安装包 | 只经 `bridge.mjs` 调 engine | `dotnet build` · `--shot` |
 | 02 需求写作 | 02 两份 | 需求与分镜 | **手艺活，不门禁化**（见 §6） | 人工评审 |
@@ -62,12 +62,16 @@ L2  web/ → dist/deskrawl-lab.html 单文件
 
 ## 4. 三个结构性张力（当前实际拓扑的三处错位）
 
-**① L1 里藏着 L0。** `engine/data.js` 是数值的**实际**存储处（约 1,052 行），
-`truth/mechanics.json` 只是其中一部分的**校验索引**（131 条标量）。同一事实两处定义，
-被迫靠 `check-docs` 双向比对。
+**① L1 里藏着 L0（已收口）。** 曾几何时 `engine/data.js` 是机制标量的**第二处手写定义**，
+`truth/mechanics.json` 靠 `check-docs` 双向对拍防漂移——是双写，且曾漏挂 caps 5 项。
+现在机制标量（caps / 状态 / 等级 / 周期 / 浮动 / 巅峰，逐项见 `truth/mechanics.json`）由 `tools/build-mechanics.mjs`
+从 `truth/mechanics.json` **投影生成**到 `engine/data.js` 的 `GENERATED:mechanics` 块，
+`MECHANICS` 引用 `MV.*`，语义字段仍手写。`verify:mechanics --check` 守住"产物不得手改"，
+`check-docs` 退回只守手册层。**唯一可编辑定义 = truth，data.js 是产物。** data.js 的技能倍率/
+传奇/仆从等表数据仍是手写（非标量双写），由各自门禁对拍 SO 真源。
 
 **② skill 定位（已收口）。** 曾经的缺陷是：源 `SKILL.md` 带着仓库维护段（`build-kb` / `build-standalone`）
-被原样打进产物，装到别人机器上必断。现在 `tools/build-skill.mjs` 会把该段换成**只依赖包内路径的 7 条命令**，
+被原样打进产物，装到别人机器上必断。现在 `tools/build-skill.mjs` 会把该段换成**只依赖包内路径的命令**（条数看生成器输出），
 并在生成时**真跑** `calc --check` 与 `invariants`（cwd = 包根）；`tools/check-skill-package.mjs` 守「产物无仓库维护段、
 引用的工具都在包内」。生成器与前端不进包——重建回仓库跑 `flow build`。
 
@@ -107,18 +111,22 @@ L2  web/ → dist/deskrawl-lab.html 单文件
 ## 7. 工作流命令（唯一入口）
 
 ```bash
-node tools/flow.mjs verify   # 改完代码必跑：全量只读门禁（数量以输出为准，约 1.3s）
+node tools/flow.mjs verify   # 改完代码必跑：全量只读门禁（数量与耗时以输出为准）
 node tools/flow.mjs build    # engine/ 或 truth/ 改动后重建 knowledge/ 与 dist/
 node tools/flow.mjs ingest   # 逆向仓更新后从 SO dump 重抽 truth/（需 Deskrawl-Reverse）
 node tools/flow.mjs ship     # 提交前：build + verify + 生成物与 HEAD 逐字节比对
+node tools/flow.mjs fresh    # 只判产物新鲜度（CI 用；内容哈希，不靠 git status）
 node tools/flow.mjs visual   # 设计图视觉回归（需 Chrome，默认不进 verify）
 ```
 
-单跑一项：`node tools/flow.mjs verify --only=verify:docs`。
-为什么不是十二条命令：顺序、失败即停、产物是否同步都在 `tools/flow.mjs` 里，人只记一个入口。
+单跑一项：`node tools/flow.mjs verify --only=verify:docs`（C 类文档聚合在 `verify:docs-all`，
+单跑仍可用 `--only=verify:docs` 等原 id）。
+为什么不是一堆命令：顺序、失败即停、产物是否同步都在 `tools/flow.mjs` 里，人只记一个入口。
+轻量文本门禁默认由 `verify:docs-all` 一次调度，逐条语义不变，只省去重复的进程启动开销。
 
-**产物是否同步看 `flow ship` 的 `fresh` 行，不看 `git status`**——build 会在同一秒重写生成物，
+**产物是否同步看 `flow fresh` / `flow ship` 的 `fresh` 行，不看 `git status`**——build 会在同一秒重写生成物，
 git 的 stat 缓存因此失真，status 报「M」而字节与 HEAD 完全相同（racy stat，不是真改动）。
+CI 已统一走 `flow fresh`，不再用 `git status --porcelain` 兜底。
 
 ## 8. 作业纪律（只有这几条是硬的）
 
@@ -127,8 +135,10 @@ git 的 stat 缓存因此失真，status 报「M」而字节与 HEAD 完全相�
 - 同一信息不得有两个可写入口。改数据模型，不加同步代码。
 - 桌面端：`bridge.mjs` 与 C# 不实现算法；WPF 改动以「能编译 + 能截图 + 与 `calc` 对得上」为准，缺一即未完成。
 - 不确定不写成结论：要么给出真源路径（truth/ 条目或 RVA），要么标红进 `truth/unresolved.json`。
+- **文档只写两类数字**：① 带真源出处的机制结论（`×2.5`、`399.87`、cap `85%`…它们是事实本身）；② 指向真源的指针（路径 / 章节 / 工具名 / "看输出"）。**禁止第三类——关于"当前有多少"的过程元数字**（门禁条数、命令条数、测试项数、dps 基线、耗时、标量项数）：它们一写就过期，要写就写"去哪查"。**永不过期靠写作纪律，不靠事后门禁**——门禁守结果，文档是过程，拿门禁守门禁永远追不完。
 - 临时探针 / 日志 / 截图放 `.audit/`（gitignore），不进产品目录。
 - 交接写进 `项目手册/核查/`（按日期 + 主题一页）：做了什么、验证链基线、未决项、下一步。
+- 软契约到此为止：AI 执行版的 C 口径 / G 门禁 / 自检清单靠 AI 读后遵守，硬化成机器断言才可靠；它们是稳定口径与禁令，不是会变的量。**不再为已根治的旧值新增禁令条目**（禁令留着只会让清单膨胀，历史在 git log）；新增规则先问"能否硬化"，不能则默认不加。
 
 ## 9. 仓库里还有哪些文件
 
@@ -137,8 +147,16 @@ git 的 stat 缓存因此失真，status 报「M」而字节与 HEAD 完全相�
 | `AGENTS.md`（本页） | 结构、工作流、纪律。系统自动注入 |
 | `项目手册/01-游戏机制/` | 机制全解（散文面，人读 + AI 执行版）+ `01-机制索引.md`（生成物：知道什么 / 还不知道什么） |
 | `项目手册/02-两个前端需求/` | 前端需求（对 01 是产物，对前端是源） |
-| `项目手册/核查/` | 审计与实测记录（历史台账，不作真源） |
+| `项目手册/核查/` | 审计与实测记录（历史台账，不作真源），按职责分三目录，见下表 |
 | `truth/` | 事实定义 |
 | `engine/` + `tools/` | 可执行层 |
 | `SKILL.md` | 对外交付的 skill 源（产物在 `dist/skill/`） |
-| `CHANGELOG.md` / `COVERAGE.md` / `VERIFICATION.md` | 历史与生成报告 |
+| `COVERAGE.md` / `VERIFICATION.md` | 生成报告（变更历史看 `git log`） |
+
+`项目手册/核查/` 子目录（按职责检索，不当时间线流水读）：
+
+| 子目录 | 职责 / 什么时候读 |
+|---|---|
+| `证据/` | 数值与机制的**第一手出处**（反汇编、实测锚点 A01、角色实读、存档原始数据、Lv70 复核）。质疑"这数怎么来的"时读；`check-ai-doc` 递归读它做数值溯源 |
+| `决策/` | **当初为什么这么定**（不拆仓、全解扩集精度、L0 方案与结构审计、双定义消除、L0 基线审计）。争议"为什么这样设计"时读；多数自标历史快照，结论以 01/truth 为准 |
+| `交接/` | `HANDOFF-当前.md`：开工时读"做到哪、下一步"；旧 HANDOFF 已删，历史在 `git log` |

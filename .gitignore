@@ -17,6 +17,9 @@ __pycache__/
 node_modules/
 
 # .NET / WPF 桌面端构建产物
+# 结构重组后路径由 src/Desktop/ 改为 desktop/（旧路径已失效，编译会脏工作区）
+desktop/**/bin/
+desktop/**/obj/
 src/Desktop/**/bin/
 src/Desktop/**/obj/
 *.user
