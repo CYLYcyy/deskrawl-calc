@@ -10,15 +10,15 @@
 
 ## 依赖
 
-- **.NET 8 SDK**：本机 SDK 装在用户级目录 `%LOCALAPPDATA%\dotnet\`（`dotnet.exe` 在
-  `%LOCALAPPDATA%\dotnet\dotnet.exe`）；`C:\Program Files\dotnet` 下只有运行时，没有 SDK。
+- **.NET 8 SDK**：Windows 上用 dotnet-install 装的话 SDK 在用户级目录 `%LOCALAPPDATA%\dotnet\`
+  （`dotnet.exe` 也在那里）；`C:\Program Files\dotnet` 往往只带运行时、没有 SDK。
   `build.cmd` 会优先探测用户级路径，找不到才退回 PATH 上的 `dotnet`。
 - **Node.js**：必须在 `PATH` 上。桌面端运行时会起 `node bridge.mjs` 子进程（`Services/CoreClient.cs`）。
 - 没有 npm、没有前端构建步骤，构建只靠 `dotnet build`。
 
 ## 构建
 
-仓库根目录双击 `build.cmd`：一次构建两个前端（网页单文件 + 桌面端）；本机缺 .NET 8 SDK 时只跳过桌面端。
+仓库根目录双击 `build.cmd`：一次构建两个前端（网页单文件 + 桌面端）；缺 .NET 8 SDK 的机器只跳过桌面端。
 
 只构建桌面端（在仓库根或本目录都行）：
 
@@ -38,7 +38,7 @@ desktop\build.cmd debug
 desktop\DeskrawlLab.App\bin\<Config>\net8.0-windows\DeskrawlLab.exe
 ```
 
-退出码：`0` 成功 / `2` 本机没装 SDK（不是脚本坏了）/ 其它 = 真失败。
+退出码：`0` 成功 / `2` 这台机器没装 SDK（不是脚本坏了）/ 其它 = 真失败。
 
 ## 运行
 

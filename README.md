@@ -69,7 +69,7 @@ node tools/calc.mjs --check
 
 ```bat
 build.cmd        # = node tools/flow.mjs build（网页单文件 + knowledge）+ desktop\build.cmd（WPF）
-                 # 本机缺 .NET 8 SDK 时只跳过桌面端；桌面端细节见 desktop/README.md
+                 # 缺 .NET 8 SDK 的机器只跳过桌面端；桌面端细节见 desktop/README.md
 ```
 
 非 Windows 环境无法本地编译 WPF/截图，须如实标注未验收。

@@ -198,4 +198,4 @@ affixRank(p) {
 | 「引擎进程未运行」/「引擎进程意外退出」 | node 不在 PATH，或 `core\` 下的 JS 被删 | 装 node 或放 `core\node.exe`；看 stderr 日志 |
 | 调命令后 shell 一直不返回 | 用 `Start-Process` 起了 GUI，shell 在等子进程 | 用 `run.cmd`（内部 `start ""`）或 `cmd /c start "" ...` |
 | 截图错位 / 只截到一角 | 高 DPI 下没声明感知 | 先 `SetProcessDPIAware()` 再 `GetWindowRect` + `CopyFromScreen` |
-| exe 能运行但不能构建 | 本机只有运行时、没有 SDK | 装 .NET 8 SDK，或用 `%LOCALAPPDATA%\dotnet\dotnet.exe` |
+| exe 能运行但不能构建 | 只有运行时、没装 SDK | 装 .NET 8 SDK，或用 `%LOCALAPPDATA%\dotnet\dotnet.exe` |

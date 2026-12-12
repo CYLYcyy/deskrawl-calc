@@ -111,7 +111,7 @@ L2  web/ → dist/deskrawl-lab.html 单文件
 ## 7. 工作流命令（唯一入口）
 
 两个**前端**的构建按钮：仓库根目录 `build.cmd`（双击或命令行）。它跑 `flow build`（网页单文件 + knowledge）
-再调 `desktop\build.cmd`（WPF）；本机缺 .NET 8 SDK 时只跳过桌面端并以 0 退出。
+再调 `desktop\build.cmd`（WPF）；缺 .NET 8 SDK 的机器只跳过桌面端并以 0 退出。
 `desktop\*.cmd` 必须保持 CRLF（`cmd.exe` 按字节偏移跳转，LF-only 会在 goto 里错位——`verify:desktop-assets` 守这条）。
 
 ```bash
