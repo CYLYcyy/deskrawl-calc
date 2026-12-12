@@ -1042,13 +1042,17 @@ window.Engine = (function () {
      唯一例外是「最高元素加成」类乘子（棱彩之心）：真源 boh 把 ×(1+bonus) 只施加到同组最高的那项，
      所以先把该元素的池值乘掉，再与全伤按同一规则结算。 */
   const ELE_KEYS = Object.keys(D.ELEMENTS || { physical: 1, fire: 1, cold: 1, lightning: 1, poison: 1, arcane: 1 });
+  /* 「组内最大」只扫六种元素伤里的非物理五种——2026-12-13 实机三组对照（U16）：
+     棱彩之心在手、物理 25% 是唯一伤害类型时面板物理仍是 25%（若计入应为 31.25%），
+     攻击力 3113 而非计入后的 3184。所以物理永远不被 poh 乘。 */
+  const ELE_MULT_KEYS = ELE_KEYS.filter((k) => k !== 'physical');
   function eleMultOf(agg, ele) {
     let ev = agg[ele] || 0;
     const bonus = agg.eleMultPct || 0;
     if (bonus) {
       let best = null, bestV = -Infinity;
-      for (const k of ELE_KEYS) { const v = agg[k] || 0; if (v > bestV) { bestV = v; best = k; } }
-      if (best === ele) ev = ev * (1 + bonus / 100);
+      for (const k of ELE_MULT_KEYS) { const v = agg[k] || 0; if (v > bestV) { bestV = v; best = k; } }
+      if (best === ele && ele !== 'physical') ev = ev * (1 + bonus / 100);
     }
     return MED.zones.allDamage === 'separate'
       ? (1 + ev / 100) * (1 + agg.all / 100)

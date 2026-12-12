@@ -980,6 +980,37 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
     Math.abs(prism - (1 + 196.625 / 100)) < 1e-9, `有棱彩 ${prism.toFixed(4)} vs 无 ${plain.toFixed(4)}`);
   ok('棱彩之心：只乘组内最大元素，技能元素不是最大时不生效',
     Math.abs(nonMax - plain) < 1e-9, `火 300% 时闪电 ${nonMax.toFixed(4)} vs 无棱彩 ${plain.toFixed(4)}`);
+
+  /* U16（2026-12-13 实机）：物理不进「组内最大」的候选。三张 Lv70 面板里，
+     棱彩之心在手 + 物理 25% 唯一伤害类型 → 物理仍 25%（计入则 31.25%，攻击力 3113 而非 3184）；
+     换一颗冰霜宝石后才出现 25% → 31.3%。这里用武僧物理普攻复现同一判定。 */
+  const physShot = (legs) => {
+    const cfg = Object.assign(base(), {
+      classKey: 'monk', element: 'physical', legendaries: legs,
+      skills: { basic: D.CLASSES.monk.basics[0].id, strong: D.CLASSES.monk.strongs[0].id, special1: D.CLASSES.monk.specials[0].id, special2: D.CLASSES.monk.specials[1].id },
+      gear: Object.assign({}, E.BASE_GEAR, { eleBonus: { physical: 500 } }), gearBuild: null,
+      talents: {}, runes: []
+    });
+    const s = E.singleShot(cfg, D.CLASSES.monk.basics[0].id);
+    return s.hz.zones.find((z) => z.id === 'element').mult;
+  };
+  const physPlain = physShot([]);
+  const physPrism = physShot(['prismheart']);
+  ok('棱彩之心：物理不参与「组内最大」（物理 500% 时不被 ×1.25）',
+    Math.abs(physPrism - physPlain) < 1e-9, `有棱彩 ${physPrism.toFixed(4)} vs 无 ${physPlain.toFixed(4)}`);
+  const coldTie = (legs) => {
+    const cfg = Object.assign(base(), {
+      classKey: 'sorcerer', element: 'cold', legendaries: legs,
+      skills: { basic: 's_frostbeam', strong: D.CLASSES.sorcerer.strongs[0].id, special1: D.CLASSES.sorcerer.specials[0].id, special2: D.CLASSES.sorcerer.specials[1].id },
+      gear: Object.assign({}, E.BASE_GEAR, { eleBonus: { physical: 25, cold: 25 } }), gearBuild: null,
+      talents: {}, runes: []
+    });
+    const s = E.singleShot(cfg, 's_frostbeam');
+    return s.hz.zones.find((z) => z.id === 'element').mult;
+  };
+  ok('棱彩之心：物理与元素并列时乘的仍是元素（物理25+冰霜25 → 冰霜 31.25 而非物理占位）',
+    Math.abs(coldTie(['prismheart']) - (1 + 31.25 / 100)) < 1e-9,
+    `有棱彩 ${coldTie(['prismheart']).toFixed(4)} vs 无 ${coldTie([]).toFixed(4)}`);
 }
 
 /* ---------- 输出 ---------- */

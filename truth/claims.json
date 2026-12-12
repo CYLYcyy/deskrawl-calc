@@ -15,7 +15,7 @@
       "unverified"
     ],
     "lastReview": "2026-12-10",
-    "updated": "2026-12-12",
+    "updated": "2026-12-13",
     "l1": {
       "note": "L1 对齐状态：每条 claim 必须说明引擎怎么对待它。computed=参与计算（必须有 probe 或 verifiedBy）；ledger=数量/参与度台账；structural=架构断言；inert=机制存在但当前数据下恒为 1。由 tools/check-claims-l1.mjs 守。",
       "values": [
@@ -1385,7 +1385,7 @@
       "status": "aligned",
       "impact": "旧实现按 +25 点算：元素池 157.3 → 182.3 而非 196.6，元素乘区低约 7%；多元素 build 还会乘到错误的元素上",
       "site": "engine/engine.js applyLegendary 的 fx.eleMult 与 eleMultOf",
-      "note": "组内边界（是否含物理）未实测：引擎按 data.js ELEMENTS 六种伤害类型取最大。存档快照的项链是 LegendaryNeck1（65757 涌动心智吊坠，效果 65647 = 每 100 法力 +20% 暴击 4 秒），与面板 1.25 不能同时成立，说明快照与面板实测不是同一次装备状态；不影响本条结论",
+      "note": "组内边界已实测（2026-12-13）：物理不参与——棱彩之心在手、物理 25% 是唯一伤害类型时面板物理仍 25%（计入应为 31.25%）。引擎 eleMultOf 只扫五种非物理元素。存档快照的项链是 LegendaryNeck1（65757 涌动心智吊坠，效果 65647），与面板 1.25 不能同时成立，说明快照与面板实测不是同一次装备状态；不影响本条结论",
       "l1": "computed",
       "verifiedBy": "项目手册/01-游戏机制/01-游戏机制.md",
       "probe": {
@@ -1429,8 +1429,7 @@
         "expr": "(function(){const vs = (b) => E.singleShot(Object.assign({classKey:'warrior',element:'physical',primaryType:'strong',gear:Object.assign({},E.BASE_GEAR,{vsBonus:b}),legendaries:[],skills:{basic:'w_val',strong:'w_flame',special1:'w_hook',special2:'w_molten'},talents:{},runes:[],runeSlots:[null,null,null,null,null,null],equippedSets:[],setId:null,setCount:0,gems:{},minionId:null,states:{vulnerable:1},enemy:{hp:1e7,armor:0,mr:0,count:1,elite:true,critDR:0}}),'w_val').hz.zones.find((z)=>z.id==='vs').mult; return [vs({}),vs({vulnerable:500}),vs({elite:50,vulnerable:500})].join('/');})()",
         "expect": "1/6/6.5"
       }
-    }
-,
+    },
     {
       "id": "S18",
       "area": "面板",
@@ -1446,6 +1445,25 @@
       "l1": "structural",
       "l1Note": "架构断言：面板评分是展示层指标，不进单跳伤害链，引擎故意不实现；由 truth/mechanics.json 的 panel_score 组承载，01 §2.3.5 给公式与指针",
       "verifiedBy": "项目手册/核查/证据/面板评分-攻击力公式.md"
+    },
+    {
+      "id": "S19",
+      "area": "属性",
+      "claim": "「最高元素加成」的组内最大只在五种元素伤（火焰/冰霜/闪电/毒素/奥术）里取，物理不参与，因此物理伤害永远不被 poh×(1+bonus)",
+      "ours": "engine/engine.js 的 eleMultOf 用 ELE_MULT_KEYS（D.ELEMENTS 去掉 physical）找组内最大；元素是 physical 的技能不会吃到该乘子",
+      "truth": "2026-12-13 三张 Lv70 面板（同一角色、棱彩之心在手、CDR 24.6%/经验 181.3% 三张一致）：①无元素宝石，物理 25% 是唯一伤害类型 → 面板物理仍 25%，攻击力 3113；②加一颗冰霜宝石 25% → 冰霜显示 31.3% = ×1.25；③摘下棱彩之心 → 冰霜回到 25%。若物理计入组内最大，①的物理应为 31.25%、攻击力应为 3184（实测 3113）",
+      "grade": "实测",
+      "status": "aligned",
+      "impact": "物理 build 戴棱彩之心时旧实现会多算 25% 物理伤；多元素 build 里物理最高时还会把乘子从元素身上抢走",
+      "site": "engine/engine.js eleMultOf 的 ELE_MULT_KEYS",
+      "note": "三张面板同时反向验证了 §2.3.5 的权重表：S2/S1、S2/S3、S1/S3 三个比值与公式预测偏差 ≤0.04%，且三张各自反解出同一武器白字 506.1",
+      "l1": "computed",
+      "verifiedBy": "项目手册/核查/证据/面板评分-攻击力公式.md",
+      "probe": {
+        "expr": "(() => { const C = D.CLASSES.monk; const mk = (legs) => { const cfg = { classKey:'monk', element:'physical', primaryType:'basic', level:70, gear:Object.assign({},E.BASE_GEAR,{eleBonus:{physical:500}}), gearBuild:null, legendaries:legs, skills:{basic:C.basics[0].id,strong:C.strongs[0].id,special1:C.specials[0].id,special2:C.specials[1].id}, talents:{}, runes:[], runeSlots:[null,null,null,null,null,null], equippedSets:[], setId:null, setCount:0, gems:{}, minionId:null, enemy:{count:1}, states:{}, gcd:1.2 }; return E.singleShot(cfg,C.basics[0].id).hz.zones.find(x=>x.id==='element').mult; }; return Math.abs(mk(['prismheart']) - mk([])) < 1e-9; })()",
+        "expect": true,
+        "note": "物理 500% 是唯一伤害类型时，戴不戴棱彩之心元素段都是 1+500/100 = 6.0"
+      }
     }
   ]
 }
