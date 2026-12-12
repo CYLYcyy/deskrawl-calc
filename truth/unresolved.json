@@ -1,0 +1,201 @@
+{
+  "meta": {
+    "layer": "L0",
+    "role": "未决台账的唯一机器定义。契约：每条机制要么「有值 + 证据等级」（mechanics.json / claims.json / 各表 json），要么在这里；不允许第三种状态。",
+    "consumedBy": [
+      "项目手册/01-游戏机制/01-游戏机制.md §14.5（只给领域摘要，不复制条目）",
+      "tools/check-unresolved.mjs（门禁）"
+    ],
+    "schema": {
+      "id": "稳定编号（U*/S*/G-*），全仓唯一",
+      "area": "周期/属性/资源/秘境/敌人/掉落/面板/传奇",
+      "section": "01 手册里的落点章节",
+      "question": "未知的是什么（一句话，写清已排除了什么）",
+      "impact": "答错会算错哪个数",
+      "closeBy": "怎么才能关（反汇编/实测/内存/不可解）",
+      "plan": "实测方案文档里的组号；无实测路径写 —",
+      "status": "open（完全未知）/ partial（机制已知、剩数值或来源）/ undecidable（已证明当前手段不可解）"
+    },
+    "updated": "2026-12-12",
+    "openCount": 4,
+    "undecidableCount": 1,
+    "byArea": {
+      "敌人": {
+        "total": 1,
+        "undecidable": 1
+      },
+      "面板": {
+        "total": 3,
+        "undecidable": 0
+      },
+      "传奇": {
+        "total": 1,
+        "undecidable": 0
+      }
+    }
+  },
+  "items": [
+    {
+      "id": "G-11",
+      "area": "敌人",
+      "section": "§11",
+      "question": "地图↔怪 ID 空间零交集（prefab pathID vs SO pathID）",
+      "impact": "哪张图刷哪只怪不可解，只能给档位",
+      "closeBy": "记录为不可解",
+      "plan": "—",
+      "status": "undecidable"
+    },
+    {
+      "id": "U13",
+      "area": "面板",
+      "section": "§2 / A01",
+      "question": "角色页攻击力的构成：乘法式与 C = 470.7 已由八点实测定形式，C 的构成未定",
+      "impact": "不影响伤害链；禁止当 DPS 或每击伤害用",
+      "closeBy": "只换白字不同的武器再记（C 是否随白字线性）",
+      "plan": "A3",
+      "status": "partial"
+    },
+    {
+      "id": "U14",
+      "area": "面板",
+      "section": "§2",
+      "question": "评分里的资源项：最大法力 +100 → 攻击力 +4.08%，冷却缩减 +10% 三项不动",
+      "impact": "只影响展示评分；会误导「加蓝提升输出」",
+      "closeBy": "只换一件带最大法力词条的装备再记",
+      "plan": "A6",
+      "status": "partial"
+    },
+    {
+      "id": "U15",
+      "area": "面板",
+      "section": "§2.3.4",
+      "question": "面板闪电 196.6% = 池和 1.573 × 1.25：乘子机制已定（Player.boh 只乘同组最大值，写 poh 0x334、由 EquipmentEffect_HighestElementalDamageBonus.cdz 0x788C00 加 0.25），但该角色项链是 LegendaryNeck1、poh=0.25 的来源未对上",
+      "impact": "只影响元素伤面板读数；伤害链用池值",
+      "closeBy": "换一条无 Elemental 效果的项链看闪电是否回 157.3%",
+      "plan": "A7",
+      "status": "partial"
+    },
+    {
+      "id": "G-15",
+      "area": "传奇",
+      "section": "§7 传奇",
+      "question": "终斩印戒（finalverdict）文案里的能力 id 64251 在 1.0.5 AbilityData（140 条）里不存在，全 dump 唯一命中是 RuneData.json:21044 的 ObscuredFloat.hiddenValue 巧合；触发方式与倍率都无从取",
+      "impact": "该传奇的触发伤害只能按 0 计（等于当纯外观）；单件量级，不进主链",
+      "closeBy": "更高版本 SO dump / 改版后再查 / 游戏内实测该戒指触发飘字",
+      "plan": "—",
+      "status": "open"
+    }
+  ],
+  "recentlyClosed": [
+    {
+      "id": "G-16",
+      "oneLine": "真气的计次按「施法事件」而非「命中目标」——`PlayerAbilityController.bhs` 0x4D9C70 的 `0x4D9D95 call rax`（读 `eo.nuv` static_fields +0x88）不在任何目标循环内，`bhs` 只被 `bhr`/`bhx` 各调一次无回边；对照逐目标事件 `eo.nvx`(+0x168) 由 `DamageEffect.wl` 的 0x4A6192 派发。AOE 一次命中 N 个目标仍只算 1 次 Special，引擎无需改动。",
+      "closedAt": "2026-12-12"
+    },
+    {
+      "id": "G-13",
+      "oneLine": "Stat40 的 base 是 0.0、cap +∞（`Character.boi` 0x696A20 的 switch 只覆盖 3–14/22；`bj.bad` 0x4B81C0 取 +∞），与 29–32/43/45/46/58/63 同池 `acc=1+Σ`；`SorcererTalent38` 的 1.50 = **+150%**，收益 `(1+1.5+Σ)/(1+Σ)`，不是 `1.3×2.5`；属性面板 `gqy` 0x5A1550 未触顶只打印名字 ⇒「面板 0%」= 当期值为 0。",
+      "closedAt": "2026-12-12"
+    },
+    {
+      "id": "S4",
+      "oneLine": "多目标命中数 = 几何决定、无上限（`biu` 0x4DD540 按 Targeting 跳转表分派：半径 1.1×(技能半径+SizeRadius)、扇形 Vector3.Angle 比 ConeAngle/2、线形 perp≤1.1×(LineWidth/2+r)，仅 XZ 平面）；`TargetCount` 不参与（11 个方法体对 [+0x80] 全 0）。引擎改为 aoe 命中全部 enemy.count、不再截 6。",
+      "closedAt": "2026-12-12"
+    },
+    {
+      "id": "G-14",
+      "oneLine": "真气层数：每累计 2 次 Special 事件 +1 层（`cqw` 0x7B9EF0 `inc [this+0x74]` / `inc [this+0x78]`），层数 = `_charges` 派生值、绝对赋值给状态实例 `bn+0x34`；Strong 攻击消耗 1 层并 +80% 伤害（`cqz` 0x7BA390）。`0x180C3C1E0` 是 `List<T>.Find` 的 ICF 折叠实体，不是层数来源。",
+      "closedAt": "2026-12-12"
+    },
+    {
+      "id": "S6",
+      "closedAt": "2026-12-12",
+      "oneLine": "普攻间隔恒 = 1/aps（PlayerAbilityController.bhd 0x4D7A00：tag0 直接 1.0/fwo，无 max(cdBase,·)、不读 cdBase）；tag0 的 cdBase 是死数据"
+    },
+    {
+      "id": "S5",
+      "closedAt": "2026-12-12",
+      "oneLine": "GlobalCooldown=1.5 是真公共冷却（bhr 0x4D914D 置 mzv=1.5×(1−CDR)、bhl 0x4D8474 施放闸门 4 槽全夹含普攻；普攻不置）"
+    },
+    {
+      "id": "G-06",
+      "closedAt": "2026-12-12",
+      "oneLine": "秘境倍率指数 = tier 本身：1.16^min(t,50) × 1.17^(t−50) × 难度系数（MapData$$cod 0x7A8910，无 −1）"
+    },
+    {
+      "id": "G-07",
+      "closedAt": "2026-12-12",
+      "oneLine": "tier100 的 8.3e12 是三错叠加（447.85 系数、指数 −1、缺 band 拆分）；线上倍率由服务端 run plan 覆盖，客户端 1.16^t 只是兜底"
+    },
+    {
+      "id": "G-08",
+      "closedAt": "2026-12-12",
+      "oneLine": "40,000 是 Enemy.json pathid 67512/67529 的 BaseMaxHealth，秘境出生时被 MythicBossBaseHP 5000 / MythicSize×30 覆盖；18M = 40,000×447.85 系误读，正确兜底 15,994,800"
+    },
+    {
+      "id": "G-09",
+      "closedAt": "2026-12-12",
+      "oneLine": "EncounterType 只有 Normal0/Elite1/Boss2；档位链 LootManager$$egu 0x83FA70 按 Boss 子类与 IsMiniBoss 选 settings；字符串来自服务端 RunWave.type，实际取值不可解"
+    },
+    {
+      "id": "G-10",
+      "closedAt": "2026-12-12",
+      "oneLine": "掉落插值已定：t=clamp((level−1)/(MaxPlayerLevel−1),0,1)（秘境覆盖 tier/100），5 档 lerp，MF=fj$$dkm×(1+MagicFind)；只剩物品等级合成式未读完"
+    },
+    {
+      "id": "U11",
+      "closedAt": "2026-12-11",
+      "oneLine": "脆裂/静电是受击通道独立乘区（DamageAmplificationBehavior.bbm 0x4BA8D0，blf 尾部 Slot13，cvttsd2si 截断），不进 bpv 加算池"
+    },
+    {
+      "id": "U5",
+      "closedAt": "2026-12-11",
+      "oneLine": "ChiWardShield.MaxManaPercent = 5.0 就是 500% 法力（bcf 全程无 ÷100），当前角色 120 蓝 = 600 点盾"
+    },
+    {
+      "id": "U6",
+      "closedAt": "2026-12-11",
+      "oneLine": "四件套护盾由 EquipmentEffect_ChiHealingGuard.cfj 写字段 shield = min(shield + 治疗×0.5, maxHP×0.4)，0.4 是上限不是一次性量"
+    },
+    {
+      "id": "G-04",
+      "closedAt": "2026-12-11",
+      "oneLine": "护盾在施加瞬间快照（bcf 只被 bbq/bce 调用，伤害路径不重算）"
+    },
+    {
+      "id": "G-05",
+      "closedAt": "2026-12-11",
+      "oneLine": "多盾吸收是后加的先扣（bll 尾→头），bax/bay 只是「是否含某类行为」的谓词，旧读「两桶」作废"
+    },
+    {
+      "id": "S1",
+      "closedAt": "2026-12-11",
+      "oneLine": "九处资源授予点全部定位（TalentEffect_/EquipmentEffect_ 内调 bkn 0x4E5530 / bkm 0x4E4F50），残留为 G-14"
+    },
+    {
+      "id": "U8",
+      "closedAt": "2026-12-11",
+      "oneLine": "真气 = 存一次强击、下次按 ×(1+0.8+点级) 释放；内伤 = 10 层计数器满层触发 Burst 直伤（Ability 65660、AttackScaling 20.0、可暴击）"
+    },
+    {
+      "id": "G-02",
+      "closedAt": "2026-12-11",
+      "oneLine": "条件伤是双阈值带：健康 HP%>80%、受伤 HP%<30%，0.3–0.8 两者都不生效（严格不等式）"
+    },
+    {
+      "id": "S2",
+      "closedAt": "2026-12-11",
+      "oneLine": "ManaRegen 单位 = 点/秒（flat），不是最大法力百分比"
+    },
+    {
+      "id": "G-03",
+      "closedAt": "2026-12-11",
+      "oneLine": "宝石移除费 = 10,000 金币/次（prefab 常量），且移除即销毁宝石"
+    },
+    {
+      "id": "G-12",
+      "closedAt": "2026-12-11",
+      "oneLine": "仆从：星级只是闸门、被动只跟技能等级、同款全局唯一、装备数值进 pmu、稀有 2 词条/传奇 3 词条"
+    }
+  ]
+}

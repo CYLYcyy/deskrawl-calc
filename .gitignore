@@ -17,9 +17,19 @@ __pycache__/
 node_modules/
 
 # .NET / WPF 桌面端构建产物
+# 结构重组后路径由 src/Desktop/ 改为 desktop/（旧路径已失效，编译会脏工作区）
+desktop/**/bin/
+desktop/**/obj/
 src/Desktop/**/bin/
 src/Desktop/**/obj/
 *.user
 
 # dotnet 首次运行会在 cwd 造出字面量 %SystemDrive% 目录（2026-12-09 发现）
 /%SystemDrive%/
+
+# 生成物出库：self-contained skill 包由 tools/build-skill.mjs 生成，禁止入库
+dist/skill/
+
+# 临时探针 / 反汇编中间产物 / 一次性审计脚本（见 AGENTS.md §8）
+.audit/
+tools/methods_index.json

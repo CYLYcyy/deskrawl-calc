@@ -1,0 +1,550 @@
+{
+  "meta": {
+    "layer": "L0",
+    "role": "地图与关卡的机器定义：档位分布、章节骨架、试玩边界、世界首领倍率。01 §12.5 只给口径与算例。",
+    "source": "so_dump/MapData.json（81 条）",
+    "generatedBy": "node tools/build-maps.mjs",
+    "updated": "2026-12-12",
+    "count": 81,
+    "consumedBy": [
+      "项目手册/01-游戏机制/01-游戏机制.md §12.5",
+      "tools/check-maps.mjs"
+    ]
+  },
+  "demo": {
+    "lockedInDemo": 49,
+    "unavailable": 2,
+    "lockedAndUnavailable": 1,
+    "playable": 31,
+    "playableNames": [
+      "CorruptForest1",
+      "CorruptForest2",
+      "CorruptForest3",
+      "CorruptForest4",
+      "CorruptForest5",
+      "CorruptForest6",
+      "CorruptForest7",
+      "Desert1",
+      "Desert2",
+      "Desert3",
+      "Desert4",
+      "Desert5",
+      "Desert6",
+      "Desert7",
+      "DesertHeroic",
+      "Dungeon1",
+      "Dungeon2",
+      "Dungeon3",
+      "Dungeon4",
+      "DungeonL1",
+      "DungeonL2",
+      "DungeonL3",
+      "Forest1",
+      "Forest2",
+      "Forest3",
+      "Forest4",
+      "Forest5",
+      "Forest6",
+      "Forest7",
+      "TrainingGrounds",
+      "TreasureForest"
+    ]
+  },
+  "wavesHistogram": {
+    "1": 1,
+    "4": 1,
+    "5": 4,
+    "6": 3,
+    "7": 1,
+    "8": 4,
+    "10": 56,
+    "12": 9,
+    "22": 2
+  },
+  "eliteChanceHistogram": {
+    "0": 68,
+    "0.05": 11,
+    "0.2": 2
+  },
+  "byType": [
+    {
+      "type": 0,
+      "name": "普通战役",
+      "maps": 71,
+      "waves": [
+        4,
+        6,
+        7,
+        8,
+        10,
+        12
+      ],
+      "eliteChances": [
+        0,
+        0.05
+      ],
+      "withBoss": 20,
+      "withSecondBoss": 0,
+      "names": [
+        "LockedMap",
+        "Beach1",
+        "Beach2",
+        "Beach3",
+        "Beach4",
+        "Beach5",
+        "Beach6",
+        "Beach7",
+        "CorruptForest1",
+        "CorruptForest2",
+        "CorruptForest3",
+        "CorruptForest4",
+        "CorruptForest5",
+        "CorruptForest6",
+        "CorruptForest7",
+        "DefiledKeep1",
+        "DefiledKeep2",
+        "DefiledKeep3",
+        "DefiledKeep4",
+        "DefiledKeep5",
+        "DefiledKeep6",
+        "DefiledKeep7",
+        "Desert1",
+        "Desert2",
+        "Desert3",
+        "Desert4",
+        "Desert5",
+        "Desert6",
+        "Desert7",
+        "Dungeon1",
+        "Dungeon2",
+        "Dungeon3",
+        "Dungeon4",
+        "DungeonL1",
+        "DungeonL2",
+        "DungeonL3",
+        "Forest1",
+        "Forest2",
+        "Forest3",
+        "Forest4",
+        "Forest5",
+        "Forest6",
+        "Forest7",
+        "RedDesert1",
+        "RedDesert2",
+        "RedDesert3",
+        "RedDesert4",
+        "RedDesert5",
+        "RedDesert6",
+        "RedDesert7",
+        "RedForest1",
+        "RedForest2",
+        "RedForest3",
+        "RedForest4",
+        "RedForest5",
+        "RedForest6",
+        "RedForest7",
+        "SnowHill1",
+        "SnowHill2",
+        "SnowHill3",
+        "SnowHill4",
+        "SnowHill5",
+        "SnowHill6",
+        "SnowHill7",
+        "Volcano1",
+        "Volcano2",
+        "Volcano3",
+        "Volcano4",
+        "Volcano5",
+        "Volcano6",
+        "Volcano7"
+      ]
+    },
+    {
+      "type": 1,
+      "name": "大秘境",
+      "maps": 1,
+      "waves": [
+        10
+      ],
+      "eliteChances": [
+        0
+      ],
+      "withBoss": 1,
+      "withSecondBoss": 0,
+      "names": [
+        "MythicDungeon"
+      ]
+    },
+    {
+      "type": 2,
+      "name": "训练场",
+      "maps": 1,
+      "waves": [
+        1
+      ],
+      "eliteChances": [
+        0
+      ],
+      "withBoss": 1,
+      "withSecondBoss": 0,
+      "names": [
+        "TrainingGrounds"
+      ]
+    },
+    {
+      "type": 3,
+      "name": "藏宝图",
+      "maps": 4,
+      "waves": [
+        5
+      ],
+      "eliteChances": [
+        0
+      ],
+      "withBoss": 4,
+      "withSecondBoss": 0,
+      "names": [
+        "TreasureBarrens",
+        "TreasureForest",
+        "TreasureKeep",
+        "TreasureVolcano"
+      ]
+    },
+    {
+      "type": 4,
+      "name": "世界首领",
+      "maps": 2,
+      "waves": [
+        6
+      ],
+      "eliteChances": [
+        0
+      ],
+      "withBoss": 2,
+      "withSecondBoss": 0,
+      "names": [
+        "WorldBossLeviathan",
+        "WorldBossPumpkin"
+      ]
+    },
+    {
+      "type": 5,
+      "name": "英雄试炼",
+      "maps": 2,
+      "waves": [
+        22
+      ],
+      "eliteChances": [
+        0.2
+      ],
+      "withBoss": 2,
+      "withSecondBoss": 2,
+      "names": [
+        "DesertHeroic",
+        "ForestHeroic"
+      ]
+    }
+  ],
+  "chapters": [
+    {
+      "n": 1,
+      "group": "Forest1–7",
+      "maps": [
+        "Forest1",
+        "Forest2",
+        "Forest3",
+        "Forest4",
+        "Forest5",
+        "Forest6",
+        "Forest7"
+      ],
+      "levelMin": 1,
+      "levelMax": 10,
+      "miniBoss": {
+        "name": "Forest4",
+        "level": 7,
+        "waves": 10
+      },
+      "final": {
+        "name": "Forest7",
+        "level": 10,
+        "pathid": 66120
+      }
+    },
+    {
+      "n": 2,
+      "group": "Dungeon1–7",
+      "maps": [
+        "Dungeon1",
+        "Dungeon2",
+        "Dungeon3",
+        "Dungeon4",
+        "DungeonL1",
+        "DungeonL2",
+        "DungeonL3"
+      ],
+      "levelMin": 11,
+      "levelMax": 19,
+      "miniBoss": {
+        "name": "Dungeon4",
+        "level": 16,
+        "waves": 12
+      },
+      "final": {
+        "name": "DungeonL3",
+        "level": 19,
+        "pathid": 66110
+      }
+    },
+    {
+      "n": 3,
+      "group": "CorruptForest1–7",
+      "maps": [
+        "CorruptForest1",
+        "CorruptForest2",
+        "CorruptForest3",
+        "CorruptForest4",
+        "CorruptForest5",
+        "CorruptForest6",
+        "CorruptForest7"
+      ],
+      "levelMin": 20,
+      "levelMax": 28,
+      "miniBoss": {
+        "name": "CorruptForest4",
+        "level": 25,
+        "waves": 12
+      },
+      "final": {
+        "name": "CorruptForest7",
+        "level": 28,
+        "pathid": 66087
+      }
+    },
+    {
+      "n": 4,
+      "group": "Desert1–7",
+      "maps": [
+        "Desert1",
+        "Desert2",
+        "Desert3",
+        "Desert4",
+        "Desert5",
+        "Desert6",
+        "Desert7"
+      ],
+      "levelMin": 28,
+      "levelMax": 34,
+      "miniBoss": {
+        "name": "Desert4",
+        "level": 32,
+        "waves": 12
+      },
+      "final": {
+        "name": "Desert7",
+        "level": 34,
+        "pathid": 66101
+      }
+    },
+    {
+      "n": 5,
+      "group": "Beach1–7",
+      "maps": [
+        "Beach1",
+        "Beach2",
+        "Beach3",
+        "Beach4",
+        "Beach5",
+        "Beach6",
+        "Beach7"
+      ],
+      "levelMin": 34,
+      "levelMax": 40,
+      "miniBoss": {
+        "name": "Beach4",
+        "level": 38,
+        "waves": 12
+      },
+      "final": {
+        "name": "Beach7",
+        "level": 40,
+        "pathid": 66080
+      }
+    },
+    {
+      "n": 6,
+      "group": "RedDesert1–7",
+      "maps": [
+        "RedDesert1",
+        "RedDesert2",
+        "RedDesert3",
+        "RedDesert4",
+        "RedDesert5",
+        "RedDesert6",
+        "RedDesert7"
+      ],
+      "levelMin": 40,
+      "levelMax": 46,
+      "miniBoss": {
+        "name": "RedDesert4",
+        "level": 44,
+        "waves": 12
+      },
+      "final": {
+        "name": "RedDesert7",
+        "level": 46,
+        "pathid": 66130
+      }
+    },
+    {
+      "n": 7,
+      "group": "RedForest1–7",
+      "maps": [
+        "RedForest1",
+        "RedForest2",
+        "RedForest3",
+        "RedForest4",
+        "RedForest5",
+        "RedForest6",
+        "RedForest7"
+      ],
+      "levelMin": 46,
+      "levelMax": 52,
+      "miniBoss": {
+        "name": "RedForest4",
+        "level": 50,
+        "waves": 12
+      },
+      "final": {
+        "name": "RedForest7",
+        "level": 52,
+        "pathid": 66137
+      }
+    },
+    {
+      "n": 8,
+      "group": "SnowHill1–7",
+      "maps": [
+        "SnowHill1",
+        "SnowHill2",
+        "SnowHill3",
+        "SnowHill4",
+        "SnowHill5",
+        "SnowHill6",
+        "SnowHill7"
+      ],
+      "levelMin": 52,
+      "levelMax": 58,
+      "miniBoss": {
+        "name": "SnowHill4",
+        "level": 56,
+        "waves": 12
+      },
+      "final": {
+        "name": "SnowHill7",
+        "level": 58,
+        "pathid": 66144
+      }
+    },
+    {
+      "n": 9,
+      "group": "DefiledKeep1–7",
+      "maps": [
+        "DefiledKeep1",
+        "DefiledKeep2",
+        "DefiledKeep3",
+        "DefiledKeep4",
+        "DefiledKeep5",
+        "DefiledKeep6",
+        "DefiledKeep7"
+      ],
+      "levelMin": 58,
+      "levelMax": 64,
+      "miniBoss": {
+        "name": "DefiledKeep4",
+        "level": 62,
+        "waves": 12
+      },
+      "final": {
+        "name": "DefiledKeep7",
+        "level": 64,
+        "pathid": 66094
+      }
+    },
+    {
+      "n": 10,
+      "group": "Volcano1–7",
+      "maps": [
+        "Volcano1",
+        "Volcano2",
+        "Volcano3",
+        "Volcano4",
+        "Volcano5",
+        "Volcano6",
+        "Volcano7"
+      ],
+      "levelMin": 65,
+      "levelMax": 70,
+      "miniBoss": {
+        "name": "Volcano4",
+        "level": 68,
+        "waves": 12
+      },
+      "final": {
+        "name": "Volcano7",
+        "level": 70,
+        "pathid": 66157
+      }
+    }
+  ],
+  "worldBoss": [
+    {
+      "name": "WorldBossLeviathan",
+      "pathid": 66158,
+      "level": 70,
+      "waves": 6,
+      "multipliers": {
+        "normal": {
+          "hp": 0.55,
+          "dmg": 0.132
+        },
+        "nightmare": {
+          "hp": 3.3,
+          "dmg": 0.165
+        },
+        "inferno": {
+          "hp": 22,
+          "dmg": 0.295
+        }
+      },
+      "window": {
+        "start": "2026-11-25 00:00",
+        "end": "2026-12-15 09:00"
+      }
+    },
+    {
+      "name": "WorldBossPumpkin",
+      "pathid": 66159,
+      "level": 70,
+      "waves": 6,
+      "multipliers": {
+        "normal": {
+          "hp": 0.5,
+          "dmg": 0.12
+        },
+        "nightmare": {
+          "hp": 3,
+          "dmg": 0.15
+        },
+        "inferno": {
+          "hp": 20,
+          "dmg": 0.2
+        }
+      },
+      "window": {
+        "start": "2026-10-21 13:00",
+        "end": "2026-11-15 09:00"
+      }
+    }
+  ]
+}

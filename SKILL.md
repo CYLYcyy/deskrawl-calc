@@ -8,16 +8,19 @@ agent_created: true
 
 这个技能是**算数字 + 裁来源 + 给实测步骤**，不是查资料。每个结论都要能落到"哪个乘区、当前多少、所以收益多少"，并说明证据等级。
 
+> **源 / 产物分工**：本文件是**仓库内的认知协议（源）**——命令按仓库根相对路径写好（`tools/`、`engine/`、`truth/`），只在仓库内维护，不承诺脱离仓库独立运行。对外分发由 `node tools/build-skill.mjs` 从本源生成一份 self-contained skill 包（落 `dist/skill/deskrawl-damage-analyst/`），包内原样保留 `SKILL.md` + `tools/` + `engine/` + `truth/` + `knowledge/` 的相对目录结构、安装即用。**改口径只改源（本文件）后重跑生成脚本，不要手改产物副本**；这与 `dist/deskrawl-lab.html` 由 `build-standalone.mjs` 生成是同一条"生成物出库"原则。
+
 ## 一、数据分层（唯一真源）
 
-| 层 | 文件 | 规则 |
+| 层 | 目录 / 文件 | 规则 |
 | --- | --- | --- |
-| 数值真源 | `data.js`（VERSION/MECHANICS/技能/天赋/传奇/仆从/敌人）、`affix.js`（装备数值）、`runes.js`（符文/套装）、`minion-data.js`（仆从技能库） | 改数值只改这里 |
-| 算法 | `engine.js`、`solver.js`、`combo-solver.js` | 机制变化才改，改动前后跑回归 |
-| 生成物 | `agent/knowledge/*.md`、`agent/kb.json`、`agent/kb-data.js`、根目录 `deskrawl-lab.html` | 由真源生成，**禁止手改** |
-| 产品文档 | `README.md`、`CHANGELOG.md` | 面向使用者，不是给 AI 的规则 |
+| 机制真源 | `truth/mechanics.json`（机制标量索引）、`truth/claims.json`（对账台账 + 证据等级）、`truth/ability-pct/bosses/enemies.json`、`truth/WIRING-GAPS.md` | 唯一可改的事实层；回答「这条可信到什么程度」先读 `truth/claims.json` |
+| 数值数据 | `engine/data.js`（VERSION/MECHANICS/技能/天赋/传奇/仆从/敌人）、`engine/affix.js`（装备数值）、`engine/runes.js`（符文/套装）、`engine/minion-data.js`（仆从技能库） | 表数据（技能/传奇/仆从等）改这里并对拍 SO 真源；**机制标量**（caps/状态/等级/周期/浮动/巅峰）的唯一定义是 `truth/mechanics.json`，data.js 的 `GENERATED:mechanics` 块是其投影产物、勿手改（仓库内由 `flow build` 重灌） |
+| 算法 | `engine/engine.js`、`engine/solver.js`、`engine/combo-solver.js`、`engine/bridge.mjs` | 机制变化才改，改动前后跑回归 |
+| 生成物 | `knowledge/*.md`、`knowledge/kb.json`、`knowledge/kb-data.js`、`dist/deskrawl-lab.html` | 由真源生成，**禁止手改** |
+| 产品文档 | `README.md` | 面向使用者，不是给 AI 的规则 |
 
-知识库生成链：`data.js` → `build-kb.mjs` → 11 篇 md + `kb.json` + `kb-data.js` → `build-standalone.mjs` → 单文件。网页"智能体"页用 kb-data 检索，命令行技能直接调引擎。第 11 篇（`11-evidence.md`）是从 `agent/truth/claims.json` 生成的对账台账，回答「这条数值可信到什么程度」时先读它。
+知识库生成链：`engine/data.js` → `tools/build-kb.mjs` → 11 篇 md + `kb.json` + `kb-data.js`（落 `knowledge/`）→ `tools/build-standalone.mjs` → `dist/` 单文件。网页"智能体"页用 kb-data 检索，命令行技能直接调引擎。第 11 篇（`knowledge/11-evidence.md`）是从 `truth/claims.json` 生成的对账台账，回答「这条数值可信到什么程度」时先读它。
 
 ## 二、采信度与回答纪律
 
@@ -62,7 +65,11 @@ agent_created: true
 
 **静电每层 10%、层内线性加算**：`AmplificationPercent=0.10`、`MaxStacks=10`、只加闪电。层内是 `1 + 0.10×层数`（不是 `1.1^层数`）；跨通道与易伤相乘。用户 2026-12-02 确认采信真源，旧 5% / 6.6% 推断已废弃，不再保留讨论。
 
-**面板「暴击伤害 150%」是总倍率，不是加成**：用户 2026-12-02 实拍 32 级裸装武僧面板 150%，暴击打出 1.5 倍。所以 ` agg.cd` 存的是面板总值，暴击倍率 = `1 + (cd − 100)/100`，期望 = `1 + 暴率 × (cd − 100)/100`。旧实现 `1 + cd/100` 把 150% 算成 2.5 倍，整条暴击区高估 1.0（默认构筑周期 dps 因此从 183541 降到 150371）。实现点：`engine.js` 的 `critTotal` / `critExpected`。
+**面板「暴击伤害 150%」是裸加成，不是总倍率**：裸角色面板 150% 就是状态值 5 的 1.5，语义是「额外 +150%」，暴击倍率 = `1 + cd/100` = **×2.5**，期望 = `1 + 暴率 × cd/100 × (1 − 目标暴伤减免)`。`agg.cd` 存面板裸值（`BASE_GEAR.cd = 150`）。
+
+证据有两路，互相独立且结论一致：① **2026-12-11 复测**——33 级、只带怒拳 7 级（98%）、打训练假人，非暴击 77–93、暴击 191–232，比值 **2.49**，且两端都落在 ×U(0.9,1.1) 的上下界内；② **反汇编 7 条独立链**——stat5 取 `boh` 聚合终值（`0x1D8` 虚槽）、构造器播种 f32 1.5 无归一、`c$vq` 全段无 sub、`c$vn` 在 `0x4A033E` `addsd 1.0` 后才乘。
+
+2026-12-02 那次「面板 150% → 打 1.5 倍」是**误判**，据此把正确的 `1 + cd/100` 改成了 `1 + (cd−100)/100`（默认构筑周期 dps 因此从 183541 错降到 150371），现已撤销。实现点：`engine.js` 的 `critTotal` / `critExpected`。
 
 ### 未决项
 
@@ -90,7 +97,7 @@ agent_created: true
   - **回归证据**：改动前后 `baseline.mjs --compare` diffs=0（DPS/伤害构成/单跳/多目标全不变），`--check` PASS 183541。这是纯技能轴精度提升，不改变任何总量口径。
 - **多目标与多段**：`spread:true`=分布型（闪电风暴 3 下随机分布，对单集中 3 下、对多分散到不同目标，总伤害不随目标数放大）；默认=每目标型（AOE 每目标各吃满 hits）。禁止把"多目标"存成 `hits` 造成双计数。飞刀弹幕/奥术箭雨是否属分布型**待实测**，暂保持默认。
 - **状态唯一来源**：`engine.js` 的 `makeStateView(raw, {mode})` 生成 `ctx._state`，`stateWeight` / `critChance` / `critDamage` / `takenMultiplier` / `vsMultiplier` 全部只读它，不再散读 `cfg.*Uptime`。`instant`=用户逐项确认的 0/1（含 `critHit` 暴击判定），`coverage`=对敌模型简化覆盖率。外部调用旧格式 ctx 会懒构造 coverage 视图兜底。
-- **回归纪律**：改引擎前后跑 `node deskrawl-damage-lab/agent/tools/baseline.mjs --compare deskrawl-damage-lab/baseline-before.json`，逐项确认 diff 均在预期内。
+- **回归纪律**：改引擎前后跑 `node tools/baseline.mjs --compare truth/baseline-before.json`，逐项确认 diff 均在预期内。
 - **符文套装无简化模式**（用户 2026-11-30 拍板："每个符文都有属性的"）：符文套装效果**只能**由逐槽符文统计得出——每枚符文的自身属性（str/dex/cd/元素伤/技能等级授予）由 `applyRunes` 注入，同套装件数触发 2/4/6 件效果。**禁止**用"选套装 + 件数"直接套效果的旧简化模式（`data.js` 的 `c.sets` / `cfg.setId`+`cfg.setCount`），它丢弃每件符文属性、系统性低估套装构筑。引擎已删除该分支，`cfg()` 的 `setId/setCount` 恒不进入计算；它们只作为旧存档字段由 `store.js` 的 `legacySetToRuneSlots()` 自动迁移为真源符文槽。前端只有「符文六槽」一个入口。新增/调整示例构筑或最优解模板时，套装一律写 `Store.legacySetToRuneSlots(旧套装名, 件数)` 得到的真源符文 id，不得再填 setId/setCount。
 - **装备按 12 件逐件台账，面板是加算不是覆盖**（用户 2026-11-30 拍板）：`cfg.gear` 只表示**装备之外**的面板（基础暴伤 150%、暴击率 5% + 天赋/符文/增益），`cfg.gearBuild` 才是 12 件装备；`affix.buildGear` 先注入面板再叠加逐件词条，**禁止**把游戏内面板总值直接填进 `cfg.gear` 再叠装备（会重复计算）。元素伤/类型伤/条件伤必须走 `eleBonus/typeBonus/vsBonus` 三张映射，禁止退回单一下拉框或互斥语义。
   - 稀有度词条数只有**传奇 4 主 + 1 副**与**神圣固定词条表**有真源；远古传奇/黑雾按传奇基底 + 满掷 1.15。普通/优秀/稀有（玩家俗称白/蓝/金装）的词条数**尚无真源，界面禁用、禁止猜数**，补齐前不得参与计算。
@@ -110,7 +117,7 @@ agent_created: true
    > 静电层数 __ / 脆裂层数 __ / 这一发是否暴击（暴击 / 未暴击 / 不判定用期望）？
    > 若懒得逐项，可说「按上限全开」，我会明确标注那是上限参照、不是实战值。
 2. **换算成命令**：用户答「是」的项拼进 `--states`（别名见 `--help`）；静电 `--electro N`、脆裂 `--brittle N`、暴击 `--crit yes|no`。例（仅易伤+精英、静电 8 层、这一发暴击）：
-   `node deskrawl-damage-lab/agent/tools/calc.mjs --class sorcerer --hit s_storm --states vuln,elite --electro 8 --crit yes`
+   `node tools/calc.mjs --class sorcerer --hit s_storm --states vuln,elite --electro 8 --crit yes`
 3. **校验**：JSON 的 `statesConfirmed` 必须为 `true`，`statesOn` / `critHit` 与用户答复一致。若为 `false`（未带 `--states`），工具输出会写「⚠ 未逐项确认状态——按全开上限参照」——**此时不得把数值当成实战单跳回答**。
 4. **回答**：先复述确认结果（如「按你确认：易伤✓、精英✓、其余✗、这发暴击」），再给数值与逐段乘区。
 
@@ -118,19 +125,19 @@ agent_created: true
 
 ## 五、算数优先用工具
 
-在**本 skill 根目录（= 仓库根）**执行，命令已自带 `deskrawl-damage-lab/` 前缀：
+在**仓库根**执行（工具在 `tools/`、数据在 `engine/`、真源在 `truth/`，命令已按仓库根相对路径写好）：
 
 ```bash
-node deskrawl-damage-lab/agent/tools/calc.mjs --class sorcerer --element lightning --enemy boss --diff 6   # 秒伤+伤害构成
-node deskrawl-damage-lab/agent/tools/calc.mjs --class warrior --hit w_flame --states vuln,elite --crit no   # 单跳逐乘区（先问用户确认状态！）
-node deskrawl-damage-lab/agent/tools/calc.mjs --gear 840,legendary                                          # 装分×稀有度数值
-node deskrawl-damage-lab/agent/tools/calc.mjs --class warrior --skill-level w_val:20                       # 技能等级倍率
-node deskrawl-damage-lab/agent/tools/calc.mjs --class warrior --runes RareRune_WarriorBasicAttack:6        # 符文加成
-node deskrawl-damage-lab/agent/tools/calc.mjs --class warrior --affix weapon                               # 词条边际 Top8
-node deskrawl-damage-lab/agent/tools/calc.mjs --class monk --json                                           # 机器可读
-node deskrawl-damage-lab/agent/tools/calc.mjs --check                                                       # 自洽校验（必须 PASS）
-node deskrawl-damage-lab/agent/tools/baseline.mjs --compare deskrawl-damage-lab/baseline-before.json       # 改动前后 DPS/乘区回归（diff 需逐项确认）
-python3 deskrawl-damage-lab/agent/tools/cross_validate.py                                                   # 双引擎乘区交叉校验（缺 deskrawl_calc 依赖时跳过）
+node tools/calc.mjs --class sorcerer --element lightning --enemy boss --diff 6   # 秒伤+伤害构成
+node tools/calc.mjs --class warrior --hit w_flame --states vuln,elite --crit no   # 单跳逐乘区（先问用户确认状态！）
+node tools/calc.mjs --gear 840,legendary                                          # 装分×稀有度数值
+node tools/calc.mjs --class warrior --skill-level w_val:20                       # 技能等级倍率
+node tools/calc.mjs --class warrior --runes RareRune_WarriorBasicAttack:6        # 符文加成
+node tools/calc.mjs --class warrior --affix weapon                               # 词条边际 Top8
+node tools/calc.mjs --class monk --json                                           # 机器可读
+node tools/calc.mjs --check                                                       # 自洽校验（必须 PASS）
+node tools/baseline.mjs --compare truth/baseline-before.json       # 改动前后 DPS/乘区回归（diff 需逐项确认）
+python3 tools/cross_validate.py                                                   # 双引擎乘区交叉校验（缺 deskrawl_calc 依赖时跳过）
 ```
 
 `--help` 看全部参数。`--check` PASS 是回答数值问题的前置条件。
@@ -146,11 +153,11 @@ python3 deskrawl-damage-lab/agent/tools/cross_validate.py                       
 改任何真源或前端代码后，按顺序：
 
 ```bash
-# 从仓库根目录执行：命令已自带 deskrawl-damage-lab/ 前缀，无需 cd
-node deskrawl-damage-lab/agent/tools/build-kb.mjs      # 重建知识库（漏掉 → 网页问答读旧数据）
-node deskrawl-damage-lab/build-standalone.mjs          # 重建根目录单文件（漏掉 → 玩家拿到旧逻辑）
-node deskrawl-damage-lab/agent/tools/calc.mjs --check  # 自洽校验
+# 从仓库根目录执行：命令已按仓库根相对路径写好（tools/），无需 cd
+node tools/build-kb.mjs      # 重建知识库（漏掉 → 网页问答读旧数据）
+node tools/build-standalone.mjs          # 重建根目录单文件（漏掉 → 玩家拿到旧逻辑）
+node tools/calc.mjs --check  # 自洽校验
 git diff --exit-code                                   # 有输出说明产物没同步；CI 也会拦截
 ```
 
-高风险改动（`engine.js` 的 `simulate`/`aggregate`、`rankAffixes` 与 `gearBuild` 的交互、`findAb` 的全局副作用、求解器评分口径）前后必须做 DPS 与循环回归比对。发布更新 `CHANGELOG.md`。
+高风险改动（`engine.js` 的 `simulate`/`aggregate`、`rankAffixes` 与 `gearBuild` 的交互、`findAb` 的全局副作用、求解器评分口径）前后必须做 DPS 与循环回归比对。变更历史由 git commit 承载，不维护 CHANGELOG。

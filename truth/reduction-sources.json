@@ -1,0 +1,148 @@
+{
+  "meta": {
+    "layer": "L0",
+    "role": "Stat 64(通用减伤,乘法) 与 66(最终减伤,绝对值减法) 的全部来源的机器定义。01 §3.6.2 只给口径、指针与例外，不再逐条抄表。",
+    "source": "so_dump/EquipmentEffects.json + ItemData.json + StatusEffectData.json + TalentData.json + TalentEffects.json",
+    "generatedBy": "node tools/build-reduction-sources.mjs",
+    "updated": "2026-12-12",
+    "counts": {
+      "total": 10,
+      "player": 9,
+      "worldBoss": 1,
+      "stat64": 9,
+      "stat66": 1
+    },
+    "consumedBy": [
+      "项目手册/01-游戏机制/01-游戏机制.md §3.6.2",
+      "tools/check-reduction-sources.mjs"
+    ],
+    "notes": [
+      "66 不是百分比：全表唯一来源 LegendaryPants4=300.0，语义是每跳固定减掉 300 点（消费处 Character.ApplyDamage=bqe RVA 0x698EE0，只守负值/NaN、无上限）。",
+      "64 是乘法减伤，单个 Stat 由 StatCap 夹到 0.90（bj.baf RVA 0x4B8290），连乘后总减伤可以超过 90%。",
+      "SorcererTalent6 是定值 0.10、每级 +0；旧手册写「0.10 + 每级」是错的，本文件与门禁钉住 perLevel=0。",
+      "WorldBossPumpkinSelfBuff 是世界首领给自己的增益，不是玩家侧来源，故 scope=worldBoss 单独列出。"
+    ]
+  },
+  "sources": [
+    {
+      "stat": 64,
+      "statName": "DamageReduction",
+      "type": "Flat",
+      "owner": "AncientDivineHelm2_DamageReduction",
+      "ownerKind": "equipmentEffect",
+      "pathid": 5173,
+      "fieldPath": "StatModifiers[0]",
+      "base": 0.4,
+      "perLevel": 0,
+      "scope": "player"
+    },
+    {
+      "stat": 64,
+      "statName": "DamageReduction",
+      "type": "Flat",
+      "owner": "DivineHelm2_DamageReduction",
+      "ownerKind": "equipmentEffect",
+      "pathid": 5183,
+      "fieldPath": "StatModifiers[0]",
+      "base": 0.3,
+      "perLevel": 0,
+      "scope": "player"
+    },
+    {
+      "stat": 64,
+      "statName": "DamageReduction",
+      "type": "Flat",
+      "owner": "DivineSword1",
+      "ownerKind": "item",
+      "pathid": 5481,
+      "fieldPath": "FixedStats[5]",
+      "base": 0.1,
+      "perLevel": 0,
+      "scope": "player"
+    },
+    {
+      "stat": 64,
+      "statName": "DamageReduction",
+      "type": "Flat",
+      "owner": "MonkSetRune4_Effect4Defense",
+      "ownerKind": "equipmentEffect",
+      "pathid": 5713,
+      "fieldPath": "StatModifiers[0]",
+      "base": 0.35,
+      "perLevel": 0,
+      "scope": "player"
+    },
+    {
+      "stat": 64,
+      "statName": "DamageReduction",
+      "type": "Flat",
+      "owner": "SorcererSetRune5_Effect2Defense",
+      "ownerKind": "equipmentEffect",
+      "pathid": 5732,
+      "fieldPath": "StatModifiers[0]",
+      "base": 0.25,
+      "perLevel": 0,
+      "scope": "player"
+    },
+    {
+      "stat": 64,
+      "statName": "DamageReduction",
+      "type": "Flat",
+      "owner": "PotionFish4",
+      "ownerKind": "statusEffect",
+      "pathid": 66346,
+      "fieldPath": "_managedRefs.__items__[0].Modifiers[0]",
+      "base": 0.1,
+      "perLevel": 0,
+      "scope": "player"
+    },
+    {
+      "stat": 64,
+      "statName": "DamageReduction",
+      "type": "Flat",
+      "owner": "WorldBossPumpkinSelfBuff",
+      "ownerKind": "statusEffect",
+      "pathid": 66415,
+      "fieldPath": "_managedRefs.__items__[0].Modifiers[1]",
+      "base": 0.35,
+      "perLevel": 0,
+      "scope": "worldBoss"
+    },
+    {
+      "stat": 64,
+      "statName": "DamageReduction",
+      "type": "Flat",
+      "owner": "SorcererTalent6",
+      "ownerKind": "talent",
+      "pathid": 66653,
+      "fieldPath": "StatModifiers[0]",
+      "base": 0.1,
+      "perLevel": 0,
+      "scope": "player"
+    },
+    {
+      "stat": 64,
+      "statName": "DamageReduction",
+      "type": "Flat",
+      "owner": "Surrounded Damage Reduction",
+      "ownerKind": "talentEffect",
+      "pathid": 66735,
+      "fieldPath": "Modifiers[0]",
+      "base": 0.03,
+      "perLevel": 0.03,
+      "scope": "player"
+    },
+    {
+      "stat": 66,
+      "statName": "FinalDamageReduction",
+      "type": "Flat",
+      "owner": "LegendaryPants4",
+      "ownerKind": "equipmentEffect",
+      "pathid": 5242,
+      "fieldPath": "StatModifiers[0]",
+      "base": 300,
+      "perLevel": 0,
+      "scope": "player"
+    }
+  ]
+}

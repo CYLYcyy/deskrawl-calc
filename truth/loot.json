@@ -1,0 +1,614 @@
+{
+  "meta": {
+    "source": "Deskrawl-Reverse/data/so_dump/LootConfig.json",
+    "instance": {
+      "name": "LootConfig",
+      "pathid": 66073,
+      "file": "sharedassets0.assets"
+    },
+    "selection": "取 _name=LootConfig 的实例；BetaLootConfig 是演示/旧档，不参与任何数值",
+    "counts": {
+      "dropSettings": 5,
+      "globals": 11,
+      "betaDiff": 10
+    },
+    "updated": "2026-12-12",
+    "notes": [
+      "插值与难度：掉落向量在 Min..Max 之间按 t 插值，t=clamp((level-1)/(MaxPlayerLevel-1),0,1)；秘境把 t 换成 clamp(tier/100,0,1)。口径见 01 §12.5.3。",
+      "秘境非首领不掉装备（LootManager$$egv）。",
+      "掉率字段名与 SO 一一对应，未做任何重命名；调用方按字段名取值。"
+    ]
+  },
+  "dropSettings": [
+    {
+      "id": "normal",
+      "中文": "普通",
+      "字段": "NormalDropSettings",
+      "值": {
+        "PotionChargeDropChance": 0.3,
+        "GoldDropChance": 0.3,
+        "GoldMultiplier": 2,
+        "RollAttempts": 1,
+        "MinLootVector": {
+          "NoDrop": 87.400002,
+          "Common": 9,
+          "Uncommon": 3,
+          "Rare": 0.6,
+          "Legendary": 0
+        },
+        "MaxLootVector": {
+          "NoDrop": 95,
+          "Common": 2.5,
+          "Uncommon": 1.75,
+          "Rare": 0.6,
+          "Legendary": 0.15
+        },
+        "DivineChance": 0,
+        "GemDropChance": 0.01
+      },
+      "来源": "LootConfig(_pathid=66073).NormalDropSettings",
+      "证据等级": "L1"
+    },
+    {
+      "id": "elite",
+      "中文": "精英",
+      "字段": "EliteDropSettings",
+      "值": {
+        "PotionChargeDropChance": 1,
+        "GoldDropChance": 1,
+        "GoldMultiplier": 2,
+        "RollAttempts": 1,
+        "MinLootVector": {
+          "NoDrop": 0,
+          "Common": 69.5,
+          "Uncommon": 23,
+          "Rare": 6.5,
+          "Legendary": 1
+        },
+        "MaxLootVector": {
+          "NoDrop": 0,
+          "Common": 47.5,
+          "Uncommon": 36,
+          "Rare": 15,
+          "Legendary": 1.5
+        },
+        "DivineChance": 0.000005,
+        "GemDropChance": 0.06
+      },
+      "来源": "LootConfig(_pathid=66073).EliteDropSettings",
+      "证据等级": "L1"
+    },
+    {
+      "id": "miniBoss",
+      "中文": "区域首领",
+      "字段": "MiniBossDropSettings",
+      "值": {
+        "PotionChargeDropChance": 1,
+        "GoldDropChance": 1,
+        "GoldMultiplier": 4,
+        "RollAttempts": 2,
+        "MinLootVector": {
+          "NoDrop": 35.200001,
+          "Common": 33.799999,
+          "Uncommon": 22.5,
+          "Rare": 7,
+          "Legendary": 1.5
+        },
+        "MaxLootVector": {
+          "NoDrop": 10.6,
+          "Common": 32.400002,
+          "Uncommon": 35,
+          "Rare": 20,
+          "Legendary": 2
+        },
+        "DivineChance": 0.000015,
+        "GemDropChance": 0.1
+      },
+      "来源": "LootConfig(_pathid=66073).MiniBossDropSettings",
+      "证据等级": "L1"
+    },
+    {
+      "id": "boss",
+      "中文": "首领",
+      "字段": "BossDropSettings",
+      "值": {
+        "PotionChargeDropChance": 1,
+        "GoldDropChance": 1,
+        "GoldMultiplier": 5,
+        "RollAttempts": 3,
+        "MinLootVector": {
+          "NoDrop": 0,
+          "Common": 60,
+          "Uncommon": 30,
+          "Rare": 8,
+          "Legendary": 2
+        },
+        "MaxLootVector": {
+          "NoDrop": 0,
+          "Common": 38,
+          "Uncommon": 35,
+          "Rare": 24,
+          "Legendary": 3
+        },
+        "DivineChance": 0.000015,
+        "GemDropChance": 0.12
+      },
+      "来源": "LootConfig(_pathid=66073).BossDropSettings",
+      "证据等级": "L1"
+    },
+    {
+      "id": "mythicBoss",
+      "中文": "秘境首领",
+      "字段": "MythicBossDropSettings",
+      "值": {
+        "PotionChargeDropChance": 1,
+        "GoldDropChance": 1,
+        "GoldMultiplier": 5,
+        "RollAttempts": 4,
+        "MinLootVector": {
+          "NoDrop": 0,
+          "Common": 50.799999,
+          "Uncommon": 30,
+          "Rare": 16.200001,
+          "Legendary": 3
+        },
+        "MaxLootVector": {
+          "NoDrop": 0,
+          "Common": 24,
+          "Uncommon": 37,
+          "Rare": 35,
+          "Legendary": 4
+        },
+        "DivineChance": 0.00003,
+        "GemDropChance": 0.12,
+        "SpecialDrops": [
+          {
+            "Item": {
+              "pathid": 65740
+            },
+            "Chance": 0.1
+          },
+          {
+            "Item": {
+              "pathid": 65720
+            },
+            "Chance": 0.002
+          },
+          {
+            "Item": {
+              "pathid": 65721
+            },
+            "Chance": 0.0013
+          }
+        ],
+        "SpecialDropChanceMultiplierPerTier": 1.01,
+        "ItemLevelBonus": 10,
+        "ItemFindBonusPerTier": 0.01
+      },
+      "来源": "LootConfig(_pathid=66073).MythicBossDropSettings",
+      "证据等级": "L1"
+    }
+  ],
+  "globals": [
+    {
+      "id": "LOOT.BossMaterialLevelsPerUnit",
+      "字段": "BossMaterialLevelsPerUnit",
+      "值": 10,
+      "来源": "LootConfig(_pathid=66073).BossMaterialLevelsPerUnit",
+      "证据等级": "L1"
+    },
+    {
+      "id": "LOOT.TreasureNodeMaterialChance",
+      "字段": "TreasureNodeMaterialChance",
+      "值": 0.0005,
+      "来源": "LootConfig(_pathid=66073).TreasureNodeMaterialChance",
+      "证据等级": "L1"
+    },
+    {
+      "id": "LOOT.MinLegendaryLevel",
+      "字段": "MinLegendaryLevel",
+      "值": 10,
+      "来源": "LootConfig(_pathid=66073).MinLegendaryLevel",
+      "证据等级": "L1"
+    },
+    {
+      "id": "LOOT.AncientChance",
+      "字段": "AncientChance",
+      "值": 0.1,
+      "来源": "LootConfig(_pathid=66073).AncientChance",
+      "证据等级": "L1"
+    },
+    {
+      "id": "LOOT.BlackMistChance",
+      "字段": "BlackMistChance",
+      "值": 0.0042,
+      "来源": "LootConfig(_pathid=66073).BlackMistChance",
+      "证据等级": "L1"
+    },
+    {
+      "id": "LOOT.OfflineTradableDropMultiplier",
+      "字段": "OfflineTradableDropMultiplier",
+      "值": 4,
+      "来源": "LootConfig(_pathid=66073).OfflineTradableDropMultiplier",
+      "证据等级": "L1"
+    },
+    {
+      "id": "LOOT.MinBlackMistDifficulty",
+      "字段": "MinBlackMistDifficulty",
+      "值": 1,
+      "来源": "LootConfig(_pathid=66073).MinBlackMistDifficulty",
+      "证据等级": "L1"
+    },
+    {
+      "id": "LOOT.MinDivineDifficulty",
+      "字段": "MinDivineDifficulty",
+      "值": 2,
+      "来源": "LootConfig(_pathid=66073).MinDivineDifficulty",
+      "证据等级": "L1"
+    },
+    {
+      "id": "LOOT.MinSetDifficulty",
+      "字段": "MinSetDifficulty",
+      "值": 2,
+      "来源": "LootConfig(_pathid=66073).MinSetDifficulty",
+      "证据等级": "L1"
+    },
+    {
+      "id": "LOOT.RuneDrops",
+      "字段": "RuneDrops",
+      "值": {
+        "DropChance": 0.02,
+        "MiniBossChanceMultiplier": 0.75,
+        "MinDropLevel": 40,
+        "RarityWeights": {
+          "Common": 0,
+          "Uncommon": 54.099998,
+          "Rare": 42.299999,
+          "Legendary": 2.5,
+          "Divine": 0,
+          "Set": 1.1
+        }
+      },
+      "来源": "LootConfig(_pathid=66073).RuneDrops",
+      "证据等级": "L1"
+    },
+    {
+      "id": "LOOT.RandomEquipmentLootVector",
+      "字段": "RandomEquipmentLootVector",
+      "值": {
+        "Common": 50,
+        "Uncommon": 32.5,
+        "Rare": 15.3,
+        "Legendary": 2.2,
+        "DivineChance": 0.000105
+      },
+      "来源": "LootConfig(_pathid=66073).RandomEquipmentLootVector",
+      "证据等级": "L1"
+    }
+  ],
+  "betaDiff": [
+    {
+      "字段": "NormalDropSettings",
+      "线上": {
+        "PotionChargeDropChance": 0.3,
+        "GoldDropChance": 0.3,
+        "GoldMultiplier": 2,
+        "RollAttempts": 1,
+        "MinLootVector": {
+          "NoDrop": 87.400002,
+          "Common": 9,
+          "Uncommon": 3,
+          "Rare": 0.6,
+          "Legendary": 0
+        },
+        "MaxLootVector": {
+          "NoDrop": 95,
+          "Common": 2.5,
+          "Uncommon": 1.75,
+          "Rare": 0.6,
+          "Legendary": 0.15
+        },
+        "DivineChance": 0,
+        "GemDropChance": 0.01
+      },
+      "Beta": {
+        "PotionChargeDropChance": 0.3,
+        "GoldDropChance": 0.3,
+        "GoldMultiplier": 2,
+        "RollAttempts": 1,
+        "MinLootVector": {
+          "NoDrop": 87.400002,
+          "Common": 9,
+          "Uncommon": 3,
+          "Rare": 0.6,
+          "Legendary": 0
+        },
+        "MaxLootVector": {
+          "NoDrop": 90,
+          "Common": 4.9,
+          "Uncommon": 3.5,
+          "Rare": 1.4,
+          "Legendary": 0.2
+        },
+        "DivineChance": 0,
+        "GemDropChance": 0.01
+      }
+    },
+    {
+      "字段": "EliteDropSettings",
+      "线上": {
+        "PotionChargeDropChance": 1,
+        "GoldDropChance": 1,
+        "GoldMultiplier": 2,
+        "RollAttempts": 1,
+        "MinLootVector": {
+          "NoDrop": 0,
+          "Common": 69.5,
+          "Uncommon": 23,
+          "Rare": 6.5,
+          "Legendary": 1
+        },
+        "MaxLootVector": {
+          "NoDrop": 0,
+          "Common": 47.5,
+          "Uncommon": 36,
+          "Rare": 15,
+          "Legendary": 1.5
+        },
+        "DivineChance": 0.000005,
+        "GemDropChance": 0.06
+      },
+      "Beta": {
+        "PotionChargeDropChance": 1,
+        "GoldDropChance": 1,
+        "GoldMultiplier": 2,
+        "RollAttempts": 3,
+        "MinLootVector": {
+          "NoDrop": 40.200001,
+          "Common": 29.299999,
+          "Uncommon": 23,
+          "Rare": 6,
+          "Legendary": 1.5
+        },
+        "MaxLootVector": {
+          "NoDrop": 19.6,
+          "Common": 27.9,
+          "Uncommon": 30,
+          "Rare": 20,
+          "Legendary": 2.5
+        },
+        "DivineChance": 0,
+        "GemDropChance": 0.06
+      }
+    },
+    {
+      "字段": "MiniBossDropSettings",
+      "线上": {
+        "PotionChargeDropChance": 1,
+        "GoldDropChance": 1,
+        "GoldMultiplier": 4,
+        "RollAttempts": 2,
+        "MinLootVector": {
+          "NoDrop": 35.200001,
+          "Common": 33.799999,
+          "Uncommon": 22.5,
+          "Rare": 7,
+          "Legendary": 1.5
+        },
+        "MaxLootVector": {
+          "NoDrop": 10.6,
+          "Common": 32.400002,
+          "Uncommon": 35,
+          "Rare": 20,
+          "Legendary": 2
+        },
+        "DivineChance": 0.000015,
+        "GemDropChance": 0.1
+      },
+      "Beta": {
+        "PotionChargeDropChance": 1,
+        "GoldDropChance": 1,
+        "GoldMultiplier": 4,
+        "RollAttempts": 2,
+        "MinLootVector": {
+          "NoDrop": 35.200001,
+          "Common": 33.799999,
+          "Uncommon": 22,
+          "Rare": 7,
+          "Legendary": 2
+        },
+        "MaxLootVector": {
+          "NoDrop": 10.6,
+          "Common": 28.4,
+          "Uncommon": 32,
+          "Rare": 25,
+          "Legendary": 4
+        },
+        "DivineChance": 0,
+        "GemDropChance": 0.1
+      }
+    },
+    {
+      "字段": "BossDropSettings",
+      "线上": {
+        "PotionChargeDropChance": 1,
+        "GoldDropChance": 1,
+        "GoldMultiplier": 5,
+        "RollAttempts": 3,
+        "MinLootVector": {
+          "NoDrop": 0,
+          "Common": 60,
+          "Uncommon": 30,
+          "Rare": 8,
+          "Legendary": 2
+        },
+        "MaxLootVector": {
+          "NoDrop": 0,
+          "Common": 38,
+          "Uncommon": 35,
+          "Rare": 24,
+          "Legendary": 3
+        },
+        "DivineChance": 0.000015,
+        "GemDropChance": 0.12
+      },
+      "Beta": {
+        "PotionChargeDropChance": 1,
+        "GoldDropChance": 1,
+        "GoldMultiplier": 5,
+        "RollAttempts": 3,
+        "MinLootVector": {
+          "NoDrop": 0,
+          "Common": 53.799999,
+          "Uncommon": 30,
+          "Rare": 13.2,
+          "Legendary": 3
+        },
+        "MaxLootVector": {
+          "NoDrop": 0,
+          "Common": 19,
+          "Uncommon": 31,
+          "Rare": 40,
+          "Legendary": 10
+        },
+        "DivineChance": 0,
+        "GemDropChance": 0.12
+      }
+    },
+    {
+      "字段": "MythicBossDropSettings",
+      "线上": {
+        "PotionChargeDropChance": 1,
+        "GoldDropChance": 1,
+        "GoldMultiplier": 5,
+        "RollAttempts": 4,
+        "MinLootVector": {
+          "NoDrop": 0,
+          "Common": 50.799999,
+          "Uncommon": 30,
+          "Rare": 16.200001,
+          "Legendary": 3
+        },
+        "MaxLootVector": {
+          "NoDrop": 0,
+          "Common": 24,
+          "Uncommon": 37,
+          "Rare": 35,
+          "Legendary": 4
+        },
+        "DivineChance": 0.00003,
+        "GemDropChance": 0.12,
+        "SpecialDrops": [
+          {
+            "Item": {
+              "pathid": 65740
+            },
+            "Chance": 0.1
+          },
+          {
+            "Item": {
+              "pathid": 65720
+            },
+            "Chance": 0.002
+          },
+          {
+            "Item": {
+              "pathid": 65721
+            },
+            "Chance": 0.0013
+          }
+        ],
+        "SpecialDropChanceMultiplierPerTier": 1.01,
+        "ItemLevelBonus": 10,
+        "ItemFindBonusPerTier": 0.01
+      },
+      "Beta": {
+        "PotionChargeDropChance": 1,
+        "GoldDropChance": 1,
+        "GoldMultiplier": 5,
+        "RollAttempts": 3,
+        "MinLootVector": {
+          "NoDrop": 0,
+          "Common": 53.799999,
+          "Uncommon": 30,
+          "Rare": 13.2,
+          "Legendary": 3
+        },
+        "MaxLootVector": {
+          "NoDrop": 0,
+          "Common": 19,
+          "Uncommon": 31,
+          "Rare": 40,
+          "Legendary": 10
+        },
+        "DivineChance": 0,
+        "GemDropChance": 0.12,
+        "SpecialDrops": [],
+        "SpecialDropChanceMultiplierPerTier": 1.01,
+        "ItemLevelBonus": 1,
+        "ItemFindBonusPerTier": 0.01
+      }
+    },
+    {
+      "字段": "RandomEquipmentLootVector",
+      "线上": {
+        "Common": 50,
+        "Uncommon": 32.5,
+        "Rare": 15.3,
+        "Legendary": 2.2,
+        "DivineChance": 0.000105
+      },
+      "Beta": {
+        "Common": 50,
+        "Uncommon": 32.5,
+        "Rare": 15.3,
+        "Legendary": 2.2,
+        "DivineChance": 0
+      }
+    },
+    {
+      "字段": "BossMaterialLevelsPerUnit",
+      "线上": 10,
+      "Beta": 5
+    },
+    {
+      "字段": "TreasureNodeMaterialChance",
+      "线上": 0.0005,
+      "Beta": 0.001
+    },
+    {
+      "字段": "RuneDrops",
+      "线上": {
+        "DropChance": 0.02,
+        "MiniBossChanceMultiplier": 0.75,
+        "MinDropLevel": 40,
+        "RarityWeights": {
+          "Common": 0,
+          "Uncommon": 54.099998,
+          "Rare": 42.299999,
+          "Legendary": 2.5,
+          "Divine": 0,
+          "Set": 1.1
+        }
+      },
+      "Beta": {
+        "DropChance": 0.02,
+        "MiniBossChanceMultiplier": 0.5,
+        "MinDropLevel": 27,
+        "RarityWeights": {
+          "Common": 0,
+          "Uncommon": 60,
+          "Rare": 30,
+          "Legendary": 10,
+          "Divine": 0,
+          "Set": 0
+        }
+      }
+    },
+    {
+      "字段": "BlackMistChance",
+      "线上": 0.0042,
+      "Beta": 0.03
+    }
+  ]
+}

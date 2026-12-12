@@ -2,41 +2,51 @@
 
 Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）的伤害实验室：回答"这一发打多少、为什么伤害低、装备/词条/天赋/宝石/仆从/符文/巅峰怎么取舍、全局怎么最优、铆定约束下怎么最优"。
 
-一套引擎（`engine.js`），两个前端：浏览器单文件页（`deskrawl-lab.html`）与 Windows 桌面端（WPF，`src/Desktop/`）。三者共用同一份数值与算法，保证同一个数。
+一套引擎（`engine.js`），两个前端：浏览器单文件页（`dist/deskrawl-lab.html`）与 Windows 桌面端（WPF，`desktop/`）。三者共用同一份数值与算法，保证同一个数。
 
 <!-- 数值版本：游戏 1.2.0（Steam 展示号，对应内部补丁 1.0.5 / SO dump buildid 27046220） -->
 
 ## 先读这个
 
-**`项目手册/` 是本项目唯一真相入口。** 无论是人接手还是 AI 干活，动手前先读它，冲突时以它为准：
+**动手前先读 [`AGENTS.md`](<AGENTS.md>)。** 它是全仓唯一的入口文档：这是干什么的、我该走哪条工作流、哪层依赖哪层、什么不该存在、命令怎么跑。系统会自动把它注入 AI 的上下文（所以它是"机器保证会被读到"的那一份）。任务相关的规格再按下面找：
 
 | 文件 | 管什么 |
 |---|---|
-| `项目手册/编写守则.md` | 这套文档怎么写、怎么维护；整套手册的基线锚点 |
-| `项目手册/01-游戏机制/` | 全部游戏机制、数值口径、证据等级、未决项——给 AI 提供"游戏理解" |
+| `AGENTS.md` | 结构、工作流、作业纪律（唯一入口文档） |
+| `项目手册/01-游戏机制/` | 全部游戏机制、数值口径、证据等级、未决项——"游戏理解" |
 | `项目手册/02-两个前端需求/` | web 与桌面端逐功能逐流程的目标态需求、用户故事、效果分镜图 |
-| `项目手册/03-AI工作约定/` | 红线、验证链、第0步铁律、Git 约定、多 agent 分工的收益边界 |
+| `truth/` | 事实定义：数值的唯一定义处 |
+| `SKILL.md` | 对外交付的 skill 源（`dist/skill/` 是产物） |
 
-三份手册各有两版：`原名.md` 给人读，`原名-AI执行版.md` 给 AI 读（命令式、机器可判定）。基线锚点是 git 标签 `milestone-project-handbook`（标签名稳定，不用 commit 哈希做锚点）。
+两份手册各有两版：`原名.md` 给人读，`原名-AI执行版.md` 给 AI 读（命令式、机器可判定）。命中数值以 `truth/` 为准，命中结构与工作流以 `AGENTS.md` 为准。基线锚点是 git 标签 `milestone-project-handbook`（标签名稳定，不用 commit 哈希做锚点）。
 
 ## 仓库地图
 
 ```text
 .
-├── 项目手册/                  唯一真相入口（机制 / 需求 / 协作约定 + 编写守则 + 图）
-├── SKILL.md                   产品功能入口（作为 Agent Skill 安装给最终用户独立运行）
-├── deskrawl-damage-lab/       计算核心 + web 源码 + 知识库 + 命令行工具
-│   ├── data.js / affix.js / runes.js / minion-data.js   ← 数值真源（改数值只改这里）
-│   ├── engine.js / solver.js / combo-solver.js          ← 算法（机制变了才改）
-│   ├── bridge.mjs                                       ← 桌面端 JSON-RPC 薄桥（禁止写计算）
-│   ├── agent/knowledge/*.md / kb.json / kb-data.js      ← 生成物，禁止手改
-│   ├── agent/tools/*.mjs                                ← 生成与验证脚本
-│   └── README.md                                        实验室使用说明
-├── deskrawl-lab.html           单文件网页产物（由脚本生成，禁止手改）
-├── src/Desktop/                WPF 桌面端（C# / .NET 8，Windows）
-│   ├── ARCHITECTURE.md         架构与桥协议
-│   └── README.md               构建与运行说明
-├── CHANGELOG.md               版本历史档案
+├── truth/                     结构化游戏机制真源（唯一可改的事实层）
+│   ├── mechanics.json         机制标量真源索引（check-docs 门禁基准）
+│   ├── claims.json            对账台账：每条结论 + 证据等级 + 落点
+│   ├── ability-pct/bosses/enemies.json + WIRING-GAPS.md
+│   └── baseline-*.json        DPS 回归基线
+├── engine/                    计算核心（运行时 JS，同目录按 window 全局加载）
+│   ├── data.js / affix.js / runes.js / minion-data.js   ← 数值数据层
+│   ├── engine.js / solver.js / combo-solver.js / *-worker.js  ← 算法（机制变了才改）
+│   ├── store.js               配置存档：schema 校验 / 导入导出 / 分享链接
+│   └── bridge.mjs             桌面端 JSON-RPC 薄桥（禁止写计算）
+├── web/                       浏览器前端源码
+│   ├── index.html / app.js
+├── knowledge/                 生成物，禁止手改（由 truth + engine 生成）
+│   ├── 01-…11-*.md / kb.json / kb-data.js
+├── tools/                     全部生成 / 校验 / 视觉门禁脚本
+│   ├── calc / invariants / reconcile / anchor-e2e / check-docs / build-kb / build-standalone …
+│   └── visual/gate.mjs
+├── dist/deskrawl-lab.html     单文件网页产物（由脚本生成，禁止手改）
+├── desktop/                   WPF 桌面端（C# / .NET 8，Windows）
+│   ├── ARCHITECTURE.md        架构与桥协议
+│   └── README.md              构建与运行说明
+├── 项目手册/                  机制全解、前端需求、核查与实测记录（+ 图）
+├── SKILL.md                   仓库内认知协议（源）：口径红线、工具用法、改动纪律；对外 skill 包由 build-skill.mjs 生成
 ├── COVERAGE.md                机制覆盖报告（生成物）
 └── VERIFICATION.md            真源对账报告（生成物）
 ```
@@ -47,10 +57,10 @@ Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）的伤害实验室：回答"�
 
 ```bash
 # 自检：验证引擎基线（从仓库根执行）
-node deskrawl-damage-lab/agent/tools/calc.mjs --check
+node tools/calc.mjs --check
 
 # 网页：直接用浏览器打开单文件产物
-#   deskrawl-lab.html
+#   dist/deskrawl-lab.html
 
 # 命令行分析：见 SKILL.md
 ```
@@ -58,22 +68,20 @@ node deskrawl-damage-lab/agent/tools/calc.mjs --check
 改过源码后重建产物：
 
 ```bash
-node deskrawl-damage-lab/agent/tools/build-kb.mjs         # 改了 truth 才需要
-node deskrawl-damage-lab/build-standalone.mjs             # 改了 web 源码才需要
+node tools/build-kb.mjs         # 改了 truth 才需要
+node tools/build-standalone.mjs             # 改了 web 源码才需要
+node tools/build-skill.mjs      # 对外分发 skill 时才需要（源 SKILL.md → dist/skill/ 自包含包）
 ```
 
-桌面端构建见 `src/Desktop/README.md`（需要 Windows + .NET 8 SDK；非 Windows 环境无法本地编译/截图，须如实标注未验收）。
+桌面端构建见 `desktop/README.md`（需要 Windows + .NET 8 SDK；非 Windows 环境无法本地编译/截图，须如实标注未验收）。
 
-## 验证链（改完必跑，顺序固定，从仓库根执行）
+## 验证链（一条命令）
 
 ```bash
-node deskrawl-damage-lab/agent/tools/build-kb.mjs
-node deskrawl-damage-lab/build-standalone.mjs
-node deskrawl-damage-lab/agent/tools/calc.mjs --check
-node deskrawl-damage-lab/agent/tools/invariants.mjs
-node deskrawl-damage-lab/agent/tools/test-brittle.mjs
-node deskrawl-damage-lab/agent/tools/reconcile.mjs --write
-node deskrawl-damage-lab/agent/tools/ability-pct.mjs --check
+node tools/flow.mjs verify     # 改完代码必跑：全量只读门禁（数量看输出，不写死以免漂移）
+node tools/flow.mjs fresh      # 只判产物新鲜度（CI 用）
+node tools/flow.mjs ship       # 提交前：build + verify + 生成物与 HEAD 逐字节比对
 ```
 
-产物同步用 SHA256 幂等判定，不用 `git diff --exit-code`。数值红线、提交格式、push 时机、多 agent 分工边界等约定，全部以 `项目手册/03-AI工作约定/` 为准。
+产物是否同步看 `flow ship` 的 `fresh` 行，**不看 `git status`**：build 会在同一秒重写生成物，git 的 stat 缓存因此失真，status 会报「M」而字节与 HEAD 完全相同。
+提交格式、push 时机、红线等约定见 `AGENTS.md` §8。
