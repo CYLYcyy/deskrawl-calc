@@ -48,7 +48,6 @@ Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）的伤害实验室：回答"�
 ├── 项目手册/                  机制全解、前端需求、核查与实测记录（+ 图）
 ├── SKILL.md                   仓库内认知协议（源）：口径红线、工具用法、改动纪律；对外 skill 包由 build-skill.mjs 生成
 ├── README-lab.md              原 lab 目录手册留存
-├── CHANGELOG.md               版本历史档案
 ├── COVERAGE.md                机制覆盖报告（生成物）
 └── VERIFICATION.md            真源对账报告（生成物）
 ```
@@ -80,7 +79,8 @@ node tools/build-skill.mjs      # 对外分发 skill 时才需要（源 SKILL.md
 ## 验证链（一条命令）
 
 ```bash
-node tools/flow.mjs verify     # 改完代码必跑：10 项只读门禁，约 1.2s
+node tools/flow.mjs verify     # 改完代码必跑：全量只读门禁（数量看输出，不写死以免漂移）
+node tools/flow.mjs fresh      # 只判产物新鲜度（CI 用）
 node tools/flow.mjs ship       # 提交前：build + verify + 生成物与 HEAD 逐字节比对
 ```
 
