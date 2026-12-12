@@ -19,14 +19,14 @@
 
 ## 1. 桌面端三环
 
-- **能编译** ✅ Windows 实测：`build.cmd` → `dotnet build` 0 warning / 0 error，Release 与 Debug 都过。
+- **能编译** ✅ Windows 实测：`build.cmd` → `dotnet build` 通过（Release 与 Debug）。
 - **能截图** ✅ `--shot` 出图，日志有 `[Poster] 2560x1440 已载入`（海报随包 + pack 路径自检）。
 - **与 calc 对得上** — 同源但未逐位对拍：bridge 只搬运、不实现算法，桌面端与 CLI 吃同一个 engine；
   要做就在桌面端手输一套配置、与 `node tools/calc.mjs` 的结果比。
 
 ⇒ 可以写「Windows 上编译 + 截图已实证」；不能写「Linux 上验过桌面端」。
 
-## 2. 未决（`truth/unresolved.json`，3 条 open/partial + 1 条不可解）
+## 2. 未决（以 `truth/unresolved.json` 为准）
 
 | id | 状态 | 问题 | 关闭前置 |
 |---|---|---|---|
