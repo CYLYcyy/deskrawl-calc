@@ -126,7 +126,29 @@ public partial class App : Application
             return;
         }
         Log("Start", null, "启动 " + Environment.Version);
+        // 海报资源自检：编进程序集的图路径写错时，界面只会「没有背景」，不抛异常也不进兜底日志。
+        // 启动时主动按 pack 路径解一次，缺图就在日志里留一行，下次不用靠猜。
+        ProbePoster();
         base.OnStartup(e);
+    }
+
+    /// <summary>海报资源能否按 pack 路径解出来；解不出只记日志，不拦启动。</summary>
+    private static void ProbePoster()
+    {
+        try
+        {
+            var bmp = new System.Windows.Media.Imaging.BitmapImage();
+            bmp.BeginInit();
+            bmp.UriSource = new Uri("pack://application:,,,/assets/poster-rooftop.jpg", UriKind.Absolute);
+            bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+            bmp.EndInit();
+            bmp.Freeze();
+            LogNote("[Poster] " + bmp.PixelWidth + "x" + bmp.PixelHeight + " 已载入");
+        }
+        catch (Exception ex)
+        {
+            LogNote("[Poster] 海报资源取不到（界面会退回实色底）：" + ex.Message);
+        }
     }
 
     /// <summary>给 Res 之类的兜底路径记一行，不抛异常、不影响启动。</summary>

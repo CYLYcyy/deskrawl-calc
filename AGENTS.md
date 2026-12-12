@@ -12,7 +12,7 @@
 | 机制挖掘 / 校正 | `Deskrawl-Reverse` 的证据 | `truth/*.json` + 01 | 实测与反汇编结论**只能**落成 `claims.json` 的 evidence 或 `unresolved.json` 条目 | `flow ingest` → `flow verify` |
 | 引擎与门禁改动 | `engine/` `tools/` | 确定性数字 | 机制标量只改 `truth/mechanics.json` 后 `flow build`（data.js 投影块勿手改）；其余新事实先进 `truth/` | `flow verify` |
 | 网页前端 | `web/` | `dist/deskrawl-lab.html` | 只经 `engine/` 拿数，不解析 01 散文 | `flow build`（+ `flow visual`） |
-| 桌面端 | `desktop/` | WPF 安装包 | 只经 `bridge.mjs` 调 engine | `dotnet build` · `--shot` |
+| 桌面端 | `desktop/` | WPF 安装包 | 只经 `bridge.mjs` 调 engine；素材与 web 同一份、随包打进程序集 | `dotnet build` · `--shot` · `flow verify`（`verify:desktop-assets` 守素材接线） |
 | 02 需求写作 | 02 两份 | 需求与分镜 | **手艺活，不门禁化**（见 §6） | 人工评审 |
 | 回答玩家 / 分发 | `SKILL.md` | `dist/skill/` | 包内必须自洽（不依赖仓库 cwd） | `flow build`（生成时真跑 calc/invariants）· `verify:skill-package` |
 

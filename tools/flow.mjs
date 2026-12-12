@@ -91,6 +91,8 @@ const STEPS = [
     why: 'L1 对齐台账：每条 claim 写明引擎怎么对待它（计算/台账/架构/恒为1），路径不得漂移' },
   { id: 'verify:parity', stage: 'verify', cmd: ['node', 'tools/check-parity.mjs'],
     why: '三端拷贝与源一致：dist 内联脚本 / 内联 Worker / skill 包 engine+truth+knowledge / 桌面随包清单' },
+  { id: 'verify:desktop-assets', stage: 'verify', cmd: ['node', 'tools/check-desktop-assets.mjs'],
+    why: '桌面端素材与资源接线：海报随包且被 MainWindow 用上、所有 xaml 的 StaticResource key 可解析' },
   { id: 'verify:structure', stage: 'verify', cmd: ['node', 'tools/check-repo-structure.mjs'],
     why: '结构自洽：每个脚本都有入口、truth 无孤儿、无构建残留入库、CI 调 flow' },
   { id: 'verify:reduction-sources', stage: 'verify', cmd: ['node', 'tools/check-reduction-sources.mjs'],

@@ -8,7 +8,30 @@
 
       <!-- 配色：与 web 共用一张调色板（手册02 · 第十三部分）。key 去掉 web 变量的两个连字符前缀后
            逐字符相同；全仓库只在这里写颜色值，视图里一律用 StaticResource 引用同名 token。
-           桌面端不铺海报：实色深灰底 + 星光绿强调，色板/圆角/状态语义与 web 一致。 -->
+           海报同样铺：与 web 同一份 assets/poster-rooftop.jpg（手册02 §0.6）。WPF 没有 backdrop-filter，
+           蒙版参数直接烤成三支渐变刷，玻璃砖靠半透明填充 + 亮边 + 内阴影立厚度，海报从顶栏/侧栏/留白透出。 -->
+
+      <!-- 海报底：整窗 UniformToFill（对应 web 的 background-size:auto 128% + position:8% center） -->
+      <ImageBrush x:Key="PosterBrush" ImageSource="/assets/poster-rooftop.jpg"
+                  Stretch="UniformToFill" AlignmentX="Left" AlignmentY="Center"/>
+      <!-- 横向蒙版 .34 → .24(38%) → .10(78%) → .04（手册02 §0.6 逐值照搬） -->
+      <LinearGradientBrush x:Key="PosterMaskH" StartPoint="0,0.5" EndPoint="1,0.5">
+        <GradientStop Color="#57080E0F" Offset="0"/>
+        <GradientStop Color="#3D080E0F" Offset="0.38"/>
+        <GradientStop Color="#1A080E0F" Offset="0.78"/>
+        <GradientStop Color="#0A080E0F" Offset="1"/>
+      </LinearGradientBrush>
+      <!-- 纵向蒙版 顶 .18 / 中 .06(55%) / 底 .24 -->
+      <LinearGradientBrush x:Key="PosterMaskV" StartPoint="0.5,0" EndPoint="0.5,1">
+        <GradientStop Color="#2E080E0F" Offset="0"/>
+        <GradientStop Color="#0F080E0F" Offset="0.55"/>
+        <GradientStop Color="#3D080E0F" Offset="1"/>
+      </LinearGradientBrush>
+      <!-- 冷雾：(6,40,42,.12) → (10,24,44,.08)，135° -->
+      <LinearGradientBrush x:Key="PosterFog" StartPoint="0,0" EndPoint="1,1">
+        <GradientStop Color="#1F06282A" Offset="0"/>
+        <GradientStop Color="#140A182C" Offset="1"/>
+      </LinearGradientBrush>
       <SolidColorBrush x:Key="bg" Color="#12181A"/>
       <SolidColorBrush x:Key="surface" Color="#1A2224"/>
       <SolidColorBrush x:Key="surface-2" Color="#0E1416"/>
@@ -18,9 +41,10 @@
       <SolidColorBrush x:Key="line-strong" Color="#33464A"/>
       <SolidColorBrush x:Key="line-inset" Color="#141C1E"/>
 
-      <!-- 玻璃砖材质（手册02 §1.1）。桌面端没有 backdrop-filter，也没地方铺海报：
+      <!-- 玻璃砖材质（手册02 §1.1）。桌面端没有 backdrop-filter：
            把「canvas 上叠 15% 白」的效果直接算成不透明梯度（顶亮底暗），再配一条亮边，
-           视觉上等价于 web 的玻璃砖，但不依赖背景透出。 -->
+           视觉上等价于 web 的玻璃砖。海报在根网格最下层，只从半透明的顶栏/侧栏与留白透出，
+           不靠玻璃砖透光——面板挡住海报是预期行为。 -->
       <LinearGradientBrush x:Key="glass-fill" StartPoint="0,0" EndPoint="0.7,1">
         <GradientStop Color="#FF283234" Offset="0"/>
         <GradientStop Color="#FF1F282A" Offset="0.55"/>
@@ -32,10 +56,11 @@
       </LinearGradientBrush>
       <SolidColorBrush x:Key="glass-edge" Color="#FF2B3638"/>
       <SolidColorBrush x:Key="glass-edge-dim" Color="#FF262F31"/>
-      <!-- 顶栏 / 侧栏 / 底栏的实底：比 canvas 略亮一档，负责把内容压进中间 -->
+      <!-- 顶栏 / 侧栏 / 底栏的实底：比 canvas 略亮一档，负责把内容压进中间。
+           留两成透光（CC/D2），海报从这层半透明底下透出——与 web 玻璃砖同一意图。 -->
       <SolidColorBrush x:Key="nav-on-fill" Color="#FF27302D"/>
-      <SolidColorBrush x:Key="chrome-fill" Color="#FF12181A"/>
-      <SolidColorBrush x:Key="aside-fill" Color="#FF141B1D"/>
+      <SolidColorBrush x:Key="chrome-fill" Color="#CC12181A"/>
+      <SolidColorBrush x:Key="aside-fill" Color="#D2141B1D"/>
       <SolidColorBrush x:Key="text" Color="#D6E2E0"/>
       <SolidColorBrush x:Key="text-muted" Color="#8FA3A1"/>
       <SolidColorBrush x:Key="text-dim" Color="#5B6E6D"/>
@@ -53,6 +78,8 @@
       <!-- 语义别名：手册02 §13「web 与桌面端的视觉对应」逐行对应的资源 key。
            新代码优先用这几个名字，老 key 留作兼容，别在同一文件里混用两套叫法。 -->
       <SolidColorBrush x:Key="Canvas" Color="#12181A"/>
+      <!-- 启动遮罩：压暗但不盖死，唤醒引擎时海报已经在背后 -->
+      <SolidColorBrush x:Key="splash-fill" Color="#E612181A"/>
       <SolidColorBrush x:Key="Surface" Color="#1A2224"/>
       <SolidColorBrush x:Key="Sunken" Color="#0E1416"/>
       <SolidColorBrush x:Key="Raised" Color="#283538"/>

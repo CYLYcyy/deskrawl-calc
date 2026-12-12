@@ -13,6 +13,13 @@
       <RowDefinition Height="46"/>
     </Grid.RowDefinitions>
 
+    <!-- 背景层（手册02 §0.6）：海报 + 纵向/横向蒙版 + 冷雾，四层都跨三行铺满。
+         面板不透明处照旧挡住海报，透光只发生在外壳留白与半透明顶栏/侧栏。 -->
+    <Rectangle Grid.Row="0" Grid.RowSpan="3" Fill="{StaticResource PosterBrush}"/>
+    <Rectangle Grid.Row="0" Grid.RowSpan="3" Fill="{StaticResource PosterMaskV}"/>
+    <Rectangle Grid.Row="0" Grid.RowSpan="3" Fill="{StaticResource PosterMaskH}"/>
+    <Rectangle Grid.Row="0" Grid.RowSpan="3" Fill="{StaticResource PosterFog}"/>
+
     <!-- 顶栏：品牌 + 数据版本 + 引擎状态 -->
     <Border Grid.Row="0" Background="{StaticResource chrome-fill}" BorderBrush="{StaticResource line}" BorderThickness="0,0,0,1">
       <Grid Margin="18,0">
@@ -140,7 +147,7 @@
       <!-- 内容 -->
       <Grid Grid.Column="1">
         <ContentControl x:Name="Host"/>
-        <Border x:Name="Splash" Background="{StaticResource Canvas}">
+        <Border x:Name="Splash" Background="{StaticResource splash-fill}">
           <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
             <TextBlock Text="正在唤醒伤害引擎…" HorizontalAlignment="Center" Style="{StaticResource FsSubtitle}"/>
             <TextBlock x:Name="SplashMsg" Style="{StaticResource MutedText}" Margin="0,10,0,0"

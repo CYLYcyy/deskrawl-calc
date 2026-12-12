@@ -23,4 +23,12 @@
     <None Include="@(CoreScripts)" CopyToOutputDirectory="PreserveNewest" LinkBase="core" />
   </ItemGroup>
 
+
+  <!-- 海报随包：与 web 同一份文件（仓库根 assets/poster-rooftop.jpg，手册02 §0.6）。
+       编成程序集资源而不是拷贝到输出目录，运行时用 pack 路径 /assets/poster-rooftop.jpg 取；
+       单文件安装后也不会因为「忘了带 assets 目录」变成实色底。 -->
+  <ItemGroup>
+    <Resource Include="..\..\assets\poster-rooftop.jpg" Link="assets\poster-rooftop.jpg" />
+  </ItemGroup>
+
 </Project>
