@@ -10,7 +10,7 @@
 | 工作流 | 入口 | 产物 | 红线 | 验收命令 |
 |---|---|---|---|---|
 | 机制挖掘 / 校正 | `Deskrawl-Reverse` 的证据 | `truth/*.json` + 01 | 实测与反汇编结论**只能**落成 `claims.json` 的 evidence 或 `unresolved.json` 条目 | `flow ingest` → `flow verify` |
-| 引擎与门禁改动 | `engine/` `tools/` | 确定性数字 | 不得在 `data.js` 新增未登记事实；新事实先进 `truth/` | `flow verify` |
+| 引擎与门禁改动 | `engine/` `tools/` | 确定性数字 | 机制标量只改 `truth/mechanics.json` 后 `flow build`（data.js 投影块勿手改）；其余新事实先进 `truth/` | `flow verify` |
 | 网页前端 | `web/` | `dist/deskrawl-lab.html` | 只经 `engine/` 拿数，不解析 01 散文 | `flow build`（+ `flow visual`） |
 | 桌面端 | `desktop/` | WPF 安装包 | 只经 `bridge.mjs` 调 engine | `dotnet build` · `--shot` |
 | 02 需求写作 | 02 两份 | 需求与分镜 | **手艺活，不门禁化**（见 §6） | 人工评审 |
@@ -62,9 +62,13 @@ L2  web/ → dist/deskrawl-lab.html 单文件
 
 ## 4. 三个结构性张力（当前实际拓扑的三处错位）
 
-**① L1 里藏着 L0。** `engine/data.js` 是数值的**实际**存储处（约 1,052 行），
-`truth/mechanics.json` 只是其中一部分的**校验索引**（131 条标量）。同一事实两处定义，
-被迫靠 `check-docs` 双向比对。
+**① L1 里藏着 L0（已收口）。** 曾几何时 `engine/data.js` 是机制标量的**第二处手写定义**，
+`truth/mechanics.json` 靠 `check-docs` 双向对拍防漂移——是双写，且曾漏挂 caps 5 项。
+现在机制标量（caps / 状态 / 等级 / 周期 / 浮动 / 巅峰共 47 项）由 `tools/build-mechanics.mjs`
+从 `truth/mechanics.json` **投影生成**到 `engine/data.js` 的 `GENERATED:mechanics` 块，
+`MECHANICS` 引用 `MV.*`，语义字段仍手写。`verify:mechanics --check` 守住"产物不得手改"，
+`check-docs` 退回只守手册层。**唯一可编辑定义 = truth，data.js 是产物。** data.js 的技能倍率/
+传奇/仆从等表数据仍是手写（非标量双写），由各自门禁对拍 SO 真源。
 
 **② skill 定位（已收口）。** 曾经的缺陷是：源 `SKILL.md` 带着仓库维护段（`build-kb` / `build-standalone`）
 被原样打进产物，装到别人机器上必断。现在 `tools/build-skill.mjs` 会把该段换成**只依赖包内路径的 7 条命令**，

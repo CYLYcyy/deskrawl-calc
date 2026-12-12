@@ -5,10 +5,12 @@
    说明: 技能数值为技能等级 10/10、角色 70 级。2026-12-01 对齐 1.0.5 真源：
          44 个技能倍率按 AttackScaling.value 重灌、静电 5%→10%（真源实锤）。
          标注 approx 的为社区推算值（真源未覆盖部分）。
-   更新方式: 数值落地只改本文件，engine.js 与界面无需改动。
-   真源边界: 涉及机制标量（等级曲线/两份 GameConfig/StatCap 上限/伤害链常量）时，
-             唯一可改的事实层是 truth/mechanics.json；本文件的对应常量由
-             tools/check-docs.mjs 逐条校验，两边分歧即 CI 变红。勿在两处各写一份。
+   更新方式: 表数据（技能/传奇/仆从/敌人）改本文件；机制标量见下方真源边界。
+   真源边界: 机制标量（caps/状态/等级/周期/浮动/巅峰 47 项）的唯一可编辑定义是
+             truth/mechanics.json；本文件的 GENERATED:mechanics 块是它的投影产物，
+             由 tools/build-mechanics.mjs 生成、--check 守护。改标量请改 truth 后跑
+             node tools/build-mechanics.mjs（或 flow build），勿手改生成块。
+             表数据由各自门禁对拍 SO 真源。
    ========================================================================== */
 window.DESKRAWL_DATA = (function () {
   const VERSION = {
@@ -500,8 +502,45 @@ window.DESKRAWL_DATA = (function () {
   /* ================================================================ 机制层
      这里放"规则本身"，而不是某个职业的数值。改版本时若官方改了乘区口径，
      只改这一块，引擎与 UI 会一起跟着变。
-     source 字段记录每条规则的依据，UI 会原样显示，避免把推测当结论。
+      source 字段记录每条规则的依据，UI 会原样显示，避免把推测当结论。
      ================================================================= */
+
+  /* 机制标量由 truth/mechanics.json 投影生成（单一可编辑真源）。
+     本块是生成物，手改无效——重跑 node tools/build-mechanics.mjs 覆盖。
+     语义字段（note/source/zh/aliases/field/factor/zones）不在此块，仍随 MECHANICS 手写。 */
+  /* === GENERATED:mechanics-start — 由 tools/build-mechanics.mjs 从 truth/mechanics.json 生成，勿手改 === */
+  const MV = {
+    caps: { cc: 85, cdr: 80, dr: 90, costRed: 85, dodge: 85 },
+    status: {
+      vulnerable: { taken: 30, dur: 3 },
+      electrostatic: { perStack: 10, max: 10, dur: 4 },
+      brittle: { perStackCD: 5, max: 100 }
+    },
+    playerLevel: 70,
+    rotation: { gcdBase: 1.5, basicInterval: '1/aps' },
+    spread: { min: 0.9, max: 1.1 },
+    paragonStats: [
+      { stat: 0, per: 1, max: 0 },
+      { stat: 1, per: 1, max: 0 },
+      { stat: 2, per: 1, max: 0 },
+      { stat: 4, per: 0.001, max: 50 },
+      { stat: 5, per: 0.02, max: 50 },
+      { stat: 6, per: 0.004, max: 50 },
+      { stat: 11, per: 5, max: 25 },
+      { stat: 13, per: 0.002, max: 50 },
+      { stat: 14, per: 2, max: 50 },
+      { stat: 17, per: 0.05, max: 0 },
+      { stat: 36, per: 4, max: 50 },
+      { stat: 42, per: 0.005, max: 50 },
+      { stat: 44, per: 0.01, max: 50 },
+      { stat: 57, per: 0.005, max: 50 },
+      { stat: 59, per: 0.01, max: 50 }
+    ]
+  };
+  /* === GENERATED:mechanics-end === */
+  // 巅峰数值走投影块，语义字段（zh/aliases/field/factor）仍在本文件手写
+  const mvStat = (n) => { const s = MV.paragonStats.find((x) => x.stat === n); return { per: s.per, max: s.max }; };
+
   const MECHANICS = {
     /* 单跳伤害的乘区顺序（wikily.gg 逐步表 + 社区实测交叉验证） */
     zones: {
@@ -538,9 +577,10 @@ window.DESKRAWL_DATA = (function () {
       burn:   { mode: 'overwrite', note: 'Burn 66328 HighestDamageOverwrite：不叠层，最高伤害覆盖并刷新时长' }
     },
     status: {
-      vulnerable:      { taken: 30, dur: 3, note: 'Take 30% more damage；真源 ×1.3 硬编码实证；1.0.5 真源 dur=3s' },
-      electrostatic:   { perStack: 10, max: 10, dur: 4, ele: 'lightning', linear: true, note: '真源 StaticElectricity DamageAmplificationBehavior.AmplificationPercent=0.10：每层 +10%、仅闪电、最多 10 层、层内线性加算（1 + 0.10×层数，不是 1.1^层数）' },
-      brittle:         { perStackCD: 5, max: 100, source: 'LegendaryRing8CritDamage', note: '1.0.4 真源实锤：脆裂本身无伤害行为（Brittle SO Behaviors=[]，MaxStacks=100）；+5%/层来自传奇戒指 LegendaryRing8CritDamage 的 ConditionalCritDamage（进暴伤池：暴伤 += 0.05×层数）。1.0.5 起 max 按真源 MaxStacks=100' },
+      // 数值（taken/dur/perStack/max/perStackCD）由 MV 投影；ele/linear/source/note 是语义字段，手写
+      vulnerable:      { ...MV.status.vulnerable, note: 'Take 30% more damage；真源 ×1.3 硬编码实证；1.0.5 真源 dur=3s' },
+      electrostatic:   { ...MV.status.electrostatic, ele: 'lightning', linear: true, note: '真源 StaticElectricity DamageAmplificationBehavior.AmplificationPercent=0.10：每层 +10%、仅闪电、最多 10 层、层内线性加算（1 + 0.10×层数，不是 1.1^层数）' },
+      brittle:         { ...MV.status.brittle, source: 'LegendaryRing8CritDamage', note: '1.0.4 真源实锤：脆裂本身无伤害行为（Brittle SO Behaviors=[]，MaxStacks=100）；+5%/层来自传奇戒指 LegendaryRing8CritDamage 的 ConditionalCritDamage（进暴伤池：暴伤 += 0.05×层数）。1.0.5 起 max 按真源 MaxStacks=100' },
       exposed:         { stacks: 5, note: '5 层破绽 → 易伤' },
       chill:           { as: -25, ms: -35 },
       numbingCold:     { dealt: -30 },
@@ -573,9 +613,9 @@ window.DESKRAWL_DATA = (function () {
       source: 'Deskrawl-Reverse 1.0.4 SlaveData/ItemData + 用户实测 2026-11-30'
     },
 
-    caps: { cc: 85, cdr: 80, dr: 90, costRed: 85, dodge: 85 },
-  // 周期口径（truth/mechanics.json RO.*，S5/S6 定论）：公共冷却与普攻间隔
-  rotation: { gcdBase: 1.5, basicInterval: '1/aps', gcdScope: 'all4' },
+    caps: MV.caps,
+  // 周期口径（truth/mechanics.json RO.*，S5/S6 定论）：公共冷却与普攻间隔；gcdScope 引擎语义，手写
+  rotation: { ...MV.rotation, gcdScope: 'all4' },
   // 真气层数（truth/claims.json S15，G-14 定论）：每 2 次 Special +1 层、Strong 消耗 1 层并 +80%
   chi: { stacksPerGrant: 1, castsRequired: 2, strongBonus: 0.8, chargeStatus: 66392 },
 
@@ -586,30 +626,31 @@ window.DESKRAWL_DATA = (function () {
     paragon: {
       pointsPerLevel: 1,
       source: 'GameConfig.ParagonStats（IsDemo=false 那份；demo 那份 15 条逐位相同）',
+      // per/max 由 MV.paragonStats 投影（mvStat 查表）；zh/aliases/field/factor 是引擎落点语义，手写
       stats: [
-        { stat: 0,  zh: '力量',     per: 1.0,   max: 0,  aliases: ['str'], field: 'str' },
-        { stat: 1,  zh: '敏捷',     per: 1.0,   max: 0,  aliases: ['dex'], field: 'dex' },
-        { stat: 2,  zh: '智力',     per: 1.0,   max: 0,  aliases: ['int'], field: 'int' },
-        { stat: 57, zh: '移动速度', per: 0.005, max: 50, aliases: ['moveSpeed'] },
-        { stat: 14, zh: '最大法力', per: 2.0,   max: 50, aliases: ['manaMax'], field: 'manaMax' },
-        { stat: 4,  zh: '暴击几率', per: 0.001, max: 50, aliases: ['cc'], field: 'cc', factor: 100 },
-        { stat: 5,  zh: '暴击伤害', per: 0.02,  max: 50, aliases: ['cd'], field: 'cd', factor: 100 },
-        { stat: 6,  zh: '攻击速度', per: 0.004, max: 50, aliases: ['as'], field: 'as', factor: 100 },
-        { stat: 13, zh: '冷却缩减', per: 0.002, max: 50, aliases: ['cdr'], field: 'cdr', factor: 100 },
-        { stat: 44, zh: '护甲',     per: 0.01,  max: 50 },
-        { stat: 59, zh: '魔法抗性', per: 0.01,  max: 50 },
-        { stat: 42, zh: '最大生命', per: 0.005, max: 50 },
-        { stat: 36, zh: '生命回复', per: 4.0,   max: 50 },
-        { stat: 11, zh: '击中回复', per: 5.0,   max: 25, aliases: ['lifeOnHit'] },
-        { stat: 17, zh: '药水发现', per: 0.05,  max: 0 }
+        { stat: 0,  zh: '力量',     ...mvStat(0),  aliases: ['str'], field: 'str' },
+        { stat: 1,  zh: '敏捷',     ...mvStat(1),  aliases: ['dex'], field: 'dex' },
+        { stat: 2,  zh: '智力',     ...mvStat(2),  aliases: ['int'], field: 'int' },
+        { stat: 57, zh: '移动速度', ...mvStat(57), aliases: ['moveSpeed'] },
+        { stat: 14, zh: '最大法力', ...mvStat(14), aliases: ['manaMax'], field: 'manaMax' },
+        { stat: 4,  zh: '暴击几率', ...mvStat(4),  aliases: ['cc'], field: 'cc', factor: 100 },
+        { stat: 5,  zh: '暴击伤害', ...mvStat(5),  aliases: ['cd'], field: 'cd', factor: 100 },
+        { stat: 6,  zh: '攻击速度', ...mvStat(6),  aliases: ['as'], field: 'as', factor: 100 },
+        { stat: 13, zh: '冷却缩减', ...mvStat(13), aliases: ['cdr'], field: 'cdr', factor: 100 },
+        { stat: 44, zh: '护甲',     ...mvStat(44) },
+        { stat: 59, zh: '魔法抗性', ...mvStat(59) },
+        { stat: 42, zh: '最大生命', ...mvStat(42) },
+        { stat: 36, zh: '生命回复', ...mvStat(36) },
+        { stat: 11, zh: '击中回复', ...mvStat(11), aliases: ['lifeOnHit'] },
+        { stat: 17, zh: '药水发现', ...mvStat(17) }
       ]
     },
 
     /* 角色等级：护甲/魔抗曲线的分母用 **攻击方** 等级（真源 docs/04 §6.2.4：
        armorResist = resist / (resist + 50 × max(1, attackerLevel))），不是受击方等级。
        计算器里玩家恒为满级，故此值只影响减伤曲线的陡峭度。 */
-    playerLevel: 70,
-    spread: { min: 0.9, max: 1.1, note: '直伤有 ±10% 随机浮动，DoT 没有' }
+    playerLevel: MV.playerLevel,
+    spread: { ...MV.spread, note: '直伤有 ±10% 随机浮动，DoT 没有' }
   };
 
   /* ---------------------------------------------------------------- 仆从 */
