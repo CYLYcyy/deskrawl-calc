@@ -1013,6 +1013,32 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
     `有棱彩 ${coldTie(['prismheart']).toFixed(4)} vs 无 ${coldTie([]).toFixed(4)}`);
 }
 
+
+/* ---------- 27. 特定技能 × 特定状态的条件乘子（G-15）：终斩印戒 ----------
+   真源：ItemData LegendaryRing9 5440 → 效果 5251（EquipmentEffect_AbilityStatusDamage，DamageBonus 2.5，
+   Ability 65708 WarriorHeavyAttack4 裂血连击 / Status 66326 Bleeding）→ ApplyStatusEffectEffect.wl 0x4A4740
+   在命中上下文 addss 1.0 后 mulss（0x1804A4A90 / 0x1804A4AFD）⇒ 打已流血目标 ×3.5，不是全局加伤。 */
+{
+  const shot = (legs, states, abId) => {
+    const cfg = Object.assign(base(), {
+      classKey: 'warrior', element: 'physical', legendaries: legs,
+      skills: { basic: 'w_blood', strong: 'w_flame', special1: 'w_rend', special2: 'w_molten' },
+      gear: Object.assign({}, E.BASE_GEAR), gearBuild: null, talents: {}, runes: []
+    });
+    const s = E.singleShot(cfg, abId || 'w_rend', { states: states });
+    const z = s.hz.zones.find((x) => x.id === 'abilityCond');
+    return { mult: z ? z.mult : 1, total: s.hz.perHit };
+  };
+  const noRing = shot([], { bleeding: 1 });
+  const off = shot(['finalverdict'], { bleeding: 0 });
+  const on = shot(['finalverdict'], { bleeding: 1 });
+  const other = shot(['finalverdict'], { bleeding: 1 }, 'w_flame');
+  ok('终斩印戒：没带该戒指时条件乘子不出现', noRing.mult === 1, 'mult = ' + noRing.mult);
+  ok('终斩印戒：目标不流血时不生效（×1）', off.mult === 1, 'mult = ' + off.mult);
+  ok('终斩印戒：裂血连击打已流血目标 ×3.5', Math.abs(on.mult - 3.5) < 1e-9, 'mult = ' + on.mult + ' · 单跳 ' + off.total + ' → ' + on.total);
+  ok('终斩印戒：只作用于裂血连击，别的技能不吃', other.mult === 1, 'mult = ' + other.mult);
+}
+
 /* ---------- 输出 ---------- */
 const fail = P.filter(x => !x.pass);
 P.forEach(x => console.log((x.pass ? '  ok  ' : '  FAIL') + ' ' + x.name + (x.detail ? '  · ' + x.detail : '')));

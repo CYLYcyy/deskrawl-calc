@@ -31,7 +31,7 @@ const RD = W.RuneData;
 // engine.js 的 gearToMods 真正读取的 fx 键（改引擎时这张表要跟着改）
 const FX_KEYS = new Set([
   'cond', 'uptime', 'stat', 'dmg', 'ele', 'eleMult', 'type', 'vs', 'dot', 'cdEle', 'ccEle',
-  'cdAbility', 'cdVs', 'ccVs', 'ability', 'thornsPct', 'thornsFromArmor', 'hpPct',
+  'cdAbility', 'abVs', 'cdVs', 'ccVs', 'ability', 'thornsPct', 'thornsFromArmor', 'hpPct',
   'takenDR', 'physDRFromDodge', 'manaRegen', 'manaOnPotion', 'basicExtra', 'proc',
   'procDps', 'multiTarget', 'manaFree', 'perSummon', 'weaponDamageMult',
 ]);
@@ -49,7 +49,7 @@ const WIRING = {
   thunderbrand: { cls: '单跳无影响', why: '神圣法球暴击后挂易伤，是命中之后的事，只影响周期覆盖率' },
   shatterfrost: { cls: '单跳无影响', why: '冰霜新星命中后挂碎霜 +25% 冰伤，对后续技能有效' },
   rimeguard: { cls: '防御向', why: '冻结时给目标麻木之寒（敌人打我们 -30%），不进我们的伤害链' },
-  finalverdict: { cls: '缺技能身份', why: '文案的能力 id 64251 在 1.0.5 AbilityData（140 条）里不存在，不许猜' },
+  finalverdict: { cls: '已接（特定技能×状态）', why: 'pathid 5440 → 效果 5251（DamageBonus 2.5，Ability 65708 WarriorHeavyAttack4 裂血连击 / Status 66326 Bleeding）→ ApplyStatusEffectEffect.wl 0x4A4740 addss 1.0 后乘命中上下文；引擎走 fx.abVs，单跳由「目标是否流血」开关，周期按状态覆盖率折算。文案里的旧 id 64251/64857 已作废' },
   vessel: { cls: '已接（现场计数）', why: '每层真气 +2.2 平伤（pathid 5141）；单跳页的「真气 / 近敌」输入直接进 singleShot，按这一刻的层数取整数，不摊覆盖率' },
   souldevour: { cls: '已接（现场计数）', why: '半径 3 内每敌 +3% 全伤、BOSS 按 5 个计（pathid 64198）；单跳页的「真气 / 近敌」输入直接进 singleShot' },
 };

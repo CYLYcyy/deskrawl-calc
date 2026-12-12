@@ -127,7 +127,7 @@ window.DESKRAWL_DATA = (function () {
       { id: 'w_flame', name: '烈焰打击', ele: 'fire', pct: 340, perLevel: 10.0, mana: 35, tags: ['single'], text: '单体火焰爆发，战士最高单发。' },
       { id: 'w_half', name: '半月斩', ele: 'physical', pct: 213, perLevel: 7.0, mana: 55, tags: ['aoe', 'pierce'], text: '穿透所有敌人。' },
       { id: 'w_whirl', name: '旋风斩', ele: 'physical', pct: 145, perLevel: 5.0, mana: 85, channel: { dur: 3, interval: 0.4 }, tags: ['aoe', 'channel'], text: '持续旋转，每 0.4 秒一跳。' },
-      { id: 'w_rend', name: '撕裂猛击', ele: 'physical', pct: 127, perLevel: 3.0, hits: 3, mana: 28, dot: { pct: 250, dur: 5, ele: 'physical', canCrit: false, st: 'bleed', so: 'Bleeding 66326' }, tags: ['aoe', 'bleed'], text: '三段斩击，每段附带流血（真源 Bleeding：0.5 倍/跳、TickRate 1、5 秒，不暴击）。' }
+      { id: 'w_rend', name: '裂血连击', ele: 'physical', pct: 127, perLevel: 3.0, hits: 3, mana: 28, dot: { pct: 250, dur: 5, ele: 'physical', canCrit: false, st: 'bleed', so: 'Bleeding 66326' }, tags: ['aoe', 'bleed'], text: '三段斩击，每段附带流血（真源 WarriorHeavyAttack4 / Bleeding：0.5 倍/跳、TickRate 1、5 秒，不暴击）；旧称「撕裂猛击」。' }
     ],
     specials: [
       { id: 'w_shout', name: '狂暴怒吼', perLevel: 1, cd: 25, buff: { as: 35, dur: 4 }, tags: ['warcry'], text: '攻速 +35%，持续 4 秒。' },
@@ -881,9 +881,10 @@ window.DESKRAWL_DATA = (function () {
       text: '1.0.4 真源：HighestElementalDamageBonus BonusIncrease=0.25——玩家最高元素伤害加成 +25 个百分点。',
       fx: { eleMult: 0.25 },
       note: 'pathid 64193 / effect 65648（EquipmentEffect_HighestElementalDamageBonus BonusIncrease=0.25，拥有者 ItemData 65758 LegendaryNeck8 棱彩之心，文案「你最高的元素伤害加成提高{bonus}」）。语义 = 对同组最高的那项元素伤 ×(1+0.25)，不是加点：面板 157.3% → 196.6% 即 ×1.25。引擎记 eleMultPct，由 eleMultOf 判定当前最大元素后乘，再与全伤加算（boh 只乘同组最大值）' },
-    { id: 'finalverdict', name: '终斩印戒', slot: '戒指', lvl: 50, cls: ['warrior'], conf: 'mechanism',
-      text: '1.0.4 真源：AbilityStatusDamage DamageBonus=2.5——指定技能(64251 错落连击)对携带指定状态(64857 流血 DoT)目标伤害 +250%。',
-      fx: {}, note: 'pathid 5185。真源特效绑定「特定技能 × 特定状态」，非全局增伤。若手动估算：仅该技能命中带此状态目标的部分按 ×3.5 计，覆盖率=目标带该状态时间占比；无覆盖率真值，不折算固定秒伤' },
+    { id: 'finalverdict', name: '终斩印戒', slot: '戒指', lvl: 50, cls: ['warrior'], conf: 'modeled',
+      text: '真源：AbilityStatusDamage DamageBonus=2.5——裂血连击（WarriorHeavyAttack4）打已带 Bleeding 的目标，该段伤害 ×3.5。',
+      fx: { abVs: { w_rend: { status: 'bleeding', bonus: 2.5 } } },
+      note: 'pathid 5440 LegendaryRing9 → 效果 5251（DamageBonus 2.5，Ability 65708 WarriorHeavyAttack4 裂血连击 / Status 66326 Bleeding）→ ApplyStatusEffectEffect.wl 0x4A4740 在命中上下文 addss 1.0 后 mulss（0x1804A4A90/0x1804A4AFD），条件 = 目标带该状态。文案里的 64251/64857 是上一代发号，1.0.5 全 dump 不存在，禁止再引用数字' },
     { id: 'souldevour', name: '噬魂肩甲', slot: '肩甲', lvl: 40, conf: 'mechanism',
       text: '1.0.4 真源：DamagePerNearbyEnemy 半径 3 内每敌 +3%（DamagePerEnemy=0.03, BossWeight=5）。',
       fx: {}, note: 'pathid 64198，Radius=3.0。手动估算：全伤加成 = 3% × 半径3内敌人数（Boss 单体按 5 敌 = +15%），进元素/全伤加算池；依赖战场敌人数，不折算固定值' },

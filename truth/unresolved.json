@@ -17,16 +17,12 @@
       "status": "open（完全未知）/ partial（机制已知、剩数值或来源）/ undecidable（已证明当前手段不可解）"
     },
     "updated": "2026-12-13",
-    "openCount": 1,
+    "openCount": 0,
     "undecidableCount": 1,
     "byArea": {
       "敌人": {
         "total": 1,
         "undecidable": 1
-      },
-      "传奇": {
-        "total": 1,
-        "undecidable": 0
       }
     }
   },
@@ -40,19 +36,14 @@
       "closeBy": "记录为不可解",
       "plan": "—",
       "status": "undecidable"
-    },
-    {
-      "id": "G-15",
-      "area": "传奇",
-      "section": "§7 传奇",
-      "question": "终斩印戒（finalverdict）文案里的能力 id 64251 在 1.0.5 AbilityData（140 条）里不存在，全 dump 唯一命中是 RuneData.json:21044 的 ObscuredFloat.hiddenValue 巧合；触发方式与倍率都无从取",
-      "impact": "该传奇的触发伤害只能按 0 计（等于当纯外观）；单件量级，不进主链",
-      "closeBy": "更高版本 SO dump / 改版后再查 / 游戏内实测该戒指触发飘字",
-      "plan": "—",
-      "status": "open"
     }
   ],
   "recentlyClosed": [
+    {
+      "id": "G-15",
+      "closedAt": "2026-12-13",
+      "oneLine": "终斩印戒真链条：LegendaryRing9 pathid 5440 → 效果 5251（_class EquipmentEffect_AbilityStatusDamage，Ability 65708 WarriorHeavyAttack4 裂血连击 / Status 66326 Bleeding，DamageBonus 2.5）→ ApplyStatusEffectEffect.wl 0x4A4740 读字典值后 addss 1.0 得 3.5、再乘命中上下文 ⇒ 裂血连击打已流血目标 ×3.5（条件性、只作用于该技能）。文案里的旧 id 64251/64857 是上一代导出的 pathID，1.0.5 不存在；pathID 不是稳定标识（6xxxx 整段换号），解析只走 _name + _class。引擎已接：fx.abVs → abCond 乘区，invariants 第 27 组，单跳 354→1242。"
+    },
     {
       "id": "U14",
       "closedAt": "2026-12-13",

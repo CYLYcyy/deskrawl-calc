@@ -178,6 +178,8 @@ window.Engine = (function () {
     // 元素/类型条件暴击（奥术之刃护胫这类"某系技能暴伤"必须走这里，
     // 不能塞进 cd 通道，否则火焰构筑也会白拿）
     cdEle: {}, ccEle: {}, cdVs: {}, ccVs: {}, cdAbility: {},
+    // 特定技能 × 特定状态的条件乘子（G-15 终斩印戒：裂血连击打已流血目标 ×3.5）
+    abVs: {},
     // 传奇装备的可计算增量
     thornsFromArmor: 0, perSummon: {}, basicExtra: null,
     procs: [], procDps: [], multiTarget: {}, manaFree: {},
@@ -336,7 +338,7 @@ window.Engine = (function () {
     for (const k in src) {
       if (MULT_IDENTITY_KEYS[k] === 1) continue;
       if (k === 'vs') { for (const v in src.vs) target.vs[v] = (target.vs[v] || 0) + src.vs[v]; }
-      else if (k === 'ability' || k === 'flags' || k === 'cdEle' || k === 'ccEle' || k === 'cdVs' || k === 'ccVs' || k === 'cdAbility' || k === 'perSummon') {
+      else if (k === 'ability' || k === 'flags' || k === 'cdEle' || k === 'ccEle' || k === 'cdVs' || k === 'ccVs' || k === 'cdAbility' || k === 'abVs' || k === 'perSummon') {
         // 非数值桶：仆从装备不产生这些，跳过避免把对象相加成 NaN
         continue;
       }
@@ -685,6 +687,13 @@ window.Engine = (function () {
     if (fx.cdEle) for (const k in fx.cdEle) s.cdEle[k] = (s.cdEle[k] || 0) + fx.cdEle[k];
     if (fx.ccEle) for (const k in fx.ccEle) s.ccEle[k] = (s.ccEle[k] || 0) + fx.ccEle[k];
     if (fx.cdAbility) for (const k in fx.cdAbility) s.cdAbility[k] = (s.cdAbility[k] || 0) + fx.cdAbility[k];
+    /* G-15（指令级）：AbilityStatusDamage 注册进 Player.poe，命中时 ApplyStatusEffectEffect.wl
+       0x4A4740 读 DamageBonus 后 addss 1.0 再乘命中上下文（0x1804A4A90/0x1804A4AFD）。
+       条件 = 目标身上有该状态；覆盖率按状态权重折算，未命中状态时不生效。 */
+    if (fx.abVs) for (const k in fx.abVs) {
+      const e = fx.abVs[k];
+      (s.abVs[k] = s.abVs[k] || []).push({ status: e.status, bonus: e.bonus * (up || 1) });
+    }
     if (fx.cdVs) s.cdVs[fx.cdVs.states.join('+')] = { states: fx.cdVs.states.slice(), value: fx.cdVs.value };
     if (fx.ccVs) s.ccVs[fx.ccVs.states.join('+')] = { states: fx.ccVs.states.slice(), value: fx.ccVs.value };
     if (fx.ability) for (const k in fx.ability) s.ability[k] = (s.ability[k] || 0) + fx.ability[k];
@@ -841,6 +850,17 @@ window.Engine = (function () {
 
   function stateOn(state, ctx) { return stateWeight(state, ctx) > 0; }
 
+  /* 特定技能 × 特定状态的条件乘子（G-15）：
+     AbilityStatusDamage 在命中上下文里把 DamageBonus addss 1.0 后乘上去（0x4A4740），
+     条件 = 目标带该状态。没有覆盖率输入（uptime=0）时不生效，公式上等价 ×1。 */
+  function abilityStatusMult(agg, ab, ctx) {
+    const list = agg.abVs && agg.abVs[ab.id];
+    if (!list || !list.length) return 1;
+    let sum = 0;
+    for (const e of list) sum += e.bonus * stateWeight(e.status, ctx);
+    return 1 + sum;
+  }
+
   /* 段数解析（纯函数，不修改源数据）：显式 hits 优先；引导技能按 dur/interval 推导。
      旧实现在 findAb 里写回 a.hits 并置 _prep，导致未走 findAb 的调用（如 --hit 冷启动）
      读到 hits=1，同一技能在 simulate 预热后读到 6，差 6~8 倍。此处统一为按需推导。 */
@@ -946,10 +966,11 @@ window.Engine = (function () {
     const aoe = 1 + ((ab.tags || []).includes('aoe') ? (agg.aoe || 0) / 100 : 0);
     const type = (1 + (agg[ab.type] || 0) / 100) * aoe;
     const abm = 1 + (agg.ability[ab.id] || 0) / 100;
+    const abCond = abilityStatusMult(agg, ab, ctx);
     const taken = takenMultiplier(agg, ele, ctx);
     const mit = mitigation(agg, ele, ctx);
     return {
-      cc, cd, crit, attr, ele: eleM, vs, type, ab: abm, aoe: 1, taken, mit,
+      cc, cd, crit, attr, ele: eleM, vs, type, ab: abm, abCond, aoe: 1, taken, mit,
       list: [
         { id: 'base', name: '基础武器伤害', mult: agg.weaponDamageMult || 1, value: wdOf(agg), note: '武器伤害 + 平伤' + (agg._reckoning ? ' ×清算' + Math.pow(1 + agg._reckoning.per, agg._reckoning.stacks).toFixed(2) : '') },
         { id: 'ability', name: '技能倍率', mult: pct / 100, value: pct / 100, note: (ab.name || '') + ' ' + pct + '%' },
@@ -962,6 +983,7 @@ window.Engine = (function () {
         { id: 'vs', name: '条件伤', mult: vs, value: vs, note: '对精英/健康/减速等，内部加算' },
         { id: 'type', name: '类型伤', mult: type, value: type, note: '普通/强力/特殊' },
         { id: 'abilityMod', name: '技能专属加成', mult: abm, value: abm, note: '只作用于该技能' },
+        ...(abCond !== 1 ? [{ id: 'abilityCond', name: '技能×状态条件伤', mult: abCond, value: abCond, note: (ab.name || '') + ' 打带「' + agg.abVs[ab.id].map((e) => e.status).join('/') + '」的目标' }] : []),
         { id: 'taken', name: '目标受伤增加', mult: taken, value: taken, note: '易伤 30% + 静电（仅闪电）' },
         { id: 'mitigation', name: '护甲/魔抗', mult: 1 - mit, value: 1 - mit, note: '1 − R/(R+50×等级)' }
       ]
@@ -987,7 +1009,7 @@ window.Engine = (function () {
     const partInfo = [];
     for (const p of parts) {
       const z = zoneSet(agg, ab, ctx, p.ele, p.pct);
-      const raw = wd * (p.pct / 100) * z.attr * z.ele * z.crit * z.vs * z.type * z.ab * z.taken * (1 - z.mit);
+      const raw = wd * (p.pct / 100) * z.attr * z.ele * z.crit * z.vs * z.type * z.ab * z.abCond * z.taken * (1 - z.mit);
       /* 取整与保底 1（claims A03，指令级）：DamageEffect.wl 0x4A5F71 是 cvttsd2si
          （截断而非四舍五入），ApplyDamage 之后再保底 max(1,·)。
          逐段各自取整：双元素是两次独立跳字，游戏里每段都单独截断。 */
