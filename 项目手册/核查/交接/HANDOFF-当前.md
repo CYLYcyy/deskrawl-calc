@@ -28,11 +28,11 @@
 
 ## 2. 未决（以 `truth/unresolved.json` 为准）
 
-| id | 状态 | 问题 | 关闭前置 |
-|---|---|---|---|
-| G-11 | undecidable | 地图↔怪 ID 空间零交集：81 图 215 池 347 怪位只给 prefab pathID（72 个，6472–24200），Enemy 是 76 条 SO（66812–68382），交集 0 且 `_name` 全空 | 解 prefab 资产（GameObject 上的 Enemy 组件引用）或进图实录；SO dump 关不掉 |
+**`truth/unresolved.json` 的 `items` 为空**（`openCount = 0`、`undecidableCount = 0`）。
 
-⇒ U13（面板攻击力公式）与 U14（评分资源项）已于 2026-12-13 关闭；剩下的不是欠账，是要么**进游戏实测/解资产**，要么**等更高版本 SO dump**。
+最后一桩 G-11（哪张图刷哪只怪）不是零交集：`MapData` 的怪位指向 `sharedassets0.assets` 里的 GameObject，`Enemy.json` 的 76 条是挂在这些 GameObject 上的 `Enemy` 组件——用 `GameObject.m_Component` 就能连起来。解包结果在 `truth/map-enemies.json`，方法与边界见 `核查/证据/地图怪物映射-prefab解包.md`。
+
+⇒ 已知边界仍然存在，但都不再是「不知道机制」：线上 run plan 覆盖客户端倍率、面板评分不进伤害链、配置数据不等于实际下发。它们写在 01 的对应章节，不占未决台账。
 
 ## 3. 结构性未决（不归 `unresolved.json` 管，需人拍板）
 
@@ -43,7 +43,7 @@
 
 ## 4. 下一步（优先级）
 
-1. 只剩 G-11：地图↔怪 ID 无连接键，只能用 prefab 解包（AssetRipper/AssetStudio 读 GameObject 上的 Enemy 组件引用）或进图实录；SO dump 关不掉。G-15 已关闭（终斩印戒 ×3.5 进引擎，见 `claims S20`）。
+1. 未决台账已清空。接下来不是关未决，而是**用起来**：把 `truth/map-enemies.json` 接进网页/桌面的「地图 → 怪物」展示（按 §12.5.1 口径，不把配置当实际刷新）。
 2. 视觉层：拍板（并回或声明），让 `flow visual` 考本仓产物。
 3. 02 / 前端按 02 需求推进；改完照 `AGENTS.md` §8 提交。
 

@@ -35,6 +35,9 @@ const STEPS = [
   { id: 'ingest:skill-cycles', stage: 'ingest', cmd: ['node', 'tools/build-skill-cycles.mjs'], writes: true,
     why: 'SO dump → truth/skill-cycles.json' },
   { id: 'ingest:maps', stage: 'ingest', cmd: ['node', 'tools/build-maps.mjs'] },
+  { id: 'ingest:map-enemies', stage: 'ingest', cmd: ['python', 'tools/ingest-map-enemies.py'], writes: true,
+    needsDump: true, needsGame: true,
+    why: 'MapData 怪位 prefab + sharedassets0（UnityPy）→ truth/map-enemies.json（哪张图刷哪只怪）' },
   { id: 'ingest:progression', stage: 'ingest', cmd: ['node', 'tools/build-progression.mjs'], writes: true,
     why: 'SO dump → truth/progression.json' },
   { id: 'ingest:status-effects', stage: 'ingest', cmd: ['node', 'tools/build-status-effects.mjs'], writes: true,
@@ -136,6 +139,30 @@ function findDump() {
   return null;
 }
 
+// 游戏资源（解 prefab 用）：装 Steam 版就有；CI 没有，靠 needsGame 跳过。
+function findGame() {
+  const cands = [
+    process.env.DESKRAWL_ASSETS,
+    'C:/Program Files/Steam/steamapps/common/Deskrawl/Deskrawl_Data/sharedassets0.assets',
+  ].filter(Boolean);
+  for (const c of cands) {
+    try { if (fs.statSync(c).isFile()) return c; } catch {}
+  }
+  return null;
+}
+
+// UnityPy 在 Deskrawl-Reverse 的 venv 里；没有就退回 PATH 上的 python。
+function findPy() {
+  const cands = [
+    process.env.REVERSE_PY,
+    'C:/Code/Deskrawl-Reverse/.venv/Scripts/python.exe',
+  ].filter(Boolean);
+  for (const c of cands) {
+    try { if (fs.statSync(c).isFile()) return c; } catch {}
+  }
+  return 'python';
+}
+
 function run(step, opts) {
   const t0 = Date.now();
   const r = spawnSync(step.cmd[0], step.cmd.slice(1), {
@@ -218,6 +245,8 @@ function main() {
 
   const results = [];
   const skips = [];
+  const game = findGame();
+  const py = findPy();
   if (!json) console.log('flow ' + stage + (day ? '' : '  (未找到 SO dump：ingest 将跳过)'));
 
   for (const step of plan) {
@@ -225,6 +254,14 @@ function main() {
       skips.push({ id: step.id, reason: 'SO dump 不存在（设 REVERSE_DUMP 或克隆 Deskrawl-Reverse 到同级目录）' });
       if (!json) console.log('  - ' + step.id.padEnd(20) + ' 跳过：' + skips[skips.length - 1].reason);
       continue;
+    }
+    if (step.needsGame) {
+      if (!game) {
+        skips.push({ id: step.id, reason: '找不到 sharedassets0.assets（设 DESKRAWL_ASSETS）' });
+        if (!json) console.log('  - ' + step.id.padEnd(20) + ' 跳过：' + skips[skips.length - 1].reason);
+        continue;
+      }
+      step.cmd = [py, 'tools/ingest-map-enemies.py', '--dump', day, '--sharedassets', game];
     }
     const res = run(step);
     results.push(res);

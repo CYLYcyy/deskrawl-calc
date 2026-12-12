@@ -46,6 +46,7 @@ const s = doc.indexOf("### 12.5.1"), e = doc.indexOf("### 12.5.2");
 if (s < 0 || e < 0) { console.error("FAIL 01 里找不到 §12.5.1 边界"); process.exit(1); }
 const sec = doc.slice(s, e);
 if (!sec.includes("truth/maps.json")) fails.push("§12.5.1 必须指向 truth/maps.json");
+if (!sec.includes("truth/map-enemies.json")) fails.push("§12.5.1 必须指向 truth/map-enemies.json（怪位映射真源）");
 const copied = sec.split(/\r?\n/).filter((l) => /^\|\s*\d+(?:\.\d+)?\s*\|\s*(普通战役|大秘境|训练场|藏宝图|世界首领|英雄试炼|[A-Z][A-Za-z]+\d)/.test(l));
 if (copied.length) fails.push("§12.5.1 又在复制档位/章节表（" + copied.length + " 行）：明细在 truth/maps.json");
 const need = [
@@ -55,6 +56,29 @@ const need = [
   [chs.length + " 章", "章节数"],
 ];
 for (const [text, what] of need) if (!sec.includes(text)) fails.push("§12.5.1 缺" + what + "（应写 " + text + "）");
+
+
+// ④ 「哪张图刷哪只怪」真源自洽（truth/map-enemies.json，G-11 关闭的依据）
+let me;
+try { me = JSON.parse(fs.readFileSync(path.join(ROOT, "truth", "map-enemies.json"), "utf8")); }
+catch (e) { console.error("FAIL truth/map-enemies.json 解析失败: " + e.message); process.exit(1); }
+const mapNames = new Set((maps.byType || []).flatMap((t) => t.names || []));
+const prefIndex = new Map();
+for (const p of me.prefabs || []) {
+  if (!p.name) fails.push("prefab " + p.prefab + " 没有名字（GameObject m_Name 为空）");
+  if (!Number.isInteger(p.enemyPid)) fails.push("prefab " + p.prefab + " 没有 enemyPid");
+  prefIndex.set(p.prefab, p);
+}
+if (!prefIndex.size) fails.push("map-enemies.json 的 prefabs 为空");
+for (const [name, rec] of Object.entries(me.maps || {})) {
+  if (!mapNames.has(name)) fails.push("map-enemies 里的地图 " + name + " 不在 maps.json");
+  const pools = [].concat(rec.normal || [], rec.boss ? [rec.boss] : [], rec.boss2 ? [rec.boss2] : []);
+  if (!pools.length && !rec.locked && rec.mapType !== 2) fails.push(name + " 既没有普通遭遇池、也不是锁定图/训练场");
+  for (const p of pools) for (const d of p.enemies || []) {
+    if (!prefIndex.has(d.prefab)) fails.push(name + " 引用了 prefabs 索引里不存在的 prefab " + d.prefab);
+  }
+}
+for (const name of mapNames) if (!(name in (me.maps || {}))) fails.push("maps.json 的 " + name + " 在 map-enemies.json 里没有条目");
 
 if (fails.length) {
   console.error("FAIL 地图与关卡（maps）：");

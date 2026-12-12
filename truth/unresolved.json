@@ -18,27 +18,16 @@
     },
     "updated": "2026-12-13",
     "openCount": 0,
-    "undecidableCount": 1,
-    "byArea": {
-      "敌人": {
-        "total": 1,
-        "undecidable": 1
-      }
-    }
+    "undecidableCount": 0,
+    "byArea": {}
   },
-  "items": [
+  "items": [],
+  "recentlyClosed": [
     {
       "id": "G-11",
-      "area": "敌人",
-      "section": "§11",
-      "question": "地图↔怪 ID 空间零交集（prefab pathID vs SO pathID）",
-      "impact": "哪张图刷哪只怪不可解，只能给档位",
-      "closeBy": "记录为不可解",
-      "plan": "—",
-      "status": "undecidable"
-    }
-  ],
-  "recentlyClosed": [
+      "closedAt": "2026-12-13",
+      "oneLine": "地图↔怪不是零交集：MapData 的怪位 prefab pathID 是 sharedassets0 里的 GameObject，so_dump/Enemy.json 的 76 条是挂在它上面的 Enemy 组件；用 GameObject.m_Component 的包含关系即可连起来（80 张图有普通池、训练场只有木桩、29 张有保底首领；73 个被引用的 prefab 全部解出，0 个悬空）。名字取自 GameObject.m_Name，基础生命/伤害取自 Enemy 组件。落 truth/map-enemies.json，门禁 verify:maps。"
+    },
     {
       "id": "G-15",
       "closedAt": "2026-12-13",

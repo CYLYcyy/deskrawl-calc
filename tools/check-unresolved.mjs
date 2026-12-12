@@ -24,7 +24,8 @@ try {
 
 if (!doc.meta || doc.meta.layer !== 'L0') fail('meta.layer 必须是 L0');
 if (!doc.meta || !Array.isArray(doc.meta.consumedBy) || !doc.meta.consumedBy.length) fail('meta.consumedBy 缺失');
-if (!Array.isArray(doc.items) || !doc.items.length) fail('items 必须是非空数组');
+if (!Array.isArray(doc.items)) fail('items 必须是数组');
+if (!doc.items.length && (doc.meta.openCount || doc.meta.undecidableCount || Object.keys(doc.meta.byArea || {}).length)) fail('items 为空时 openCount/undecidableCount/byArea 必须全为 0/空');
 if (!Array.isArray(doc.recentlyClosed)) fail('recentlyClosed 必须是数组');
 
 const seen = new Set();
