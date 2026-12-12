@@ -674,9 +674,11 @@ window.Engine = (function () {
     const add = (k, v) => { s[k] = (s[k] || 0) + v; };
     if (fx.stat) for (const k in fx.stat) add(k, fx.stat[k] * up);
     if (fx.dmg) for (const k in fx.dmg) add(k, fx.dmg[k] * up);
-    // 棱彩之心：HighestElementalDamageBonus +X%，归到玩家主元素并进元素加算池。
-    // 真源取「玩家最高的元素伤害加成」，单主元素 build 下等价于主元素 +X（见 data.js note）。
-    if (fx.ele) add(cfg.element, fx.ele * up);
+    // 棱彩之心（pathid 65648）：把「同组里最高的那项元素伤害加成」乘 (1+bonus)，不是加 buff×100 个点。
+    // 面板实证 157.3% → 196.6% 即 ×1.25；机制侧 Player.boh 只对同组最大值施加（poh 0x334，cdz 0x788C00 +0.25）。
+    // 这里只记乘子，具体乘给哪一项由 eleMultOf 按「当前 agg 的最大元素」判定。
+    if (fx.eleMult) s.eleMultPct = (s.eleMultPct || 0) + fx.eleMult * up * 100;
+    if (fx.ele) add(cfg.element, fx.ele * up); // 旧式「加点」语义，当前无使用者
     if (fx.type) for (const k in fx.type) add(k, fx.type[k] * up);
     if (fx.vs) for (const k in fx.vs) s.vs[k] += fx.vs[k] * up;
     if (fx.dot) add('dot', fx.dot * up);
@@ -952,7 +954,7 @@ window.Engine = (function () {
         { id: 'base', name: '基础武器伤害', mult: agg.weaponDamageMult || 1, value: wdOf(agg), note: '武器伤害 + 平伤' + (agg._reckoning ? ' ×清算' + Math.pow(1 + agg._reckoning.per, agg._reckoning.stacks).toFixed(2) : '') },
         { id: 'ability', name: '技能倍率', mult: pct / 100, value: pct / 100, note: (ab.name || '') + ' ' + pct + '%' },
         { id: 'attr', name: '主属性', mult: attr, value: attr, note: '1 + 主属性/100' },
-        { id: 'element', name: '元素 + 全伤', mult: eleM, value: eleM, note: '加算：1 + 元素伤% + 全伤%' },
+        { id: 'element', name: '元素 + 全伤', mult: eleM, value: eleM, note: agg.eleMultPct ? '最高元素加成 ×(1+' + agg.eleMultPct + '%)（仅当本技能元素即组内最大）后再 1 + 元素伤% + 全伤%' : '加算：1 + 元素伤% + 全伤%' },
         { id: 'crit', name: critName, mult: crit, value: crit, note: s.mode === 'instant' && s.critHit != null
           ? (s.critHit === 1 ? '命中瞬间暴击：1 + 暴伤×(1−暴伤减免)' : '命中瞬间未暴击：不乘暴击区')
           : '1 + 暴率×暴伤×(1−暴伤减免)｜' + cc.toFixed(1) + '% / ' + cd.toFixed(0) + '%'
@@ -1036,11 +1038,21 @@ window.Engine = (function () {
     return d;
   }
 
-  /* 元素 × 全伤：默认加算；数据层可切到独立乘区 */
+  /* 元素 × 全伤：默认加算；数据层可切到独立乘区。
+     唯一例外是「最高元素加成」类乘子（棱彩之心）：真源 boh 把 ×(1+bonus) 只施加到同组最高的那项，
+     所以先把该元素的池值乘掉，再与全伤按同一规则结算。 */
+  const ELE_KEYS = Object.keys(D.ELEMENTS || { physical: 1, fire: 1, cold: 1, lightning: 1, poison: 1, arcane: 1 });
   function eleMultOf(agg, ele) {
+    let ev = agg[ele] || 0;
+    const bonus = agg.eleMultPct || 0;
+    if (bonus) {
+      let best = null, bestV = -Infinity;
+      for (const k of ELE_KEYS) { const v = agg[k] || 0; if (v > bestV) { bestV = v; best = k; } }
+      if (best === ele) ev = ev * (1 + bonus / 100);
+    }
     return MED.zones.allDamage === 'separate'
-      ? (1 + (agg[ele] || 0) / 100) * (1 + agg.all / 100)
-      : 1 + ((agg[ele] || 0) + agg.all) / 100;
+      ? (1 + ev / 100) * (1 + agg.all / 100)
+      : 1 + (ev + agg.all) / 100;
   }
 
   /* 职业主属性（真源 bjr：×(1+Final(职业主属性)/100)，只吃 STR/DEX/INT 中对应的那一个）。

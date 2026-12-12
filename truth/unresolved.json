@@ -17,7 +17,7 @@
       "status": "open（完全未知）/ partial（机制已知、剩数值或来源）/ undecidable（已证明当前手段不可解）"
     },
     "updated": "2026-12-12",
-    "openCount": 4,
+    "openCount": 3,
     "undecidableCount": 1,
     "byArea": {
       "敌人": {
@@ -25,7 +25,7 @@
         "undecidable": 1
       },
       "面板": {
-        "total": 3,
+        "total": 2,
         "undecidable": 0
       },
       "传奇": {
@@ -66,16 +66,6 @@
       "status": "partial"
     },
     {
-      "id": "U15",
-      "area": "面板",
-      "section": "§2.3.4",
-      "question": "面板闪电 196.6% = 池和 1.573 × 1.25：乘子机制已定（Player.boh 只乘同组最大值，写 poh 0x334、由 EquipmentEffect_HighestElementalDamageBonus.cdz 0x788C00 加 0.25），但该角色项链是 LegendaryNeck1、poh=0.25 的来源未对上",
-      "impact": "只影响元素伤面板读数；伤害链用池值",
-      "closeBy": "换一条无 Elemental 效果的项链看闪电是否回 157.3%",
-      "plan": "A7",
-      "status": "partial"
-    },
-    {
       "id": "G-15",
       "area": "传奇",
       "section": "§7 传奇",
@@ -87,6 +77,11 @@
     }
   ],
   "recentlyClosed": [
+    {
+      "id": "U15",
+      "oneLine": "面板闪电 196.6% 的 ×1.25 来源 = 棱彩之心：全库只有 EquipmentEffects.json index 149（_pathid 65648 `LegendaryNeck8_Elemental`，BonusIncrease 0.25），拥有者 ItemData 65758 `LegendaryNeck8`（本地化 :286「棱彩之心」、:287 文案「你最高的元素伤害加成提高{bonus}」）；机制为 `Player.boh` 把 poh(Character+0x334) ×(1+poh) 只施加给组内最大元素（写入点 cdz 0x788C00 += 0.25）。存档快照里的项链是 LegendaryNeck1 涌动心智吊坠，与 1.25 不能同时成立 ⇒ 快照与面板实测不是同一次装备状态。引擎由 +25 点改为 ×1.25（`fx.eleMult` / `eleMultOf`），面板 157.3% → 196.6% 可由 invariants 第 26 组复现。",
+      "closedAt": "2026-12-13"
+    },
     {
       "id": "G-16",
       "oneLine": "真气的计次按「施法事件」而非「命中目标」——`PlayerAbilityController.bhs` 0x4D9C70 的 `0x4D9D95 call rax`（读 `eo.nuv` static_fields +0x88）不在任何目标循环内，`bhs` 只被 `bhr`/`bhx` 各调一次无回边；对照逐目标事件 `eo.nvx`(+0x168) 由 `DamageEffect.wl` 的 0x4A6192 派发。AOE 一次命中 N 个目标仍只算 1 次 Special，引擎无需改动。",

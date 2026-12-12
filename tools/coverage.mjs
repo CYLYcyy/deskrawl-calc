@@ -30,7 +30,7 @@ const RD = W.RuneData;
 
 // engine.js 的 gearToMods 真正读取的 fx 键（改引擎时这张表要跟着改）
 const FX_KEYS = new Set([
-  'cond', 'uptime', 'stat', 'dmg', 'ele', 'type', 'vs', 'dot', 'cdEle', 'ccEle',
+  'cond', 'uptime', 'stat', 'dmg', 'ele', 'eleMult', 'type', 'vs', 'dot', 'cdEle', 'ccEle',
   'cdAbility', 'cdVs', 'ccVs', 'ability', 'thornsPct', 'thornsFromArmor', 'hpPct',
   'takenDR', 'physDRFromDodge', 'manaRegen', 'manaOnPotion', 'basicExtra', 'proc',
   'procDps', 'multiTarget', 'manaFree', 'perSummon', 'weaponDamageMult',
