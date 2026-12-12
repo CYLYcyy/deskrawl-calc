@@ -57,7 +57,7 @@ for (const t of orphans) {
 }
 
 // ---- 2)(3) C 编号结构 ----
-const ids = [...ai.matchAll(/\|\s*C([1-9]\d*)\s*\|/g)].map((m) => Number(m[1]));
+const ids = [...ai.matchAll(/\|\s*C(\d+)\s*\|/g)].map((m) => Number(m[1]));
 const uniq = [...new Set(ids)].sort((a, b) => a - b);
 const maxId = uniq.length ? uniq[uniq.length - 1] : 0;
 for (let i = 1; i <= maxId; i++) if (!uniq.includes(i)) diffs.push("C 编号跳号：缺 C" + i);

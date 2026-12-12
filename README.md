@@ -47,7 +47,6 @@ Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）的伤害实验室：回答"�
 │   └── README.md              构建与运行说明
 ├── 项目手册/                  机制全解、前端需求、核查与实测记录（+ 图）
 ├── SKILL.md                   仓库内认知协议（源）：口径红线、工具用法、改动纪律；对外 skill 包由 build-skill.mjs 生成
-├── README-lab.md              原 lab 目录手册留存
 ├── COVERAGE.md                机制覆盖报告（生成物）
 └── VERIFICATION.md            真源对账报告（生成物）
 ```
