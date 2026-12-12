@@ -1430,5 +1430,22 @@
         "expect": "1/6/6.5"
       }
     }
+,
+    {
+      "id": "S18",
+      "area": "面板",
+      "claim": "角色页「攻击力」是展示评分，不是 C×Σ 拟合：攻击力 = (trunc(武器白字 Stat20) + Stat3 平伤) × 主属性 × 攻速 × (1+Stat4×Stat5) × (1+ΣW1) × (1+ΣW2) × (1+ΣW3)，三组权重各自独立连乘且权重≠1",
+      "ours": "引擎不实现面板评分——它是同装束下的上界评分（把对健康/对受伤/对精英/对减速等互斥条件同时计入），与 DamageEffect.wl 的单跳链无共享代码。公式与 21 条权重定义在 truth/mechanics.json 的 panel_score 组",
+      "truth": "宿主 EquipmentUI（dump.cs:407885）→ gzw RVA 0x5CC1B0 写三个标签：0xC0=DPSLabel(攻击力, gzx 0x5CCB20)、0xC8=ToughnessLabel(坚韧 = trunc(Stat7 × gzz 0x5CD040))、0xD0=RecoveryLabel；权重表由 .cctor RVA 0x5CE640 建三张 ValueTuple<StatType,double>[]：qcs 8 条(65:1.0, 23–28:0.4, 62:0.25)、qct 10 条(29:0.35, 30:0.2, 32:0.25, 58:0.5, 31:0.25, 43:0.15, 45/46/63/40:0.25)、qcu 3 条(33:0.5, 34:0.25, 61:0.25)；gzy 0x5CCF30 算 1+Σw·stat；主属性因子 Player$$fwk 0x556BC0（1+主属性/100，主属性按职业取 Stat0/1/2）、攻速因子 Player$$fwo 0x556D40（武器速度 Stat21 ×(1+Stat6/100)，≤0 时速度取 1）；每个 stat 取值前过 bj$$baf 0x4B8290（StatCap 截断）；白字 cvttsd2si 截断、暴击段按 float 算完再转 double",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "impact": "旧 A3 口径「攻击力 = C×(1+主属性/100)×(1+Σ伤害%)×(1+暴率×暴伤)×(1+攻速)」把三组权重拍平成一个大 Σ、权重当 1，反解出随武器漂移的假系数 C（39.4/60.6/79.0）；面板攻击力也不能当 DPS 或单跳读",
+      "how": "同角色三把武器（Lv34 武僧，巅峰 95）三点复核：预测 106.08 / 200.50 / 218.47 vs 面板 106 / 200 / 218（+0.08% / +0.25% / +0.22%）",
+      "site": "truth/mechanics.json panel_score 组",
+      "note": "坚韧/恢复的宿主同为 gzw 但未做面板逐位复核：Lv34 武僧面板 661 与按「生命 628 × gzz(护甲169/魔抗217/闪避5%)」算出的 735.9 不符，说明这两栏的基数另有来源（或面板快照不同），本条只定论攻击力栏",
+      "l1": "structural",
+      "l1Note": "架构断言：面板评分是展示层指标，不进单跳伤害链，引擎故意不实现；由 truth/mechanics.json 的 panel_score 组承载，01 §2.3.5 给公式与指针",
+      "verifiedBy": "项目手册/核查/证据/面板评分-攻击力公式.md"
+    }
   ]
 }
