@@ -1083,18 +1083,17 @@
     {
       "id": "G10",
       "area": "知识库覆盖",
-      "claim": "宝石 7 级、仆从 39 种；宝石只进 gemDR（减伤）与主属性，不伪造伤害加成",
-      "ours": "gemsToMods 只读 D.GEMS 的 dr / 主属性",
-      "truth": "逆向 GemData 7 级 + SlaveData 39 条",
+      "claim": "宝石按镶嵌部位给三套加成：武器槽给对应元素伤（7 级 70%/颗，3 孔同元素 = +210%，进元素加算池）；护甲槽给主属性/CDR/生命%/荆棘；饰品槽给对应元素减伤（仅生存向，不进 DPS）",
+      "ours": "gemsToMods 按 GEM_SLOT_TYPE 分流：weapon 写 s[家族元素] += 70×级数、armor 写主属性/CDR/HP%、accessory 只写 s.gemDR",
+      "truth": "逆向 GemData 的 WeaponBonuses/ArmorBonuses/AccessoryBonuses（Stat 23–28，7 级 0.70）",
       "grade": "逆向SO",
       "status": "aligned",
       "probe": {
-        "expr": "(()=>{const mk=(over)=>{const g=Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1},over||{});return {classKey:'warrior',gear:g,element:'physical',primaryType:'strength',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'}};\n        const n=(D.GEMS.GRADES||[]).length, m=(D.MINIONS||[]).length;\n        const c=mk({}); c.gems=[];\n        const a=E.singleShot(c,'w_val',{states:{}}).hz.total;\n        const b=E.singleShot(mk({}),'w_val',{states:{}}).hz.total;\n        return [n,m,(a/b).toFixed(3)].join(' / ')})()",
-        "expect": "7 / 39 / 1.000"
+        "expr": "(()=>{const mk=(g)=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR,{main:616,dps:200,speed:1}),element:'fire',primaryType:'strength',legendaries:[],runes:[],gems:g,skills:{},talents:{},enemy:{},takenMode:'multiplicative'});\n        const a=E.singleShot(mk({1:[{fam:'ruby',lv:7},{fam:'ruby',lv:7},{fam:'ruby',lv:7}]}),'w_flame',{states:{}}).hz.total;\n        const b=E.singleShot(mk({}),'w_flame',{states:{}}).hz.total;\n        return (a/b).toFixed(3)})()",
+        "expect": "3.100"
       },
-      "site": "engine/data.js GEMS.GRADES / MINIONS",
-      "l1": "ledger",
-      "l1Note": "台账级断言：数量与参与度由 coverage.mjs / ability-pct.mjs 守，不参与单次伤害计算"
+      "site": "engine/engine.js gemsToMods()",
+      "l1": "computed"
     },
     {
       "id": "S09",

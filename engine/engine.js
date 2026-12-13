@@ -680,7 +680,6 @@ window.Engine = (function () {
     // 面板实证 157.3% → 196.6% 即 ×1.25；机制侧 Player.boh 只对同组最大值施加（poh 0x334，cdz 0x788C00 +0.25）。
     // 这里只记乘子，具体乘给哪一项由 eleMultOf 按「当前 agg 的最大元素」判定。
     if (fx.eleMult) s.eleMultPct = (s.eleMultPct || 0) + fx.eleMult * up * 100;
-    if (fx.ele) add(cfg.element, fx.ele * up); // 旧式「加点」语义，当前无使用者
     if (fx.type) for (const k in fx.type) add(k, fx.type[k] * up);
     if (fx.vs) for (const k in fx.vs) s.vs[k] += fx.vs[k] * up;
     if (fx.dot) add('dot', fx.dot * up);

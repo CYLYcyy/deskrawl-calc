@@ -72,7 +72,7 @@
       "id": "gameconfig",
       "name": "两份 GameConfig 红线",
       "entries": [
-        { "id": "GC.ACTIVE.SOURCE", "值": "GameConfig (IsDemo=false)", "单位": "标识", "证据等级": "L1", "出处": "01手册§13.1「唯一有效」；项目手册/核查/audit-so.mjs", "被谁引用": "本组全部条目取数前提" },
+        { "id": "GC.ACTIVE.SOURCE", "值": "GameConfig (IsDemo=false)", "单位": "标识", "证据等级": "L1", "出处": "01手册§13.1「唯一有效」；GameConfig 资产 IsDemo=false 实例", "被谁引用": "本组全部条目取数前提" },
         { "id": "GC.ACTIVE.ISDEMO", "值": false, "单位": "布尔", "证据等级": "L1", "出处": "GameConfig.json IsDemo；01手册§13.1", "被谁引用": "取数红线判定" },
         { "id": "GC.ACTIVE.MAXLV", "值": 70, "单位": "级", "证据等级": "L1", "出处": "GameConfig.json MaxPlayerLevel；01手册§13.1", "被谁引用": "LC.MAXLV、data.js MECHANICS.playerLevel" },
         { "id": "GC.ACTIVE.NM.HP", "值": 3.5, "单位": "倍", "证据等级": "L1", "出处": "GameConfig.json 噩梦生命；01手册§13.1", "被谁引用": "LC.DIFF.NIGHTMARE.HP" },
