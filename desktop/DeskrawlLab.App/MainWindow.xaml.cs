@@ -44,9 +44,10 @@ public partial class MainWindow : Window
             Title = $"Deskrawl 伤害实验室 — 游戏 {v?.Game}";
             StatusText.Text = $"引擎 {_core.EngineVersion} 就绪";
 
-            /* --class= / --skill= 只给截图与自动化用：让首屏直接停在某个技能上，
-               免得每次验收都要手点四层。正常启动不传这两个参数，行为完全不变。 */
+            /* --class= / --skill= / --view= 只给截图与自动化用：让首屏直接停在某个技能或某一页上，
+               免得每次验收都要手点四层。正常启动不传这些参数，行为完全不变。 */
             string? startSkill = null;
+            int? startView = null;
             foreach (var a in Environment.GetCommandLineArgs())
             {
                 if (a.StartsWith("--class=", StringComparison.OrdinalIgnoreCase))
@@ -59,6 +60,14 @@ public partial class MainWindow : Window
                     var s = a.Substring(8).Trim();
                     if (s.Length > 0) startSkill = s;
                 }
+                else if (a.StartsWith("--view=", StringComparison.OrdinalIgnoreCase))
+                {
+                    startView = a.Substring(7).Trim().ToLowerInvariant() switch
+                    {
+                        "all" => 1, "gear" => 2, "runes" => 3, "talent" => 4, "about" => 5,
+                        _ => 0
+                    };
+                }
             }
 
             _single = new SingleShotView(_session);
@@ -68,7 +77,7 @@ public partial class MainWindow : Window
             _talent = new TalentView(_session);
             _about = new AboutView(_session);
             Splash.Visibility = Visibility.Collapsed;
-            ShowPage(StartPage());
+            ShowPage(startView ?? StartPage());
             if (startSkill != null) _single.SelectSkill(startSkill);
         }
         catch (Exception ex)

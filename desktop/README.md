@@ -51,6 +51,18 @@ desktop\run.cmd
 
 > 不要直接在 cmd 里敲 `DeskrawlLab.exe`：那样 cmd 会一直等窗口关闭。
 
+## 自动化参数（只给截图与回归用）
+
+正常启动不传任何参数，行为完全不变。下面几个参数让首屏直接停在某处，免得每次验收都要手点：
+
+```bat
+DeskrawlLab.exe --view=about --shot=out.png   :: 停在「关于」页，渲染成 PNG 后退出
+DeskrawlLab.exe --class=monk --skill=s_fist  :: 停在单跳页并选中该技能
+```
+
+`--view=` 取值 `single` / `all` / `gear` / `runes` / `talent` / `about`（缺省或未知按 `single`）。
+`--shot=` 用 WPF 自己的渲染管线截图（窗口在后台也能拿到正确像素），写完自动关闭。
+
 ## 目录说明
 
 | 路径 | 作用 |

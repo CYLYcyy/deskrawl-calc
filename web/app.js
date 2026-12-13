@@ -4989,7 +4989,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
 
   /* ---------------- 仆从装备（单槽 · 不分部位 · 无主词条） ----------------
      真源 ItemData 只有 RareMinionGear1–3 与 LegendaryMinionGear1，即只有稀有/传奇两档。
-     传奇 3 条（用户游戏内实测），稀有 2 条（按档位推算，待实测）。
+     传奇 3 条、稀有 2 条（均为用户游戏内实测）。
      词条从 affix.js 的 MINION_POOL 合并池随机，没有主/副之分。 */
   const MN_RARITIES = ['rare', 'legendary', 'ancient'];
   function mnModel(r) {
