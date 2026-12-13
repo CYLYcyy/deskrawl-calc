@@ -107,9 +107,8 @@ jobs:
           '
 
       - name: 跨层门禁（flow verify：数量以输出为准，本地同一条命令）
-        # 顺序与失败即停都在 tools/flow.mjs 里：calc / invariants / test-brittle / skill-package /
-        # check-docs / check-handbook / ability-pct / check-skill-cycles /
-        # check-progression / anchor-e2e / reconcile。
+        # 顺序、跳过与失败即停都在 tools/flow.mjs 里；逐项门禁以 flow 的 STEPS 为准，
+        # 这里不抄清单（抄了就会随新增门禁过期）。
         # 本地与 CI 跑同一个入口，不再两处各自维护清单（这是过去文档漂移的同款病因）。
         run: node tools/flow.mjs verify
 
@@ -123,7 +122,7 @@ jobs:
 
       - name: Root-facing docs use repo-root-relative tool paths
         # SKILL.md:86 曾漏改 baseline 命令，让这条断言 exit 1（52ab7b0）。
-        # 项目手册（编写守则 + 三份手册）同样以仓库根为 cwd，一并纳入；README / 生成的
+        # SKILL.md 与项目手册（01 / 02 / 核查）同样以仓库根为 cwd，一并纳入；README / 生成的
         # knowledge 是子目录视角，合法，不扫。
         run: |
           if grep -rnE '(node|python3) (agent/|build-standalone|solver)' SKILL.md 项目手册; then

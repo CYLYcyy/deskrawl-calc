@@ -270,11 +270,11 @@ if (process.argv.includes('--md')) {
     md.push('');
   }
   if (out.legendaries.wiring.length) {
-    md.push('### 文案有机制、已复核卡点');
+    md.push('### 文案有机制、已逐件复核状态');
     md.push('');
-    md.push('这 7 件不是「都缺接线」——按机制分四类。完整规格见 `truth/WIRING-GAPS.md`。');
+    md.push('这些是文案有机制、已逐件复核过的传奇：多数已接线，少数只在周期口径或防御口径里有效。完整状态见 `truth/WIRING-GAPS.md`。');
     md.push('');
-    md.push('| 传奇 | 卡在哪 | 具体原因 |');
+    md.push('| 传奇 | 状态 | 具体原因 |');
     md.push('| --- | --- | --- |');
     for (const r of out.legendaries.wiring) md.push(`| ${r.name} | ${r.cls} | ${r.why} |`);
     md.push('');
