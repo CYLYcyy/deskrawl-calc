@@ -1,0 +1,905 @@
+{
+  "meta": {
+    "count": 20,
+    "source": "RuneSetData.json + EquipmentEffects.json + RuneData.json"
+  },
+  "sets": {
+    "HunterSetRune1": {
+      "class": 4,
+      "tiers": [
+        {
+          "abilities": [],
+          "count": 2,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityModifier",
+              "name": "HunterSetRune1_Effect2",
+              "pathid": 5681
+            }
+          ],
+          "modifiers": []
+        },
+        {
+          "abilities": [],
+          "count": 4,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityTagApplyStatus",
+              "name": "HunterSetRune1_Effect4_Mark",
+              "pathid": 5683
+            },
+            {
+              "cls": "EquipmentEffect_ConditionalCritDamage",
+              "name": "HunterSetRune1_Effect4_CritDamage",
+              "pathid": 5682
+            }
+          ],
+          "modifiers": []
+        },
+        {
+          "abilities": [],
+          "count": 6,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_TrapRearm",
+              "name": "HunterSetRune1_Effect6_Rearm",
+              "pathid": 5684
+            }
+          ],
+          "modifiers": []
+        }
+      ]
+    },
+    "HunterSetRune2": {
+      "class": 4,
+      "tiers": [
+        {
+          "abilities": [],
+          "count": 2,
+          "effects": [],
+          "modifiers": [
+            {
+              "base": 0.5,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 23
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 4,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityTagApplyStatus",
+              "name": "HunterSetRune2_Effect2",
+              "pathid": 5686
+            }
+          ],
+          "modifiers": []
+        },
+        {
+          "abilities": [],
+          "count": 6,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityEffectOverride",
+              "name": "HunterSetRune2_Effect3",
+              "pathid": 5687
+            },
+            {
+              "cls": "EquipmentEffect_AbilityChannelModifier",
+              "name": "HunterSetRune2_Effect4",
+              "pathid": 5688
+            }
+          ],
+          "modifiers": []
+        }
+      ]
+    },
+    "HunterSetRune3": {
+      "class": 4,
+      "tiers": [
+        {
+          "abilities": [],
+          "count": 2,
+          "effects": [],
+          "modifiers": [
+            {
+              "base": 0.699999988079071,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 46
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 4,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_StatusApplyStatus",
+              "name": "HunterSetRune3_Effect4",
+              "pathid": 5690
+            },
+            {
+              "cls": "EquipmentEffect_StatusTickSpeed",
+              "name": "HunterSetRune3_Effect4_TickSpeed",
+              "pathid": 5691
+            }
+          ],
+          "modifiers": []
+        },
+        {
+          "abilities": [],
+          "count": 6,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityTriggerAbility",
+              "name": "HunterSetRune3_Effect6",
+              "pathid": 5692
+            }
+          ],
+          "modifiers": []
+        }
+      ]
+    },
+    "HunterSetRune4": {
+      "class": 4,
+      "tiers": [
+        {
+          "abilities": [],
+          "count": 2,
+          "effects": [],
+          "modifiers": [
+            {
+              "base": 0.5,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 23
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 4,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityModifier",
+              "name": "HunterSetRune4_Effect4",
+              "pathid": 5695
+            }
+          ],
+          "modifiers": []
+        },
+        {
+          "abilities": [],
+          "count": 6,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_StackBurstOnHit",
+              "name": "HunterSetRune4_Effect6",
+              "pathid": 5696
+            }
+          ],
+          "modifiers": []
+        }
+      ]
+    },
+    "HunterSetRune5": {
+      "class": 4,
+      "tiers": [
+        {
+          "abilities": [],
+          "count": 2,
+          "effects": [],
+          "modifiers": [
+            {
+              "base": 0.5,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 28
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 4,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityModifier",
+              "name": "HunterSetRune5_Effect4",
+              "pathid": 5698
+            }
+          ],
+          "modifiers": []
+        },
+        {
+          "abilities": [],
+          "count": 6,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_CastSequenceDamage",
+              "name": "HunterSetRune5_Effect6",
+              "pathid": 5699
+            }
+          ],
+          "modifiers": []
+        }
+      ]
+    },
+    "MonkSetRune1": {
+      "class": 8,
+      "tiers": [
+        {
+          "abilities": [],
+          "count": 2,
+          "effects": [],
+          "modifiers": [
+            {
+              "base": 1.0,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 33
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 4,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_StatPerStatusStack",
+              "name": "MonkSetRune1_Effect2",
+              "pathid": 5701
+            }
+          ],
+          "modifiers": []
+        },
+        {
+          "abilities": [],
+          "count": 6,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityTriggerAbility",
+              "name": "MonkSetRune1_Effect3",
+              "pathid": 5702
+            }
+          ],
+          "modifiers": []
+        }
+      ]
+    },
+    "MonkSetRune2": {
+      "class": 8,
+      "tiers": [
+        {
+          "abilities": [],
+          "count": 2,
+          "effects": [],
+          "modifiers": [
+            {
+              "base": 1.0,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 61
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 4,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityProjectileCount",
+              "name": "MonkSetRune2_Effect2",
+              "pathid": 5704
+            }
+          ],
+          "modifiers": []
+        },
+        {
+          "abilities": [],
+          "count": 6,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityEffectOverride",
+              "name": "MonkSetRune2_Effect3",
+              "pathid": 5705
+            }
+          ],
+          "modifiers": []
+        }
+      ]
+    },
+    "MonkSetRune3": {
+      "class": 8,
+      "tiers": [
+        {
+          "abilities": [],
+          "count": 2,
+          "effects": [],
+          "modifiers": [
+            {
+              "base": 0.5,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 34
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 4,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityModifier",
+              "name": "MonkSetRune3_Effect2",
+              "pathid": 5707
+            }
+          ],
+          "modifiers": []
+        },
+        {
+          "abilities": [],
+          "count": 6,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityTagApplyStatus",
+              "name": "MonkSetRune3_Effect4",
+              "pathid": 5708
+            },
+            {
+              "cls": "EquipmentEffect_AbilityEffectOverride",
+              "name": "MonkSetRune3_Effect5",
+              "pathid": 5709
+            },
+            {
+              "cls": "EquipmentEffect_TriggerAbilityCooldownReduction",
+              "name": "MonkSetRune3_Effect6",
+              "pathid": 5710
+            }
+          ],
+          "modifiers": []
+        }
+      ]
+    },
+    "MonkSetRune4": {
+      "class": 8,
+      "tiers": [
+        {
+          "abilities": [],
+          "count": 2,
+          "effects": [],
+          "modifiers": [
+            {
+              "base": 1.0,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 26
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 4,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityChannelModifier",
+              "name": "MonkSetRune4_Effect4",
+              "pathid": 5712
+            },
+            {
+              "cls": "EquipmentEffect_StatModifier",
+              "name": "MonkSetRune4_Effect4Defense",
+              "pathid": 5713
+            }
+          ],
+          "modifiers": []
+        },
+        {
+          "abilities": [],
+          "count": 6,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityChannelModifier",
+              "name": "MonkSetRune4_Effect6",
+              "pathid": 5714
+            }
+          ],
+          "modifiers": []
+        }
+      ]
+    },
+    "MonkSetRune5": {
+      "class": 8,
+      "tiers": [
+        {
+          "abilities": [],
+          "count": 2,
+          "effects": [],
+          "modifiers": [
+            {
+              "base": 1.0,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 33
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 4,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_ChiHealingGuard",
+              "name": "MonkSetRune5_Effect4",
+              "pathid": 5716
+            }
+          ],
+          "modifiers": []
+        },
+        {
+          "abilities": [],
+          "count": 6,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_ChiBoltResonance",
+              "name": "MonkSetRune5_Effect6",
+              "pathid": 5717
+            }
+          ],
+          "modifiers": []
+        }
+      ]
+    },
+    "SorcererSetRune1": {
+      "class": 2,
+      "tiers": [
+        {
+          "abilities": [],
+          "count": 2,
+          "effects": [],
+          "modifiers": [
+            {
+              "base": 0.8999999761581421,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 63
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 4,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilitySummonAbility",
+              "name": "SorcererSetRune1_Effect2",
+              "pathid": 5719
+            }
+          ],
+          "modifiers": []
+        },
+        {
+          "abilities": [],
+          "count": 6,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilitySummonAbility",
+              "name": "SorcererSetRune1_Effect3",
+              "pathid": 5720
+            }
+          ],
+          "modifiers": []
+        }
+      ]
+    },
+    "SorcererSetRune2": {
+      "class": 2,
+      "tiers": [
+        {
+          "abilities": [],
+          "count": 2,
+          "effects": [],
+          "modifiers": [
+            {
+              "base": 0.6499999761581421,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 31
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 4,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityTagApplyStatus",
+              "name": "SorcererSetRune2_Effect2",
+              "pathid": 5722
+            }
+          ],
+          "modifiers": [
+            {
+              "base": 0.6000000238418579,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 6
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 6,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityProjectileCount",
+              "name": "SorcererSetRune2_Effect3",
+              "pathid": 5723
+            },
+            {
+              "cls": "EquipmentEffect_AbilityEffectOverride",
+              "name": "SorcererSetRune2_Pierce",
+              "pathid": 5724
+            }
+          ],
+          "modifiers": []
+        }
+      ]
+    },
+    "SorcererSetRune3": {
+      "class": 2,
+      "tiers": [
+        {
+          "abilities": [],
+          "count": 2,
+          "effects": [],
+          "modifiers": [
+            {
+              "base": 0.5,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 26
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 4,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityStrikeSplash",
+              "name": "SorcererSetRune3_Effect2",
+              "pathid": 5726
+            }
+          ],
+          "modifiers": []
+        },
+        {
+          "abilities": [],
+          "count": 6,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityEffectOverride",
+              "name": "SorcererSetRune3_Effect3",
+              "pathid": 5727
+            }
+          ],
+          "modifiers": []
+        }
+      ]
+    },
+    "SorcererSetRune4": {
+      "class": 2,
+      "tiers": [
+        {
+          "abilities": [],
+          "count": 2,
+          "effects": [],
+          "modifiers": [
+            {
+              "base": 0.6499999761581421,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 31
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 4,
+          "effects": [],
+          "modifiers": [
+            {
+              "base": 0.5,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 25
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 6,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityEffectOverride",
+              "name": "SorcererSetRune4_Effect3",
+              "pathid": 5729
+            }
+          ],
+          "modifiers": []
+        }
+      ]
+    },
+    "SorcererSetRune5": {
+      "class": 2,
+      "tiers": [
+        {
+          "abilities": [],
+          "count": 2,
+          "effects": [],
+          "modifiers": [
+            {
+              "base": 0.5,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 34
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 4,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityChannelModifier",
+              "name": "SorcererSetRune5_Effect2",
+              "pathid": 5731
+            },
+            {
+              "cls": "EquipmentEffect_StatModifier",
+              "name": "SorcererSetRune5_Effect2Defense",
+              "pathid": 5732
+            }
+          ],
+          "modifiers": []
+        },
+        {
+          "abilities": [],
+          "count": 6,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityEffectOverride",
+              "name": "SorcererSetRune5_Effect3",
+              "pathid": 5733
+            }
+          ],
+          "modifiers": []
+        }
+      ]
+    },
+    "WarriorSetRune1": {
+      "class": 1,
+      "tiers": [
+        {
+          "abilities": [],
+          "count": 2,
+          "effects": [],
+          "modifiers": [
+            {
+              "base": 0.10000000149011612,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 4
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 4,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_TriggerEffectsOnCrit",
+              "name": "WarriorSetRune1_Effect2",
+              "pathid": 5735
+            }
+          ],
+          "modifiers": []
+        },
+        {
+          "abilities": [],
+          "count": 6,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_StatModifier",
+              "name": "WarriorSetRune1_Effect3",
+              "pathid": 5736
+            }
+          ],
+          "modifiers": []
+        }
+      ]
+    },
+    "WarriorSetRune2": {
+      "class": 1,
+      "tiers": [
+        {
+          "abilities": [],
+          "count": 2,
+          "effects": [],
+          "modifiers": [
+            {
+              "base": 0.5,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 23
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 4,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityChannelModifier",
+              "name": "WarriorSetRune2_Effect2",
+              "pathid": 5738
+            }
+          ],
+          "modifiers": []
+        },
+        {
+          "abilities": [],
+          "count": 6,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_ChannelAllowedCastTag",
+              "name": "WarriorSetRune2_Effect3",
+              "pathid": 5739
+            }
+          ],
+          "modifiers": []
+        }
+      ]
+    },
+    "WarriorSetRune3": {
+      "class": 1,
+      "tiers": [
+        {
+          "abilities": [],
+          "count": 2,
+          "effects": [],
+          "modifiers": [
+            {
+              "base": 1.0,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 61
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 4,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_TriggerAbilityCooldownReduction",
+              "name": "WarriorSetRune3_Effect2",
+              "pathid": 5741
+            }
+          ],
+          "modifiers": []
+        },
+        {
+          "abilities": [],
+          "count": 6,
+          "effects": [
+            {
+              "cls": null,
+              "name": null,
+              "pathid": 5742
+            },
+            {
+              "cls": "EquipmentEffect_ConditionalCritDamage",
+              "name": "WarriorSetRune3_Effect4",
+              "pathid": 5743
+            }
+          ],
+          "modifiers": []
+        }
+      ]
+    },
+    "WarriorSetRune4": {
+      "class": 1,
+      "tiers": [
+        {
+          "abilities": [],
+          "count": 2,
+          "effects": [],
+          "modifiers": [
+            {
+              "base": 0.5,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 34
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 4,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_StatusOnHit",
+              "name": "WarriorSetRune4_Effect2",
+              "pathid": 5745
+            }
+          ],
+          "modifiers": []
+        },
+        {
+          "abilities": [],
+          "count": 6,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityEffectOverride",
+              "name": "WarriorSetRune4_Effect3",
+              "pathid": 5746
+            }
+          ],
+          "modifiers": []
+        }
+      ]
+    },
+    "WarriorSetRune5": {
+      "class": 1,
+      "tiers": [
+        {
+          "abilities": [],
+          "count": 2,
+          "effects": [],
+          "modifiers": [
+            {
+              "base": 0.5,
+              "modifier": null,
+              "perLevel": null,
+              "stat": 34
+            }
+          ]
+        },
+        {
+          "abilities": [],
+          "count": 4,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityTagApplyStatus",
+              "name": "WarriorSetRune5_Effect2_Burn",
+              "pathid": 5748
+            },
+            {
+              "cls": "EquipmentEffect_ConditionalDamage",
+              "name": "WarriorSetRune5_Effect2_Damage",
+              "pathid": 5749
+            }
+          ],
+          "modifiers": []
+        },
+        {
+          "abilities": [],
+          "count": 6,
+          "effects": [
+            {
+              "cls": "EquipmentEffect_AbilityTargetOverride",
+              "name": "WarriorSetRune5_Effect3",
+              "pathid": 5750
+            }
+          ],
+          "modifiers": []
+        }
+      ]
+    }
+  }
+}

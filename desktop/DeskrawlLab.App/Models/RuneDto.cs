@@ -74,6 +74,18 @@ public sealed class RuneDeltaDto
     public int Level { get; set; }
     public Dictionary<string, double> Stats { get; set; } = new();
     public List<RuneAbilityGainDto> Ability { get; set; } = new();
+    /// <summary>这枚符文**声明**的全部效果（唯一来源 engine/runes.js 的 runeEffects）。
+    /// Stats/Ability 只包含引擎聚合里真的变了的那部分，会漏掉生命/护甲/魔抗这类不进伤害的键；
+    /// 界面按 Effects 逐条排版，Applied=false 时标注「未进属性池」。</summary>
+    public List<RuneEffectDto> Effects { get; set; } = new();
+}
+
+public sealed class RuneEffectDto
+{
+    public string Kind { get; set; } = "";   // stat | ability
+    public string Key { get; set; } = "";
+    public double Value { get; set; }
+    public bool Applied { get; set; } = true;
 }
 
 public sealed class RuneAbilityGainDto

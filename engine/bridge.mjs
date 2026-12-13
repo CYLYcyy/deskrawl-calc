@@ -423,11 +423,24 @@ const METHODS = {
     const rows = picks.map(pk => {
       const a = mk([{ id: pk.id, level: pk.level }]);
       const stats = {};
-      for (const k of Object.keys(a)) {
+      /* 引擎「实际算到了什么」：取并集而不是交集。旧实现要求 baseline 里也有这个键，
+         于是 maxHealth/armor/magicResist 这类「零构筑里根本不存在」的键被整体丢弃；
+         vs.* 是对象、被 typeof 判断挡掉，导致对减速/对易伤类符文一行都不显示。
+         两者叠加的后果：241 枚符文里有 112 枚少报、37 枚空白（桌面符文页只剩技能等级一条）。 */
+      const seen = {};
+      for (const k of Object.keys(a).concat(Object.keys(zero))) {
+        if (k === 'vs' || seen[k]) continue;
+        seen[k] = 1;
         const av = a[k], zv = zero[k];
-        if (typeof av !== 'number' || typeof zv !== 'number') continue;
-        const d = round(av - zv);
+        if (typeof av !== 'number') continue;
+        if (zv != null && typeof zv !== 'number') continue;
+        const d = round(av - (typeof zv === 'number' ? zv : 0));
         if (Math.abs(d) > 1e-9) stats[k] = d;
+      }
+      const avs = a.vs || {}, zvs = zero.vs || {};
+      for (const k of Object.keys(avs).concat(Object.keys(zvs))) {
+        const d = round((avs[k] || 0) - (zvs[k] || 0));
+        if (Math.abs(d) > 1e-9) stats['vs.' + k] = d;
       }
       const ability = [];
       const za = zero.runeAbilityLevels || {}, aa = a.runeAbilityLevels || {};
@@ -435,7 +448,18 @@ const METHODS = {
         const d = (aa[k] || 0) - (za[k] || 0);
         if (d) ability.push({ id: k, name: skillName[k] || k, levels: d });
       }
-      return { id: pk.id, level: pk.level, stats, ability };
+      /* 声明项：唯一实现是 runes.js 的 runeEffects（与 applyRunes 同一套数值口径）。
+         applied 只回答「引擎这次是否真的动到了这个字段」，不做任何新运算。 */
+      const def = (R.RUNES || []).find(x => x.id === pk.id) || null;
+      const effects = (def && typeof R.runeEffects === 'function')
+        ? R.runeEffects(def, pk.level).map(e => ({
+          kind: e.kind, key: e.key, value: e.value,
+          applied: e.kind === 'ability'
+            ? ability.some(x => x.id === e.key)
+            : Object.prototype.hasOwnProperty.call(stats, e.key)
+        }))
+        : [];
+      return { id: pk.id, level: pk.level, stats, ability, effects };
     });
     return { level, rows };
   },

@@ -138,7 +138,7 @@ const SETS = [
   } },
   { id: "WarriorSetRune5", name: "火山之怒", cls: 1, bonus: {
     2: { dmg: {"strong":50}, text: "强力攻击伤害 +50%。", note: "1.0.5 SO Stat34=+0.5（旧值 +100% 已过期）" },
-    4: { flag: "set_flame_burn_bonus", text: "烈焰斩施加[灼烧]，对受到[灼烧]影响的敌人造成250%更多伤害。", note: "机制（1.0.5 SO ConditionalDamage BonusDamage=2.5, Multiplicative=true）：灼烧目标 +250% 独立乘区（旧值 +100% 加算已过期）" },
+    4: { abVs: { "w_flame": { status: "burning", bonus: 2.5 } }, flag: "set_flame_burn_bonus", text: "烈焰斩施加[灼烧]，对受到[灼烧]影响的敌人造成250%更多伤害。", note: "1.0.5 SO ConditionalDamage（Ability 65705 烈焰斩 / Status 66328 灼烧 / BonusDamage 2.5 / Multiplicative=true）：命中灼烧目标 ×3.5，已接引擎 abVs（旧值 +100% 加算已过期）" },
     6: { flag: "set_flame_sweep", text: "烈焰斩变为横向挥砍，命中前方所有敌人。", note: "机制：烈焰斩变为横向挥砍，命中前方所有敌人" },
   } },
 ];
@@ -360,7 +360,7 @@ const RUNES = [
   { id: "MonkSetRune4_2", name: "天穹汇聚符文 (II)", type: "set", rarity: 5, cls: 8, setId: "MonkSetRune4",
     stat: {}, ability: [{"id":"m_thunder","levels":4,"everyN":3,"so":"MonkSpecial6"}], levelBase: 0, levelGrow: 0 },
   { id: "MonkSetRune4_3", name: "天穹汇聚符文 (III)", type: "set", rarity: 5, cls: 8, setId: "MonkSetRune4",
-    stat: {}, ability: [{"id":"m_orbs","levels":4,"everyN":3,"so":"MonkSpecial1"}], levelBase: 0, levelGrow: 0 },
+    stat: {"special": {"base":15,"per":1.5}}, ability: [], levelBase: 15, levelGrow: 1.5 },
   { id: "MonkSetRune4_4", name: "天穹汇聚符文 (IV)", type: "set", rarity: 5, cls: 8, setId: "MonkSetRune4",
     stat: {"manaMax": {"base":40,"per":4}}, ability: [], levelBase: 40, levelGrow: 4 },
   { id: "MonkSetRune4_5", name: "天穹汇聚符文 (V)", type: "set", rarity: 5, cls: 8, setId: "MonkSetRune4",
@@ -631,6 +631,24 @@ const RUNES = [
     stat: {"str": {"base":20,"per":3}}, ability: [], levelBase: 20, levelGrow: 3 },
 ];
 
+/* 符文「声明了什么」——把 stat/ability 两栏翻成展示项，不做任何引擎运算。
+   数值口径与 applyRunes 完全一致（base + (lv-1)*per；技能等级走 grantedLevels），
+   所以界面、网页、门禁拿到的是同一份，不会再出现「网页显示两条、桌面显示一条」。
+   kind: "stat" 的 key 与引擎字段同名（vs.* 保留前缀）；kind: "ability" 的 key 是技能 id。 */
+function runeEffects(r, lv) {
+  const out = [];
+  if (!r) return out;
+  const L = Math.max(1, Number(lv) || 1);
+  for (const key in (r.stat || {})) {
+    const g = r.stat[key] || {};
+    out.push({ kind: "stat", key, value: (g.base || 0) + (L - 1) * (g.per || 0) });
+  }
+  for (const a of (r.ability || [])) {
+    if (!a || !a.id) continue;
+    out.push({ kind: "ability", key: a.id, value: grantedLevels(L, a.levels == null ? 2 : a.levels) });
+  }
+  return out;
+}
 /* 把 cfg.runes=[{id, level}] 的单件加成注入 engine.js 的属性对象 s。
    - 属性加成 -> s 的扁平键（cc/cd/as/main 等；vs.* 写入 s.vs）
    - 技能等级授予 -> cfg.skillLevels[id]（engine 的 pctAtLevel 用它缩放倍率）
@@ -691,5 +709,5 @@ function applyRuneSets(cfg, s) {
   return s;
 }
 
-if (typeof window !== "undefined") window.RuneData = { SETS, RUNES, grantedLevels, applyRunes, applyRuneSets };
-else globalThis.RuneData = { SETS, RUNES, grantedLevels, applyRunes, applyRuneSets };
+if (typeof window !== "undefined") window.RuneData = { SETS, RUNES, grantedLevels, runeEffects, applyRunes, applyRuneSets };
+else globalThis.RuneData = { SETS, RUNES, grantedLevels, runeEffects, applyRunes, applyRuneSets };

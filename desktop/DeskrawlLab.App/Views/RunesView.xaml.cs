@@ -43,7 +43,10 @@ public partial class RunesView : UserControl
     {
         "cc", "cd", "as", "hpPct", "armorPct", "magicResistPct", "dodge", "cdr", "dot", "moveSpeed",
         "basic", "strong", "special", "physical", "fire", "cold", "lightning", "poison", "arcane",
-        "healingReceived"
+        "healingReceived",
+        "vs.elite", "vs.vulnerable", "vs.healthy", "vs.injured", "vs.slowed",
+        "vs.immobilized", "vs.bleeding", "vs.poisoned", "vs.burning", "vs.distant",
+        "critDR", "goldFind", "magicFind"
     };
 
     private readonly LabSession _s;
@@ -216,9 +219,29 @@ public partial class RunesView : UserControl
     {
         if (!_delta.TryGetValue(r.Id + "@" + level, out var d)) return "";
         var parts = new List<string>();
+        // 优先按引擎给的「声明项」排版：一枚符文可能同时有属性 + 技能等级，
+        // 甚至两条属性（套装 II 的生命+护甲）。旧实现只遍历 Stats（数值标量），
+        // 于是 vs.*（对象）和零构筑里不存在的键全被丢掉——241 枚里 112 枚少报、37 枚空白。
+        if (d.Effects.Count > 0)
+        {
+            foreach (var e in d.Effects)
+            {
+                if (e.Kind == "ability")
+                {
+                    var nm = _plan.Runes.FirstOrDefault(x => x.Id == r.Id)?.Ability.FirstOrDefault(a => a.Id == e.Key)?.Name ?? e.Key;
+                    parts.Add($"{nm} +{e.Value:0} 级");
+                    continue;
+                }
+                var label = StatNames.TryGetValue(e.Key, out var n) ? n : e.Key;
+                var num = e.Value.ToString(e.Value % 1 == 0 ? "0" : "0.#", CultureInfo.InvariantCulture);
+                parts.Add(label + " +" + num + (PercentKeys.Contains(e.Key) ? "%" : "")
+                    + (e.Applied ? "" : "（未进属性池）"));
+            }
+            return string.Join(" · ", parts);
+        }
         foreach (var kv in d.Stats)
         {
-            var name = StatNames.TryGetValue(kv.Key, out var n) ? n : kv.Key;
+            var name = StatNames.TryGetValue(kv.Key, out var n2) ? n2 : kv.Key;
             var num = kv.Value.ToString(kv.Value % 1 == 0 ? "0" : "0.#", CultureInfo.InvariantCulture);
             parts.Add(name + " +" + num + (PercentKeys.Contains(kv.Key) ? "%" : ""));
         }
@@ -226,7 +249,6 @@ public partial class RunesView : UserControl
             parts.Add($"{a.Name} +{a.Levels} 级");
         return string.Join(" · ", parts);
     }
-
     // ── 右栏：套装进度 ─────────────────────────────────────────────
     private void RenderSets()
     {

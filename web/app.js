@@ -1007,12 +1007,22 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
   function runeDesc(r, lv) {
     if (!r) return '';
     const parts = [];
-    Object.keys(r.stat || {}).forEach(k => {
-      const s = r.stat[k];
-      const v = (s.base || 0) + (s.per || 0) * (lv - 1);
-      parts.push(runeStatLabel(k) + ' ' + v);
-    });
-    (r.ability || []).forEach(a => parts.push(abName(a.id) + ' +' + (a.levels || 0) + '级'));
+    // 数值口径只认 engine/runes.js 的 runeEffects（与 applyRunes 同一套），
+    // 网页与桌面端共用一份，别在这里重算 base+(lv-1)*per。
+    const RD = window.RuneData;
+    const eff = RD && typeof RD.runeEffects === 'function' ? RD.runeEffects(r, lv) : null;
+    if (eff) {
+      eff.forEach(e => {
+        if (e.kind === 'ability') { parts.push(abName(e.key) + ' +' + e.value + '级'); return; }
+        parts.push(runeStatLabel(e.key) + ' ' + (Math.round(e.value * 100) / 100));
+      });
+    } else {
+      Object.keys(r.stat || {}).forEach(k => {
+        const g = r.stat[k];
+        parts.push(runeStatLabel(k) + ' ' + ((g.base || 0) + (g.per || 0) * (lv - 1)));
+      });
+      (r.ability || []).forEach(a => parts.push(abName(a.id) + ' +' + (a.levels || 0) + '级'));
+    }
     if (r.setId) {
       const set = (window.RuneData && window.RuneData.SETS || []).find(x => x.id === r.setId);
       parts.push('套装 ' + (set ? set.name : r.setId));
@@ -1083,7 +1093,22 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
         const active = [2, 4, 6].filter(t => n >= t).join('/');
         return `${set ? set.name : k} ×${n}${active ? '（触发 ' + active + ' 件）' : ''}`;
       });
-      sum.innerHTML = parts.length ? '已装符文套装：' + parts.join('；') + '。每枚符文自带属性均已计入，套装 2/4/6 件效果自动触发。' : '尚未配置符文六槽。套装效果与符文属性都从这里逐槽计算。';
+      // 套装 2/4/6 档逐条列出（含未触发的），因为一个档位可能有多条效果，
+      // 只写一句「已触发 2/4 件」会把「不止一个效果」这件事藏起来。
+      const tierHtml = Object.keys(cnt).map(k => {
+        const set = (RD.SETS || []).find(x => x.id === k);
+        if (!set || !set.bonus) return '';
+        const n = cnt[k];
+        const lines = [2, 4, 6].filter(t => set.bonus[t]).map(t => {
+          const on = n >= t;
+          const txt = legEsc(String(set.bonus[t].text || ''));
+          return '<div class="rune-tier' + (on ? ' on' : '') + '" style="margin:2px 0 0 8px;font-size:var(--fs-caption);opacity:' + (on ? '1' : '.55') + '">' + (on ? '●' : '○') + ' ' + t + ' 件 · ' + txt + '</div>';
+        }).join('');
+        return '<div class="rune-set" style="margin-top:6px"><div style="font-weight:600">' + legEsc(set.name) + ' ' + n + '/6</div>' + lines + '</div>';
+      }).join('');
+      sum.innerHTML = parts.length
+        ? '已装符文套装：' + parts.join('；') + '。每枚符文自带属性均已计入，套装 2/4/6 件效果自动触发。' + tierHtml
+        : '尚未配置符文六槽。套装效果与符文属性都从这里逐槽计算。';
     }
   }
 

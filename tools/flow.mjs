@@ -47,6 +47,9 @@ const STEPS = [
     why: 'SO dump → truth/status-effects.json（护盾/免疫/控制递减）' },
   { id: 'ingest:reduction-sources', stage: 'ingest', cmd: ['node', 'tools/build-reduction-sources.mjs'], writes: true,
     why: 'SO dump → truth/reduction-sources.json（Stat 64/66 全部来源）' },
+  { id: 'ingest:rune-sets', stage: 'ingest', cmd: ['python', 'tools/ingest-rune-sets.py', '--out', 'truth/rune-sets.json'], writes: true,
+    needsDump: true, needsPy: true,
+    why: 'RuneSetData + EquipmentEffects → truth/rune-sets.json（每档到底有几条效果）' },
 
   // ---- L1 → L2：生成物 ----
   { id: 'ingest:loot', stage: 'ingest', cmd: ['node', 'tools/build-loot.mjs'], writes: true,
@@ -91,6 +94,8 @@ const STEPS = [
     why: 'data.js 技能倍率 ↔ truth/ability-pct.json' },
   { id: 'verify:ability-parts', stage: 'verify', cmd: ['node', 'tools/check-ability-parts.mjs', '--check'],
     why: 'data.js 的 parts/cycle/splash ↔ truth/ability-parts.json（多段/多元素/施放次序/溅射）' },
+  { id: 'verify:runes', stage: 'verify', cmd: ['node', 'tools/check-runes.mjs'],
+    why: '符文多效果：每枚符文的声明效果都进 runeDelta，属性键都有中文标签，套装档位对着 truth/rune-sets.json 数' },
   { id: 'verify:coverage', stage: 'verify', group: 'docs', cmd: ['node', 'tools/coverage.mjs', '--check'],
     why: '传奇/天赋参与度台账（G01）：死数据、未接线、未复核的疑似伤害项一律失败' },
   { id: 'verify:ai-doc', stage: 'verify', group: 'docs', cmd: ['node', 'tools/check-ai-doc.mjs'],

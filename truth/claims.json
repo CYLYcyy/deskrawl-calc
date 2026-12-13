@@ -1560,6 +1560,25 @@
         "expect": "0/2|true|true|true|true|true|true|true|true"
       },
       "l1": "computed"
+    },
+    {
+      "id": "S25",
+      "area": "符文",
+      "claim": "符文套装 WarriorSetRune5 4 件的「烈焰斩对灼烧目标 +250%」是条件乘子，已接进引擎；其余多效果档位的数值效果仍只做展示",
+      "ours": "engine.js applySetBonus 支持 b.abVs（与传奇 fx.abVs 同一聚合桶，abilityStatusMult 消费）；runes.js SETS WarriorSetRune5[4] 写 abVs { w_flame: { status:'burning', bonus:2.5 } }",
+      "truth": "RuneSetData WarriorSetRune5 Bonuses[RequiredCount=4].Effects = 5748 EquipmentEffect_AbilityTagApplyStatus（Ability 65705 烈焰斩 → Status 66328 灼烧）+ 5749 EquipmentEffect_ConditionalDamage（Condition 5 / Status 66328 / Ability 65705 / BonusDamage 2.5 / Multiplicative true）",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "note": "同一套装的 2 件档是 Stat34 +0.5（强力攻击 +50%），与 4 件档不冲突；truth/rune-sets.json 记录了 20 套 60 档的每条效果，check-runes.mjs 对着它数。",
+      "site": {
+        "file": "engine/runes.js",
+        "symbol": "SETS / applySetBonus(abVs)"
+      },
+      "probe": {
+        "expr": "(()=>{const mk=(n)=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR),element:'fire',primaryType:'strong',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},equippedSets:n?[{setId:'WarriorSetRune5',count:n}]:[]});const c=(n)=>{const z=E.singleShot(mk(n),'w_flame',{states:{burning:true}}).hz.zones||[];const h=z.find(x=>x.id==='abilityCond');return h?h.mult:1;};return c(4)+'|'+c(0);})()",
+        "expect": "3.5|1"
+      },
+      "l1": "computed"
     }
   ]
 }

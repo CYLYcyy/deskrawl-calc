@@ -1182,6 +1182,22 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
     ct.active === true && ct.ele === 'physical' && ct.total > 0 && /受击|反击/.test(ct.why || ''),
     'total ' + ct.total + ' · why = ' + ct.why);
 }
+/* 第 31 组：符文套装的「技能×状态」条件乘子（WarriorSetRune5 4 件） */
+{
+  const mk = (count) => ({
+    classKey: 'warrior', gear: Object.assign({}, E.BASE_GEAR), element: 'fire', primaryType: 'strong',
+    legendaries: [], runes: [], gems: [], skills: {}, talents: {}, enemy: {},
+    equippedSets: count ? [{ setId: 'WarriorSetRune5', count }] : [],
+  });
+  const z = (n) => E.singleShot(mk(n), 'w_flame', { states: { burning: true } }).hz.zones || [];
+  const cond = (n) => { const h = z(n).find((x) => x.id === 'abilityCond'); return h ? h.mult : 1; };
+  ok('套装 4 件：烈焰斩打灼烧目标 ×3.5（SO ConditionalDamage BonusDamage 2.5）',
+    Math.abs(cond(4) - 3.5) < 1e-9, 'abilityCond ' + cond(4));
+  ok('套装 2 件不触发这条条件乘子（只有 +50% 强力攻击）', cond(2) === 1, 'abilityCond ' + cond(2));
+  ok('同套装的 2 件档仍生效（type 乘区 1.5）',
+    Math.abs((z(2).find((x) => x.id === 'type') || {}).mult - 1.5) < 1e-9, 'type ' + (z(2).find((x) => x.id === 'type') || {}).mult);
+}
+
 /* ---------- 输出 ---------- */
 const fail = P.filter(x => !x.pass);
 P.forEach(x => console.log((x.pass ? '  ok  ' : '  FAIL') + ' ' + x.name + (x.detail ? '  · ' + x.detail : '')));

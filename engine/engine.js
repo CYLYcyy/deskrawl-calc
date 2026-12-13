@@ -358,6 +358,11 @@ window.Engine = (function () {
     const o = (g && g.other) || {};
     s.thorns += Number(o['荆棘']) || 0;
     s.dodge += Number(o['闪避']) || 0;
+    /* 法力下限必须在这里落，不能放在 aggregate 的末尾：符文/天赋是**加**到
+       s.manaMax 上的，若基数是 0、下限在它们之后才夹，一枚 +15 法力的符文会
+       被 Math.max(50, 15) 抹平（241 枚符文里 37 枚「声明了但引擎没算」就是这个）。
+       下限属于基值口径，先夹再让别人加。 */
+    s.manaMax = Math.max(50, s.manaMax || 0);
     return s;
   }
 
@@ -631,7 +636,6 @@ window.Engine = (function () {
     s.weaponDamage = (typeof wdRaw === 'number' && isFinite(wdRaw) && wdRaw > 0)
       ? wdRaw
       : (gear.dps / Math.max(0.2, gear.speed));
-    s.manaMax = Math.max(50, s.manaMax);
     s.electroStacks = cfg.electroStacks != null ? cfg.electroStacks : 0;
     s.paragon = paragonInfo;
     s.minion = minionInfo;
@@ -779,6 +783,9 @@ window.Engine = (function () {
     if (b.stat) for (const k in b.stat) s[k] = (s[k] || 0) + b.stat[k];
     if (b.vs) for (const k in b.vs) s.vs[k] += b.vs[k];
     if (b.ability) for (const k in b.ability) s.ability[k] = (s.ability[k] || 0) + b.ability[k];
+    /* 技能×状态条件乘子：与传奇 fx.abVs 同一套聚合桶（abilityStatusMult 消费），
+       套装档位里的「某技能对某状态加伤」走这里，不再降级成 flag 只做展示。 */
+    if (b.abVs) for (const ab in b.abVs) { const e2 = b.abVs[ab]; (s.abVs[ab] = s.abVs[ab] || []).push({ status: e2.status, bonus: e2.bonus }); }
     if (b.flag) s.flags['set_' + b.flag] = true;
   }
 
