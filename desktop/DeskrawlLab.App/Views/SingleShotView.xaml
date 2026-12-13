@@ -243,6 +243,28 @@
             </StackPanel>
           </Border>
 
+          <Border x:Name="PartsCard" Style="{StaticResource Card}" Margin="0,12,0,0" Visibility="Collapsed">
+            <StackPanel>
+              <TextBlock Text="伤害实例（每一段都是独立结算）" Style="{StaticResource FsBody}" FontWeight="SemiBold" Margin="0,0,0,2"/>
+              <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,0,0,10"
+                         Text="一次施放可能打出多个独立实例（例如烈焰雷电 = 一道闪电 + 一道火焰）。每个实例各自吃元素乘区、各自判暴击、各自 ±10% 浮动与取整，游戏里分开跳字；下面每一行就是一个实例，合计才是这一发。"/>
+              <Grid Margin="0,0,0,4">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="64"/>
+                  <ColumnDefinition Width="76"/>
+                  <ColumnDefinition Width="96"/>
+                  <ColumnDefinition Width="96"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="元素" Style="{StaticResource FsCaption}" Foreground="{StaticResource text-dim}"/>
+                <TextBlock Grid.Column="1" Text="倍率" Style="{StaticResource FsCaption}" Foreground="{StaticResource text-dim}"/>
+                <TextBlock Grid.Column="2" Text="伤害" Style="{StaticResource FsCaption}" Foreground="{StaticResource text-dim}"/>
+                <TextBlock Grid.Column="3" Text="暴击口径" Style="{StaticResource FsCaption}" Foreground="{StaticResource text-dim}"/>
+                <TextBlock Grid.Column="4" Text="占这一发" Style="{StaticResource FsCaption}" Foreground="{StaticResource text-dim}"/>
+              </Grid>
+              <StackPanel x:Name="PartBox"/>
+            </StackPanel>
+          </Border>
           <Border Style="{StaticResource Card}" Margin="0,12,0,0">
             <StackPanel>
               <TextBlock Text="乘区链" Style="{StaticResource FsBody}" FontWeight="SemiBold" Margin="0,0,0,2"/>

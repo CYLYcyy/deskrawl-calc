@@ -640,7 +640,8 @@ const METHODS = {
       stacks: (o.stacks == null || o.stacks === '') ? undefined : Number(o.stacks),
       chi: (o.chi == null || o.chi === '') ? undefined : Number(o.chi),
       near: (o.near == null || o.near === '') ? undefined : Number(o.near),
-      triggers: (o.triggers && typeof o.triggers === 'object') ? o.triggers : undefined
+      triggers: (o.triggers && typeof o.triggers === 'object') ? o.triggers : undefined,
+      critParts: Array.isArray(o.critParts) ? o.critParts : undefined
     });
     const parts = r.hz.parts || [];
     /* hitZones 的 zones 就是第一段的乘区链（z.list），多段技能按段返回 */
@@ -650,7 +651,7 @@ const METHODS = {
       hits: r.hz.hits,
       perHit: r.hz.perHit,
       dot: r.dot ? { total: r.dot.total, dur: r.dot.dur, ticks: r.dot.ticks, ele: r.dot.ele, canCrit: r.dot.canCrit, stacks: r.dot.stacks } : null,
-      triggers: (r.triggers || []).map(t => ({ id: t.id, name: t.name, why: t.why, active: !!t.active, reason: t.reason || '', total: t.total || 0, dur: t.dur, ticks: t.ticks, ele: t.ele })),
+      triggers: (r.triggers || []).map(t => ({ id: t.id, kind: t.kind || 'legendary', name: t.name, why: t.why, active: !!t.active, reason: t.reason || '', total: t.total || 0, dur: t.dur, ticks: t.ticks, ele: t.ele })),
       cc: r.agg.cc,
       cd: r.agg.cd,
       weaponDamage: r.agg.weaponDamage,
@@ -663,7 +664,7 @@ const METHODS = {
       critHit: r.critHit,
       skill: { id: r.ab.id, name: r.ab.name, type: r.ab.type, ele: r.ab.ele, group: (skills.find(s => s.id === skillId) || {}).group },
       zones: zones.map(x => ({ id: x.id, name: x.name, mult: x.mult, note: x.note })),
-      parts: parts.map(x => ({ ele: x.ele, pct: x.pct, value: x.value })),
+      parts: parts.map(x => ({ ele: x.ele, pct: x.pct, value: x.value, crit: x.crit == null ? null : x.crit })),
       panel: {
         primary: r.agg[(D.CLASSES[cfg.classKey] || {}).stat] || 0,
         critChance: r.agg.cc, critDamage: r.agg.cd,

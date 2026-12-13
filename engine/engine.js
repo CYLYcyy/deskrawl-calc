@@ -944,19 +944,21 @@ window.Engine = (function () {
   }
 
   /* 单元素部分的乘区集合 */
-  function zoneSet(agg, ab, ctx, ele, pct) {
+  function zoneSet(agg, ab, ctx, ele, pct, critHit) {
     const s = stateOf(ctx);
     const cc = critChance(agg, ab, ele, ctx);
     const cd = critDamage(agg, ab, ele, ctx);
     const bcrit = brittleCritMult(ctx);
     // 单跳且用户确认了这一发是否暴击 → 按 0/1 结算（脆裂只放大暴击那一下）。
     // 未确认暴击或周期口径 → 用暴击期望，两者绝不混用。
-    // 乘区名必须跟着口径走：已确认 0/1 时还叫"暴击期望"，会让用户误以为这发吃的是平均值。
-    const critName = s.mode === 'instant' && s.critHit === 1 ? '这一发暴击'
-      : s.mode === 'instant' && s.critHit === 0 ? '这一发未暴击' : '暴击期望';
-    const crit = s.critHit === 1
+    // critHit 参数：多段/多元素技能里每一段是**独立伤害实例**，可以各判各的；
+    // 传 undefined 时沿用全局这一发的判定（单段技能与旧调用的行为不变）。
+    const ch = critHit === 0 || critHit === 1 ? critHit : s.critHit;
+    const critName = s.mode === 'instant' && ch === 1 ? '这一发暴击'
+      : s.mode === 'instant' && ch === 0 ? '这一发未暴击' : '暴击期望';
+    const crit = ch === 1
       ? critTotal(cd, agg.critDR)
-      : s.critHit === 0
+      : ch === 0
         ? 1
         : 1 + (cc / 100) * (critTotal(cd, agg.critDR) - 1);
     const attr = 1 + attrOf(agg) / 100;
@@ -975,8 +977,8 @@ window.Engine = (function () {
         { id: 'ability', name: '技能倍率', mult: pct / 100, value: pct / 100, note: (ab.name || '') + ' ' + pct + '%' },
         { id: 'attr', name: '主属性', mult: attr, value: attr, note: '1 + 主属性/100' },
         { id: 'element', name: '元素 + 全伤', mult: eleM, value: eleM, note: agg.eleMultPct ? '最高元素加成 ×(1+' + agg.eleMultPct + '%)（仅当本技能元素即组内最大）后再 1 + 元素伤% + 全伤%' : '加算：1 + 元素伤% + 全伤%' },
-        { id: 'crit', name: critName, mult: crit, value: crit, note: s.mode === 'instant' && s.critHit != null
-          ? (s.critHit === 1 ? '命中瞬间暴击：1 + 暴伤×(1−暴伤减免)' : '命中瞬间未暴击：不乘暴击区')
+        { id: 'crit', name: critName, mult: crit, value: crit, note: s.mode === 'instant' && ch != null
+          ? (ch === 1 ? '命中瞬间暴击：1 + 暴伤×(1−暴伤减免)' : '命中瞬间未暴击：不乘暴击区')
           : '1 + 暴率×暴伤×(1−暴伤减免)｜' + cc.toFixed(1) + '% / ' + cd.toFixed(0) + '%'
             + ((s.brittleStacks || 0) && (s.brittleZone || 'crit') === 'crit' ? '（暴伤含脆裂 +' + (MED.status.brittle.perStackCD * s.brittleStacks).toFixed(0) + '%）' : '') },
         { id: 'vs', name: '条件伤', mult: vs, value: vs, note: '对精英/健康/减速等，内部加算' },
@@ -992,30 +994,46 @@ window.Engine = (function () {
   /* 单次命中期望（含多段与双元素）。
      pctOverride：可选，用于 splash 等"同一技能不同目标吃不同倍率"的场景。 */
   function hitZones(agg, ab, ctx, pctOverride) {
-    // B2: 技能按 cfg.skillLevels 成长（N=10 时等价于原 ab.pct，保持向后兼容）
+    // 每一段都是**独立伤害实例**：独立暴击判定、独立 ±10% 浮动、独立截断、独立跳字。
+    // 真源：AbilityData._managedRefs 可以挂多个 DamageEffect（烈焰雷电 = 闪电 0.65+0.025/级
+    // + 火焰 0.60+0.02/级，两个 DamageEffect 各自 CanCrit/IsDirect）。
+    // 旧字段 extraElement 是它的退化写法，保留兼容。
+    const N = (agg._cfg && agg._cfg.skillLevels && agg._cfg.skillLevels[ab.id]) || 10;
     const pct = pctOverride != null ? pctOverride : pctAtLevel(ab, agg._cfg, ab.id);
-    if (!pct) return { total: 0, hits: 0, zones: [], cc: 0, cd: 0, parts: [] };
-    const wd = wdOf(agg);
-    const parts = [{ ele: ab.ele, pct }];
+    const parts = [];
+    if (pctOverride != null) {
+      // 溅射等「同一技能不同目标吃不同倍率」：只缩放主段（保持旧行为）
+      if (pct) parts.push({ ele: ab.ele, pct: pctOverride });
+    } else if (Array.isArray(ab.parts) && ab.parts.length) {
+      for (const p of ab.parts) parts.push({ ele: p.ele, pct: (p.pct || 0) + (N - 10) * (p.perLevel || 0) });
+    } else if (pct) {
+      parts.push({ ele: ab.ele, pct: pct });
+    }
+    if (!parts.length) return { total: 0, hits: 0, zones: [], cc: 0, cd: 0, parts: [] };
     // 同目标双元素：无条件作为独立一段，各元素乘区分开算、分开跳字。
     // 旧字段 extra 已拆为 extraElement（同目标）与 splash（周围溅射，不吃主目标）。
     if (ab.extraElement) {
       parts.push({ ele: ab.extraElement.ele, pct: pctAtLevel({ pct: ab.extraElement.pct, perLevel: ab.extraElement.perLevel }, agg._cfg, ab.id) });
     }
+    const critParts = Array.isArray(ctx.critParts) ? ctx.critParts : null;
+    const wd = wdOf(agg);
     let per = 0;
     let perRaw = 0;   // 截断前的乘区乘积和：给自洽性门禁做「乘区 = 总量」的精确对拍
     let zones = null;
     const partInfo = [];
-    for (const p of parts) {
-      const z = zoneSet(agg, ab, ctx, p.ele, p.pct);
+    for (let i = 0; i < parts.length; i++) {
+      const p = parts[i];
+      // 逐段暴击：critParts[i] 有明确 0/1 就用它，否则沿用全局这一发的判定（含 null=期望）
+      const pc = critParts && (critParts[i] === 0 || critParts[i] === 1) ? critParts[i] : undefined;
+      const z = zoneSet(agg, ab, ctx, p.ele, p.pct, pc);
       const raw = wd * (p.pct / 100) * z.attr * z.ele * z.crit * z.vs * z.type * z.ab * z.abCond * z.taken * (1 - z.mit);
       /* 取整与保底 1（claims A03，指令级）：DamageEffect.wl 0x4A5F71 是 cvttsd2si
          （截断而非四舍五入），ApplyDamage 之后再保底 max(1,·)。
-         逐段各自取整：双元素是两次独立跳字，游戏里每段都单独截断。 */
+         逐段各自取整：多实例是多次独立跳字，游戏里每段都单独截断。 */
       const v = raw > 0 ? Math.max(1, Math.trunc(raw)) : 0;
       if (!zones) zones = z.list;
       // 每段独立跳字、独立元素乘区：把该段的完整乘区链随段返回，供 UI/CLI 逐段展示
-      partInfo.push({ ele: p.ele, pct: p.pct, value: v, zones: z.list });
+      partInfo.push({ ele: p.ele, pct: p.pct, value: v, crit: pc === undefined ? null : pc, zones: z.list });
       per += v;
       perRaw += raw;
     }
@@ -1731,6 +1749,10 @@ window.Engine = (function () {
       stConf[k] = (o.states && k in o.states) ? (o.states[k] ? 1 : 0) : 1;
     });
     if (o.critHit === 0 || o.critHit === 1) stConf.critHit = o.critHit;
+    // 逐段暴击：多段/多元素技能可以分别确认每一段是否暴击；缺项 = 沿用全局判定
+    const critParts = Array.isArray(o.critParts)
+      ? o.critParts.map(v => (v === 0 || v === 1) ? v : null)
+      : null;
 
     sc.enemy = sc.enemy || {};
     sc.vulnUptime = stConf.vulnerable;
@@ -1775,6 +1797,7 @@ window.Engine = (function () {
       brittleStacks: sc.brittleStacks || 0,
       brittleZone: sc.brittleZone || 'crit'
     };
+    if (critParts) ctx.critParts = critParts;
 
     ctx._state = makeStateView(ctx, {
       mode: 'instant', states: stConf, confirmed: true,
@@ -1782,11 +1805,13 @@ window.Engine = (function () {
     });
     const allOn = STATE_KEYS.every(k => stConf[k] === 1);
     const critUnset = !(o.critHit === 0 || o.critHit === 1);
+    const partsAllSet = critParts != null && critParts.every(v => v === 0 || v === 1);
     return {
       agg: agg, ctx: ctx, stacks: stacks, states: stConf,
       critHit: critUnset ? null : o.critHit,
+      critParts: critParts,
       chi: chi, near: near,
-      untouched: allOn && critUnset,
+      untouched: allOn && critUnset && !partsAllSet,
       statesOn: STATE_KEYS.filter(k => stConf[k] === 1)
     };
   }
@@ -1814,11 +1839,26 @@ window.Engine = (function () {
     //   { DamageType 1(火), CanCrit false, BaseDamage 0, SourceHitFraction 0.75 }
     // 即「每 1 秒取源命中的 75%」，与官方文案「每秒造成该次暴击伤害的 75%」一致。
     cinderheart: {
+      kind: 'legendary',
       name: '烬心束带 · 烈焰斩地火',
       leg: 'cinderheart', skill: 'w_flame', needs: 'crit',
       why: '烈焰斩暴击时点燃地面（1.2.0：60% 几率），3 秒内每秒造成该次暴击伤害的 75%',
       dur: 3, ticks: 3, ele: 'fire',
       total: hz => hz.total * 0.75 * 3
+    },
+    /* 爆燃（SorcererTalent15，Capstone60）：改变伤害结构的**天赋**触发通道。
+       真源：TalentEffect_OnKillTriggerEffect 66505，Source=1(AbilityHit，不是击杀；
+       类名/内部名 "Burning Enemy Kill Explode" 是历史命名)，RequiredVictimStatus 66328 Burn，
+       Chance 0.35，Radius 2.5，TriggeredEffects 一个 DamageEffect：
+       AttackScaling 9.0 + 0.1/级、DamageType 1 火、CanCrit true、IsDirect true。
+       触发伤害是独立实例：不吃技能专属/类型/条件乘子，暴击按期望（几率本身不折算）。 */
+    detonate: {
+      kind: 'talent', flag: 'detonate',
+      name: '爆燃 · 烈焰爆炸',
+      needs: 'status', status: 'burning', chance: 0.35,
+      why: '技能命中处于灼烧状态的敌人时 35% 引发烈焰爆炸：半径 2.5 内 900% 武器伤害（火，可暴击）',
+      dur: 0, ticks: 1, ele: 'fire',
+      total: (hz, prep) => hitZones(prep.agg, { id: 't_detonate', name: '爆燃', ele: 'fire', pct: 900, tags: [] }, prep.ctx).perHit
     }
   };
 
@@ -1826,18 +1866,32 @@ window.Engine = (function () {
     const out = [];
     const want = (opts && opts.triggers) || {};
     const legs = (cfg && Array.isArray(cfg.legendaries)) ? cfg.legendaries : [];
+    const flags = (prep.agg && prep.agg.flags) || {};
     for (const id in TRIGGERS) {
       const t = TRIGGERS[id];
-      if (legs.indexOf(t.leg) < 0) continue;
-      if (ab.id !== t.skill) continue;
-      const critOk = prep.critHit === 1;
-      const fired = want[id] === 1 && critOk;
+      /* 候选来源：装备（必须真穿了、技能对得上）或天赋（点出该节点即可，不绑技能） */
+      if (t.kind === 'talent') {
+        if (!flags[t.flag]) continue;
+      } else {
+        if (legs.indexOf(t.leg) < 0) continue;
+        if (ab.id !== t.skill) continue;
+      }
+      let condOk = true;
+      let condReason = '';
+      if (t.needs === 'crit') {
+        condOk = prep.critHit === 1;
+        condReason = prep.critHit == null ? '这次暴击与否还没确认' : (!condOk ? '这次没有暴击，触发不了' : '');
+      } else if (t.needs === 'status') {
+        condOk = stateWeight(t.status, prep.ctx) === 1;
+        condReason = condOk ? '' : '目标没有「' + (t.status === 'burning' ? '灼烧' : t.status) + '」状态，触发不了';
+      }
+      const fired = want[id] === 1 && condOk;
       out.push({
-        id: id, name: t.name, why: t.why,
+        id: id, name: t.name, why: t.why, kind: t.kind || 'legendary',
         active: fired,
-        reason: fired ? '' : (prep.critHit == null ? '这次暴击与否还没确认' : (!critOk ? '这次没有暴击，触发不了' : '你还没确认这一次触发了')),
+        reason: fired ? '' : (condReason || '你还没确认这一次触发了'),
         dur: t.dur, ticks: t.ticks, ele: t.ele,
-        total: fired ? t.total(hz) : 0
+        total: fired ? t.total(hz, prep) : 0
       });
     }
     return out;
@@ -1943,7 +1997,9 @@ window.Engine = (function () {
           total: hz.total, hits: hz.hits, perHit: hz.perHit,
           dot: dt ? dt.total : 0, dotDur: dt ? dt.dur : 0,
           trigger: tg.reduce((a, x) => a + x.total, 0),
-          pct: (hz.parts && hz.parts.length) ? hz.parts[0].pct : 0
+          pct: (hz.parts && hz.parts.length) ? hz.parts[0].pct : 0,
+          instances: (hz.parts || []).length,
+          parts: (hz.parts || []).map(p => ({ ele: p.ele, pct: p.pct, value: p.value, crit: p.crit }))
         });
       });
     });

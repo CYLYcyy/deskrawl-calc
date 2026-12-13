@@ -19,6 +19,9 @@ public sealed class LabSession
     public string EnemyId { get; set; } = "boss";
     public Dictionary<string, bool> States { get; } = new();
     public int? CritHit { get; set; }
+    /// <summary>多实例技能的逐段暴击：技能 id → 每段 -1 跟随全局 / 1 暴击 / 0 未暴击。
+    /// 与 web 的 state.partCrit 同形；空数组等于「整发同判」。</summary>
+    public Dictionary<string, int[]> PartCrit { get; } = new();
     public double? Stacks { get; set; }
     public int BrittleStacks { get; set; }
     /// <summary>「这一次触发了什么」：传奇 id → 0/1。概率型增益必须由用户确认，绝不乘覆盖率。</summary>
@@ -91,6 +94,8 @@ public sealed class LabSession
     {
         var p = ToParams();
         p["skillId"] = skillId;
+        if (PartCrit.TryGetValue(skillId, out var pc) && pc != null && pc.Length > 0)
+            p["critParts"] = pc.Select(v => (object)v).ToArray();
         var el = await Core.CallAsync("calc", p);
         return Json.To<CalcResultDto>(el) ?? new CalcResultDto();
     }

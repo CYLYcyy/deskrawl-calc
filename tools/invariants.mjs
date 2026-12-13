@@ -1039,6 +1039,41 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   ok('终斩印戒：只作用于裂血连击，别的技能不吃', other.mult === 1, 'mult = ' + other.mult);
 }
 
+/* ---------- 28. 同次施放多个独立伤害实例 + 改变伤害结构的天赋（爆燃） ----------
+   真源：SorcererBasicAttack4 65689 的 _managedRefs 挂两个 DamageEffect（闪电 0.65+0.025/级、
+   火 0.60+0.02/级），各自 CanCrit/IsDirect；不是「主段 + 附加段」。爆燃 SorcererTalent15 →
+   66505 TalentEffect_OnKillTriggerEffect 但 TriggerSource=AbilityHit（dump.cs:388358），
+   命中灼烧目标 35% 引发 900%+0.1/级 火伤爆炸，是这一发之外的独立实例。 */
+{
+  const sorc = (t) => Object.assign(base(), {
+    classKey: 'sorcerer', element: 'lightning', primaryType: 'intelligence',
+    skills: { basic: 's_flamelight', strong: D.CLASSES.sorcerer.strongs[0].id, special1: D.CLASSES.sorcerer.specials[0].id, special2: D.CLASSES.sorcerer.specials[1].id },
+    gear: Object.assign({}, E.BASE_GEAR), gearBuild: null, talents: t || {}, runes: [], legendaries: []
+  });
+  const plain = E.singleShot(sorc({}), 's_flamelight', { states: {} });
+  const parts = plain.hz.parts || [];
+  ok('烈焰雷电：一发里是两个伤害实例，不是一段加附加', parts.length === 2, '实例数 ' + parts.length);
+  ok('烈焰雷电：两段倍率各自按技能等级成长（10 级 87.5 闪电 + 78 火焰）',
+    parts.length === 2 && Math.abs(parts[0].pct - 87.5) < 1e-9 && Math.abs(parts[1].pct - 78) < 1e-9,
+    parts.map((x) => x.ele + ' ' + x.pct + '%').join(' / '));
+  const ab = E.singleShot(sorc({}), 's_flamelight', { states: {}, critParts: [1, 0] });
+  const ba = E.singleShot(sorc({}), 's_flamelight', { states: {}, critParts: [0, 1] });
+  ok('烈焰雷电：逐段暴击独立（[1,0] 与 [0,1] 的总伤不同）', ab.hz.total !== ba.hz.total,
+    '闪电暴击 ' + ab.hz.total + ' vs 火焰暴击 ' + ba.hz.total);
+  const crit = (ab.hz.parts || []).map((x) => x.crit).join(',');
+  ok('烈焰雷电：parts 回传每段自己的暴击口径（不是整发一个开关）', crit === '1,0', 'crit = ' + crit);
+  const det = (t, st) => E.singleShot(sorc(t), 's_flamelight', { states: st, triggers: { detonate: 1 } });
+  const on = det({ detonate: 1 }, { burning: 1 });
+  const off = det({ detonate: 1 }, { burning: 0 });
+  const none = det({}, { burning: 1 });
+  const act = (r) => (r.triggers || []).some((x) => x.id === 'detonate' && x.active);
+  ok('爆燃：命中灼烧目标且点了天赋时出现并生效', act(on), 'triggers = ' + JSON.stringify((on.triggers || []).map((x) => x.id + ':' + x.active)));
+  ok('爆燃：目标没有灼烧时不生效', !act(off), 'reason = ' + ((off.triggers || [])[0] || {}).reason);
+  ok('爆燃：没点天赋时连候选都不出现', (none.triggers || []).length === 0, '候选数 ' + (none.triggers || []).length);
+  ok('爆燃：触发伤害单列，绝不并入这一发', act(on) && on.hz.total === E.singleShot(sorc({ detonate: 1 }), 's_flamelight', { states: { burning: 1 } }).hz.total,
+    '这一发 ' + on.hz.total + ' · 爆炸 ' + (((on.triggers || [])[0] || {}).total));
+}
+
 /* ---------- 输出 ---------- */
 const fail = P.filter(x => !x.pass);
 P.forEach(x => console.log((x.pass ? '  ok  ' : '  FAIL') + ' ' + x.name + (x.detail ? '  · ' + x.detail : '')));

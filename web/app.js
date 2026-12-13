@@ -145,6 +145,7 @@
     reckoningStacks: 0,   // 清算锤叠层数（1.0.4 真源，暴击触发动态层，用户录入）
     singleMask: 1023,     // 单跳状态确认位掩码（默认全开=上限参照），bit 顺序 = HIT_STATE_IDS
     singleCrit: -1,       // 单跳暴击判定：-1=期望 0=这发未暴击 1=这发暴击
+    partCrit: {},         // 多实例技能的逐段暴击判定：{ [skillId]: [ -1|0|1, ... ] }，-1=跟随全局
     singleSkill: '',      // 单跳看哪个技能（空 = 用第一个可用技能）
     singleStacks: null,   // 单跳静电层数覆盖（null = 自动推算）
     chi: 0,               // 单跳真气层数（无尽流之器：每层 +2.2 平伤）
@@ -190,7 +191,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
 
   const PERSIST_KEYS = ['classKey', 'element', 'primaryType', 'gear', 'gearBuild', 'skills', 'talents', 'setId', 'setCount', 'runeSlots',
     'legendaries', 'minionId', 'minionLevel', 'minionReins', 'minionGearBuild', 'minionSynergy',
-    'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'singleMask', 'singleCrit', 'singleSkill', 'singleStacks', 'chi', 'near', 'scopeMode', 'triggers',
+    'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'singleMask', 'singleCrit', 'partCrit', 'singleSkill', 'singleStacks', 'chi', 'near', 'scopeMode', 'triggers',
     'buffs', 'gems', 'enemy', 'encounter', 'diff', 'duration', 'gcd', 'preset', 'slot'];
 
   function snapshot() { return Store.normalize(Object.assign({}, state, { preset: state._preset })); }
@@ -3087,6 +3088,20 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       scheduleDraft();
       safeRun('触发勾选', renderDamageSingle);
     });
+    /* 多实例逐段暴击：粒度由引擎给的 parts 决定，所以同样用事件委托。 */
+    const pw = $('#dmParts');
+    if (pw) pw.addEventListener('change', ev => {
+      const el = ev.target;
+      if (!el || !el.dataset || el.dataset.partcrit == null) return;
+      const idx = parseInt(el.dataset.partcrit, 10);
+      const sid = dmSkillId();
+      const v = parseInt(el.value, 10);
+      state.partCrit = state.partCrit || {};
+      const arr = (state.partCrit[sid] = state.partCrit[sid] || []);
+      arr[idx] = (v === 0 || v === 1) ? v : -1;
+      scheduleDraft();
+      safeRun('逐段暴击', renderDamageSingle);
+    });
   }
 
   function renderDamage() {
@@ -3222,6 +3237,32 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     });
   }
 
+  /* 多实例技能：这一发由几个独立伤害实例组成。每段各自算元素乘区、暴击、
+     ±10% 浮动与取整，最后相加；所以必须逐段列出，不能只给一个合计数。 */
+  function renderParts(hz, skillId) {
+    const box = $('#dmParts'); if (!box) return;
+    const parts = (hz && hz.parts) || [];
+    if (parts.length <= 1) { box.innerHTML = ''; return; }
+    const total = Math.max(1, hz.total);
+    const raw = (state.partCrit && state.partCrit[skillId]) || [];
+    const critOpt = v => v === 1 ? '暴击' : v === 0 ? '未暴击' : '跟随全局';
+    let html = '<div class="note" style="font-size:var(--fs-caption);line-height:1.7;margin:6px 0 8px">'
+      + '这一发由 <b>' + parts.length + '</b> 个<b>独立伤害实例</b>组成：每段各自结算元素乘区、暴击、±10% 浮动与取整，再相加成上面的合计。'
+      + '逐段可单独指定暴击；不指定就跟随上面的整发判定。</div>';
+    html += '<table class="cmptable"><thead><tr><th>#</th><th>元素</th><th>倍率</th><th>伤害</th><th>暴击口径</th><th>占这一发</th></tr></thead><tbody>';
+    parts.forEach((p, i) => {
+      const v = raw[i] == null ? -1 : raw[i];
+      const sel = [-1, 1, 0].map(k => '<option value="' + k + '"' + (k === v ? ' selected' : '') + '>' + critOpt(k) + '</option>').join('');
+      html += '<tr><td class="num">' + (i + 1) + '</td>'
+        + '<td>' + (ELE_LABEL[p.ele] || p.ele || '—') + '</td>'
+        + '<td class="num">' + (Math.round(p.pct * 10) / 10) + '%</td>'
+        + '<td class="num gold">' + fmt(p.value) + '</td>'
+        + '<td><select class="selmini" data-partcrit="' + i + '">' + sel + '</select></td>'
+        + '<td class="num">' + (p.value / total * 100).toFixed(0) + '%</td></tr>';
+    });
+    box.innerHTML = html + '</tbody></table>';
+  }
+
   function renderDamageSingle() {
     const c = cfg();
     const skillId = dmSkillId();
@@ -3232,7 +3273,14 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       stacks: state.singleStacks == null ? undefined : state.singleStacks,
       chi: state.chi || 0,
       near: state.near || 0,
-      triggers: state.triggers || {}
+      triggers: state.triggers || {},
+      /* 多实例技能（如烈焰雷电：一段闪电一段火焰）逐段指定暴击。
+         -1 表示「跟随上面的整发判定」，引擎会退回到全局 critHit。 */
+      critParts: (function () {
+        const raw = (state.partCrit && state.partCrit[skillId]) || null;
+        if (!raw || !raw.length) return undefined;
+        return raw.map(v => (v === 0 || v === 1) ? v : -1);
+      })()
     };
     let r;
     try {
@@ -3248,7 +3296,8 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const conf = $('#dmConf');
     if (conf) {
       const on = HIT_STATE_IDS.filter(k => stConf[k]).map(k => HIT_STATE_LABEL[k]);
-      const critTxt = state.singleCrit === 1 ? '这发暴击' : state.singleCrit === 0 ? '这发未暴击' : '暴击按期望';
+      const multi = !!(r.hz && r.hz.parts && r.hz.parts.length > 1);
+      const critTxt = (state.singleCrit === 1 ? '这发暴击' : state.singleCrit === 0 ? '这发未暴击' : '暴击按期望') + (multi ? '（多实例，逐段可在下方单独指定）' : '');
       if (untouched) {
         conf.className = 'dmconf';
         conf.innerHTML = `<span class="tag">上限参照</span>当前 ${on.length} 项状态<b>全开</b>（${on.join('、')}）、${critTxt} —— 这是理论上限，<b>不是实战值</b>。取消不成立的勾选，数字立刻按你确认的状态重算。`;
@@ -3262,6 +3311,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const box = $('#dmMeta');
     if (box) box.innerHTML = fieldHtml([
       ['技能', ab.name], ['命中段数', hz.hits + ' 段'],
+      ...(hz.parts && hz.parts.length > 1 ? [['伤害实例', hz.parts.length + ' 个（各自独立结算）']] : []),
       ['等效倍率', ((hz.total / Math.max(1, agg.weaponDamage)) * 100).toFixed(0) + '%'],
       ['静电层数', stacks + ' 层'], ['结构口径', '相乘（已定论）'],
       ['确认状态', hitStateNames()],
@@ -3269,7 +3319,9 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       ...(r.dot && r.dot.total > 0
         ? [['附带持续伤害', fmt(r.dot.total) + '（' + r.dot.dur + ' 秒内 ' + r.dot.ticks + ' 跳，不并入这一发）']]
         : []),
-      ...(r.triggers || []).filter(t => t.active).map(t => [t.name, fmt(t.total) + '（' + t.dur + ' 秒内 ' + t.ticks + ' 跳，触发型额外伤害，不并入这一发）'])
+      ...(r.triggers || []).filter(t => t.active).map(t => [t.name, fmt(t.total) + (t.kind === 'talent' && !(t.dur > 0)
+        ? '（一次性爆炸，按暴击期望，不并入这一发）'
+        : '（' + t.dur + ' 秒内 ' + t.ticks + ' 跳，触发型额外伤害，不并入这一发）')])
     ]);
     renderBounds();
     /* 「这一次触发了什么」：只在真有这件传奇、技能也对得上时才出现整块，
@@ -3283,6 +3335,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
           + (list.some(t => !t.active && t.reason) ? `<div class="note" style="grid-column:1/-1;font-size:var(--fs-caption)">${list.filter(t => !t.active && t.reason).map(t => t.reason).join('；')}</div>` : '');
       }
     }
+    renderParts(hz, skillId);
     renderZones(null, { zones: hz, box: '#dmZoneTable', hint: '#dmZoneHint', note: '#dmNote', mode: 'single' });
     const note = $('#dmNote');
     if (note) note.innerHTML =

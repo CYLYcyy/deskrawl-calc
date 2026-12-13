@@ -3,7 +3,7 @@
 > 这份文件由 `node tools/reconcile.mjs --write` 生成，**不要手改**。
 > 真相源是 `truth/claims.json`；改判定请改那个 JSON 再重跑。
 
-最后核对：2026-12-13　|　共 83 条：✅ 一致 83　⚠️ 冲突 0　❌ 缺口 0　❔ 未验证 0
+最后核对：2026-12-13　|　共 85 条：✅ 一致 85　⚠️ 冲突 0　❌ 缺口 0　❔ 未验证 0
 
 **证据等级**：官方 > 逆向 SO 直出 > 社区数据库 > 推断 > 未验证。标「推断」的数字可能对，但不要对外当结论。
 
@@ -35,7 +35,7 @@
 | S01 | 技能 | 闪电风暴 10 级 = 217% | engine/data.js CLASSES.sorcerer.strongs s_storm.pct | s_storm.pct = 217 | 用户 2026-11-30 技能面板实测 217%（旧仓库 2026-11-21 记录为 218%，面板四舍五入口径差） | 官方 | ✅ | ✓ | 217 |
 | S02 | 技能 | 闪电风暴的元素伤与全伤同池加算，没有「元素×全伤」特例（与其它闪电技能同一口径） | engine/engine.js simulate() 的闪电风暴特例 | hitZones 走统一元素乘区；实测 ele+100%/all+100% → 总伤 ×1.500（加算），与电弧完全一致 | 逆向 docs/04 §6.2.2 元素乘区（Stat 65 全伤与 23-28 元素同池加算） | 推断 | ✅ | ✓ | 1.500 / 1.500 |
 | S03 | 技能 | 44 个技能的倍率来自真源 | tools/ability-pct.mjs KNOWN | data.js 每个技能的 pct（主段每段倍率） | AbilityData → 该能力自己的 _managedRefs 里的 DamageEffect.AttackScaling；(Base + 9 × PerLevel) × 100，43 条全部一致（<1%） | 逆向SO | ✅ | ✓ | 132 |
-| S04 | 技能 | 法师四模态普攻 10 级倍率（火球 / 冰片 / 电击 / 烈焰闪电） | truth/ability-pct.json SorcererBasicAttack | data.js 法师普攻 102 / 170 / 92 / 88 | AbilityData 自己的 _managedRefs → DamageEffect：SorcererBasicAttack1 102%、Attack2 170%、Attack3 92.5%、Attack4 87.5 火 + 78 雷 | 逆向SO | ✅ | ✓ | fireball:102,ice:170,electro:92,flamelight:88 |
+| S04 | 技能 | 法师四模态普攻 10 级倍率（火球 / 冰片 / 电击 / 烈焰雷电） | truth/ability-pct.json SorcererBasicAttack | data.js 法师普攻 102 / 170 / 92 / 87.5（烈焰雷电另带 parts：闪电 87.5 + 火焰 78） | AbilityData 自己的 _managedRefs → DamageEffect：SorcererBasicAttack1 102%、Attack2 170%、Attack3 92.5%、Attack4 两个 DamageEffect = 87.5 闪电 + 78 火焰（0.65+9×0.025 与 0.60+9×0.02） | 逆向SO | ✅ | ✓ | fireball:102,ice:170,electro:92,flamelight:87.5 |
 | S05 | 技能 | 多段命中的每一段独立吃乘区，AOE 按目标数放大但总伤害不随目标数放大（风暴） | engine/engine.js resolveHits() + hitZones() | hitZones 按 hits 分摊；风暴 3 下随机分布 | 用户 2026-11-30 实测裁定风暴总伤害不随目标数放大 | 官方 | ✅ | ✓ | 3 |
 | G01 | 知识库覆盖 | 传奇 75 件的参与度 | engine/data.js LEGENDARIES[].fx + tools/coverage.mjs（FX_KEYS / TALENT_KEYS / WIRING） | 台账已机器化并进 CI：tools/coverage.mjs 每次重跑按 LEGENDARIES[].fx 与 FX_KEYS 白名单分类（参与计算 / 文案级 / 死数据，条数看命令输出），文案级逐条在 WIRING 表判「会不会影响伤害」并写清卡点；天赋节点同表检查「影响伤害却未接线」。终斩印戒已接入（特定技能×状态条件乘子，见 S20），文案里的旧 id 64251/64857 作废。 | truth/claims.json 与 truth/unresolved.json(G-15) 之外，判据全在 tools/coverage.mjs 的 FX_KEYS / TALENT_KEYS 白名单与 WIRING 表；node tools/coverage.mjs --check 是门禁入口（flow verify 已注册 verify:coverage）。 | 逆向SO | ✅ | ✓ | 0 |
 | G02 | 知识库覆盖 | 符文 241 枚 / 套装 20 套 | engine/runes.js RUNES / SETS | runes.js 全量建模，套装由六槽统计 2/4/6 触发 | 逆向 SO 计数一致 | 逆向SO | ✅ | ✓ | 241 / 20 |
@@ -94,6 +94,8 @@
 | S18 | 面板 | 角色页「攻击力」是展示评分，不是 C×Σ 拟合：攻击力 = (trunc(武器白字 Stat20) + Stat3 平伤) × 主属性 × 攻速 × (1+Stat4×Stat5) × (1+ΣW1) × (1+ΣW2) × (1+ΣW3)，三组权重各自独立连乘且权重≠1 | truth/mechanics.json panel_score 组 | 引擎不实现面板评分——它是同装束下的上界评分（把对健康/对受伤/对精英/对减速等互斥条件同时计入），与 DamageEffect.wl 的单跳链无共享代码。公式与 21 条权重定义在 truth/mechanics.json 的 panel_score 组 | 宿主 EquipmentUI（dump.cs:407885）→ gzw RVA 0x5CC1B0 写三个标签：0xC0=DPSLabel(攻击力, gzx 0x5CCB20)、0xC8=ToughnessLabel(坚韧 = trunc(Stat7 × gzz 0x5CD040))、0xD0=RecoveryLabel；权重表由 .cctor RVA 0x5CE640 建三张 ValueTuple<StatType,double>[]：qcs 8 条(65:1.0, 23–28:0.4, 62:0.25)、qct 10 条(29:0.35, 30:0.2, 32:0.25, 58:0.5, 31:0.25, 43:0.15, 45/46/63/40:0.25)、qcu 3 条(33:0.5, 34:0.25, 61:0.25)；gzy 0x5CCF30 算 1+Σw·stat；主属性因子 Player$$fwk 0x556BC0（1+主属性/100，主属性按职业取 Stat0/1/2）、攻速因子 Player$$fwo 0x556D40（武器速度 Stat21 ×(1+Stat6/100)，≤0 时速度取 1）；每个 stat 取值前过 bj$$baf 0x4B8290（StatCap 截断）；白字 cvttsd2si 截断、暴击段按 float 算完再转 double | 逆向SO | ✅ |  |  |
 | S19 | 属性 | 「最高元素加成」的组内最大只在五种元素伤（火焰/冰霜/闪电/毒素/奥术）里取，物理不参与，因此物理伤害永远不被 poh×(1+bonus) | engine/engine.js eleMultOf 的 ELE_MULT_KEYS | engine/engine.js 的 eleMultOf 用 ELE_MULT_KEYS（D.ELEMENTS 去掉 physical）找组内最大；元素是 physical 的技能不会吃到该乘子 | 2026-12-13 三张 Lv70 面板（同一角色、棱彩之心在手、CDR 24.6%/经验 181.3% 三张一致）：①无元素宝石，物理 25% 是唯一伤害类型 → 面板物理仍 25%，攻击力 3113；②加一颗冰霜宝石 25% → 冰霜显示 31.3% = ×1.25；③摘下棱彩之心 → 冰霜回到 25%。若物理计入组内最大，①的物理应为 31.25%、攻击力应为 3184（实测 3113） | 实测 | ✅ | ✓ | true |
 | S20 | 传奇 | 终斩印戒（LegendaryRing9，_pathid 5440）的能力是「裂血连击（WarriorHeavyAttack4）命中已带 Bleeding 的目标时这一发伤害 ×3.5」——条件性、只作用于该技能 | engine/engine.js abVs / abilityStatusMult / zoneSet 的 abCond；engine/data.js finalverdict | engine/data.js finalverdict 的 fx.abVs = { w_rend: { status: 'bleeding', bonus: 2.5 } }；engine/engine.js 的 abVs 通道经 abilityStatusMult 得到 abCond 乘区（id abilityCond），只在目标带该状态且技能匹配时出现，命中链路在截断前乘入。w_rend 显示名改为官方译名「裂血连击」。 | ItemData.json:10723 LegendaryRing9 pathid 5440 → EquipmentEffects.json:2252 效果 5251 LegendaryRing9_Damage（_class EquipmentEffect_AbilityStatusDamage，Ability 65708 = AbilityData.json:30046 WarriorHeavyAttack4 裂血连击，Status 66326 = StatusEffectData.json:3171 Bleeding，DamageBonus 2.5）→ ApplyStatusEffectEffect$$wl RVA 0x4A4740：读 Player.poe 字典值 2.5，ucomiss 判 0 跳过，addss 1.0 得 3.5，再 mulss 命中上下文伤害乘子 [r15+0x8C]。注册端 EquipmentEffect_AbilityStatusDamage$$cdz 0x77F7A0 把 [+0x28] DamageBonus 累加进 Player+0x320。文案里的 64251 / 64857 是上一代导出的 pathID，1.0.5 全 dump 不存在（64251 唯一命中是 RuneData.json:21044 的 ObscuredFloat.hiddenValue 巧合）。 | 逆向SO | ✅ | ✓ | true |
+| S21 | 技能 | 一个技能可由多个独立伤害实例组成：烈焰雷电 = 闪电段 + 火焰段，每段独立结算 | engine/engine.js hitZones | engine.js hitZones 支持 ab.parts[]：每段独立 zoneSet（元素乘区/暴击/±10% 浮动/取整），total = 各段之和 × hits；singleShot 的 critParts 可逐段指定暴击 | AbilityData SorcererBasicAttack4（pathid 65689）的 _managedRefs 挂两个 DamageEffect：AttackScaling 0.65+0.025/级、DamageType 3（闪电）与 0.60+0.02/级、DamageType 1（火焰），两者 CanCrit=true、IsDirect=true、SourceHitFraction=0；本地化 abilities_zh.json:235 名称「烈焰雷电」、:236 描述同时造成火焰与闪电 | 逆向SO | ✅ | ✓ | 2\|true\|87.5,78 |
+| S22 | 天赋 | 天赋可以改变伤害结构：法师专精「爆燃」命中灼烧目标 35% 引发独立火焰爆炸 | engine/engine.js TRIGGERS.detonate | engine.js TRIGGERS.detonate（kind=talent，flag=detonate）：条件 status=burning、chance 0.35、独立 hitZones 900% 火伤、可暴击；不并入这一发、不折算概率 | TalentData SorcererTalent15（lv60 max1 Capstone60，本地化「爆燃」）→ 效果 66505 _class TalentEffect_OnKillTriggerEffect，TriggerSource=1(AbilityHit)、RequiredVictimStatus=66328 Burn、Chance=0.35、Radius=2.5、TriggeredEffects 一个 DamageEffect（AttackScaling 9.0+0.1/级、DamageType 1 火、CanCrit=true、IsDirect=true）；枚举 dump.cs:388357 Kill=0 / :388358 AbilityHit=1 | 逆向SO | ✅ | ✓ | true\|false\|false |
 
 ## 逐条说明（只列有话说得清的）
 
@@ -109,7 +111,7 @@
 - **D04**（DoT）：HunterPoison 66367：每跳 1.0 倍武器伤害、持续 6 秒、每 2 秒一跳（共 3 跳 = 300%），Chance 0.20+0.01/级、Stacks 1/2/3。
 - **S02**（技能）：audit-truth 曾报告 engine.js 里的闪电风暴特例相乘（该报告锚定 commit 915b329）。当前版本的单跳路径已无此分支，探针 1.500 证明两者同口径；若将来在周期路径里加特例，这条会先红。
 - **S03**（技能）：真源表落库 truth/ability-pct.json，逐条比对跑 ability-pct.mjs --check。第一次取数用「全局 hash 注册表 + 深度展开效果图」，读到了别的技能共享的默认效果（英勇打击被读成 340%），已废弃；必须只读能力自己的引用表。
-- **S04**（技能）：三方社区数据（afkmeta 105/175/95/80+90、grindnstrat 98/117/92/63+63、deskrawl.tools -/115/70/60+60）全部与之有出入，以 SO 直出为准。烈焰闪电是两个 DamageEffect（火 87.5 + 雷 78），我们记主段 88 并把第二段并入 hits。
+- **S04**（技能）：三方社区数据（afkmeta 105/175/95/80+90、grindnstrat 98/117/92/63+63、deskrawl.tools -/115/70/60+60）全部与之有出入，以 SO 直出为准。烈焰雷电是两个独立伤害实例（不是「主段 + 附加」）：各自元素乘区、暴击、浮动、取整，见 S21。旧记「主段 88、第二段并入 hits」已废。
 - **G01**（知识库覆盖）：门禁守的是「有没有东西被静默漏掉」，不是「数值对不对」。WIRING 表是人工复核记录的唯一可写入口；新增文案级传奇若被文案关键词判为疑似影响伤害，必须在 WIRING 里写清卡点，否则 CI 红。
 - **E03**（敌方）：关键是基数：旧值 9.9M 把秘境的 40,000 当成了世界首领基数（低估 3.73×）。Enemy._name 全是空串，身份只能靠 Abilities 的 pathID 反查 AbilityData 名字（这是唯一可靠的指认方式）。真源表落 truth/enemies.json（76 条，含 hpBase/damageBase/abilities）。
 - **M01**（桌面端）：闭环证据：desktop/DeskrawlLab.App/Views/RunesView.xaml.cs 的 StatLine 只做排版，数值来自 RuneDeltaDto；`TalentView` 的边际收益同样是「改一点再算一次」的差值，不是公式。
@@ -138,6 +140,8 @@
 - **S18**（面板）：坚韧/恢复的宿主同为 gzw 但未做面板逐位复核：Lv34 武僧面板 661 与按「生命 628 × gzz(护甲169/魔抗217/闪避5%)」算出的 735.9 不符，说明这两栏的基数另有来源（或面板快照不同），本条只定论攻击力栏
 - **S19**（属性）：三张面板同时反向验证了 §2.3.5 的权重表：S2/S1、S2/S3、S1/S3 三个比值与公式预测偏差 ≤0.04%，且三张各自反解出同一武器白字 506.1
 - **S20**（传奇）：条件乘子只挂在指定技能上，且要求目标处于指定状态；stateWeight 由周期的状态覆盖率折算，与单跳「状态全开=上限」口径一致
+- **S21**（技能）：旧实现把第二段当 extraElement 追加、两段共用同一暴击开关，与「两个独立 DamageEffect」不符。10 级值 87.5 / 78；旧 data.js 写 88/80（火段把 perLevel 按 10 级外推算错）。
+- **S22**（天赋）：类名/内部名 Burning Enemy Kill Explode 是历史命名，TriggerSource=AbilityHit 说明实际是「命中时」。同类 OnKillTriggerEffect 仅 4 条：66505 爆燃（AbilityHit）、66509 电流传导 / 66706 嗜血 / 66715 弦月收割（Kill）。
 
 ## 这份表怎么用
 

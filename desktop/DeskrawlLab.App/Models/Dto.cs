@@ -105,6 +105,9 @@ public sealed class PartDto
     public string Ele { get; set; } = "";
     public double Pct { get; set; }
     public double Value { get; set; }
+    /* 这一段的暴击判定：null = 期望，1 = 这一发暴击，0 = 未暴击。
+       多段/多元素技能里每一段是独立伤害实例，可以各判各的。 */
+    public int? Crit { get; set; }
 }
 
 public sealed class PanelDto
@@ -147,6 +150,8 @@ public sealed class CalcResultDto
 public sealed class TriggerDto
 {
     public string Id { get; set; } = "";
+    /* legendary = 装备触发；talent = 天赋节点触发（如爆燃） */
+    public string Kind { get; set; } = "legendary";
     public string Name { get; set; } = "";
     public string Why { get; set; } = "";
     public bool Active { get; set; }

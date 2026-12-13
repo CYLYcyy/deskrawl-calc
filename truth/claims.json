@@ -449,24 +449,23 @@
     {
       "id": "S04",
       "area": "技能",
-      "claim": "法师四模态普攻 10 级倍率（火球 / 冰片 / 电击 / 烈焰闪电）",
-      "ours": "data.js 法师普攻 102 / 170 / 92 / 88",
-      "truth": "AbilityData 自己的 _managedRefs → DamageEffect：SorcererBasicAttack1 102%、Attack2 170%、Attack3 92.5%、Attack4 87.5 火 + 78 雷",
+      "claim": "法师四模态普攻 10 级倍率（火球 / 冰片 / 电击 / 烈焰雷电）",
+      "ours": "data.js 法师普攻 102 / 170 / 92 / 87.5（烈焰雷电另带 parts：闪电 87.5 + 火焰 78）",
+      "truth": "AbilityData 自己的 _managedRefs → DamageEffect：SorcererBasicAttack1 102%、Attack2 170%、Attack3 92.5%、Attack4 两个 DamageEffect = 87.5 闪电 + 78 火焰（0.65+9×0.025 与 0.60+9×0.02）",
       "grade": "逆向SO",
       "status": "aligned",
-      "note": "三方社区数据（afkmeta 105/175/95/80+90、grindnstrat 98/117/92/63+63、deskrawl.tools -/115/70/60+60）全部与之有出入，以 SO 直出为准。烈焰闪电是两个 DamageEffect（火 87.5 + 雷 78），我们记主段 88 并把第二段并入 hits。",
+      "note": "三方社区数据（afkmeta 105/175/95/80+90、grindnstrat 98/117/92/63+63、deskrawl.tools -/115/70/60+60）全部与之有出入，以 SO 直出为准。烈焰雷电是两个独立伤害实例（不是「主段 + 附加」）：各自元素乘区、暴击、浮动、取整，见 S21。旧记「主段 88、第二段并入 hits」已废。",
       "site": {
         "file": "truth/ability-pct.json",
         "symbol": "SorcererBasicAttack"
       },
       "probe": {
         "expr": "D.CLASSES.sorcerer.basics.map(b=>b.id.replace('s_','')+':'+b.pct).join(',')",
-        "expect": "fireball:102,ice:170,electro:92,flamelight:88"
+        "expect": "fireball:102,ice:170,electro:92,flamelight:87.5"
       },
       "l1": "computed"
     },
-    {
-      "id": "S05",
+    {      "id": "S05",
       "area": "技能",
       "claim": "多段命中的每一段独立吃乘区，AOE 按目标数放大但总伤害不随目标数放大（风暴）",
       "ours": "hitZones 按 hits 分摊；风暴 3 下随机分布",
@@ -1485,5 +1484,43 @@
         "note": "裂血连击打流血目标 ×3.5；目标不流血或无戒指均为 1"
       }
     }
-  ]
+,
+    {
+      "id": "S21",
+      "area": "技能",
+      "claim": "一个技能可由多个独立伤害实例组成：烈焰雷电 = 闪电段 + 火焰段，每段独立结算",
+      "ours": "engine.js hitZones 支持 ab.parts[]：每段独立 zoneSet（元素乘区/暴击/±10% 浮动/取整），total = 各段之和 × hits；singleShot 的 critParts 可逐段指定暴击",
+      "truth": "AbilityData SorcererBasicAttack4（pathid 65689）的 _managedRefs 挂两个 DamageEffect：AttackScaling 0.65+0.025/级、DamageType 3（闪电）与 0.60+0.02/级、DamageType 1（火焰），两者 CanCrit=true、IsDirect=true、SourceHitFraction=0；本地化 abilities_zh.json:235 名称「烈焰雷电」、:236 描述同时造成火焰与闪电",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "note": "旧实现把第二段当 extraElement 追加、两段共用同一暴击开关，与「两个独立 DamageEffect」不符。10 级值 87.5 / 78；旧 data.js 写 88/80（火段把 perLevel 按 10 级外推算错）。",
+      "site": {
+        "file": "engine/engine.js",
+        "symbol": "hitZones"
+      },
+      "probe": {
+        "expr": "(()=>{const mk=()=>({classKey:'sorcerer',gear:Object.assign({},E.BASE_GEAR),element:'lightning',primaryType:'intelligence',legendaries:[],skills:{},talents:{},enemy:{}});const a=E.singleShot(mk(),'s_flamelight',{states:{},critParts:[1,0]});const b=E.singleShot(mk(),'s_flamelight',{states:{},critParts:[0,1]});return (a.hz.parts||[]).length+'|'+(a.hz.total!==b.hz.total)+'|'+a.hz.parts.map(p=>p.pct).join(',')})()",
+        "expect": "2|true|87.5,78"
+      },
+      "l1": "computed"
+    },
+    {
+      "id": "S22",
+      "area": "天赋",
+      "claim": "天赋可以改变伤害结构：法师专精「爆燃」命中灼烧目标 35% 引发独立火焰爆炸",
+      "ours": "engine.js TRIGGERS.detonate（kind=talent，flag=detonate）：条件 status=burning、chance 0.35、独立 hitZones 900% 火伤、可暴击；不并入这一发、不折算概率",
+      "truth": "TalentData SorcererTalent15（lv60 max1 Capstone60，本地化「爆燃」）→ 效果 66505 _class TalentEffect_OnKillTriggerEffect，TriggerSource=1(AbilityHit)、RequiredVictimStatus=66328 Burn、Chance=0.35、Radius=2.5、TriggeredEffects 一个 DamageEffect（AttackScaling 9.0+0.1/级、DamageType 1 火、CanCrit=true、IsDirect=true）；枚举 dump.cs:388357 Kill=0 / :388358 AbilityHit=1",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "note": "类名/内部名 Burning Enemy Kill Explode 是历史命名，TriggerSource=AbilityHit 说明实际是「命中时」。同类 OnKillTriggerEffect 仅 4 条：66505 爆燃（AbilityHit）、66509 电流传导 / 66706 嗜血 / 66715 弦月收割（Kill）。",
+      "site": {
+        "file": "engine/engine.js",
+        "symbol": "TRIGGERS.detonate"
+      },
+      "probe": {
+        "expr": "(()=>{const mk=(t)=>({classKey:'sorcerer',gear:Object.assign({},E.BASE_GEAR),element:'lightning',primaryType:'intelligence',legendaries:[],skills:{},talents:t,enemy:{}});const f=(r)=>(r.triggers||[]).some(t=>t.id==='detonate'&&t.active);const on=E.singleShot(mk({detonate:1}),'s_flamelight',{states:{burning:1},triggers:{detonate:1}});const off=E.singleShot(mk({detonate:1}),'s_flamelight',{states:{burning:0},triggers:{detonate:1}});const no=E.singleShot(mk({}),'s_flamelight',{states:{burning:1},triggers:{detonate:1}});return f(on)+'|'+f(off)+'|'+f(no)})()",
+        "expect": "true|false|false"
+      },
+      "l1": "computed"
+    }  ]
 }

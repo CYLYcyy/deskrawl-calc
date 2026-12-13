@@ -155,7 +155,9 @@ window.DESKRAWL_DATA = (function () {
       { id: 's_fireball', name: '火球术', ele: 'fire', pct: 102, perLevel: 3.0, mana: 9, tags: ['aoe'], text: '小范围爆炸。' },
       { id: 's_ice', name: '寒冰碎片', ele: 'cold', pct: 170, perLevel: 5.0, mana: 9, tags: ['single'], text: '单发最高基础倍率。' },
       { id: 's_electro', name: '电弧', ele: 'lightning', pct: 92, perLevel: 2.5, mana: 9, tags: ['aoe'], text: '扇形命中前方全部敌人。' },
-      { id: 's_flamelight', name: '烈焰闪电', ele: 'lightning', pct: 88, perLevel: 2.5, extraElement: { ele: 'fire', pct: 80 }, mana: 9, tags: ['single'], text: '同一目标同时造成 88% 闪电 + 80% 火焰，各自元素乘区独立结算、分开跳字（用户 2026-11-30 裁定）。' }
+      { id: 's_flamelight', name: '烈焰雷电', ele: 'lightning', pct: 87.5, perLevel: 2.5, mana: 9, tags: ['single'],
+        parts: [{ ele: 'lightning', pct: 87.5, perLevel: 2.5 }, { ele: 'fire', pct: 78, perLevel: 2.0 }],
+        text: '一次施放两个独立伤害实例：闪电 87.5% + 火焰 78%（各吃自己的元素乘区、各自暴击/浮动/截断/跳字）。真源 SorcererBasicAttack4 挂两个 DamageEffect（0.65+0.025/级 雷、0.60+0.02/级 火）。' }
     ],
     strongs: [
       { id: 's_breath', name: '烈焰吐息', ele: 'fire', pct: 234, perLevel: 6.0, mana: 65, cd: 1.5, dot: { pct: 240, dur: 4, ele: 'fire', canCrit: false, st: 'burn', so: 'Burn 66328' }, tags: ['aoe'], text: '直线火焰并点燃（真源 Burn：0.3 倍/跳、TickRate 0.5、4 秒共 8 跳 = 240%，不暴击）。' },
@@ -368,7 +370,7 @@ window.DESKRAWL_DATA = (function () {
     ]),
     T(60, [
       t('exposure', '奥术暴露', 1, '每 4 次强力攻击施易伤，对易伤 +150%', { flag: 'arcane_exposure' }),
-      t('combustion', '燃烧爆炸', 1, '燃烧死亡爆炸 300%', { flag: 'combustion' }),
+      t('detonate', '爆燃', 1, '技能命中灼烧目标时 35% 引发烈焰爆炸：半径 2.5、900% 武器伤害（火，可暴击）', { flag: 'detonate' }),
       t('shatter', '碎冰', 1, '对冻结目标 +50% 暴击率、+250% 暴伤', { flag: 'shatter' }),
       t('stormconduit', '风暴导管', 1, '电弧/烈焰闪电 30% 概率触发闪电风暴', { flag: 'storm_conduit' })
     ])

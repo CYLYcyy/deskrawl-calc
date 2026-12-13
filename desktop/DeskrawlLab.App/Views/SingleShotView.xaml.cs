@@ -527,17 +527,94 @@ public partial class SingleShotView : UserControl
         ConfText.Text = r.Untouched
             ? $"当前 {r.StatesOn.Count} 项状态全开，暴击按期望 —— 这是理论上限，不是实战值。取消不成立的勾选，数字立刻按你确认的状态重算。"
             : $"按你勾选的 {r.StatesOn.Count} 项成立生效，其余一律按 0 计；暴击：{CritText(r.CritHit)}，不摊覆盖率。";
-        MetaHits.Text = $"命中 {r.Hits} 段";
+        var inst = (r.Parts ?? new List<PartDto>()).Count;
+        MetaHits.Text = inst > 1 ? $"命中 {r.Hits} 段 · {inst} 个伤害实例" : $"命中 {r.Hits} 段";
         MetaPct.Text = r.WeaponDamage > 0 ? $"等效 {r.Total / Math.Max(1, r.WeaponDamage) * 100:0}% 武器伤害" : "";
         MetaStacks.Text = $"静电 {r.Stacks:0} 层";
         MetaDot.Text = r.Dot != null && r.Dot.Total > 0
             ? $"另有持续 {Fmt(r.Dot.Total)}（{r.Dot.Dur:0} 秒内 {r.Dot.Ticks} 跳，不并入这一发）"
             : "";
+        RenderParts(r);
         RenderTriggers(r);
 
         ZoneList.ItemsSource = r.Zones;
         RenderPanel(r.Panel);
     }
+
+    /* 「伤害实例」：一次施放里每一段独立结算的伤害。只画引擎给的 parts，这里不算任何数。 */
+    private void RenderParts(CalcResultDto r)
+    {
+        var list = r.Parts ?? new List<PartDto>();
+        PartBox.Children.Clear();
+        PartsCard.Visibility = list.Count <= 1 ? Visibility.Collapsed : Visibility.Visible;
+        if (list.Count <= 1) return;
+
+        double sum = list.Sum(p => p.Value);
+        for (var idx = 0; idx < list.Count; idx++)
+        {
+            var p = list[idx];
+            var g = new Grid { Margin = new Thickness(0, 3, 0, 3) };
+            for (int i = 0; i < 4; i++) g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(i switch { 0 => 64, 1 => 76, 2 => 96, _ => 96 }) });
+            g.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+
+            var ele = new TextBlock { Text = EleLabel(p.Ele), Style = Res.Style("FsSmall") };
+            Grid.SetColumn(ele, 0); g.Children.Add(ele);
+
+            var pct = new TextBlock { Text = p.Pct.ToString("0.##", CultureInfo.InvariantCulture) + "%", Style = Res.Style("FsSmall"), Foreground = Res.Brush("text-muted") };
+            Grid.SetColumn(pct, 1); g.Children.Add(pct);
+
+            var val = new TextBlock { Text = Fmt(p.Value), Style = Res.Style("FsSmall"), Foreground = Res.Brush("accent"), FontFamily = new System.Windows.Media.FontFamily("Consolas, Microsoft YaHei UI") };
+            Grid.SetColumn(val, 2); g.Children.Add(val);
+
+            // 逐段暴击：跟随全局 / 暴击 / 未暴击。选择写回会话，重算由引擎做。
+            var crit = new ComboBox { Width = 92, HorizontalAlignment = HorizontalAlignment.Left };
+            crit.ItemsSource = new[] { "跟随全局", "暴击", "未暴击" };
+            _s.PartCrit.TryGetValue(_skillId, out var cur);
+            var curVal = cur != null && idx < cur.Length ? cur[idx] : -1;
+            crit.SelectedIndex = curVal == 1 ? 1 : curVal == 0 ? 2 : 0;
+            var i2 = idx;
+            crit.SelectionChanged += (_, _) =>
+            {
+                if (!_s.PartCrit.TryGetValue(_skillId, out var arr) || arr.Length < list.Count)
+                {
+                    arr = new int[list.Count];
+                    for (var k = 0; k < arr.Length; k++) arr[k] = -1;
+                    _s.PartCrit[_skillId] = arr;
+                }
+                arr[i2] = crit.SelectedIndex == 1 ? 1 : crit.SelectedIndex == 2 ? 0 : -1;
+                Recalc();
+            };
+            Grid.SetColumn(crit, 3); g.Children.Add(crit);
+
+            var share = new TextBlock
+            {
+                Text = sum > 0 ? (p.Value / sum * 100).ToString("0.0", CultureInfo.InvariantCulture) + "%" : "—",
+                Style = Res.Style("FsSmall"),
+                Foreground = Res.Brush("text-muted")
+            };
+            Grid.SetColumn(share, 4); g.Children.Add(share);
+
+            PartBox.Children.Add(g);
+        }
+    }
+
+    private static string EleLabel(string? ele) => ele switch
+    {
+        "physical" => "物理",
+        "fire" => "火焰",
+        "cold" => "冰霜",
+        "lightning" => "闪电",
+        "poison" => "剧毒",
+        "arcane" => "奥术",
+        _ => ele ?? "—"
+    };
+
+    private static string CritLabel(int? crit) => crit switch
+    {
+        1 => "暴击",
+        0 => "未暴击",
+        _ => "期望"
+    };
 
     /* 「这一次触发了什么」：候选由引擎给（只含真穿了、技能也对得上的），
        这里只负责画勾选框并把用户的选择写回会话。绝不在这里算任何数。 */
@@ -550,9 +627,14 @@ public partial class SingleShotView : UserControl
 
         foreach (var t in list)
         {
+            var extra = t.Active
+                ? (t.Kind == "talent" && t.Dur <= 0
+                    ? $"　+{Fmt(t.Total)}（一次性爆炸，按暴击期望）"
+                    : $"　+{Fmt(t.Total)}（{t.Dur:0} 秒内 {t.Ticks} 跳）")
+                : "";
             var cb = new CheckBox
             {
-                Content = t.Name + (t.Active ? $"　+{Fmt(t.Total)}（{t.Dur:0} 秒内 {t.Ticks} 跳）" : ""),
+                Content = t.Name + extra,
                 IsChecked = _s.Triggers.TryGetValue(t.Id, out var v) ? v == 1 : false,
                 Margin = new Thickness(0, 2, 0, 0),
                 ToolTip = t.Why
