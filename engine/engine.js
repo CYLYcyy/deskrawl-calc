@@ -591,10 +591,12 @@ window.Engine = (function () {
     if (s.flags.shatter) { s.cc += 50 * (cfg._freezeUptime || 0.2); s.cd += 250 * (cfg._freezeUptime || 0.2); }
     if (s.flags.mirror_steps) s.physical += 60 * (cfg._dodgeUptime || 0.15);
     if (s.flags.ghost_chain) s.basic += 33;
-    if (s.flags.storm_conduit) s.ability['s_storm'] = (s.ability['s_storm'] || 0) + 50;
+    /* 风暴导体/双重射击是**结构型**天赋（多触发一次、多施放一次），不是数值加成：
+       旧实现把风暴导体写成 s_storm 技能专属 +50、双重射击写成普通伤 +35，等于凭空加点。
+       现在由 data.js 的 GENERATED:talent-structure 块（truth/talent-structure.json 投影）驱动，
+       在 _singleTriggers 里作为「这一次触发了什么」的候选出现。 */
     if (s.flags.gathered_force) s.strong += 80;
     if (s.flags.chi_expenditure) s.strong += 45;
-    if (s.flags.double_tap) s.basic += 35;
     if (s.flags.phantom_plus) { s.as += 0; }
     if (s.flags.rimebound) s.ability['s_frostbeam'] = (s.ability['s_frostbeam'] || 0) + 120;
     if (s.flags.exposing_traps) { s.ability['h_trap'] = (s.ability['h_trap'] || 0) + 300; s.ability['h_arctrap'] = (s.ability['h_arctrap'] || 0) + 300; }
@@ -944,7 +946,7 @@ window.Engine = (function () {
   }
 
   /* 单元素部分的乘区集合 */
-  function zoneSet(agg, ab, ctx, ele, pct, critHit) {
+  function zoneSet(agg, ab, ctx, ele, pct, critHit, seqMult) {
     const s = stateOf(ctx);
     const cc = critChance(agg, ab, ele, ctx);
     const cd = critDamage(agg, ab, ele, ctx);
@@ -970,8 +972,9 @@ window.Engine = (function () {
     const abCond = abilityStatusMult(agg, ab, ctx);
     const taken = takenMultiplier(agg, ele, ctx);
     const mit = mitigation(agg, ele, ctx);
+    const seq = seqMult || 1;
     return {
-      cc, cd, crit, attr, ele: eleM, vs, type, ab: abm, abCond, aoe: 1, taken, mit,
+      cc, cd, crit, attr, ele: eleM, vs, type, ab: abm, abCond, aoe: 1, taken, mit, seq,
       list: [
         { id: 'base', name: '基础武器伤害', mult: agg.weaponDamageMult || 1, value: wdOf(agg), note: '武器伤害 + 平伤' + (agg._reckoning ? ' ×清算' + Math.pow(1 + agg._reckoning.per, agg._reckoning.stacks).toFixed(2) : '') },
         { id: 'ability', name: '技能倍率', mult: pct / 100, value: pct / 100, note: (ab.name || '') + ' ' + pct + '%' },
@@ -984,6 +987,7 @@ window.Engine = (function () {
         { id: 'vs', name: '条件伤', mult: vs, value: vs, note: '对精英/健康/减速等，内部加算' },
         { id: 'type', name: '类型伤', mult: type, value: type, note: '普通/强力/特殊' },
         { id: 'abilityMod', name: '技能专属加成', mult: abm, value: abm, note: '只作用于该技能' },
+        ...(seq !== 1 ? [{ id: 'talentSeq', name: '天赋施放次序', mult: seq, value: seq, note: '每第 N 次施放那一发（CastSequenceDamage）' }] : []),
         ...(abCond !== 1 ? [{ id: 'abilityCond', name: '技能×状态条件伤', mult: abCond, value: abCond, note: (ab.name || '') + ' 打带「' + agg.abVs[ab.id].map((e) => e.status).join('/') + '」的目标' }] : []),
         { id: 'taken', name: '目标受伤增加', mult: taken, value: taken, note: '易伤 30% + 静电（仅闪电）' },
         { id: 'mitigation', name: '护甲/魔抗', mult: 1 - mit, value: 1 - mit, note: '1 − R/(R+50×等级)' }
@@ -998,6 +1002,17 @@ window.Engine = (function () {
     const c = ab && ab.cycle;
     if (!c || !c.every || !castIndex) return null;
     return (castIndex % c.every === 0) ? c : null;
+  }
+
+  /* 连环劲（TalentEffect_CastSequenceDamage，MonkTalent12）：每第 N 次施放那一发 +bonusPct% 直伤。
+     事实来自 truth/talent-structure.json（SO 只给 castsRequired=3 / bonusPct=100 / directOnly，
+     没绑具体技能；data.js 文案与游戏内描述是「每 3 次基础攻击」，引擎按基础攻击结算）。
+     这条走乘区链（talentSeq），不是额外实例。 */
+  function talentSeqMult(agg, ab, castIndex) {
+    const st = D.TALENT_STRUCT && D.TALENT_STRUCT.chain_force;
+    if (!st || !castIndex || !(agg.flags && agg.flags.chain_force)) return 1;
+    if (st.directOnly && ab.type !== 'basic') return 1;
+    return castIndex % st.castsRequired === 0 ? 1 + st.bonusPct / 100 : 1;
   }
 
   /* 单次命中期望（含多段与双元素）。
@@ -1039,6 +1054,7 @@ window.Engine = (function () {
       parts.push({ ele: ab.extraElement.ele, pct: pctAtLevel({ pct: ab.extraElement.pct, perLevel: ab.extraElement.perLevel }, agg._cfg, ab.id) });
     }
     const critParts = Array.isArray(ctx.critParts) ? ctx.critParts : null;
+    const seqMult = talentSeqMult(agg, ab, castIndex);
     const wd = wdOf(agg);
     let per = 0;
     let perRaw = 0;   // 截断前的乘区乘积和：给自洽性门禁做「乘区 = 总量」的精确对拍
@@ -1048,8 +1064,8 @@ window.Engine = (function () {
       const p = parts[i];
       // 逐段暴击：critParts[i] 有明确 0/1 就用它，否则沿用全局这一发的判定（含 null=期望）
       const pc = critParts && (critParts[i] === 0 || critParts[i] === 1) ? critParts[i] : undefined;
-      const z = zoneSet(agg, ab, ctx, p.ele, p.pct, pc);
-      const raw = wd * (p.pct / 100) * z.attr * z.ele * z.crit * z.vs * z.type * z.ab * z.abCond * z.taken * (1 - z.mit);
+      const z = zoneSet(agg, ab, ctx, p.ele, p.pct, pc, seqMult);
+      const raw = wd * (p.pct / 100) * z.attr * z.ele * z.crit * z.vs * z.type * z.ab * z.abCond * z.taken * (1 - z.mit) * z.seq;
       /* 取整与保底 1（claims A03，指令级）：DamageEffect.wl 0x4A5F71 是 cvttsd2si
          （截断而非四舍五入），ApplyDamage 之后再保底 max(1,·)。
          逐段各自取整：多实例是多次独立跳字，游戏里每段都单独截断。 */
@@ -1895,6 +1911,64 @@ window.Engine = (function () {
     }
   };
 
+
+  /* 结构型天赋的触发候选：事实来自 data.js 的 TALENT_STRUCT（truth/talent-structure.json 投影），
+     不在这里写死数值或概率。只有点出该节点、且技能/状态对得上才出现（同 TRIGGERS 三条铁律）。 */
+  function _findSkillById(id) {
+    for (const k in CLASSES) { const ab = _singleFind(CLASSES[k], id); if (ab) return ab; }
+    return null;
+  }
+
+  function _structTriggers(ab, hz, prep, opts) {
+    const out = [];
+    const ST = D.TALENT_STRUCT || {};
+    const want = (opts && opts.triggers) || {};
+    const flags = (prep.agg && prep.agg.flags) || {};
+    const push = (id, name, why, ele, condOk, condReason, total) => {
+      const fired = want[id] === 1 && condOk;
+      out.push({ id: id, name: name, why: why, kind: 'talent', active: fired,
+        reason: fired ? '' : (condReason || '你还没确认这一次触发了'),
+        dur: 0, ticks: 1, ele: ele, total: fired ? total() : 0 });
+    };
+    const st = ST.double_tap;
+    if (st && flags.double_tap) {
+      const ok = ab.type === 'basic';
+      push('double_tap', st.name + ' · 再施放一次',
+        '基础攻击命中后 ' + Math.round(st.chance * 100) + '% 几率立刻再打一次（同倍率、独立掷骰与暴击）',
+        ab.ele, ok, ok ? '' : '只有基础攻击能触发', () => hz.perHit);
+    }
+    const th = ST.thundering;
+    if (th && flags.thundering) {
+      const stk = (prep.ctx && prep.ctx.electroStacks) || 0;
+      const hasStk = stk >= (th.stacks || 1);
+      const critOk = !th.critsOnly || prep.critHit === 1;
+      const shf = (th.parts && th.parts[0] && th.parts[0].shf) || 0;
+      const ok = hasStk && critOk;
+      push('thundering', th.name + ' · 静电转闪电',
+        '暴击时 ' + Math.round(th.chance * 100) + '% 消耗 ' + (th.stacksConsumed || 1) + ' 层静电，造成该次命中伤害 ×' + shf + ' 的闪电伤害（本身不可暴击）',
+        'lightning', ok,
+        !hasStk ? '静电层数不足（至少要 ' + (th.stacks || 1) + ' 层）' : (!critOk ? '这次没有暴击，触发不了' : ''),
+        () => hz.perHit * shf);
+    }
+    const sc = ST.storm_conduit;
+    if (sc && flags.storm_conduit) {
+      const ok = (sc.abilities || []).indexOf(ab.id) >= 0;
+      const trig = _findSkillById(sc.triggerSkill);
+      const why = '电弧/烈焰闪电命中时 ' + Math.round(sc.chance * 100) + '% 触发一次闪电风暴（' + (trig ? trig.name : sc.triggerSkill) + '，独立结算）';
+      push('storm_conduit', sc.name + ' · 闪电风暴', why, trig ? trig.ele : 'lightning', ok,
+        ok ? '' : '只有电弧/烈焰闪电能触发', () => (trig ? hitZones(prep.agg, trig, prep.ctx).perHit : 0));
+    }
+    const ct = ST.counter;
+    if (ct && flags.counter) {
+      const p = (ct.parts && ct.parts[0]) || { pct: 0, ele: 'physical' };
+      const abC = { id: 't_counter', name: ct.name, ele: p.ele, pct: p.pct, tags: [] };
+      push('counter', ct.name + ' · 反击',
+        '每受击 ' + ct.hitInterval + ' 次反击一次 ' + p.pct + '% ' + p.ele + ' 伤害（半径 2，可暴击）',
+        p.ele, true, '', () => hitZones(prep.agg, abC, prep.ctx).perHit);
+    }
+    return out;
+  }
+
   function _singleTriggers(cfg, ab, hz, prep, opts) {
     const out = [];
     const want = (opts && opts.triggers) || {};
@@ -1927,7 +2001,8 @@ window.Engine = (function () {
         total: fired ? t.total(hz, prep) : 0
       });
     }
-    return out;
+    // 结构型天赋（多打一次/按状态引爆/受击反击）与装备触发同一条通道，界面不需要区分来源
+    return out.concat(_structTriggers(ab, hz, prep, opts));
   }
 
   function _singleDot(agg, ab, ctx) {

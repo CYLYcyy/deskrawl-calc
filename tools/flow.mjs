@@ -55,6 +55,8 @@ const STEPS = [
 
   { id: 'build:mechanics', stage: 'build', cmd: ['node', 'tools/build-mechanics.mjs'], writes: true,
     why: 'truth/mechanics.json → engine/data.js 生成块（机制标量唯一可编辑源，取代手抄副本）' },
+  { id: 'build:talent-structure', stage: 'build', cmd: ['node', 'tools/build-talent-structure.mjs'], writes: true,
+    why: 'truth/talent-structure.json + tools/talent-map.mjs → data.js 生成块（结构型天赋的唯一可编辑源）' },
   { id: 'build:kb', stage: 'build', cmd: ['node', 'tools/build-kb.mjs'], writes: true,
     why: 'engine/data.js → knowledge/（md + kb.json + kb-data.js）' },
   { id: 'build:standalone', stage: 'build', cmd: ['node', 'tools/build-standalone.mjs'], writes: true,
@@ -81,6 +83,8 @@ const STEPS = [
     why: '01 散文 ↔ truth/mechanics.json 一致（data.js 标量已由 build-mechanics 投影，本步只守手册层）' },
   { id: 'verify:mechanics', stage: 'verify', cmd: ['node', 'tools/build-mechanics.mjs', '--check'],
     why: 'data.js 机制投影块 == truth/mechanics.json（含 caps 5 项，消灭双写与漏挂盲区）' },
+  { id: 'verify:talent-structure', stage: 'verify', cmd: ['node', 'tools/check-talent-structure.mjs'],
+    why: '每条结构型天赋都有去向（已接/等价实现/未接写清缺口），data.js 结构块与 truth 一致' },
   { id: 'verify:handbook', stage: 'verify', group: 'docs', cmd: ['node', 'tools/check-handbook.mjs'],
     why: '手册口径防复发 + 文档身份断言' },
   { id: 'verify:ability-pct', stage: 'verify', cmd: ['node', 'tools/ability-pct.mjs', '--check'],

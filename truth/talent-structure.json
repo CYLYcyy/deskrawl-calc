@@ -1,0 +1,639 @@
+{
+ "meta": {
+  "generatedBy": "tools/ingest-talent-structure.py",
+  "source": "TalentData.json + TalentEffects.json（1.0.5 SO dump）",
+  "count": 23,
+  "effectCounts": {
+   "TalentEffect_AbilityExecute": 1,
+   "TalentEffect_AbilityTriggerAbility": 3,
+   "TalentEffect_CastSequenceDamage": 2,
+   "TalentEffect_ConditionalBonusDamage": 7,
+   "TalentEffect_ConditionalCritDamage": 1,
+   "TalentEffect_HitsTakenTriggerEffect": 4,
+   "TalentEffect_OnKillTriggerEffect": 4,
+   "TalentEffect_RemainingManaDamage": 1,
+   "TalentEffect_StatusStackTriggerEffect": 5,
+   "TalentEffect_TriggerAbilityTwice": 1
+  },
+  "note": "pct/perLevel/bonusPct 已乘 100；on=触发时机；parts=触发出来的伤害实例；shf>0 表示按本次命中伤害的倍数结算"
+ },
+ "talents": [
+  {
+   "so": "HunterTalent18",
+   "name": "双重射击",
+   "class": "hunter",
+   "level": 30,
+   "maxPoints": 1,
+   "exclusiveGroup": "Capstone30",
+   "isLockedInDemo": false,
+   "effects": [
+    {
+     "pathid": 66466,
+     "soName": "Basic Ability Trigger Twice",
+     "class": "TalentEffect_TriggerAbilityTwice",
+     "on": "repeatCast",
+     "chance": 0.35,
+     "tag": 0,
+     "delay": 0.1
+    }
+   ]
+  },
+  {
+   "so": "HunterTalent44",
+   "name": "弱点打击",
+   "class": "hunter",
+   "level": 30,
+   "maxPoints": 1,
+   "exclusiveGroup": "Capstone30",
+   "isLockedInDemo": false,
+   "effects": [
+    {
+     "pathid": 66490,
+     "soName": "Physical Damage On Vulnerable",
+     "class": "TalentEffect_ConditionalBonusDamage",
+     "on": "conditional",
+     "status": "Vulnerable",
+     "tag": 7,
+     "bonusPct": 240.0
+    }
+   ]
+  },
+  {
+   "so": "HunterTalent39",
+   "name": "奥术侵蚀",
+   "class": "hunter",
+   "level": 60,
+   "maxPoints": 1,
+   "exclusiveGroup": "Capstone60",
+   "isLockedInDemo": false,
+   "effects": [
+    {
+     "pathid": 66460,
+     "soName": "Arcane Corrosion Detonation 2 Stacks",
+     "class": "TalentEffect_StatusStackTriggerEffect",
+     "on": "statusStacks",
+     "status": "ArcaneCorrosion",
+     "stacks": 2,
+     "chance": 1.0,
+     "applyChance": 0.0,
+     "stacksConsumed": 0,
+     "tag": 9999,
+     "ability": "HunterBasicAttack2",
+     "parts": [
+      {
+       "pct": 700.0,
+       "perLevel": 0.0,
+       "ele": "arcane",
+       "crit": true,
+       "direct": true,
+       "shf": 0.0
+      }
+     ]
+    },
+    {
+     "pathid": 66461,
+     "soName": "Arcane Corrosion Detonation",
+     "class": "TalentEffect_StatusStackTriggerEffect",
+     "on": "statusStacks",
+     "status": "ArcaneCorrosion",
+     "stacks": 1,
+     "chance": 1.0,
+     "applyChance": 0.0,
+     "stacksConsumed": 0,
+     "tag": 9999,
+     "ability": "HunterBasicAttack2",
+     "parts": [
+      {
+       "pct": 400.0,
+       "perLevel": 0.0,
+       "ele": "arcane",
+       "crit": true,
+       "direct": true,
+       "shf": 0.0
+      }
+     ]
+    },
+    {
+     "pathid": 66462,
+     "soName": "Arcane Corrosion Multishot Detonation 2 Stacks",
+     "class": "TalentEffect_StatusStackTriggerEffect",
+     "on": "statusStacks",
+     "status": "ArcaneCorrosion",
+     "stacks": 2,
+     "chance": 1.0,
+     "applyChance": 0.0,
+     "stacksConsumed": 0,
+     "tag": 9999,
+     "ability": "HunterHeavyAttack2",
+     "parts": [
+      {
+       "pct": 700.0,
+       "perLevel": 0.0,
+       "ele": "arcane",
+       "crit": true,
+       "direct": true,
+       "shf": 0.0
+      }
+     ]
+    },
+    {
+     "pathid": 66463,
+     "soName": "Arcane Corrosion Multishot Detonation",
+     "class": "TalentEffect_StatusStackTriggerEffect",
+     "on": "statusStacks",
+     "status": "ArcaneCorrosion",
+     "stacks": 1,
+     "chance": 1.0,
+     "applyChance": 0.0,
+     "stacksConsumed": 0,
+     "tag": 9999,
+     "ability": "HunterHeavyAttack2",
+     "parts": [
+      {
+       "pct": 400.0,
+       "perLevel": 0.0,
+       "ele": "arcane",
+       "crit": true,
+       "direct": true,
+       "shf": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "so": "MonkTalent12",
+   "name": "连环劲",
+   "class": "monk",
+   "level": 10,
+   "maxPoints": 1,
+   "exclusiveGroup": "Capstone10",
+   "isLockedInDemo": false,
+   "effects": [
+    {
+     "pathid": 66614,
+     "soName": "Third Basic Attack Damage",
+     "class": "TalentEffect_CastSequenceDamage",
+     "on": "castSequence",
+     "castsRequired": 3,
+     "countTag": 0,
+     "empowerTag": 0,
+     "directOnly": true,
+     "bonusPct": 100.0
+    }
+   ]
+  },
+  {
+   "so": "MonkTalent28",
+   "name": "贯劲",
+   "class": "monk",
+   "level": 30,
+   "maxPoints": 1,
+   "exclusiveGroup": "Capstone30",
+   "isLockedInDemo": false,
+   "effects": [
+    {
+     "pathid": 66609,
+     "soName": "Special Casts Store Strong Damage",
+     "class": "TalentEffect_CastSequenceDamage",
+     "on": "castSequence",
+     "castsRequired": 2,
+     "countTag": 2,
+     "empowerTag": 1,
+     "bankCharges": true,
+     "directOnly": true,
+     "chargeStatus": "MonkGatheredForce",
+     "bonusPct": 80.0
+    }
+   ]
+  },
+  {
+   "so": "MonkTalent22",
+   "name": "乘隙而击",
+   "class": "monk",
+   "level": 50,
+   "maxPoints": 10,
+   "exclusiveGroup": "",
+   "isLockedInDemo": false,
+   "effects": [
+    {
+     "pathid": 66600,
+     "soName": "Increase Damage On Dazed",
+     "class": "TalentEffect_ConditionalBonusDamage",
+     "on": "conditional",
+     "status": "Dazed",
+     "tag": 9999,
+     "bonusPct": 15.0
+    }
+   ]
+  },
+  {
+   "so": "MonkTalent42",
+   "name": "雷霆降临",
+   "class": "monk",
+   "level": 60,
+   "maxPoints": 1,
+   "exclusiveGroup": "Capstone60",
+   "isLockedInDemo": true,
+   "effects": [
+    {
+     "pathid": 66612,
+     "soName": "Static Stack Lightning Strike",
+     "class": "TalentEffect_StatusStackTriggerEffect",
+     "on": "statusStacks",
+     "status": "StaticElectricity",
+     "stacks": 1,
+     "chance": 0.5,
+     "applyChance": 0.5,
+     "critsOnly": true,
+     "stacksConsumed": 1,
+     "tag": 10,
+     "parts": [
+      {
+       "pct": 0.0,
+       "perLevel": 0.0,
+       "ele": "lightning",
+       "crit": false,
+       "direct": true,
+       "shf": 3.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "so": "MonkTalent46",
+   "name": "倾气",
+   "class": "monk",
+   "level": 60,
+   "maxPoints": 1,
+   "exclusiveGroup": "Capstone60",
+   "isLockedInDemo": true,
+   "effects": [
+    {
+     "pathid": 66605,
+     "soName": "Remaining Mana Strong Damage",
+     "class": "TalentEffect_RemainingManaDamage",
+     "on": "remainingMana",
+     "tag": 1
+    }
+   ]
+  },
+  {
+   "so": "SorcererTalent6",
+   "name": "冰寒惩戒",
+   "class": "sorcerer",
+   "level": 10,
+   "maxPoints": 1,
+   "exclusiveGroup": "Capstone10",
+   "isLockedInDemo": false,
+   "effects": [
+    {
+     "pathid": 66540,
+     "soName": "Melee Attackers Get Chill",
+     "class": "TalentEffect_HitsTakenTriggerEffect",
+     "on": "hitsTaken",
+     "radius": 0.0,
+     "hitInterval": 1,
+     "meleeOnly": true
+    }
+   ]
+  },
+  {
+   "so": "SorcererTalent19",
+   "name": "电能护盾",
+   "class": "sorcerer",
+   "level": 15,
+   "maxPoints": 8,
+   "exclusiveGroup": "",
+   "isLockedInDemo": false,
+   "effects": [
+    {
+     "pathid": 66524,
+     "soName": "Gain Mana On Being Hit",
+     "class": "TalentEffect_HitsTakenTriggerEffect",
+     "on": "hitsTaken",
+     "radius": 0.0,
+     "hitInterval": 1,
+     "meleeOnly": true
+    }
+   ]
+  },
+  {
+   "so": "SorcererTalent10",
+   "name": "燎原之火",
+   "class": "sorcerer",
+   "level": 20,
+   "maxPoints": 8,
+   "exclusiveGroup": "",
+   "isLockedInDemo": false,
+   "effects": [
+    {
+     "pathid": 66532,
+     "soName": "Increase Damage On Burning",
+     "class": "TalentEffect_ConditionalBonusDamage",
+     "on": "conditional",
+     "status": "Burn",
+     "tag": 9999,
+     "bonusPct": 12.0
+    }
+   ]
+  },
+  {
+   "so": "SorcererTalent29",
+   "name": "等离子传导",
+   "class": "sorcerer",
+   "level": 50,
+   "maxPoints": 8,
+   "exclusiveGroup": "",
+   "isLockedInDemo": true,
+   "effects": [
+    {
+     "pathid": 66519,
+     "soName": "Flame Lightning Damage On Burn",
+     "class": "TalentEffect_ConditionalBonusDamage",
+     "on": "conditional",
+     "status": "Burn",
+     "tag": 9999,
+     "ability": "SorcererBasicAttack4",
+     "bonusPct": 6.0
+    },
+    {
+     "pathid": 66520,
+     "soName": "Flame Lightning Damage On Electrostatic",
+     "class": "TalentEffect_ConditionalBonusDamage",
+     "on": "conditional",
+     "status": "StaticElectricity",
+     "tag": 9999,
+     "ability": "SorcererBasicAttack4",
+     "bonusPct": 6.0
+    }
+   ]
+  },
+  {
+   "so": "SorcererTalent41",
+   "name": "电流传导",
+   "class": "sorcerer",
+   "level": 50,
+   "maxPoints": 5,
+   "exclusiveGroup": "",
+   "isLockedInDemo": true,
+   "effects": [
+    {
+     "pathid": 66509,
+     "soName": "Electrostatic Death Transfer",
+     "class": "TalentEffect_OnKillTriggerEffect",
+     "on": "killOrHit",
+     "status": "StaticElectricity",
+     "chance": 0.2,
+     "radius": 1.0,
+     "source": 0,
+     "tag": 9999
+    }
+   ]
+  },
+  {
+   "so": "SorcererTalent15",
+   "name": "爆燃",
+   "class": "sorcerer",
+   "level": 60,
+   "maxPoints": 1,
+   "exclusiveGroup": "Capstone60",
+   "isLockedInDemo": false,
+   "effects": [
+    {
+     "pathid": 66505,
+     "soName": "Burning Enemy Kill Explode",
+     "class": "TalentEffect_OnKillTriggerEffect",
+     "on": "killOrHit",
+     "status": "Burn",
+     "chance": 0.35,
+     "radius": 2.5,
+     "source": 1,
+     "tag": 9999,
+     "parts": [
+      {
+       "pct": 900.0,
+       "perLevel": 10.0,
+       "ele": "fire",
+       "crit": true,
+       "direct": true,
+       "shf": 0.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "so": "SorcererTalent26",
+   "name": "风暴导体",
+   "class": "sorcerer",
+   "level": 60,
+   "maxPoints": 1,
+   "exclusiveGroup": "Capstone60",
+   "isLockedInDemo": false,
+   "effects": [
+    {
+     "pathid": 66508,
+     "soName": "Electrocute Trigger Lightning Storm",
+     "class": "TalentEffect_AbilityTriggerAbility",
+     "on": "abilityCast",
+     "chance": 0.3,
+     "tag": 9999,
+     "ability": "SorcererBasicAttack3",
+     "triggeredAbility": "SorcererStrongAttack3"
+    },
+    {
+     "pathid": 66521,
+     "soName": "Flame Lightning Trigger Lightning Storm",
+     "class": "TalentEffect_AbilityTriggerAbility",
+     "on": "abilityCast",
+     "chance": 0.3,
+     "tag": 9999,
+     "ability": "SorcererBasicAttack4",
+     "triggeredAbility": "SorcererStrongAttack3"
+    }
+   ]
+  },
+  {
+   "so": "SorcererTalent7",
+   "name": "碎冰",
+   "class": "sorcerer",
+   "level": 60,
+   "maxPoints": 1,
+   "exclusiveGroup": "Capstone60",
+   "isLockedInDemo": false,
+   "effects": [
+    {
+     "pathid": 66525,
+     "soName": "Higher Crit Damage to Frozen",
+     "class": "TalentEffect_ConditionalCritDamage",
+     "on": "conditional"
+    }
+   ]
+  },
+  {
+   "so": "WarriorTalent25",
+   "name": "蔓延烈焰",
+   "class": "warrior",
+   "level": 20,
+   "maxPoints": 10,
+   "exclusiveGroup": "",
+   "isLockedInDemo": false,
+   "effects": [
+    {
+     "pathid": 66712,
+     "soName": "Flame Strike Splash",
+     "class": "TalentEffect_AbilityTriggerAbility",
+     "on": "abilityCast",
+     "chance": 1.0,
+     "useTalentLevel": true,
+     "tag": 9999,
+     "ability": "WarriorHeavyAttack1",
+     "triggeredAbility": "WarriorFlameStrikeSplash"
+    }
+   ]
+  },
+  {
+   "so": "WarriorTalent34",
+   "name": "弦月收割",
+   "class": "warrior",
+   "level": 20,
+   "maxPoints": 10,
+   "exclusiveGroup": "",
+   "isLockedInDemo": true,
+   "effects": [
+    {
+     "pathid": 66715,
+     "soName": "Half Moon Slash Kill Restore Mana",
+     "class": "TalentEffect_OnKillTriggerEffect",
+     "on": "killOrHit",
+     "chance": 1.0,
+     "radius": 0.0,
+     "source": 0,
+     "tag": 9999,
+     "ability": "WarriorHeavyAttack2"
+    }
+   ]
+  },
+  {
+   "so": "WarriorTalent44",
+   "name": "怒火回流",
+   "class": "warrior",
+   "level": 30,
+   "maxPoints": 1,
+   "exclusiveGroup": "Capstone30",
+   "isLockedInDemo": true,
+   "effects": [
+    {
+     "pathid": 66728,
+     "soName": "Rage Return Mana",
+     "class": "TalentEffect_HitsTakenTriggerEffect",
+     "on": "hitsTaken",
+     "radius": 0.0,
+     "hitInterval": 1
+    }
+   ]
+  },
+  {
+   "so": "WarriorTalent24",
+   "name": "乘胜追击",
+   "class": "warrior",
+   "level": 40,
+   "maxPoints": 8,
+   "exclusiveGroup": "",
+   "isLockedInDemo": false,
+   "effects": [
+    {
+     "pathid": 66719,
+     "soName": "Increase Damage On Stunned",
+     "class": "TalentEffect_ConditionalBonusDamage",
+     "on": "conditional",
+     "tag": 9999,
+     "bonusPct": 20.0
+    }
+   ]
+  },
+  {
+   "so": "WarriorTalent42",
+   "name": "深化创伤",
+   "class": "warrior",
+   "level": 50,
+   "maxPoints": 6,
+   "exclusiveGroup": "",
+   "isLockedInDemo": true,
+   "effects": [
+    {
+     "pathid": 66705,
+     "soName": "Bleed Execute",
+     "class": "TalentEffect_AbilityExecute",
+     "on": "execute",
+     "chance": 0.05,
+     "healthThreshold": 0.3,
+     "tag": 5
+    }
+   ]
+  },
+  {
+   "so": "WarriorTalent48",
+   "name": "嗜血",
+   "class": "warrior",
+   "level": 60,
+   "maxPoints": 1,
+   "exclusiveGroup": "Capstone60",
+   "isLockedInDemo": true,
+   "effects": [
+    {
+     "pathid": 66706,
+     "soName": "Bleed Kill Gain Bloodlust",
+     "class": "TalentEffect_OnKillTriggerEffect",
+     "on": "killOrHit",
+     "status": "Bleeding",
+     "chance": 1.0,
+     "radius": 0.0,
+     "source": 0,
+     "tag": 5
+    },
+    {
+     "pathid": 66718,
+     "soName": "Increase Damage On Bloodlust",
+     "class": "TalentEffect_ConditionalBonusDamage",
+     "on": "conditional",
+     "status": "WarriorBloodlust",
+     "requireOnSelf": true,
+     "tag": 9999,
+     "bonusPct": 50.0
+    }
+   ]
+  },
+  {
+   "so": "WarriorTalent49",
+   "name": "反攻风暴",
+   "class": "warrior",
+   "level": 60,
+   "maxPoints": 1,
+   "exclusiveGroup": "Capstone60",
+   "isLockedInDemo": true,
+   "effects": [
+    {
+     "pathid": 66708,
+     "soName": "Counterattack Storm",
+     "class": "TalentEffect_HitsTakenTriggerEffect",
+     "on": "hitsTaken",
+     "radius": 2.0,
+     "hitInterval": 5,
+     "parts": [
+      {
+       "pct": 250.0,
+       "perLevel": 0.0,
+       "ele": "physical",
+       "crit": true,
+       "direct": true,
+       "shf": 0.0
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

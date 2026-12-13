@@ -316,7 +316,7 @@ window.DESKRAWL_DATA = (function () {
       t('forge', '熔炉之心', 1, '每秒耗 1% 法力，换 +75% 强力伤害、-20% 耗蓝', { flag: 'forge' }),
       t('bloodlust', '嗜血', 1, '流血死亡叠层，每层 +50% 伤害，10 层（仅流血流派计入 2 层）', { flag: 'bloodlust' }),
       t('ironward', '铁壁', 1, '基础攻击获得 5% 最大生命护盾', { def: 1 }),
-      t('counter', '反击风暴', 1, '每 5 次受击反击 250%', { flag: 'counter' })
+      t('counter', '反击风暴', 1, '每受击 5 次反击一次 250% 物理伤害（结构型：受击计数触发，不是常驻增伤）', { flag: 'counter' })
     ])
   ];
 
@@ -378,7 +378,7 @@ window.DESKRAWL_DATA = (function () {
       t('exposure', '奥术暴露', 1, '每 4 次强力攻击施易伤，对易伤 +150%', { flag: 'arcane_exposure' }),
       t('detonate', '爆燃', 1, '技能命中灼烧目标时 35% 引发烈焰爆炸：半径 2.5、900% 武器伤害（火，可暴击）', { flag: 'detonate' }),
       t('shatter', '碎冰', 1, '对冻结目标 +50% 暴击率、+250% 暴伤', { flag: 'shatter' }),
-      t('stormconduit', '风暴导管', 1, '电弧/烈焰闪电 30% 概率触发闪电风暴', { flag: 'storm_conduit' })
+      t('stormconduit', '风暴导管', 1, '电弧/烈焰闪电 30% 概率追加一次闪电风暴（伤害取风暴自身倍率）', { flag: 'storm_conduit' })
     ])
   ];
 
@@ -417,7 +417,7 @@ window.DESKRAWL_DATA = (function () {
       t('survival', '生存本能', 8, '闪避', { def: 1 })
     ]),
     T(30, [
-      t('doubletap', '双发', 1, '基础攻击 35% 概率连击', { flag: 'double_tap' }),
+      t('doubletap', '双发', 1, '基础攻击命中后 35% 概率立刻再打一次（同倍率、独立掷骰与暴击）', { flag: 'double_tap' }),
       t('arcancharge', '奥术充能', 1, '奥术伤害每层 +8%，50 层', { flag: 'arcane_charge' }),
       t('leech', '剧毒汲取', 1, '中毒触发击中回复', { def: 1 })
     ]),
@@ -460,7 +460,7 @@ window.DESKRAWL_DATA = (function () {
     ]),
     T(10, [
       t('mirror', '镜像步', 1, '闪避后 +60% 物理 4 秒', { flag: 'mirror_steps' }),
-      t('chain', '链劲', 1, '每 3 次基础攻击 +100% 直伤', { flag: 'chain_force' }),
+      t('chain', '链劲', 1, '每第 3 次基础攻击那一发 +100%（乘区，不是每次都加）', { flag: 'chain_force' }),
       t('exposing', '暴露打击', 1, '技能施加破绽，5 层变易伤', { flag: 'exposed_strikes' }),
       t('illum', '启明', 1, '闪电暴击 30% 触发击杀回蓝', { flag: 'illumination' })
     ]),
@@ -498,7 +498,7 @@ window.DESKRAWL_DATA = (function () {
       t('exploit', '乘虚而入', 10, '对眩晕 +15%/点', { vs: { immobilized: 15 } })
     ]),
     T(60, [
-      t('thundering', '雷鸣', 1, '5 层静电触发 250% 闪电', { flag: 'thundering' }),
+      t('thundering', '雷鸣', 1, '暴击时 50% 消耗 1 层静电，造成该次命中伤害 ×3 的闪电伤害（不可暴击）', { flag: 'thundering' }),
       t('formless', '无形', 1, '暴伤 += 200% 闪避率', { flag: 'formless' }),
       t('iron', '铁躯', 1, '免死一次', { def: 1 }),
       t('expenditure', '真气倾泻', 1, '强力攻击耗尽法力，每点 +1% 伤害', { flag: 'chi_expenditure' })
@@ -546,6 +546,15 @@ window.DESKRAWL_DATA = (function () {
     ]
   };
   /* === GENERATED:mechanics-end === */
+  /* === GENERATED:talent-structure-start — 由 tools/build-talent-structure.mjs 从 truth/talent-structure.json + tools/talent-map.mjs 生成，勿手改 === */
+  const TALENT_STRUCT = {
+    double_tap: { so: 'HunterTalent18', name: '双重射击', kind: 'repeatCast', chance: 0.35, delay: 0.1 },
+    chain_force: { so: 'MonkTalent12', name: '连环劲', kind: 'castSequence', castsRequired: 3, bonusPct: 100, directOnly: true },
+    thundering: { so: 'MonkTalent42', name: '雷霆降临', kind: 'statusStacks', status: 'StaticElectricity', stacks: 1, chance: 0.5, critsOnly: true, stacksConsumed: 1, parts: [{ ele: 'lightning', pct: 0, perLevel: 0, crit: false, direct: true, shf: 3 }] },
+    storm_conduit: { so: 'SorcererTalent26', name: '风暴导体', kind: 'abilityCast', chance: 0.3, abilities: ['s_electro', 's_flamelight'], triggerSkill: 's_storm' },
+    counter: { so: 'WarriorTalent49', name: '反攻风暴', kind: 'hitsTaken', hitInterval: 5, parts: [{ ele: 'physical', pct: 250, perLevel: 0, crit: true, direct: true, shf: 0 }] }
+  };
+  /* === GENERATED:talent-structure-end === */
   // 巅峰数值走投影块，语义字段（zh/aliases/field/factor）仍在本文件手写
   const mvStat = (n) => { const s = MV.paragonStats.find((x) => x.stat === n); return { per: s.per, max: s.max }; };
 
@@ -1138,6 +1147,6 @@ window.DESKRAWL_DATA = (function () {
     { v: '1.0.2b', d: '2026-10-13', items: ['减伤与元素抗性上限 90%', '冷却缩减上限 85%→80%'] }
   ];
 
-  return { VERSION, ELEMENTS, CLASSES, MINIONS, LEGENDARIES, AFFIXES, ENEMIES, ENCOUNTERS, CLASS_RANGE, PATCHES, MECHANICS, CONSUMABLES,
+  return { VERSION, ELEMENTS, CLASSES, MINIONS, LEGENDARIES, AFFIXES, ENEMIES, ENCOUNTERS, CLASS_RANGE, PATCHES, MECHANICS, TALENT_STRUCT, CONSUMABLES,
     GEMS: { GRADES: GEM_GRADES, FAMILIES: GEM_FAMILIES, SLOT_TYPE: GEM_SLOT_TYPE, SLOT_CAP: GEM_SLOT_CAP, CONFIG: GEM_CONFIG, KEY_TO_SLOT: GEM_KEY_TO_SLOT, name: gemName } };
 })();

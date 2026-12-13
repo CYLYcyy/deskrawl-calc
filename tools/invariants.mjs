@@ -1109,6 +1109,79 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
     judge.splash && Math.abs(judge.splash.pct - 136) < 1e-9 && Math.abs(judge.splash.perLevel - 4) < 1e-9,
     judge.splash ? judge.splash.pct + '% +' + judge.splash.perLevel + '/级' : '无 splash');
 }
+/* ---------- 30. 结构型天赋（TALENT_STRUCT）：改变的是「怎么算」，不是加个数 ----------
+   真源：truth/talent-structure.json（tools/ingest-talent-structure.py 从 TalentEffects 直出）
+   + tools/talent-map.mjs（SO 名 → engine flag）。生成块在 data.js 的 GENERATED:talent-structure。
+   这里只守「已接的 5 条」的语义边界——它们各自只在特定条件下成立，写成无条件加成就是错的。 */
+{
+  const mk = (o) => Object.assign(base(), o);
+  const monk = mk({
+    classKey: 'monk', element: 'physical', primaryType: 'dexterity',
+    skills: Object.assign({}, base().skills, { basic: 'm_three', strong: 'm_judgment' }),
+    talents: { chain: 1 }, legendaries: [], gear: Object.assign({}, E.BASE_GEAR), gearBuild: null
+  });
+  const cast = (cfg, sk, i, extra) => E.singleShot(cfg, sk, Object.assign({ states: {}, castIndex: i }, extra || {}));
+  const seqZone = (r) => (r.hz.zones || []).find((z) => z.id === 'talentSeq');
+  const c1 = cast(monk, 'm_three', 1), c3 = cast(monk, 'm_three', 3);
+  ok('连环劲：第 3 次基础攻击那一发多一个 talentSeq 乘区 = 2（+100%）',
+    !seqZone(c1) && seqZone(c3) && Math.abs(seqZone(c3).mult - 2) < 1e-9,
+    '第1次 ' + (seqZone(c1) ? seqZone(c1).mult : '无') + ' / 第3次 ' + (seqZone(c3) ? seqZone(c3).mult : '无'));
+  ok('连环劲：与施放次序（三重击 380%）叠乘而不是互相替代',
+    Math.abs(c3.hz.total / c1.hz.total - (380 / 122.5) * 2) < 1e-2 /* 整数截断在每一发上，比值容差 1% */,
+    '比值 ' + (c3.hz.total / c1.hz.total).toFixed(4) + ' vs 预期 ' + ((380 / 122.5) * 2).toFixed(4));
+  const strong = cast(monk, 'm_judgment', 3);
+  ok('连环劲：只对基础攻击（directOnly），强力技第 3 次不吃', !seqZone(strong),
+    '强力技乘区 = ' + (seqZone(strong) ? seqZone(strong).mult : '无'));
+
+  const hunter = mk({
+    classKey: 'hunter', element: 'poison', primaryType: 'dexterity',
+    skills: Object.assign({}, base().skills, { basic: 'h_poison', strong: 'h_multi' }),
+    talents: { doubletap: 1 }, legendaries: [], gear: Object.assign({}, E.BASE_GEAR), gearBuild: null
+  });
+  const dt = (sk) => (E.singleShot(hunter, sk, { states: {}, critHit: 0, triggers: { double_tap: 1 } }).triggers || [])
+    .find((x) => x.id === 'double_tap') || {};
+  const dtb = dt('h_poison'), dts = dt('h_multi');
+  ok('双重射击：基础攻击命中后出现候选卡，额外一段 = 这一发的 perHit（同倍率再打一次）',
+    dtb.active === true && dtb.kind === 'talent' && Math.abs(dtb.total - E.singleShot(hunter, 'h_poison', { states: {}, critHit: 0 }).hz.perHit) < 1e-9,
+    'total ' + dtb.total);
+  ok('双重射击：强力技不触发（不是「任何技能都有 35% 连击」）', dts.active === false && /基础攻击/.test(dts.reason || ''),
+    'reason = ' + dts.reason);
+
+  const th = (extra) => (E.singleShot(Object.assign({}, monk, { talents: { thundering: 1 } }), 'm_three',
+    Object.assign({ states: {}, triggers: { thundering: 1 } }, extra)).triggers || []).find((x) => x.id === 'thundering') || {};
+  const thOn = th({ critHit: 1, stacks: 3 });
+  ok('雷霆降临：暴击且静电层数够时触发，伤害 = 该次命中 ×3（SourceHitFraction，不可暴击）',
+    thOn.active === true && Math.abs(thOn.total - E.singleShot(Object.assign({}, monk, { talents: { thundering: 1 } }), 'm_three', { states: {}, critHit: 1 }).hz.perHit * 3) < 1e-9,
+    'total ' + thOn.total);
+  const thNoCrit = th({ critHit: 0, stacks: 3 }), thNoStack = th({ critHit: 1, stacks: 0 });
+  ok('雷霆降临：没暴击不触发', thNoCrit.active === false && /暴击/.test(thNoCrit.reason || ''), 'reason = ' + thNoCrit.reason);
+  ok('雷霆降临：静电层数为 0 不触发（旧文案「5 层触发 250%」是错的）',
+    thNoStack.active === false && /层数/.test(thNoStack.reason || ''), 'reason = ' + thNoStack.reason);
+
+  const sorc = mk({
+    classKey: 'sorcerer', element: 'lightning', primaryType: 'intelligence',
+    skills: Object.assign({}, base().skills, { basic: 's_electro', strong: 's_storm', special1: 's_nova' }),
+    talents: { stormconduit: 1 }, legendaries: [], gear: Object.assign({}, E.BASE_GEAR), gearBuild: null
+  });
+  const sc = (sk) => (E.singleShot(sorc, sk, { states: {}, critHit: 0, triggers: { storm_conduit: 1 } }).triggers || [])
+    .find((x) => x.id === 'storm_conduit') || {};
+  const scOn = sc('s_electro');
+  ok('风暴导体：电弧命中后追加一次闪电风暴（伤害取风暴自己的 perHit，不是本技能倍率）',
+    scOn.active === true && Math.abs(scOn.total - E.singleShot(sorc, 's_storm', { states: {}, critHit: 0 }).hz.perHit) < 1e-9,
+    'total ' + scOn.total);
+  ok('风暴导体：只有电弧/烈焰闪电能触发，别的技能不吃', sc('s_nova').active === false, 'reason = ' + sc('s_nova').reason);
+
+  const war = mk({
+    classKey: 'warrior', element: 'physical', primaryType: 'strength',
+    skills: Object.assign({}, base().skills, { basic: 'w_val', strong: 'w_flame' }),
+    talents: { counter: 1 }, legendaries: [], gear: Object.assign({}, E.BASE_GEAR), gearBuild: null
+  });
+  const ct = (E.singleShot(war, 'w_val', { states: {}, critHit: 0, triggers: { counter: 1 } }).triggers || [])
+    .find((x) => x.id === 'counter') || {};
+  ok('反攻风暴：每 5 次受击反击 250% 物理——是「受击计数」不是「我打出去的技能」，只能手动确认',
+    ct.active === true && ct.ele === 'physical' && ct.total > 0 && /受击|反击/.test(ct.why || ''),
+    'total ' + ct.total + ' · why = ' + ct.why);
+}
 /* ---------- 输出 ---------- */
 const fail = P.filter(x => !x.pass);
 P.forEach(x => console.log((x.pass ? '  ok  ' : '  FAIL') + ' ' + x.name + (x.detail ? '  · ' + x.detail : '')));

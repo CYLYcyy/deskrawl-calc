@@ -465,7 +465,8 @@
       },
       "l1": "computed"
     },
-    {      "id": "S05",
+    {
+      "id": "S05",
       "area": "技能",
       "claim": "多段命中的每一段独立吃乘区，AOE 按目标数放大但总伤害不随目标数放大（风暴）",
       "ours": "hitZones 按 hits 分摊；风暴 3 下随机分布",
@@ -1483,8 +1484,7 @@
         "expect": true,
         "note": "裂血连击打流血目标 ×3.5；目标不流血或无戒指均为 1"
       }
-    }
-,
+    },
     {
       "id": "S21",
       "area": "技能",
@@ -1541,5 +1541,25 @@
         "expect": "122.5|380|true|3|true"
       },
       "l1": "computed"
-    }  ]
+    },
+    {
+      "id": "S24",
+      "area": "天赋",
+      "claim": "5 条结构型天赋已接进引擎，且各自只在真源允许的条件下成立（不是无条件加成）",
+      "ours": "engine.js talentSeqMult（连环劲：基础攻击每第 N 次多一个 talentSeq 乘区）+ _structTriggers（双重射击/雷霆降临/风暴导体/反攻风暴 四张候选卡，条件与数值全部读 D.TALENT_STRUCT，该块由 tools/build-talent-structure.mjs 从 truth/talent-structure.json 生成）；tools/talent-map.mjs 给每条结构型天赋一个去向（已接/等价实现/未接写缺口），check-talent-structure 守覆盖与生成块一致。",
+      "truth": "TalentEffects 里结构型效果的真源：MonkTalent12 CastSequenceDamage（CastsRequired=3、DamageBonus=100 → 第 3 次基础攻击 +100%）；HunterTalent18 TriggerAbilityTwice（Chance=0.35、Delay=0.1，基础攻击）；MonkTalent42 StatusStackTriggerEffect（StaticElectricity 1 层、Chance=0.5、CritsOnly、SourceHitFraction=3.0、CanCrit=false）；SorcererTalent26 AbilityTriggerAbility（Chance=0.3，Ability=SorcererBasicAttack3/4 → SorcererStrongAttack3）；WarriorTalent49 HitsTakenTriggerEffect（HitInterval=5，250% 物理可暴击）。机器可读版 truth/talent-structure.json。",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "note": "旧实现把两条结构当数值加成（double_tap 写成 s.basic += 35、storm_conduit 写成 s_storm 技能 +50%），等于把「35% 再打一次」和「30% 追加一次风暴」错算成常驻增伤；已删。雷霆降临旧文案「5 层静电触发 250%」也是错的。",
+      "site": {
+        "file": "engine/engine.js",
+        "symbol": "talentSeqMult / _structTriggers"
+      },
+      "probe": {
+        "expr": "(()=>{const mk=(o)=>Object.assign({classKey:'monk',gear:Object.assign({},E.BASE_GEAR),element:'physical',primaryType:'dexterity',legendaries:[],skills:{},talents:{},enemy:{}},o);const z=(r)=>(r.hz.zones||[]).find(x=>x.id==='talentSeq');const m=mk({talents:{chain:1}});const c1=E.singleShot(m,'m_three',{states:{},castIndex:1});const c3=E.singleShot(m,'m_three',{states:{},castIndex:3});const st=E.singleShot(m,'m_judgment',{states:{},castIndex:3});const h=mk({classKey:'hunter',talents:{doubletap:1}});const find=(r,id)=>(r.triggers||[]).find(x=>x.id===id)||{};const d1=find(E.singleShot(h,'h_poison',{states:{},triggers:{double_tap:1}}),'double_tap');const d2=find(E.singleShot(h,'h_multi',{states:{},triggers:{double_tap:1}}),'double_tap');const th=(e)=>find(E.singleShot(mk({talents:{thundering:1}}),'m_three',Object.assign({states:{},triggers:{thundering:1}},e)),'thundering');const s=mk({classKey:'sorcerer',element:'lightning',primaryType:'intelligence',talents:{stormconduit:1}});const sc=find(E.singleShot(s,'s_electro',{states:{},triggers:{storm_conduit:1}}),'storm_conduit');const w=mk({classKey:'warrior',element:'physical',primaryType:'strength',talents:{counter:1}});const ct=find(E.singleShot(w,'w_val',{states:{},triggers:{counter:1}}),'counter');return [(z(c1)?z(c1).mult:0)+'/'+(z(c3)?z(c3).mult:0),!z(st),d1.active===true,d2.active===false,th({critHit:1,stacks:3}).active===true,th({critHit:0,stacks:3}).active===false,th({critHit:1,stacks:0}).active===false,sc.active===true,ct.active===true].join('|')})()",
+        "expect": "0/2|true|true|true|true|true|true|true|true"
+      },
+      "l1": "computed"
+    }
+  ]
 }

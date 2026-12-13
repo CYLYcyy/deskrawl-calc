@@ -23,6 +23,7 @@ const rel = (p) => path.relative(ROOT, p).split(path.sep).join("/");
 const MANUAL = {
   "tools/baseline.mjs": "DPS 前后对比，diff 需人工判读，故不进 verify（用法写在脚本头部）",
   "tools/ability-map.mjs": "纯数据映射（AbilityData 的 SO 名 → engine/data.js 的技能 id），被 ability-pct / check-ability-parts 共用，没有自己的阶段",
+ "tools/talent-map.mjs": "纯数据映射（TalentData 的 SO 名 → engine flag）＋未接清单，被 build/check-talent-structure 共用，没有自己的阶段",
 };
 
 // 允许入库的生成物（其余生成物只该在 dist/ 且被 .gitignore 覆盖）

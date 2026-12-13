@@ -3,7 +3,7 @@
 > 这份文件由 `node tools/reconcile.mjs --write` 生成，**不要手改**。
 > 真相源是 `truth/claims.json`；改判定请改那个 JSON 再重跑。
 
-最后核对：2026-12-13　|　共 86 条：✅ 一致 86　⚠️ 冲突 0　❌ 缺口 0　❔ 未验证 0
+最后核对：2026-12-13　|　共 87 条：✅ 一致 87　⚠️ 冲突 0　❌ 缺口 0　❔ 未验证 0
 
 **证据等级**：官方 > 逆向 SO 直出 > 社区数据库 > 推断 > 未验证。标「推断」的数字可能对，但不要对外当结论。
 
@@ -97,6 +97,7 @@
 | S21 | 技能 | 一个技能可由多个独立伤害实例组成：烈焰雷电 = 闪电段 + 火焰段，每段独立结算 | engine/engine.js hitZones | engine.js hitZones 支持 ab.parts[]：每段独立 zoneSet（元素乘区/暴击/±10% 浮动/取整），total = 各段之和 × hits；singleShot 的 critParts 可逐段指定暴击 | AbilityData SorcererBasicAttack4（pathid 65689）的 _managedRefs 挂两个 DamageEffect：AttackScaling 0.65+0.025/级、DamageType 3（闪电）与 0.60+0.02/级、DamageType 1（火焰），两者 CanCrit=true、IsDirect=true、SourceHitFraction=0；本地化 abilities_zh.json:235 名称「烈焰雷电」、:236 描述同时造成火焰与闪电 | 逆向SO | ✅ | ✓ | 2\|true\|87.5,78 |
 | S22 | 天赋 | 天赋可以改变伤害结构：法师专精「爆燃」命中灼烧目标 35% 引发独立火焰爆炸 | engine/engine.js TRIGGERS.detonate | engine.js TRIGGERS.detonate（kind=talent，flag=detonate）：条件 status=burning、chance 0.35、独立 hitZones 900% 火伤、可暴击；不并入这一发、不折算概率 | TalentData SorcererTalent15（lv60 max1 Capstone60，本地化「爆燃」）→ 效果 66505 _class TalentEffect_OnKillTriggerEffect，TriggerSource=1(AbilityHit)、RequiredVictimStatus=66328 Burn、Chance=0.35、Radius=2.5、TriggeredEffects 一个 DamageEffect（AttackScaling 9.0+0.1/级、DamageType 1 火、CanCrit=true、IsDirect=true）；枚举 dump.cs:388357 Kill=0 / :388358 AbilityHit=1 | 逆向SO | ✅ | ✓ | true\|false\|false |
 | S23 | 技能 | 少数技能带施放次序结构：每第 N 次施放替换成强化形态（不是叠加），机器可读版是 truth/ability-parts.json | engine/engine.js activeCycle | engine.js activeCycle/hitZones 支持 ab.cycle（every + mode=replace\|add + parts + splash）：第 N 次只出强化段，castIndex 1 基；singleShot/doHit/dealMultiHit 全链透传 castIndex，返回 cycle/empowered；data.js 的三重击/震地击/气弹按真源写 cycle，圣裁之击溅射 136%（100+4/级） | AbilityData 的 EveryNthCastEffect（CastInterval=3、ReplacesOtherEffects=true）挂在 MonkBasicAttack1/3/4：三重击普通 100+2.5/级（10 级 122.5）→ 第 3 次 200+20/级（380）；震地击 85+2.5（107.5）→ 120+6（174）且 SpawnParticleAoEEffect 溅射；气弹两段 DamageEffect 均 90+3（117）+ HealEffect 5%+0.2/级；MonkHeavyAttack1 主 400+12（508）+ 溅射 100+4（136）。全库带结构的能力只有这 5 条（第 5 条是 SorcererBasicAttack4 的多实例，见 S21） | 逆向SO | ✅ | ✓ | 122.5\|380\|true\|3\|true |
+| S24 | 天赋 | 5 条结构型天赋已接进引擎，且各自只在真源允许的条件下成立（不是无条件加成） | engine/engine.js talentSeqMult / _structTriggers | engine.js talentSeqMult（连环劲：基础攻击每第 N 次多一个 talentSeq 乘区）+ _structTriggers（双重射击/雷霆降临/风暴导体/反攻风暴 四张候选卡，条件与数值全部读 D.TALENT_STRUCT，该块由 tools/build-talent-structure.mjs 从 truth/talent-structure.json 生成）；tools/talent-map.mjs 给每条结构型天赋一个去向（已接/等价实现/未接写缺口），check-talent-structure 守覆盖与生成块一致。 | TalentEffects 里结构型效果的真源：MonkTalent12 CastSequenceDamage（CastsRequired=3、DamageBonus=100 → 第 3 次基础攻击 +100%）；HunterTalent18 TriggerAbilityTwice（Chance=0.35、Delay=0.1，基础攻击）；MonkTalent42 StatusStackTriggerEffect（StaticElectricity 1 层、Chance=0.5、CritsOnly、SourceHitFraction=3.0、CanCrit=false）；SorcererTalent26 AbilityTriggerAbility（Chance=0.3，Ability=SorcererBasicAttack3/4 → SorcererStrongAttack3）；WarriorTalent49 HitsTakenTriggerEffect（HitInterval=5，250% 物理可暴击）。机器可读版 truth/talent-structure.json。 | 逆向SO | ✅ | ✓ | 0/2\|true\|true\|true\|true\|true\|true\|true\|true |
 
 ## 逐条说明（只列有话说得清的）
 
@@ -144,6 +145,7 @@
 - **S21**（技能）：旧实现把第二段当 extraElement 追加、两段共用同一暴击开关，与「两个独立 DamageEffect」不符。10 级值 87.5 / 78；旧 data.js 写 88/80（火段把 perLevel 按 10 级外推算错）。
 - **S22**（天赋）：类名/内部名 Burning Enemy Kill Explode 是历史命名，TriggerSource=AbilityHit 说明实际是「命中时」。同类 OnKillTriggerEffect 仅 4 条：66505 爆燃（AbilityHit）、66509 电流传导 / 66706 嗜血 / 66715 弦月收割（Kill）。
 - **S23**（技能）：旧 data.js 把强化值当每次值（m_three 380/级 20、m_seismic 174/级 6），且圣裁之击溅射写 140%。生成器 tools/ingest-ability-parts.py 直出、门禁 tools/check-ability-parts.mjs 逐位对拍。
+- **S24**（天赋）：旧实现把两条结构当数值加成（double_tap 写成 s.basic += 35、storm_conduit 写成 s_storm 技能 +50%），等于把「35% 再打一次」和「30% 追加一次风暴」错算成常驻增伤；已删。雷霆降临旧文案「5 层静电触发 250%」也是错的。
 
 ## 这份表怎么用
 
