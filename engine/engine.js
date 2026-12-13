@@ -1163,7 +1163,7 @@ window.Engine = (function () {
       // 用户可以手动覆盖（0–10），UI 里是滑块
       electroStacks: cfg.electroStacks != null ? cfg.electroStacks : (agg.flags.static ? 6 : 0),
       electroPerStack: cfg.electroPerStack, // 前端未决项可覆盖静电系数（默认取 data.js 1.0.4 真源 10%）
-      takenMode: cfg.takenMode, // B4: 'multiplicative' 时静电×易伤相乘，默认加算
+      takenMode: cfg.takenMode, // 'additive' 才同池加算；默认相乘（易伤×静电，claims V03）
       // 脆裂：目标身上层数，1.0.4 真源来自传奇戒指暴伤池，默认 crit 归属。
       // 归属 brittleZone: 'crit'(暴击区，默认/文案方向) | 'taken'(受伤区) | 'off'(不启用)。
       brittleStacks: cfg.brittleStacks != null ? cfg.brittleStacks : 0,

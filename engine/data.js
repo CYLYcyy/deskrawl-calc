@@ -551,21 +551,17 @@ window.DESKRAWL_DATA = (function () {
       vs: 'additive-then-multiply',
       // 类型伤（普通/强力/特殊）独立乘区
       type: 'separate',
-      // 目标"受到伤害增加"通道：默认加算（用户拍板），但真源实证易伤是独立 ×1.3、
-      // 静电走 DamageAmplificationBehavior，二者不同括号。见 MECHANICS_TRUE_SOURCE.md。
-      // 这是「用户拍板 vs 1.0.3 真源」的未决冲突：不静默改默认，交给前端选项卡由用户裁决。
+      // 目标"受到伤害增加"通道：默认相乘（易伤、静电各归独立乘区——用户 2026-11-21 木桩实测裁决，
+      // 对应 truth/claims.json V03）；takenMode:'additive' 只作敏感性对照。
       taken: 'multiplicative',
-      source: 'wikily.gg 逐步表 + deskrawl.tools；真源核查 2026-10-16 dump（1.0.3）见 MECHANICS_TRUE_SOURCE.md'
+      source: 'truth/claims.json V03/E01（逆向 SO 1.0.5 + 实测裁决）；口径见 01 §4'
     },
 
-    /* 状态效果（数值取自 deskrawl.tools/status-effects，等级 1）
-       真源核查补充（2026-10-16 dump，1.0.3，见 MECHANICS_TRUE_SOURCE.md）：
-       - 静电 StaticElectricity = DamageAmplificationBehavior，AmplificationPercent.Base=0.10
-         → 真源每层 10%（仅闪电、10层）。本地 5% 是用户拍板的推断值；真源为旧版，冲突未裁决，
-           故保留 5% 默认、把 10% 作为候选写入前端选项卡，等用户定夺。
-       - 易伤固定 +30%（×1.3 硬编码）真源实证，与本地一致；真源 dur=3s，本地 4s 存疑。
-       - 脆裂 Brittle 真源 SO Behaviors:[] 无数值，5%/层仅见于本地化文案、SO max=100；
-         乘区归属无实证（文案方向=暴击乘区）。本地维持 5%/层 max10，标为文案级。 */
+    /* 状态效果（真源 = truth/claims.json；口径见 01 §4）
+       - 静电 StaticElectricity = DamageAmplificationBehavior：AmplificationPercent=0.10、
+         MaxStacks=10、Duration=4 → 每层 10%（仅闪电、层内线性加算）；claims E01。
+       - 易伤 VulnerableBehavior：固定 +30%（×1.3）、dur=3s；claims V02/V03。
+       - 脆裂 Brittle：SO Behaviors 无数值，5%/层来自本地化文案；乘区归属无实证（文案方向=暴击区）。 */
     /* DoT 叠层语义（D03，真源 §4 / 反汇编 DamageOverTimeBehavior.bbs 0x4BB7F0）：
        - poison（HunterPoison 66367）：Stackable=true、MaxStacks=200（敌人版 100），每命中 +1 层并刷新时长，
          **每跳 × 层数** —— 稳态层数 = min(MaxStacks, 施放频率 × 持续)。
@@ -602,7 +598,7 @@ window.DESKRAWL_DATA = (function () {
          游戏里稀有度 5 档（普通/稀有/传奇/远古传奇/黑雾，用户 2026-12-11 实机）；SO 侧 ItemData 只有
   RareMinionGear1–3 与 LegendaryMinionGear1 四件资产（rarity 2/3）——远古传奇是实例上的 IsAncient
   布尔，黑雾是未显现态（BlackMistReveal*），都不是新的 rarity 值。词条数按 rarity：稀有 2 / 传奇 3。
-         传奇 3 条为用户游戏内实测；稀有 2 条按档位推算（待实测）。 */
+         传奇 3 条、稀有 2 条均为用户游戏内实测。 */
       gear: {
         single: true,
         mainAffix: false,
@@ -779,7 +775,7 @@ window.DESKRAWL_DATA = (function () {
       text: '生命低于 30% 时受伤会获得 4 秒无敌（25 秒冷却）。', fx: {} },
     { id: 'vessel', name: '无尽流之器', slot: '胸甲', lvl: 35, cls: ['monk'], conf: 'mechanism',
       text: '1.0.4 真源：特效为 DamagePerStatusStack（每层真气/Chi 伤害 +2.2，Tag=12），不再是旧的「160%/s×4s 闪电 AOE」。',
-      fx: {}, note: '真源 pathid 5141：DamagePerStack=2.2、Tag=12(Chi)。依赖真气层数，无法折算固定秒伤，暂不建模（待实测密度）。旧 procDps 已删除' },
+      fx: {}, note: '真源 pathid 5141：DamagePerStack=2.2、Tag=12(Chi)。已接「现场计数」通道：单跳页填真气层数，每层 +2.2 平伤（engine.js applyLegendary），不摊覆盖率' },
 
     /* ---- 手套 8 ---- */
     { id: 'unstoppable', name: '不可阻挡护手', slot: '手套', lvl: 1, conf: 'official',
@@ -1060,12 +1056,12 @@ window.DESKRAWL_DATA = (function () {
     { id: 'world', name: '世界首领 · 南瓜王', hp: 29990250, elite: true, count: 1,
       note: '1.1.0 世界首领（普通难度）。= 150,000 × 399.87（Lv70 系数）× 0.5。' +
         '基数 150,000 是 SO 直出（Enemy.json pid67518 南瓜王 / pid67472 利维坦，靠 Abilities 反查 AbilityData 名字指认）。' +
-        '旧值 9,000,000 把秘境的 40,000 基数当成了世界首领基数，低估 3.73×。证据等级：基数逆向 SO 直出 + 难度系数推断' },
+        '旧值 9,000,000 把秘境的 40,000 基数当成了世界首领基数，低估 3.73×。证据等级：基数与难度系数均逆向 SO 直出（claims E06）' },
     { id: 'world_leviathan', name: '世界首领 · 深渊利维坦', hp: 32989275, elite: true, count: 1,
       note: '1.2.0 赛季 3 世界首领（普通难度）。= 150,000 × 399.87 × 0.55（MapData 难度系数 0.55/3.3/22，' +
         '对南瓜王 0.5/3.0/20 恒为 ×1.1）。基数 150,000 是 SO 直出（Enemy.json pid67472，技能 ' +
         'WorldBossLeviathanShield / TeethSpikes 反查确认身份）。旧值 9,900,000 同样用错了基数，低估 3.73×。' +
-        '证据等级：基数逆向 SO 直出 + 难度系数推断' },
+        '证据等级：基数与难度系数均逆向 SO 直出（claims E06）' },
     { id: 'rift', name: '秘境首领 (高层)', hp: 15994800, elite: true, count: 1,
       note: '= 40,000 × 399.87（Lv70 系数 = 1.12²⁹×1.08²⁰×1.06²⁰）≈ 16.0M；秘境出生时该值会被 MythicBossBaseHP 5000 覆盖，此处仅为无 run plan 兜底（G-08）' }
   ];

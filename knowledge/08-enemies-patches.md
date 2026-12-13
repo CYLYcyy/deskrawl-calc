@@ -7,8 +7,8 @@
 | 普通怪群 (L70) | 55,000 | 否 | 6 | 成堆小怪，AOE 收益最高 |
 | 精英怪 (L70) | 165,000 | 是 | 1 | 真源 EliteHealthMultiplier=3.0，与 55000×3 吻合（证据：逆向 SO 直出） |
 | 区域首领 (L70) | 2,399,220 | 是 | 1 | 远古橡木树精 BigTreant：Enemy.json pathid 67521 BaseMaxHealth=6000（SO 直出），× Lv70 系数 399.87 = 2,399,220。链路：MapData CorruptForest7 → BossEncounter.EnemyPrefab(pathID 21936) → sharedassets0.assets 的 GameObject → 组件里的 Enemy 对象。旧值 2,400,000 是按「base 5700」反推的推断值。证据等级：逆向 SO 直出 |
-| 世界首领 · 南瓜王 | 29,990,250 | 是 | 1 | 1.1.0 世界首领（普通难度）。= 150,000 × 399.87（Lv70 系数）× 0.5。基数 150,000 是 SO 直出（Enemy.json pid67518 南瓜王 / pid67472 利维坦，靠 Abilities 反查 AbilityData 名字指认）。旧值 9,000,000 把秘境的 40,000 基数当成了世界首领基数，低估 3.73×。证据等级：基数逆向 SO 直出 + 难度系数推断 |
-| 世界首领 · 深渊利维坦 | 32,989,275 | 是 | 1 | 1.2.0 赛季 3 世界首领（普通难度）。= 150,000 × 399.87 × 0.55（MapData 难度系数 0.55/3.3/22，对南瓜王 0.5/3.0/20 恒为 ×1.1）。基数 150,000 是 SO 直出（Enemy.json pid67472，技能 WorldBossLeviathanShield / TeethSpikes 反查确认身份）。旧值 9,900,000 同样用错了基数，低估 3.73×。证据等级：基数逆向 SO 直出 + 难度系数推断 |
+| 世界首领 · 南瓜王 | 29,990,250 | 是 | 1 | 1.1.0 世界首领（普通难度）。= 150,000 × 399.87（Lv70 系数）× 0.5。基数 150,000 是 SO 直出（Enemy.json pid67518 南瓜王 / pid67472 利维坦，靠 Abilities 反查 AbilityData 名字指认）。旧值 9,000,000 把秘境的 40,000 基数当成了世界首领基数，低估 3.73×。证据等级：基数与难度系数均逆向 SO 直出（claims E06） |
+| 世界首领 · 深渊利维坦 | 32,989,275 | 是 | 1 | 1.2.0 赛季 3 世界首领（普通难度）。= 150,000 × 399.87 × 0.55（MapData 难度系数 0.55/3.3/22，对南瓜王 0.5/3.0/20 恒为 ×1.1）。基数 150,000 是 SO 直出（Enemy.json pid67472，技能 WorldBossLeviathanShield / TeethSpikes 反查确认身份）。旧值 9,900,000 同样用错了基数，低估 3.73×。证据等级：基数与难度系数均逆向 SO 直出（claims E06） |
 | 秘境首领 (高层) | 15,994,800 | 是 | 1 | = 40,000 × 399.87（Lv70 系数 = 1.12²⁹×1.08²⁰×1.06²⁰）≈ 16.0M；秘境出生时该值会被 MythicBossBaseHP 5000 覆盖，此处仅为无 run plan 兜底（G-08） |
 
 ## 难度倍率
@@ -73,5 +73,5 @@
 
 1. 改 `data.js` 的 `VERSION` 与受影响技能/天赋/词条的数值。
 2. 改动记进 `PATCHES`。
-3. 跑 `node tools/build-kb.mjs` 重建知识库。
+3. 跑 `node tools/flow.mjs build` 重建 knowledge/ 与 dist/。
 4. 打开网页核对总览数字；必要时跑 `node tools/calc.mjs --check`。

@@ -20,7 +20,7 @@ agent_created: true
 | 生成物 | `knowledge/*.md`、`knowledge/kb.json`、`knowledge/kb-data.js`、`dist/deskrawl-lab.html` | 由真源生成，**禁止手改** |
 | 产品文档 | `README.md` | 面向使用者，不是给 AI 的规则 |
 
-知识库生成链：`engine/data.js` → `tools/build-kb.mjs` → 11 篇 md + `kb.json` + `kb-data.js`（落 `knowledge/`）→ `tools/build-standalone.mjs` → `dist/` 单文件。网页"智能体"页用 kb-data 检索，命令行技能直接调引擎。第 11 篇（`knowledge/11-evidence.md`）是从 `truth/claims.json` 生成的对账台账，回答「这条数值可信到什么程度」时先读它。
+知识库生成链：`engine/data.js` → `tools/build-kb.mjs` → `knowledge/` 的 md + `kb.json` + `kb-data.js` → `tools/build-standalone.mjs` → `dist/` 单文件（一条命令 `node tools/flow.mjs build` 全跑）。网页"智能体"页用 kb-data 检索，命令行技能直接调引擎。`knowledge/11-evidence.md` 是从 `truth/claims.json` 生成的对账台账，回答「这条数值可信到什么程度」时先读它。
 
 ## 二、采信度与回答纪律
 

@@ -302,7 +302,7 @@ ${rows}
 
 `;
   for (const p of D.PATCHES) body += `### ${p.v}（${p.d}）\n\n${p.items.map(x => '- ' + x).join('\n')}\n\n`;
-  body += `\n## 版本更迭时怎么更新这个项目\n\n1. 改 \`data.js\` 的 \`VERSION\` 与受影响技能/天赋/词条的数值。\n2. 改动记进 \`PATCHES\`。\n3. 跑 \`node tools/build-kb.mjs\` 重建知识库。\n4. 打开网页核对总览数字；必要时跑 \`node tools/calc.mjs --check\`。\n`;
+  body += `\n## 版本更迭时怎么更新这个项目\n\n1. 改 \`data.js\` 的 \`VERSION\` 与受影响技能/天赋/词条的数值。\n2. 改动记进 \`PATCHES\`。\n3. 跑 \`node tools/flow.mjs build\` 重建 knowledge/ 与 dist/。\n4. 打开网页核对总览数字；必要时跑 \`node tools/calc.mjs --check\`。\n`;
   files.push(w('08-enemies-patches.md', body));
 }
 
