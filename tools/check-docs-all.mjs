@@ -33,7 +33,7 @@ const CHECKS = [
   { id: 'unresolved', cmd: ['node', 'tools/check-unresolved.mjs'] },
   { id: 'claims-l1', cmd: ['node', 'tools/check-claims-l1.mjs'] },
   { id: 'coverage', cmd: ['node', 'tools/coverage.mjs', '--check'] },
-  { id: 'reconcile', cmd: ['node', 'tools/reconcile.mjs'] },
+  { id: 'reconcile', cmd: ['node', 'tools/reconcile.mjs', '--write'] },
 ];
 
 let passed = 0;

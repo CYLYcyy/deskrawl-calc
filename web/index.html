@@ -413,7 +413,7 @@ select option{background:#1A2224}
 .tal .tg.down{color:#FF6B8A}
 .tal .tg.zero{color:#5B6E6D}
 .trow.caprow .tmeta b{color:var(--gold)}
-.trow.caprow .tmeta::after{content:'三选一';display:inline-block;margin-top:4px;font-size:var(--fs-caption);letter-spacing:.5px;color:#FFB3C4;border:1px solid rgba(200,225,225,.36);padding:0 3px}
+.trow.caprow .tmeta::after{content:'专精行';display:inline-block;margin-top:4px;font-size:var(--fs-caption);letter-spacing:.5px;color:#FFB3C4;border:1px solid rgba(200,225,225,.36);padding:0 3px}
 .tp-budget{margin-bottom:14px}
 .tp-budget .bar{height:6px;background:#1A2224;border:1px solid var(--line2);overflow:hidden;margin-top:6px}
 .tp-budget .bar i{display:block;height:100%;background:linear-gradient(90deg,#93A87A,var(--gold));transition:width .2s}
@@ -2530,7 +2530,7 @@ body::after{
               2. 天赋数值改在 <b>talents</b> 数组的 <b>mods</b> 里，每点数值 × 点数即生效。<br>
               3. 新传奇写进 <b>LEGENDARIES</b> 的 <b>fx</b>（声明式增量），引擎按通用规则解释，不需要改代码。<br>
               4. 官方改了规则（乘区、上限、状态数值）只改 <b>MECHANICS</b>。<br>
-              5. 跑 <b>node agent/tools/build-kb.mjs</b> 重建知识库，智能体自动同步。
+              5. 跑 <b>node tools/flow.mjs build</b> 重建知识库，智能体自动同步。
             </div>
             <div class="note" style="margin-top:10px">数据 / 算法 / 知识库三层分离：每个补丁只校对数值，不会把算盘打翻，也不会让顾问背错数字。</div>
           </div>
@@ -2540,12 +2540,12 @@ body::after{
           <div class="pb">
             <div class="src">
               · <b>根目录 SKILL.md</b>：AI 协作技能定义，写清真源、口径红线、工具用法与改动纪律。<br>
-              · <b>agent/knowledge/</b>：11 篇知识库（伤害模型、状态、职业、天赋、传奇、仆从、词条、敌人与版本、应答手册、宝石、对账台账与证据等级）。<br>
-              · <b>agent/tools/calc.mjs</b>：命令行计算器，支持 <b>--hit</b> 单跳乘区、<b>--affix</b> 词条收益、<b>--check</b> 自洽校验。<br>
-              · <b>agent/tools/build-kb.mjs</b>：从 data.js 重新生成知识库与网页检索用的 kb.json。
+              · <b>knowledge/</b>：知识库（伤害模型、状态、职业、天赋、传奇、仆从、词条、敌人与版本、应答手册、宝石、对账台账与证据等级）（伤害模型、状态、职业、天赋、传奇、仆从、词条、敌人与版本、应答手册、宝石、对账台账与证据等级）。<br>
+              · <b>tools/calc.mjs</b>：命令行计算器，支持 <b>--hit</b> 单跳乘区、<b>--affix</b> 词条收益、<b>--check</b> 自洽校验。<br>
+              · <b>tools/build-kb.mjs</b>：从 data.js 重新生成知识库与网页检索用的 kb.json。
             </div>
             <div class="formula" style="margin-top:12px;font-size:var(--fs-small)">
-              node agent/tools/calc.mjs --class sorcerer --hit s_storm --electro 8
+              node tools/calc.mjs --class sorcerer --hit s_storm --electro 8
             </div>
             <div class="note" style="margin-top:10px">网页里的「智能体」页是同一套东西的本地版：检索命中知识片段，再直接调引擎算数，不联网、不编答案。</div>
           </div>
@@ -2817,10 +2817,10 @@ body::after{
     <button class="x" id="ledgerClose" aria-label="关闭证据台账">×</button>
   </div>
   <div class="db">
-    <div class="dhint" id="ledgerIntro">这里是「算法 vs 游戏事实」的唯一对账表，由 <code>agent/truth/claims.json</code> 生成：已定论的只读、未定论的可以登记你的验证结论、未建模的只说明影响与验法。</div>
+    <div class="dhint" id="ledgerIntro">这里是「算法 vs 游戏事实」的唯一对账表，由 <code>truth/claims.json</code> 生成：已定论的只读、未定论的可以登记你的验证结论、未建模的只说明影响与验法。</div>
     <div id="ledgerBody" style="margin-top:14px"></div>
     <div class="dhint" style="margin-top:18px">
-      登记只记证据（存在本机浏览器），<b>不改任何数值</b>；要改结论只能改 <code>agent/truth/claims.json</code>，再跑 <code>reconcile.mjs --write</code>。
+      登记只记证据（存在本机浏览器），<b>不改任何数值</b>；要改结论只能改 <code>truth/claims.json</code>，再跑 <code>node tools/reconcile.mjs --write</code>。
     </div>
   </div>
 </aside>

@@ -272,7 +272,7 @@ if (process.argv.includes('--md')) {
   if (out.legendaries.wiring.length) {
     md.push('### 文案有机制、已复核卡点');
     md.push('');
-    md.push('这 7 件不是「都缺接线」——按机制分四类。完整规格见 `agent/truth/WIRING-GAPS.md`。');
+    md.push('这 7 件不是「都缺接线」——按机制分四类。完整规格见 `truth/WIRING-GAPS.md`。');
     md.push('');
     md.push('| 传奇 | 卡在哪 | 具体原因 |');
     md.push('| --- | --- | --- |');

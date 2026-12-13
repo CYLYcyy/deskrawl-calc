@@ -1,6 +1,6 @@
 # 11 · 对账台账与证据等级
 
-> 本章由 `agent/tools/build-kb.mjs` 从 `agent/truth/claims.json` 生成，**不要手改**。
+> 本章由 `tools/build-kb.mjs` 从 `truth/claims.json` 生成，**不要手改**。
 > 可执行版：`node tools/reconcile.mjs --write`（会重渲染仓库根的 `VERIFICATION.md`）。
 
 ## 证据等级怎么读
@@ -110,7 +110,7 @@
 ## 技能倍率的真源
 
 - 来源：`AbilityData` 每个能力自己的 `_managedRefs` → `DamageEffect.AttackScaling`，10 级 = `(Base + 9 × PerLevel) × 100`。
-- 已比对 **46 条**职业能力（逐条见 `agent/truth/ability-pct.json`），门禁 `node tools/ability-pct.mjs --check`。
+- 已比对 **46 条**职业能力（逐条见 `truth/ability-pct.json`），门禁 `node tools/ability-pct.mjs --check`。
 - 一个技能可能挂多个 `DamageEffect`（主段 + 溅射 / 双元素 / 连击段），`data.js` 的 `pct` 记主段，段数由 `hits` 与连击另算。
 
 ## 敌人血量基线（SO 直出）
@@ -124,7 +124,7 @@
 | WerewolfBasicAttackH | 67491 | 50,000 | WerewolfBasicAttackH / WerewolfHowlH |
 | HarpyWindSpell | 67512 | 40,000 | HarpyWindSpell |
 
-- `Enemy._name` 全是空串，身份只能靠 `Abilities` 反查 `AbilityData` 名字；全表（76 条）见 `agent/truth/enemies.json`。
+- `Enemy._name` 全是空串，身份只能靠 `Abilities` 反查 `AbilityData` 名字；全表（76 条）见 `truth/enemies.json`。
 - 世界首领基数 **150,000**（利维坦 pid 67472、南瓜王 pid 67518）；Lv70 系数 399.87 由 `GameConfig$$ciq` 0x79D290 指令级复现（`1.12²⁹×1.08²⁰×1.06²⁰`），并与区域首领血条实测约 240 万互验。
 
 ## 怎么用这一章

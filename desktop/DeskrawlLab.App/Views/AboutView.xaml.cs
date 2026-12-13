@@ -29,7 +29,7 @@ public partial class AboutView : UserControl
     }
 
     /// <summary>
-    /// 把 agent/truth/claims.json 读进来展示。这一页是「结果可追溯」的落点：
+    /// 把 truth/claims.json 读进来展示。这一页是「结果可追溯」的落点：
     /// 用户不用翻仓库也能看到哪些对上了、哪些还开着，以及每条的证据等级。
     /// 文件不在（打包版没带数据层）就明确说找不到，不假装全绿。
     /// </summary>
@@ -40,7 +40,7 @@ public partial class AboutView : UserControl
             var path = ResolveLedgerPath(coreDir);
             if (path == null)
             {
-                LedgerHead.Text = "没找到对账表（找过 core 目录及其上层）。打包版只带引擎，不带 agent/truth。";
+                LedgerHead.Text = "没找到对账表（找过 core 目录及其上层）。打包版只带引擎，不带 truth。";
                 return;
             }
             using var doc = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(path));

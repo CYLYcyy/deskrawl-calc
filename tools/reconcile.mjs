@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 对账器：拿 agent/truth/claims.json 里每一条「我们怎么算」去真的跑一遍引擎，
+/* 对账器：拿 truth/claims.json 里每一条「我们怎么算」去真的跑一遍引擎，
    看它和 claims.json 里记的期望值是否一致，然后渲染成 VERIFICATION.md（生成物，勿手改）。
 
    设计原则（为什么要有这个文件）：

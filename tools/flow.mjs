@@ -112,7 +112,7 @@ const STEPS = [
     why: '01 §12.5.2 / §8.5.1 ↔ SO 直出真源' },
   { id: 'verify:anchor', stage: 'verify', cmd: ['node', 'tools/anchor-e2e.mjs'],
     why: '实机锚点：模型能否还原真游戏飘字' },
-  { id: 'verify:reconcile', stage: 'verify', group: 'docs', cmd: ['node', 'tools/reconcile.mjs'], writes: true,
+  { id: 'verify:reconcile', stage: 'verify', group: 'docs', cmd: ['node', 'tools/reconcile.mjs', '--write'], writes: true,
     why: '探针/落点/未决登记 → VERIFICATION.md' },
 
   // C 类 8 条的聚合入口：默认 verify 只跑这一条，内部串行跑上面 8 条、语义不变。

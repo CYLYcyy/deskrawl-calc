@@ -135,7 +135,7 @@
         { "id": "DC.CRIT.RVA.ADD1", "值": "0x4A033E", "单位": "RVA", "证据等级": "L2", "出处": "01手册§2.1 stat5 反汇编 addsd 1.0", "被谁引用": "DC.CRIT.BASE" },
         { "id": "DC.SPREAD.MIN", "值": 0.9, "单位": "倍", "证据等级": "L2", "出处": "DamageEffect.wl RVA 0x4A57B0 常量 0.9f；01手册§3 R01", "被谁引用": "data.js MECHANICS.spread.min、claims.json R01" },
         { "id": "DC.SPREAD.MAX", "值": 1.1, "单位": "倍", "证据等级": "L2", "出处": "DamageEffect.wl RVA 0x4A57B0 常量 1.1f；01手册§3 R01", "被谁引用": "data.js MECHANICS.spread.max、claims.json R01" },
-        { "id": "DC.SPREAD.DIST", "值": "U(0.9, 1.1)", "单位": "分布", "证据等级": "L2", "出处": "01手册§3「Uniform(0.9, 1.1)」R01；claims.json R01/R02", "被谁引用": "01手册§3 浮动口径、agent/tools/anchor-e2e.mjs" },
+        { "id": "DC.SPREAD.DIST", "值": "U(0.9, 1.1)", "单位": "分布", "证据等级": "L2", "出处": "01手册§3「Uniform(0.9, 1.1)」R01；claims.json R01/R02", "被谁引用": "01手册§3 浮动口径、tools/anchor-e2e.mjs" },
         { "id": "DC.SPREAD.MINMAX", "值": 1.222, "单位": "比值", "证据等级": "L3", "出处": "01手册§3「max/min ≈ 1.222 = 1.1/0.9」", "被谁引用": "01手册§3 对拍说明" },
         { "id": "DC.SPREAD.RVA", "值": "0x4A57B0", "单位": "RVA", "证据等级": "L2", "出处": "01手册§3 R01 DamageEffect.wl Slot4", "被谁引用": "DC.SPREAD.MIN/MAX" },
         { "id": "DC.VULN.MULT", "值": 1.3, "单位": "倍", "证据等级": "L1", "出处": "data.js MECHANICS.status.vulnerable.taken=30；claims.json V03；01手册§3", "被谁引用": "engine.js takenMultiplier()、claims V01/V03" },
@@ -168,7 +168,7 @@
         { "id": "DC.STAT66.MODE", "值": "absolute-subtract (无上限)", "单位": "计算方式", "证据等级": "L2", "出处": "01手册§3.6.2 Stat66 绝对值减法；claims.json Z10", "被谁引用": "engine.js bqe、01手册§3.6.2" },
         { "id": "DC.PRIMARY.DIV", "值": 100, "单位": "除数", "证据等级": "L2", "出处": "01手册§3「×(1 + 主属性/100)」", "被谁引用": "engine.js attr 段" },
         { "id": "DC.DOT.NOCRIT", "值": true, "单位": "布尔", "证据等级": "L1", "出处": "data.js 各 dot canCrit=false；claims.json D01/S11", "被谁引用": "engine.js DoT 路径" },
-        { "id": "DC.CRIT.FLOAT_INDEP", "值": true, "单位": "布尔", "证据等级": "L2", "出处": "01手册§3 R01 推论1「暴击和浮动两颗独立随机」", "被谁引用": "agent/tools/anchor-e2e.mjs" },
+        { "id": "DC.CRIT.FLOAT_INDEP", "值": true, "单位": "布尔", "证据等级": "L2", "出处": "01手册§3 R01 推论1「暴击和浮动两颗独立随机」", "被谁引用": "tools/anchor-e2e.mjs" },
         { "id": "DC.VULN.AFTER_TRUNC", "值": true, "单位": "布尔", "证据等级": "L2", "出处": "01手册§3 取整位置「易伤吃整数」", "被谁引用": "engine.js taken 段顺序" },
         { "id": "DC.MITIGATION.FORMULA", "值": "R/(R+50×max(1,攻击方等级))", "单位": "公式", "证据等级": "L2", "出处": "01手册§3.6.2；claims.json A01；data.js:564", "被谁引用": "engine.js mitigation()" },
         { "id": "DC.CRITDR.FORMULA", "值": "1 + 暴伤×(1−critDR)", "单位": "公式", "证据等级": "L2", "出处": "claims.json C05；engine.js hitZones() 暴击段", "被谁引用": "engine.js critTotal()" }

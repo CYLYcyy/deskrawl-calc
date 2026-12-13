@@ -9,7 +9,7 @@
           <TextBlock Text="这个程序在算什么" Style="{StaticResource FsSubtitle}" FontWeight="SemiBold"/>
           <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" LineHeight="20">
             一句话：任何技能「这一发」打多少。<LineBreak/>
-            界面上的数字由 deskrawl-damage-lab/engine.js 算出来，桌面端不重写任何算法 ——
+            界面上的数字由 engine/engine.js 算出来，桌面端不重写任何算法 ——
             它起一个 node 子进程，通过标准输入输出收发 JSON。所以你在网页版和桌面版看到的是同一份口径。
           </TextBlock>
         </StackPanel>
@@ -49,7 +49,7 @@
         <StackPanel>
           <TextBlock Text="对账台账（可脚本重跑）" Style="{StaticResource FsSubtitle}" FontWeight="SemiBold"/>
           <TextBlock TextWrapping="Wrap" Margin="0,8,0,0" Style="{StaticResource FsSmall}" Foreground="{StaticResource text-muted}"
-                     Text="每一条都是「我们的实现 / 游戏事实 / 证据等级 / 一条能跑起来的探针」。跑 node deskrawl-damage-lab/agent/tools/reconcile.mjs 就重算一遍，不符会非零退出。"/>
+                     Text="每一条都是「我们的实现 / 游戏事实 / 证据等级 / 一条能跑起来的探针」。跑 node tools/reconcile.mjs --write 就重算一遍，不符会非零退出。"/>
           <TextBlock x:Name="LedgerHead" Style="{StaticResource FsBody}" Margin="0,10,0,0" TextWrapping="Wrap"/>
           <StackPanel x:Name="LedgerList" Margin="0,6,0,0"/>
         </StackPanel>

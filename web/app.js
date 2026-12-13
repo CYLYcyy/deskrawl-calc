@@ -1247,7 +1247,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
   const AF = window.AffixMath || null;
   const RD = window.RuneData || null;
 
-  /* 证据台账的数据来自 agent/truth/claims.json（构建期投影到 kb-data.js 的 facts.evidence.items）；
+  /* 证据台账的数据来自 truth/claims.json（构建期投影到 kb-data.js 的 facts.evidence.items）；
      这里不再有「本地可改值的未决项表」：见本文件「证据台账（B9）」一节。 */
 
   const clampInt = (v, min, max, d) => { const n = parseInt(v, 10); return isFinite(n) ? Math.max(min, Math.min(max, n)) : d; };
@@ -3321,7 +3321,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
   }
 
   /* ------------------------------------------------------------ 证据台账（B9） */
-  /* 数据只有一份真源：agent/truth/claims.json（构建期投影到 kb-data.js 的 facts.evidence.items）。
+  /* 数据只有一份真源：truth/claims.json（构建期投影到 kb-data.js 的 facts.evidence.items）。
      三区：已定论（aligned，只读）/ 未定论（conflict · gap · unverified，可登记验证结论）/ 未建模（gap，只说明影响与验法）。
      本文件不持有任何「可改值」的口径开关：数值只来自 data.js / engine.js，
      登记只写本机证据（NOTES），不进引擎、不改 claims.json。 */
@@ -3381,7 +3381,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       <div class="row"><label>你的结论</label><select data-nv="${esc(x.id)}"><option value="">未登记</option>${opts}</select></div>
       <div class="row"><label>日期</label><input type="date" data-nd="${esc(x.id)}" value="${esc(n.date || '')}"></div>
       <div class="row note"><label>备注</label><input type="text" data-nn="${esc(x.id)}" value="${esc(n.note || '')}" placeholder="怎么测的、测出多少（只存本机，不改数值）"></div>`;
-    if (n.verdict === 'contradicts') html += `<div class="lgflag bad">已标红：你登记「与真源不符」。改真源只能改 <code>agent/truth/claims.json</code>，这里不改数。</div>`;
+    if (n.verdict === 'contradicts') html += `<div class="lgflag bad">已标红：你登记「与真源不符」。改真源只能改 <code>truth/claims.json</code>，这里不改数。</div>`;
     return html + '</div>';
   }
 
@@ -3444,7 +3444,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     html += `<div class="lgsec"><h4>怎么用</h4><div class="lghelp">
       1. <b>回答「这一发打多少」之前</b>先看未定论区：命中哪一条，回答里就要点明边界。<br>
       2. <b>已定论</b>是只读事实（官方 / SO 直出），可以当结论用；<b>未建模</b>表示当前结果根本不含这部分，只能说明影响与验法。<br>
-      3. 登记只把「你在游戏里验到了什么」记在本机，<b>不改任何数值</b>；要改结论只能改 <code>agent/truth/claims.json</code>，再跑 <code>reconcile.mjs --write</code>。<br>
+      3. 登记只把「你在游戏里验到了什么」记在本机，<b>不改任何数值</b>；要改结论只能改 <code>truth/claims.json</code>，再跑 <code>node tools/reconcile.mjs --write</code>。<br>
       4. 单跳结果下方的「口径边界」一行，列的就是与本口径相关的未建模项。
     </div></div>`;
     box.innerHTML = html;
@@ -5399,7 +5399,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     }
     // http 场景下兜底/热更新
     try {
-      const r = await fetch('./agent/kb.json');
+      const r = await fetch('./knowledge/kb.json');
       if (r.ok) KB = await r.json();
     } catch (e) { KB = null; console.warn('[知识库] kb.json 读取失败，改用直答', e); }
     return KB;
@@ -5573,7 +5573,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       return {
         html: `当前 <b>${pts}/70</b> 点，主要投入：
           <div class="kv">${list.map(([k, v]) => `<span>${nameOf(k)}</span><span>${v} 点</span>`).join('')}</div>
-          10 / 30 / 60 三行是三选一，换专精要把已点的先退掉。要我按当前技能组重算一遍最优分配，点天赋页的「自动规划」——它会逐点比较边际收益，包含专精门槛。
+          10 / 30 / 60 三行是专精行（同排互斥，候选 3–4 个），换专精要把已点的先退掉。要我按当前技能组重算一遍最优分配，点天赋页的「自动规划」——它会逐点比较边际收益，包含专精门槛。
           <div class="src">自动规划是贪心 + 单点交换精修，不是全局最优，但通常优于手点</div>`,
         trace
       };

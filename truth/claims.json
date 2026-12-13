@@ -14,7 +14,7 @@
       "gap",
       "unverified"
     ],
-    "lastReview": "2026-12-10",
+    "lastReview": "2026-12-13",
     "updated": "2026-12-13",
     "l1": {
       "note": "L1 对齐状态：每条 claim 必须说明引擎怎么对待它。computed=参与计算（必须有 probe 或 verifiedBy）；ledger=数量/参与度台账；structural=架构断言；inert=机制存在但当前数据下恒为 1。由 tools/check-claims-l1.mjs 守。",
@@ -434,7 +434,7 @@
       "truth": "AbilityData → 该能力自己的 _managedRefs 里的 DamageEffect.AttackScaling；(Base + 9 × PerLevel) × 100，43 条全部一致（<1%）",
       "grade": "逆向SO",
       "status": "aligned",
-      "note": "真源表落库 agent/truth/ability-pct.json，逐条比对跑 ability-pct.mjs --check。第一次取数用「全局 hash 注册表 + 深度展开效果图」，读到了别的技能共享的默认效果（英勇打击被读成 340%），已废弃；必须只读能力自己的引用表。",
+      "note": "真源表落库 truth/ability-pct.json，逐条比对跑 ability-pct.mjs --check。第一次取数用「全局 hash 注册表 + 深度展开效果图」，读到了别的技能共享的默认效果（英勇打击被读成 340%），已废弃；必须只读能力自己的引用表。",
       "site": {
         "file": "tools/ability-pct.mjs",
         "symbol": "KNOWN"
@@ -566,7 +566,7 @@
         "expect": 29990250,
         "note": "150,000 × 399.87 × 0.5；ENEMIES 是数组不是字典"
       },
-      "note": "关键是基数：旧值 9.9M 把秘境的 40,000 当成了世界首领基数（低估 3.73×）。Enemy._name 全是空串，身份只能靠 Abilities 的 pathID 反查 AbilityData 名字（这是唯一可靠的指认方式）。真源表落 agent/truth/enemies.json（76 条，含 hpBase/damageBase/abilities）。",
+      "note": "关键是基数：旧值 9.9M 把秘境的 40,000 当成了世界首领基数（低估 3.73×）。Enemy._name 全是空串，身份只能靠 Abilities 的 pathID 反查 AbilityData 名字（这是唯一可靠的指认方式）。真源表落 truth/enemies.json（76 条，含 hpBase/damageBase/abilities）。",
       "site": {
         "file": "engine/data.js",
         "symbol": "world_leviathan"
@@ -1291,7 +1291,7 @@
       "area": "敌人",
       "claim": "每个 BOSS 的基础血量（不再靠反推，也不再需要看血条）",
       "ours": "D.ENEMIES 里 boss=2,399,220（BigTreant 6000 × 399.87）；world=29,990,250；world_leviathan=32,989,275",
-      "truth": "MapData.BossEncounter.Enemies[].EnemyPrefab → sharedassets0.assets 的 GameObject.m_Component → Enemy 对象（pathid 与 Enemy.json 对得上）→ BaseMaxHealth；61 行结果落在 agent/truth/bosses.json",
+      "truth": "MapData.BossEncounter.Enemies[].EnemyPrefab → sharedassets0.assets 的 GameObject.m_Component → Enemy 对象（pathid 与 Enemy.json 对得上）→ BaseMaxHealth；61 行结果落在 truth/bosses.json",
       "grade": "逆向SO",
       "status": "aligned",
       "probe": {

@@ -90,7 +90,7 @@ wikily 的逐步表写得很明确：元素那一步是 \`× (1 + 该元素伤�
 
 **系数已由 1.0.4 真源实锤**（2026-11-25 对齐）：\`StaticElectricity\` 是 \`DamageAmplificationBehavior\`，\`AmplificationPercent.Base=0.10\` → **每层 10%**；\`FilterByDamageType=true\`、\`AffectedDamageType=3(Lightning)\` → 只加闪电。旧 5%/6.6% 均为推断值，已弃用。
 
-**结构仍未决**：静电（放大受伤 Behavior）与易伤（×1.3 VulnerableBehavior）是两种不同机制，真源无合并证据。默认加算，\`--taken-mode multiply\` 作敏感性对照——回答时说明口径，不武断断言。裁决口径见仓库根目录 \`SKILL.md\`。
+**已定论（2026-12-11）**：静电（\`DamageAmplificationBehavior\`）与易伤（\`VulnerableBehavior\` ×1.3）是两种独立机制，各自成区相乘；引擎默认相乘，\`--taken-mode additive\` 只作敏感性对照。用户木桩实测与反汇编同结论。
 
 ## 上限
 
@@ -178,19 +178,19 @@ ${rows}
 {
   let body = `# 天赋树
 
-门槛：0 / 5 / 10 / 15 / 20 / 30 / 40 / 50 / 60 点。10、30、60 三行是"三选一"（专精行互斥）。
+门槛：0 / 5 / 10 / 15 / 20 / 30 / 40 / 50 / 60 点。10、30、60 三行是专精行（同排互斥，候选 3–4 个）。
 70 级共 70 点。
 `;
   for (const key of ['warrior', 'sorcerer', 'hunter', 'monk']) {
     const c = D.CLASSES[key];
     body += `\n## ${c.name}\n`;
     for (const row of c.talents) {
-      const cap = [10, 30, 60].includes(row.at) ? '（三选一）' : '';
+      const cap = [10, 30, 60].includes(row.at) ? '（专精行）' : '';
       body += `\n### ${row.at} 点${cap}\n\n| 天赋 | 上限 | 效果 |\n| --- | --- | --- |\n`;
       for (const t of row.items) body += `| ${t.name} | ${t.max} | ${t.text} |\n`;
     }
   }
-  body += `\n## 点法原则\n\n1. 先用主属性/攻速点开门槛，不要在一行里平摊。\n2. 三选一看构筑：走持续伤害选触发型，走直伤选倍率型。\n3. 同一乘区堆太多会稀释——主属性已经 7× 时，再点主属性的边际收益不如补类型伤。\n4. 用工具里的"自动规划"当基线，再按手感微调。\n`;
+  body += `\n## 点法原则\n\n1. 先用主属性/攻速点开门槛，不要在一行里平摊。\n2. 专精行看构筑：走持续伤害选触发型，走直伤选倍率型。\n3. 同一乘区堆太多会稀释——主属性已经 7× 时，再点主属性的边际收益不如补类型伤。\n4. 用工具里的"自动规划"当基线，再按手感微调。\n`;
   files.push(w('04-talents.md', body));
 }
 
@@ -327,7 +327,7 @@ ${rows}
 
 - "这件传奇值不值？" → 看部位是否冲突、条件是否成立、覆盖率多少、进的是哪个乘区。
 - "词条怎么选？" → 用工具算边际收益，不要背表。
-- "天赋怎么点？" → 先用自动规划当基线，再按三选一的手感调整。
+- "天赋怎么点？" → 先用自动规划当基线，再按专精行的手感调整。
 - "为什么我伤害低？" → 依次查：技能等级、主属性、元素伤与全伤、类型伤、暴击期望、条件伤覆盖率、易伤覆盖率、减伤。
 - "静电/易伤怎么算？" → 都属于"目标受伤"通道，默认内部加算；静电每层 10%、只加闪电；结构无合并证据，可用相乘口径做敏感性对照。
 
@@ -415,7 +415,7 @@ ${rows}
   if (!ledger) {
     body = `# 11 · 对账台账与证据等级
 
-> 没找到 \`agent/truth/claims.json\`，本章跳过。跑 \`node tools/reconcile.mjs --write\` 可重建。
+> 没找到 \`truth/claims.json\`，本章跳过。跑 \`node tools/reconcile.mjs --write\` 可重建。
 `;
     files.push(w('11-evidence.md', body));
   } else {
@@ -428,7 +428,7 @@ ${rows}
 
     body = `# 11 · 对账台账与证据等级
 
-> 本章由 \`agent/tools/build-kb.mjs\` 从 \`agent/truth/claims.json\` 生成，**不要手改**。
+> 本章由 \`tools/build-kb.mjs\` 从 \`truth/claims.json\` 生成，**不要手改**。
 > 可执行版：\`node tools/reconcile.mjs --write\`（会重渲染仓库根的 \`VERIFICATION.md\`）。
 
 ## 证据等级怎么读
@@ -478,7 +478,7 @@ ${rows}
 ## 技能倍率的真源
 
 - 来源：\`AbilityData\` 每个能力自己的 \`_managedRefs\` → \`DamageEffect.AttackScaling\`，10 级 = \`(Base + 9 × PerLevel) × 100\`。
-- 已比对 **${cls.length} 条**职业能力（逐条见 \`agent/truth/ability-pct.json\`），门禁 \`node tools/ability-pct.mjs --check\`。
+- 已比对 **${cls.length} 条**职业能力（逐条见 \`truth/ability-pct.json\`），门禁 \`node tools/ability-pct.mjs --check\`。
 - 一个技能可能挂多个 \`DamageEffect\`（主段 + 溅射 / 双元素 / 连击段），\`data.js\` 的 \`pct\` 记主段，段数由 \`hits\` 与连击另算。
 `;
     }
@@ -492,7 +492,7 @@ ${rows}
 | --- | ---: | ---: | --- |
 ${top.map((e) => `| ${e.abilities[0] || '—'} | ${e.pathid} | ${e.hpBase.toLocaleString('en-US')} | ${e.abilities.slice(0, 2).join(' / ')} |`).join('\n')}
 
-- \`Enemy._name\` 全是空串，身份只能靠 \`Abilities\` 反查 \`AbilityData\` 名字；全表（${enemies.length} 条）见 \`agent/truth/enemies.json\`。
+- \`Enemy._name\` 全是空串，身份只能靠 \`Abilities\` 反查 \`AbilityData\` 名字；全表（${enemies.length} 条）见 \`truth/enemies.json\`。
 - 世界首领基数 **150,000**（利维坦 pid 67472、南瓜王 pid 67518）；Lv70 系数 399.87 由 \`GameConfig$$ciq\` 0x79D290 指令级复现（\`1.12²⁹×1.08²⁰×1.06²⁰\`），并与区域首领血条实测约 240 万互验。
 `;
     }

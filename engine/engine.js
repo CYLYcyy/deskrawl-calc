@@ -59,7 +59,7 @@ window.Engine = (function () {
 
   /* ---------------- A1：装备台账 → 传奇身份（全站唯一派生点） ----------------
      传奇身份只存在于 gearBuild.slots[].leg（AGENTS.md 禁区 4），legendaries 是它的只读投影。
-     web（app.js / store.js）、求解器（combo-solver.js）、CLI（agent/tools/calc.mjs）必须调这里；
+     web（app.js / store.js）、求解器（combo-solver.js）、CLI（tools/calc.mjs）必须调这里；
      四份旧实现（eqLegIdsFromBuild / legsFromGearBuild / legsOfBuild / calc 内联 map）已改为薄委托。
      判定顺序（四份旧实现合一，每条都能追到原实现）：
        1) 卸下件（none / unequipped）不提供传奇特效 —— app.js 旧 614、store.js 旧 165、solver 旧 82；
