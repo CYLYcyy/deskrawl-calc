@@ -34,6 +34,9 @@ const STEPS = [
   // ---- L0：从外部证据仓重抽真源 ----
   { id: 'ingest:skill-cycles', stage: 'ingest', cmd: ['node', 'tools/build-skill-cycles.mjs'], writes: true,
     why: 'SO dump → truth/skill-cycles.json' },
+  { id: 'ingest:ability-parts', stage: 'ingest', cmd: ['python', 'tools/ingest-ability-parts.py', '--out', 'truth/ability-parts.json'], writes: true,
+    needsDump: true, needsPy: true,
+    why: 'AbilityData 的每个 DamageEffect / EveryNthCastEffect / 粒子段 → truth/ability-parts.json（技能伤害结构）' },
   { id: 'ingest:maps', stage: 'ingest', cmd: ['node', 'tools/build-maps.mjs'] },
   { id: 'ingest:map-enemies', stage: 'ingest', cmd: ['python', 'tools/ingest-map-enemies.py'], writes: true,
     needsDump: true, needsGame: true,
@@ -82,6 +85,8 @@ const STEPS = [
     why: '手册口径防复发 + 文档身份断言' },
   { id: 'verify:ability-pct', stage: 'verify', cmd: ['node', 'tools/ability-pct.mjs', '--check'],
     why: 'data.js 技能倍率 ↔ truth/ability-pct.json' },
+  { id: 'verify:ability-parts', stage: 'verify', cmd: ['node', 'tools/check-ability-parts.mjs', '--check'],
+    why: 'data.js 的 parts/cycle/splash ↔ truth/ability-parts.json（多段/多元素/施放次序/溅射）' },
   { id: 'verify:coverage', stage: 'verify', group: 'docs', cmd: ['node', 'tools/coverage.mjs', '--check'],
     why: '传奇/天赋参与度台账（G01）：死数据、未接线、未复核的疑似伤害项一律失败' },
   { id: 'verify:ai-doc', stage: 'verify', group: 'docs', cmd: ['node', 'tools/check-ai-doc.mjs'],
@@ -257,6 +262,7 @@ function main() {
       if (!json) console.log('  - ' + step.id.padEnd(20) + ' 跳过：' + skips[skips.length - 1].reason);
       continue;
     }
+    if (step.needsPy && step.cmd[0] === 'python') step.cmd[0] = py;
     if (step.needsGame) {
       if (!game) {
         skips.push({ id: step.id, reason: '找不到 sharedassets0.assets（设 DESKRAWL_ASSETS）' });

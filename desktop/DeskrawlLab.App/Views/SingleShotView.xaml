@@ -176,6 +176,17 @@
               <TextBlock Style="{StaticResource MutedText}" TextWrapping="Wrap" Margin="0,2,0,8"
                          Text="右边那个数 = 只把这一位从不成立翻成成立，这一发会变多少；其余 9 位、暴击、静电都按你当前的选择固定。"/>
               <WrapPanel x:Name="StateWrap"/>
+              <Border x:Name="CastCard" Background="{StaticResource surface-2}" CornerRadius="6" Padding="10" Margin="0,4,0,0"
+                      Visibility="Collapsed">
+                <StackPanel>
+                  <TextBlock Style="{StaticResource Cap}" Text="第几次施放"/>
+                  <StackPanel Orientation="Horizontal">
+                    <ComboBox x:Name="CastBox" Width="170" ToolTip="施放次序型技能：真源 EveryNthCastEffect，每第 N 次施放替换成强化形态"/>
+                    <TextBlock x:Name="CastNote" Style="{StaticResource MutedText}" Margin="10,0,0,0"
+                               VerticalAlignment="Center" TextWrapping="Wrap"/>
+                  </StackPanel>
+                </StackPanel>
+              </Border>
 
               <Border Background="{StaticResource surface-2}" CornerRadius="6" Padding="10" Margin="0,4,0,0">
                 <StackPanel>

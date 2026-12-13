@@ -641,7 +641,9 @@ const METHODS = {
       chi: (o.chi == null || o.chi === '') ? undefined : Number(o.chi),
       near: (o.near == null || o.near === '') ? undefined : Number(o.near),
       triggers: (o.triggers && typeof o.triggers === 'object') ? o.triggers : undefined,
-      critParts: Array.isArray(o.critParts) ? o.critParts : undefined
+      critParts: Array.isArray(o.critParts) ? o.critParts : undefined,
+      /* 施放次序型技能：第几次施放（1 基）。缺省 = 第 1 次（普通形态）。 */
+      castIndex: (o.castIndex == null || o.castIndex === '') ? undefined : Number(o.castIndex)
     });
     const parts = r.hz.parts || [];
     /* hitZones 的 zones 就是第一段的乘区链（z.list），多段技能按段返回 */
@@ -650,6 +652,9 @@ const METHODS = {
       total: r.hz.total,
       hits: r.hz.hits,
       perHit: r.hz.perHit,
+      /* 施放次序：cycle = 每第几次施放换形态（null = 不是这类技能），empowered = 这一发是强化形态 */
+      cycle: r.hz.cycle == null ? null : r.hz.cycle,
+      empowered: !!r.hz.empowered,
       dot: r.dot ? { total: r.dot.total, dur: r.dot.dur, ticks: r.dot.ticks, ele: r.dot.ele, canCrit: r.dot.canCrit, stacks: r.dot.stacks } : null,
       triggers: (r.triggers || []).map(t => ({ id: t.id, kind: t.kind || 'legendary', name: t.name, why: t.why, active: !!t.active, reason: t.reason || '', total: t.total || 0, dur: t.dur, ticks: t.ticks, ele: t.ele })),
       cc: r.agg.cc,

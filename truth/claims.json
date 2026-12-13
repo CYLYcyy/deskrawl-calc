@@ -1522,5 +1522,24 @@
         "expect": "true|false|false"
       },
       "l1": "computed"
+    },
+    {
+      "id": "S23",
+      "area": "技能",
+      "claim": "少数技能带施放次序结构：每第 N 次施放替换成强化形态（不是叠加），机器可读版是 truth/ability-parts.json",
+      "ours": "engine.js activeCycle/hitZones 支持 ab.cycle（every + mode=replace|add + parts + splash）：第 N 次只出强化段，castIndex 1 基；singleShot/doHit/dealMultiHit 全链透传 castIndex，返回 cycle/empowered；data.js 的三重击/震地击/气弹按真源写 cycle，圣裁之击溅射 136%（100+4/级）",
+      "truth": "AbilityData 的 EveryNthCastEffect（CastInterval=3、ReplacesOtherEffects=true）挂在 MonkBasicAttack1/3/4：三重击普通 100+2.5/级（10 级 122.5）→ 第 3 次 200+20/级（380）；震地击 85+2.5（107.5）→ 120+6（174）且 SpawnParticleAoEEffect 溅射；气弹两段 DamageEffect 均 90+3（117）+ HealEffect 5%+0.2/级；MonkHeavyAttack1 主 400+12（508）+ 溅射 100+4（136）。全库带结构的能力只有这 5 条（第 5 条是 SorcererBasicAttack4 的多实例，见 S21）",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "note": "旧 data.js 把强化值当每次值（m_three 380/级 20、m_seismic 174/级 6），且圣裁之击溅射写 140%。生成器 tools/ingest-ability-parts.py 直出、门禁 tools/check-ability-parts.mjs 逐位对拍。",
+      "site": {
+        "file": "engine/engine.js",
+        "symbol": "activeCycle"
+      },
+      "probe": {
+        "expr": "(()=>{const mk=()=>({classKey:'monk',gear:Object.assign({},E.BASE_GEAR),element:'physical',primaryType:'dexterity',legendaries:[],skills:{},talents:{},enemy:{}});const g=(i)=>E.singleShot(mk(),'m_three',{states:{},castIndex:i});const a=g(1),b=g(2),c=g(3);return a.hz.parts[0].pct+'|'+c.hz.parts[0].pct+'|'+(a.hz.total===b.hz.total)+'|'+a.hz.cycle+'|'+c.hz.empowered})()",
+        "expect": "122.5|380|true|3|true"
+      },
+      "l1": "computed"
     }  ]
 }

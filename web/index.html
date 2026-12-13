@@ -2639,6 +2639,10 @@ body::after{
                 <button type="button" class="psel" id="dmSkillBtn" aria-haspopup="dialog" title="点开按普攻 / 强力 / 特殊分组挑选">—</button>
                 <span class="elechip" id="dmEleChip" title=""><i id="dmEleDot"></i><span id="dmEleName">—</span></span>
               </div></div>
+              <div class="field" id="dmCastField" style="display:none" title="施放次序型技能：真源 AbilityData 的 EveryNthCastEffect，每第 N 次施放替换成强化形态（不是叠两段）"><label>第几次施放</label><div class="val">
+                <select id="dmCast" style="max-width:210px"></select>
+                <span class="note" style="font-size:var(--fs-caption)" id="dmCastNote"></span>
+              </div></div>
               <div class="note" id="dmEleNote" style="display:none;margin:-2px 0 10px;line-height:1.7"></div>
               <div class="field" title="静电层数：仅闪电伤害，1.0.5 真源每层 +10%，最多 10 层，层内线性加算（不是逐层连乘）"><label>静电层数（0–10）</label><div class="val">
                 <input type="number" id="dmElectro" min="0" max="10" step="1" style="width:64px">

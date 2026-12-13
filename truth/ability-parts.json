@@ -1,0 +1,2620 @@
+{
+ "meta": {
+  "generatedBy": "tools/ingest-ability-parts.py",
+  "source": "AbilityData.json（1.0.5 SO dump）",
+  "count": 140,
+  "note": "pct/perLevel 已乘 100；cycle=EveryNthCastEffect；splash=粒子区域伤害（主目标不吃）"
+ },
+ "abilities": [
+  {
+   "so": "AirWarlordDamageUp",
+   "pathid": 65582,
+   "name": "Enemy Basic Attack",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 8.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "BeachCrabBossRevive",
+   "pathid": 65583,
+   "name": "Crab Boss Revive",
+   "level": 5,
+   "mana": 65.0,
+   "cooldown": 20.0,
+   "normal": [],
+   "other": [
+    "ReviveAllEffect"
+   ]
+  },
+  {
+   "so": "BeachSerpentSpit",
+   "pathid": 65584,
+   "name": "Beach Serpent Spit",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 0.0,
+     "ele": "cold",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 100.0
+    }
+   ]
+  },
+  {
+   "so": "BeachSquidExplode",
+   "pathid": 65585,
+   "name": "Squid Explode on death",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 120.0,
+     "perLevel": 0.0,
+     "ele": "cold",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 120.0
+    }
+   ]
+  },
+  {
+   "so": "BeachTurtleBossSpit",
+   "pathid": 65586,
+   "name": "Turtle Boss Spit",
+   "level": 5,
+   "mana": 65.0,
+   "cooldown": 8.0,
+   "normal": [
+    {
+     "pct": 125.0,
+     "perLevel": 0.0,
+     "ele": "cold",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 125.0,
+     "token": "weaponDamage"
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "BeachTurtleSlaveSpit",
+   "pathid": 66240,
+   "name": "盐卤喷吐",
+   "level": 5,
+   "mana": 65.0,
+   "cooldown": 12.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "DefiledKeepDragonSpew",
+   "pathid": 65587,
+   "name": "Caustic Spew",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 12.0,
+   "normal": [],
+   "other": [
+    "SpawnGroundZoneEffect"
+   ]
+  },
+  {
+   "so": "DefiledKeepDragonUndying",
+   "pathid": 65588,
+   "name": "Everliving Blood",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 10.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "DefiledKeepDragonUndyingMythic",
+   "pathid": 65589,
+   "name": "Everliving Blood",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 20.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "DefiledKeepReaperBasicAttack",
+   "pathid": 65590,
+   "name": "Reaping Strike",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 0.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 100.0
+    }
+   ],
+   "heal": [
+    {
+     "percent": 1.0,
+     "perLevel": 0.0
+    }
+   ]
+  },
+  {
+   "so": "DefiledKeepReaperStorm",
+   "pathid": 65591,
+   "name": "Storm Call",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 12.0,
+   "normal": [
+    {
+     "pct": 80.0,
+     "perLevel": 0.0,
+     "ele": "lightning",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 80.0
+    }
+   ]
+  },
+  {
+   "so": "DefiledKeepScarabBurst",
+   "pathid": 65592,
+   "name": "Carrion Burst",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "DefiledKeepSuccubusHeal",
+   "pathid": 65593,
+   "name": "Dark Communion",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 12.0,
+   "normal": [],
+   "heal": [
+    {
+     "percent": 15.0,
+     "perLevel": 0.0
+    }
+   ]
+  },
+  {
+   "so": "DefiledKeepSuccubusHealMythic",
+   "pathid": 65594,
+   "name": "Dark Communion",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 24.0,
+   "normal": [],
+   "heal": [
+    {
+     "percent": 4.0,
+     "perLevel": 0.0
+    }
+   ]
+  },
+  {
+   "so": "DefiledKeepSuccubusSpear",
+   "pathid": 65595,
+   "name": "Spear Throw",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 0.0,
+     "ele": "arcane",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 100.0
+    }
+   ]
+  },
+  {
+   "so": "DivineSword1_SoulImpact",
+   "pathid": 5262,
+   "name": "灵魂冲击",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 0.0,
+   "normal": [
+    {
+     "pct": 800.0,
+     "perLevel": 0.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 800.0,
+     "token": "soulDamage"
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "ElfMageFireBall",
+   "pathid": 65596,
+   "name": "Fire Ball",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 0.0,
+     "ele": "fire",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 100.0
+    }
+   ]
+  },
+  {
+   "so": "EnemyBasicAttack",
+   "pathid": 65597,
+   "name": "Enemy Basic Attack",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 0.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 100.0
+    }
+   ]
+  },
+  {
+   "so": "EnemyBasicAttackFrost",
+   "pathid": 65598,
+   "name": "Enemy Basic Attack Frost",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 0.0,
+     "ele": "cold",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 100.0
+    }
+   ]
+  },
+  {
+   "so": "EnemyBasicAttackLongerRange",
+   "pathid": 5168,
+   "name": "Enemy Basic Attack",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 0.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 100.0
+    }
+   ]
+  },
+  {
+   "so": "EnemyBasicAttackLongerRangeFIre",
+   "pathid": 65599,
+   "name": "Enemy Basic Attack",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 0.0,
+     "ele": "fire",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 100.0
+    }
+   ]
+  },
+  {
+   "so": "EnemyBigHeal",
+   "pathid": 65600,
+   "name": "Enemy Heal",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 20.0,
+   "normal": [],
+   "heal": [
+    {
+     "percent": 10.0,
+     "perLevel": 0.0
+    }
+   ]
+  },
+  {
+   "so": "EnemyBigHealMythic",
+   "pathid": 65601,
+   "name": "Enemy Heal",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 40.0,
+   "normal": [],
+   "heal": [
+    {
+     "percent": 3.0,
+     "perLevel": 0.0
+    }
+   ]
+  },
+  {
+   "so": "EnemyDragonBreathe",
+   "pathid": 65602,
+   "name": "Burning Breath",
+   "level": 1,
+   "mana": 40.0,
+   "cooldown": 6.0,
+   "normal": [
+    {
+     "pct": 0.0,
+     "perLevel": 0.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 0.0
+    }
+   ]
+  },
+  {
+   "so": "EnemyHowl",
+   "pathid": 65603,
+   "name": "Bloodmoon Howl",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 10.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "EnemyShootArrow",
+   "pathid": 65604,
+   "name": "Shoot Arrow",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.2,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 0.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 100.0
+    }
+   ]
+  },
+  {
+   "so": "FaeDragonArcaneBall",
+   "pathid": 65605,
+   "name": "Arcane Ball",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 2.0,
+     "ele": "arcane",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 118.0,
+     "token": "weaponDamage"
+    }
+   ]
+  },
+  {
+   "so": "FireElementalFireball",
+   "pathid": 65606,
+   "name": "Fire Ball",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 80.0,
+     "perLevel": 3.0,
+     "ele": "fire",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 107.0,
+     "token": "weaponDamage"
+    }
+   ]
+  },
+  {
+   "so": "FireElementalMeteor",
+   "pathid": 5169,
+   "name": "Fire Meteor",
+   "level": 50,
+   "mana": 0.0,
+   "cooldown": 6.5,
+   "normal": [
+    {
+     "pct": 400.0,
+     "perLevel": 15.0,
+     "ele": "fire",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "particle",
+     "pct10": 535.0,
+     "token": "weaponDamage"
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "FireElementalPyroblast",
+   "pathid": 5170,
+   "name": "Fire Ball",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 5.0,
+   "normal": [
+    {
+     "pct": 300.0,
+     "perLevel": 10.0,
+     "ele": "fire",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 390.0,
+     "token": "weaponDamage"
+    }
+   ]
+  },
+  {
+   "so": "HarpyWindSpell",
+   "pathid": 65607,
+   "name": "Fire Ball",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 0.0,
+     "ele": "arcane",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 100.0
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "HobgoblinBloodFrenzy",
+   "pathid": 65608,
+   "name": "Blood Frenzy",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 8.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "HunterBasicAttack1",
+   "pathid": 65658,
+   "name": "毒箭",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 0.0,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 3.5,
+     "ele": "poison",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 131.5,
+     "token": "weaponDamage"
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "HunterBasicAttack2",
+   "pathid": 65659,
+   "name": "奥术炸弹",
+   "level": 15,
+   "mana": 0.0,
+   "cooldown": 0.0,
+   "normal": [
+    {
+     "pct": 70.0,
+     "perLevel": 2.0,
+     "ele": "arcane",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 88.0,
+     "token": "weaponDamage"
+    }
+   ]
+  },
+  {
+   "so": "HunterBasicAttack3",
+   "pathid": 65660,
+   "name": "飞刀连击",
+   "level": 30,
+   "mana": 0.0,
+   "cooldown": 0.0,
+   "normal": [],
+   "other": [
+    "StaggeredStrikesEffect"
+   ]
+  },
+  {
+   "so": "HunterBasicAttack4",
+   "pathid": 65661,
+   "name": "二连矢",
+   "level": 45,
+   "mana": 0.0,
+   "cooldown": 0.0,
+   "normal": [],
+   "other": [
+    "StaggeredStrikesEffect"
+   ]
+  },
+  {
+   "so": "HunterHeavyAttack1",
+   "pathid": 65662,
+   "name": "稳固射击",
+   "level": 5,
+   "mana": 55.0,
+   "cooldown": 0.75,
+   "normal": [
+    {
+     "pct": 250.0,
+     "perLevel": 8.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 322.0,
+     "token": "value"
+    }
+   ]
+  },
+  {
+   "so": "HunterHeavyAttack2",
+   "pathid": 65663,
+   "name": "多重射击",
+   "level": 20,
+   "mana": 65.0,
+   "cooldown": 0.6,
+   "normal": [
+    {
+     "pct": 200.0,
+     "perLevel": 6.5,
+     "ele": "arcane",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 258.5,
+     "token": "weaponDamage"
+    }
+   ]
+  },
+  {
+   "so": "HunterHeavyAttack3",
+   "pathid": 65664,
+   "name": "急速射击",
+   "level": 35,
+   "mana": 70.0,
+   "cooldown": 2.5,
+   "normal": [
+    {
+     "pct": 45.0,
+     "perLevel": 1.6,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 59.4,
+     "token": "weaponDamage"
+    }
+   ]
+  },
+  {
+   "so": "HunterHeavyAttack4",
+   "pathid": 65665,
+   "name": "剧毒弹",
+   "level": 50,
+   "mana": 80.0,
+   "cooldown": 0.75,
+   "normal": [
+    {
+     "pct": 160.0,
+     "perLevel": 5.0,
+     "ele": "poison",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 205.0,
+     "token": "weaponDamage"
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "HunterSetRune3_VenomBurst",
+   "pathid": 5693,
+   "name": "毒液爆裂",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 0.0,
+   "normal": [
+    {
+     "pct": 420.0,
+     "perLevel": 0.0,
+     "ele": "poison",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 420.0,
+     "token": "weaponDamage"
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "HunterSpecial1",
+   "pathid": 65666,
+   "name": "毒陷阱",
+   "level": 10,
+   "mana": 0.0,
+   "cooldown": 30.0,
+   "normal": [],
+   "other": [
+    "SpawnGroundZoneEffect"
+   ]
+  },
+  {
+   "so": "HunterSpecial2",
+   "pathid": 65667,
+   "name": "冲击波",
+   "level": 15,
+   "mana": 0.0,
+   "cooldown": 20.0,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 3.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 127.0,
+     "token": "weaponDamage"
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect",
+    "KnockbackEffect"
+   ]
+  },
+  {
+   "so": "HunterSpecial3",
+   "pathid": 65668,
+   "name": "奥术陷阱",
+   "level": 45,
+   "mana": 0.0,
+   "cooldown": 30.0,
+   "normal": [],
+   "other": [
+    "SpawnGroundZoneEffect"
+   ]
+  },
+  {
+   "so": "HunterSpecial4",
+   "pathid": 65669,
+   "name": "奥术箭雨",
+   "level": 30,
+   "mana": 0.0,
+   "cooldown": 24.0,
+   "normal": [
+    {
+     "pct": 160.0,
+     "perLevel": 5.0,
+     "ele": "arcane",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "particle",
+     "pct10": 205.0,
+     "token": "weaponDamage"
+    }
+   ]
+  },
+  {
+   "so": "HunterSpecial5",
+   "pathid": 65670,
+   "name": "幻影形态",
+   "level": 40,
+   "mana": 0.0,
+   "cooldown": 24.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "HunterSpecial6",
+   "pathid": 65671,
+   "name": "照明弹",
+   "level": 25,
+   "mana": 0.0,
+   "cooldown": 30.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "ImpFireball",
+   "pathid": 65609,
+   "name": "Fire Ball",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 2.0,
+     "ele": "fire",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 118.0,
+     "token": "weaponDamage"
+    }
+   ]
+  },
+  {
+   "so": "ManticoraPoisonSting",
+   "pathid": 65610,
+   "name": "Poison Sting",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 5.0,
+   "normal": [
+    {
+     "pct": 25.0,
+     "perLevel": 0.0,
+     "ele": "physical",
+     "crit": false,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 25.0
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "MonkBasicAttack1",
+   "pathid": 65672,
+   "name": "三重击",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.0,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 2.5,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 122.5,
+     "token": "damage"
+    }
+   ],
+   "cycle": {
+    "every": 3,
+    "mode": "replace",
+    "parts": [
+     {
+      "pct": 200.0,
+      "perLevel": 20.0,
+      "ele": "physical",
+      "crit": true,
+      "direct": true,
+      "shf": 0.0,
+      "via": "every",
+      "pct10": 380.0,
+      "token": "damage2"
+     }
+    ],
+    "splash": []
+   }
+  },
+  {
+   "so": "MonkBasicAttack2",
+   "pathid": 65673,
+   "name": "怒拳",
+   "level": 15,
+   "mana": 0.0,
+   "cooldown": 1.0,
+   "normal": [
+    {
+     "pct": 80.0,
+     "perLevel": 3.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 107.0,
+     "token": "damage"
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "MonkBasicAttack3",
+   "pathid": 65674,
+   "name": "震地击",
+   "level": 30,
+   "mana": 0.0,
+   "cooldown": 1.0,
+   "normal": [
+    {
+     "pct": 85.0,
+     "perLevel": 2.5,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 107.5,
+     "token": "damage"
+    }
+   ],
+   "cycle": {
+    "every": 3,
+    "mode": "replace",
+    "parts": [
+     {
+      "pct": 120.0,
+      "perLevel": 6.0,
+      "ele": "physical",
+      "crit": true,
+      "direct": true,
+      "shf": 0.0,
+      "via": "particle",
+      "pct10": 174.0,
+      "token": "damage2"
+     }
+    ],
+    "splash": [
+     {
+      "pct": 120.0,
+      "perLevel": 6.0,
+      "ele": "physical",
+      "crit": true,
+      "direct": true,
+      "shf": 0.0,
+      "via": "particle",
+      "pct10": 174.0,
+      "token": "damage2"
+     }
+    ]
+   }
+  },
+  {
+   "so": "MonkBasicAttack4",
+   "pathid": 65675,
+   "name": "气弹",
+   "level": 45,
+   "mana": 0.0,
+   "cooldown": 1.0,
+   "normal": [
+    {
+     "pct": 90.0,
+     "perLevel": 3.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 117.0,
+     "token": "damage"
+    }
+   ],
+   "cycle": {
+    "every": 3,
+    "mode": "replace",
+    "parts": [
+     {
+      "pct": 90.0,
+      "perLevel": 3.0,
+      "ele": "physical",
+      "crit": true,
+      "direct": true,
+      "shf": 0.0,
+      "via": "projectile",
+      "pct10": 117.0,
+      "token": "damage"
+     }
+    ],
+    "splash": []
+   },
+   "heal": [
+    {
+     "percent": 5.0,
+     "perLevel": 0.2
+    }
+   ]
+  },
+  {
+   "so": "MonkHeavyAttack1",
+   "pathid": 65676,
+   "name": "圣裁之击",
+   "level": 5,
+   "mana": 45.0,
+   "cooldown": 0.0,
+   "normal": [
+    {
+     "pct": 400.0,
+     "perLevel": 12.0,
+     "ele": "lightning",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 508.0,
+     "token": "damage"
+    }
+   ],
+   "splash": [
+    {
+     "pct": 100.0,
+     "perLevel": 4.0,
+     "ele": "lightning",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "particle",
+     "pct10": 136.0,
+     "token": "damage2"
+    }
+   ]
+  },
+  {
+   "so": "MonkHeavyAttack2",
+   "pathid": 65677,
+   "name": "穿刺突进",
+   "level": 20,
+   "mana": 32.0,
+   "cooldown": 0.0,
+   "normal": [
+    {
+     "pct": 180.0,
+     "perLevel": 6.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 234.0,
+     "token": "damage"
+    }
+   ]
+  },
+  {
+   "so": "MonkHeavyAttack3",
+   "pathid": 65678,
+   "name": "旋风棍式",
+   "level": 35,
+   "mana": 75.0,
+   "cooldown": 1.0,
+   "normal": [
+    {
+     "pct": 70.0,
+     "perLevel": 2.5,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 92.5,
+     "token": "damage"
+    }
+   ]
+  },
+  {
+   "so": "MonkHeavyAttack4",
+   "pathid": 65679,
+   "name": "双金掌",
+   "level": 50,
+   "mana": 40.0,
+   "cooldown": 1.0,
+   "normal": [
+    {
+     "pct": 160.0,
+     "perLevel": 7.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 223.0,
+     "token": "damage"
+    }
+   ],
+   "other": [
+    "KnockbackEffect"
+   ]
+  },
+  {
+   "so": "MonkSpecial1",
+   "pathid": 65680,
+   "name": "神圣法球",
+   "level": 10,
+   "mana": 0.0,
+   "cooldown": 18.0,
+   "normal": [
+    {
+     "pct": 86.5,
+     "perLevel": 1.5,
+     "ele": "lightning",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 100.0,
+     "token": "damage"
+    }
+   ]
+  },
+  {
+   "so": "MonkSpecial2",
+   "pathid": 65681,
+   "name": "灵气涌流",
+   "level": 15,
+   "mana": 0.0,
+   "cooldown": 16.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "MonkSpecial3",
+   "pathid": 65682,
+   "name": "冲锋",
+   "level": 25,
+   "mana": 0.0,
+   "cooldown": 12.0,
+   "normal": [],
+   "other": [
+    "DashEffect"
+   ]
+  },
+  {
+   "so": "MonkSpecial4",
+   "pathid": 65683,
+   "name": "灵体分身",
+   "level": 30,
+   "mana": 0.0,
+   "cooldown": 28.0,
+   "normal": [],
+   "other": [
+    "SpawnTransientCharacterEffect"
+   ]
+  },
+  {
+   "so": "MonkSpecial5",
+   "pathid": 65684,
+   "name": "踏风步",
+   "level": 40,
+   "mana": 0.0,
+   "cooldown": 16.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "MonkSpecial6",
+   "pathid": 65685,
+   "name": "神圣雷霆",
+   "level": 45,
+   "mana": 0.0,
+   "cooldown": 18.0,
+   "normal": [
+    {
+     "pct": 280.0,
+     "perLevel": 10.0,
+     "ele": "lightning",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "particle",
+     "pct10": 370.0,
+     "token": "damage"
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "RaptorBleedAttack",
+   "pathid": 65611,
+   "name": "Enemy Basic Attack",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 8.0,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 0.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 100.0
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "RedForestDragonBasicAttack",
+   "pathid": 65612,
+   "name": "Earth Spike",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 2.0,
+     "ele": "physical",
+     "crit": false,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 118.0,
+     "token": "weaponDamage"
+    }
+   ]
+  },
+  {
+   "so": "RedForestDragonDashAbility",
+   "pathid": 65613,
+   "name": "Dash",
+   "level": 1,
+   "mana": 40.0,
+   "cooldown": 13.0,
+   "normal": [],
+   "other": [
+    "DashEffect"
+   ]
+  },
+  {
+   "so": "RedForestDragonEarthAbility",
+   "pathid": 65614,
+   "name": "Earth Spikes",
+   "level": 1,
+   "mana": 40.0,
+   "cooldown": 6.0,
+   "normal": [
+    {
+     "pct": 250.0,
+     "perLevel": 0.0,
+     "ele": "physical",
+     "crit": false,
+     "direct": true,
+     "shf": 0.0,
+     "via": "particle",
+     "pct10": 250.0
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "RedForestGiantBoulderThrow",
+   "pathid": 65615,
+   "name": "Boulder Throw",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 0.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 100.0
+    }
+   ]
+  },
+  {
+   "so": "SeparmatBleedAttack",
+   "pathid": 65616,
+   "name": "Enemy Basic Attack",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 0.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 100.0
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SlaveAirWarlordBuff",
+   "pathid": 66241,
+   "name": "红岩领主之力",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 12.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SlaveBigTreantHeal",
+   "pathid": 66242,
+   "name": "治愈之灵",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 12.0,
+   "normal": [],
+   "heal": [
+    {
+     "percent": 20.0,
+     "perLevel": 1.0
+    }
+   ]
+  },
+  {
+   "so": "SlaveCinderLordWrath",
+   "pathid": 66243,
+   "name": "灰烬之怒",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 12.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SlaveCrimsonValeSpikes",
+   "pathid": 66244,
+   "name": "大地尖刺",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 12.0,
+   "normal": [
+    {
+     "pct": 80.0,
+     "perLevel": 5.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "particle",
+     "pct10": 125.0
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SlaveDragonArmor",
+   "pathid": 5825,
+   "name": "火焰护甲",
+   "level": 1,
+   "mana": 40.0,
+   "cooldown": 99999.0,
+   "normal": [
+    {
+     "pct": 250.0,
+     "perLevel": 0.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 250.0
+    }
+   ]
+  },
+  {
+   "so": "SlaveDragonBreathe",
+   "pathid": 5826,
+   "name": "燃烧吐息",
+   "level": 1,
+   "mana": 40.0,
+   "cooldown": 8.0,
+   "normal": [
+    {
+     "pct": 250.0,
+     "perLevel": 0.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 250.0
+    }
+   ]
+  },
+  {
+   "so": "SlaveEmberfangBreath",
+   "pathid": 66245,
+   "name": "余烬吐息",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 4.0,
+   "normal": [
+    {
+     "pct": 150.0,
+     "perLevel": 10.0,
+     "ele": "fire",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 240.0,
+     "token": "weaponDamage"
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SlaveFrostDragonIceShard",
+   "pathid": 66246,
+   "name": "冰川碎片",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 6.0,
+   "normal": [
+    {
+     "pct": 200.0,
+     "perLevel": 10.0,
+     "ele": "cold",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 290.0,
+     "token": "weaponDamage"
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SlaveGoblinGiantSmash",
+   "pathid": 66247,
+   "name": "巨棒砸击",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 8.0,
+   "normal": [
+    {
+     "pct": 200.0,
+     "perLevel": 10.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 290.0
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect",
+    "KnockbackEffect"
+   ]
+  },
+  {
+   "so": "SlaveHarpyWind",
+   "pathid": 66248,
+   "name": "顺风",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 12.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SlaveIceHoundCapacitorShell",
+   "pathid": 66249,
+   "name": "蓄能护壳",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 24.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SlaveLeviathanAbyssalShield",
+   "pathid": 66250,
+   "name": "深渊护盾",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 14.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SlaveManticoraSting",
+   "pathid": 66251,
+   "name": "蝎狮之刺",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 2.0,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 10.0,
+     "ele": "poison",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 190.0
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SlavePumpkinHarvestFury",
+   "pathid": 66252,
+   "name": "丰收之怒",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 15.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SlaveReaperSoulArc",
+   "pathid": 66253,
+   "name": "魂电弧",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 8.0,
+   "normal": [],
+   "other": [
+    "StaggeredStrikesEffect"
+   ]
+  },
+  {
+   "so": "SlaveSpiderQueenMana",
+   "pathid": 66254,
+   "name": "法力注入",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 10.0,
+   "normal": [],
+   "other": [
+    "GainManaEffect"
+   ]
+  },
+  {
+   "so": "SlaveWaterDragonManaSurge",
+   "pathid": 66255,
+   "name": "法力季风",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 20.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SlaveWerewolfHowl",
+   "pathid": 66256,
+   "name": "血月嚎叫",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 10.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SnowhillFrostDragonIcebolt",
+   "pathid": 65617,
+   "name": "Snowhill dragon Ice Bolt",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 7.0,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 0.0,
+     "ele": "cold",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 100.0
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SnowhillFrostDragonMelee",
+   "pathid": 65618,
+   "name": "Enemy Basic Attack",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 0.0,
+     "ele": "cold",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 100.0
+    }
+   ]
+  },
+  {
+   "so": "SnowhillIceHoundCharge",
+   "pathid": 65619,
+   "name": "Charge",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 60.0,
+   "normal": [],
+   "other": [
+    "DashEffect"
+   ]
+  },
+  {
+   "so": "SnowhillIceHoundLightningAttk",
+   "pathid": 65620,
+   "name": "lightning attack",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 12.0,
+   "normal": [
+    {
+     "pct": 200.0,
+     "perLevel": 0.0,
+     "ele": "lightning",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 200.0
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SnowhillRockElementalLightingAttk",
+   "pathid": 65621,
+   "name": "lightning attack",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 6.0,
+   "normal": [
+    {
+     "pct": 130.0,
+     "perLevel": 0.0,
+     "ele": "lightning",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 130.0
+    }
+   ]
+  },
+  {
+   "so": "SnowhillWhelpSpit",
+   "pathid": 65622,
+   "name": "snow whelp spit",
+   "level": 5,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 0.0,
+     "ele": "cold",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 100.0,
+     "token": "weaponDamage"
+    }
+   ]
+  },
+  {
+   "so": "SorcererBasicAttack1",
+   "pathid": 65686,
+   "name": "火球",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 75.0,
+     "perLevel": 3.0,
+     "ele": "fire",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 102.0,
+     "token": "weaponDamage"
+    }
+   ]
+  },
+  {
+   "so": "SorcererBasicAttack2",
+   "pathid": 65687,
+   "name": "冰碎片",
+   "level": 15,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 125.0,
+     "perLevel": 5.0,
+     "ele": "cold",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 170.0,
+     "token": "weaponDamage"
+    }
+   ]
+  },
+  {
+   "so": "SorcererBasicAttack3",
+   "pathid": 65688,
+   "name": "电击",
+   "level": 30,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 70.0,
+     "perLevel": 2.5,
+     "ele": "lightning",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 92.5,
+     "token": "weaponDamage"
+    }
+   ]
+  },
+  {
+   "so": "SorcererBasicAttack4",
+   "pathid": 65689,
+   "name": "烈焰雷电",
+   "level": 45,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 65.0,
+     "perLevel": 2.5,
+     "ele": "lightning",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 87.5,
+     "token": "lightningDamage"
+    },
+    {
+     "pct": 60.0,
+     "perLevel": 2.0,
+     "ele": "fire",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 78.0,
+     "token": "fireDamage"
+    }
+   ]
+  },
+  {
+   "so": "SorcererSpecial1",
+   "pathid": 65690,
+   "name": "冰霜新星",
+   "level": 10,
+   "mana": 0.0,
+   "cooldown": 22.0,
+   "normal": [
+    {
+     "pct": 30.0,
+     "perLevel": 1.0,
+     "ele": "cold",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 39.0,
+     "token": "weaponDamage"
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SorcererSpecial2",
+   "pathid": 65691,
+   "name": "火元素",
+   "level": 15,
+   "mana": 0.0,
+   "cooldown": 30.0,
+   "normal": [],
+   "other": [
+    "SpawnTransientCharacterEffect"
+   ]
+  },
+  {
+   "so": "SorcererSpecial3",
+   "pathid": 65692,
+   "name": "寒冰屏障",
+   "level": 25,
+   "mana": 0.0,
+   "cooldown": 30.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SorcererSpecial4",
+   "pathid": 65693,
+   "name": "火陨石",
+   "level": 30,
+   "mana": 0.0,
+   "cooldown": 24.0,
+   "normal": [
+    {
+     "pct": 400.0,
+     "perLevel": 15.0,
+     "ele": "fire",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "particle",
+     "pct10": 535.0,
+     "token": "weaponDamage"
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SorcererSpecial5",
+   "pathid": 65694,
+   "name": "烈焰光环",
+   "level": 40,
+   "mana": 0.0,
+   "cooldown": 21.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SorcererSpecial6",
+   "pathid": 65695,
+   "name": "雷云",
+   "level": 45,
+   "mana": 0.0,
+   "cooldown": 24.0,
+   "normal": [],
+   "other": [
+    "SpawnGroundZoneEffect"
+   ]
+  },
+  {
+   "so": "SorcererStrongAttack1",
+   "pathid": 65696,
+   "name": "烈焰吐息",
+   "level": 5,
+   "mana": 65.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 180.0,
+     "perLevel": 6.0,
+     "ele": "fire",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 234.0,
+     "token": "weaponDamage"
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SorcererStrongAttack2",
+   "pathid": 65697,
+   "name": "冰陨石",
+   "level": 20,
+   "mana": 80.0,
+   "cooldown": 4.0,
+   "normal": [
+    {
+     "pct": 65.0,
+     "perLevel": 2.0,
+     "ele": "cold",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "particle",
+     "pct10": 83.0,
+     "token": "weaponDamage"
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "SorcererStrongAttack3",
+   "pathid": 65698,
+   "name": "闪电风暴",
+   "level": 35,
+   "mana": 50.0,
+   "cooldown": 0.0,
+   "normal": [],
+   "other": [
+    "StaggeredStrikesEffect"
+   ]
+  },
+  {
+   "so": "SorcererStrongAttack4",
+   "pathid": 65699,
+   "name": "冰霜光束",
+   "level": 50,
+   "mana": 45.0,
+   "cooldown": 3.25,
+   "normal": [],
+   "other": [
+    "SpawnBeamEffect"
+   ]
+  },
+  {
+   "so": "SpiderPoisonSpit",
+   "pathid": 65623,
+   "name": "Poison Spit",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 0.0,
+     "ele": "poison",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 100.0
+    }
+   ]
+  },
+  {
+   "so": "VolcanoDemonLordFireLaser",
+   "pathid": 65624,
+   "name": "Infernal Ray",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 9.0,
+   "normal": [],
+   "other": [
+    "SpawnBeamEffect"
+   ]
+  },
+  {
+   "so": "VolcanoDemonLordFlyingLaser",
+   "pathid": 65625,
+   "name": "Skyfire Ray",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 16.0,
+   "normal": [],
+   "other": [
+    "SpawnBeamEffect"
+   ]
+  },
+  {
+   "so": "VolcanoDemonLordWingSlam",
+   "pathid": 65626,
+   "name": "Wing Slam",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 6.0,
+   "normal": [
+    {
+     "pct": 220.0,
+     "perLevel": 0.0,
+     "ele": "physical",
+     "crit": false,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 220.0,
+     "token": "weaponDamage"
+    }
+   ]
+  },
+  {
+   "so": "VolcanoDragonFireball",
+   "pathid": 65627,
+   "name": "Molten Spit",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.0,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 2.0,
+     "ele": "fire",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 118.0,
+     "token": "weaponDamage"
+    }
+   ]
+  },
+  {
+   "so": "VolcanoDragonMeteor",
+   "pathid": 65628,
+   "name": "Magma Burst",
+   "level": 1,
+   "mana": 40.0,
+   "cooldown": 8.0,
+   "normal": [
+    {
+     "pct": 110.0,
+     "perLevel": 0.0,
+     "ele": "fire",
+     "crit": false,
+     "direct": true,
+     "shf": 0.0,
+     "via": "particle",
+     "pct10": 110.0,
+     "token": "weaponDamage"
+    }
+   ],
+   "other": [
+    "SpawnGroundZoneEffect"
+   ]
+  },
+  {
+   "so": "WarriorBasicAttack",
+   "pathid": 65700,
+   "name": "英勇打击",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.0,
+   "normal": [
+    {
+     "pct": 80.0,
+     "perLevel": 3.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 107.0,
+     "token": "weaponDamage"
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "WarriorBasicAttack2",
+   "pathid": 65701,
+   "name": "横扫",
+   "level": 15,
+   "mana": 0.0,
+   "cooldown": 1.0,
+   "normal": [
+    {
+     "pct": 70.0,
+     "perLevel": 3.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 97.0,
+     "token": "weaponDamage"
+    }
+   ]
+  },
+  {
+   "so": "WarriorBasicAttack3",
+   "pathid": 65702,
+   "name": "血刃",
+   "level": 30,
+   "mana": 0.0,
+   "cooldown": 1.0,
+   "normal": [
+    {
+     "pct": 50.0,
+     "perLevel": 2.5,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 72.5,
+     "token": "weaponDamage"
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "WarriorBasicAttack4",
+   "pathid": 65703,
+   "name": "稳固打击",
+   "level": 45,
+   "mana": 0.0,
+   "cooldown": 1.0,
+   "normal": [
+    {
+     "pct": 60.0,
+     "perLevel": 2.5,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 82.5,
+     "token": "weaponDamage"
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "WarriorFlameStrikeGroundFire",
+   "pathid": 5263,
+   "name": "烈焰斩地火",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 0.0,
+   "normal": [],
+   "other": [
+    "SpawnGroundZoneEffect"
+   ]
+  },
+  {
+   "so": "WarriorFlameStrikeSplash",
+   "pathid": 65704,
+   "name": "蔓延烈焰",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 0.0,
+   "normal": [
+    {
+     "pct": 20.0,
+     "perLevel": 20.0,
+     "ele": "fire",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 200.0,
+     "token": "splash"
+    }
+   ]
+  },
+  {
+   "so": "WarriorHeavyAttack1",
+   "pathid": 65705,
+   "name": "烈焰斩",
+   "level": 5,
+   "mana": 35.0,
+   "cooldown": 0.0,
+   "normal": [
+    {
+     "pct": 250.0,
+     "perLevel": 10.0,
+     "ele": "fire",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 340.0,
+     "token": "weaponDamage"
+    }
+   ]
+  },
+  {
+   "so": "WarriorHeavyAttack2",
+   "pathid": 65706,
+   "name": "半月斩",
+   "level": 20,
+   "mana": 55.0,
+   "cooldown": 0.0,
+   "normal": [
+    {
+     "pct": 150.0,
+     "perLevel": 7.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 213.0,
+     "token": "weaponDamage"
+    }
+   ]
+  },
+  {
+   "so": "WarriorHeavyAttack3",
+   "pathid": 65707,
+   "name": "旋风斩",
+   "level": 35,
+   "mana": 85.0,
+   "cooldown": 0.0,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 5.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 145.0,
+     "token": "weaponDamage"
+    }
+   ]
+  },
+  {
+   "so": "WarriorHeavyAttack4",
+   "pathid": 65708,
+   "name": "裂血连击",
+   "level": 50,
+   "mana": 28.0,
+   "cooldown": 0.0,
+   "normal": [],
+   "other": [
+    "StaggeredStrikesEffect"
+   ]
+  },
+  {
+   "so": "WarriorRageShield",
+   "pathid": 65709,
+   "name": "狂怒护盾",
+   "level": 15,
+   "mana": 0.0,
+   "cooldown": 28.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "WarriorRageShout",
+   "pathid": 65710,
+   "name": "怒吼",
+   "level": 10,
+   "mana": 0.0,
+   "cooldown": 25.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "WarriorSpecial3",
+   "pathid": 65711,
+   "name": "夺命钩爪",
+   "level": 25,
+   "mana": 0.0,
+   "cooldown": 10.0,
+   "normal": [
+    {
+     "pct": 75.0,
+     "perLevel": 1.5,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 88.5,
+     "token": "weaponDamage"
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect",
+    "PullEffect"
+   ]
+  },
+  {
+   "so": "WarriorSpecial4",
+   "pathid": 65712,
+   "name": "裂地击",
+   "level": 30,
+   "mana": 0.0,
+   "cooldown": 16.0,
+   "normal": [
+    {
+     "pct": 300.0,
+     "perLevel": 12.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 408.0,
+     "token": "weaponDamage"
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "WarriorSpecial5",
+   "pathid": 65713,
+   "name": "铁棘",
+   "level": 40,
+   "mana": 0.0,
+   "cooldown": 25.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "WarriorSpecial6",
+   "pathid": 65714,
+   "name": "熔铸之力",
+   "level": 45,
+   "mana": 0.0,
+   "cooldown": 10.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect",
+    "GainManaEffect"
+   ]
+  },
+  {
+   "so": "WaspPoisonSpit",
+   "pathid": 65629,
+   "name": "Poison Spit",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 15.0,
+     "perLevel": 0.0,
+     "ele": "poison",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 15.0
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "WerewolfBasicAttackH",
+   "pathid": 65630,
+   "name": "Enemy Basic Attack",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 0.0,
+     "ele": "arcane",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 100.0
+    }
+   ]
+  },
+  {
+   "so": "WerewolfHowlH",
+   "pathid": 65631,
+   "name": "Bloodmoon Howl",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 10.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "WorldBossLeviathanRoar",
+   "pathid": 65632,
+   "name": "深渊咆哮",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 10.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "WorldBossLeviathanShield",
+   "pathid": 65633,
+   "name": "深渊护盾",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 14.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "WorldBossLeviathanShield2",
+   "pathid": 65634,
+   "name": "深渊护盾",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 20.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "WorldBossLeviathanTeethSpikes",
+   "pathid": 65635,
+   "name": "Teeth Spikes",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 8.0,
+   "normal": [],
+   "other": [
+    "StaggeredStrikesEffect"
+   ]
+  },
+  {
+   "so": "WorldBossLeviathanTeethSpikesBleed",
+   "pathid": 65636,
+   "name": "Teeth Spikes",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 8.0,
+   "normal": [],
+   "other": [
+    "StaggeredStrikesEffect"
+   ]
+  },
+  {
+   "so": "WorldBossPumpkinSelfBuff",
+   "pathid": 65637,
+   "name": "丰收之怒",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 15.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "WorldBossPumpkinStun",
+   "pathid": 65638,
+   "name": "Pumpkin Self Buff",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 20.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "WorldBossPumpkinThrow",
+   "pathid": 65639,
+   "name": "Pumpklin Throw",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.0,
+   "normal": [
+    {
+     "pct": 50.0,
+     "perLevel": 0.0,
+     "ele": "fire",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "projectile",
+     "pct10": 50.0
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  }
+ ]
+}

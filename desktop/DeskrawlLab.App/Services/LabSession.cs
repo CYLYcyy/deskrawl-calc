@@ -22,6 +22,8 @@ public sealed class LabSession
     /// <summary>多实例技能的逐段暴击：技能 id → 每段 -1 跟随全局 / 1 暴击 / 0 未暴击。
     /// 与 web 的 state.partCrit 同形；空数组等于「整发同判」。</summary>
     public Dictionary<string, int[]> PartCrit { get; } = new();
+    /// <summary>施放次序型技能的「第几次施放」（1 基，缺省 1 = 普通形态）。引擎按 cycle.every 判定是否换成强化形态。</summary>
+    public int CastIndex { get; set; } = 1;
     public double? Stacks { get; set; }
     public int BrittleStacks { get; set; }
     /// <summary>「这一次触发了什么」：传奇 id → 0/1。概率型增益必须由用户确认，绝不乘覆盖率。</summary>
@@ -94,6 +96,7 @@ public sealed class LabSession
     {
         var p = ToParams();
         p["skillId"] = skillId;
+        if (CastIndex > 1) p["castIndex"] = CastIndex;
         if (PartCrit.TryGetValue(skillId, out var pc) && pc != null && pc.Length > 0)
             p["critParts"] = pc.Select(v => (object)v).ToArray();
         var el = await Core.CallAsync("calc", p);

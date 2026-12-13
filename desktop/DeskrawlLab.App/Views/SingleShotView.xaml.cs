@@ -38,6 +38,11 @@ public partial class SingleShotView : UserControl
     private List<SkillDto> _skills = new();
     private string _skillId = "";
     private bool _ready;
+    /* 程序化填 CastBox 时不要触发重算 */
+    private bool _syncCast;
+    /* 启动参数（--skill / --cast）可能在技能表还没加载完就下达：先记下，加载完再套用 */
+    private string? _pendingSkill;
+    private int? _pendingCast;
     private int _seq;
 
     /* 状态徽标：状态 key → 勾选框右边那个「已含 +x%」。数字一个都不在这里算，
@@ -311,11 +316,18 @@ public partial class SingleShotView : UserControl
             if (!_ready || SkillList.SelectedItem is not SkillDto sk) return;
             _skillId = sk.Id;
             SyncElementToSkill(sk);
+            SyncCastSelect(sk);
             Recalc();
         };
         CritExpect.Checked += (_, _) => { _s.CritHit = null; Recalc(); };
         CritYes.Checked += (_, _) => { _s.CritHit = 1; Recalc(); };
         CritNo.Checked += (_, _) => { _s.CritHit = 0; Recalc(); };
+        CastBox.SelectionChanged += (_, _) =>
+        {
+            if (!_ready || _syncCast || CastBox.SelectedIndex < 0) return;
+            _s.CastIndex = CastBox.SelectedIndex + 1;
+            Recalc();
+        };
         StackBox.TextChanged += (_, _) =>
         {
             if (!_ready) return;
@@ -339,11 +351,13 @@ public partial class SingleShotView : UserControl
     /// <summary>供外部（全技能单发页双击某行）调用：把那个技能选中并重算。</summary>
     public void SelectSkill(string id)
     {
+        if (_skills.Count == 0) { _pendingSkill = id; return; }
         var hit = _skills.FirstOrDefault(x => x.Id == id);
         if (hit == null) return;
         SkillList.SelectedItem = hit;
         SkillList.ScrollIntoView(hit);
         _skillId = hit.Id;
+        SyncCastSelect(hit);
         Recalc();
     }
 
@@ -353,7 +367,54 @@ public partial class SingleShotView : UserControl
         SkillList.ItemsSource = _skills;
         var keep = _skills.FirstOrDefault(x => x.Id == _skillId);
         SkillList.SelectedItem = keep ?? _skills.FirstOrDefault();
-        if (SkillList.SelectedItem is SkillDto sk) { _skillId = sk.Id; SyncElementToSkill(sk); }
+        if (_pendingSkill != null)
+        {
+            var want = _skills.FirstOrDefault(x => x.Id == _pendingSkill);
+            if (want != null) SkillList.SelectedItem = want;
+            _pendingSkill = null;
+        }
+        if (SkillList.SelectedItem is SkillDto sk) { _skillId = sk.Id; SyncElementToSkill(sk); SyncCastSelect(sk); }
+        if (_pendingCast != null) { SetCastIndex(_pendingCast.Value); _pendingCast = null; }
+        Recalc();
+    }
+
+    /* 施放次序型技能（三重击/震地击/气弹）：每第 N 次施放替换成强化形态，不是同一发叠两段。
+       只在这一发「是第几次」上切换；不是这类技能就整块隐藏，CastIndex 归 1。 */
+    private void SyncCastSelect(SkillDto? sk)
+    {
+        var every = sk?.CycleEvery ?? 0;
+        _syncCast = true;
+        try
+        {
+            if (every <= 1)
+            {
+                CastCard.Visibility = Visibility.Collapsed;
+                CastBox.ItemsSource = null;
+                CastNote.Text = "";
+                _s.CastIndex = 1;
+                return;
+            }
+            var items = new List<string>();
+            for (var i = 1; i <= every; i++) items.Add("第 " + i + " 次" + (i == every ? "（强化）" : ""));
+            CastCard.Visibility = Visibility.Visible;
+            CastBox.ItemsSource = items;
+            CastBox.SelectedIndex = 0;
+            _s.CastIndex = 1;
+            CastNote.Text = "每第 " + every + " 次施放替换为强化形态，不是同一发叠两段";
+        }
+        finally { _syncCast = false; }
+    }
+
+    /// <summary>供 --cast=N 用：把「第几次施放」拨到第 N 次（超出范围取强化那一次）。</summary>
+    public void SetCastIndex(int n)
+    {
+        if (n < 1) return;
+        if (CastBox.Items.Count == 0) { _pendingCast = n; return; }
+        var idx = Math.Min(n, CastBox.Items.Count) - 1;
+        _syncCast = true;
+        try { CastBox.SelectedIndex = idx; }
+        finally { _syncCast = false; }
+        _s.CastIndex = idx + 1;
         Recalc();
     }
 
@@ -529,6 +590,7 @@ public partial class SingleShotView : UserControl
             : $"按你勾选的 {r.StatesOn.Count} 项成立生效，其余一律按 0 计；暴击：{CritText(r.CritHit)}，不摊覆盖率。";
         var inst = (r.Parts ?? new List<PartDto>()).Count;
         MetaHits.Text = inst > 1 ? $"命中 {r.Hits} 段 · {inst} 个伤害实例" : $"命中 {r.Hits} 段";
+        if (r.Cycle != null) MetaHits.Text += $" · 第 {_s.CastIndex} 次施放" + (r.Empowered ? "（强化）" : "");
         MetaPct.Text = r.WeaponDamage > 0 ? $"等效 {r.Total / Math.Max(1, r.WeaponDamage) * 100:0}% 武器伤害" : "";
         MetaStacks.Text = $"静电 {r.Stacks:0} 层";
         MetaDot.Text = r.Dot != null && r.Dot.Total > 0
@@ -546,8 +608,22 @@ public partial class SingleShotView : UserControl
     {
         var list = r.Parts ?? new List<PartDto>();
         PartBox.Children.Clear();
-        PartsCard.Visibility = list.Count <= 1 ? Visibility.Collapsed : Visibility.Visible;
-        if (list.Count <= 1) return;
+        /* 施放次序型技能即使只有 1 段也要出这张卡：它要说清「这一发是第几次、是不是强化形态」 */
+        var show = list.Count > 1 || r.Cycle != null;
+        PartsCard.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
+        if (!show) return;
+        if (r.Cycle != null)
+        {
+            PartBox.Children.Add(new TextBlock
+            {
+                Text = "施放次序：第 " + _s.CastIndex + " 次施放" + (r.Empowered ? "（强化形态）" : "（普通形态）")
+                       + " · 每第 " + r.Cycle + " 次替换为强化形态，不是同一发叠两段",
+                Style = Res.Style("FsCaption"),
+                Foreground = Res.Brush("text-muted"),
+                TextWrapping = TextWrapping.Wrap,
+                Margin = new Thickness(0, 0, 0, 6)
+            });
+        }
 
         double sum = list.Sum(p => p.Value);
         for (var idx = 0; idx < list.Count; idx++)

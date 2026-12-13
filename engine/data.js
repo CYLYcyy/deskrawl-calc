@@ -220,13 +220,19 @@ window.DESKRAWL_DATA = (function () {
     tagline: '近战连击 · 圣光闪电',
     weapon: { name: '缠皮长棍', dps: 230, speed: 1.0 },
     basics: [
-      { id: 'm_three', name: '三连击', ele: 'physical', pct: 380, perLevel: 20.0, mana: 9, tags: ['single'], text: '125/125/400，平均 216.7%，此处按均摊 200% 计。' },
+      { id: 'm_three', name: '三重击', ele: 'physical', pct: 122.5, perLevel: 2.5, mana: 9, tags: ['single'],
+        cycle: { every: 3, mode: 'replace', parts: [{ ele: 'physical', pct: 380, perLevel: 20 }] },
+        text: '普通 122.5%，每第 3 次施放**替换**为强化终结技 380%（MonkBasicAttack1：100+2.5/级；强化段 200+20/级，EveryNthCastEffect CastInterval=3、ReplacesOtherEffects=true）。' },
       { id: 'm_fist', name: '怒拳', ele: 'physical', pct: 107, perLevel: 3.0, mana: 5, selfBuff: { as: 5, max: 20, dur: 4 }, tags: ['single'], text: '每层 +5% 攻速，最多 20 层。' },
-      { id: 'm_seismic', name: '震地击', ele: 'physical', pct: 174, perLevel: 6, mana: 7, tags: ['aoe'], text: '每第三击 180% 溅射，均摊 133%。1.0.5 SO 真值 MonkBasicAttack3 主 DamageEffect：Base 1.2 + 0.06/级 → 10 级 174%（旧值 108/2.5 已过期）；另有溅射 DamageEffect Base 0.85 + 0.025/级 → 10 级 107.5%。' },
-      { id: 'm_chi', name: '真气弹', ele: 'physical', pct: 117, perLevel: 3.0, mana: 7, tags: ['single'], text: '第三发回血。' }
+      { id: 'm_seismic', name: '震地击', ele: 'physical', pct: 107.5, perLevel: 2.5, mana: 7, tags: ['aoe'],
+        cycle: { every: 3, mode: 'replace', parts: [{ ele: 'physical', pct: 174, perLevel: 6 }], splash: [{ ele: 'physical', pct: 174, perLevel: 6 }] },
+        text: '普通 107.5%；每第 3 次替换为冲击波 174%，对主目标及其附近敌人都是 174%（MonkBasicAttack3：85+2.5/级；强化段 120+6/级，粒子 OnHitEffects）。' },
+      { id: 'm_chi', name: '气弹', ele: 'physical', pct: 117, perLevel: 3.0, mana: 7, tags: ['single'],
+        cycle: { every: 3, mode: 'replace', parts: [{ ele: 'physical', pct: 117, perLevel: 3 }] },
+        text: '每发都是 117%（MonkBasicAttack4：90+3/级）；每第 3 发**不翻倍**，只额外恢复 5%+0.2%/级最大生命（HealEffect）。' }
     ],
     strongs: [
-      { id: 'm_judgment', name: '神圣裁决', ele: 'lightning', pct: 508, perLevel: 12.0, splash: { ele: 'lightning', pct: 140 }, mana: 45, tags: ['single'], text: '主目标 508% + 周围 140% 闪电；周围伤害只打周围、主目标不吃（用户 2026-11-30 裁定）。' },
+      { id: 'm_judgment', name: '圣裁之击', ele: 'lightning', pct: 508, perLevel: 12.0, splash: { ele: 'lightning', pct: 136, perLevel: 4 }, mana: 45, tags: ['single'], text: '主目标 508%，周围敌人另吃 136%（MonkHeavyAttack1：400+12/级；粒子段 100+4/级）。周围伤害只打周围、主目标不吃。' },
       { id: 'm_lunge', name: '穿刺突进', ele: 'physical', pct: 234, perLevel: 6.0, mana: 32, tags: ['aoe'], text: '直线穿透。' },
       { id: 'm_staff', name: '旋风棍', ele: 'physical', pct: 92, perLevel: 2.5, hits: 2, mana: 75, cd: 1, tags: ['aoe'], text: '两道龙卷，各 95%。' },
       { id: 'm_palms', name: '金掌', ele: 'physical', pct: 223, perLevel: 7.0, mana: 40, cd: 1, tags: ['aoe'], text: '双掌穿透并击退。' }

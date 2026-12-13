@@ -146,6 +146,7 @@
     singleMask: 1023,     // 单跳状态确认位掩码（默认全开=上限参照），bit 顺序 = HIT_STATE_IDS
     singleCrit: -1,       // 单跳暴击判定：-1=期望 0=这发未暴击 1=这发暴击
     partCrit: {},         // 多实例技能的逐段暴击判定：{ [skillId]: [ -1|0|1, ... ] }，-1=跟随全局
+    castIndex: 1,         // 施放次序型技能（cycle）：这是第几次施放，1 基
     singleSkill: '',      // 单跳看哪个技能（空 = 用第一个可用技能）
     singleStacks: null,   // 单跳静电层数覆盖（null = 自动推算）
     chi: 0,               // 单跳真气层数（无尽流之器：每层 +2.2 平伤）
@@ -191,7 +192,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
 
   const PERSIST_KEYS = ['classKey', 'element', 'primaryType', 'gear', 'gearBuild', 'skills', 'talents', 'setId', 'setCount', 'runeSlots',
     'legendaries', 'minionId', 'minionLevel', 'minionReins', 'minionGearBuild', 'minionSynergy',
-    'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'singleMask', 'singleCrit', 'partCrit', 'singleSkill', 'singleStacks', 'chi', 'near', 'scopeMode', 'triggers',
+    'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'singleMask', 'singleCrit', 'partCrit', 'castIndex', 'singleSkill', 'singleStacks', 'chi', 'near', 'scopeMode', 'triggers',
     'buffs', 'gems', 'enemy', 'encounter', 'diff', 'duration', 'gcd', 'preset', 'slot'];
 
   function snapshot() { return Store.normalize(Object.assign({}, state, { preset: state._preset })); }
@@ -3031,6 +3032,13 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     });
     const skBtn = $('#dmSkillBtn');
     if (skBtn) skBtn.addEventListener('click', openSkillPicker);
+    const castSel = $('#dmCast');
+    if (castSel) castSel.addEventListener('change', e => {
+      const n = parseInt(e.target.value, 10);
+      state.castIndex = isFinite(n) ? Math.max(1, n) : 1;
+      safeRun('施放次序', renderDamageSingle);
+      scheduleDraft();
+    });
     const ie = $('#dmElectro');
     if (ie) ie.addEventListener('input', e => {
       const n = parseInt(e.target.value, 10);
@@ -3123,6 +3131,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const curAb = allAbilities().find(a => a.id === dmSkillId());
     txt('#dmSkillBtn', curAb ? curAb.name : '—');
     renderSkillElementChip(curAb);
+    renderCastSelect(curAb);
     const confBar = $('#dmConf'); if (confBar) confBar.style.display = single ? '' : 'none';
     const ie = $('#dmElectro'); if (ie && document.activeElement !== ie) ie.value = state.singleStacks == null ? '' : state.singleStacks;
     const ichi = $('#dmChi'); if (ichi && document.activeElement !== ichi) ichi.value = state.chi ? state.chi : '';
@@ -3237,18 +3246,44 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     });
   }
 
+
+  /* 施放次序型技能（真源 EveryNthCastEffect）：三重击/震地击/气弹每第 3 次换成强化形态。
+     只在这一发是「第几次施放」上切换，不摊平均；默认第 1 次（普通）。 */
+  function renderCastSelect(ab) {
+    const field = $('#dmCastField'), sel = $('#dmCast'), note = $('#dmCastNote');
+    if (!field || !sel) return;
+    const c = ab && ab.cycle;
+    if (!c || !c.every) { field.style.display = 'none'; sel.innerHTML = ''; if (note) note.textContent = ''; return; }
+    field.style.display = '';
+    const cur = Math.min(c.every, Math.max(1, state.castIndex || 1));
+    state.castIndex = cur;
+    const opts = [];
+    for (let i = 1; i <= c.every; i++) {
+      opts.push('<option value="' + i + '"' + (i === cur ? ' selected' : '') + '>第 ' + i + ' 次' + (i === c.every ? '（强化）' : '') + '</option>');
+    }
+    sel.innerHTML = opts.join('');
+    if (note) note.textContent = '每第 ' + c.every + ' 次施放替换为强化形态，不是同一发叠两段';
+  }
   /* 多实例技能：这一发由几个独立伤害实例组成。每段各自算元素乘区、暴击、
      ±10% 浮动与取整，最后相加；所以必须逐段列出，不能只给一个合计数。 */
   function renderParts(hz, skillId) {
     const box = $('#dmParts'); if (!box) return;
     const parts = (hz && hz.parts) || [];
-    if (parts.length <= 1) { box.innerHTML = ''; return; }
+    const cyc = hz && hz.cycle;
+    if (parts.length <= 1 && !cyc) { box.innerHTML = ''; return; }
     const total = Math.max(1, hz.total);
     const raw = (state.partCrit && state.partCrit[skillId]) || [];
     const critOpt = v => v === 1 ? '暴击' : v === 0 ? '未暴击' : '跟随全局';
-    let html = '<div class="note" style="font-size:var(--fs-caption);line-height:1.7;margin:6px 0 8px">'
-      + '这一发由 <b>' + parts.length + '</b> 个<b>独立伤害实例</b>组成：每段各自结算元素乘区、暴击、±10% 浮动与取整，再相加成上面的合计。'
-      + '逐段可单独指定暴击；不指定就跟随上面的整发判定。</div>';
+    let html = '';
+    if (cyc) {
+      html += '<div class="note" style="font-size:var(--fs-caption);line-height:1.7;margin:6px 0 8px">'
+        + '<span class="tag">施放次序</span>这是第 <b>' + (state.castIndex || 1) + '</b> 次施放；每第 <b>' + cyc + '</b> 次替换为强化形态（真源 EveryNthCastEffect，<b>不是</b>同一发叠两段）。</div>';
+    }
+    if (parts.length > 1) {
+      html += '<div class="note" style="font-size:var(--fs-caption);line-height:1.7;margin:6px 0 8px">'
+        + '这一发由 <b>' + parts.length + '</b> 个<b>独立伤害实例</b>组成：每段各自结算元素乘区、暴击、±10% 浮动与取整，再相加成上面的合计。'
+        + '逐段可单独指定暴击；不指定就跟随上面的整发判定。</div>';
+    }
     html += '<table class="cmptable"><thead><tr><th>#</th><th>元素</th><th>倍率</th><th>伤害</th><th>暴击口径</th><th>占这一发</th></tr></thead><tbody>';
     parts.forEach((p, i) => {
       const v = raw[i] == null ? -1 : raw[i];
@@ -3263,6 +3298,11 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     box.innerHTML = html + '</tbody></table>';
   }
 
+  function abCycle() {
+    const a = allAbilities().find(x => x.id === dmSkillId());
+    return a && a.cycle && a.cycle.every ? a.cycle : null;
+  }
+
   function renderDamageSingle() {
     const c = cfg();
     const skillId = dmSkillId();
@@ -3274,6 +3314,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       chi: state.chi || 0,
       near: state.near || 0,
       triggers: state.triggers || {},
+      castIndex: (abCycle() ? (state.castIndex || 1) : undefined),
       /* 多实例技能（如烈焰雷电：一段闪电一段火焰）逐段指定暴击。
          -1 表示「跟随上面的整发判定」，引擎会退回到全局 critHit。 */
       critParts: (function () {

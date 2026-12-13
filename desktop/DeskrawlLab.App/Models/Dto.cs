@@ -88,6 +88,8 @@ public sealed class SkillDto
     public string? Type { get; set; }
     public double Mana { get; set; }
     public double Cd { get; set; }
+    /* 施放次序型技能：每第 N 次施放替换成强化形态（真源 EveryNthCastEffect）；null = 不是这类技能 */
+    public int? CycleEvery { get; set; }
     public override string ToString() => Name;
 }
 
@@ -129,6 +131,9 @@ public sealed class CalcResultDto
     public double Total { get; set; }
     public int Hits { get; set; }
     public double PerHit { get; set; }
+    /* 施放次序：cycle = 每第几次施放换形态（null = 不是这类技能），empowered = 这一发是强化形态 */
+    public int? Cycle { get; set; }
+    public bool Empowered { get; set; }
     public double Cc { get; set; }
     public double Cd { get; set; }
     public double WeaponDamage { get; set; }

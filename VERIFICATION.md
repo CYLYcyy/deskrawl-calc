@@ -3,7 +3,7 @@
 > 这份文件由 `node tools/reconcile.mjs --write` 生成，**不要手改**。
 > 真相源是 `truth/claims.json`；改判定请改那个 JSON 再重跑。
 
-最后核对：2026-12-13　|　共 85 条：✅ 一致 85　⚠️ 冲突 0　❌ 缺口 0　❔ 未验证 0
+最后核对：2026-12-13　|　共 86 条：✅ 一致 86　⚠️ 冲突 0　❌ 缺口 0　❔ 未验证 0
 
 **证据等级**：官方 > 逆向 SO 直出 > 社区数据库 > 推断 > 未验证。标「推断」的数字可能对，但不要对外当结论。
 
@@ -96,6 +96,7 @@
 | S20 | 传奇 | 终斩印戒（LegendaryRing9，_pathid 5440）的能力是「裂血连击（WarriorHeavyAttack4）命中已带 Bleeding 的目标时这一发伤害 ×3.5」——条件性、只作用于该技能 | engine/engine.js abVs / abilityStatusMult / zoneSet 的 abCond；engine/data.js finalverdict | engine/data.js finalverdict 的 fx.abVs = { w_rend: { status: 'bleeding', bonus: 2.5 } }；engine/engine.js 的 abVs 通道经 abilityStatusMult 得到 abCond 乘区（id abilityCond），只在目标带该状态且技能匹配时出现，命中链路在截断前乘入。w_rend 显示名改为官方译名「裂血连击」。 | ItemData.json:10723 LegendaryRing9 pathid 5440 → EquipmentEffects.json:2252 效果 5251 LegendaryRing9_Damage（_class EquipmentEffect_AbilityStatusDamage，Ability 65708 = AbilityData.json:30046 WarriorHeavyAttack4 裂血连击，Status 66326 = StatusEffectData.json:3171 Bleeding，DamageBonus 2.5）→ ApplyStatusEffectEffect$$wl RVA 0x4A4740：读 Player.poe 字典值 2.5，ucomiss 判 0 跳过，addss 1.0 得 3.5，再 mulss 命中上下文伤害乘子 [r15+0x8C]。注册端 EquipmentEffect_AbilityStatusDamage$$cdz 0x77F7A0 把 [+0x28] DamageBonus 累加进 Player+0x320。文案里的 64251 / 64857 是上一代导出的 pathID，1.0.5 全 dump 不存在（64251 唯一命中是 RuneData.json:21044 的 ObscuredFloat.hiddenValue 巧合）。 | 逆向SO | ✅ | ✓ | true |
 | S21 | 技能 | 一个技能可由多个独立伤害实例组成：烈焰雷电 = 闪电段 + 火焰段，每段独立结算 | engine/engine.js hitZones | engine.js hitZones 支持 ab.parts[]：每段独立 zoneSet（元素乘区/暴击/±10% 浮动/取整），total = 各段之和 × hits；singleShot 的 critParts 可逐段指定暴击 | AbilityData SorcererBasicAttack4（pathid 65689）的 _managedRefs 挂两个 DamageEffect：AttackScaling 0.65+0.025/级、DamageType 3（闪电）与 0.60+0.02/级、DamageType 1（火焰），两者 CanCrit=true、IsDirect=true、SourceHitFraction=0；本地化 abilities_zh.json:235 名称「烈焰雷电」、:236 描述同时造成火焰与闪电 | 逆向SO | ✅ | ✓ | 2\|true\|87.5,78 |
 | S22 | 天赋 | 天赋可以改变伤害结构：法师专精「爆燃」命中灼烧目标 35% 引发独立火焰爆炸 | engine/engine.js TRIGGERS.detonate | engine.js TRIGGERS.detonate（kind=talent，flag=detonate）：条件 status=burning、chance 0.35、独立 hitZones 900% 火伤、可暴击；不并入这一发、不折算概率 | TalentData SorcererTalent15（lv60 max1 Capstone60，本地化「爆燃」）→ 效果 66505 _class TalentEffect_OnKillTriggerEffect，TriggerSource=1(AbilityHit)、RequiredVictimStatus=66328 Burn、Chance=0.35、Radius=2.5、TriggeredEffects 一个 DamageEffect（AttackScaling 9.0+0.1/级、DamageType 1 火、CanCrit=true、IsDirect=true）；枚举 dump.cs:388357 Kill=0 / :388358 AbilityHit=1 | 逆向SO | ✅ | ✓ | true\|false\|false |
+| S23 | 技能 | 少数技能带施放次序结构：每第 N 次施放替换成强化形态（不是叠加），机器可读版是 truth/ability-parts.json | engine/engine.js activeCycle | engine.js activeCycle/hitZones 支持 ab.cycle（every + mode=replace\|add + parts + splash）：第 N 次只出强化段，castIndex 1 基；singleShot/doHit/dealMultiHit 全链透传 castIndex，返回 cycle/empowered；data.js 的三重击/震地击/气弹按真源写 cycle，圣裁之击溅射 136%（100+4/级） | AbilityData 的 EveryNthCastEffect（CastInterval=3、ReplacesOtherEffects=true）挂在 MonkBasicAttack1/3/4：三重击普通 100+2.5/级（10 级 122.5）→ 第 3 次 200+20/级（380）；震地击 85+2.5（107.5）→ 120+6（174）且 SpawnParticleAoEEffect 溅射；气弹两段 DamageEffect 均 90+3（117）+ HealEffect 5%+0.2/级；MonkHeavyAttack1 主 400+12（508）+ 溅射 100+4（136）。全库带结构的能力只有这 5 条（第 5 条是 SorcererBasicAttack4 的多实例，见 S21） | 逆向SO | ✅ | ✓ | 122.5\|380\|true\|3\|true |
 
 ## 逐条说明（只列有话说得清的）
 
@@ -142,6 +143,7 @@
 - **S20**（传奇）：条件乘子只挂在指定技能上，且要求目标处于指定状态；stateWeight 由周期的状态覆盖率折算，与单跳「状态全开=上限」口径一致
 - **S21**（技能）：旧实现把第二段当 extraElement 追加、两段共用同一暴击开关，与「两个独立 DamageEffect」不符。10 级值 87.5 / 78；旧 data.js 写 88/80（火段把 perLevel 按 10 级外推算错）。
 - **S22**（天赋）：类名/内部名 Burning Enemy Kill Explode 是历史命名，TriggerSource=AbilityHit 说明实际是「命中时」。同类 OnKillTriggerEffect 仅 4 条：66505 爆燃（AbilityHit）、66509 电流传导 / 66706 嗜血 / 66715 弦月收割（Kill）。
+- **S23**（技能）：旧 data.js 把强化值当每次值（m_three 380/级 20、m_seismic 174/级 6），且圣裁之击溅射写 140%。生成器 tools/ingest-ability-parts.py 直出、门禁 tools/check-ability-parts.mjs 逐位对拍。
 
 ## 这份表怎么用
 

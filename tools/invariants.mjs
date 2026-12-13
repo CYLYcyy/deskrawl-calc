@@ -1074,6 +1074,41 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
     '这一发 ' + on.hz.total + ' · 爆炸 ' + (((on.triggers || [])[0] || {}).total));
 }
 
+/* ---------- 29. 施放次序型技能（EveryNthCastEffect）：第 N 次「替换」成强化形态 ----------
+   真源：truth/ability-parts.json（tools/ingest-ability-parts.py 从 AbilityData 直出）。
+   三重击 MonkBasicAttack1：普通 100+2.5/级（10 级 122.5），每第 3 次替换成 200+20/级（380）；
+   震地击 MonkBasicAttack3：普通 85+2.5（107.5），第 3 次 120+6（174）且溅射；
+   气弹 MonkBasicAttack4：第 3 次不翻倍（仍 117），只附带治疗。 */
+{
+  const monk = (sk) => Object.assign(base(), {
+    classKey: 'monk', element: 'physical', primaryType: 'dexterity',
+    skills: Object.assign({}, base().skills, { basic: sk }), talents: {}, legendaries: []
+  });
+  const cast = (sk, i) => E.singleShot(monk(sk), sk, { states: {}, castIndex: i });
+  const c1 = cast('m_three', 1), c2 = cast('m_three', 2), c3 = cast('m_three', 3);
+  ok('施放次序：三重击普通是 122.5%，第 3 次才 380%',
+    Math.abs(c1.hz.parts[0].pct - 122.5) < 1e-9 && Math.abs(c3.hz.parts[0].pct - 380) < 1e-9,
+    '普通 ' + c1.hz.parts[0].pct + '% → 强化 ' + c3.hz.parts[0].pct + '%');
+  ok('施放次序：第 2 次仍是普通形态（不是每次都叠）',
+    c2.hz.total === c1.hz.total && c2.hz.empowered === false, '第 2 次 ' + c2.hz.total + ' vs 第 1 次 ' + c1.hz.total);
+  ok('施放次序：强化是替换而非叠加（总伤比 ≈ 380/122.5）',
+    Math.abs(c3.hz.total / c1.hz.total - 380 / 122.5) < 1e-3, (c3.hz.total / c1.hz.total).toFixed(4));
+  ok('施放次序：cycle 恒报「每第几次」，empowered 只在这一发是强化时为真',
+    c1.hz.cycle === 3 && c3.hz.cycle === 3 && c1.hz.empowered === false && c3.hz.empowered === true,
+    'cycle ' + c1.hz.cycle + '/' + c3.hz.cycle);
+  const s1 = cast('m_seismic', 1), s3 = cast('m_seismic', 3);
+  ok('施放次序：震地击第 3 次 174%，普通 107.5%',
+    Math.abs(s1.hz.parts[0].pct - 107.5) < 1e-9 && Math.abs(s3.hz.parts[0].pct - 174) < 1e-9,
+    s1.hz.parts[0].pct + '% → ' + s3.hz.parts[0].pct + '%');
+  const q1 = cast('m_chi', 1), q3 = cast('m_chi', 3);
+  ok('施放次序：气弹第 3 次不翻倍（伤害与普通一致，只回血）',
+    Math.abs(q3.hz.total - q1.hz.total) < 1e-9 && Math.abs(q3.hz.parts[0].pct - 117) < 1e-9,
+    q1.hz.total + ' vs ' + q3.hz.total);
+  const judge = (D.CLASSES.monk.strongs || []).find((x) => x.id === 'm_judgment') || {};
+  ok('圣裁之击：溅射段是 136%（100+4/级），旧写 140% 是错的',
+    judge.splash && Math.abs(judge.splash.pct - 136) < 1e-9 && Math.abs(judge.splash.perLevel - 4) < 1e-9,
+    judge.splash ? judge.splash.pct + '% +' + judge.splash.perLevel + '/级' : '无 splash');
+}
 /* ---------- 输出 ---------- */
 const fail = P.filter(x => !x.pass);
 P.forEach(x => console.log((x.pass ? '  ok  ' : '  FAIL') + ' ' + x.name + (x.detail ? '  · ' + x.detail : '')));

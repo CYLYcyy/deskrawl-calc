@@ -48,6 +48,7 @@ public partial class MainWindow : Window
                免得每次验收都要手点四层。正常启动不传这些参数，行为完全不变。 */
             string? startSkill = null;
             int? startView = null;
+            int? startCast = null;
             foreach (var a in Environment.GetCommandLineArgs())
             {
                 if (a.StartsWith("--class=", StringComparison.OrdinalIgnoreCase))
@@ -59,6 +60,10 @@ public partial class MainWindow : Window
                 {
                     var s = a.Substring(8).Trim();
                     if (s.Length > 0) startSkill = s;
+                }
+                else if (a.StartsWith("--cast=", StringComparison.OrdinalIgnoreCase))
+                {
+                    if (int.TryParse(a.Substring(7).Trim(), out var ci) && ci >= 1) startCast = ci;
                 }
                 else if (a.StartsWith("--view=", StringComparison.OrdinalIgnoreCase))
                 {
@@ -79,6 +84,7 @@ public partial class MainWindow : Window
             Splash.Visibility = Visibility.Collapsed;
             ShowPage(startView ?? StartPage());
             if (startSkill != null) _single.SelectSkill(startSkill);
+            if (startCast != null) _single.SetCastIndex(startCast.Value);
         }
         catch (Exception ex)
         {

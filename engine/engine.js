@@ -991,25 +991,48 @@ window.Engine = (function () {
     };
   }
 
+  /* 施放次序型技能（真源 AbilityData 的 EveryNthCastEffect，落成 data.js 的 cycle）：
+     每 every 次施放，这一次替换成强化形态（mode=replace）或叠加（mode=add）。
+     castIndex 是 1 基的「第几次施放」；不传视为普通施放。三重击/震地击/气弹都靠它。 */
+  function activeCycle(ab, castIndex) {
+    const c = ab && ab.cycle;
+    if (!c || !c.every || !castIndex) return null;
+    return (castIndex % c.every === 0) ? c : null;
+  }
+
   /* 单次命中期望（含多段与双元素）。
      pctOverride：可选，用于 splash 等"同一技能不同目标吃不同倍率"的场景。 */
-  function hitZones(agg, ab, ctx, pctOverride) {
+  function hitZones(agg, ab, ctx, pctOverride, castIndex) {
     // 每一段都是**独立伤害实例**：独立暴击判定、独立 ±10% 浮动、独立截断、独立跳字。
     // 真源：AbilityData._managedRefs 可以挂多个 DamageEffect（烈焰雷电 = 闪电 0.65+0.025/级
     // + 火焰 0.60+0.02/级，两个 DamageEffect 各自 CanCrit/IsDirect）。
     // 旧字段 extraElement 是它的退化写法，保留兼容。
     const N = (agg._cfg && agg._cfg.skillLevels && agg._cfg.skillLevels[ab.id]) || 10;
-    const pct = pctOverride != null ? pctOverride : pctAtLevel(ab, agg._cfg, ab.id);
+    // pctOverride 可以是数字（旧用法），也可以是 { pct, ele }（溅射段带自己的元素）
+    const po = (pctOverride && typeof pctOverride === 'object') ? pctOverride : null;
+    const poPct = po ? po.pct : pctOverride;
+    const cyc = poPct == null ? activeCycle(ab, castIndex) : null;
+    const pct = poPct != null ? poPct : pctAtLevel(ab, agg._cfg, ab.id);
     const parts = [];
-    if (pctOverride != null) {
+    if (poPct != null) {
       // 溅射等「同一技能不同目标吃不同倍率」：只缩放主段（保持旧行为）
-      if (pct) parts.push({ ele: ab.ele, pct: pctOverride });
+      if (poPct) parts.push({ ele: (po && po.ele) || ab.ele, pct: poPct });
+    } else if (cyc) {
+      // 第 every 次施放：强化形态替换普通段（mode=replace）或叠加（mode=add）
+      if (cyc.mode === 'add') {
+        if (Array.isArray(ab.parts) && ab.parts.length) {
+          for (const p of ab.parts) parts.push({ ele: p.ele, pct: (p.pct || 0) + (N - 10) * (p.perLevel || 0) });
+        } else if (pct) parts.push({ ele: ab.ele, pct: pct });
+      }
+      for (const p of (cyc.parts || [])) parts.push({ ele: p.ele || ab.ele, pct: (p.pct || 0) + (N - 10) * (p.perLevel || 0) });
     } else if (Array.isArray(ab.parts) && ab.parts.length) {
       for (const p of ab.parts) parts.push({ ele: p.ele, pct: (p.pct || 0) + (N - 10) * (p.perLevel || 0) });
     } else if (pct) {
       parts.push({ ele: ab.ele, pct: pct });
     }
-    if (!parts.length) return { total: 0, hits: 0, zones: [], cc: 0, cd: 0, parts: [] };
+    // cycle 恒为「每第几次换形态」（给界面判断要不要出「第几次施放」），empowered 才是这一发是不是强化
+    const cycleEvery = (ab && ab.cycle && ab.cycle.every) ? ab.cycle.every : null;
+    if (!parts.length) return { total: 0, hits: 0, zones: [], cc: 0, cd: 0, parts: [], cycle: cycleEvery, empowered: !!cyc };
     // 同目标双元素：无条件作为独立一段，各元素乘区分开算、分开跳字。
     // 旧字段 extra 已拆为 extraElement（同目标）与 splash（周围溅射，不吃主目标）。
     if (ab.extraElement) {
@@ -1038,11 +1061,11 @@ window.Engine = (function () {
       perRaw += raw;
     }
     const hits = resolveHits(ab);
-    return { total: per * hits, perHit: per, hits, rawTotal: perRaw * hits, zones, cc: zones ? 0 : 0, parts: partInfo };
+    return { total: per * hits, perHit: per, hits, rawTotal: perRaw * hits, zones, cc: zones ? 0 : 0, parts: partInfo, cycle: cycleEvery, empowered: !!cyc };
   }
 
-  function hitDamage(agg, ab, ctx, pctOverride) {
-    return hitZones(agg, ab, ctx, pctOverride).total;
+  function hitDamage(agg, ab, ctx, pctOverride, castIndex) {
+    return hitZones(agg, ab, ctx, pctOverride, castIndex).total;
   }
 
   function dotTick(agg, dot, ctx) {
@@ -1288,7 +1311,7 @@ window.Engine = (function () {
       }
       let d;
       try {
-        d = (opts.oneHit ? hitZones(agg, ab, c2, pctOverride).perHit : hitDamage(agg, ab, c2, pctOverride)) * (mult || 1);
+        d = (opts.oneHit ? hitZones(agg, ab, c2, pctOverride, opts.castIndex).perHit : hitDamage(agg, ab, c2, pctOverride, opts.castIndex)) * (mult || 1);
 
         // 附加元素伤害（如北境巨人之斧：每次基础攻击附带 50% 冰霜）
         if (ab.type === 'basic' && agg.basicExtra) {
@@ -1346,11 +1369,15 @@ window.Engine = (function () {
         doHit(ab, mult || 1, null, opts);
         return;
       }
-      if (ab.splash) {
+      // 溅射：强化施放（cycle）可以有自己的溅射段，否则用技能静态 splash
+      const cyc = activeCycle(ab, opts && opts.castIndex);
+      const splashDef = (cyc && cyc.splash && cyc.splash.length) ? cyc.splash : (ab.splash ? [ab.splash] : null);
+      if (splashDef) {
         // 溅射型：主目标吃主倍率，周围目标吃 splash 倍率（主目标不吃 splash）。
         // tags=single 的技能 targetsFor 返回 1，但溅射仍按敌人数量波及周围目标。
         doHit(ab, mult || 1, null, opts);
-        const sp = pctAtLevel(ab.splash, cfg, ab.id);
+        const spDef = splashDef[0];
+        const sp = pctAtLevel(spDef, cfg, ab.id);
         const splashTargets = Math.max(targets, enemy.count); // S4：溅射不截 6 个（真源无上限）
         for (let i = 1; i < splashTargets; i++) doHit(ab, mult || 1, sp, opts);
         return;
@@ -1411,7 +1438,9 @@ window.Engine = (function () {
       }
       abInfo(ab.id).casts++;
       if (pctAtLevel(ab, cfg, ab.id)) { // B2: 等级成长后的倍率大于 0 才结算
-        dealMultiHit(ab, 1);
+        st.castSeq = st.castSeq || {};
+        const castIndex = (st.castSeq[ab.id] = (st.castSeq[ab.id] || 0) + 1);
+        dealMultiHit(ab, 1, { castIndex: castIndex });
       }
       if (ab.dot) applyDot(ab);
       if (ab.vuln) st.vulnUntil = st.t + ab.vuln.dur;
@@ -1472,6 +1501,8 @@ window.Engine = (function () {
       if (MED.chi && cfg.classKey === 'monk' && (st.chi || 0) > 0) { st.chi--; chiBonus = MED.chi.strongBonus; }
       st.events.push({ t: st.t, id: ab.id, kind: 'strong' });
       abInfo(ab.id).casts++;
+      st.castSeq = st.castSeq || {};
+      const castIndex = (st.castSeq[ab.id] = (st.castSeq[ab.id] || 0) + 1);
       if (pctAtLevel(ab, cfg, ab.id)) { // B2
         if (ab.channel && ab.channel.interval > 0) {
           // P2 技能轴：引导技能不再在施法瞬间一次性结算 N 跳，而是按 channel.interval
@@ -1489,10 +1520,10 @@ window.Engine = (function () {
           for (let i = 0; i < n; i++) {
             const overrides = { vulnerable: castVuln };
             if (isLightning && staticOn) overrides.electroStacks = Math.min(maxStacks, castElectro + i);
-            st.channelTicks.push({ at: st.t + i * ab.channel.interval, ab, i, n, overrides });
+            st.channelTicks.push({ at: st.t + i * ab.channel.interval, ab, i, n, overrides, castIndex: castIndex });
           }
         } else {
-          dealMultiHit(ab, 1 + chiBonus); // S15：真气爆发 ×(1+0.8) 只作用于被消耗这一次
+          dealMultiHit(ab, 1 + chiBonus, { castIndex: castIndex }); // S15：真气爆发 ×(1+0.8) 只作用于被消耗这一次
         }
       }
       if (ab.dot) applyDot(ab);
@@ -1587,7 +1618,7 @@ window.Engine = (function () {
           st.channelTicks = st.channelTicks.filter(t => !dueSet.has(t));
           due.sort((a, b) => a.at - b.at || a.i - b.i);
           for (const t of due) {
-            dealMultiHit(t.ab, t.mult || 1, { oneHit: true, overrides: t.overrides }); // S15：真气爆发只作用于这一次施法的跳
+            dealMultiHit(t.ab, t.mult || 1, { oneHit: true, overrides: t.overrides, castIndex: t.castIndex }); // S15：真气爆发只作用于这一次施法的跳
             st.channelTickCount++;
             st.events.push({ t: st.t, id: t.ab.id, kind: 'channelTick', tick: t.i, ticks: t.n });
           }
@@ -1607,7 +1638,9 @@ window.Engine = (function () {
           const targets = targetsFor(ab);
           abInfo(ab.id).casts++;
           st.events.push({ t: st.t, id: ab.id, kind: 'basic' });
-          for (let i = 0; i < targets; i++) doHit(ab);
+          st.castSeq = st.castSeq || {};
+          const castIndex = (st.castSeq[ab.id] = (st.castSeq[ab.id] || 0) + 1);
+          for (let i = 0; i < targets; i++) doHit(ab, 1, null, { castIndex: castIndex });
           let gen = ab.mana || 0;
           gen += agg.genFlat;
           gen *= 1 + agg.genPct / 100;
@@ -1915,7 +1948,7 @@ window.Engine = (function () {
     let ab = _singleFind(c, skillId);
     if (!ab) { for (const k in CLASSES) { ab = _singleFind(CLASSES[k], skillId); if (ab) break; } }
     if (!ab) throw new Error('singleShot: 未知技能 ' + skillId);
-    const hz = hitZones(prep.agg, ab, prep.ctx);
+    const hz = hitZones(prep.agg, ab, prep.ctx, null, o.castIndex);
     return Object.assign({
       ab: ab, hz: hz,
       dot: _singleDot(prep.agg, ab, prep.ctx),
@@ -2018,7 +2051,10 @@ window.Engine = (function () {
     [['basics', '普通攻击'], ['strongs', '强力攻击'], ['specials', '特殊技能']].forEach(([g, label]) => {
       (c[g] || []).forEach(a => out.push({
         id: a.id, name: a.name, group: g, groupLabel: label,
-        ele: a.ele, type: a.type || g.slice(0, -1), mana: a.mana || 0, cd: a.cd || 0
+        ele: a.ele, type: a.type || g.slice(0, -1), mana: a.mana || 0, cd: a.cd || 0,
+        /* 施放次序型技能（真源 EveryNthCastEffect）：每第 N 次施放替换成强化形态。
+           只给界面「要不要显示第几次施放」用，倍率仍在 data.js 的 cycle.parts 里。 */
+        cycleEvery: a.cycle && a.cycle.every ? a.cycle.every : null
       }));
     });
     return out;
