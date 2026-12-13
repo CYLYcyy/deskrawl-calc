@@ -2,7 +2,7 @@
   "meta": {
     "layer": "L0",
     "role": "StatType 67 项的机器定义：编号 ↔ 枚举名 ↔ 中文 ↔ 进哪条链路 ↔ 证据等级。SO 表里存的是数字编号，编号→名字只存在于 dump.cs:376485 的 StatType 枚举。",
-    "source": "C:/Code/Deskrawl-Reverse/data/schema/dump.cs:376485（public const StatType X = N;）+ data/so_dump 25 张表 1333 条实例",
+    "source": "C:/Code/Deskrawl-Reverse/data/schema/dump.cs:376485（public const StatType X = N;）+ data/so_dump 的 SO 资产",
     "usedIds": 66,
     "zeroRef": [
       50
@@ -433,7 +433,7 @@
       "zh": "宝石孔数",
       "chain": "economy",
       "evidence": "SO",
-      "note": "零引用：1333 条 SO 实例里没有任何一条用它，孔位由 ItemData 固定（3/2/2/1，见 01 §9）"
+      "note": "零引用：SO dump 里没有任何一条用它，孔位由 ItemData 固定（3/2/2/1，见 01 §9）"
     },
     {
       "stat": 51,

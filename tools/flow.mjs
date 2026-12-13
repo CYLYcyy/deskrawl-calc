@@ -8,7 +8,7 @@
  * 顺序、依赖、失败即停都在代码里，人只需记一条命令。
  *
  * 用法：
- *   node tools/flow.mjs verify    只读门禁（改完代码必跑）
+ *   node tools/flow.mjs verify    门禁（改完代码必跑；会重建 VERIFICATION.md）
  *   node tools/flow.mjs build     生成 knowledge/ + dist/（engine/truth 变更后跑）
  *   node tools/flow.mjs ingest    从 Deskrawl-Reverse 的 SO dump 重抽 truth/（逆向仓更新后跑）
  *   node tools/flow.mjs ship      build + verify + 产物新鲜度判定（提交前跑）
@@ -53,11 +53,13 @@ const STEPS = [
   { id: 'build:mechanics', stage: 'build', cmd: ['node', 'tools/build-mechanics.mjs'], writes: true,
     why: 'truth/mechanics.json → engine/data.js 生成块（机制标量唯一可编辑源，取代手抄副本）' },
   { id: 'build:kb', stage: 'build', cmd: ['node', 'tools/build-kb.mjs'], writes: true,
-    why: 'engine/data.js → knowledge/（11 篇 md + kb.json + kb-data.js）' },
+    why: 'engine/data.js → knowledge/（md + kb.json + kb-data.js）' },
   { id: 'build:standalone', stage: 'build', cmd: ['node', 'tools/build-standalone.mjs'], writes: true,
     why: 'web/ + engine/ → dist/deskrawl-lab.html 单文件' },
   { id: 'build:l0-index', stage: 'build', cmd: ['node', 'tools/build-l0-index.mjs'], writes: true,
     why: 'truth/ + unresolved → 项目手册/01-游戏机制/01-机制索引.md（L0 一页总览）' },
+  { id: 'build:coverage', stage: 'build', cmd: ['node', 'tools/coverage.mjs', '--md', '--write'], writes: true,
+    why: 'engine/data.js + truth/ → COVERAGE.md（覆盖度总账，生成物）' },
   { id: 'build:skill', stage: 'build', cmd: ['node', 'tools/build-skill.mjs'], writes: true,
     why: 'SKILL.md + tools + engine + truth + knowledge → dist/skill/' },
 
@@ -67,7 +69,7 @@ const STEPS = [
   { id: 'verify:calc', stage: 'verify', cmd: ['node', 'tools/calc.mjs', '--check'],
     why: '计算引擎自检（公式自洽）' },
   { id: 'verify:invariants', stage: 'verify', cmd: ['node', 'tools/invariants.mjs'],
-    why: '不变量 106 条（写了但没人读的字段、模型契约）' },
+    why: '不变量（写了但没人读的字段、模型契约）' },
   { id: 'verify:brittle', stage: 'verify', cmd: ['node', 'tools/test-brittle.mjs'],
     why: '裁决过的乘区结构' },
   { id: 'verify:stat-registry', stage: 'verify', cmd: ['node', 'tools/check-stat-registry.mjs'],
@@ -177,7 +179,7 @@ function run(step, opts) {
            error: r.error ? String(r.error.message) : null };
 }
 
-const GEN_PATHS = ['dist', 'knowledge', 'truth', 'VERIFICATION.md', '项目手册/01-游戏机制/01-机制索引.md'];
+const GEN_PATHS = ['dist', 'knowledge', 'truth', 'VERIFICATION.md', 'COVERAGE.md', '项目手册/01-游戏机制/01-机制索引.md'];
 
 function git(args, input) {
   return spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', input });

@@ -50,7 +50,7 @@
 ## 5. 验证基线（接手 30 秒）
 
 ```bash
-node tools/flow.mjs verify   # 只读门禁（条数看输出）
+node tools/flow.mjs verify   # 门禁（会重建 VERIFICATION.md；条数看输出）
 node tools/flow.mjs ship     # 提交前：build + verify + fresh 逐字节比对
 build.cmd                    # 两个前端一起建；桌面端加 --shot 可截图
 ```

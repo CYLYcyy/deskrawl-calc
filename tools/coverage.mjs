@@ -244,7 +244,7 @@ if (process.argv.includes('--md')) {
   const md = [];
   md.push('# 覆盖度总账（自动生成，勿手改）');
   md.push('');
-  md.push(`> 由 \`node tools/coverage.mjs --md\` 生成。`);
+  md.push('> 由 `flow build` 生成（`node tools/coverage.mjs --md --write`）。');
   md.push(`> 判定口径：一条传奇「参与计算」= 它的 \`fx\` 里至少有一个引擎真的会读的键；天赋节点同理。`);
   md.push('');
   md.push(`Deskrawl ${out.version.game} / 内部补丁 ${out.version.patch} / buildid ${out.version.buildId}`);
@@ -308,7 +308,13 @@ if (process.argv.includes('--md')) {
   md.push(`- 药水/附魔 ${out.consumables.total} 条（进计算 ${out.consumables.withStats}，仅展示 ${out.consumables.displayOnly.length}：${out.consumables.displayOnly.join('、')}）`);
   md.push(`- 仆从 ${out.minions.total} 只`);
   md.push(`- 敌人档位 ${out.enemies.enemies}、具体战斗 ${out.enemies.encounters}（血量均非逆向真值）`);
-  process.stdout.write(md.join('\n') + '\n');
+  const text = md.join('\n') + '\n';
+  if (process.argv.includes('--write')) {
+    fs.writeFileSync(path.resolve(here, '..', 'COVERAGE.md'), text, 'utf8');
+    console.log('OK: COVERAGE.md 已生成');
+  } else {
+    process.stdout.write(text);
+  }
   process.exit(0);
 }
 

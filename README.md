@@ -77,7 +77,7 @@ build.cmd        # = node tools/flow.mjs build（网页单文件 + knowledge）+
 ## 验证链（一条命令）
 
 ```bash
-node tools/flow.mjs verify     # 改完代码必跑：全量只读门禁（数量看输出，不写死以免漂移）
+node tools/flow.mjs verify     # 改完代码必跑：全量门禁（会重建 VERIFICATION.md；数量看输出）
 node tools/flow.mjs fresh      # 只判产物新鲜度（CI 用）
 node tools/flow.mjs ship       # 提交前：build + verify + 生成物与 HEAD 逐字节比对
 ```

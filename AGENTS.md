@@ -115,7 +115,7 @@ L2  web/ → dist/deskrawl-lab.html 单文件
 `desktop\*.cmd` 必须保持 CRLF（`cmd.exe` 按字节偏移跳转，LF-only 会在 goto 里错位——`verify:desktop-assets` 守这条）。
 
 ```bash
-node tools/flow.mjs verify   # 改完代码必跑：全量只读门禁（数量与耗时以输出为准）
+node tools/flow.mjs verify   # 改完代码必跑：全量门禁（会重建 VERIFICATION.md；数量与耗时以输出为准）
 node tools/flow.mjs build    # engine/ 或 truth/ 改动后重建 knowledge/ 与 dist/
 node tools/flow.mjs ingest   # 逆向仓更新后从 SO dump 重抽 truth/（需 Deskrawl-Reverse）
 node tools/flow.mjs ship     # 提交前：build + verify + 生成物与 HEAD 逐字节比对
