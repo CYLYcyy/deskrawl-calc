@@ -131,14 +131,22 @@ public sealed class LabSession
         int RuneCount, int SkillCount, int EquipCount, IReadOnlyList<string> Warnings);
 
     /// <summary>
-    /// 把存档里的一个角色灌进当前构筑。
-    ///
-    /// 数值一个都不重算：bridge 的 cfgFromSave 只把存档里的 Stat 名译成引擎字段、换算单位，
-    /// 然后把整块面板塞进 gearPanel（cfg.gear 通道，gearBuild 置空——两者加算，同时给会双计）。
+    /// 把存档里的一个角色灌进当前构筑（cfgFromSave）。
     /// </summary>
-    public async Task<ImportSummary?> ImportFromSaveAsync(System.Text.Json.JsonElement data)
+    public Task<ImportSummary?> ImportFromSaveAsync(System.Text.Json.JsonElement data) =>
+        ImportCoreAsync("cfgFromSave", new Dictionary<string, object?> { ["save"] = data });
+
+    /// <summary>
+    /// 把游戏活进程里的当前角色灌进当前构筑（cfgFromMemory）。
+    /// payload 是 MemoryReader 组好的快照（bases / 7 池 / 转换表 / 活内存 SaveData 同形对象）。
+    /// 数值一个都不在 C# 算：面板重建在 bridge，这里只负责「调用 + 套回会话」。
+    /// </summary>
+    public Task<ImportSummary?> ImportFromMemoryAsync(object memoryPayload) =>
+        ImportCoreAsync("cfgFromMemory", new Dictionary<string, object?> { ["memory"] = memoryPayload });
+
+    private async Task<ImportSummary?> ImportCoreAsync(string method, Dictionary<string, object?> args)
     {
-        var el = await Core.CallAsync("cfgFromSave", new Dictionary<string, object?> { ["save"] = data });
+        var el = await Core.CallAsync(method, args);
         if (el.ValueKind != System.Text.Json.JsonValueKind.Object) return null;
 
         string Str(string name) =>
@@ -180,6 +188,12 @@ public sealed class LabSession
         if (el.TryGetProperty("equipped", out var eq) && eq.ValueKind == System.Text.Json.JsonValueKind.Array)
             equips = eq.GetArrayLength();
 
+        // 内存导入时 runes 恒为空数组（符文属性已经在活池里，再传会双计），
+        // 展示用的符文数量从 runeDisplay 取。
+        var runeCount = runes.Count;
+        if (runeCount == 0 && el.TryGetProperty("runeDisplay", out var rd) && rd.ValueKind == System.Text.Json.JsonValueKind.Array)
+            runeCount = rd.GetArrayLength();
+
         // 面板通道 + 符文 + 技能等级。gearBuild 必须清掉：它和 gearPanel 是加算关系。
         Extras.Remove("gearBuild");
         if (el.TryGetProperty("gear", out var gear) && gear.ValueKind == System.Text.Json.JsonValueKind.Object)
@@ -189,6 +203,6 @@ public sealed class LabSession
 
         Notify();
         return new ImportSummary(ClassKey, Str("hero"), Int("level"), Element,
-            runes.Count, skillLevels.Count + 0, equips, warnings);
+            runeCount, skillLevels.Count, equips, warnings);
     }
 }

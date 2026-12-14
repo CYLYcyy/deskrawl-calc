@@ -32,4 +32,10 @@
     <Resource Include="..\..\assets\poster-rooftop-blur.jpg" Link="assets\poster-rooftop-blur.jpg" />
   </ItemGroup>
 
+  <!-- 内存读取真源：字段偏移 / 方法锚点 / 属性转换表。编进程序集（truth/ 不进 core/ 包），
+       运行时由 MemoryReader 从 EmbeddedResource 读，并与游戏 GameAssembly.dll 的 SHA-256 比对。 -->
+  <ItemGroup>
+    <EmbeddedResource Include="..\..\truth\memory-map.json" LogicalName="DeskrawlLab.App.Truth.memory-map.json" />
+  </ItemGroup>
+
 </Project>

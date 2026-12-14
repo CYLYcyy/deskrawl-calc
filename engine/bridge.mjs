@@ -622,13 +622,17 @@ const METHODS = {
       skillsSeen.push({ id, level: lv, raw: a.AbilityName });
     });
 
-    /* 符文：ItemName 就是 runes.js 的 id（LegendaryRune_Xxx），等级在物品条目里 */
+    /* 符文：ItemName 就是 runes.js 的 id（LegendaryRune_Xxx），等级在物品条目里。
+       注意等级字段是 SavedRegistryEntry.RuneLevel（+0x3C，1..6），不是 UpgradeLevel（装备强化用，符文恒 0）。
+       旧实现只读 UpgradeLevel 导致所有符文等级恒为 1（技能等级授予少算、属性按 1 级算）。 */
     const runes = [];
     (save.RuneSlots || []).forEach(rs => {
       if (!rs || !rs.ItemName) return;
       const it = itemByUid[rs.ItemUid];
-      const lv = it && isFinite(Number(it.UpgradeLevel)) ? Number(it.UpgradeLevel) + 1 : 1;
-      runes.push({ id: rs.ItemName, level: Math.max(1, Math.min(6, lv)) });
+      const rl = it && isFinite(Number(it.RuneLevel)) && Number(it.RuneLevel) > 0
+        ? Number(it.RuneLevel)
+        : (it && isFinite(Number(it.UpgradeLevel)) ? Number(it.UpgradeLevel) + 1 : 1);
+      runes.push({ id: rs.ItemName, level: Math.max(1, Math.min(6, rl)) });
     });
 
     if (unmapped.size) warnings.push('这些属性没进计算：' + [...unmapped].join('、'));
@@ -648,6 +652,194 @@ const METHODS = {
       talents: {},
       warnings,
       note: '装备数值取自存档实测，没有按装分公式重算；因此这套构筑不再叠加 gearBuild。'
+    };
+  },
+
+  /** 内存导入：直接吃游戏活进程读到的面板（Character 基值 + 7 个属性池 + 属性转换）。
+      与 cfgFromSave 的根本区别：存档里是「装备词条」，运行时会被强化/远古/宝石/天赋/符文/巅峰
+      重新聚合成 7 个 Dictionary 池——池才是游戏面板的唯一事实（见 01 §2.3）。
+      所以这里只读池重建面板，不把存档词条回灌，也不传 talents / paragon / runes 属性 / legendaries
+      （它们的效果已经在池里，再传一次就是双计）。技能等级、符文授予的等级、装备展示仍从
+      活内存里同一个 SaveData 读。 */
+  cfgFromMemory(p) {
+    const m = (p && p.memory) || {};
+    const save = (m.save && typeof m.save === 'object') ? m.save : {};
+    const pools = (m.pools && typeof m.pools === 'object') ? m.pools : null;
+    if (!pools) throw new Error('cfgFromMemory 需要 memory.pools（7 个属性池的活读值）');
+    if (!save.SelectedHero && !save.Level && !(save.EquipmentSlots || []).length) {
+      throw new Error('cfgFromMemory 的 memory.save 是空的：活内存 SaveSystem 没读到当前槽位');
+    }
+    const warnings = [];
+    const cls = classOfHero(m.hero || save.SelectedHero);
+    const mainStatId = { warrior: 0, hunter: 1, monk: 1, sorcerer: 2 }[cls.key];
+    /* 池角色见 truth/memory-map.json 的 pools（Disasm docs/08 §15 核对过）：
+       0x208/0x228/0x278/0x288 平坦相加；0x210/0x230/0x280 百分比加算。 */
+    const PERCENT_POOLS = Array.isArray(m.percentPools) ? m.percentPools : ['pmv', 'pmz', 'pnj'];
+    const FLAT_POOLS = Array.isArray(m.flatPools) ? m.flatPools : ['pmu', 'pmy', 'pni', 'pnk'];
+    const flat = {}, pct = {};
+    const addPool = (dst, name) => {
+      const d = pools[name];
+      if (!d || typeof d !== 'object') return;
+      for (const k in d) { const v = Number(d[k]); if (isFinite(v)) dst[k] = (dst[k] || 0) + v; }
+    };
+    FLAT_POOLS.forEach(n => addPool(flat, n));
+    PERCENT_POOLS.forEach(n => addPool(pct, n));
+
+    const bases = m.bases || {};
+    const base = {};
+    if (mainStatId != null && isFinite(Number(bases.primaryStat))) base[mainStatId] = Number(bases.primaryStat);
+    base[4] = Number(bases.critChance) || 0;
+    base[5] = Number(bases.critDamage) || 0;
+    base[22] = Number(bases.dodgeChance) || 0;
+    base[7] = Number(bases.maxHealth) || 0;
+
+    /* 属性转换（01 §2.3.2）：SourceStat 面板值 × Fraction 加到 TargetStat 的平坦层。
+       真源表由 truth/memory-map.json 提供（C# 侧嵌入程序集后原样传进来）。
+       条件型转换（RequiredStatus 非空）活读判断不了是否生效，跳过并留痕。 */
+    const convAdd = {};
+    const talentPts = {};
+    (save.AllocatedTalents || []).forEach(t => { if (t && t.TalentName) talentPts[t.TalentName] = Number(t.Points) || 0; });
+    const equippedSet = {};
+    (save.EquipmentSlots || []).forEach(s => { if (s && s.ItemName) equippedSet[s.ItemName] = true; });
+    const convs = m.conversions || {};
+    const valFinal = id => ((base[id] || 0) + (flat[id] || 0) + (convAdd[id] || 0)) * (1 + (pct[id] || 0));
+    for (const c of (convs.talents || [])) {
+      const pts = talentPts[c.talent] || 0;
+      if (!pts) continue;
+      if (c.requiredStatus) { warnings.push('属性转换 ' + c.talent + '（' + c.sourceName + '→' + c.targetName + '）带条件状态 ' + c.requiredStatus + '，活读判断不了是否生效，已跳过'); continue; }
+      const frac = Number(c.base || 0) + Number(c.perLevel || 0) * (pts - 1);
+      if (!frac) continue;
+      convAdd[c.target] = (convAdd[c.target] || 0) + valFinal(c.source) * frac;
+    }
+    for (const c of (convs.equipment || [])) {
+      if (!equippedSet[c.item]) continue;
+      const frac = Number(c.fraction || 0);
+      if (!frac) continue;
+      convAdd[c.target] = (convAdd[c.target] || 0) + valFinal(c.source) * frac;
+    }
+    const F = id => valFinal(id);
+    const P = id => F(id) * 100;
+
+    const eleBonus = { physical: P(23), fire: P(24), cold: P(25), lightning: P(26), poison: P(27), arcane: P(28) };
+    /* 棱彩之心（Player.poh，01 §2.3.4）：只乘「五种非物理元素里最高的一项」，物理不参与。
+       这个倍率不在池里（走 Final 出口 Player.boh），所以在这里补上；不传 legendaries 防双计。 */
+    const poh = Number(m.pohEleBonus != null ? m.pohEleBonus : m.highestEleBonus) || 0;
+    if (poh > 0 && !m.pohDisabled) {
+      let bestK = null, bestV = 0;
+      ['fire', 'cold', 'lightning', 'poison', 'arcane'].forEach(k => { if (eleBonus[k] > bestV) { bestV = eleBonus[k]; bestK = k; } });
+      if (bestK && bestV > 0) eleBonus[bestK] = bestV * (1 + poh);
+    }
+
+    const mainVal = F(mainStatId);
+    const gear = {
+      /* all(全伤%) = Stat65（池 65 存小数，×100 成百分点）；flat(平伤) = Stat3（池 3 已是百分点数值 101.0，与武器白字同层相加，不再除 100） */
+      main: mainVal, cc: P(4), cd: P(5), as: P(6), all: P(65), flat: F(3),
+      cdr: P(13), dot: P(62), manaMax: F(14), regen: F(47), costRed: P(37),
+      weaponDamage: F(20) > 0 ? F(20) : null,
+      speed: F(21) > 0 ? F(21) : 1.0,
+      eleBonus,
+      typeBonus: { basic: P(33), strong: P(34), special: P(61) },
+      vsBonus: { healthy: P(29), injured: P(30), slowed: P(31), elite: P(32), vulnerable: P(40),
+        distant: P(58), bleeding: P(45), poisoned: P(46), burning: P(63), immobilized: 0 },
+      /* 引擎这两项只认 gear.other（engine.js statsFromCfg 合并「荆棘」「闪避」） */
+      other: { '荆棘': F(39), '闪避': P(22) },
+      hpPct: P(42),
+      armor: F(8),
+      /* 魔抗 = (池9 + 主属性面板值) × (1 + 池9%)；01 §2.3.3 第 ⑤ 条 */
+      mr: ((flat[9] || 0) + (convAdd[9] || 0) + mainVal) * (1 + (pct[9] || 0)),
+      /* 生命 = (BaseMaxHealth + 池7) × (1 + 池42)；42 是 MaxHealthPercent 不是 7 */
+      maxHealth: ((base[7] || 0) + (flat[7] || 0) + (convAdd[7] || 0)) * (1 + F(42)),
+      lifeOnHit: Number(bases.lifeOnHit) || 0
+    };
+    if (gear.weaponDamage == null) gear.dps = 0;
+
+    /* 技能等级 + 面版展示：沿用 cfgFromSave 的存档翻译（技能名 ↔ 计算器技能 id） */
+    const itemByUid = {};
+    (save.ItemRegistryEntries || []).forEach(it => { if (it && it.Uid) itemByUid[it.Uid] = it; });
+    const skillIds = {};
+    try { E.skillList(cls.key).forEach(sk => { skillIds[sk.id] = sk.name; }); } catch (e) { /* 忽略 */ }
+    const alias = SKILL_ALIAS[cls.key] || {};
+    const idByName = {};
+    for (const id in skillIds) idByName[skillIds[id]] = id;
+    const skillLevels = {};
+    const skillsSeen = [];
+    const resolveAbility = raw => {
+      const n = String(raw || '').trim();
+      if (!n) return null;
+      const low = n.toLowerCase();
+      if (alias[low]) return alias[low];
+      const g = low.match(/^(?:monk |mage |hunter |warrior )?(basic|heavy|strong|special)s?[ ]?(?:attack[ ]?)?(\d+)$/);
+      if (g) {
+        const kind = g[1] === 'heavy' ? 'strong' : g[1];
+        const idx = Number(g[2]) - 1;
+        const arr = groupArray(cls.key, kind);
+        if (arr && arr[idx]) return arr[idx].id;
+      }
+      const hit = Object.keys(idByName).find(k => String(k).toLowerCase() === low);
+      return hit ? idByName[hit] : null;
+    };
+    (save.LearnedAbilities || []).forEach(a => {
+      const id = resolveAbility(a.AbilityName);
+      if (!id) { warnings.push('技能「' + a.AbilityName + '」没有对应到计算器里的技能，已跳过'); return; }
+      const lv = Number(a.Level) || 1;
+      if (lv !== 10) skillLevels[id] = lv;
+      skillsSeen.push({ id, level: lv, raw: a.AbilityName });
+    });
+
+    /* 符文：属性不进引擎（活池里已是最终值，是否含符文属性以池为准，不重复加），
+       但符文授予的技能等级必须补进 skillLevels —— 逻辑与 runes.js applyRunes 逐字一致
+       （base = 已有等级 ?? 10，再 += grantedLevels(runeLevel, a.levels ?? 2)）。 */
+    const RD = sandbox.window.RuneData || { RUNES: [], grantedLevels: (lv, b) => (b == null ? 2 : b) + Math.floor((Number(lv) || 0) / 3) };
+    const runeById = {};
+    (RD.RUNES || []).forEach(r => { runeById[r.id] = r; if (r.name) runeById[r.name] = r; });
+    const runeDisplay = [];
+    (save.RuneSlots || []).forEach(rs => {
+      if (!rs || !rs.ItemName) return;
+      const it = itemByUid[rs.ItemUid];
+      const rl = it && isFinite(Number(it.RuneLevel)) && Number(it.RuneLevel) > 0
+        ? Number(it.RuneLevel)
+        : (it && isFinite(Number(it.UpgradeLevel)) ? Number(it.UpgradeLevel) + 1 : 1);
+      const lvl = Math.max(1, Math.min(6, rl));
+      const r = runeById[rs.ItemName];
+      runeDisplay.push({ id: rs.ItemName, level: lvl });
+      if (!r) return;
+      for (const a of (r.ability || [])) {
+        if (!a || !a.id) continue;
+        const add = RD.grantedLevels(lvl, a.levels == null ? 2 : a.levels);
+        const b = skillLevels[a.id] != null ? skillLevels[a.id] : 10;
+        skillLevels[a.id] = b + add;
+      }
+    });
+
+    const equipped = [];
+    const slotNum = { Weapon: 1, Helm: 2, Chest: 3, Pants: 4, Boots: 5, Belt: 6,
+      Ring: 7, Ring1: 7, Ring2: 7, Necklace: 8, Gloves: 9, Shoulder: 10, Back: 11, Cloak: 11 };
+    for (const s of (save.EquipmentSlots || [])) {
+      const it = itemByUid[s.ItemUid];
+      equipped.push({
+        slotId: s.SlotId, name: s.ItemName, slot: slotNum[s.SlotId] || 0,
+        ilvl: it ? it.ItemLevel : null, rarity: it ? it.Rarity : null, ancient: !!(it && it.IsAncient),
+        blackMist: !!(it && it.IsBlackMist), socket: (it && it.SocketCount) || 0,
+        mods: (it && it.Modifiers || []).length
+      });
+    }
+
+    const ORDER = ['physical', 'fire', 'cold', 'lightning', 'poison', 'arcane'];
+    let element = null, best = 0;
+    ORDER.forEach(k => { const v = gear.eleBonus[k] || 0; if (v > best) { best = v; element = k; } });
+
+    return {
+      classKey: cls.key, hero: m.hero || save.SelectedHero || '',
+      level: Number(m.level != null ? m.level : save.Level) || 0,
+      element, primaryType: PRIMARY[cls.key],
+      gear, gearBuild: null,
+      skillLevels, runes: [], runeDisplay, equipped,
+      skills: skillsSeen,
+      equips: equipped,
+      talents: {},
+      warnings,
+      note: '角色数值直接取自游戏活进程的 7 个属性池（含属性转换），不是从存档词条重算；'
+        + '后果：不再叠加 gearBuild / 天赋 / 符文属性 / 巅峰（它们的效果已在池里），符文仅补技能等级授予。'
     };
   },
 

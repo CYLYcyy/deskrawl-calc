@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using System.Windows;
@@ -82,6 +83,17 @@ public partial class App : Application
                         + " total=" + res.Total.ToString("0.##")
                         + " wd=" + res.WeaponDamage.ToString("0.##")
                         + " cc=" + res.Cc.ToString("0.##"));
+                    if (res.Panel != null)
+                        lines.Add("panel primary=" + res.Panel.Primary.ToString("0.##")
+                            + " cc=" + res.Panel.CritChance.ToString("0.##")
+                            + " cd=" + res.Panel.CritDamage.ToString("0.##")
+                            + " as=" + res.Panel.AttackSpeed.ToString("0.##")
+                            + " all=" + res.Panel.AllDmg.ToString("0.##")
+                            + " ele=" + res.Panel.Ele.ToString("0.##")
+                            + " basic=" + res.Panel.Basic.ToString("0.##")
+                            + " strong=" + res.Panel.Strong.ToString("0.##")
+                            + " special=" + res.Panel.Special.ToString("0.##")
+                            + " dot=" + res.Panel.Dot.ToString("0.##"));
                     foreach (var w in sum.Warnings) lines.Add("warn " + w);
 
                     // 构筑存档往返：写完读回来再套回会话，逐项比对。
@@ -120,6 +132,114 @@ public partial class App : Application
             finally
             {
                 // 无论成败都落盘：之前卡死时一条都没写，排查全靠猜。
+                try { File.WriteAllText(report, string.Join("\n", lines)); } catch { }
+            }
+            Shutdown(0);
+            return;
+        }
+        // --mem-test：命令行自检内存读取。读活进程 → cfgFromMemory → 算一发 → 与磁盘存档逐字段比对，
+        // 报告写到 --report=<路径>（缺省 程序目录\deskrawl-save-test.txt）后退出。
+        foreach (var a in e.Args)
+        {
+            if (!a.StartsWith("--mem-test", StringComparison.OrdinalIgnoreCase)) continue;
+            var report = ReportPath(e.Args);
+            var lines = new List<string>();
+            try
+            {
+                Task.Run(() =>
+                {
+                    var snap = Services.MemoryReader.Read();
+                    lines.Add("OK mem pid=" + snap.Pid + " sha=" + snap.GameAssemblySha256[..16] + "… unity=" + snap.UnityVersion + " slot=" + snap.SlotIndex);
+                    lines.Add("bases " + string.Join(" ", snap.Bases.Select(kv => kv.Key + "=" + kv.Value)));
+                    lines.Add("pools " + string.Join(" ", snap.PoolCounts.Select(kv => kv.Key + ":" + kv.Value)));
+                    lines.Add("poh=" + snap.Poh + " disabled=" + snap.PohDisabled);
+                    foreach (var sl in snap.Slots)
+                        lines.Add($"slot {sl.Index} hero={sl.Hero} lv={sl.Level} name={sl.PlayerName}" + (sl.Selected ? " SELECTED" : ""));
+
+                    using var core = Services.CoreClient.Create();
+                    core.StartAsync().GetAwaiter().GetResult();
+                    var sess = new Services.LabSession(core);
+                    sess.LoadMetaAsync().GetAwaiter().GetResult();
+                    var sum = sess.ImportFromMemoryAsync(snap.Payload).GetAwaiter().GetResult();
+                    if (sum == null) { lines.Add("import FAILED: null"); return; }
+                    lines.Add("import classKey=" + sum.ClassKey + " element=" + sum.Element + " primary=" + sess.PrimaryType
+                        + " hero=" + sum.Hero + " lv=" + sum.Level + " runes=" + sum.RuneCount
+                        + " skills=" + sum.SkillCount + " equips=" + sum.EquipCount + " warns=" + sum.Warnings.Count);
+                    var res = sess.CalcAsync("").GetAwaiter().GetResult();
+                    lines.Add("calc skill=" + (res.Skill == null ? "?" : res.Skill.Name)
+                        + " total=" + res.Total.ToString("0.##")
+                        + " wd=" + res.WeaponDamage.ToString("0.##")
+                        + " cc=" + res.Cc.ToString("0.##"));
+                    
+                    if (res.Panel != null)
+                        lines.Add("panel primary=" + res.Panel.Primary.ToString("0.##")
+                            + " cc=" + res.Panel.CritChance.ToString("0.##")
+                            + " cd=" + res.Panel.CritDamage.ToString("0.##")
+                            + " as=" + res.Panel.AttackSpeed.ToString("0.##")
+                            + " all=" + res.Panel.AllDmg.ToString("0.##")
+                            + " ele=" + res.Panel.Ele.ToString("0.##")
+                            + " basic=" + res.Panel.Basic.ToString("0.##")
+                            + " strong=" + res.Panel.Strong.ToString("0.##")
+                            + " special=" + res.Panel.Special.ToString("0.##")
+                            + " dot=" + res.Panel.Dot.ToString("0.##"));
+                    foreach (var w in sum.Warnings) lines.Add("warn " + w);
+
+                    // 内存快照 vs 磁盘存档（同一槽位）逐字段比对：证明读活内存读的就是落盘那份数据
+                    try
+                    {
+                        var path = Services.SaveReader.FindSaveFile();
+                        if (path == null) { lines.Add("compare: 没找到 save.json，跳过"); return; }
+                        using var doc = Services.SaveReader.LoadDecrypted(path);
+                        var d = Services.SaveReader.DataOf(doc, snap.SlotIndex);
+                        var diffs = new List<string>();
+                        void Eq(string name, object? a0, object? b0)
+                        {
+                            var sa = Convert.ToString(a0) ?? "";
+                            var sb = Convert.ToString(b0) ?? "";
+                            if (sa != sb) diffs.Add(name + " mem=" + sa + " save=" + sb);
+                        }
+                        Eq("SelectedHero", snap.Save.GetValueOrDefault("SelectedHero"), d.TryGetProperty("SelectedHero", out var p1) ? p1.GetString() : null);
+                        Eq("Level", snap.Save.GetValueOrDefault("Level"), d.TryGetProperty("Level", out var p2) ? p2.GetInt32() : -1);
+                        Eq("BasePrimaryStat", snap.Save.GetValueOrDefault("BasePrimaryStat"), d.TryGetProperty("BasePrimaryStat", out var p3) ? p3.GetDouble() : -1);
+                        List<Dictionary<string, object?>> Objs(string key) => (List<Dictionary<string, object?>>)snap.Save[key]!;
+                        Eq("EquipmentSlots", Objs("EquipmentSlots").Count, d.TryGetProperty("EquipmentSlots", out var p4) ? p4.GetArrayLength() : -1);
+                        Eq("InventorySlots", Objs("InventorySlots").Count, d.TryGetProperty("InventorySlots", out var p8) ? p8.GetArrayLength() : -1);
+                        Eq("CarriageSlots", Objs("CarriageSlots").Count, d.TryGetProperty("CarriageSlots", out var p9) ? p9.GetArrayLength() : -1);
+                        Eq("AllocatedTalents", Objs("AllocatedTalents").Count, d.TryGetProperty("AllocatedTalents", out var p5) ? p5.GetArrayLength() : -1);
+                        Eq("RuneSlots", Objs("RuneSlots").Count, d.TryGetProperty("RuneSlots", out var p6) ? p6.GetArrayLength() : -1);
+                        Eq("LearnedAbilities", Objs("LearnedAbilities").Count, d.TryGetProperty("LearnedAbilities", out var p7) ? p7.GetArrayLength() : -1);
+
+                        var saveReg = new Dictionary<string, (int runeLevel, int upgrade, int mods)>();
+                        if (d.TryGetProperty("ItemRegistryEntries", out var regs))
+                            foreach (var e2 in regs.EnumerateArray())
+                            {
+                                var uid = e2.TryGetProperty("Uid", out var u) ? u.GetString() ?? "" : "";
+                                saveReg[uid] = (e2.TryGetProperty("RuneLevel", out var rl) ? rl.GetInt32() : 0,
+                                    e2.TryGetProperty("UpgradeLevel", out var ul) ? ul.GetInt32() : 0,
+                                    e2.TryGetProperty("Modifiers", out var md) ? md.GetArrayLength() : 0);
+                            }
+                        int memReg = 0;
+                        foreach (var it in Objs("ItemRegistryEntries"))
+                        {
+                            memReg++;
+                            var uid = (string)(it["Uid"] ?? "");
+                            if (!saveReg.TryGetValue(uid, out var sv)) { diffs.Add("registry 内存多出 " + uid); continue; }
+                            if (sv.runeLevel != (int)(it["RuneLevel"] ?? 0)) diffs.Add("RuneLevel " + uid + " mem=" + it["RuneLevel"] + " save=" + sv.runeLevel);
+                            if (sv.upgrade != (int)(it["UpgradeLevel"] ?? 0)) diffs.Add("UpgradeLevel " + uid + " mem=" + it["UpgradeLevel"] + " save=" + sv.upgrade);
+                            var memMods = ((List<Dictionary<string, object?>>)it["Modifiers"]!).Count;
+                            if (sv.mods != memMods) diffs.Add("Modifiers " + uid + " mem=" + memMods + " save=" + sv.mods);
+                        }
+                        Eq("registry.count", memReg, saveReg.Count);
+                        lines.Add("compare " + (diffs.Count == 0 ? "SAME" : "DIFF " + diffs.Count) + " (registry entries=" + memReg + ")");
+                        foreach (var x in diffs.Take(20)) lines.Add("  diff " + x);
+                    }
+                    catch (Exception ex) { lines.Add("compare FAIL " + ex.Message); }
+                }).GetAwaiter().GetResult();
+                lines.Add("DONE");
+            }
+            catch (Exception ex) { lines.Add("FAIL " + ex); }
+            finally
+            {
                 try { File.WriteAllText(report, string.Join("\n", lines)); } catch { }
             }
             Shutdown(0);

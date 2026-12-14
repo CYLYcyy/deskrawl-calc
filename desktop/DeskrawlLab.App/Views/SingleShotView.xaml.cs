@@ -453,6 +453,7 @@ public partial class SingleShotView : UserControl
     private IEnumerable<Button> ActionButtons()
     {
         yield return ImportBtn;
+        yield return ImportMemBtn;
         yield return CalibrateBtn;
         yield return SaveBuildBtn;
         yield return LoadBuildBtn;
@@ -776,6 +777,54 @@ public partial class SingleShotView : UserControl
                 }
             };
             PanelWrap.Children.Add(b);
+        }
+    }
+
+    /// <summary>
+    /// 从游戏内存导入：读活进程（C# MemoryReader 只读字节）→ 把快照交给 bridge.cfgFromMemory 重建面板 → 刷新界面。
+    /// 失败原因直接显示在 ImportNote（截断）并弹一次完整消息，不静默退回合成怪。
+    /// </summary>
+    private async void ImportMemory_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            ImportMemBtn.IsEnabled = false;
+            ImportMemBtn.Content = "正在读取…";
+            ImportNote.Text = "正在读取游戏内存（只读）…";
+            MemoryReader.Snapshot snap;
+            try { snap = MemoryReader.Read(); }
+            catch (Exception ex)
+            {
+                ImportNote.Text = "读取失败：" + ex.Message;
+                MessageBox.Show(Window.GetWindow(this)!, ex.Message, "读取游戏内存失败", MessageBoxButton.OK, MessageBoxImage.Warning);
+                return;
+            }
+
+            var sum = await _s.ImportFromMemoryAsync(snap.Payload);
+            if (sum == null) { ImportNote.Text = "读取失败：引擎没有返回 cfgFromMemory 结果"; return; }
+
+            // 可能换了职业/元素：回显跟着走，再重算
+            ClassBox.SelectedItem = _s.Meta.Classes.FirstOrDefault(c => c.Key == _s.ClassKey);
+            UpdateElementChip();
+            _skillId = "";
+            await LoadSkillsAsync();
+            Recalc();
+
+            var warn = sum.Warnings.Count > 0 ? $" · {sum.Warnings.Count} 条提醒" : "";
+            ImportNote.Text = $"已从游戏读取 {sum.Hero} Lv{sum.Level} · {sum.RuneCount} 符文 · {sum.EquipCount} 件装备{warn}";
+            if (sum.Warnings.Count > 0)
+                MessageBox.Show(Window.GetWindow(this)!, string.Join("\n", sum.Warnings),
+                    "导入完成，但有几处没进计算", MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+        catch (Exception ex)
+        {
+            ImportNote.Text = "读取失败：" + ex.Message;
+            MessageBox.Show(Window.GetWindow(this)!, ex.Message, "读取游戏内存失败", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+        finally
+        {
+            ImportMemBtn.Content = "从游戏读取";
+            ImportMemBtn.IsEnabled = true;
         }
     }
 
