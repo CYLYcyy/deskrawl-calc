@@ -98,7 +98,14 @@ if (!posterBrush) {
     posterSrcNorm = norm;
     const hit = packaged.find((p) => p.link.replace(/\\/g, '/').replace(/^\/+/, '') === norm);
     if (!hit) fail('PosterBrush 指向 ' + src + '，但 csproj 没有打包这个路径');
-    else if (fs.existsSync(hit.abs) && fs.statSync(hit.abs).size < 100 * 1024) {
+    // 派生资产（-blur.jpg）是从清晰海报烤出来的背景层：它天然压得小（大半径高斯后高频全丢），
+    // 用清晰图的 100KB 门槛会误杀。规矩改成「派生版必须能找到它的清晰原图」，而不是放宽门槛本身。
+    const derived = /-blur\.(jpe?g|png)$/.test(norm);
+    if (derived && !packaged.some((p) => /poster-rooftop\.jpg$/.test(p.link.replace(/\\/g, '/')))) {
+      fail('PosterBrush 用的是派生模糊图，但清晰原图 assets/poster-rooftop.jpg 没有随包');
+    }
+    const floor = derived ? 40 * 1024 : 100 * 1024;
+    if (fs.existsSync(hit.abs) && fs.statSync(hit.abs).size < floor) {
       fail('海报文件只有 ' + fs.statSync(hit.abs).size + ' 字节，疑似占位图');
     }
   }

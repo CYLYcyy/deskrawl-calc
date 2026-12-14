@@ -13,15 +13,15 @@
       <RowDefinition Height="46"/>
     </Grid.RowDefinitions>
 
-    <!-- 背景层（手册02 §0.6）：海报 + 纵向/横向蒙版 + 冷雾，四层都跨三行铺满。
-         面板不透明处照旧挡住海报，透光只发生在外壳留白与半透明顶栏/侧栏。 -->
+    <!-- 背景层（手册02 §0.6）：预烘焙模糊海报 + 纵向/横向蒙版 + 冷雾，四层都跨三行铺满。
+         面板按 §0.5.2 的半透明玻璃填充叠在上面，海报从每块玻璃背后透出（模糊已烤进海报）。 -->
     <Rectangle Grid.Row="0" Grid.RowSpan="3" Fill="{StaticResource PosterBrush}"/>
     <Rectangle Grid.Row="0" Grid.RowSpan="3" Fill="{StaticResource PosterMaskV}"/>
     <Rectangle Grid.Row="0" Grid.RowSpan="3" Fill="{StaticResource PosterMaskH}"/>
     <Rectangle Grid.Row="0" Grid.RowSpan="3" Fill="{StaticResource PosterFog}"/>
 
     <!-- 顶栏：品牌 + 数据版本 + 引擎状态 -->
-    <Border Grid.Row="0" Background="{StaticResource chrome-fill}" BorderBrush="{StaticResource line}" BorderThickness="0,0,0,1">
+    <Border Grid.Row="0" Background="{StaticResource chrome-fill}" BorderBrush="{StaticResource glass-top-edge}" BorderThickness="0,1,0,0">
       <Grid Margin="18,0">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="Auto"/>

@@ -8,11 +8,14 @@
 
       <!-- 配色：与 web 共用一张调色板（手册02 · 第十三部分）。key 去掉 web 变量的两个连字符前缀后
            逐字符相同；全仓库只在这里写颜色值，视图里一律用 StaticResource 引用同名 token。
-           海报同样铺：与 web 同一份 assets/poster-rooftop.jpg（手册02 §0.6）。WPF 没有 backdrop-filter，
-           蒙版参数直接烤成三支渐变刷，玻璃砖靠半透明填充 + 亮边 + 内阴影立厚度，海报从顶栏/侧栏/留白透出。 -->
+           海报：web 用运行时 backdrop-filter 糊同一张海报；WPF 没有这个能力，改为在构建期把
+           blur(20px) saturate(.8) 烤进 poster-rooftop-blur.jpg（tools/bake-poster-blur.py），
+           运行时只是换一张图；面板再按 §0.5.2 的 .15/.12 半透明填充叠上去，海报从每块玻璃背后透出。 -->
 
       <!-- 海报底：整窗 UniformToFill（对应 web 的 background-size:auto 128% + position:8% center） -->
-      <ImageBrush x:Key="PosterBrush" ImageSource="/assets/poster-rooftop.jpg"
+      <ImageBrush x:Key="PosterBrush" ImageSource="/assets/poster-rooftop-blur.jpg"
+                  Stretch="UniformToFill" AlignmentX="Left" AlignmentY="Center"/>
+      <ImageBrush x:Key="PosterBrushSharp" ImageSource="/assets/poster-rooftop.jpg"
                   Stretch="UniformToFill" AlignmentX="Left" AlignmentY="Center"/>
       <!-- 横向蒙版 .34 → .24(38%) → .10(78%) → .04（手册02 §0.6 逐值照搬） -->
       <LinearGradientBrush x:Key="PosterMaskH" StartPoint="0,0.5" EndPoint="1,0.5">
@@ -33,18 +36,36 @@
         <GradientStop Color="#140A182C" Offset="1"/>
       </LinearGradientBrush>
       <SolidColorBrush x:Key="bg" Color="#12181A"/>
-      <SolidColorBrush x:Key="surface" Color="#1A2224"/>
-      <SolidColorBrush x:Key="surface-2" Color="#0E1416"/>
+      <LinearGradientBrush x:Key="surface" StartPoint="0,0" EndPoint="0.34,1">
+        <GradientStop Color="#262E3C3E" Offset="0"/>
+        <GradientStop Color="#1F0E1618" Offset="1"/>
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="surface-2" Color="#1F0E1416"/>
       <SolidColorBrush x:Key="surface-3" Color="#283538"/>
       <SolidColorBrush x:Key="surface-wash" Color="#1AD6E7B4"/>
       <SolidColorBrush x:Key="line" Color="#233032"/>
       <SolidColorBrush x:Key="line-strong" Color="#33464A"/>
       <SolidColorBrush x:Key="line-inset" Color="#141C1E"/>
 
-      <!-- 玻璃砖材质（手册02 §1.1）。桌面端没有 backdrop-filter：
-           把「canvas 上叠 15% 白」的效果直接算成不透明梯度（顶亮底暗），再配一条亮边，
-           视觉上等价于 web 的玻璃砖。海报在根网格最下层，只从半透明的顶栏/侧栏与留白透出，
-           不靠玻璃砖透光——面板挡住海报是预期行为。 -->
+      <!-- 旧的不透明玻璃梯度：仅保留 key 兼容（新代码用 chrome-fill / aside-fill / surface / surface-2 的半透明玻璃）。 -->
+      <!-- 玻璃砖（手册02 §0.5.2 逐值照搬）：linear-gradient(160deg, rgba(46,60,62,.15), rgba(14,22,24,.12))。
+           160° = 0,0 → 0.34,1。海报已预烘焙成模糊+降饱和版，这里只叠薄薄一层玻璃，
+           靠 1px 顶边高光 rgba(255,255,255,.42) 与底边暗影 rgba(0,0,0,.38) 立厚度，
+           不再用不透明底色把海报挡死（旧实现 alpha 0.80，比需求厚 5 倍）。 -->
+      <LinearGradientBrush x:Key="chrome-fill" StartPoint="0,0" EndPoint="0.34,1">
+        <GradientStop Color="#242E3C3E" Offset="0"/>
+        <GradientStop Color="#1A0E1618" Offset="1"/>
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="aside-fill" StartPoint="0,0" EndPoint="0.34,1">
+        <GradientStop Color="#212E3C3E" Offset="0"/>
+        <GradientStop Color="#1A0E1618" Offset="1"/>
+      </LinearGradientBrush>
+      <LinearGradientBrush x:Key="glass-card" StartPoint="0,0" EndPoint="0.34,1">
+        <GradientStop Color="#262E3C3E" Offset="0"/>
+        <GradientStop Color="#1F0E1618" Offset="1"/>
+      </LinearGradientBrush>
+      <SolidColorBrush x:Key="glass-top-edge" Color="#6BFFFFFF"/>
+      <SolidColorBrush x:Key="glass-bottom-edge" Color="#61000000"/>
       <LinearGradientBrush x:Key="glass-fill" StartPoint="0,0" EndPoint="0.7,1">
         <GradientStop Color="#FF283234" Offset="0"/>
         <GradientStop Color="#FF1F282A" Offset="0.55"/>
@@ -59,8 +80,8 @@
       <!-- 顶栏 / 侧栏 / 底栏的实底：比 canvas 略亮一档，负责把内容压进中间。
            留两成透光（CC/D2），海报从这层半透明底下透出——与 web 玻璃砖同一意图。 -->
       <SolidColorBrush x:Key="nav-on-fill" Color="#FF27302D"/>
-      <SolidColorBrush x:Key="chrome-fill" Color="#CC12181A"/>
-      <SolidColorBrush x:Key="aside-fill" Color="#D2141B1D"/>
+      
+      
       <SolidColorBrush x:Key="text" Color="#D6E2E0"/>
       <SolidColorBrush x:Key="text-muted" Color="#8FA3A1"/>
       <SolidColorBrush x:Key="text-dim" Color="#5B6E6D"/>

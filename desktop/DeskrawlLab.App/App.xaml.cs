@@ -137,13 +137,22 @@ public partial class App : Application
     {
         try
         {
-            var bmp = new System.Windows.Media.Imaging.BitmapImage();
-            bmp.BeginInit();
-            bmp.UriSource = new Uri("pack://application:,,,/assets/poster-rooftop.jpg", UriKind.Absolute);
-            bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
-            bmp.EndInit();
-            bmp.Freeze();
-            LogNote("[Poster] " + bmp.PixelWidth + "x" + bmp.PixelHeight + " 已载入");
+            // 背景用预烘焙的模糊版（手册02 §0.5.2 的 blur(20px) saturate(.8)），清晰版给启动遮罩/关于页；
+            // 两个路径都要能解出来，缺任一个界面都会静默退回实色底。
+            foreach (var uri in new[]
+            {
+                "pack://application:,,,/assets/poster-rooftop-blur.jpg",
+                "pack://application:,,,/assets/poster-rooftop.jpg",
+            })
+            {
+                var bmp = new System.Windows.Media.Imaging.BitmapImage();
+                bmp.BeginInit();
+                bmp.UriSource = new Uri(uri, UriKind.Absolute);
+                bmp.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                bmp.EndInit();
+                bmp.Freeze();
+                LogNote("[Poster] " + bmp.PixelWidth + "x" + bmp.PixelHeight + " 已载入 " + uri);
+            }
         }
         catch (Exception ex)
         {

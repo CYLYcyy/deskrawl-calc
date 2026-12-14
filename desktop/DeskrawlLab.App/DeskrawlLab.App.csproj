@@ -29,6 +29,7 @@
        单文件安装后也不会因为「忘了带 assets 目录」变成实色底。 -->
   <ItemGroup>
     <Resource Include="..\..\assets\poster-rooftop.jpg" Link="assets\poster-rooftop.jpg" />
+    <Resource Include="..\..\assets\poster-rooftop-blur.jpg" Link="assets\poster-rooftop-blur.jpg" />
   </ItemGroup>
 
 </Project>
