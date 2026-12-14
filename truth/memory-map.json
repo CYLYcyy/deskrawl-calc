@@ -16,6 +16,61 @@
     "SaveSystem": {
       "method": "SaveSystem$$eqv",
       "rva": 8692240
+    },
+    "Inventory": {
+      "method": "Inventory$$ftu",
+      "rva": 5555664
+    },
+    "Storage": {
+      "method": "Storage$$gjt",
+      "rva": 5766080
+    },
+    "EquipmentManager": {
+      "method": "EquipmentManager$$dlo",
+      "rva": 8414816
+    },
+    "RuneManager": {
+      "method": "RuneManager$$emw",
+      "rva": 5205936
+    }
+  },
+  "staticAnchors": {
+    "GeneratedItems": {
+      "klass": "gw",
+      "method": "gw$$dyn",
+      "rva": 8549408
+    },
+    "Paragon": {
+      "klass": "ij",
+      "methods": [
+        {
+          "method": "ij$$ekz",
+          "rva": 5185456
+        },
+        {
+          "method": "ij$$eky",
+          "rva": 5184880
+        },
+        {
+          "method": "ij$$ekw",
+          "rva": 5184592
+        }
+      ],
+      "layout": {
+        "staticDict": 64,
+        "entries": 24,
+        "count": 32,
+        "data": 32,
+        "stride": 16,
+        "key": 8,
+        "value": 12
+      },
+      "statRange": [
+        0,
+        66
+      ],
+      "maxCount": 80,
+      "maxPoints": 999
     }
   },
   "statNames": {
@@ -236,6 +291,67 @@
       }
     ]
   },
+  "layout": {
+    "il2cpp": {
+      "staticFields": 184,
+      "klassName": 16,
+      "stringLength": 16,
+      "stringChars": 20,
+      "arrayLength": 24,
+      "arrayData": 32,
+      "listItems": 16,
+      "listSize": 24,
+      "dictEntries": 24,
+      "dictCount": 32,
+      "entryKey": 8,
+      "entryValue": 16,
+      "entryStridePtr": 24
+    },
+    "statModifier": {
+      "size": 28,
+      "stat": 0,
+      "type": 4,
+      "value": 8
+    },
+    "generatedItems": {
+      "staticOffset": 0
+    },
+    "saveSystem": {
+      "itemNameCacheField": "oyx",
+      "talentNameCacheField": "oyz"
+    },
+    "equipSlots": {
+      "typeById": {
+        "0": 1,
+        "1": 2,
+        "2": 3,
+        "3": 4,
+        "4": 5,
+        "5": 6,
+        "6": 7,
+        "7": 7,
+        "8": 8,
+        "9": 10,
+        "10": 9,
+        "11": 11
+      },
+      "names": {
+        "0": "Weapon",
+        "1": "Helm",
+        "2": "Chest",
+        "3": "Pants",
+        "4": "Boots",
+        "5": "Belt",
+        "6": "Ring1",
+        "7": "Ring2",
+        "8": "Necklace",
+        "9": "Shoulder",
+        "10": "Gloves",
+        "11": "Back",
+        "12": "Minion"
+      }
+    }
+  },
   "chains": {
     "player": [
       {
@@ -325,27 +441,27 @@
           "offset": 256,
           "type": "GameObject"
         },
-        "<neg>k__BackingField": {
+        "neg": {
           "offset": 264,
           "type": "Transform"
         },
-        "<neh>k__BackingField": {
+        "neh": {
           "offset": 272,
           "type": "Transform"
         },
-        "<nei>k__BackingField": {
+        "nei": {
           "offset": 280,
           "type": "long"
         },
-        "<nej>k__BackingField": {
+        "nej": {
           "offset": 288,
           "type": "long"
         },
-        "<nek>k__BackingField": {
+        "nek": {
           "offset": 296,
           "type": "bool"
         },
-        "<nel>k__BackingField": {
+        "nel": {
           "offset": 304,
           "type": "StatusEffectController"
         },
@@ -357,7 +473,7 @@
           "offset": 320,
           "type": "Collider"
         },
-        "<nen>k__BackingField": {
+        "nen": {
           "offset": 328,
           "type": "float"
         },
@@ -369,7 +485,7 @@
           "offset": 344,
           "type": "float"
         },
-        "<nex>k__BackingField": {
+        "nex": {
           "offset": 348,
           "type": "bool"
         },
@@ -461,7 +577,7 @@
           "offset": 576,
           "type": "List<EquipmentEffectBehavior>"
         },
-        "<pnc>k__BackingField": {
+        "pnc": {
           "offset": 584,
           "type": "EquipmentEffect_TrapBlast"
         },
@@ -909,7 +1025,7 @@
           "offset": 1448,
           "type": "float"
         },
-        "<prp>k__BackingField": {
+        "prp": {
           "offset": 1452,
           "type": "bool"
         },
@@ -929,11 +1045,11 @@
           "offset": 1480,
           "type": "List<StatModifier>"
         },
-        "<prv>k__BackingField": {
+        "prv": {
           "offset": 1488,
           "type": "float"
         },
-        "<prw>k__BackingField": {
+        "prw": {
           "offset": 1492,
           "type": "float"
         },
@@ -941,11 +1057,11 @@
           "offset": 1496,
           "type": "float"
         },
-        "<pry>k__BackingField": {
+        "pry": {
           "offset": 1500,
           "type": "float"
         },
-        "<prz>k__BackingField": {
+        "prz": {
           "offset": 1504,
           "type": "float"
         },
@@ -973,7 +1089,7 @@
           "offset": 48,
           "type": "List<HeroData>"
         },
-        "<ojx>k__BackingField": {
+        "ojx": {
           "offset": 56,
           "type": "HeroData"
         },
@@ -1009,11 +1125,11 @@
           "offset": 120,
           "type": "MapData"
         },
-        "<ojz>k__BackingField": {
+        "ojz": {
           "offset": 128,
           "type": "RunPlan"
         },
-        "<oka>k__BackingField": {
+        "oka": {
           "offset": 136,
           "type": "Nullable<int>"
         },
@@ -1041,15 +1157,15 @@
           "offset": 184,
           "type": "GameState"
         },
-        "<okf>k__BackingField": {
+        "okf": {
           "offset": 188,
           "type": "bool"
         },
-        "<okg>k__BackingField": {
+        "okg": {
           "offset": 192,
           "type": "float"
         },
-        "<okh>k__BackingField": {
+        "okh": {
           "offset": 196,
           "type": "bool"
         },
@@ -1133,11 +1249,11 @@
           "offset": 44,
           "type": "float"
         },
-        "<psc>k__BackingField": {
+        "psc": {
           "offset": 48,
           "type": "PlayerState"
         },
-        "<psd>k__BackingField": {
+        "psd": {
           "offset": 52,
           "type": "bool"
         },
@@ -1157,7 +1273,7 @@
           "offset": 76,
           "type": "int"
         },
-        "<psk>k__BackingField": {
+        "psk": {
           "offset": 80,
           "type": "bool"
         },
@@ -1179,13 +1295,641 @@
         }
       }
     },
+    "HeroData": {
+      "fields": {
+        "HeroName": {
+          "offset": 24,
+          "type": "string"
+        },
+        "Icon": {
+          "offset": 32,
+          "type": "Sprite"
+        },
+        "IsLockedInDemo": {
+          "offset": 40,
+          "type": "bool"
+        },
+        "PrimaryStat": {
+          "offset": 44,
+          "type": "PrimaryStat"
+        },
+        "Class": {
+          "offset": 48,
+          "type": "HeroClass"
+        },
+        "StartingWeapon": {
+          "offset": 56,
+          "type": "ItemData"
+        },
+        "CharacterPrefab": {
+          "offset": 64,
+          "type": "GameObject"
+        },
+        "DeathSound": {
+          "offset": 72,
+          "type": "SimpleSound"
+        },
+        "Abilities": {
+          "offset": 80,
+          "type": "List<AbilityData>"
+        }
+      }
+    },
+    "AbilityData": {
+      "fields": {
+        "AbilityName": {
+          "offset": 24,
+          "type": "string"
+        },
+        "Icon": {
+          "offset": 32,
+          "type": "Sprite"
+        },
+        "Tags": {
+          "offset": 40,
+          "type": "List<AbilityTag>"
+        },
+        "InheritsBuffsFrom": {
+          "offset": 48,
+          "type": "AbilityData"
+        },
+        "LevelRequirement": {
+          "offset": 56,
+          "type": "int"
+        },
+        "IsLockedInDemo": {
+          "offset": 60,
+          "type": "bool"
+        },
+        "Targeting": {
+          "offset": 64,
+          "type": "TargetingShape"
+        },
+        "Affinity": {
+          "offset": 68,
+          "type": "TargetAffinity"
+        },
+        "Range": {
+          "offset": 72,
+          "type": "LeveledFloat"
+        },
+        "TargetsFarthest": {
+          "offset": 112,
+          "type": "bool"
+        },
+        "AoERadius": {
+          "offset": 116,
+          "type": "float"
+        },
+        "ConeAngle": {
+          "offset": 120,
+          "type": "float"
+        },
+        "LineWidth": {
+          "offset": 124,
+          "type": "float"
+        },
+        "TargetCount": {
+          "offset": 128,
+          "type": "int"
+        },
+        "ManaGain": {
+          "offset": 132,
+          "type": "float"
+        },
+        "ManaCost": {
+          "offset": 136,
+          "type": "LeveledFloat"
+        },
+        "Cooldown": {
+          "offset": 176,
+          "type": "LeveledFloat"
+        },
+        "CastOutOfCombat": {
+          "offset": 216,
+          "type": "bool"
+        },
+        "ChannelDuration": {
+          "offset": 220,
+          "type": "float"
+        },
+        "ChannelTickRate": {
+          "offset": 224,
+          "type": "float"
+        },
+        "ChannelManaCost": {
+          "offset": 228,
+          "type": "LeveledFloat"
+        },
+        "ChannelMoveForward": {
+          "offset": 268,
+          "type": "bool"
+        },
+        "ChannelLoopAnimBool": {
+          "offset": 272,
+          "type": "string"
+        },
+        "ChannelAllowedCastTags": {
+          "offset": 280,
+          "type": "List<AbilityTag>"
+        },
+        "IsStandingUponCasting": {
+          "offset": 288,
+          "type": "bool"
+        },
+        "StandingTime": {
+          "offset": 292,
+          "type": "float"
+        },
+        "Trigger": {
+          "offset": 296,
+          "type": "TriggerType"
+        },
+        "ChannelWindup": {
+          "offset": 300,
+          "type": "float"
+        },
+        "ChannelRecovery": {
+          "offset": 304,
+          "type": "float"
+        },
+        "SelfStatusOnCast": {
+          "offset": 312,
+          "type": "StatusEffectData"
+        },
+        "AnimationTrigger": {
+          "offset": 320,
+          "type": "string"
+        },
+        "AnimationVariants": {
+          "offset": 328,
+          "type": "List<string>"
+        },
+        "StowWeaponOnBack": {
+          "offset": 336,
+          "type": "bool"
+        },
+        "Effects": {
+          "offset": 344,
+          "type": "List<AbilityEffect>"
+        },
+        "SuppressTargetHitVFX": {
+          "offset": 352,
+          "type": "bool"
+        },
+        "CastVFXPrefab": {
+          "offset": 360,
+          "type": "GameObject"
+        },
+        "CastVFXFacesForward": {
+          "offset": 368,
+          "type": "bool"
+        },
+        "CastVFXDelay": {
+          "offset": 372,
+          "type": "float"
+        },
+        "CastSFX": {
+          "offset": 376,
+          "type": "AudioClip"
+        },
+        "CastSFXVolume": {
+          "offset": 384,
+          "type": "Vector2"
+        },
+        "CastSFXPitch": {
+          "offset": 392,
+          "type": "Vector2"
+        },
+        "CastSFXDelay": {
+          "offset": 400,
+          "type": "float"
+        },
+        "ChannelLoopSFX": {
+          "offset": 404,
+          "type": "bool"
+        },
+        "ChannelSFXFadeOut": {
+          "offset": 408,
+          "type": "float"
+        },
+        "UseWeaponTrail": {
+          "offset": 412,
+          "type": "bool"
+        },
+        "WeaponTrailLength": {
+          "offset": 416,
+          "type": "float"
+        },
+        "WeaponTrailStartDelay": {
+          "offset": 420,
+          "type": "float"
+        },
+        "WeaponTrailOffset": {
+          "offset": 424,
+          "type": "float"
+        },
+        "WeaponTrailWidth": {
+          "offset": 428,
+          "type": "float"
+        },
+        "WeaponTrailPrefab": {
+          "offset": 432,
+          "type": "GameObject"
+        }
+      }
+    },
+    "Inventory": {
+      "fields": {
+        "Capacity": {
+          "offset": 32,
+          "type": "int"
+        },
+        "pmq": {
+          "offset": 40,
+          "type": "Action"
+        },
+        "pmr": {
+          "offset": 48,
+          "type": "Action"
+        },
+        "pms": {
+          "offset": 56,
+          "type": "InventorySlot[]"
+        },
+        "pmt": {
+          "offset": 64,
+          "type": "Dictionary<ItemData, int>"
+        }
+      }
+    },
+    "InventorySlot": {
+      "fields": {
+        "Item": {
+          "offset": 16,
+          "type": "ItemData"
+        },
+        "Count": {
+          "offset": 24,
+          "type": "int"
+        },
+        "ItemUid": {
+          "offset": 32,
+          "type": "string"
+        },
+        "Locked": {
+          "offset": 40,
+          "type": "bool"
+        }
+      }
+    },
+    "Storage": {
+      "fields": {
+        "pts": {
+          "offset": 32,
+          "type": "int"
+        },
+        "ptt": {
+          "offset": 40,
+          "type": "Action"
+        },
+        "ptu": {
+          "offset": 48,
+          "type": "InventorySlot[]"
+        }
+      }
+    },
+    "EquipmentManager": {
+      "fields": {
+        "odu": {
+          "offset": 32,
+          "type": "Action"
+        },
+        "odv": {
+          "offset": 40,
+          "type": "Dictionary<EquipSlotId, ItemData>"
+        },
+        "odw": {
+          "offset": 48,
+          "type": "Dictionary<EquipSlotId, string>"
+        }
+      }
+    },
+    "RuneManager": {
+      "fields": {
+        "oud": {
+          "offset": 32,
+          "type": "Action"
+        },
+        "oue": {
+          "offset": 40,
+          "type": "Action<int>"
+        },
+        "ouf": {
+          "offset": 48,
+          "type": "RuneData[]"
+        },
+        "oug": {
+          "offset": 56,
+          "type": "string[]"
+        },
+        "ouh": {
+          "offset": 64,
+          "type": "Dictionary<RuneSetData, int>"
+        }
+      }
+    },
+    "RuneData": {
+      "fields": {
+        "Attributes": {
+          "offset": 248,
+          "type": "RuneData.RuneAttribute[]"
+        },
+        "Effects": {
+          "offset": 256,
+          "type": "EquipmentEffectBehavior[]"
+        },
+        "Set": {
+          "offset": 264,
+          "type": "RuneSetData"
+        },
+        "AllowDuplicateEquip": {
+          "offset": 272,
+          "type": "bool"
+        }
+      }
+    },
+    "ItemData": {
+      "fields": {
+        "Icon": {
+          "offset": 24,
+          "type": "Sprite"
+        },
+        "Type": {
+          "offset": 32,
+          "type": "ItemType"
+        },
+        "Rarity": {
+          "offset": 36,
+          "type": "ItemRarity"
+        },
+        "SellPrice": {
+          "offset": 40,
+          "type": "int"
+        },
+        "MinDropLevel": {
+          "offset": 44,
+          "type": "int"
+        },
+        "MaxDropLevel": {
+          "offset": 48,
+          "type": "int"
+        },
+        "ExcludeFromRandomDrops": {
+          "offset": 52,
+          "type": "bool"
+        },
+        "Effect": {
+          "offset": 56,
+          "type": "ItemEffect"
+        },
+        "SlaveToUnlock": {
+          "offset": 64,
+          "type": "SlaveData"
+        },
+        "BuffEffect": {
+          "offset": 72,
+          "type": "StatusEffectData"
+        },
+        "BuffCategory": {
+          "offset": 80,
+          "type": "BuffCategory"
+        },
+        "ChestRunesOnly": {
+          "offset": 84,
+          "type": "bool"
+        },
+        "ChestRuneWeights": {
+          "offset": 88,
+          "type": "LootConfig.RuneRarityVector"
+        },
+        "ChestMinDrops": {
+          "offset": 96,
+          "type": "int"
+        },
+        "ChestMaxDrops": {
+          "offset": 100,
+          "type": "int"
+        },
+        "ChestCommonChance": {
+          "offset": 104,
+          "type": "float"
+        },
+        "ChestUncommonChance": {
+          "offset": 108,
+          "type": "float"
+        },
+        "ChestRareChance": {
+          "offset": 112,
+          "type": "float"
+        },
+        "ChestLegendaryChance": {
+          "offset": 116,
+          "type": "float"
+        },
+        "ChestDivineChance": {
+          "offset": 120,
+          "type": "float"
+        },
+        "ChestGemChance": {
+          "offset": 124,
+          "type": "float"
+        },
+        "ChestSpecialDrops": {
+          "offset": 128,
+          "type": "EnemySpecialDropEntry[]"
+        },
+        "ChestGoldMin": {
+          "offset": 136,
+          "type": "int"
+        },
+        "ChestGoldMax": {
+          "offset": 140,
+          "type": "int"
+        },
+        "UseVfxPrefab": {
+          "offset": 144,
+          "type": "GameObject"
+        },
+        "HasUseSfx": {
+          "offset": 152,
+          "type": "bool"
+        },
+        "UseSfx": {
+          "offset": 156,
+          "type": "AudioClipEnum"
+        },
+        "MaxStackSize": {
+          "offset": 160,
+          "type": "int"
+        },
+        "MaxCarry": {
+          "offset": 164,
+          "type": "int"
+        },
+        "EquipSlot": {
+          "offset": 168,
+          "type": "EquipSlotType"
+        },
+        "NotUpgradable": {
+          "offset": 172,
+          "type": "bool"
+        },
+        "UsableClasses": {
+          "offset": 176,
+          "type": "HeroClass"
+        },
+        "WeaponModelPrefab": {
+          "offset": 184,
+          "type": "GameObject"
+        },
+        "BackModelPrefab": {
+          "offset": 192,
+          "type": "GameObject"
+        },
+        "EquipmentEffects": {
+          "offset": 200,
+          "type": "EquipmentEffectBehavior[]"
+        },
+        "AbilityLevels": {
+          "offset": 208,
+          "type": "AbilityLevelGrant[]"
+        },
+        "AncientOf": {
+          "offset": 216,
+          "type": "ItemData"
+        },
+        "FixedStats": {
+          "offset": 224,
+          "type": "StatModifier[]"
+        },
+        "SteamItemDefId": {
+          "offset": 232,
+          "type": "int"
+        },
+        "SteamRetired": {
+          "offset": 236,
+          "type": "bool"
+        },
+        "BlackMistSteamItemDefId": {
+          "offset": 240,
+          "type": "int"
+        }
+      }
+    },
+    "GeneratedItemData": {
+      "fields": {
+        "ItemLevel": {
+          "offset": 16,
+          "type": "int"
+        },
+        "Rarity": {
+          "offset": 20,
+          "type": "ItemRarity"
+        },
+        "Modifiers": {
+          "offset": 24,
+          "type": "StatModifier[]"
+        },
+        "UpgradeLevel": {
+          "offset": 32,
+          "type": "int"
+        },
+        "UpgradeAttempts": {
+          "offset": 36,
+          "type": "int"
+        },
+        "RuneLevel": {
+          "offset": 40,
+          "type": "int"
+        },
+        "RuneXP": {
+          "offset": 48,
+          "type": "long"
+        },
+        "SocketCount": {
+          "offset": 56,
+          "type": "int"
+        },
+        "SocketedGemBaseIds": {
+          "offset": 64,
+          "type": "string[]"
+        },
+        "IsAncient": {
+          "offset": 72,
+          "type": "bool"
+        },
+        "Locked": {
+          "offset": 73,
+          "type": "bool"
+        },
+        "InstanceId": {
+          "offset": 80,
+          "type": "string"
+        },
+        "ChestContents": {
+          "offset": 88,
+          "type": "ChestContent[]"
+        },
+        "ChestGold": {
+          "offset": 96,
+          "type": "int"
+        },
+        "SourceMapMinEnemyLevel": {
+          "offset": 100,
+          "type": "int"
+        },
+        "SourceIsMythic": {
+          "offset": 104,
+          "type": "bool"
+        },
+        "IsBlackMist": {
+          "offset": 105,
+          "type": "bool"
+        },
+        "BlackMistReveal": {
+          "offset": 112,
+          "type": "BlackMistRevealState"
+        },
+        "Bound": {
+          "offset": 120,
+          "type": "bool"
+        }
+      }
+    },
+    "StatModifier": {
+      "fields": {
+        "Stat": {
+          "offset": 0,
+          "type": "StatType"
+        },
+        "Type": {
+          "offset": 4,
+          "type": "ModifierType"
+        },
+        "Value": {
+          "offset": 8,
+          "type": "ObscuredFloat"
+        }
+      }
+    },
     "SaveSystem": {
       "fields": {
-        "<oxy>k__BackingField": {
+        "oxy": {
           "offset": 32,
           "type": "CharacterMode"
         },
-        "<oxz>k__BackingField": {
+        "oxz": {
           "offset": 36,
           "type": "int"
         },
@@ -1253,19 +1997,19 @@
           "offset": 144,
           "type": "Dictionary<string, LifeSkillNodeData>"
         },
-        "<ozh>k__BackingField": {
+        "ozh": {
           "offset": 152,
           "type": "MapData"
         },
-        "<ozi>k__BackingField": {
+        "ozi": {
           "offset": 160,
           "type": "bool"
         },
-        "<ozj>k__BackingField": {
+        "ozj": {
           "offset": 168,
           "type": "TownData"
         },
-        "<ozk>k__BackingField": {
+        "ozk": {
           "offset": 176,
           "type": "long"
         },
@@ -1281,11 +2025,11 @@
           "offset": 200,
           "type": "bool"
         },
-        "<ozz>k__BackingField": {
+        "ozz": {
           "offset": 201,
           "type": "bool"
         },
-        "<paa>k__BackingField": {
+        "paa": {
           "offset": 202,
           "type": "bool"
         },
@@ -1293,7 +2037,7 @@
           "offset": 208,
           "type": "CubeRecipe[]"
         },
-        "<pac>k__BackingField": {
+        "pac": {
           "offset": 216,
           "type": "bool"
         },
@@ -1348,250 +2092,6 @@
         "DlcEntitlements": {
           "offset": 56,
           "type": "List<LocalDlcEntitlement>"
-        },
-        "our": {
-          "offset": 16,
-          "type": "SaveData"
-        },
-        "ous": {
-          "offset": 16,
-          "type": "SaveData"
-        },
-        "out": {
-          "offset": 16,
-          "type": "Task<bool>"
-        },
-        "ouu": {
-          "offset": 24,
-          "type": "string"
-        },
-        "ouv": {
-          "offset": 16,
-          "type": "string"
-        },
-        "ouw": {
-          "offset": 16,
-          "type": "HashSet<string>"
-        },
-        "oux": {
-          "offset": 24,
-          "type": "HashSet<string>"
-        },
-        "ouy": {
-          "offset": 16,
-          "type": "HashSet<string>"
-        },
-        "ouz": {
-          "offset": 16,
-          "type": "Action<bool>"
-        },
-        "ova": {
-          "offset": 24,
-          "type": "SaveSystem"
-        },
-        "ovb": {
-          "offset": 16,
-          "type": "HashSet<string>"
-        },
-        "ovc": {
-          "offset": 16,
-          "type": "GameManager"
-        },
-        "ovd": {
-          "offset": 24,
-          "type": "Nullable<bool>"
-        },
-        "ove": {
-          "offset": 16,
-          "type": "string"
-        },
-        "ovf": {
-          "offset": 16,
-          "type": "HashSet<string>"
-        },
-        "ovg": {
-          "offset": 24,
-          "type": "Dictionary<string, Queue<LedgerEntry>>"
-        },
-        "ovh": {
-          "offset": 32,
-          "type": "int"
-        },
-        "ovi": {
-          "offset": 16,
-          "type": "bool"
-        },
-        "ovj": {
-          "offset": 16,
-          "type": "string"
-        },
-        "ovk": {
-          "offset": 24,
-          "type": "int"
-        },
-        "ovl": {
-          "offset": 16,
-          "type": "SaveSystem"
-        },
-        "ovm": {
-          "offset": 24,
-          "type": "string[]"
-        },
-        "ovn": {
-          "offset": 16,
-          "type": "int"
-        },
-        "ovo": {
-          "offset": 16,
-          "type": "string"
-        },
-        "ovp": {
-          "offset": 16,
-          "type": "string[]"
-        },
-        "ovq": {
-          "offset": 24,
-          "type": "InventorySlot[]"
-        },
-        "ovr": {
-          "offset": 16,
-          "type": "string"
-        },
-        "ovw": {
-          "offset": 16,
-          "type": "CubeResult"
-        },
-        "ovx": {
-          "offset": 24,
-          "type": "SavedRegistryEntry"
-        },
-        "ovy": {
-          "offset": 16,
-          "type": "SaveSystem"
-        },
-        "ovz": {
-          "offset": 24,
-          "type": "uint"
-        },
-        "owa": {
-          "offset": 16,
-          "type": "bool"
-        },
-        "owb": {
-          "offset": 24,
-          "type": "string"
-        },
-        "owc": {
-          "offset": 32,
-          "type": "bool"
-        },
-        "owd": {
-          "offset": 16,
-          "type": "SavedRegistryEntry"
-        },
-        "owe": {
-          "offset": 16,
-          "type": "SaveSystem"
-        },
-        "owf": {
-          "offset": 24,
-          "type": "CloudClient"
-        },
-        "owg": {
-          "offset": 32,
-          "type": "string[]"
-        },
-        "owh": {
-          "offset": 16,
-          "type": "int"
-        },
-        "owi": {
-          "offset": 24,
-          "type": "object"
-        },
-        "owj": {
-          "offset": 32,
-          "type": "SteamInventoryResult_t"
-        },
-        "owk": {
-          "offset": 36,
-          "type": "float"
-        },
-        "owl": {
-          "offset": 16,
-          "type": "int"
-        },
-        "owm": {
-          "offset": 24,
-          "type": "object"
-        },
-        "own": {
-          "offset": 32,
-          "type": "SaveSystem"
-        },
-        "owo": {
-          "offset": 40,
-          "type": "uint"
-        },
-        "owp": {
-          "offset": 48,
-          "type": "SaveSystem.jk"
-        },
-        "owq": {
-          "offset": 56,
-          "type": "CanvasGroup"
-        },
-        "owr": {
-          "offset": 64,
-          "type": "bool"
-        },
-        "oxl": {
-          "offset": 16,
-          "type": "int"
-        },
-        "oxm": {
-          "offset": 24,
-          "type": "object"
-        },
-        "oxn": {
-          "offset": 32,
-          "type": "SaveSystem"
-        },
-        "oxo": {
-          "offset": 40,
-          "type": "SaveSystem.ix"
-        },
-        "oxp": {
-          "offset": 48,
-          "type": "float"
-        },
-        "oxq": {
-          "offset": 56,
-          "type": "List<SteamItemDetails_t>"
-        },
-        "oxr": {
-          "offset": 64,
-          "type": "SteamInventoryResult_t"
-        },
-        "oxs": {
-          "offset": 68,
-          "type": "int"
-        },
-        "oxt": {
-          "offset": 72,
-          "type": "List.Enumerator<SteamItemDetails_t>"
-        },
-        "oxu": {
-          "offset": 104,
-          "type": "SteamItemDetails_t"
-        },
-        "oxv": {
-          "offset": 120,
-          "type": "int"
-        },
-        "oxw": {
-          "offset": 124,
-          "type": "SteamInventoryResult_t"
         }
       }
     },

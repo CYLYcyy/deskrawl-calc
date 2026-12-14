@@ -128,7 +128,8 @@ public sealed class LabSession
 
     public sealed record ImportSummary(
         string ClassKey, string Hero, int Level, string Element,
-        int RuneCount, int SkillCount, int EquipCount, IReadOnlyList<string> Warnings);
+        int RuneCount, int SkillCount, int EquipCount, IReadOnlyList<string> Warnings,
+        int InventoryCount = 0, int StorageCount = 0, string Mode = "", string SnapshotTime = "");
 
     /// <summary>
     /// 把存档里的一个角色灌进当前构筑（cfgFromSave）。
@@ -189,10 +190,47 @@ public sealed class LabSession
             equips = eq.GetArrayLength();
 
         // 内存导入时 runes 恒为空数组（符文属性已经在活池里，再传会双计），
-        // 展示用的符文数量从 runeDisplay 取。
+        // 展示用的符文从 runeDisplay 取；RunesView 读 Extras["runes"]，所以用 runeDisplay 填给界面
+        //（桥的 cfgFromMemory 忽略参数 runes，不会双计）。
         var runeCount = runes.Count;
-        if (runeCount == 0 && el.TryGetProperty("runeDisplay", out var rd) && rd.ValueKind == System.Text.Json.JsonValueKind.Array)
+        if (el.TryGetProperty("runeDisplay", out var rd) && rd.ValueKind == System.Text.Json.JsonValueKind.Array)
+        {
+            if (runes.Count == 0)
+                foreach (var r in rd.EnumerateArray())
+                {
+                    var id = r.TryGetProperty("id", out var i) ? i.GetString() : null;
+                    if (string.IsNullOrEmpty(id)) continue;
+                    var lv = r.TryGetProperty("level", out var l) && l.ValueKind == System.Text.Json.JsonValueKind.Number ? l.GetInt32() : 1;
+                    runes.Add(new RunePickDto { Id = id, Level = Math.Clamp(lv, 1, 6) });
+                }
             runeCount = rd.GetArrayLength();
+        }
+
+        // 活内存全量：背包/仓库候选 + 天赋/巅峰 + 导入元信息，原样留在 Extras 供界面展示。
+        if (el.TryGetProperty("equipped", out var eqEl) && eqEl.ValueKind == System.Text.Json.JsonValueKind.Array)
+            Extras["importEquipped"] = eqEl.Clone(); else Extras.Remove("importEquipped");
+        var invCount = 0; var stoCount = 0;
+        if (el.TryGetProperty("inventory", out var invEl) && invEl.ValueKind == System.Text.Json.JsonValueKind.Array)
+        { invCount = invEl.GetArrayLength(); Extras["importInventory"] = invEl.Clone(); } else Extras.Remove("importInventory");
+        if (el.TryGetProperty("storage", out var stoEl) && stoEl.ValueKind == System.Text.Json.JsonValueKind.Array)
+        { stoCount = stoEl.GetArrayLength(); Extras["importStorage"] = stoEl.Clone(); } else Extras.Remove("importStorage");
+        if (el.TryGetProperty("importInfo", out var infoEl) && infoEl.ValueKind == System.Text.Json.JsonValueKind.Object)
+            Extras["importInfo"] = infoEl.Clone(); else Extras.Remove("importInfo");
+        if (el.TryGetProperty("talentList", out var tlEl) && tlEl.ValueKind == System.Text.Json.JsonValueKind.Array && tlEl.GetArrayLength() > 0)
+        {
+            // 天赋页读 Extras["talents"]（name -> points）；cfgFromMemory 分支忽略参数 talents。
+            var map = new Dictionary<string, int>();
+            foreach (var t in tlEl.EnumerateArray())
+            {
+                var name = t.TryGetProperty("name", out var n) ? n.GetString() : null;
+                var pts = t.TryGetProperty("points", out var p) && p.ValueKind == System.Text.Json.JsonValueKind.Number ? p.GetInt32() : 0;
+                if (!string.IsNullOrEmpty(name) && pts > 0) map[name!] = pts;
+            }
+            if (map.Count > 0) Extras["talents"] = map; else Extras.Remove("talents");
+        }
+        else if (!Extras.ContainsKey("talents")) Extras.Remove("talents");
+        if (el.TryGetProperty("paragon", out var pgEl) && pgEl.ValueKind == System.Text.Json.JsonValueKind.Array)
+            Extras["importParagon"] = pgEl.Clone(); else Extras.Remove("importParagon");
 
         // 面板通道 + 符文 + 技能等级。gearBuild 必须清掉：它和 gearPanel 是加算关系。
         Extras.Remove("gearBuild");
@@ -201,8 +239,15 @@ public sealed class LabSession
         if (runes.Count > 0) Extras["runes"] = runes; else Extras.Remove("runes");
         if (skillLevels.Count > 0) Extras["skillLevels"] = skillLevels; else Extras.Remove("skillLevels");
 
+        var mode = ""; var snapTime = "";
+        if (el.TryGetProperty("importInfo", out var info2) && info2.ValueKind == System.Text.Json.JsonValueKind.Object)
+        {
+            if (info2.TryGetProperty("mode", out var mv) && mv.ValueKind == System.Text.Json.JsonValueKind.String) mode = mv.GetString() ?? "";
+            if (info2.TryGetProperty("time", out var tv) && tv.ValueKind == System.Text.Json.JsonValueKind.String) snapTime = tv.GetString() ?? "";
+        }
+
         Notify();
         return new ImportSummary(ClassKey, Str("hero"), Int("level"), Element,
-            runeCount, skillLevels.Count, equips, warnings);
+            runeCount, skillLevels.Count, equips, warnings, invCount, stoCount, mode, snapTime);
     }
 }

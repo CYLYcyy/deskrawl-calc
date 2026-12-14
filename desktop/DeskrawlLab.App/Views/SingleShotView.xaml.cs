@@ -811,10 +811,9 @@ public partial class SingleShotView : UserControl
             Recalc();
 
             var warn = sum.Warnings.Count > 0 ? $" · {sum.Warnings.Count} 条提醒" : "";
-            ImportNote.Text = $"已从游戏读取 {sum.Hero} Lv{sum.Level} · {sum.RuneCount} 符文 · {sum.EquipCount} 件装备{warn}";
-            if (sum.Warnings.Count > 0)
-                MessageBox.Show(Window.GetWindow(this)!, string.Join("\n", sum.Warnings),
-                    "导入完成，但有几处没进计算", MessageBoxButton.OK, MessageBoxImage.Information);
+            ImportNote.Text = $"已从游戏读取 {sum.Hero} Lv{sum.Level} · {sum.RuneCount} 符文 · {sum.EquipCount} 件装备 · {sum.InventoryCount} 件背包 · {sum.StorageCount} 件仓库{warn}";
+            var result = new ImportResultDialog(sum, _s) { Owner = Window.GetWindow(this) };
+            result.ShowDialog();
         }
         catch (Exception ex)
         {

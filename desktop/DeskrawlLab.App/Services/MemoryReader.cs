@@ -13,9 +13,11 @@ using System.Text.Json;
 namespace DeskrawlLab.App.Services;
 
 /// <summary>
-/// 只读读取正在运行的 Deskrawl 进程：Character 基值 + Player 的 7 个属性池 + 当前槽位的 SaveData。
+/// 只读读取正在运行的 Deskrawl 进程：Character 基值 + Player 的 7 个属性池 +
+/// 活单例（EquipmentManager / Inventory / Storage / RuneManager / 生成物品表 / 天赋 / 巅峰 / 技能）
+/// + 当前槽位的 SaveData（存档仅作回退与对拍）。
 /// 不做任何数值换算（面板重建在 bridge 的 cfgFromMemory 里）；这里只负责「找到进程 → 校验指纹 →
-/// 按 truth/memory-map.json 的偏移读出原始字节 → 解码 Obscured* → 组成与存档同形的快照」。
+/// 按 truth/memory-map.json 的偏移读出原始字节 → 解码 Obscured* → 组成快照」。
 /// 全程 OpenProcess(PROCESS_QUERY_INFORMATION|PROCESS_VM_READ) + ReadProcessMemory，不写进程内存。
 /// </summary>
 public sealed class MemoryReader : IDisposable
@@ -49,6 +51,9 @@ public sealed class MemoryReader : IDisposable
     private int _pid;
     private readonly MemoryMap _map;
     private readonly Dictionary<string, Dictionary<string, double>> _pools = new();
+    private readonly Dictionary<ulong, string> _itemNames = new();
+    private readonly Dictionary<ulong, string> _talentNames = new();
+    private readonly Dictionary<string, ulong> _uidToGid = new();
 
     public sealed class SlotInfo
     {
@@ -144,12 +149,12 @@ public sealed class MemoryReader : IDisposable
         using var reader = new MemoryReader(map);
         for (int attempt = 1; attempt <= 3; attempt++)
         {
-            reader._pools.Clear();
+            reader._pools.Clear(); reader._itemNames.Clear(); reader._talentNames.Clear(); reader._uidToGid.Clear();
             var a = reader.ReadInternal();
-            reader._pools.Clear();
+            reader._pools.Clear(); reader._itemNames.Clear(); reader._talentNames.Clear(); reader._uidToGid.Clear();
             var b = reader.ReadInternal();
-            var sa = JsonSerializer.Serialize(new { a.Bases, a.Save, a.Poh, a.PohDisabled, Pools = a.Payload["pools"] });
-            var sb = JsonSerializer.Serialize(new { b.Bases, b.Save, b.Poh, b.PohDisabled, Pools = b.Payload["pools"] });
+            var sa = JsonSerializer.Serialize(new { a.Bases, a.Save, a.Poh, a.PohDisabled, Pools = a.Payload["pools"], Live = a.Payload["live"] });
+            var sb = JsonSerializer.Serialize(new { b.Bases, b.Save, b.Poh, b.PohDisabled, Pools = b.Payload["pools"], Live = b.Payload["live"] });
             if (sa == sb) return b;
         }
         throw new InvalidOperationException("读取结果在 3 次重试后仍不一致（游戏正在切换角色/加载界面/结算？请回到角色界面后再点「从游戏读取」）");
@@ -198,8 +203,30 @@ public sealed class MemoryReader : IDisposable
         double poh = F32(pohAddr);
         bool pohDisabled = Read(pohAddr + 4, 1)[0] != 0;
 
-        // --- 存档槽：SaveSystem 单例 → SaveContainer → LocalSlots → SaveSlotRecord ---
+        // --- 名称缓存 + 生成物品表（Reverse 的 name_map / uid2gid） ---
         var ss = FindSingleton("SaveSystem");
+        var liveWarnings = new List<string>();
+        try { ReadItemNameCache(ss); } catch (Exception ex) { liveWarnings.Add("物品名称表未读到：" + ex.Message); }
+        try { ReadTalentNameCache(ss); } catch (Exception ex) { liveWarnings.Add("天赋名称表未读到：" + ex.Message); }
+        try { ReadGeneratedItems(); } catch (Exception ex) { liveWarnings.Add("生成物品表未读到：" + ex.Message); }
+
+        // --- 活单例：装备 / 背包 / 仓库 / 符文 / 巅峰 / 天赋 / 技能（游戏当前状态，不依赖存档落盘） ---
+        var equipment = new List<Dictionary<string, object?>>();
+        var inventory = new List<Dictionary<string, object?>>();
+        var storage = new List<Dictionary<string, object?>>();
+        var liveRunes = new List<Dictionary<string, object?>>();
+        var paragon = new List<Dictionary<string, object?>>();
+        try { equipment = ReadEquipment(); } catch (Exception ex) { liveWarnings.Add("装备未读到：" + ex.Message); }
+        try { inventory = ReadInventory("Inventory", "pms"); } catch (Exception ex) { liveWarnings.Add("背包未读到：" + ex.Message); }
+        try { storage = ReadInventory("Storage", "ptu"); } catch (Exception ex) { liveWarnings.Add("仓库未读到：" + ex.Message); }
+        try { liveRunes = ReadRunes(); } catch (Exception ex) { liveWarnings.Add("符文未读到：" + ex.Message); }
+        try { paragon = ReadParagon(); } catch (Exception ex) { liveWarnings.Add("巅峰未读到：" + ex.Message); }
+        var talents = new List<Dictionary<string, object?>>();
+        try { talents = ReadTalents(player); } catch (Exception ex) { liveWarnings.Add("天赋未读到：" + ex.Message); }
+        var heroData = new Dictionary<string, object?>();
+        try { heroData = ReadHeroData(gm); } catch (Exception ex) { liveWarnings.Add("英雄数据未读到：" + ex.Message); }
+
+        // --- 存档槽：SaveSystem 单例 → SaveContainer → LocalSlots → SaveSlotRecord ---
         var container = U64(ss + (ulong)FieldOff("SaveSystem", "oyc"));
         CheckKlass(container, "SaveContainer");
         var slotList = U64(container + (ulong)FieldOff("SaveContainer", "LocalSlots"));
@@ -240,11 +267,25 @@ public sealed class MemoryReader : IDisposable
         var chosen = saveByIndex[bestIdx];
         var chosenInfo = slots.FirstOrDefault(s => s.Index == bestIdx);
 
-        // 选槽若与「职业主属性最大」方式不一致且池里两条主属性都非零，提示一下
         var poolCounts = _pools.ToDictionary(k => k.Key, v => (double)v.Value.Count);
+        var live = new Dictionary<string, object?>
+        {
+            ["equipment"] = equipment,
+            ["inventory"] = inventory,
+            ["storage"] = storage,
+            ["runes"] = liveRunes,
+            ["paragon"] = paragon,
+            ["talents"] = talents,
+            ["abilities"] = heroData.GetValueOrDefault("abilities") ?? new List<string>(),
+            ["heroData"] = heroData,
+            ["warnings"] = liveWarnings,
+        };
+        string heroName = (heroData.GetValueOrDefault("heroName") as string) ?? "";
+        if (heroName == "") heroName = (string)(chosen["SelectedHero"] ?? chosenInfo?.Hero ?? "");
+        bool beta = _uidToGid.Count > 0 && equipment.Count > 0;
         var payload = new Dictionary<string, object?>
         {
-            ["hero"] = (string)(chosen["SelectedHero"] ?? chosenInfo?.Hero ?? ""),
+            ["hero"] = heroName,
             ["level"] = (int)(chosen["Level"] ?? chosenInfo?.Level ?? 0),
             ["bases"] = bases,
             ["pools"] = _pools,
@@ -254,13 +295,28 @@ public sealed class MemoryReader : IDisposable
             ["pohDisabled"] = pohDisabled,
             ["conversions"] = _map.Conversions,
             ["save"] = chosen,
+            ["meta"] = new Dictionary<string, object?>
+            {
+                ["time"] = DateTime.UtcNow.ToString("o"),
+                ["pid"] = _pid,
+                ["mode"] = beta ? "beta" : "alpha",
+                ["slotIndex"] = bestIdx,
+                ["hero"] = heroName,
+                ["warnings"] = liveWarnings,
+                ["debug"] = new Dictionary<string, object?>
+                {
+                    ["nameCache"] = _diagNameCount, ["talentNameCache"] = _diagTalentNameCount, ["generated"] = _diagGidCount,
+                    ["live"] = _lastLiveDebug,
+                },
+            },
+            ["live"] = live,
         };
         return new Snapshot
         {
             Pid = _pid,
             GameObjectAssemblyPath = module.FileName,
             GameAssemblySha256 = sha,
-            Hero = (string)(chosen["SelectedHero"] ?? ""),
+            Hero = heroName,
             Level = (int)(chosen["Level"] ?? 0),
             SlotIndex = bestIdx,
             UnityVersion = _map.UnityVersion,
@@ -466,6 +522,405 @@ public sealed class MemoryReader : IDisposable
         return save;
     }
 
+    // ---------------- 活单例：装备 / 背包 / 仓库 / 符文 / 巅峰 / 天赋 / 技能 ----------------
+    private (ulong Entries, int Count) DictLayout(ulong dictPtr, string what, int maxCount = 100000)
+    {
+        if (!ValidPtr(dictPtr)) throw new InvalidOperationException(what + " 字典指针为空");
+        var nm = KlassName(dictPtr) ?? "";
+        if (!nm.StartsWith("Dictionary", StringComparison.Ordinal))
+            throw new InvalidOperationException(what + " 指针的类名是「" + nm + "」，不是 Dictionary");
+        int count = I32(dictPtr + (ulong)_map.DictCount);
+        if (count < 0 || count > maxCount) throw new InvalidOperationException(what + " 条目数异常：" + count);
+        ulong entries = count > 0 ? U64(dictPtr + (ulong)_map.DictEntries) : 0;
+        if (count > 0 && !ValidPtr(entries)) throw new InvalidOperationException(what + " entries 指针为空");
+        return (entries, count);
+    }
+
+    private int _diagNameCount, _diagGidCount, _diagTalentNameCount;
+    private readonly Dictionary<string, string> _lastLiveDebug = new();
+
+    private void ReadItemNameCache(ulong ss)
+    {
+        var dict = U64(ss + (ulong)FieldOff("SaveSystem", _map.ItemNameCacheField));
+        var (entries, count) = DictLayout(dict, "物品名称表");
+        _diagNameCount = count;
+        for (int i = 0; i < count; i++)
+        {
+            ulong e = entries + (ulong)_map.ArrayData + (ulong)_map.DictEntryStride * (ulong)i;
+            if (I32(e) < -1) continue;
+            var name = WStr(U64(e + (ulong)_map.EntryKey));
+            var item = U64(e + (ulong)_map.EntryValue);
+            if (name != "" && ValidPtr(item)) _itemNames[item] = name;
+        }
+    }
+
+    private void ReadTalentNameCache(ulong ss)
+    {
+        var dict = U64(ss + (ulong)FieldOff("SaveSystem", _map.TalentNameCacheField));
+        var (entries, count) = DictLayout(dict, "天赋名称表");
+        _diagTalentNameCount = count;
+        for (int i = 0; i < count; i++)
+        {
+            ulong e = entries + (ulong)_map.ArrayData + (ulong)_map.DictEntryStride * (ulong)i;
+            if (I32(e) < -1) continue;
+            var name = WStr(U64(e + (ulong)_map.EntryKey));
+            var td = U64(e + (ulong)_map.EntryValue);
+            if (name != "" && ValidPtr(td)) _talentNames[td] = name;
+        }
+    }
+
+    private void ReadGeneratedItems()
+    {
+        ulong klass = FindStaticKlass("GeneratedItems");
+        ulong sf = U64(klass + (ulong)_map.StaticFieldsOffset);
+        if (!ValidPtr(sf)) throw new InvalidOperationException("GeneratedItems 的 static_fields 为空");
+        ulong dict = U64(sf + (ulong)_map.GeneratedItemsStaticOffset);
+        var (entries, count) = DictLayout(dict, "生成物品表");
+        _diagGidCount = count;
+        for (int i = 0; i < count; i++)
+        {
+            ulong e = entries + (ulong)_map.ArrayData + (ulong)_map.DictEntryStride * (ulong)i;
+            if (I32(e) < -1) continue;
+            var uid = WStr(U64(e + (ulong)_map.EntryKey));
+            var gid = U64(e + (ulong)_map.EntryValue);
+            if (uid != "" && ValidPtr(gid)) _uidToGid[uid] = gid;
+        }
+    }
+
+    private List<ulong> ReadObjArray(ulong arr, string what, int max)
+    {
+        var res = new List<ulong>();
+        if (!ValidPtr(arr)) return res;
+        var nm = KlassName(arr) ?? "";
+        if (!nm.Contains(what, StringComparison.Ordinal))
+            throw new InvalidOperationException("期望 " + what + "[]，实际类名「" + nm + "」");
+        int len = I32(arr + (ulong)_map.ArrayLength);
+        if (len < 0 || len > max) throw new InvalidOperationException(what + " 数组长度异常：" + len);
+        if (len == 0) return res;
+        // IL2CPP 数组元素内联在对象头之后（+0x20），不是独立数据指针（曾被误读成 U64(arr+0x20)）。
+        for (int i = 0; i < len; i++) res.Add(U64(arr + (ulong)_map.ArrayData + 8UL * (ulong)i));
+        return res;
+    }
+
+    private List<string> ReadStrArray(ulong arr, int max)
+    {
+        var res = new List<string>();
+        if (!ValidPtr(arr)) return res;
+        int len = I32(arr + (ulong)_map.ArrayLength);
+        if (len < 0 || len > max) throw new InvalidOperationException("字符串数组长度异常：" + len);
+        if (len == 0) return res;
+        for (int i = 0; i < len; i++) res.Add(WStr(U64(arr + (ulong)_map.ArrayData + 8UL * (ulong)i)));
+        return res;
+    }
+
+    private static string ItemTypeName(int t) => t switch
+    {
+        1 => "Material", 2 => "Consumable", 3 => "Equipment", 4 => "RandomEquipment",
+        5 => "Rune", 6 => "Gem", 7 => "Commodity", _ => "None"
+    };
+
+    private static string RarityName(int r) => r switch
+    {
+        0 => "Common", 1 => "Uncommon", 2 => "Rare", 3 => "Legendary", 4 => "Divine", 5 => "RuneSet", _ => "Unknown"
+    };
+
+    private Dictionary<string, object?>? ReadGeneratedItem(ulong gid)
+    {
+        if (!ValidPtr(gid)) return null;
+        CheckKlass(gid, "GeneratedItemData");
+        int Off(string f) => FieldOff("GeneratedItemData", f);
+        var mods = new List<Dictionary<string, object?>>();
+        ulong modArr = U64(gid + (ulong)Off("Modifiers"));
+        if (ValidPtr(modArr))
+        {
+            int len = I32(modArr + (ulong)_map.ArrayLength);
+            if (len < 0 || len > 64) throw new InvalidOperationException("装备词条数异常：" + len);
+            for (int i = 0; i < len; i++)
+            {
+                ulong e = modArr + (ulong)_map.ArrayData + (ulong)_map.StatModifierSize * (ulong)i;
+                mods.Add(new Dictionary<string, object?>
+                {
+                    ["stat"] = I32(e + (ulong)_map.StatModifierStat),
+                    ["type"] = I32(e + (ulong)_map.StatModifierType),
+                    ["value"] = (double)ObscFloat(e + (ulong)_map.StatModifierValue),
+                });
+            }
+        }
+        int rarityId = I32(gid + (ulong)Off("Rarity"));
+        return new Dictionary<string, object?>
+        {
+            ["itemLevel"] = I32(gid + (ulong)Off("ItemLevel")),
+            ["rarityId"] = rarityId,
+            ["rarity"] = RarityName(rarityId),
+            ["modifiers"] = mods,
+            ["upgradeLevel"] = I32(gid + (ulong)Off("UpgradeLevel")),
+            ["upgradeAttempts"] = I32(gid + (ulong)Off("UpgradeAttempts")),
+            ["runeLevel"] = I32(gid + (ulong)Off("RuneLevel")),
+            ["runeXp"] = I64(gid + (ulong)Off("RuneXP")),
+            ["socketCount"] = I32(gid + (ulong)Off("SocketCount")),
+            ["socketedGemBaseIds"] = ReadStrArray(U64(gid + (ulong)Off("SocketedGemBaseIds")), 16),
+            ["isAncient"] = Read(gid + (ulong)Off("IsAncient"), 1)[0] != 0,
+            ["locked"] = Read(gid + (ulong)Off("Locked"), 1)[0] != 0,
+            ["instanceId"] = WStr(U64(gid + (ulong)Off("InstanceId"))),
+            ["isBlackMist"] = Read(gid + (ulong)Off("IsBlackMist"), 1)[0] != 0,
+            ["bound"] = Read(gid + (ulong)Off("Bound"), 1)[0] != 0,
+        };
+    }
+
+    private Dictionary<string, object?>? ReadSlotRecord(ulong p)
+    {
+        if (!ValidPtr(p) || KlassName(p) != "InventorySlot") return null;
+        int Off(string f) => FieldOff("InventorySlot", f);
+        ulong item = U64(p + (ulong)Off("Item"));
+        int count = I32(p + (ulong)Off("Count"));
+        var uid = WStr(U64(p + (ulong)Off("ItemUid")));
+        bool locked = Read(p + (ulong)Off("Locked"), 1)[0] != 0;
+        if (!ValidPtr(item) && uid == "" && count == 0) return null;
+        int itemType = 0, equipSlotType = 0;
+        string name = "";
+        if (ValidPtr(item))
+        {
+            name = _itemNames.TryGetValue(item, out var n) ? n : "";
+            itemType = I32(item + (ulong)FieldOff("ItemData", "Type"));
+            equipSlotType = I32(item + (ulong)FieldOff("ItemData", "EquipSlot"));
+        }
+        var rec = new Dictionary<string, object?>
+        {
+            ["uid"] = uid,
+            ["count"] = count,
+            ["name"] = name,
+            ["itemType"] = itemType,
+            ["itemTypeName"] = ItemTypeName(itemType),
+            ["equipSlotType"] = equipSlotType,
+            ["locked"] = locked,
+        };
+        if (uid != "" && _uidToGid.TryGetValue(uid, out var gid))
+            rec["generated"] = ReadGeneratedItem(gid);
+        return rec;
+    }
+
+    private List<Dictionary<string, object?>> ReadEquipment()
+    {
+        var em = FindSingleton("EquipmentManager");
+        ulong itemDict = U64(em + (ulong)FieldOff("EquipmentManager", "odv"));
+        ulong uidDict = U64(em + (ulong)FieldOff("EquipmentManager", "odw"));
+        var (ie, ic) = DictLayout(itemDict, "装备槽位表", 32);
+        var itemBySlot = new Dictionary<int, ulong>();
+        for (int i = 0; i < ic; i++)
+        {
+            ulong e = ie + (ulong)_map.ArrayData + (ulong)_map.DictEntryStride * (ulong)i;
+            if (I32(e) < -1) continue;
+            itemBySlot[I32(e + (ulong)_map.EntryKey)] = U64(e + (ulong)_map.EntryValue);
+        }
+        var uidBySlot = new Dictionary<int, string>();
+        if (ValidPtr(uidDict))
+        {
+            var (ue, uc) = DictLayout(uidDict, "装备 uid 表", 32);
+            for (int i = 0; i < uc; i++)
+            {
+                ulong e = ue + (ulong)_map.ArrayData + (ulong)_map.DictEntryStride * (ulong)i;
+                if (I32(e) < -1) continue;
+                uidBySlot[I32(e + (ulong)_map.EntryKey)] = WStr(U64(e + (ulong)_map.EntryValue));
+            }
+        }
+        var result = new List<Dictionary<string, object?>>();
+        foreach (int slot in itemBySlot.Keys.Union(uidBySlot.Keys).OrderBy(x => x))
+        {
+            itemBySlot.TryGetValue(slot, out var item);
+            uidBySlot.TryGetValue(slot, out var uid);
+            uid ??= "";
+            if (!ValidPtr(item) && uid == "") continue;
+            if (!ValidPtr(item)) throw new InvalidOperationException("装备槽 " + slot + " 有 uid 但没有 ItemData 指针");
+            CheckKlass(item, "ItemData");
+            int itemType = I32(item + (ulong)FieldOff("ItemData", "Type"));
+            int equipSlotType = I32(item + (ulong)FieldOff("ItemData", "EquipSlot"));
+            if (_map.EquipSlotTypeById.TryGetValue(slot, out var expected) && expected != equipSlotType)
+                throw new InvalidOperationException("装备槽位校验失败：槽 " + slot + " 期望 EquipSlotType=" + expected + " 实际 " + equipSlotType);
+            var rec = new Dictionary<string, object?>
+            {
+                ["slot"] = slot,
+                ["slotName"] = _map.EquipSlotNames.TryGetValue(slot, out var sn) ? sn : slot.ToString(),
+                ["uid"] = uid,
+                ["name"] = _itemNames.TryGetValue(item, out var n) ? n : "",
+                ["itemType"] = itemType,
+                ["itemTypeName"] = ItemTypeName(itemType),
+                ["equipSlotType"] = equipSlotType,
+            };
+            if (uid != "" && _uidToGid.TryGetValue(uid, out var gid))
+                rec["generated"] = ReadGeneratedItem(gid);
+            result.Add(rec);
+        }
+        return result;
+    }
+
+    private List<Dictionary<string, object?>> ReadInventory(string cls, string slotsField)
+    {
+        var inst = FindSingleton(cls);
+        int slotOff = FieldOff(cls, slotsField);
+        ulong arr = U64(inst + (ulong)slotOff);
+        _lastLiveDebug[cls] = "inst=0x" + inst.ToString("X") + " off=0x" + slotOff.ToString("X") + " arr=0x" + arr.ToString("X");
+        var result = new List<Dictionary<string, object?>>();
+        foreach (var p in ReadObjArray(arr, "InventorySlot", 512))
+        {
+            var rec = ReadSlotRecord(p);
+            if (rec != null) result.Add(rec);
+        }
+        return result;
+    }
+
+    private List<Dictionary<string, object?>> ReadRunes()
+    {
+        var rm = FindSingleton("RuneManager");
+        var runePtrs = ReadObjArray(U64(rm + (ulong)FieldOff("RuneManager", "ouf")), "RuneData", 16);
+        var uids = ReadStrArray(U64(rm + (ulong)FieldOff("RuneManager", "oug")), 16);
+        int n = Math.Min(runePtrs.Count, uids.Count);
+        var result = new List<Dictionary<string, object?>>();
+        for (int i = 0; i < n; i++)
+        {
+            var rp = runePtrs[i];
+            var uid = uids[i];
+            int level = 0;
+            if (uid != "" && _uidToGid.TryGetValue(uid, out var gid))
+                level = I32(gid + (ulong)FieldOff("GeneratedItemData", "RuneLevel"));
+            result.Add(new Dictionary<string, object?>
+            {
+                ["uid"] = uid,
+                ["name"] = ValidPtr(rp) && _itemNames.TryGetValue(rp, out var nm) ? nm : "",
+                ["level"] = level,
+            });
+        }
+        return result;
+    }
+
+    private ulong FindStaticKlass(string key)
+    {
+        if (!_map.StaticAnchorClass.TryGetValue(key, out var className))
+            throw new InvalidOperationException("memory-map 缺少静态锚点 " + key);
+        if (!_map.StaticAnchorRvas.TryGetValue(key, out var rvas) || rvas.Count == 0)
+            throw new InvalidOperationException("memory-map 缺少静态锚点 RVA " + key);
+        foreach (var rva in rvas)
+        {
+            var code = Read(_base + rva, 256);
+            for (int i = 0; i < code.Length - 7; i++)
+            {
+                bool pre = false;
+                foreach (var p in RipPrefixes)
+                    if (code[i] == p[0] && code[i + 1] == p[1]) { pre = true; break; }
+                if (!pre || !RipModRms.Contains(code[i + 2])) continue;
+                int disp = BitConverter.ToInt32(code, i + 3);
+                ulong slot = unchecked(_base + rva + (ulong)(i + 7) + (ulong)(long)disp);
+                if (!ValidPtr(slot)) continue;
+                ulong klass;
+                try { klass = U64(slot); } catch { continue; }
+                if (!ValidPtr(klass)) continue;
+                string? kn = null;
+                try { kn = KlassNameOfClass(klass); } catch { }
+                if (kn == className) return klass;
+            }
+        }
+        throw new InvalidOperationException("在静态锚点 " + key + " 的方法体里找不到类 " + className);
+    }
+
+    private List<Dictionary<string, object?>> ReadParagon()
+    {
+        var result = new List<Dictionary<string, object?>>();
+        if (!_map.StaticAnchorRvas.TryGetValue("Paragon", out var rvas)) return result;
+        if (!_map.StaticAnchorClass.TryGetValue("Paragon", out var paragonClass)) return result;
+        foreach (var rva in rvas)
+        {
+            try
+            {
+                ulong klass = FindStaticKlassAt(paragonClass, rva);
+                if (!ValidPtr(klass)) continue;
+                ulong sf = U64(klass + (ulong)_map.StaticFieldsOffset);
+                if (!ValidPtr(sf)) continue;
+                ulong dict = U64(sf + (ulong)_map.ParagonLayout["staticDict"]);
+                var (entries, count) = DictLayout(dict, "巅峰表", _map.ParagonMaxCount);
+                var list = new List<Dictionary<string, object?>>();
+                int stride = _map.ParagonLayout["stride"];
+                int keyOff = _map.ParagonLayout["key"];
+                int valOff = _map.ParagonLayout["value"];
+                int kMin = _map.ParagonStatRange[0], kMax = _map.ParagonStatRange[1];
+                bool ok = true;
+                for (int i = 0; i < count && ok; i++)
+                {
+                    ulong e = entries + (ulong)_map.ArrayData + (ulong)stride * (ulong)i;
+                    if (I32(e) < -1) continue;
+                    int stat = I32(e + (ulong)keyOff);
+                    int pts = I32(e + (ulong)valOff);
+                    if (stat < kMin || stat > kMax || pts <= 0 || pts > _map.ParagonMaxPoints) { ok = false; break; }
+                    list.Add(new Dictionary<string, object?> { ["stat"] = stat, ["points"] = pts });
+                }
+                if (ok) return list;
+            }
+            catch { }
+        }
+        return result;
+    }
+
+    private ulong FindStaticKlassAt(string className, ulong rva)
+    {
+        var code = Read(_base + rva, 256);
+        for (int i = 0; i < code.Length - 7; i++)
+        {
+            bool pre = false;
+            foreach (var p in RipPrefixes)
+                if (code[i] == p[0] && code[i + 1] == p[1]) { pre = true; break; }
+            if (!pre || !RipModRms.Contains(code[i + 2])) continue;
+            int disp = BitConverter.ToInt32(code, i + 3);
+            ulong slot = unchecked(_base + rva + (ulong)(i + 7) + (ulong)(long)disp);
+            if (!ValidPtr(slot)) continue;
+            ulong klass;
+            try { klass = U64(slot); } catch { continue; }
+            if (!ValidPtr(klass)) continue;
+            string? kn = null;
+            try { kn = KlassNameOfClass(klass); } catch { }
+            if (kn == className) return klass;
+        }
+        return 0;
+    }
+
+    private List<Dictionary<string, object?>> ReadTalents(ulong player)
+    {
+        var result = new List<Dictionary<string, object?>>();
+        ulong dict = U64(player + (ulong)FieldOff("Player", "pna"));
+        if (!ValidPtr(dict)) return result;
+        var (entries, count) = DictLayout(dict, "天赋点表", 256);
+        for (int i = 0; i < count; i++)
+        {
+            ulong e = entries + (ulong)_map.ArrayData + (ulong)_map.DictEntryStride * (ulong)i;
+            if (I32(e) < -1) continue;
+            ulong key = U64(e + (ulong)_map.EntryKey);
+            int points = I32(e + (ulong)_map.EntryValue);
+            if (points <= 0) continue;
+            var name = _talentNames.TryGetValue(key, out var nm) ? nm : "Talent_0x" + key.ToString("X");
+            result.Add(new Dictionary<string, object?> { ["name"] = name, ["points"] = points });
+        }
+        result.Sort((a, b) => string.CompareOrdinal((string)a["name"]!, (string)b["name"]!));
+        return result;
+    }
+
+    private Dictionary<string, object?> ReadHeroData(ulong gm)
+    {
+        var result = new Dictionary<string, object?>();
+        ulong hero = U64(gm + (ulong)FieldOff("GameManager", "ojx"));
+        if (!ValidPtr(hero)) return result;
+        CheckKlass(hero, "HeroData");
+        var abilities = new List<string>();
+        foreach (var ap in ReadList(U64(hero + (ulong)FieldOff("HeroData", "Abilities"))))
+        {
+            if (!ValidPtr(ap)) continue;
+            if (KlassName(ap) != "AbilityData") continue;
+            var n = WStr(U64(ap + (ulong)FieldOff("AbilityData", "AbilityName")));
+            if (n != "") abilities.Add(n);
+        }
+        result["heroName"] = WStr(U64(hero + (ulong)FieldOff("HeroData", "HeroName")));
+        result["primaryStat"] = I32(hero + (ulong)FieldOff("HeroData", "PrimaryStat"));
+        result["heroClass"] = I32(hero + (ulong)FieldOff("HeroData", "Class"));
+        result["abilities"] = abilities;
+        return result;
+    }
+
     // ---------------- 指针链与锚点 ----------------
     private ulong FindSingleton(string className)
     {
@@ -656,6 +1111,30 @@ public sealed class MemoryReader : IDisposable
         public string HighestField { get; set; } = "";
         public JsonElement Conversions { get; set; }
         public Dictionary<string, Dictionary<string, int>> Fields { get; set; } = new();
+        // 活单例读取所需的结构常量（全部来自 memory-map.json 的 layout / staticAnchors）
+        public int StaticFieldsOffset { get; set; } = 0xB8;
+        public int ArrayLength { get; set; } = 0x18;
+        public int ArrayData { get; set; } = 0x20;
+        public int DictEntries { get; set; } = 0x18;
+        public int DictCount { get; set; } = 0x20;
+        public int DictEntryStride { get; set; } = 0x18;
+        public int EntryKey { get; set; } = 0x8;
+        public int EntryValue { get; set; } = 0x10;
+        public string ItemNameCacheField { get; set; } = "oyx";
+        public string TalentNameCacheField { get; set; } = "oyz";
+        public int GeneratedItemsStaticOffset { get; set; }
+        public int StatModifierSize { get; set; } = 0x1C;
+        public int StatModifierStat { get; set; }
+        public int StatModifierType { get; set; } = 4;
+        public int StatModifierValue { get; set; } = 8;
+        public Dictionary<string, string> StaticAnchorClass { get; set; } = new();
+        public Dictionary<string, List<ulong>> StaticAnchorRvas { get; set; } = new();
+        public Dictionary<string, int> ParagonLayout { get; set; } = new();
+        public List<int> ParagonStatRange { get; set; } = new();
+        public int ParagonMaxCount { get; set; } = 80;
+        public int ParagonMaxPoints { get; set; } = 999;
+        public Dictionary<int, string> EquipSlotNames { get; set; } = new();
+        public Dictionary<int, int> EquipSlotTypeById { get; set; } = new();
 
         public static MemoryMap Load()
         {
@@ -682,6 +1161,66 @@ public sealed class MemoryReader : IDisposable
                         Rva = p.Value.TryGetProperty("rva", out var r) ? r.GetUInt64() : 0,
                         StaticOffset = 0
                     };
+            if (root.TryGetProperty("staticAnchors", out var sanchors))
+                foreach (var p in sanchors.EnumerateObject())
+                {
+                    var el = p.Value;
+                    if (el.TryGetProperty("klass", out var kl) && kl.ValueKind == JsonValueKind.String)
+                        map.StaticAnchorClass[p.Name] = kl.GetString() ?? "";
+                    var rvas = new List<ulong>();
+                    if (el.TryGetProperty("rva", out var one)) rvas.Add(one.GetUInt64());
+                    if (el.TryGetProperty("methods", out var ms) && ms.ValueKind == JsonValueKind.Array)
+                        foreach (var m in ms.EnumerateArray())
+                            if (m.TryGetProperty("rva", out var r2)) rvas.Add(r2.GetUInt64());
+                    map.StaticAnchorRvas[p.Name] = rvas;
+                    if (p.Name == "Paragon")
+                    {
+                        if (el.TryGetProperty("layout", out var pl) && pl.ValueKind == JsonValueKind.Object)
+                            foreach (var q in pl.EnumerateObject()) map.ParagonLayout[q.Name] = q.Value.GetInt32();
+                        if (el.TryGetProperty("statRange", out var sr) && sr.ValueKind == JsonValueKind.Array)
+                            map.ParagonStatRange = sr.EnumerateArray().Select(x => x.GetInt32()).ToList();
+                        if (el.TryGetProperty("maxCount", out var mc)) map.ParagonMaxCount = mc.GetInt32();
+                        if (el.TryGetProperty("maxPoints", out var mp)) map.ParagonMaxPoints = mp.GetInt32();
+                    }
+                }
+            if (root.TryGetProperty("layout", out var layout))
+            {
+                if (layout.TryGetProperty("il2cpp", out var il) && il.ValueKind == JsonValueKind.Object)
+                {
+                    int Get(string k, int d) => il.TryGetProperty(k, out var v) ? v.GetInt32() : d;
+                    map.StaticFieldsOffset = Get("staticFields", map.StaticFieldsOffset);
+                    map.ArrayLength = Get("arrayLength", map.ArrayLength);
+                    map.ArrayData = Get("arrayData", map.ArrayData);
+                    map.DictEntries = Get("dictEntries", map.DictEntries);
+                    map.DictCount = Get("dictCount", map.DictCount);
+                    map.DictEntryStride = Get("entryStridePtr", map.DictEntryStride);
+                    map.EntryKey = Get("entryKey", map.EntryKey);
+                    map.EntryValue = Get("entryValue", map.EntryValue);
+                }
+                if (layout.TryGetProperty("statModifier", out var sm) && sm.ValueKind == JsonValueKind.Object)
+                {
+                    if (sm.TryGetProperty("size", out var v)) map.StatModifierSize = v.GetInt32();
+                    if (sm.TryGetProperty("stat", out v)) map.StatModifierStat = v.GetInt32();
+                    if (sm.TryGetProperty("type", out v)) map.StatModifierType = v.GetInt32();
+                    if (sm.TryGetProperty("value", out v)) map.StatModifierValue = v.GetInt32();
+                }
+                if (layout.TryGetProperty("generatedItems", out var gi) && gi.TryGetProperty("staticOffset", out var so))
+                    map.GeneratedItemsStaticOffset = so.GetInt32();
+                if (layout.TryGetProperty("saveSystem", out var sv) && sv.ValueKind == JsonValueKind.Object)
+                {
+                    if (sv.TryGetProperty("itemNameCacheField", out var v)) map.ItemNameCacheField = v.GetString() ?? map.ItemNameCacheField;
+                    if (sv.TryGetProperty("talentNameCacheField", out v)) map.TalentNameCacheField = v.GetString() ?? map.TalentNameCacheField;
+                }
+                if (layout.TryGetProperty("equipSlots", out var eq) && eq.ValueKind == JsonValueKind.Object)
+                {
+                    if (eq.TryGetProperty("typeById", out var tb) && tb.ValueKind == JsonValueKind.Object)
+                        foreach (var q in tb.EnumerateObject())
+                            if (int.TryParse(q.Name, out var sid)) map.EquipSlotTypeById[sid] = q.Value.GetInt32();
+                    if (eq.TryGetProperty("names", out var nm) && nm.ValueKind == JsonValueKind.Object)
+                        foreach (var q in nm.EnumerateObject())
+                            if (int.TryParse(q.Name, out var sid)) map.EquipSlotNames[sid] = q.Value.GetString() ?? "";
+                }
+            }
             // staticInstance 步的 offset（GameManager / SaveSystem 都是 static_fields+0x0，若哪天变了从这里读）
             if (root.TryGetProperty("chains", out var chains) && chains.TryGetProperty("player", out var chain))
                 foreach (var step in chain.EnumerateArray())

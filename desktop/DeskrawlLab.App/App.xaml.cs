@@ -149,12 +149,46 @@ public partial class App : Application
                 Task.Run(() =>
                 {
                     var snap = Services.MemoryReader.Read();
+                    foreach (var a2 in e.Args)
+                        if (a2.StartsWith("--payload=", StringComparison.OrdinalIgnoreCase))
+                            try { File.WriteAllText(a2.Substring("--payload=".Length), System.Text.Json.JsonSerializer.Serialize(snap.Payload)); }
+                            catch (Exception ex2) { lines.Add("payload dump FAIL " + ex2.Message); }
                     lines.Add("OK mem pid=" + snap.Pid + " sha=" + snap.GameAssemblySha256[..16] + "… unity=" + snap.UnityVersion + " slot=" + snap.SlotIndex);
                     lines.Add("bases " + string.Join(" ", snap.Bases.Select(kv => kv.Key + "=" + kv.Value)));
                     lines.Add("pools " + string.Join(" ", snap.PoolCounts.Select(kv => kv.Key + ":" + kv.Value)));
                     lines.Add("poh=" + snap.Poh + " disabled=" + snap.PohDisabled);
                     foreach (var sl in snap.Slots)
                         lines.Add($"slot {sl.Index} hero={sl.Hero} lv={sl.Level} name={sl.PlayerName}" + (sl.Selected ? " SELECTED" : ""));
+                    if (snap.Payload.TryGetValue("meta", out var metaObj) && metaObj is Dictionary<string, object?> meta0)
+                    {
+                        lines.Add("meta mode=" + meta0.GetValueOrDefault("mode") + " time=" + meta0.GetValueOrDefault("time"));
+                        if (meta0.GetValueOrDefault("debug") is Dictionary<string, object?> dbg)
+                            lines.Add("meta debug " + string.Join(" ", dbg.Select(kv => kv.Key + "=" + (kv.Value is System.Collections.IDictionary dd
+                                ? "{" + string.Join(",", dd.Keys.Cast<object>().Select(k => k + ":" + dd[k])) + "}" : Convert.ToString(kv.Value)))));
+                    }
+                    if (snap.Payload.TryGetValue("live", out var liveObj) && liveObj is Dictionary<string, object?> live)
+                    {
+                        List<Dictionary<string, object?>> L(string k) => live.GetValueOrDefault(k) as List<Dictionary<string, object?>> ?? new();
+                        var eq = L("equipment"); var inv = L("inventory"); var sto = L("storage");
+                        lines.Add("live equipment=" + eq.Count + " inventory=" + inv.Count + " storage=" + sto.Count
+                            + " runes=" + L("runes").Count + " paragon=" + L("paragon").Count + " talents=" + L("talents").Count);
+                        if (live.GetValueOrDefault("heroData") is Dictionary<string, object?> hd)
+                            lines.Add("live heroData " + string.Join(" ", hd.Select(kv => kv.Key + "=" + kv.Value)));
+                        foreach (var it in eq.Take(20))
+                            lines.Add("  eq slot=" + it.GetValueOrDefault("slot") + " slotName=" + it.GetValueOrDefault("slotName")
+                                + " name=" + it.GetValueOrDefault("name") + " uid=" + it.GetValueOrDefault("uid")
+                                + " type=" + it.GetValueOrDefault("itemType") + "/" + it.GetValueOrDefault("equipSlotType"));
+                        foreach (var it in inv.Take(6))
+                            lines.Add("  inv name=" + it.GetValueOrDefault("name") + " count=" + it.GetValueOrDefault("count") + " uid=" + it.GetValueOrDefault("uid") + " type=" + it.GetValueOrDefault("itemType"));
+                        foreach (var it in sto.Take(6))
+                            lines.Add("  sto name=" + it.GetValueOrDefault("name") + " count=" + it.GetValueOrDefault("count") + " uid=" + it.GetValueOrDefault("uid") + " type=" + it.GetValueOrDefault("itemType"));
+                        foreach (var it in L("runes").Take(8))
+                            lines.Add("  rune name=" + it.GetValueOrDefault("name") + " uid=" + it.GetValueOrDefault("uid") + " lv=" + it.GetValueOrDefault("level"));
+                        foreach (var it in L("talents").Take(8))
+                            lines.Add("  talent name=" + it.GetValueOrDefault("name") + " pts=" + it.GetValueOrDefault("points"));
+                        if (live.GetValueOrDefault("warnings") is List<string> lw)
+                            foreach (var w in lw) lines.Add("  liveWarn " + w);
+                    }
 
                     using var core = Services.CoreClient.Create();
                     core.StartAsync().GetAwaiter().GetResult();
@@ -164,7 +198,28 @@ public partial class App : Application
                     if (sum == null) { lines.Add("import FAILED: null"); return; }
                     lines.Add("import classKey=" + sum.ClassKey + " element=" + sum.Element + " primary=" + sess.PrimaryType
                         + " hero=" + sum.Hero + " lv=" + sum.Level + " runes=" + sum.RuneCount
-                        + " skills=" + sum.SkillCount + " equips=" + sum.EquipCount + " warns=" + sum.Warnings.Count);
+                        + " skills=" + sum.SkillCount + " equips=" + sum.EquipCount
+                        + " inventory=" + sum.InventoryCount + " storage=" + sum.StorageCount
+                        + " mode=" + sum.Mode + " time=" + sum.SnapshotTime
+                        + " warns=" + sum.Warnings.Count);
+                    if (sess.Extras.TryGetValue("importStorage", out var sto0) && sto0 is System.Text.Json.JsonElement stoEl)
+                    {
+                        var gcount = 0; var g0 = 0; var names = new List<string>();
+                        foreach (var s0 in stoEl.EnumerateArray())
+                        {
+                            if (s0.TryGetProperty("equipSlotType", out var st) && st.GetInt32() > 0)
+                            {
+                                gcount++;
+                                if (names.Count < 8) names.Add(s0.GetProperty("name").GetString() + "(" + s0.GetProperty("equipSlotName").GetString() + ")");
+                            }
+                            else g0++;
+                        }
+                        lines.Add("bridge storage: equip=" + gcount + " other=" + g0 + " sample=" + string.Join(", ", names));
+                    }
+                    if (sess.Extras.TryGetValue("importInfo", out var ii0) && ii0 is System.Text.Json.JsonElement ii)
+                        lines.Add("bridge importInfo " + ii.GetRawText());
+                    if (sess.Extras.TryGetValue("talents", out var tt0))
+                        lines.Add("bridge talents " + string.Join(",", ((Dictionary<string, int>)tt0!).Select(kv => kv.Key + "=" + kv.Value)));
                     var res = sess.CalcAsync("").GetAwaiter().GetResult();
                     lines.Add("calc skill=" + (res.Skill == null ? "?" : res.Skill.Name)
                         + " total=" + res.Total.ToString("0.##")

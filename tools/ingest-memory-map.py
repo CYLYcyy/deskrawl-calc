@@ -27,7 +27,9 @@ GAME = r'C:\Program Files\Steam\steamapps\common\Deskrawl'
 
 # 需要进映射表的类：内存读取直接触碰的 + 活内存 SaveData 结构（与存档 JSON 同形）。
 CLASSES = [
-    'Character', 'Player', 'GameManager', 'PlayerCombatController',
+    'Character', 'Player', 'GameManager', 'PlayerCombatController', 'HeroData', 'AbilityData',
+    'Inventory', 'InventorySlot', 'Storage', 'EquipmentManager',
+    'RuneManager', 'RuneData', 'ItemData', 'GeneratedItemData', 'StatModifier',
     'SaveSystem', 'SaveContainer', 'SaveSlotRecord', 'SaveData',
     'SavedEquipSlot', 'SavedSlot', 'SavedRegistryEntry', 'SavedStatModifier',
     'SavedTalent', 'SavedParagonStat', 'SavedAbility',
@@ -38,6 +40,39 @@ CLASSES = [
 ANCHORS = {
     'GameManager': 'GameManager$$dsr',
     'SaveSystem': 'SaveSystem$$eqv',
+    'Inventory': 'Inventory$$ftu',
+    'Storage': 'Storage$$gjt',
+    'EquipmentManager': 'EquipmentManager$$dlo',
+    'RuneManager': 'RuneManager$$emw',
+}
+
+# 静态类锚点：类名混淆（gw/ij），按 script.json 方法名唯一命中；读取时用「类名 + 形状/值域」双重校验。
+STATIC_ANCHORS = {
+    'GeneratedItems': {'klass': 'gw', 'method': 'gw$$dyn'},
+    'Paragon': {
+        'klass': 'ij',
+        'methods': ['ij$$ekz', 'ij$$eky', 'ij$$ekw'],
+        # 从 usage slot 找到 Il2CppClass* 后：static_fields + 0x40 = Dictionary<StatType,int>
+        'layout': {'staticDict': 0x40, 'entries': 0x18, 'count': 0x20, 'data': 0x20,
+                   'stride': 0x10, 'key': 0x8, 'value': 0xC},
+        'statRange': [0, 66], 'maxCount': 80, 'maxPoints': 999,
+    },
+}
+
+# 字典 / 数组 / 字符串 / 结构体布局。字段偏移不在这里重写，由 classes 提供；
+# 这里只放「类/结构体之外」的 IL2CPP 与游戏结构事实。
+LAYOUT = {
+    'il2cpp': {
+        'staticFields': 0xB8, 'klassName': 0x10,
+        'stringLength': 0x10, 'stringChars': 0x14,
+        'arrayLength': 0x18, 'arrayData': 0x20,
+        'listItems': 0x10, 'listSize': 0x18,
+        'dictEntries': 0x18, 'dictCount': 0x20,
+        'entryKey': 0x8, 'entryValue': 0x10, 'entryStridePtr': 0x18,
+    },
+    'statModifier': {'size': 0x1C, 'stat': 0, 'type': 4, 'value': 8},
+    'generatedItems': {'staticOffset': 0x0},
+    'saveSystem': {'itemNameCacheField': 'oyx', 'talentNameCacheField': 'oyz'},
 }
 
 # 指针链：第一步从锚点类的 static_fields + offset 取单例，之后每步读 [cur+offset] 并校验类名。
@@ -88,25 +123,29 @@ def load_list(path):
 
 def parse_dump(path):
     """dump.cs -> {类名: {字段名: {'offset': int, 'type': str}}}。只取实例字段（static/const 跳过）。"""
-    classes, cur, in_fields = {}, None, False
-    cre = re.compile(r'^public\s+(?:sealed\s+|abstract\s+)?(?:class|struct)\s+(\w+)')
+    classes, cur, in_fields, cur_struct = {}, None, False, False
+    # 任何类/结构体声明（含 private 嵌套类）都要切换当前类；否则嵌套类的字段会漏进外层类
+    cre = re.compile(r'^(?:(?:public|private|protected|internal)\s+)?(?:static\s+|sealed\s+|abstract\s+)*(?:class|struct)\s+([\w.]+)')
     fre = re.compile(r'^\t(.+?);\s*//\s*0x([0-9A-Fa-f]+)\s*$')
     mods = {'public', 'private', 'protected', 'internal', 'readonly', 'volatile', 'new'}
     with open(path, encoding='utf-8') as f:
         for line in f:
-            if line.startswith('public ') or line.startswith('internal '):
-                m = cre.match(line)
-                if m:
-                    cur = m.group(1)
-                    in_fields = False  # 等遇到 // Fields
-                    if cur in CLASSES:
-                        if cur in classes:
-                            cur = None  # 同名类（如 UnityEngine.UI.Text 的 Character）不覆盖真身
-                        else:
-                            classes[cur] = {}
-                    continue
-                if re.match(r'^public\s+enum\s', line):
-                    cur = None
+            m = cre.match(line)
+            if m:
+                name = m.group(1)
+                cur_struct = ' struct ' in line
+                in_fields = False  # 等遇到 // Fields
+                cur = None
+                if name in CLASSES:
+                    if name in classes:
+                        cur = None  # 同名类（如 UnityEngine.UI.Text 的 Character）不覆盖真身
+                    else:
+                        classes[name] = {}
+                        cur = name
+                continue
+            if re.match(r'^(?:public\s+)?enum\s', line):
+                cur = None
+                continue
             if cur is None or cur not in classes:
                 continue
             if line.strip() == '// Fields':
@@ -125,17 +164,40 @@ def parse_dump(path):
             if any(w in ('static', 'const') for w in words):
                 continue
             name = words[-1]
+            # 自动属性后备字段统一成属性名（<pms>k__BackingField -> pms），读取端只认语义名
+            bm = re.match(r'^<(\w+)>k__BackingField$', name)
+            if bm:
+                name = bm.group(1)
             typ = ' '.join(w for w in words[:-1] if w not in mods)
             if not typ or not name:
                 continue
-            if off < 0x10:
-                # 实例字段不可能落在对象头的 16 字节里；落在这里说明 dump 把静态字段标错了
+            if off < 0x10 and not cur_struct:
+                # 类实例字段不可能落在对象头的 16 字节里；落在这里说明 dump 把静态字段标错了。
+                # 结构体（StatModifier）本身没有对象头，字段从 0 开始。
                 continue
             classes[cur][name] = {'offset': off, 'type': typ}
     missing = [c for c in CLASSES if not classes.get(c)]
     if missing:
         die('dump.cs 里没找到这些类（或没有字段）：' + ', '.join(missing))
     return classes
+
+
+def parse_obscured_float_size(path):
+    """从 LeveledFloat.PerLevel 的偏移推出 ObscuredFloat 的宽度（内存里实际占多少字节）。"""
+    with open(path, encoding='utf-8') as f:
+        lines = f.readlines()
+    inside = False
+    for line in lines:
+        if re.match(r'^public\s+struct\s+LeveledFloat\b', line):
+            inside = True
+            continue
+        if inside:
+            if line.startswith('}'):
+                break
+            m = re.match(r'^\tpublic ObscuredFloat PerLevel; // 0x([0-9A-Fa-f]+)', line)
+            if m:
+                return int(m.group(1), 16)
+    die('dump.cs 里没解析到 LeveledFloat.PerLevel')
 
 
 def parse_stat_enum(path):
@@ -157,10 +219,7 @@ def parse_stat_enum(path):
     return {str(k): out[k] for k in sorted(out)}
 
 
-def parse_anchors(script_path):
-    with open(script_path, encoding='utf-8') as f:
-        j = json.load(f)
-    ms = j.get('ScriptMethod') or []
+def parse_anchors(script_path, ms):
     anchors = {}
     for cls, want in ANCHORS.items():
         hits = [m for m in ms if m.get('Name') == want]
@@ -173,6 +232,62 @@ def parse_anchors(script_path):
             die('%s 的签名不是返回 %s：%s' % (want, cls, hits[0].get('Signature')))
         anchors[cls] = {'method': want, 'rva': addr}
     return anchors
+
+
+def method_rva(ms, want):
+    hits = [m for m in ms if m.get('Name') == want]
+    if len(hits) != 1:
+        die('script.json 里 %s 命中 %d 次（应为 1）' % (want, len(hits)))
+    addr = int(hits[0]['Address'])
+    if addr <= 0:
+        die('%s 的 Address 非法：%r' % (want, hits[0]['Address']))
+    return addr
+
+
+def parse_static_anchors(script_path, ms):
+    out = {}
+    for key, spec in STATIC_ANCHORS.items():
+        if 'methods' in spec:
+            rec = dict(spec)
+            rec['methods'] = [{'method': m, 'rva': method_rva(ms, m)} for m in spec['methods']]
+        else:
+            rec = dict(spec)
+            rec['rva'] = method_rva(ms, spec['method'])
+        out[key] = rec
+    return out
+
+
+def parse_enum(path, enum_name):
+    out, inside = {}, False
+    with open(path, encoding='utf-8') as f:
+        for line in f:
+            if not inside:
+                if re.match(r'^public\s+enum\s+%s\b' % re.escape(enum_name), line):
+                    inside = True
+                continue
+            if line.startswith('}'):
+                break
+            m = re.search(r'public const \w+ (\w+) = (\d+);', line)
+            if m:
+                out[int(m.group(2))] = m.group(1)
+    if not out:
+        die('dump.cs 里没解析到 enum ' + enum_name)
+    return out
+
+
+def build_equip_slots(dump_path):
+    slot_ids = parse_enum(dump_path, 'EquipSlotId')
+    slot_types = parse_enum(dump_path, 'EquipSlotType')
+    type_by_name = {v: k for k, v in slot_types.items()}
+    type_by_id = {}
+    for sid, name in slot_ids.items():
+        if name == 'Minion':
+            continue
+        type_name = 'Ring' if name in ('Ring1', 'Ring2') else name
+        if type_name not in type_by_name:
+            die('EquipSlotId.%s 在 EquipSlotType 里找不到对应项' % name)
+        type_by_id[str(sid)] = type_by_name[type_name]
+    return {'typeById': type_by_id, 'names': {str(k): v for k, v in sorted(slot_ids.items())}}
 
 
 def read_unity_version(assembly_path):
@@ -270,7 +385,11 @@ def load_conversions(so_dir, stat_names):
 def build(args):
     classes = parse_dump(args.dump)
     stat_names = parse_stat_enum(args.dump)
-    anchors = parse_anchors(args.script)
+    with open(args.script, encoding='utf-8') as f:
+        ms = (json.load(f).get('ScriptMethod') or [])
+    anchors = parse_anchors(args.script, ms)
+    static_anchors = parse_static_anchors(args.script, ms)
+    equip_slots = build_equip_slots(args.dump)
     conv = load_conversions(args.so, stat_names)
 
     # 字段名必须真的在对应类里：映射表本身不接受「查不到就猜偏移」
@@ -284,6 +403,27 @@ def build(args):
                 die('池字段 Player.%s（%s）不在 dump.cs 里' % (n, role))
     if HIGHEST_ELE_FIELD['field'] not in classes[HIGHEST_ELE_FIELD['class']]:
         die('字段 %s.%s 不在 dump.cs 里' % (HIGHEST_ELE_FIELD['class'], HIGHEST_ELE_FIELD['field']))
+    for cls, field in (('SaveSystem', LAYOUT['saveSystem']['itemNameCacheField']),
+                       ('SaveSystem', LAYOUT['saveSystem']['talentNameCacheField'])):
+        if field not in classes[cls]:
+            die('字段 %s.%s 不在 dump.cs 里' % (cls, field))
+    for cls, fields in (
+        ('Inventory', ['pms']), ('Storage', ['ptu']), ('EquipmentManager', ['odv', 'odw']),
+        ('RuneManager', ['ouf', 'oug']), ('InventorySlot', ['Item', 'Count', 'ItemUid']),
+        ('ItemData', ['Type', 'EquipSlot']), ('GeneratedItemData', ['ItemLevel', 'Rarity', 'Modifiers',
+            'UpgradeLevel', 'RuneLevel', 'SocketCount', 'SocketedGemBaseIds', 'IsAncient', 'InstanceId']),
+        ('HeroData', ['PrimaryStat', 'Class', 'Abilities']), ('AbilityData', ['AbilityName']),
+    ):
+        for field in fields:
+            if field not in classes[cls]:
+                die('字段 %s.%s 不在 dump.cs 里' % (cls, field))
+    # StatModifier 是内联结构体数组：步长由 ObscuredFloat 宽度决定（LeveledFloat.PerLevel 给出它）
+    lf = classes.get('LeveledFloat') or {}
+    # LeveledFloat 不在 CLASSES 里时用 dump 文本直接核对
+    _obsf = parse_obscured_float_size(args.dump)
+    if LAYOUT['statModifier']['size'] != 8 + _obsf:
+        die('layout.statModifier.size 与 dump 的 ObscuredFloat 宽度不符：%d vs 8+%d' % (
+            LAYOUT['statModifier']['size'], _obsf))
 
     with open(args.assembly, 'rb') as f:
         f.seek(0, os.SEEK_END)
@@ -300,10 +440,12 @@ def build(args):
             },
         },
         'anchors': anchors,
+        'staticAnchors': static_anchors,
         'statNames': stat_names,
         'pools': POOL_FIELDS,
         'highestElementalBonusField': HIGHEST_ELE_FIELD,
         'conversions': conv,
+        'layout': dict(LAYOUT, equipSlots=equip_slots),
         'chains': CHAINS,
         'classes': {c: {'fields': classes[c]} for c in CLASSES},
     }

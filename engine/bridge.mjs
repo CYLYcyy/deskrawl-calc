@@ -664,12 +664,23 @@ const METHODS = {
   cfgFromMemory(p) {
     const m = (p && p.memory) || {};
     const save = (m.save && typeof m.save === 'object') ? m.save : {};
+    const live = (m.live && typeof m.live === 'object') ? m.live : null;
     const pools = (m.pools && typeof m.pools === 'object') ? m.pools : null;
     if (!pools) throw new Error('cfgFromMemory 需要 memory.pools（7 个属性池的活读值）');
-    if (!save.SelectedHero && !save.Level && !(save.EquipmentSlots || []).length) {
-      throw new Error('cfgFromMemory 的 memory.save 是空的：活内存 SaveSystem 没读到当前槽位');
+    const liveEq = Array.isArray(live && live.equipment) ? live.equipment : [];
+    const liveInv = Array.isArray(live && live.inventory) ? live.inventory : [];
+    const liveSto = Array.isArray(live && live.storage) ? live.storage : [];
+    const liveRunes = Array.isArray(live && live.runes) ? live.runes : [];
+    const liveTalents = Array.isArray(live && live.talents) ? live.talents : [];
+    const liveParagon = Array.isArray(live && live.paragon) ? live.paragon : [];
+    if (!save.SelectedHero && !save.Level && !(save.EquipmentSlots || []).length
+        && !liveEq.length && !liveInv.length && !liveSto.length) {
+      throw new Error('cfgFromMemory 的 memory.save/live 都是空的：活内存没读到当前角色、装备或背包');
     }
     const warnings = [];
+    // 活内存优先：装备/背包/仓库/符文/天赋/巅峰读自活单例；存档仅作回退与技能等级来源。
+    const useLiveEq = liveEq.length > 0;
+    const useLiveRunes = liveRunes.length > 0;
     const cls = classOfHero(m.hero || save.SelectedHero);
     const mainStatId = { warrior: 0, hunter: 1, monk: 1, sorcerer: 2 }[cls.key];
     /* 池角色见 truth/memory-map.json 的 pools（Disasm docs/08 §15 核对过）：
@@ -698,9 +709,14 @@ const METHODS = {
        条件型转换（RequiredStatus 非空）活读判断不了是否生效，跳过并留痕。 */
     const convAdd = {};
     const talentPts = {};
-    (save.AllocatedTalents || []).forEach(t => { if (t && t.TalentName) talentPts[t.TalentName] = Number(t.Points) || 0; });
+    if (liveTalents.length) {
+      liveTalents.forEach(t => { if (t && t.name) talentPts[t.name] = Number(t.points) || 0; });
+    } else {
+      (save.AllocatedTalents || []).forEach(t => { if (t && t.TalentName) talentPts[t.TalentName] = Number(t.Points) || 0; });
+    }
     const equippedSet = {};
-    (save.EquipmentSlots || []).forEach(s => { if (s && s.ItemName) equippedSet[s.ItemName] = true; });
+    if (useLiveEq) liveEq.forEach(e => { if (e && e.name) equippedSet[e.name] = true; });
+    else (save.EquipmentSlots || []).forEach(s => { if (s && s.ItemName) equippedSet[s.ItemName] = true; });
     const convs = m.conversions || {};
     const valFinal = id => ((base[id] || 0) + (flat[id] || 0) + (convAdd[id] || 0)) * (1 + (pct[id] || 0));
     for (const c of (convs.talents || [])) {
@@ -793,15 +809,10 @@ const METHODS = {
     const runeById = {};
     (RD.RUNES || []).forEach(r => { runeById[r.id] = r; if (r.name) runeById[r.name] = r; });
     const runeDisplay = [];
-    (save.RuneSlots || []).forEach(rs => {
-      if (!rs || !rs.ItemName) return;
-      const it = itemByUid[rs.ItemUid];
-      const rl = it && isFinite(Number(it.RuneLevel)) && Number(it.RuneLevel) > 0
-        ? Number(it.RuneLevel)
-        : (it && isFinite(Number(it.UpgradeLevel)) ? Number(it.UpgradeLevel) + 1 : 1);
-      const lvl = Math.max(1, Math.min(6, rl));
-      const r = runeById[rs.ItemName];
-      runeDisplay.push({ id: rs.ItemName, level: lvl });
+    const applyOneRune = (name, lvl) => {
+      if (!name) return;
+      const r = runeById[name];
+      runeDisplay.push({ id: name, level: lvl });
       if (!r) return;
       for (const a of (r.ability || [])) {
         if (!a || !a.id) continue;
@@ -809,25 +820,99 @@ const METHODS = {
         const b = skillLevels[a.id] != null ? skillLevels[a.id] : 10;
         skillLevels[a.id] = b + add;
       }
-    });
+    };
+    if (useLiveRunes) {
+      liveRunes.forEach(rr => {
+        if (!rr || !rr.name) return;
+        const lvl = Math.max(1, Math.min(6, Number(rr.level) || 1));
+        applyOneRune(rr.name, lvl);
+      });
+    } else {
+      (save.RuneSlots || []).forEach(rs => {
+        if (!rs || !rs.ItemName) return;
+        const it = itemByUid[rs.ItemUid];
+        const rl = it && isFinite(Number(it.RuneLevel)) && Number(it.RuneLevel) > 0
+          ? Number(it.RuneLevel)
+          : (it && isFinite(Number(it.UpgradeLevel)) ? Number(it.UpgradeLevel) + 1 : 1);
+        applyOneRune(rs.ItemName, Math.max(1, Math.min(6, rl)));
+      });
+    }
 
     const equipped = [];
     const slotNum = { Weapon: 1, Helm: 2, Chest: 3, Pants: 4, Boots: 5, Belt: 6,
-      Ring: 7, Ring1: 7, Ring2: 7, Necklace: 8, Gloves: 9, Shoulder: 10, Back: 11, Cloak: 11 };
-    for (const s of (save.EquipmentSlots || [])) {
-      const it = itemByUid[s.ItemUid];
-      equipped.push({
-        slotId: s.SlotId, name: s.ItemName, slot: slotNum[s.SlotId] || 0,
-        ilvl: it ? it.ItemLevel : null, rarity: it ? it.Rarity : null, ancient: !!(it && it.IsAncient),
-        blackMist: !!(it && it.IsBlackMist), socket: (it && it.SocketCount) || 0,
-        mods: (it && it.Modifiers || []).length
-      });
+      Ring: 7, Ring1: 7, Ring2: 7, Necklace: 8, Gloves: 9, Shoulder: 10, Back: 11, Cloak: 11, Minion: 12 };
+    const slotNameByType = { 1: 'Weapon', 2: 'Helm', 3: 'Chest', 4: 'Pants', 5: 'Boots', 6: 'Belt',
+      7: 'Ring', 8: 'Necklace', 9: 'Gloves', 10: 'Shoulder', 11: 'Back', 12: 'Minion' };
+    const shapeCandidates = (arr, where) => arr.map(r => {
+      const g = (r && r.generated) || null;
+      const mods = (g && Array.isArray(g.modifiers) ? g.modifiers : []).map(m => ({
+        stat: Number(m && m.stat) || 0, type: Number(m && m.type) || 0, value: Number(m && m.value) || 0
+      }));
+      return {
+        where, uid: String(r.uid || ''), count: Number(r.count) || 0, name: String(r.name || ''),
+        itemType: Number(r.itemType) || 0, itemTypeName: r.itemTypeName || '',
+        equipSlotType: Number(r.equipSlotType) || 0,
+        equipSlotName: slotNameByType[Number(r.equipSlotType) || 0] || '',
+        ilvl: g ? g.itemLevel : null, rarity: g ? g.rarityId : null, rarityName: g ? g.rarity : '',
+        ancient: !!(g && g.isAncient), blackMist: !!(g && g.isBlackMist),
+        upgradeLevel: g ? g.upgradeLevel : null, runeLevel: g ? g.runeLevel : null,
+        socketCount: g ? g.socketCount : null,
+        socketedGemBaseIds: (g && Array.isArray(g.socketedGemBaseIds)) ? g.socketedGemBaseIds : [],
+        mods: mods.length, modifiers: mods, locked: !!(r.locked || (g && g.locked))
+      };
+    });
+    const inventory = shapeCandidates(liveInv, 'inventory');
+    const storage = shapeCandidates(liveSto, 'storage');
+    if (useLiveEq) {
+      for (const e of liveEq) {
+        const g = (e && e.generated) || null;
+        const slotId = e.slotName || slotNameByType[Number(e.equipSlotType) || 0] || '';
+        equipped.push({
+          slotId, name: e.name || '', slot: slotNum[slotId] || Number(e.equipSlotType) || 0,
+          uid: e.uid || '', itemType: e.itemType || 0, equipSlotType: e.equipSlotType || 0,
+          ilvl: g ? g.itemLevel : null, rarity: g ? g.rarityId : null, rarityName: g ? g.rarity : '',
+          equipSlotName: slotNameByType[Number(e.equipSlotType) || 0] || slotId,
+          ancient: !!(g && g.isAncient), blackMist: !!(g && g.isBlackMist),
+          socket: (g && g.socketCount) || 0, mods: (g && g.modifiers ? g.modifiers.length : 0),
+          modifiers: (g && Array.isArray(g.modifiers) ? g.modifiers : []).map(m => ({
+            stat: Number(m && m.stat) || 0, type: Number(m && m.type) || 0, value: Number(m && m.value) || 0
+          })),
+          upgradeLevel: g ? g.upgradeLevel : null, runeLevel: g ? g.runeLevel : null,
+          socketedGemBaseIds: (g && g.socketedGemBaseIds) || []
+        });
+      }
+    } else {
+      for (const s of (save.EquipmentSlots || [])) {
+        const it = itemByUid[s.ItemUid];
+        equipped.push({
+          slotId: s.SlotId, name: s.ItemName, slot: slotNum[s.SlotId] || 0,
+          ilvl: it ? it.ItemLevel : null, rarity: it ? it.Rarity : null, ancient: !!(it && it.IsAncient),
+          blackMist: !!(it && it.IsBlackMist), socket: (it && it.SocketCount) || 0,
+          mods: (it && it.Modifiers || []).length
+        });
+      }
     }
 
     const ORDER = ['physical', 'fire', 'cold', 'lightning', 'poison', 'arcane'];
     let element = null, best = 0;
     ORDER.forEach(k => { const v = gear.eleBonus[k] || 0; if (v > best) { best = v; element = k; } });
 
+    const importInfo = {
+      mode: (m.meta && m.meta.mode) || (useLiveEq ? 'beta' : 'alpha'),
+      time: (m.meta && m.meta.time) || null,
+      pid: (m.meta && m.meta.pid) || null,
+      slotIndex: (m.meta && m.meta.slotIndex) != null ? m.meta.slotIndex : null,
+      equipmentCount: equipped.length, inventoryCount: inventory.length, storageCount: storage.length,
+      runeCount: runeDisplay.length, talentCount: liveTalents.length, paragonCount: liveParagon.length,
+      abilities: Array.isArray(live && live.abilities) ? live.abilities : []
+        || (live && live.heroData && Array.isArray(live.heroData.abilities) ? live.heroData.abilities : []),
+      heroData: (live && live.heroData) || null
+    };
+    // 只读活内存的完整配置：装备/背包/仓库/符文/天赋/巅峰/技能，供前端展示与候选对比。
+    const pick = (r, keys) => { const o = {}; keys.forEach(k => { if (r && r[k] !== undefined) o[k] = r[k]; }); return o; };
+    const talentList = liveTalents.map(t => ({ name: t.name || '', points: Number(t.points) || 0 }));
+    const paragonList = liveParagon.map(p => ({ stat: Number(p.stat) || 0, points: Number(p.points) || 0 }))
+      .concat((save.ParagonStats || []).filter(p => !liveParagon.length).map(p => ({ stat: Number(p.Stat) || 0, points: Number(p.Points) || 0 })));
     return {
       classKey: cls.key, hero: m.hero || save.SelectedHero || '',
       level: Number(m.level != null ? m.level : save.Level) || 0,
@@ -836,10 +921,14 @@ const METHODS = {
       skillLevels, runes: [], runeDisplay, equipped,
       skills: skillsSeen,
       equips: equipped,
+      inventory, storage,
       talents: {},
+      talentList, paragon: paragonList,
+      importInfo,
       warnings,
       note: '角色数值直接取自游戏活进程的 7 个属性池（含属性转换），不是从存档词条重算；'
-        + '后果：不再叠加 gearBuild / 天赋 / 符文属性 / 巅峰（它们的效果已在池里），符文仅补技能等级授予。'
+        + '装备/背包/仓库/符文/天赋/巅峰/技能读自活单例（不依赖存档落盘）。'
+        + '不再叠加 gearBuild / 天赋 / 符文属性 / 巅峰（它们的效果已在池里），符文仅补技能等级授予。'
     };
   },
 
