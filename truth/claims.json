@@ -84,7 +84,7 @@
       "probe": {
         "expr": "1 + 616 / 100",
         "expect": 7.16,
-        "tol": 1e-9
+        "tol": 1e-09
       },
       "site": "engine/engine.js attrOf()",
       "l1": "computed"
@@ -548,7 +548,7 @@
       "probe": {
         "expr": "D.ENEMIES.find(x => x.id === 'elite').hp / D.ENEMIES.find(x => x.id === 'mob').hp",
         "expect": 3,
-        "tol": 1e-9
+        "tol": 1e-09
       },
       "site": "engine/data.js ENEMIES.elite",
       "l1": "computed"
@@ -1578,6 +1578,22 @@
         "expr": "(()=>{const mk=(n)=>({classKey:'warrior',gear:Object.assign({},E.BASE_GEAR),element:'fire',primaryType:'strong',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},equippedSets:n?[{setId:'WarriorSetRune5',count:n}]:[]});const c=(n)=>{const z=E.singleShot(mk(n),'w_flame',{states:{burning:true}}).hz.zones||[];const h=z.find(x=>x.id==='abilityCond');return h?h.mult:1;};return c(4)+'|'+c(0);})()",
         "expect": "3.5|1"
       },
+      "l1": "computed"
+    },
+    {
+      "id": "S26",
+      "area": "传奇联动",
+      "claim": "战饮腰带/炼血者之履/收割者护肩三件联立触发链已贯通引擎↔桥↔桌面端，缺省按 0 计并留 warnings，不暗摊覆盖率",
+      "ours": "engine.js triggerChains 从数据层 fx 读概率/冷却/增益，按显式触发速率推导自动喝药与战饮 uptime；单跳(_instant)不吃平均增益，周期口径才并入 s.all；bridge.mjs buildCfg 透传 triggerRates 并从 calc 带出 triggerChains+warnings；桌面端 CalcExtraKeys 白名单含 triggerRates、CalcResultDto 含 TriggerChains、单跳页显示 warnings",
+      "truth": "ItemData LegendaryBelt3(5284)→5194 TriggerEffectsOnPotionUse、LegendaryBoots4(5301)→5199 PotionDrops(Chance=0.1,Cooldown=1)、LegendaryShoulder3(65775)→5174 TriggerKillEffectsOnHit(Chance=0.1,Cooldown=0.2)；StatusEffectData LegendaryBelt3(5842) Stat65 +35% Type0 6秒",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "note": "药水满层自动喝 = 战斗药水计数维持 3/3 时战饮腰带仍可持续触发；不能凭药水计数不变断言战饮未触发。独立的 ×1.35 强度已由 SO 钉死，但实战覆盖率须由触发速率输入决定，不预设固定 uptime。",
+      "site": {
+        "file": "engine/engine.js",
+        "symbol": "triggerChains"
+      },
+      "coveredBy": "tools/check-trigger-chains.mjs",
       "l1": "computed"
     }
   ]

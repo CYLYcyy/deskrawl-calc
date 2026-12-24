@@ -423,6 +423,11 @@ function buildCfg(p) {
     // 不要把 'multiply' 直接透传——那会让「相乘」档静默退化成加算。
     // 默认相乘（易伤/静电各自独立乘区，用户 2026-11-21 裁决）；只有显式要加算才退回
     takenMode: (o.takenMode === 'additive' || o.takenMode === 'add') ? 'additive' : 'multiplicative',
+    /* 三件联动装备（战饮腰带 / 炼血者之履 / 收割者护肩）的触发速率输入。
+       引擎 triggerChains 只读 cfg.triggerRates；不在这里透传，桌面端/网页端调用 calc 时
+       战饮腰带永远按 0 计并留 warnings，哪怕装备已穿、联动链已在 engine.js 实现。
+       单跳口径（_instant）不吃这份平均增益，仍由用户逐项确认这一发是否触发。 */
+    triggerRates: (o.triggerRates && typeof o.triggerRates === 'object') ? o.triggerRates : undefined,
     enemy: enemyOf(o.enemyId),
     vulnUptime: 0.45,
     gcd: 0.45,
@@ -1299,6 +1304,9 @@ const METHODS = {
       empowered: !!r.hz.empowered,
       dot: r.dot ? { total: r.dot.total, dur: r.dot.dur, ticks: r.dot.ticks, ele: r.dot.ele, canCrit: r.dot.canCrit, stacks: r.dot.stacks } : null,
       triggers: (r.triggers || []).map(t => ({ id: t.id, kind: t.kind || 'legendary', name: t.name, why: t.why, active: !!t.active, reason: t.reason || '', total: t.total || 0, dur: t.dur, ticks: t.ticks, ele: t.ele })),
+      /* 三件联动装备的联立推导结果：装备了却没给触发速率时，warnings 会原样带出，
+         不静默按 0 也不暗摊覆盖率——桌面端把 warnings 显示出来，用户才知道要补哪几个输入。 */
+      triggerChains: r.agg.triggerChains || null,
       cc: r.agg.cc,
       cd: r.agg.cd,
       weaponDamage: r.agg.weaponDamage,

@@ -716,9 +716,36 @@ public partial class SingleShotView : UserControl
     private void RenderTriggers(CalcResultDto r)
     {
         var list = r.Triggers ?? new List<TriggerDto>();
+        var chain = r.TriggerChains;
+        var chainWarnings = chain?.Warnings ?? new List<string>();
         TriggerBox.Children.Clear();
-        TriggerCard.Visibility = list.Count == 0 ? Visibility.Collapsed : Visibility.Visible;
-        if (list.Count == 0) return;
+        var chainEquipped = chain != null && (chain.Equipped.Belt || chain.Equipped.Boots || chain.Equipped.Shoulder);
+        TriggerCard.Visibility = (list.Count == 0 && !chainEquipped) ? Visibility.Collapsed : Visibility.Visible;
+        if (list.Count == 0 && !chainEquipped) return;
+
+        if (chainEquipped)
+        {
+            var names = new List<string>();
+            if (chain!.Equipped.Belt) names.Add("战饮腰带");
+            if (chain.Equipped.Boots) names.Add("炼血者之履");
+            if (chain.Equipped.Shoulder) names.Add("收割者护肩");
+            TriggerBox.Children.Add(new TextBlock
+            {
+                Text = "联动装备：" + string.Join(" + ", names),
+                Style = Res.Style("FsSmall"),
+                Margin = new Thickness(0, 2, 0, 2)
+            });
+            foreach (var w in chainWarnings)
+            {
+                TriggerBox.Children.Add(new TextBlock
+                {
+                    Text = "⚠ " + w,
+                    Style = Res.Style("MutedText"),
+                    TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(10, 0, 0, 2)
+                });
+            }
+        }
 
         foreach (var t in list)
         {

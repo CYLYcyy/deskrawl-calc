@@ -148,6 +148,32 @@ public sealed class CalcResultDto
     public PanelDto? Panel { get; set; }
     public DotDto? Dot { get; set; }
     public List<TriggerDto> Triggers { get; set; } = new();
+    public TriggerChainDto? TriggerChains { get; set; }
+}
+
+/* 三件联动装备（战饮腰带 / 炼血者之履 / 收割者护肩）的联立推导。
+   单跳口径不摊覆盖率，但装备了却没给触发速率时 warnings 必须原样露出，
+   不能让「战饮腰带 +35% 没进计算」静默发生。 */
+public sealed class TriggerChainDto
+{
+    public EquippedChainDto Equipped { get; set; } = new();
+    public List<string> Warnings { get; set; } = new();
+    public ChainBuffDto? Buff { get; set; }
+}
+
+public sealed class EquippedChainDto
+{
+    public bool Belt { get; set; }
+    public bool Boots { get; set; }
+    public bool Shoulder { get; set; }
+}
+
+public sealed class ChainBuffDto
+{
+    public double AllPct { get; set; }
+    public double DurationSec { get; set; }
+    public double Uptime { get; set; }
+    public double AverageAllPct { get; set; }
 }
 
 /* 「这一次触发了什么」：概率型额外伤害。active=false 表示候选存在但这次没触发

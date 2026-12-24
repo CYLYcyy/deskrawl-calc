@@ -82,7 +82,7 @@ public sealed class LabSession
     public void Notify() => ConfigChanged?.Invoke();
 
     /// <summary>Extras 里属于「计算输入」的白名单（展示数据不在其列，永远不进 calc 参数）。</summary>
-    private static readonly string[] CalcExtraKeys = { "gearBuild", "gearPanel", "runes", "skillLevels", "talents", "importedRunesBase" };
+    private static readonly string[] CalcExtraKeys = { "gearBuild", "gearPanel", "runes", "skillLevels", "talents", "importedRunesBase", "triggerRates" };
 
     /// <summary>
     /// 当前构筑 → bridge 参数（null 表示「不指定」，由引擎按默认推）。

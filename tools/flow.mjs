@@ -132,6 +132,8 @@ const STEPS = [
     why: '01 §12.5.2 / §8.5.1 ↔ SO 直出真源' },
   { id: 'verify:anchor', stage: 'verify', cmd: ['node', 'tools/anchor-e2e.mjs'],
     why: '实机锚点：模型能否还原真游戏飘字' },
+  { id: 'verify:trigger-chains', stage: 'verify', cmd: ['node', 'tools/check-trigger-chains.mjs'],
+    why: '三件联动装备（战饮腰带/炼血者之履/收割者护肩）引擎↔桥↔桌面端全链路一致' },
   { id: 'verify:reconcile', stage: 'verify', group: 'docs', cmd: ['node', 'tools/reconcile.mjs', '--write'], writes: true,
     why: '探针/落点/未决登记 → VERIFICATION.md' },
 

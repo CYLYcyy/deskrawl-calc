@@ -3,7 +3,7 @@
 > 这份文件由 `node tools/reconcile.mjs --write` 生成，**不要手改**。
 > 真相源是 `truth/claims.json`；改判定请改那个 JSON 再重跑。
 
-最后核对：2026-12-13　|　共 88 条：✅ 一致 88　⚠️ 冲突 0　❌ 缺口 0　❔ 未验证 0
+最后核对：2026-12-13　|　共 89 条：✅ 一致 89　⚠️ 冲突 0　❌ 缺口 0　❔ 未验证 0
 
 **证据等级**：官方 > 逆向 SO 直出 > 社区数据库 > 推断 > 未验证。标「推断」的数字可能对，但不要对外当结论。
 
@@ -99,6 +99,7 @@
 | S23 | 技能 | 少数技能带施放次序结构：每第 N 次施放替换成强化形态（不是叠加），机器可读版是 truth/ability-parts.json | engine/engine.js activeCycle | engine.js activeCycle/hitZones 支持 ab.cycle（every + mode=replace\|add + parts + splash）：第 N 次只出强化段，castIndex 1 基；singleShot/doHit/dealMultiHit 全链透传 castIndex，返回 cycle/empowered；data.js 的三重击/震地击/气弹按真源写 cycle，圣裁之击溅射 136%（100+4/级） | AbilityData 的 EveryNthCastEffect（CastInterval=3、ReplacesOtherEffects=true）挂在 MonkBasicAttack1/3/4：三重击普通 100+2.5/级（10 级 122.5）→ 第 3 次 200+20/级（380）；震地击 85+2.5（107.5）→ 120+6（174）且 SpawnParticleAoEEffect 溅射；气弹两段 DamageEffect 均 90+3（117）+ HealEffect 5%+0.2/级；MonkHeavyAttack1 主 400+12（508）+ 溅射 100+4（136）。全库带结构的能力只有这 5 条（第 5 条是 SorcererBasicAttack4 的多实例，见 S21） | 逆向SO | ✅ | ✓ | 122.5\|380\|true\|3\|true |
 | S24 | 天赋 | 5 条结构型天赋已接进引擎，且各自只在真源允许的条件下成立（不是无条件加成） | engine/engine.js talentSeqMult / _structTriggers | engine.js talentSeqMult（连环劲：基础攻击每第 N 次多一个 talentSeq 乘区）+ _structTriggers（双重射击/雷霆降临/风暴导体/反攻风暴 四张候选卡，条件与数值全部读 D.TALENT_STRUCT，该块由 tools/build-talent-structure.mjs 从 truth/talent-structure.json 生成）；tools/talent-map.mjs 给每条结构型天赋一个去向（已接/等价实现/未接写缺口），check-talent-structure 守覆盖与生成块一致。 | TalentEffects 里结构型效果的真源：MonkTalent12 CastSequenceDamage（CastsRequired=3、DamageBonus=100 → 第 3 次基础攻击 +100%）；HunterTalent18 TriggerAbilityTwice（Chance=0.35、Delay=0.1，基础攻击）；MonkTalent42 StatusStackTriggerEffect（StaticElectricity 1 层、Chance=0.5、CritsOnly、SourceHitFraction=3.0、CanCrit=false）；SorcererTalent26 AbilityTriggerAbility（Chance=0.3，Ability=SorcererBasicAttack3/4 → SorcererStrongAttack3）；WarriorTalent49 HitsTakenTriggerEffect（HitInterval=5，250% 物理可暴击）。机器可读版 truth/talent-structure.json。 | 逆向SO | ✅ | ✓ | 0/2\|true\|true\|true\|true\|true\|true\|true\|true |
 | S25 | 符文 | 符文套装 WarriorSetRune5 4 件的「烈焰斩对灼烧目标 +250%」是条件乘子，已接进引擎；其余多效果档位的数值效果仍只做展示 | engine/runes.js SETS / applySetBonus(abVs) | engine.js applySetBonus 支持 b.abVs（与传奇 fx.abVs 同一聚合桶，abilityStatusMult 消费）；runes.js SETS WarriorSetRune5[4] 写 abVs { w_flame: { status:'burning', bonus:2.5 } } | RuneSetData WarriorSetRune5 Bonuses[RequiredCount=4].Effects = 5748 EquipmentEffect_AbilityTagApplyStatus（Ability 65705 烈焰斩 → Status 66328 灼烧）+ 5749 EquipmentEffect_ConditionalDamage（Condition 5 / Status 66328 / Ability 65705 / BonusDamage 2.5 / Multiplicative true） | 逆向SO | ✅ | ✓ | 3.5\|1 |
+| S26 | 传奇联动 | 战饮腰带/炼血者之履/收割者护肩三件联立触发链已贯通引擎↔桥↔桌面端，缺省按 0 计并留 warnings，不暗摊覆盖率 | engine/engine.js triggerChains | engine.js triggerChains 从数据层 fx 读概率/冷却/增益，按显式触发速率推导自动喝药与战饮 uptime；单跳(_instant)不吃平均增益，周期口径才并入 s.all；bridge.mjs buildCfg 透传 triggerRates 并从 calc 带出 triggerChains+warnings；桌面端 CalcExtraKeys 白名单含 triggerRates、CalcResultDto 含 TriggerChains、单跳页显示 warnings | ItemData LegendaryBelt3(5284)→5194 TriggerEffectsOnPotionUse、LegendaryBoots4(5301)→5199 PotionDrops(Chance=0.1,Cooldown=1)、LegendaryShoulder3(65775)→5174 TriggerKillEffectsOnHit(Chance=0.1,Cooldown=0.2)；StatusEffectData LegendaryBelt3(5842) Stat65 +35% Type0 6秒 | 逆向SO | ✅ |  |  |
 
 ## 逐条说明（只列有话说得清的）
 
@@ -148,6 +149,7 @@
 - **S23**（技能）：旧 data.js 把强化值当每次值（m_three 380/级 20、m_seismic 174/级 6），且圣裁之击溅射写 140%。生成器 tools/ingest-ability-parts.py 直出、门禁 tools/check-ability-parts.mjs 逐位对拍。
 - **S24**（天赋）：旧实现把两条结构当数值加成（double_tap 写成 s.basic += 35、storm_conduit 写成 s_storm 技能 +50%），等于把「35% 再打一次」和「30% 追加一次风暴」错算成常驻增伤；已删。雷霆降临旧文案「5 层静电触发 250%」也是错的。
 - **S25**（符文）：同一套装的 2 件档是 Stat34 +0.5（强力攻击 +50%），与 4 件档不冲突；truth/rune-sets.json 记录了 20 套 60 档的每条效果，check-runes.mjs 对着它数。
+- **S26**（传奇联动）：药水满层自动喝 = 战斗药水计数维持 3/3 时战饮腰带仍可持续触发；不能凭药水计数不变断言战饮未触发。独立的 ×1.35 强度已由 SO 钉死，但实战覆盖率须由触发速率输入决定，不预设固定 uptime。
 
 ## 这份表怎么用
 
