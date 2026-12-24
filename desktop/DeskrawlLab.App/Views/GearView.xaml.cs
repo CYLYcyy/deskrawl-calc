@@ -61,6 +61,11 @@ public partial class GearView : UserControl
     private bool _reloadQueued;
     private int _liveSeq;
     private List<LiveRowVm> _liveRows = new();
+    private string _liveUid = "";
+    private int _liveLevel;
+    private int _liveMax = 13;
+    private bool _liveUpgradeable;
+    private bool _upgrading;
     private bool _applying;       // 本次 ConfigChanged 是自己触发的，别自己刷新自己
     private bool _suppressDetail; // 程序在填下拉/列表，别把事件当成用户操作
     private bool _syncing;
@@ -103,13 +108,28 @@ public partial class GearView : UserControl
             _loaded = true;
             _ = LoadAsync();
         };
-        IsVisibleChanged += (_, _) => { if (IsVisible && _ready) Recalc(); };
+        IsVisibleChanged += (_, _) =>
+        {
+            if (!IsVisible || !_ready) return;
+            if (_liveMode) _ = RecalcLiveAsync();
+            else Recalc();
+        };
     }
 
     // ── 启动 ────────────────────────────────────────────────────────────────
 
     private bool IsLiveMode() =>
         _s.Extras.ContainsKey("liveState") || _s.Extras.ContainsKey("gearPanel");
+
+    /// <summary>两种数据来源共用同一张装备页，只切换右卡的编辑区与顶部动作。</summary>
+    private void ApplyModeVisuals(bool live)
+    {
+        NormalHeader.Visibility = live ? Visibility.Collapsed : Visibility.Visible;
+        NormalDetailBody.Visibility = live ? Visibility.Collapsed : Visibility.Visible;
+        LiveEditorPanel.Visibility = live ? Visibility.Visible : Visibility.Collapsed;
+        FormulaActions.Visibility = live ? Visibility.Collapsed : Visibility.Visible;
+        ExitLiveBtn.Visibility = live ? Visibility.Visible : Visibility.Collapsed;
+    }
 
     private async Task LoadAsync()
     {
@@ -128,10 +148,7 @@ public partial class GearView : UserControl
         }
         try
         {
-            FormTop.Visibility = Visibility.Visible;
-            FormMain.Visibility = Visibility.Visible;
-            FormBottom.Visibility = Visibility.Visible;
-            LiveLayer.Visibility = Visibility.Collapsed;
+            ApplyModeVisuals(false);
             var planEl = await _s.Core.CallAsync("gearPlan");
             if (my != _loadSeq) return;
             _plan = Json.To<GearPlanDto>(planEl);
@@ -253,10 +270,7 @@ public partial class GearView : UserControl
         try
         {
             if (my != _loadSeq) return;
-            FormTop.Visibility = Visibility.Collapsed;
-            FormMain.Visibility = Visibility.Collapsed;
-            FormBottom.Visibility = Visibility.Collapsed;
-            LiveLayer.Visibility = Visibility.Visible;
+            ApplyModeVisuals(true);
             LiveDetailTitle.Text = "正在读装备…";
             LiveDetailSub.Text = "";
             LiveDetailBody.Text = "";
@@ -272,6 +286,7 @@ public partial class GearView : UserControl
                     var name = S(it, "name");
                     var legendName = S(it, "legendName");
                     var up = I(it, "upgradeLevel");
+                    var baseUp = it.TryGetProperty("baseUpgradeLevel", out var bu) && bu.ValueKind == JsonValueKind.Number ? I(it, "baseUpgradeLevel") : up;
                     var ancient = S(it, "ancient") == "true" || S(it, "isAncient") == "true";
                     var sub = $"+{up} · {RarityCn(S(it, "rarityName"), I(it, "rarity"))}{(ancient ? " · 远古" : "")}";
                     rows.Add(new LiveRowVm
@@ -280,6 +295,8 @@ public partial class GearView : UserControl
                         Sub = sub,
                         SlotId = slotId,
                         Uid = S(it, "uid"),
+                        UpgradeLevel = it.TryGetProperty("upgradeLevel", out var uv) && uv.ValueKind == JsonValueKind.Number ? up : (int?)null,
+                        BaseUpgradeLevel = it.TryGetProperty("baseUpgradeLevel", out _) ? baseUp : (it.TryGetProperty("upgradeLevel", out var uv2) && uv2.ValueKind == JsonValueKind.Number ? baseUp : (int?)null),
                         Item = it.Clone()
                     });
                 }
@@ -288,42 +305,55 @@ public partial class GearView : UserControl
             _liveRows = rows;
 
             _suppressDetail = true;
-            LiveGearList.ItemsSource = _liveRows;
-            LiveSub.Text = "当前角色穿着的装备来自游戏活单例；面板、符文、天赋、巅峰已直接应用到配置。";
+            var viewRows = new List<GearRowVm>();
+            for (int i = 0; i < _liveRows.Count; i++)
+            {
+                var lr = _liveRows[i];
+                var legName = S(lr.Item, "legendName");
+                var upgradeText = lr.UpgradeLevel is int u ? $"+{u} 强化" : "强化未读到";
+                viewRows.Add(new GearRowVm(
+                    lr.Uid,
+                    (i + 1).ToString("00", CultureInfo.InvariantCulture),
+                    string.IsNullOrEmpty(legName) ? lr.Title : $"{SlotCn(lr.SlotId)} · {legName}",
+                    $"{upgradeText} · {lr.Sub}",
+                    "",
+                    "",
+                    _muted,
+                    "",
+                    ""));
+            }
+            _rows = viewRows;
+            GearList.ItemsSource = null;
+            GearList.ItemsSource = _rows;
+
+            HeadLine.Text = "装备 · 活内存实读";
+            WarnText.Visibility = Visibility.Collapsed;
             var eqN = _liveRows.Count;
             var invN = GetArrayExtra("importInventory").ValueKind == JsonValueKind.Array ? GetArrayExtra("importInventory").GetArrayLength() : 0;
             var stoN = GetArrayExtra("importStorage").ValueKind == JsonValueKind.Array ? GetArrayExtra("importStorage").GetArrayLength() : 0;
-            var runeN = CountExtra("importRunes");
-            var talentN = CountExtra("importTalents");
-            var para = GetArrayExtra("importParagon");
-            var paraN = para.ValueKind == JsonValueKind.Array ? para.GetArrayLength() : 0;
-            var paraText = "";
-            if (para.ValueKind == JsonValueKind.Array)
-            {
-                var parts = new List<string>();
-                foreach (var p in para.EnumerateArray())
-                    parts.Add($"stat{I(p, "stat")} +{I(p, "points")}");
-                if (parts.Count > 0) paraText = "（" + string.Join("、", parts) + "）";
-            }
-            var skillN = CountExtra("skillLevels");
-            LiveSummary.Text =
-                $"装备 {eqN} 件 · 背包 {invN} 件 · 仓库 {stoN} 件 · 符文 {runeN} 枚 · 天赋 {talentN} 项 · 巅峰 {paraN} 项{paraText} · 技能等级 {skillN} 条。" +
-                "这些数值已并入当前面板，这里只读展示；公式配装请点右上角「改用公式配装」。";
+            HeadSub.Text = $"当前身上 {eqN} 件 · 背包 {invN} 件 · 仓库 {stoN} 件。点一件看词条；改动只在本工具内计算，不写回游戏。";
 
-            if (_liveRows.Count > 0)
+            if (_rows.Count > 0)
             {
-                LiveGearList.SelectedIndex = 0;
+                var keep = _rows.FindIndex(r => r.Key == _liveUid);
+                GearList.SelectedIndex = keep >= 0 ? keep : 0;
+                _selectedKey = _rows[GearList.SelectedIndex].Key;
                 _suppressDetail = false;
-                await ShowLiveDetailAsync(_liveRows[0]);
+                await EnsureSkillAsync(my);
+                if (my != _loadSeq) return;
+                await ShowLiveDetailAsync(_liveRows[GearList.SelectedIndex]);
+                if (my != _loadSeq) return;
             }
             else
             {
                 _suppressDetail = false;
                 LiveDetailTitle.Text = "没有读到装备";
                 LiveDetailSub.Text = "活内存里没有穿着的装备；请重新从游戏读取。";
+                LiveUpgradeBox.Visibility = Visibility.Collapsed;
             }
             if (my != _loadSeq) return;
             _ready = true;
+            if (_rows.Count > 0) await RecalcLiveAsync();
         }
         catch (Exception ex)
         {
@@ -333,12 +363,6 @@ public partial class GearView : UserControl
             LiveDetailSub.Text = ex.Message;
             _ready = false;
         }
-    }
-
-    private void LiveGearList_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (!_liveMode || _suppressDetail) return;
-        if (LiveGearList.SelectedItem is LiveRowVm row) _ = ShowLiveDetailAsync(row);
     }
 
     private async Task ShowLiveDetailAsync(LiveRowVm row)
@@ -367,11 +391,17 @@ public partial class GearView : UserControl
             }
             if (sb.Length == 0) sb.AppendLine("这件没有词条与宝石。");
             LiveDetailTitle.Text = string.IsNullOrEmpty(legendName) ? dto.Name : legendName;
+            _liveUid = string.IsNullOrEmpty(row.Uid) ? (dto.Uid ?? "") : row.Uid;
+            _selectedKey = _liveUid;
             LiveDetailSub.Text =
                 $"{(string.IsNullOrEmpty(dto.Where) ? "" : dto.Where + " · ")}{SlotCn(row.SlotId)} · 装等 {dto.ItemLevel?.ToString() ?? "—"} · {dto.RarityLabel}" +
                 (dto.UpgradeLevel > 0 ? $" · 强化 +{dto.UpgradeLevel}" : "") +
                 (dto.Sockets > 0 ? $" · 孔 {dto.Gems.Count}/{dto.Sockets}" : "");
             LiveDetailBody.Text = sb.ToString().TrimEnd();
+            _liveLevel = dto.UpgradeLevel;
+            _liveMax = Math.Max(0, _s.UpgradeMax);
+            _liveUpgradeable = row.UpgradeLevel != null && !string.IsNullOrEmpty(_liveUid);
+            UpdateUpgradeControls();
         }
         catch (Exception ex)
         {
@@ -385,6 +415,56 @@ public partial class GearView : UserControl
         finally
         {
             // 晚到的结果由 seq 丢弃（这里无需额外状态）
+        }
+    }
+
+    private void UpdateUpgradeControls()
+    {
+        LiveUpgradeBox.Visibility = _liveUpgradeable ? Visibility.Visible : Visibility.Collapsed;
+        if (!_liveUpgradeable) return;
+        LiveUpValue.Text = "+" + _liveLevel;
+        LiveUpLimit.Text = $"范围 +0 … +{_liveMax}";
+        LiveUpDown.IsEnabled = !_upgrading && _liveLevel > 0;
+        LiveUpUp.IsEnabled = !_upgrading && _liveLevel < _liveMax;
+        var original = _liveRows.FirstOrDefault(r => r.Uid == _liveUid)?.BaseUpgradeLevel;
+        LiveUpHint.Text = original != null && original != _liveLevel
+            ? $"已从读取时的 +{original} 调整为 +{_liveLevel}；继续调整会按原始装备重新折算，不会累加漂移。"
+            : "强化会按同一套公式折算这件装备与已镶宝石的数值；不会修改游戏内存或存档。";
+    }
+
+    private void LiveUpDown_Click(object sender, RoutedEventArgs e) => _ = ChangeLiveUpgradeAsync(_liveLevel - 1);
+
+    private void LiveUpUp_Click(object sender, RoutedEventArgs e) => _ = ChangeLiveUpgradeAsync(_liveLevel + 1);
+
+    private async Task ChangeLiveUpgradeAsync(int target)
+    {
+        if (!_liveUpgradeable || _upgrading || string.IsNullOrEmpty(_liveUid)) return;
+        target = Math.Max(0, Math.Min(_liveMax, target));
+        if (target == _liveLevel) return;
+        _upgrading = true;
+        UpdateUpgradeControls();
+        LiveUpHint.Text = "正在重算…";
+        try
+        {
+            bool ok;
+            _applying = true;
+            try { ok = await _s.SetImportedUpgradeAsync(_liveUid, target); }
+            finally { _applying = false; }
+            if (!ok)
+            {
+                LiveUpHint.Text = "这次强化没有生效：原始读取快照不可用，请重新从游戏读取。";
+                return;
+            }
+            await LoadAsync();
+        }
+        catch (Exception ex)
+        {
+            LiveUpHint.Text = "强化失败：" + ex.Message;
+        }
+        finally
+        {
+            _upgrading = false;
+            UpdateUpgradeControls();
         }
     }
 
@@ -670,6 +750,14 @@ public partial class GearView : UserControl
     {
         if (_suppressDetail || !_ready) return;
         if (GearList.SelectedItem is not GearRowVm row) return;
+        if (_liveMode)
+        {
+            var live = _liveRows.FirstOrDefault(r => r.Uid == row.Key);
+            if (live == null) return;
+            _selectedKey = row.Key;
+            _ = ShowLiveDetailAsync(live);
+            return;
+        }
         ShowDetail(row.Key);
         Recalc();
     }
@@ -1116,6 +1204,31 @@ public partial class GearView : UserControl
         }
     }
 
+    /// <summary>活内存模式只重算当前导入配置的面板；不生成空白对照件，也不改导入的装备。</summary>
+    private async Task RecalcLiveAsync()
+    {
+        if (!_ready || !_liveMode) return;
+        if (_skillId.Length == 0)
+        {
+            PanelWrap.Children.Clear();
+            PanelNote.Text = "这个职业没拿到可用技能，面板先空着（不是 0）。";
+            return;
+        }
+        var my = ++_seq;
+        try
+        {
+            var with = await _s.CalcAsync(_skillId);
+            if (my != _seq || !_liveMode) return;
+            RenderPanel(with);
+        }
+        catch (Exception ex)
+        {
+            if (my != _seq) return;
+            PanelWrap.Children.Clear();
+            PanelNote.Text = "计算失败：" + ex.Message;
+        }
+    }
+
     private void RenderPanel(CalcResultDto r)
     {
         PanelWrap.Children.Clear();
@@ -1325,5 +1438,7 @@ public sealed class LiveRowVm
     public string Sub { get; set; } = "";
     public string SlotId { get; set; } = "";
     public string Uid { get; set; } = "";
+    public int? UpgradeLevel { get; set; }
+    public int? BaseUpgradeLevel { get; set; }
     public JsonElement Item { get; set; }
 }

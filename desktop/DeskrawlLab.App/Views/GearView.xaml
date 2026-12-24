@@ -122,17 +122,20 @@
       <DockPanel LastChildFill="False">
         <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
           <TextBlock x:Name="HeadLine" Style="{StaticResource FsBody}" FontWeight="SemiBold" Text="正在读这套装备…"/>
-          <TextBlock x:Name="HeadSub" Style="{StaticResource MutedText}" Margin="0,3,0,0"
+          <TextBlock x:Name="HeadSub" Style="{StaticResource MutedText}" Margin="0,3,0,0" TextWrapping="Wrap"
                      Text="界面只负责搬参数，词条值全部由引擎按装分/稀有度算。"/>
           <TextBlock x:Name="WarnText" Style="{StaticResource FsSmall}" Foreground="{StaticResource warn}"
                      TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed"/>
         </StackPanel>
-        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+        <StackPanel x:Name="FormulaActions" DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
           <Button x:Name="RegenBtn" Style="{StaticResource Primary}" Content="按装分重生成"
                   ToolTip="用当前 职业 / 元素 / 装分 / 稀有度 重新生成 12 件，会覆盖你现在改的词条"/>
           <Button x:Name="AllLegendaryBtn" Style="{StaticResource Ghost}" Content="整套换传奇" Margin="8,0,0,0"
                   ToolTip="按传奇稀有度重新生成整套 12 件（同样会覆盖当前词条）"/>
         </StackPanel>
+        <Button x:Name="ExitLiveBtn" DockPanel.Dock="Right" Style="{StaticResource Ghost}" Content="改用公式配装"
+                VerticalAlignment="Center" Visibility="Collapsed" Click="ExitLiveBtn_Click"
+                ToolTip="清掉这次活内存导入，回到按装分/稀有度生成的公式配装"/>
       </DockPanel>
     </Border>
 
@@ -202,9 +205,9 @@
       <!-- 右：选中那件的详情 -->
       <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
         <StackPanel Margin="0,0,6,0">
-          <Border Style="{StaticResource Card}" Padding="18,16">
+          <Border Style="{StaticResource Card}" Padding="18,14">
             <StackPanel>
-              <DockPanel LastChildFill="False">
+              <DockPanel x:Name="NormalHeader" LastChildFill="False">
                 <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
                   <TextBlock x:Name="DetailName" Style="{StaticResource FsTitle}" FontWeight="Normal" Text="装备"/>
                   <TextBlock x:Name="DetailSub" Style="{StaticResource MutedTextCaption}" Margin="0,3,0,0"/>
@@ -216,6 +219,7 @@
                 </StackPanel>
               </DockPanel>
 
+              <StackPanel x:Name="NormalDetailBody">
               <!-- A5d：有传奇身份、随机词条是空的——gearIssues 报上来后给一句完整说明。
                    判定只在 engine.js；这里连「词条是否为空」都不自己算。 -->
               <Border x:Name="IssueBox" Visibility="Collapsed" Margin="0,13,0,0"
@@ -310,6 +314,31 @@
               <TextBlock Style="{StaticResource MutedTextCaption}" Margin="0,10,0,0"
                          TextWrapping="Wrap"
                          Text="同一件里不会重复堆同一条词条；点开浮层再点一次已选中的那条，就等于清空这一格。"/>
+              </StackPanel>
+
+              <!-- 活内存实读复用同一张装备页：右侧只换数据来源，词条展示与强化编辑都在这里 -->
+              <StackPanel x:Name="LiveEditorPanel" Visibility="Collapsed">
+                <TextBlock x:Name="LiveDetailTitle" Style="{StaticResource FsTitle}" FontWeight="Normal" Text="装备"/>
+                <TextBlock x:Name="LiveDetailSub" Style="{StaticResource MutedTextCaption}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+                <TextBlock x:Name="LiveDetailBody" Style="{StaticResource FsBody}" Margin="0,10,0,0" TextWrapping="Wrap" LineHeight="21"/>
+                <Border x:Name="LiveUpgradeBox" Background="{StaticResource surface-2}" BorderBrush="{StaticResource line-strong}"
+                        BorderThickness="1" CornerRadius="6" Padding="12,10" Margin="0,14,0,0" Visibility="Collapsed">
+                  <StackPanel>
+                    <TextBlock Text="强化等级" Style="{StaticResource MutedTextCaption}"/>
+                    <StackPanel Orientation="Horizontal" Margin="0,7,0,0">
+                      <Button x:Name="LiveUpDown" Style="{StaticResource Ghost}" Content="− 降一级"
+                              Click="LiveUpDown_Click" MinWidth="88" HorizontalContentAlignment="Center"/>
+                      <TextBlock x:Name="LiveUpValue" Style="{StaticResource FsBody}" FontWeight="SemiBold"
+                                 VerticalAlignment="Center" Margin="14,0" MinWidth="52" TextAlignment="Center"/>
+                      <Button x:Name="LiveUpUp" Style="{StaticResource Ghost}" Content="+ 强化一级"
+                              Click="LiveUpUp_Click" MinWidth="96" HorizontalContentAlignment="Center"/>
+                      <TextBlock x:Name="LiveUpLimit" Style="{StaticResource MutedTextCaption}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                    </StackPanel>
+                    <TextBlock x:Name="LiveUpHint" Style="{StaticResource MutedTextCaption}" Margin="0,7,0,0" TextWrapping="Wrap"
+                               Text="强化会按同一套公式折算这件装备与已镶宝石的数值；不会修改游戏内存或存档。"/>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
             </StackPanel>
           </Border>
         </StackPanel>
@@ -327,73 +356,6 @@
         <WrapPanel x:Name="PanelWrap" Margin="0,9,0,0"/>
       </StackPanel>
     </Border>
-
-    <!-- 活内存实读配装：只读展示，配置已直接应用（gearPanel / 技能等级 / 已含符文天赋巅峰） -->
-    <Grid x:Name="LiveLayer" Grid.RowSpan="3" Visibility="Collapsed">
-      <Grid.RowDefinitions>
-        <RowDefinition Height="Auto"/>
-        <RowDefinition Height="*"/>
-        <RowDefinition Height="Auto"/>
-      </Grid.RowDefinitions>
-
-      <Border Grid.Row="0" Style="{StaticResource Card}" Padding="14,11" Margin="0,0,0,12">
-        <DockPanel LastChildFill="False">
-          <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
-            <TextBlock Text="实读配装（活内存）" Style="{StaticResource FsBody}" FontWeight="SemiBold"/>
-            <TextBlock x:Name="LiveSub" Style="{StaticResource MutedText}" Margin="0,3,0,0" TextWrapping="Wrap"
-                       Text="当前角色穿着的装备来自游戏单例；面板、符文、天赋、巅峰已直接应用到配置。"/>
-          </StackPanel>
-          <Button x:Name="ExitLiveBtn" DockPanel.Dock="Right" Style="{StaticResource Ghost}" Content="改用公式配装"
-                  VerticalAlignment="Center" Margin="12,0,0,0" Click="ExitLiveBtn_Click"
-                  ToolTip="离开活内存实读，回到按装分/稀有度生成的公式配装（会覆盖当前导入配置）"/>
-        </DockPanel>
-      </Border>
-
-      <Grid Grid.Row="1">
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="322"/>
-          <ColumnDefinition Width="14"/>
-          <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
-
-        <Border Grid.Column="0" Style="{StaticResource Card}" Padding="10,12">
-          <DockPanel>
-            <TextBlock DockPanel.Dock="Top" Style="{StaticResource MutedTextCaption}" Text="当前穿着的装备" Margin="4,0,0,8"/>
-            <ListBox x:Name="LiveGearList" Background="Transparent" BorderThickness="0"
-                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                     SelectionChanged="LiveGearList_SelectionChanged">
-              <ListBox.ItemTemplate>
-                <DataTemplate>
-                  <StackPanel Margin="2,5">
-                    <TextBlock Text="{Binding Title}" Style="{StaticResource FsBody}"
-                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}"/>
-                    <TextBlock Text="{Binding Sub}" Style="{StaticResource MutedTextCaption}" Margin="0,2,0,0"
-                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Sub}"/>
-                  </StackPanel>
-                </DataTemplate>
-              </ListBox.ItemTemplate>
-            </ListBox>
-          </DockPanel>
-        </Border>
-
-        <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16,14">
-          <ScrollViewer VerticalScrollBarVisibility="Auto">
-            <StackPanel>
-              <TextBlock x:Name="LiveDetailTitle" Style="{StaticResource FsTitle}" FontWeight="Normal" Text="装备"/>
-              <TextBlock x:Name="LiveDetailSub" Style="{StaticResource MutedTextCaption}" Margin="0,3,0,0" TextWrapping="Wrap"/>
-              <TextBlock x:Name="LiveDetailBody" Style="{StaticResource FsBody}" Margin="0,12,0,0" TextWrapping="Wrap" LineHeight="22"/>
-            </StackPanel>
-          </ScrollViewer>
-        </Border>
-      </Grid>
-
-      <Border Grid.Row="2" Style="{StaticResource Card}" Padding="14,10" Margin="0,12,0,0">
-        <StackPanel>
-          <TextBlock Text="这套实读配装已直接应用到当前配置" Style="{StaticResource FsBody}" FontWeight="SemiBold"/>
-          <TextBlock x:Name="LiveSummary" Style="{StaticResource MutedText}" Margin="0,4,0,0" TextWrapping="Wrap"/>
-        </StackPanel>
-      </Border>
-    </Grid>
 
     <!-- 词条浮层：一个部位十来条、全表二十多条，用原生下拉会瞎眼，所以铺成一张可点的网 -->
     <Popup x:Name="Picker" StaysOpen="False" AllowsTransparency="True" Placement="Bottom"

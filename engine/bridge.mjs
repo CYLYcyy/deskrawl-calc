@@ -327,6 +327,41 @@ function gearFromRawModel(model, warnings) {
 }
 
 /** 组装一份完整的 cfg（与 web 页 cfg() 同构；差别只在没接 minion/gems 编辑） */
+function equippedSetsFromRunes(runes) {
+  const RD = sandbox.window.RuneData;
+  const out = [];
+  if (!Array.isArray(runes) || !RD || !Array.isArray(RD.RUNES)) return out;
+  const byId = {};
+  RD.RUNES.forEach(r => { byId[r.id] = r; });
+  const cnt = {};
+  runes.forEach(r => { const d = byId[r && r.id]; if (d && d.setId) cnt[d.setId] = (cnt[d.setId] || 0) + 1; });
+  Object.keys(cnt).forEach(setId => out.push({ setId, count: cnt[setId] }));
+  return out;
+}
+
+/** 同一套引擎算「符文 A → 符文 B」的数值差；只取最终状态里的数字，不在这里重写任何词条公式。 */
+function runeStateOffset(classKey, element, primaryType, oldRunes, newRunes) {
+  const mk = runes => {
+    const cfg = {
+      classKey, element, primaryType, gear: Object.assign({}, E.BASE_GEAR),
+      runes: Array.isArray(runes) ? runes : [], equippedSets: equippedSetsFromRunes(runes),
+      skillLevels: {}, talents: {}, legendaries: [],
+      // aggregate 的公共尾部会读敌方减暴，不能给半成品 cfg；这不是战斗配置，只为取符文差值。
+      enemy: enemyOf(undefined)
+    };
+    return E.aggregate(cfg) || {};
+  };
+  const a = mk(oldRunes), b = mk(newRunes), out = {};
+  const skip = new Set(['gear', 'triggerChains', 'flags', 'vs', 'eleBonus', 'typeBonus']);
+  for (const k of new Set([...Object.keys(a), ...Object.keys(b)])) {
+    if (skip.has(k) || typeof a[k] === 'object' || typeof b[k] === 'object') continue;
+    if (typeof a[k] !== 'number' && typeof b[k] !== 'number') continue;
+    const d = (Number(b[k]) || 0) - (Number(a[k]) || 0);
+    if (isFinite(d) && Math.abs(d) > 1e-12) out[k] = d;
+  }
+  return out;
+}
+
 function buildCfg(p) {
   const o = p || {};
   const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
@@ -368,6 +403,7 @@ function buildCfg(p) {
   } else {
     legendaries = explicitLegs || [];
   }
+  const selectedRunes = Array.isArray(o.runes) ? o.runes : [];
   const cfg = {
     classKey, element, primaryType,
     // gearBuild 生效时 cfg.gear 只放「装备之外」的面板基数
@@ -376,6 +412,7 @@ function buildCfg(p) {
     gems: Object.keys(gems).length ? gems : null,
     skills: o.skills || {}, talents: o.talents || {}, skillLevels: o.skillLevels || {},
     runes: o.runes || {},
+    equippedSets: equippedSetsFromRunes(selectedRunes),
     setId: null, setCount: 0,
     legendaries,
     minionId: null, minionLevel: 10, minionReins: false, minionGear: 'none',
@@ -391,6 +428,9 @@ function buildCfg(p) {
     gcd: 0.45,
     buffs: { combat: (o.buffs && o.buffs.combat) || '', util: (o.buffs && o.buffs.util) || '' }
   };
+  if (Array.isArray(o.importedRunesBase)) {
+    cfg.runeStateOffset = runeStateOffset(classKey, element, primaryType, o.importedRunesBase, selectedRunes);
+  }
   if (o.autoTalents) {
     try {
       cfg.talents = E.autoTalents(cfg, 70) || {};
@@ -759,6 +799,7 @@ const METHODS = {
       if (lv !== 10) skillLevels[id] = lv;
       skillsSeen.push({ id, level: lv, raw: a.AbilityName });
     });
+    const skillLevelsBase = Object.assign({}, skillLevels);
 
     /* 符文：ItemName 就是 runes.js 的 id（LegendaryRune_Xxx），等级在物品条目里。
        注意等级字段是 SavedRegistryEntry.RuneLevel（+0x3C，1..6），不是 UpgradeLevel（装备强化用，符文恒 0）。
@@ -864,6 +905,38 @@ const METHODS = {
       mainStatId, base, flat, pct, convRules: convs, talentPts, equippedSet,
       poh, pohDisabled: !!m.pohDisabled, lifeOnHit: Number(bases.lifeOnHit) || 0
     };
+    /* 桌面端对活内存导入的装备调强化等级：装备与已镶宝石都是 raw 池的加项，
+       所以只需用同一份 upgrade 公式求新、旧 raw 的差，再从聚合池里加/减回来。
+       原始 payload 不改；同一份 edits 重放结果确定，不会累加漂移。 */
+    const UPG_MAX = Number(E.MAX_UPGRADE) || 13;
+    const upgradeEdits = (p && p.gearUpgradeEdits && typeof p.gearUpgradeEdits === 'object')
+      ? p.gearUpgradeEdits : {};
+    const appliedUpgrades = {};
+    if (useLiveEq) {
+      for (const e of liveEq) {
+        if (!e || !e.generated) continue;
+        const key = String(e.uid || '');
+        if (!key || !Object.prototype.hasOwnProperty.call(upgradeEdits, key)) continue;
+        const want = Math.max(0, Math.min(UPG_MAX, Math.trunc(Number(upgradeEdits[key]) || 0)));
+        const g = e.generated;
+        if (g.upgradeLevel == null) {
+          warnings.push('装备「' + (e.name || key) + '」没有强化等级字段，已忽略这次调整');
+          continue;
+        }
+        const oldLv = Math.max(0, Math.trunc(Number(g.upgradeLevel) || 0));
+        if (want === oldLv) continue;
+        const before = itemRawStats({ ...g, upgradeLevel: oldLv });
+        const after = itemRawStats({ ...g, upgradeLevel: want });
+        const stats = new Set([...Object.keys(before), ...Object.keys(after)]);
+        for (const st of stats) {
+          const d = Number(after[st] || 0) - Number(before[st] || 0);
+          if (!isFinite(d) || !d) continue;
+          flat[st] = Number(flat[st] || 0) + d;
+          if (!isFinite(flat[st])) flat[st] = 0;
+        }
+        appliedUpgrades[key] = want;
+      }
+    }
     const gear = gearFromRawModel(rawModel, warnings);
 
     /* 技能等级 + 面版展示：沿用 cfgFromSave 的存档翻译（技能名 ↔ 计算器技能 id） */
@@ -898,6 +971,9 @@ const METHODS = {
       if (lv !== 10) skillLevels[id] = lv;
       skillsSeen.push({ id, level: lv, raw: a.AbilityName });
     });
+    // 存档学到的等级先留一份：符文会在下面继续加授予等级，
+    // 桌面端显示基准与读数分开记，不能把加过符文的最终值当成基线。
+    const skillLevelsBase = Object.assign({}, skillLevels);
 
     /* 符文：属性不进引擎（活池里已是最终值，是否含符文属性以池为准，不重复加），
        但符文授予的技能等级必须补进 skillLevels —— 逻辑与 runes.js applyRunes 逐字一致
@@ -972,6 +1048,7 @@ const METHODS = {
         const g = (e && e.generated) || null;
         const slotId = e.slotName || slotNameByType[Number(e.equipSlotType) || 0] || '';
         const leg = legByBase[e && e.name] || null;
+        const editedLv = appliedUpgrades[String(e.uid || '')];
         equipped.push({
           slotId, name: e.name || '', slot: slotNum[slotId] || Number(e.equipSlotType) || 0,
           legendId: leg ? leg.id : null, legendName: leg ? leg.name : '', legendText: leg ? leg.text : '',
@@ -984,7 +1061,9 @@ const METHODS = {
           modifiers: (g && Array.isArray(g.modifiers) ? g.modifiers : []).map(m => ({
             stat: Number(m && m.stat) || 0, type: Number(m && m.type) || 0, value: Number(m && m.value) || 0
           })),
-          upgradeLevel: g ? g.upgradeLevel : null, runeLevel: g ? g.runeLevel : null,
+          upgradeLevel: g ? (editedLv != null ? editedLv : g.upgradeLevel) : null,
+          baseUpgradeLevel: g ? g.upgradeLevel : null, upgradeMax: UPG_MAX,
+          runeLevel: g ? g.runeLevel : null,
           socketedGemBaseIds: (g && g.socketedGemBaseIds) || []
         });
       }
@@ -1028,6 +1107,7 @@ const METHODS = {
       element, primaryType: PRIMARY[cls.key],
       gear, gearBuild: null,
       skillLevels, runes: [], runeDisplay, equipped,
+      skillLevelsBase,
       skills: skillsSeen,
       equips: equipped,
       inventory, storage,
@@ -1035,6 +1115,7 @@ const METHODS = {
       talentList, paragon: paragonList,
       /* 活内存原始模型：供 compareGear 在换装时把旧件从池里减去、把候选件加上后重算面板。 */
       liveState: rawModel,
+      appliedUpgrades, upgradeMax: UPG_MAX,
       importInfo,
       warnings,
       note: '角色数值直接取自游戏活进程的 7 个属性池（含属性转换），不是从存档词条重算；'

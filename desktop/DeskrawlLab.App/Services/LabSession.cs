@@ -82,7 +82,7 @@ public sealed class LabSession
     public void Notify() => ConfigChanged?.Invoke();
 
     /// <summary>Extras 里属于「计算输入」的白名单（展示数据不在其列，永远不进 calc 参数）。</summary>
-    private static readonly string[] CalcExtraKeys = { "gearBuild", "gearPanel", "runes", "skillLevels", "talents" };
+    private static readonly string[] CalcExtraKeys = { "gearBuild", "gearPanel", "runes", "skillLevels", "talents", "importedRunesBase" };
 
     /// <summary>
     /// 当前构筑 → bridge 参数（null 表示「不指定」，由引擎按默认推）。
@@ -110,7 +110,7 @@ public sealed class LabSession
         var poolsFinal = Extras.TryGetValue("poolsFinal", out var pf) && pf is true;
         foreach (var key in CalcExtraKeys)
         {
-            if (poolsFinal && (key == "runes" || key == "talents")) continue;
+            if (poolsFinal && key == "talents") continue;
             if (Extras.TryGetValue(key, out var v) && v != null) p[key] = v;
         }
         return p;
@@ -173,8 +173,47 @@ public sealed class LabSession
     /// payload 是 MemoryReader 组好的快照（bases / 7 池 / 转换表 / 活内存 SaveData 同形对象）。
     /// 数值一个都不在 C# 算：面板重建在 bridge，这里只负责「调用 + 套回会话」。
     /// </summary>
-    public Task<ImportSummary?> ImportFromMemoryAsync(object memoryPayload) =>
-        ImportCoreAsync("cfgFromMemory", new Dictionary<string, object?> { ["memory"] = memoryPayload });
+    public async Task<ImportSummary?> ImportFromMemoryAsync(object memoryPayload)
+    {
+        var result = await ImportCoreAsync("cfgFromMemory", new Dictionary<string, object?> { ["memory"] = memoryPayload });
+        if (result != null)
+        {
+            // 只留原始只读快照与用户调过的强化等级；每次重算都由 bridge 从原始池重放，不在 C# 算数值。
+            Extras["importPayload"] = memoryPayload;
+            Extras["gearUpgradeEdits"] = new Dictionary<string, int>();
+        }
+        return result;
+    }
+
+    /// <summary>活内存导入后的装备强化等级：写回原始快照的派生配置，引擎重算 gear，不碰游戏内存。</summary>
+    public async Task<bool> SetImportedUpgradeAsync(string uid, int level)
+    {
+        if (string.IsNullOrEmpty(uid) || !Extras.TryGetValue("importPayload", out var payload) || payload == null) return false;
+        var edits = Extras.TryGetValue("gearUpgradeEdits", out var e) && e is Dictionary<string, int> old
+            ? new Dictionary<string, int>(old) : new Dictionary<string, int>();
+        edits[uid] = level;
+        var el = await Core.CallAsync("cfgFromMemory", new Dictionary<string, object?>
+        {
+            ["memory"] = payload,
+            ["gearUpgradeEdits"] = edits
+        });
+        if (el.ValueKind != System.Text.Json.JsonValueKind.Object) return false;
+        if (el.TryGetProperty("gear", out var gear) && gear.ValueKind == System.Text.Json.JsonValueKind.Object)
+            Extras["gearPanel"] = gear.Clone();
+        if (el.TryGetProperty("equipped", out var eq) && eq.ValueKind == System.Text.Json.JsonValueKind.Array)
+            Extras["importEquipped"] = eq.Clone();
+        if (el.TryGetProperty("liveState", out var ls) && ls.ValueKind == System.Text.Json.JsonValueKind.Object)
+            Extras["liveState"] = ls.Clone();
+        if (el.TryGetProperty("warnings", out var ws) && ws.ValueKind == System.Text.Json.JsonValueKind.Array)
+            ImportWarnings = ws.EnumerateArray().Where(x => x.ValueKind == System.Text.Json.JsonValueKind.String)
+                .Select(x => x.GetString() ?? "").ToList();
+        Extras["gearUpgradeEdits"] = edits;
+        Notify();
+        return true;
+    }
+
+    public IReadOnlyList<string> ImportWarnings { get; private set; } = Array.Empty<string>();
+    public int UpgradeMax { get; private set; } = 13;
 
     private async Task<ImportSummary?> ImportCoreAsync(string method, Dictionary<string, object?> args)
     {
@@ -187,6 +226,8 @@ public sealed class LabSession
         int Int(string name) =>
             el.TryGetProperty(name, out var v) && v.ValueKind == System.Text.Json.JsonValueKind.Number
                 ? v.GetInt32() : 0;
+        if (Int("upgradeMax") > 0) UpgradeMax = Int("upgradeMax");
+        ImportWarnings = Array.Empty<string>();
 
         var classKey = Str("classKey");
         if (!string.IsNullOrEmpty(classKey) && Meta.Classes.Any(c => c.Key == classKey)) ClassKey = classKey;
@@ -223,6 +264,12 @@ public sealed class LabSession
         // 活内存导入：符文属性已经聚合进 7 个池，再传 runes 会被引擎重复叠加 →
         // 计算态 Extras["runes"] 必须为空，展示态单独放 importRunes（RunesView 优先读它）。
         var isLiveMode = el.TryGetProperty("liveState", out var liveStateEl) && liveStateEl.ValueKind == System.Text.Json.JsonValueKind.Object;
+        if (isLiveMode && el.TryGetProperty("skillLevelsBase", out var baseSl) && baseSl.ValueKind == System.Text.Json.JsonValueKind.Object)
+        {
+            skillLevels.Clear();
+            foreach (var p in baseSl.EnumerateObject())
+                if (p.Value.ValueKind == System.Text.Json.JsonValueKind.Number) skillLevels[p.Name] = p.Value.GetInt32();
+        }
         var displayRunes = new List<RunePickDto>();
         var runeCount = runes.Count;
         if (el.TryGetProperty("runeDisplay", out var rd) && rd.ValueKind == System.Text.Json.JsonValueKind.Array)
@@ -281,12 +328,22 @@ public sealed class LabSession
             Extras["gearPanel"] = gear.Clone(); else Extras.Remove("gearPanel");
         if (isLiveMode)
         {
-            Extras.Remove("runes");   // 符文属性已在池里，计算态不得再传
-            if (displayRunes.Count > 0) Extras["importRunes"] = displayRunes; else Extras.Remove("importRunes");
+            // 池里已含「读取时那组符文」的属性；保留它作基线，计算时由 bridge 求新符文与基线的差。
+            if (displayRunes.Count > 0)
+            {
+                Extras["runes"] = displayRunes;
+                Extras["importRunes"] = displayRunes.Select(r => new RunePickDto { Id = r.Id, Level = r.Level }).ToList();
+                Extras["importedRunesBase"] = displayRunes.Select(r => new RunePickDto { Id = r.Id, Level = r.Level }).ToList();
+            }
+            else
+            {
+                Extras.Remove("runes"); Extras.Remove("importRunes"); Extras.Remove("importedRunesBase");
+            }
         }
         else
         {
             Extras.Remove("importRunes");
+            Extras.Remove("importedRunesBase");
             if (runes.Count > 0) Extras["runes"] = runes; else Extras.Remove("runes");
         }
         if (skillLevels.Count > 0) Extras["skillLevels"] = skillLevels; else Extras.Remove("skillLevels");

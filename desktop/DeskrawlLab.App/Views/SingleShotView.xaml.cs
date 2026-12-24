@@ -832,6 +832,22 @@ public partial class SingleShotView : UserControl
             ImportNote.Text = $"已从游戏读取 {sum.Hero} Lv{sum.Level} · {sum.RuneCount} 符文 · {sum.EquipCount} 件装备 · {sum.InventoryCount} 件背包 · {sum.StorageCount} 件仓库{warn}";
             var result = new ImportResultDialog(sum, _s) { Owner = Window.GetWindow(this) };
             result.ShowDialog();
+            var owner = Window.GetWindow(this);
+            var answer = MessageBox.Show(owner,
+                $"已读取 {sum.Hero} Lv{sum.Level} 的当前配置。\n\n是否将这份读取信息保存为一个配置？保存后可在「存档」下拉里随时载入。",
+                "保存读取的配置", MessageBoxButton.YesNo, MessageBoxImage.Question);
+            if (answer == MessageBoxResult.Yes)
+            {
+                var suggested = $"{sum.Hero} Lv{sum.Level} · {DateTime.Now:MM-dd HH:mm}";
+                var name = Views.NameDialog.Ask(owner, "保存读取的配置", suggested,
+                    "把当前读取到的配装保存成一份配置；同名会覆盖。之后在「存档」里载入。");
+                if (name != null)
+                {
+                    var ok = _store.Save(BuildStore.Capture(_s, name));
+                    RefreshBuildBox(name);
+                    BuildNote.Text = ok ? "已保存读取的配置：" + name : "保存失败：" + _store.LastError;
+                }
+            }
         }
         catch (Exception ex)
         {

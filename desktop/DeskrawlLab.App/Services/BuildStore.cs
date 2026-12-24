@@ -44,6 +44,17 @@ public sealed class BuildStore
         public JsonElement? Talents { get; set; }
         /// <summary>池是游戏最终值（内存导入）：载回后不得再叠 runes/talents。</summary>
         public bool PoolsFinal { get; set; }
+        // 活内存快照与导入展示：保存后仍能重开强化换算、背包/仓库等，不把原始池摊成公式装备。
+        public JsonElement? ImportPayload { get; set; }
+        public Dictionary<string, int>? GearUpgradeEdits { get; set; }
+        public JsonElement? ImportEquipped { get; set; }
+        public JsonElement? ImportInventory { get; set; }
+        public JsonElement? ImportStorage { get; set; }
+        public List<RunePickDto>? ImportRunes { get; set; }
+        public JsonElement? ImportTalents { get; set; }
+        public JsonElement? ImportParagon { get; set; }
+        public JsonElement? ImportInfo { get; set; }
+        public JsonElement? LiveState { get; set; }
 
         /// <summary>存档里没填的字段名，供界面提示「这份存档缺什么」。</summary>
         [JsonIgnore] public List<string> Missing = new();
@@ -175,6 +186,23 @@ public sealed class BuildStore
         if (s.Extras.TryGetValue("poolsFinal", out var pf) && pf is bool pfb) snap.PoolsFinal = pfb;
         if (s.Extras.TryGetValue("gearPanel", out var gp) && gp is JsonElement panel)
             snap.GearPanel = panel.Clone();
+        snap.ImportPayload = ExtraJson(s, "importPayload");
+        snap.ImportEquipped = ExtraJson(s, "importEquipped");
+        snap.ImportInventory = ExtraJson(s, "importInventory");
+        snap.ImportStorage = ExtraJson(s, "importStorage");
+        if (s.Extras.TryGetValue("importRunes", out var ir))
+        {
+            if (ir is List<RunePickDto> typedImport)
+                snap.ImportRunes = typedImport.Select(r => new RunePickDto { Id = r.Id, Level = r.Level }).ToList();
+            else if (ir is JsonElement irEl)
+                snap.ImportRunes = JsonSerializer.Deserialize<List<RunePickDto>>(irEl.GetRawText(), Opt);
+        }
+        snap.ImportTalents = ExtraJson(s, "importTalents");
+        snap.ImportParagon = ExtraJson(s, "importParagon");
+        snap.ImportInfo = ExtraJson(s, "importInfo");
+        snap.LiveState = ExtraJson(s, "liveState");
+        if (s.Extras.TryGetValue("gearUpgradeEdits", out var gu) && gu is Dictionary<string, int> up)
+            snap.GearUpgradeEdits = new Dictionary<string, int>(up);
         // 符文有两代写法：早期导入存的是 Dictionary 列表，符文页存的是 RunePickDto。两种都收，别丢数据。
         if (s.Extras.TryGetValue("runes", out var rn))
         {
@@ -230,6 +258,24 @@ public sealed class BuildStore
         if (snap.Runes is { Count: > 0 }) s.Extras["runes"] = snap.Runes;
         if (snap.SkillLevels is { Count: > 0 }) s.Extras["skillLevels"] = snap.SkillLevels;
         if (snap.Talents is JsonElement talents) s.Extras["talents"] = talents.Clone();
+        RestoreExtra(s, "importPayload", snap.ImportPayload);
+        RestoreExtra(s, "importEquipped", snap.ImportEquipped);
+        RestoreExtra(s, "importInventory", snap.ImportInventory);
+        RestoreExtra(s, "importStorage", snap.ImportStorage);
+        s.Extras.Remove("importRunes"); s.Extras.Remove("importedRunesBase");
+        if (snap.ImportRunes is { Count: > 0 })
+        {
+            var imported = snap.ImportRunes.Select(r => new RunePickDto { Id = r.Id, Level = r.Level }).ToList();
+            s.Extras["importRunes"] = imported.Select(r => new RunePickDto { Id = r.Id, Level = r.Level }).ToList();
+            s.Extras["importedRunesBase"] = imported.Select(r => new RunePickDto { Id = r.Id, Level = r.Level }).ToList();
+        }
+        RestoreExtra(s, "importTalents", snap.ImportTalents);
+        RestoreExtra(s, "importParagon", snap.ImportParagon);
+        RestoreExtra(s, "importInfo", snap.ImportInfo);
+        RestoreExtra(s, "liveState", snap.LiveState);
+        s.Extras.Remove("gearUpgradeEdits");
+        if (snap.GearUpgradeEdits is { Count: > 0 })
+            s.Extras["gearUpgradeEdits"] = new Dictionary<string, int>(snap.GearUpgradeEdits);
 
         snap.Missing = new List<string>();
         if (snap.GearBuild == null && snap.GearPanel == null) snap.Missing.Add("装备");
@@ -241,4 +287,15 @@ public sealed class BuildStore
 
     private static T DeepClone<T>(T value) =>
         JsonSerializer.Deserialize<T>(JsonSerializer.Serialize(value, Opt), Opt)!;
+
+    private static JsonElement? ExtraJson(LabSession s, string key)
+    {
+        if (!s.Extras.TryGetValue(key, out var raw) || raw == null) return null;
+        return raw is JsonElement el ? el.Clone() : JsonSerializer.SerializeToElement(raw, Opt);
+    }
+
+    private static void RestoreExtra(LabSession s, string key, JsonElement? value)
+    {
+        if (value is JsonElement el) s.Extras[key] = el.Clone(); else s.Extras.Remove(key);
+    }
 }

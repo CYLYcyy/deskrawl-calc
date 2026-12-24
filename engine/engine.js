@@ -475,6 +475,16 @@ window.Engine = (function () {
         applyRuneSkillLevels(cfg, RD);
       } catch (e) { /* 符文数据异常时跳过，不影响主引擎 */ }
     }
+    /* 活内存导入的池已包含游戏里原先那组符文的最终属性。桌面端允许改符文后，
+       bridge 用同一套 aggregate 求「新符文 − 原符文」的扁平属性差；这里在新符文已应用后补差，
+       得到 最终池 − 原符文 + 新符文。手工构筑不带此字段，路径完全不变。 */
+    if (cfg.runeStateOffset && typeof cfg.runeStateOffset === 'object') {
+      for (const k in cfg.runeStateOffset) {
+        const d = Number(cfg.runeStateOffset[k]);
+        if (!isFinite(d) || !d) continue;
+        s[k] = (Number(s[k]) || 0) + d;
+      }
+    }
 
     // 传奇特效（声明式 fx，由 applyLegendary 解释）
     // 职业限定在这里再拦一道：store/UI 已经过滤过，但外部 cfg（CLI --legendaries、手改分享码）
