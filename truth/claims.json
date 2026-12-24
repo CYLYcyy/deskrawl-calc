@@ -1595,6 +1595,26 @@
       },
       "coveredBy": "tools/check-trigger-chains.mjs",
       "l1": "computed"
+    },
+    {
+      "id": "S27",
+      "area": "传奇乘区",
+      "claim": "铁面暴君之盔「额外提高 30%，对精英和首领提高至 60%」进全伤加算池（与面板全伤、元素伤同池加算），不是独立 ×1.6 乘区",
+      "ours": "引擎尚未建模该传奇；正确建模口径是把 all += 60（对精英/首领）或 += 30（普通敌人），与面板 all=80.5 同池，element = 1 + 元素伤% + 全伤%。本条 probe 用引擎真跑两阶段雷系比值钉住这个池口径，防止按 SO 字段名 Multiplier 改回独立乘区",
+      "truth": "2026-12-25 脱装补测（Lv70 法师，头盔摘下/戴上两阶段，其余装备与面板伤害链输入不变）：同一雷系白字 33,360 → 66,818，实测比值 2.0034；引擎按 all 0→140.5（80.5 词缀 +60 特效）给雷系 2.0036（偏差 0.01%），独立乘区假设预测 2.520（雷）/2.076（火）被排除。面板佐证：摘下无「全伤害加成」行，戴上为 80.5%；CDR 24.3→43.9%、护甲 3573→4539 与头盔词缀 +19.6% CDR / +978 生命同源",
+      "grade": "实测",
+      "status": "aligned",
+      "impact": "原法师复盘把头盔按独立 ×1.6、满蓝再 ×1.5 得 ×2.4 是未经实测的手工假设，据此得到的 41,990,297↔42.7M 一致性不成立；头盔生效时 all 应为 140.5。SO EquipmentEffect_DivineHelmet3 字段名 EliteEnemyMultiplier:1.6 不能当池归属证据",
+      "site": {
+        "file": "engine/engine.js",
+        "symbol": "hitZones() 的 element 乘区（1 + 元素伤% + 全伤%）"
+      },
+      "probe": {
+        "expr": "(()=>{const mk=(all)=>({classKey:'sorcerer',gear:Object.assign({},E.BASE_GEAR,{weaponDamage:329,flat:53,speed:0.99,main:802,cc:24.3,cd:150,eleBonus:{fire:170.5,lightning:40},typeBonus:{basic:110.6,dot:158.1},vsBonus:{healthy:359.7,injured:517.8,elite:30,vulnerable:179.9},all}),element:'lightning',primaryType:'strong',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});const a=E.singleShot(mk(0),'s_storm',{states:{elite:1},critHit:0}).hz.total;const b=E.singleShot(mk(140.5),'s_storm',{states:{elite:1},critHit:0}).hz.total;return +(b/a).toFixed(4);})()",
+        "expect": 2.0036,
+        "tol": 0.001
+      },
+      "l1": "computed"
     }
   ]
 }

@@ -3,7 +3,7 @@
 > 这份文件由 `node tools/reconcile.mjs --write` 生成，**不要手改**。
 > 真相源是 `truth/claims.json`；改判定请改那个 JSON 再重跑。
 
-最后核对：2026-12-13　|　共 89 条：✅ 一致 89　⚠️ 冲突 0　❌ 缺口 0　❔ 未验证 0
+最后核对：2026-12-13　|　共 90 条：✅ 一致 90　⚠️ 冲突 0　❌ 缺口 0　❔ 未验证 0
 
 **证据等级**：官方 > 逆向 SO 直出 > 社区数据库 > 推断 > 未验证。标「推断」的数字可能对，但不要对外当结论。
 
@@ -100,6 +100,7 @@
 | S24 | 天赋 | 5 条结构型天赋已接进引擎，且各自只在真源允许的条件下成立（不是无条件加成） | engine/engine.js talentSeqMult / _structTriggers | engine.js talentSeqMult（连环劲：基础攻击每第 N 次多一个 talentSeq 乘区）+ _structTriggers（双重射击/雷霆降临/风暴导体/反攻风暴 四张候选卡，条件与数值全部读 D.TALENT_STRUCT，该块由 tools/build-talent-structure.mjs 从 truth/talent-structure.json 生成）；tools/talent-map.mjs 给每条结构型天赋一个去向（已接/等价实现/未接写缺口），check-talent-structure 守覆盖与生成块一致。 | TalentEffects 里结构型效果的真源：MonkTalent12 CastSequenceDamage（CastsRequired=3、DamageBonus=100 → 第 3 次基础攻击 +100%）；HunterTalent18 TriggerAbilityTwice（Chance=0.35、Delay=0.1，基础攻击）；MonkTalent42 StatusStackTriggerEffect（StaticElectricity 1 层、Chance=0.5、CritsOnly、SourceHitFraction=3.0、CanCrit=false）；SorcererTalent26 AbilityTriggerAbility（Chance=0.3，Ability=SorcererBasicAttack3/4 → SorcererStrongAttack3）；WarriorTalent49 HitsTakenTriggerEffect（HitInterval=5，250% 物理可暴击）。机器可读版 truth/talent-structure.json。 | 逆向SO | ✅ | ✓ | 0/2\|true\|true\|true\|true\|true\|true\|true\|true |
 | S25 | 符文 | 符文套装 WarriorSetRune5 4 件的「烈焰斩对灼烧目标 +250%」是条件乘子，已接进引擎；其余多效果档位的数值效果仍只做展示 | engine/runes.js SETS / applySetBonus(abVs) | engine.js applySetBonus 支持 b.abVs（与传奇 fx.abVs 同一聚合桶，abilityStatusMult 消费）；runes.js SETS WarriorSetRune5[4] 写 abVs { w_flame: { status:'burning', bonus:2.5 } } | RuneSetData WarriorSetRune5 Bonuses[RequiredCount=4].Effects = 5748 EquipmentEffect_AbilityTagApplyStatus（Ability 65705 烈焰斩 → Status 66328 灼烧）+ 5749 EquipmentEffect_ConditionalDamage（Condition 5 / Status 66328 / Ability 65705 / BonusDamage 2.5 / Multiplicative true） | 逆向SO | ✅ | ✓ | 3.5\|1 |
 | S26 | 传奇联动 | 战饮腰带/炼血者之履/收割者护肩三件联立触发链已贯通引擎↔桥↔桌面端，缺省按 0 计并留 warnings，不暗摊覆盖率 | engine/engine.js triggerChains | engine.js triggerChains 从数据层 fx 读概率/冷却/增益，按显式触发速率推导自动喝药与战饮 uptime；单跳(_instant)不吃平均增益，周期口径才并入 s.all；bridge.mjs buildCfg 透传 triggerRates 并从 calc 带出 triggerChains+warnings；桌面端 CalcExtraKeys 白名单含 triggerRates、CalcResultDto 含 TriggerChains、单跳页显示 warnings | ItemData LegendaryBelt3(5284)→5194 TriggerEffectsOnPotionUse、LegendaryBoots4(5301)→5199 PotionDrops(Chance=0.1,Cooldown=1)、LegendaryShoulder3(65775)→5174 TriggerKillEffectsOnHit(Chance=0.1,Cooldown=0.2)；StatusEffectData LegendaryBelt3(5842) Stat65 +35% Type0 6秒 | 逆向SO | ✅ |  |  |
+| S27 | 传奇乘区 | 铁面暴君之盔「额外提高 30%，对精英和首领提高至 60%」进全伤加算池（与面板全伤、元素伤同池加算），不是独立 ×1.6 乘区 | engine/engine.js hitZones() 的 element 乘区（1 + 元素伤% + 全伤%） | 引擎尚未建模该传奇；正确建模口径是把 all += 60（对精英/首领）或 += 30（普通敌人），与面板 all=80.5 同池，element = 1 + 元素伤% + 全伤%。本条 probe 用引擎真跑两阶段雷系比值钉住这个池口径，防止按 SO 字段名 Multiplier 改回独立乘区 | 2026-12-25 脱装补测（Lv70 法师，头盔摘下/戴上两阶段，其余装备与面板伤害链输入不变）：同一雷系白字 33,360 → 66,818，实测比值 2.0034；引擎按 all 0→140.5（80.5 词缀 +60 特效）给雷系 2.0036（偏差 0.01%），独立乘区假设预测 2.520（雷）/2.076（火）被排除。面板佐证：摘下无「全伤害加成」行，戴上为 80.5%；CDR 24.3→43.9%、护甲 3573→4539 与头盔词缀 +19.6% CDR / +978 生命同源 | 实测 | ✅ | ✓ | 2.0036 |
 
 ## 逐条说明（只列有话说得清的）
 
