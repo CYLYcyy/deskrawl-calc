@@ -3,7 +3,7 @@
 > 这份文件由 `node tools/reconcile.mjs --write` 生成，**不要手改**。
 > 真相源是 `truth/claims.json`；改判定请改那个 JSON 再重跑。
 
-最后核对：2026-12-13　|　共 91 条：✅ 一致 91　⚠️ 冲突 0　❌ 缺口 0　❔ 未验证 0
+最后核对：2026-12-13　|　共 92 条：✅ 一致 92　⚠️ 冲突 0　❌ 缺口 0　❔ 未验证 0
 
 **证据等级**：官方 > 逆向 SO 直出 > 社区数据库 > 推断 > 未验证。标「推断」的数字可能对，但不要对外当结论。
 
@@ -102,6 +102,7 @@
 | S26 | 传奇联动 | 战饮腰带/炼血者之履/收割者护肩三件联立触发链已贯通引擎↔桥↔桌面端，缺省按 0 计并留 warnings，不暗摊覆盖率 | engine/engine.js triggerChains | engine.js triggerChains 从数据层 fx 读概率/冷却/增益，按显式触发速率推导自动喝药与战饮 uptime；单跳(_instant)不吃平均增益，周期口径才并入 s.all；bridge.mjs buildCfg 透传 triggerRates 并从 calc 带出 triggerChains+warnings；桌面端 CalcExtraKeys 白名单含 triggerRates、CalcResultDto 含 TriggerChains、单跳页显示 warnings | ItemData LegendaryBelt3(5284)→5194 TriggerEffectsOnPotionUse、LegendaryBoots4(5301)→5199 PotionDrops(Chance=0.1,Cooldown=1)、LegendaryShoulder3(65775)→5174 TriggerKillEffectsOnHit(Chance=0.1,Cooldown=0.2)；StatusEffectData LegendaryBelt3(5842) Stat65 +35% Type0 6秒 | 逆向SO | ✅ |  |  |
 | S27 | 传奇乘区 | 铁面暴君之盔「额外提高 30%，对精英和首领提高至 60%」进全伤加算池（与面板全伤、元素伤同池加算），不是独立 ×1.6 乘区 | engine/engine.js hitZones() 的 element 乘区（1 + 元素伤% + 全伤%） | 引擎尚未建模该传奇；正确建模口径是把 all += 60（对精英/首领）或 += 30（普通敌人），与面板 all=80.5 同池，element = 1 + 元素伤% + 全伤%。本条 probe 用引擎真跑两阶段雷系比值钉住这个池口径，防止按 SO 字段名 Multiplier 改回独立乘区 | 2026-12-25 脱装补测（Lv70 法师，头盔摘下/戴上两阶段，其余装备与面板伤害链输入不变）：同一雷系白字 33,360 → 66,818，实测比值 2.0034；引擎按 all 0→140.5（80.5 词缀 +60 特效）给雷系 2.0036（偏差 0.01%），独立乘区假设预测 2.520（雷）/2.076（火）被排除。面板佐证：摘下无「全伤害加成」行，戴上为 80.5%；CDR 24.3→43.9%、护甲 3573→4539 与头盔词缀 +19.6% CDR / +978 生命同源 | 实测 | ✅ | ✓ | 2.0036 |
 | S28 | 技能状态 | 烈焰光环（SorcererSpecial5 → MageFlameAura）每级给 +10% 暴击几率（恒定）与 +50%+10%×(L−1) 暴击伤害（L10=+140%），持续 5 秒，两者都是 Flat 加进暴击率/暴伤 base 层，不是独立乘区 | truth/flame-aura.json levels / status.modifiers | 引擎尚未建模该周期 buff；机器定义在 truth/flame-aura.json（L1–L10 展开表 + SO 字段），由 tools/check-flame-aura.mjs 按 LeveledFloat 公式自洽并对拍 SO；单跳页未来给「光环 on」开关，不预设固定 uptime | 2026-12-25 逆向 SO：StatusEffectData MageFlameAura(66370) 的 StatModifierBehavior.Modifiers = [Stat4 CritChance Type0 Base0.1 PerLevel0, Stat5 CritDamage Type0 Base0.5 PerLevel0.1]，Duration.Base 5s；AbilityData SorcererSpecial5(65694) ApplyStatusEffectEffect→66370 Chance1.0 Stacks1、Cooldown21s、LevelRequirement40；GameConfig.MaxAbilityLevel10。LeveledFloat 公式 Base+max(0,L−1)×PerLevel（RVA 0x4A9D80）；ModifierType Flat=0、Stat 4/5=CritChance/CritDamage（docs/04 §6.1/§7.3、truth/stat-registry.json）。符文宏伟+6/金+4（同闪电风暴符文口径）、天赋烈焰守护 SorcererTalent35 每点给光环期间护甲%/魔抗% +10% | 逆向SO | ✅ |  |  |
+| S29 | 传奇乘区 | 充能指环「至多 50% 额外伤害，随法力充盈程度提升」是进全伤加算池（满蓝 all += 50，与面板全伤/头盔特效同池），不是独立 ×(1+0.5×充盈) 乘区 | truth/claims.json S29 | 引擎尚未建模该传奇；正确建模口径是把 50×法力充盈度 加进 all 加算池（与 S27 头盔同池），element = 1 + 元素伤% + 全伤%。本条 probe 用引擎真跑戴戒/摘戒两面板的火系白字比值钉住这个池口径 | 2026-12-25 充能戒四阶段补测（补测核对 §3）：P1 带戒 / P2 摘戒，两阶段只差充能戒，技能栏与蓝球（满）相同。高帧率全宽抽帧读清反复出现的固定白字：P1=56,678（t≈27.5/32/52）、P2=46,051（t≈97.5/100），比值 1.2307；引擎三假设火系白字 P1/P2 = 独立×1.5:1.461 / 加算池+50:1.180 / 无特效:0.974，只有加算池落在 ±10% 浮动内（差 4.3%），排除独立乘区（−16%）与无特效（+26%）。绝对值也吻合：P2 46,051 对引擎 s_meteor 白字 45,922（差 0.3%），P1 56,678 对预测 54,176（差 4.6%），共同乘区 K≈1，证实该白字是火系火陨石类技能而非不吃加成的固定来源 | 实测 | ✅ | ✓ | 1.1797 |
 
 ## 逐条说明（只列有话说得清的）
 

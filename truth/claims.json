@@ -1631,6 +1631,26 @@
       },
       "coveredBy": "tools/check-flame-aura.mjs",
       "l1": "computed"
+    },
+    {
+      "id": "S29",
+      "area": "传奇乘区",
+      "claim": "充能指环「至多 50% 额外伤害，随法力充盈程度提升」是进全伤加算池（满蓝 all += 50，与面板全伤/头盔特效同池），不是独立 ×(1+0.5×充盈) 乘区",
+      "ours": "引擎尚未建模该传奇；正确建模口径是把 50×法力充盈度 加进 all 加算池（与 S27 头盔同池），element = 1 + 元素伤% + 全伤%。本条 probe 用引擎真跑戴戒/摘戒两面板的火系白字比值钉住这个池口径",
+      "truth": "2026-12-25 充能戒四阶段补测（补测核对 §3）：P1 带戒 / P2 摘戒，两阶段只差充能戒，技能栏与蓝球（满）相同。高帧率全宽抽帧读清反复出现的固定白字：P1=56,678（t≈27.5/32/52）、P2=46,051（t≈97.5/100），比值 1.2307；引擎三假设火系白字 P1/P2 = 独立×1.5:1.461 / 加算池+50:1.180 / 无特效:0.974，只有加算池落在 ±10% 浮动内（差 4.3%），排除独立乘区（−16%）与无特效（+26%）。绝对值也吻合：P2 46,051 对引擎 s_meteor 白字 45,922（差 0.3%），P1 56,678 对预测 54,176（差 4.6%），共同乘区 K≈1，证实该白字是火系火陨石类技能而非不吃加成的固定来源",
+      "grade": "实测",
+      "status": "aligned",
+      "impact": "与 S27（头盔加算池）同类：SO 字段名 EliteEnemyMultiplier / DamagePerManaFraction 都不能当独立乘区证据。原法师复盘把充能戒按满蓝 ×1.5 独立乘区补乘作废；全装备综合重算改用 all += 50 加算池",
+      "site": {
+        "file": "truth/claims.json",
+        "symbol": "S29"
+      },
+      "probe": {
+        "expr": "(()=>{const mk=(d,all)=>({classKey:'sorcerer',gear:Object.assign({},E.BASE_GEAR,{weaponDamage:329,flat:53,speed:0.99,main:d.main,cc:d.cc,cd:d.cd,eleBonus:{fire:d.fire,lightning:d.light},typeBonus:{basic:110.6,dot:158.1},vsBonus:{healthy:359.7,injured:517.8,elite:30,vulnerable:179.9},all}),element:'lightning',primaryType:'strong',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});const P1={main:612,cc:36,cd:238,fire:136.4,light:196.6},P2={main:539,cc:24.3,cd:150,fire:170.5,light:40};const st={vulnerable:0,elite:1,immobilized:0,slowed:0,healthy:0,injured:0,bleeding:0,poisoned:0,burning:0,distant:0};const a=E.singleShot(mk(P1,50),'s_meteor',{states:st,critHit:0}).hz.total;const b=E.singleShot(mk(P2,0),'s_meteor',{states:st,critHit:0}).hz.total;return +(a/b).toFixed(4);})()",
+        "expect": 1.1797,
+        "tol": 0.001
+      },
+      "l1": "computed"
     }
   ]
 }
