@@ -10,8 +10,8 @@
 
 | 传奇 | 官方中文技能 | SO 能力键 | 我们的技能 id |
 | --- | --- | --- | --- |
-| 烬心束带 Cinderheart Girdle | 烈焰斩 | `WarriorHeavyAttack1` | `w_flame`（烈焰打击） |
-| 雷印手套 Thunderbrand Gloves | 神圣法球 | `MonkSpecial1` | `m_orbs`（圣光法球） |
+| 烬心束带 Cinderheart Girdle | 烈焰斩 | `WarriorHeavyAttack1` | `w_flame`（烈焰斩） |
+| 雷印手套 Thunderbrand Gloves | 神圣法球 | `MonkSpecial1` | `m_orbs`（神圣法球） |
 | 碎霜护手 Shatterfrost Gauntlets | 冰霜新星 | `SorcererSpecial1` | `s_nova`（冰霜新星） |
 
 ### 1. 烬心束带（`cinderheart`）—— 已接（走「这一次触发了什么」通道）

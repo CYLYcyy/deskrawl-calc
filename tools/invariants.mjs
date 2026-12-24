@@ -778,7 +778,7 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   const a = E.singleShot(base21(), 'h_poison', { states: {} });
   const b = E.singleShot(base21(), 'h_venom', { states: {} });
   const c = E.singleShot(base21(), 'h_trap', { states: {} });
-  ok('单跳给出持续伤害分量', !!a.dot && a.dot.total > 0, `毒液射击 dot=${Math.round(a.dot.total)} / ${a.dot.dur}s`);
+  ok('单跳给出持续伤害分量', !!a.dot && a.dot.total > 0, `毒箭 dot=${Math.round(a.dot.total)} / ${a.dot.dur}s`);
   ok('DoT 按层数线性（1/2/3 层）',
     Math.abs(b.dot.total / a.dot.total - 2) < 0.02 && Math.abs(c.dot.total / a.dot.total - 3) < 0.02,
     `${Math.round(a.dot.total)} / ${Math.round(b.dot.total)} / ${Math.round(c.dot.total)}`);
@@ -1166,10 +1166,10 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   const sc = (sk) => (E.singleShot(sorc, sk, { states: {}, critHit: 0, triggers: { storm_conduit: 1 } }).triggers || [])
     .find((x) => x.id === 'storm_conduit') || {};
   const scOn = sc('s_electro');
-  ok('风暴导体：电弧命中后追加一次闪电风暴（伤害取风暴自己的 perHit，不是本技能倍率）',
+  ok('风暴导体：电击命中后追加一次闪电风暴（伤害取风暴自己的 perHit，不是本技能倍率）',
     scOn.active === true && Math.abs(scOn.total - E.singleShot(sorc, 's_storm', { states: {}, critHit: 0 }).hz.perHit) < 1e-9,
     'total ' + scOn.total);
-  ok('风暴导体：只有电弧/烈焰闪电能触发，别的技能不吃', sc('s_nova').active === false, 'reason = ' + sc('s_nova').reason);
+  ok('风暴导体：只有电击/烈焰雷电能触发，别的技能不吃', sc('s_nova').active === false, 'reason = ' + sc('s_nova').reason);
 
   const war = mk({
     classKey: 'warrior', element: 'physical', primaryType: 'strength',

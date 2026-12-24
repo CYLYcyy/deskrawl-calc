@@ -2050,9 +2050,9 @@ window.Engine = (function () {
     if (sc && flags.storm_conduit) {
       const ok = (sc.abilities || []).indexOf(ab.id) >= 0;
       const trig = _findSkillById(sc.triggerSkill);
-      const why = '电弧/烈焰闪电命中时 ' + Math.round(sc.chance * 100) + '% 触发一次闪电风暴（' + (trig ? trig.name : sc.triggerSkill) + '，独立结算）';
+      const why = '电击/烈焰雷电命中时 ' + Math.round(sc.chance * 100) + '% 触发一次闪电风暴（' + (trig ? trig.name : sc.triggerSkill) + '，独立结算）';
       push('storm_conduit', sc.name + ' · 闪电风暴', why, trig ? trig.ele : 'lightning', ok,
-        ok ? '' : '只有电弧/烈焰闪电能触发', () => (trig ? hitZones(prep.agg, trig, prep.ctx).perHit : 0));
+        ok ? '' : '只有电击/烈焰雷电能触发', () => (trig ? hitZones(prep.agg, trig, prep.ctx).perHit : 0));
     }
     const ct = ST.counter;
     if (ct && flags.counter) {

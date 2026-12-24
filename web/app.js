@@ -4084,7 +4084,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       { id: 'w_forge', name: '火焰强力 · 熔炉', element: 'fire', primaryType: 'strong',
         skills: { basic: 'w_val', strong: 'w_flame', special1: 'w_hook', special2: 'w_molten' },
         set: ['w_eye', 4], specPins: { 60: 'forge' },
-        desc: '烈焰打击主输出，夺命钩铺易伤，熔火之力回蓝增伤；专精锁定「内焰熔炉」。' },
+        desc: '烈焰斩主输出，夺命钩爪铺易伤，熔火之力回蓝增伤；专精锁定「内焰熔炉」。' },
       { id: 'w_bleed', name: '流血旋风 · 荆棘', element: 'physical', primaryType: 'strong',
         skills: { basic: 'w_blood', strong: 'w_whirl', special1: 'w_thorn', special2: 'w_shout' },
         set: ['w_eye', 6], specPins: { 60: 'bloodlust' },
@@ -4094,8 +4094,8 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       { id: 's_lightning', name: '闪电风暴 · 静电', element: 'lightning', primaryType: 'strong',
         skills: { basic: 's_electro', strong: 's_storm', special1: 's_cloud', special2: 's_elemental' },
         set: ['s_storm', 4], specPins: { 30: 'static' },
-        desc: '电弧叠层 + 闪电风暴多段，闪电云补足命中数；专精锁定「静电充能」。' },
-      { id: 's_fire', name: '火焰陨石 · 点燃', element: 'fire', primaryType: 'strong',
+        desc: '电击叠层 + 闪电风暴多段，雷云补足命中数；专精锁定「静电充能」。' },
+      { id: 's_fire', name: '火陨石 · 点燃', element: 'fire', primaryType: 'strong',
         skills: { basic: 's_fireball', strong: 's_breath', special1: 's_meteor', special2: 's_aura' },
         set: ['s_infernal', 2], specPins: { 30: 'ignite' },
         desc: '吐息铺垫点燃，陨石爆发，光环补暴击；专精锁定「点燃」。' }
@@ -4104,21 +4104,21 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       { id: 'h_poison', name: '毒伤陷阱', element: 'poison', primaryType: 'strong',
         skills: { basic: 'h_poison', strong: 'h_venom', special1: 'h_trap', special2: 'h_flare' },
         set: ['h_venom', 2], specPins: { 60: 'injection' },
-        desc: '毒射与毒液弩矢叠毒，陷阱爆发；专精锁定「暴击注毒」。' },
+        desc: '毒射与剧毒弹叠毒，陷阱爆发；专精锁定「暴击注毒」。' },
       { id: 'h_physical', name: '物理速射 · 独行猎手', element: 'physical', primaryType: 'strong',
         skills: { basic: 'h_twin', strong: 'h_rapid', special1: 'h_steady', special2: 'h_phantom' },
         set: ['h_deadeye', 6], specPins: { 60: 'lone' },
-        desc: '双箭 + 快速射击高频输出，神射手 6 件翻倍；专精锁定「独行猎手」。' }
+        desc: '二连矢 + 急速射击高频输出，神射手 6 件翻倍；专精锁定「独行猎手」。' }
     ],
     monk: [
       { id: 'm_orbs', name: '雷电法球 · 贯劲', element: 'lightning', primaryType: 'strong',
         skills: { basic: 'm_fist', strong: 'm_judgment', special1: 'm_orbs', special2: 'm_twin' },
         set: ['m_hundred', 4], specPins: { 30: 'gathered' },
         desc: '怒拳叠攻速，裁决与法球吃闪电乘区；专精锁定「贯劲」。' },
-      { id: 'm_palms', name: '金掌物理 · 连环劲', element: 'physical', primaryType: 'strong',
+      { id: 'm_palms', name: '双金掌物理 · 连环劲', element: 'physical', primaryType: 'strong',
         skills: { basic: 'm_three', strong: 'm_palms', special1: 'm_charge', special2: 'm_twin' },
         set: ['m_hundred', 6], specPins: { 10: 'chain' },
-        desc: '三连击起手，金掌穿透，冲锋控场；专精锁定「连环劲」。' }
+        desc: '三连击起手，双金掌穿透，冲锋控场；专精锁定「连环劲」。' }
     ]
   };
 
@@ -5778,7 +5778,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     hits.forEach(h => trace.push({ t: h.title, b: h.text.slice(0, 160) + '…', k: `knowledge · ${h.doc}` }));
     return {
       html: `这个问题我还没把握直接算。可以换个问法，比如：<br>
-        · <code>烈焰打击单跳多少</code><br>
+        · <code>烈焰斩单跳多少</code><br>
         · <code>武器词条怎么选</code><br>
         · <code>静电怎么算</code><br>
         · <code>奥术之刃护胫值不值</code><br>
@@ -5819,7 +5819,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     panel.innerHTML = '';
     qs.forEach(q => {
       const b = el('button', '', q);
-      b.onclick = () => askAgent(q.replace('主攻技能', (cls.strongs[0] || {}).name || '烈焰打击'));
+      b.onclick = () => askAgent(q.replace('主攻技能', (cls.strongs[0] || {}).name || '烈焰斩'));
       panel.appendChild(b);
     });
     const log = $('#agLog');

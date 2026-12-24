@@ -54,6 +54,9 @@ for (const [so, id] of Object.entries(ABILITY_MAP)) {
   seenIds.add(id);
   const checks = [];
 
+  // 显示名也必须等于 SO 真源名（与天赋同理：玩家/手册/UI 共用一套官方名，旧意译名不该在界面出现）
+  if (s.name !== t.name) checks.push(`显示名 ${s.name} ≠ 真源 ${t.name}`);
+
   if (structural(t)) {
     // 普通施放：单段也要对拍（结构型技能最容易把强化值当每次值）
     if (t.normal.length === 1 && !(Array.isArray(s.parts) && s.parts.length)) {

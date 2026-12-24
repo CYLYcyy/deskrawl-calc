@@ -414,7 +414,7 @@
       "id": "S02",
       "area": "技能",
       "claim": "闪电风暴的元素伤与全伤同池加算，没有「元素×全伤」特例（与其它闪电技能同一口径）",
-      "ours": "hitZones 走统一元素乘区；实测 ele+100%/all+100% → 总伤 ×1.500（加算），与电弧完全一致",
+      "ours": "hitZones 走统一元素乘区；实测 ele+100%/all+100% → 总伤 ×1.500（加算），与电击完全一致",
       "truth": "逆向 docs/04 §6.2.2 元素乘区（Stat 65 全伤与 23-28 元素同池加算）",
       "grade": "推断",
       "status": "aligned",
@@ -442,7 +442,7 @@
       "probe": {
         "expr": "D.CLASSES.hunter.basics[0].pct",
         "expect": 132,
-        "note": "毒液射击：真源 131.5% 取整 132%"
+        "note": "毒箭：真源 131.5% 取整 132%"
       },
       "l1": "computed"
     },
@@ -1107,7 +1107,7 @@
         "file": "tools/ability-pct.mjs",
         "symbol": "MAP"
       },
-      "note": "43 条全部一致。闪电风暴 217.5、火焰陨石 535、半月斩 213、旋风斩 145、圣雷 370、冲锋 252 这些非整数值精确吻合，证明 AttackScaling × 100 就是面板百分比，没有隐藏系数。多段技能（连击 380+122.5、神圣裁决 508+136、震地击 107.5+174、烈焰闪电 87.5+78）我们只记主段，段数由 hits/连击另算。",
+      "note": "43 条全部一致。闪电风暴 217.5、火陨石 535、半月斩 213、旋风斩 145、神圣雷霆 370、冲锋 252 这些非整数值精确吻合，证明 AttackScaling × 100 就是面板百分比，没有隐藏系数。多段技能（连击 380+122.5、神圣裁决 508+136、震地击 107.5+174、烈焰雷电 87.5+78）我们只记主段，段数由 hits/连击另算。",
       "l1": "computed",
       "verifiedBy": "tools/ability-pct.mjs",
       "coveredBy": "verify:ability-pct（tools/ability-pct.mjs --check：44 个技能倍率与 SO 逐条比对）"
@@ -1159,7 +1159,7 @@
       "area": "技能",
       "claim": "单跳的持续伤害分量：按施加层数线性，且不并进「这一发」",
       "ours": "singleShot 额外返回 dot.total（本次施放挂上的那段 DoT 全部跳完的总量），与 hz.total 分开显示",
-      "truth": "HunterPoison 66367 每跳 1.0 倍武器伤害 / 每 2 秒一跳 / 持续 6 秒 = 单层 300%；施放层数 毒液射击 1、毒液弩矢 2、毒陷阱 3（SO ApplyStatusEffectEffect.Stacks）",
+      "truth": "HunterPoison 66367 每跳 1.0 倍武器伤害 / 每 2 秒一跳 / 持续 6 秒 = 单层 300%；施放层数 毒箭 1、剧毒弹 2、毒陷阱 3（SO ApplyStatusEffectEffect.Stacks）",
       "grade": "逆向SO",
       "status": "aligned",
       "probe": {
@@ -1167,7 +1167,7 @@
         "expect": [
           3
         ],
-        "note": "毒陷阱 3 层 / 毒液射击 1 层，比值必须 3；分量不进 hz.total（另有不变量测试守着）"
+        "note": "毒陷阱 3 层 / 毒箭 1 层，比值必须 3；分量不进 hz.total（另有不变量测试守着）"
       },
       "site": {
         "file": "engine/engine.js",
