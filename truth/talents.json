@@ -25,7 +25,7 @@
    "class": "warrior",
    "level": 0,
    "max": 6,
-   "name": "体魄",
+   "name": "活力",
    "text": "+50 最大生命/点",
    "mods": {
     "def": 1
@@ -49,7 +49,7 @@
    "class": "warrior",
    "level": 0,
    "max": 5,
-   "name": "暴击率",
+   "name": "暴击几率",
    "text": "+2% 暴击率/点",
    "mods": {
     "stat": {
@@ -89,7 +89,7 @@
    "class": "warrior",
    "level": 5,
    "max": 6,
-   "name": "劈砍之怒",
+   "name": "劈砍狂怒",
    "text": "基础攻击命中 +6% 攻速/层，10 层（按 60% 平均覆盖）",
    "mods": {
     "stat": {
@@ -103,7 +103,7 @@
    "class": "warrior",
    "level": 5,
    "max": 5,
-   "name": "坚守",
+   "name": "迎击",
    "text": "3 名敌人近身时减伤",
    "mods": {
     "def": 1
@@ -115,7 +115,7 @@
    "class": "warrior",
    "level": 5,
    "max": 5,
-   "name": "英勇打击：易伤",
+   "name": "强化英勇打击：易伤几率",
    "text": "英勇打击额外 +10% 易伤概率/点",
    "mods": {
     "flag": "val_vuln"
@@ -151,7 +151,7 @@
    "class": "warrior",
    "level": 10,
    "max": 1,
-   "name": "恶毒荆棘",
+   "name": "凶狠荆棘",
    "text": "荆棘可暴击",
    "mods": {
     "def": 1
@@ -163,7 +163,7 @@
    "class": "warrior",
    "level": 10,
    "max": 1,
-   "name": "专注技法",
+   "name": "专注武技",
    "text": "基础攻击 +100%，但基础回蓝 -50%",
    "mods": {
     "dmg": {
@@ -192,7 +192,7 @@
    "class": "warrior",
    "level": 15,
    "max": 8,
-   "name": "怒气引导",
+   "name": "怒火导引",
    "text": "开护盾回蓝",
    "mods": {
     "def": 1
@@ -216,7 +216,7 @@
    "class": "warrior",
    "level": 15,
    "max": 8,
-   "name": "英勇打击：回蓝",
+   "name": "强化英勇打击：法力获取",
    "text": "+2 回蓝/点",
    "mods": {
     "mana": {
@@ -230,7 +230,7 @@
    "class": "warrior",
    "level": 15,
    "max": 5,
-   "name": "强力攻击：减耗",
+   "name": "强化强力攻击：法力",
    "text": "-5% 强力耗蓝/点",
    "mods": {
     "mana": {
@@ -244,7 +244,7 @@
    "class": "warrior",
    "level": 20,
    "max": 6,
-   "name": "战吼冷却",
+   "name": "强化战吼：冷却",
    "text": "-5% 战吼冷却/点",
    "mods": {
     "stat": {
@@ -270,7 +270,7 @@
    "class": "warrior",
    "level": 20,
    "max": 10,
-   "name": "烈焰扩散",
+   "name": "蔓延烈焰",
    "text": "烈焰打击对周围溅射 20% 武器伤害/点（单体 Boss 无收益）",
    "mods": {
     "flag": "spread_flame"
@@ -282,7 +282,7 @@
    "class": "warrior",
    "level": 20,
    "max": 8,
-   "name": "弱点精通",
+   "name": "弱点掌握",
    "text": "对易伤目标 +10%/点",
    "mods": {
     "vs": {
@@ -296,7 +296,7 @@
    "class": "warrior",
    "level": 20,
    "max": 10,
-   "name": "新月收割",
+   "name": "弦月收割",
    "text": "半月斩 +10%/点",
    "mods": {
     "ability": {
@@ -322,7 +322,7 @@
    "class": "warrior",
    "level": 30,
    "max": 1,
-   "name": "战斗灵感",
+   "name": "战斗激励",
    "text": "战吼减少另一特殊技冷却 1 秒",
    "mods": {
     "flag": "inspiration"
@@ -334,7 +334,7 @@
    "class": "warrior",
    "level": 30,
    "max": 1,
-   "name": "怒气回流",
+   "name": "怒火回流",
    "text": "每次直接命中回 1% 法力",
    "mods": {
     "flag": "returning_fury"
@@ -360,7 +360,7 @@
    "class": "warrior",
    "level": 40,
    "max": 10,
-   "name": "出血",
+   "name": "溢血",
    "text": "流血伤害 +10%/点（1.1.11 重做）",
    "mods": {
     "dmg": {
@@ -400,7 +400,7 @@
    "class": "warrior",
    "level": 40,
    "max": 10,
-   "name": "收割者律动",
+   "name": "死神之刃",
    "text": "旋风斩速度 +10%/点",
    "mods": {
     "ability": {
@@ -414,7 +414,7 @@
    "class": "warrior",
    "level": 50,
    "max": 10,
-   "name": "怒气灌注",
+   "name": "怒火注入",
    "text": "强力攻击 +15%/点，耗蓝 +10%/点",
    "mods": {
     "dmg": {
@@ -431,7 +431,7 @@
    "class": "warrior",
    "level": 50,
    "max": 6,
-   "name": "深创",
+   "name": "深化创伤",
    "text": "流血击杀处决",
    "mods": {
     "def": 1
@@ -443,7 +443,7 @@
    "class": "warrior",
    "level": 50,
    "max": 3,
-   "name": "屠夫节奏",
+   "name": "屠夫韵律",
    "text": "撕裂猛击 +1 段/点",
    "mods": {
     "flag": "butcher"
@@ -455,7 +455,7 @@
    "class": "warrior",
    "level": 50,
    "max": 5,
-   "name": "复苏之风",
+   "name": "重整旗鼓",
    "text": "低血回复",
    "mods": {
     "def": 1
@@ -479,7 +479,7 @@
    "class": "warrior",
    "level": 60,
    "max": 1,
-   "name": "熔炉之心",
+   "name": "内焰熔炉",
    "text": "每秒耗 1% 法力，换 +75% 强力伤害、-20% 耗蓝",
    "mods": {
     "flag": "forge"
@@ -503,7 +503,7 @@
    "class": "warrior",
    "level": 60,
    "max": 1,
-   "name": "铁壁",
+   "name": "铁壁护盾",
    "text": "基础攻击获得 5% 最大生命护盾",
    "mods": {
     "def": 1
@@ -515,7 +515,7 @@
    "class": "warrior",
    "level": 60,
    "max": 1,
-   "name": "反击风暴",
+   "name": "反攻风暴",
    "text": "每受击 5 次反击一次 250% 物理伤害（结构型：受击计数触发，不是常驻增伤）",
    "mods": {
     "flag": "counter"
@@ -553,7 +553,7 @@
    "class": "sorcerer",
    "level": 0,
    "max": 8,
-   "name": "霜甲",
+   "name": "冰霜护甲",
    "text": "护甲",
    "mods": {
     "def": 1
@@ -605,7 +605,7 @@
    "class": "sorcerer",
    "level": 5,
    "max": 6,
-   "name": "法力导管",
+   "name": "法力导流",
    "text": "基础攻击 +1 回蓝/点",
    "mods": {
     "mana": {
@@ -619,7 +619,7 @@
    "class": "sorcerer",
    "level": 5,
    "max": 10,
-   "name": "冰霜精通",
+   "name": "寒霜精通",
    "text": "冰霜伤害 +7%/点",
    "mods": {
     "dmg": {
@@ -633,7 +633,7 @@
    "class": "sorcerer",
    "level": 5,
    "max": 10,
-   "name": "风暴处刑",
+   "name": "风暴处决者",
    "text": "闪电 +4%/点，对精英 +3%/点",
    "mods": {
     "dmg": {
@@ -650,7 +650,7 @@
    "class": "sorcerer",
    "level": 5,
    "max": 6,
-   "name": "法力回复",
+   "name": "法力恢复",
    "text": "+1 回蓝/点",
    "mods": {
     "mana": {
@@ -676,7 +676,7 @@
    "class": "sorcerer",
    "level": 10,
    "max": 1,
-   "name": "献祭",
+   "name": "焚烧",
    "text": "火球 15% 点燃",
    "mods": {
     "flag": "ignite_basic"
@@ -688,7 +688,7 @@
    "class": "sorcerer",
    "level": 10,
    "max": 1,
-   "name": "寒冷惩罚",
+   "name": "冰寒惩戒",
    "text": "护甲 +10%，近战者被冰缓",
    "mods": {
     "def": 1
@@ -700,7 +700,7 @@
    "class": "sorcerer",
    "level": 10,
    "max": 1,
-   "name": "雷击",
+   "name": "雷霆震慑",
    "text": "闪电风暴 15% 短眩晕",
    "mods": {
     "flag": "storm_stun"
@@ -712,7 +712,7 @@
    "class": "sorcerer",
    "level": 15,
    "max": 6,
-   "name": "吐息：暴伤",
+   "name": "强化烈焰吐息：暴击伤害",
    "text": "烈焰吐息暴伤 +20%/点",
    "mods": {
     "ability": {
@@ -727,7 +727,7 @@
    "class": "sorcerer",
    "level": 15,
    "max": 6,
-   "name": "元素之怒",
+   "name": "元素狂怒",
    "text": "火元素攻速 +15%/点",
    "mods": {
     "flag": "elemental_fury"
@@ -739,7 +739,7 @@
    "class": "sorcerer",
    "level": 15,
    "max": 6,
-   "name": "霜寒迅捷",
+   "name": "寒霜迅捷",
    "text": "冰霜技能冷却 -4%/点",
    "mods": {
     "stat": {
@@ -753,7 +753,7 @@
    "class": "sorcerer",
    "level": 15,
    "max": 8,
-   "name": "深寒",
+   "name": "严寒",
    "text": "冰缓更强",
    "mods": {
     "def": 1
@@ -765,7 +765,7 @@
    "class": "sorcerer",
    "level": 15,
    "max": 8,
-   "name": "电盾",
+   "name": "电能护盾",
    "text": "护甲 + 回蓝",
    "mods": {
     "def": 1
@@ -777,7 +777,7 @@
    "class": "sorcerer",
    "level": 20,
    "max": 8,
-   "name": "奥术蓄池",
+   "name": "奥术储能",
    "text": "法力 5%/点 计入智力",
    "mods": {
     "flag": "mana_to_int"
@@ -789,7 +789,7 @@
    "class": "sorcerer",
    "level": 20,
    "max": 8,
-   "name": "焚灭",
+   "name": "燎原之火",
    "text": "对燃烧 +12%/点",
    "mods": {
     "vs": {
@@ -803,7 +803,7 @@
    "class": "sorcerer",
    "level": 20,
    "max": 8,
-   "name": "冰陨石：减耗",
+   "name": "强化冰陨石：法力消耗",
    "text": "-4% 耗蓝/点",
    "mods": {
     "mana": {
@@ -817,7 +817,7 @@
    "class": "sorcerer",
    "level": 20,
    "max": 8,
-   "name": "寒冰碎片：伤害",
+   "name": "强化冰碎片：伤害",
    "text": "+10%/点",
    "mods": {
     "ability": {
@@ -855,7 +855,7 @@
    "class": "sorcerer",
    "level": 30,
    "max": 1,
-   "name": "急速冰冻",
+   "name": "速冻",
    "text": "冰缓 15% 概率冻结",
    "mods": {
     "flag": "freeze"
@@ -879,7 +879,7 @@
    "class": "sorcerer",
    "level": 40,
    "max": 8,
-   "name": "灾变",
+   "name": "天灾",
    "text": "陨石 +15%/点，冷却 +2%/点",
    "mods": {
     "ability": {
@@ -893,7 +893,7 @@
    "class": "sorcerer",
    "level": 40,
    "max": 8,
-   "name": "冰封蓄能",
+   "name": "冰霜蓄能",
    "text": "冰霜新星回蓝",
    "mods": {
     "flag": "nova_mana"
@@ -917,7 +917,7 @@
    "class": "sorcerer",
    "level": 40,
    "max": 5,
-   "name": "冰封复苏",
+   "name": "寒冰复苏",
    "text": "冰障回血",
    "mods": {
     "def": 1
@@ -929,7 +929,7 @@
    "class": "sorcerer",
    "level": 40,
    "max": 6,
-   "name": "电弧：回蓝",
+   "name": "强化电击：法力获取",
    "text": "+2 回蓝/点",
    "mods": {
     "mana": {
@@ -969,7 +969,7 @@
    "class": "sorcerer",
    "level": 50,
    "max": 5,
-   "name": "射线扩张",
+   "name": "冰霜光束扩展",
    "text": "射线范围",
    "mods": {
     "def": 1
@@ -981,7 +981,7 @@
    "class": "sorcerer",
    "level": 50,
    "max": 5,
-   "name": "电流转移",
+   "name": "电流传导",
    "text": "静电传播",
    "mods": {
     "def": 1
@@ -993,7 +993,7 @@
    "class": "sorcerer",
    "level": 50,
    "max": 8,
-   "name": "滞留风暴",
+   "name": "持久雷云",
    "text": "闪电云持续 +10%/点",
    "mods": {
     "ability": {
@@ -1043,7 +1043,7 @@
    "class": "sorcerer",
    "level": 60,
    "max": 1,
-   "name": "风暴导管",
+   "name": "风暴导体",
    "text": "电弧/烈焰闪电 30% 概率追加一次闪电风暴（伤害取风暴自身倍率）",
    "mods": {
     "flag": "storm_conduit"
@@ -1069,7 +1069,7 @@
    "class": "hunter",
    "level": 0,
    "max": 10,
-   "name": "攻速",
+   "name": "攻击速度",
    "text": "+3% 攻速 +0.5 伤害/点",
    "mods": {
     "stat": {
@@ -1084,7 +1084,7 @@
    "class": "hunter",
    "level": 0,
    "max": 8,
-   "name": "远程射击",
+   "name": "远射",
    "text": "对远处 +15%/点",
    "mods": {
     "vs": {
@@ -1098,7 +1098,7 @@
    "class": "hunter",
    "level": 0,
    "max": 8,
-   "name": "闪避",
+   "name": "闪避几率",
    "text": "+1.5% 闪避/点",
    "mods": {
     "def": 1
@@ -1110,7 +1110,7 @@
    "class": "hunter",
    "level": 0,
    "max": 6,
-   "name": "轻步",
+   "name": "疾行",
    "text": "移速",
    "mods": {
     "def": 1
@@ -1122,7 +1122,7 @@
    "class": "hunter",
    "level": 5,
    "max": 6,
-   "name": "稳定瞄准",
+   "name": "稳固瞄准",
    "text": "射程",
    "mods": {
     "def": 1
@@ -1162,7 +1162,7 @@
    "class": "hunter",
    "level": 5,
    "max": 8,
-   "name": "毒理",
+   "name": "毒物学识",
    "text": "对中毒 +8%/点",
    "mods": {
     "vs": {
@@ -1190,7 +1190,7 @@
    "class": "hunter",
    "level": 10,
    "max": 1,
-   "name": "高效突袭",
+   "name": "高效强攻",
    "text": "强力攻击耗蓝 -25%",
    "mods": {
     "mana": {
@@ -1204,7 +1204,7 @@
    "class": "hunter",
    "level": 10,
    "max": 1,
-   "name": "快速重置",
+   "name": "迅速重置",
    "text": "强力攻击减少陷阱冷却 2 秒",
    "mods": {
     "flag": "rapid_reset"
@@ -1216,7 +1216,7 @@
    "class": "hunter",
    "level": 10,
    "max": 1,
-   "name": "困兽",
+   "name": "困兽反击",
    "text": "低血眩晕",
    "mods": {
     "def": 1
@@ -1228,7 +1228,7 @@
    "class": "hunter",
    "level": 15,
    "max": 8,
-   "name": "物理暴行",
+   "name": "物理残暴",
    "text": "物理暴伤 +15%/点",
    "mods": {
     "flag": "physical_cd_only"
@@ -1240,7 +1240,7 @@
    "class": "hunter",
    "level": 15,
    "max": 6,
-   "name": "炸弹扩散",
+   "name": "强化奥术炸弹",
    "text": "炸弹范围",
    "mods": {
     "def": 1
@@ -1252,7 +1252,7 @@
    "class": "hunter",
    "level": 15,
    "max": 5,
-   "name": "震荡力",
+   "name": "震荡冲击",
    "text": "击退",
    "mods": {
     "def": 1
@@ -1279,7 +1279,7 @@
    "class": "hunter",
    "level": 15,
    "max": 8,
-   "name": "复苏",
+   "name": "喘息之机",
    "text": "脱战回蓝",
    "mods": {
     "mana": {
@@ -1293,7 +1293,7 @@
    "class": "hunter",
    "level": 20,
    "max": 8,
-   "name": "稳固射击强化",
+   "name": "强化稳固射击",
    "text": "每穿透 +3%/点",
    "mods": {
     "ability": {
@@ -1307,7 +1307,7 @@
    "class": "hunter",
    "level": 20,
    "max": 6,
-   "name": "强力箭雨",
+   "name": "强力齐射",
    "text": "多重击退",
    "mods": {
     "def": 1
@@ -1319,7 +1319,7 @@
    "class": "hunter",
    "level": 20,
    "max": 6,
-   "name": "毒射强化",
+   "name": "强化毒箭",
    "text": "毒射 +5% 施加概率/点",
    "mods": {
     "flag": "poison_chance"
@@ -1331,7 +1331,7 @@
    "class": "hunter",
    "level": 20,
    "max": 6,
-   "name": "迅捷陷阱",
+   "name": "快速陷阱",
    "text": "陷阱冷却 -5%/点",
    "mods": {
     "stat": {
@@ -1345,7 +1345,7 @@
    "class": "hunter",
    "level": 20,
    "max": 8,
-   "name": "生存本能",
+   "name": "求生本能",
    "text": "闪避",
    "mods": {
     "def": 1
@@ -1357,7 +1357,7 @@
    "class": "hunter",
    "level": 30,
    "max": 1,
-   "name": "双发",
+   "name": "双重射击",
    "text": "基础攻击命中后 35% 概率立刻再打一次（同倍率、独立掷骰与暴击）",
    "mods": {
     "flag": "double_tap"
@@ -1381,7 +1381,7 @@
    "class": "hunter",
    "level": 30,
    "max": 1,
-   "name": "剧毒汲取",
+   "name": "毒液汲取",
    "text": "中毒触发击中回复",
    "mods": {
     "def": 1
@@ -1407,7 +1407,7 @@
    "class": "hunter",
    "level": 40,
    "max": 6,
-   "name": "致命飞刀",
+   "name": "致命飞刀连击",
    "text": "飞刀 +4% 暴击率/点",
    "mods": {
     "ability": {
@@ -1421,7 +1421,7 @@
    "class": "hunter",
    "level": 40,
    "max": 8,
-   "name": "硬化皮肤",
+   "name": "硬化兽皮",
    "text": "暴伤减免",
    "mods": {
     "def": 1
@@ -1433,7 +1433,7 @@
    "class": "hunter",
    "level": 40,
    "max": 5,
-   "name": "迅捷照明",
+   "name": "急速照明弹",
    "text": "照明弹冷却 -6%/点",
    "mods": {
     "stat": {
@@ -1447,7 +1447,7 @@
    "class": "hunter",
    "level": 40,
    "max": 6,
-   "name": "死亡印记",
+   "name": "死亡标记",
    "text": "易伤延长",
    "mods": {
     "def": 1
@@ -1471,7 +1471,7 @@
    "class": "hunter",
    "level": 50,
    "max": 6,
-   "name": "双箭强化",
+   "name": "强化二连矢",
    "text": "双箭 +5% 伤害/点并弹射",
    "mods": {
     "ability": {
@@ -1500,7 +1500,7 @@
    "class": "hunter",
    "level": 50,
    "max": 8,
-   "name": "炫目回复",
+   "name": "炫光回能",
    "text": "照明弹回蓝 10/点",
    "mods": {
     "flag": "dazzling"
@@ -1512,7 +1512,7 @@
    "class": "hunter",
    "level": 50,
    "max": 8,
-   "name": "幻影强化",
+   "name": "强化幻影形态",
    "text": "幻影形态 +8%/点",
    "mods": {
     "flag": "phantom_plus"
@@ -1524,7 +1524,7 @@
    "class": "hunter",
    "level": 60,
    "max": 1,
-   "name": "孤猎",
+   "name": "独行猎手",
    "text": "周围 ≤1 敌人时 +80% 攻速、+120% 全伤、+150% 强力",
    "mods": {
     "flag": "lone_hunter"
@@ -1536,7 +1536,7 @@
    "class": "hunter",
    "level": 60,
    "max": 1,
-   "name": "奥术腐蚀",
+   "name": "奥术侵蚀",
    "text": "箭雨叠腐蚀，炸弹引爆 400/700%",
    "mods": {
     "flag": "corrosion"
@@ -1548,7 +1548,7 @@
    "class": "hunter",
    "level": 60,
    "max": 1,
-   "name": "致命注射",
+   "name": "暴击注毒",
    "text": "毒暴击额外 3 层",
    "mods": {
     "flag": "injection"
@@ -1560,7 +1560,7 @@
    "class": "hunter",
    "level": 60,
    "max": 1,
-   "name": "暴露陷阱",
+   "name": "破绽陷阱",
    "text": "陷阱施加易伤，陷阱暴伤 +300%",
    "mods": {
     "flag": "exposing_traps"
@@ -1572,7 +1572,7 @@
    "class": "monk",
    "level": 0,
    "max": 8,
-   "name": "闪避",
+   "name": "闪避几率",
    "text": "+1.5% 闪避/点",
    "mods": {
     "def": 1
@@ -1584,7 +1584,7 @@
    "class": "monk",
    "level": 0,
    "max": 8,
-   "name": "体魄",
+   "name": "活力",
    "text": "+75 生命/点",
    "mods": {
     "def": 1
@@ -1624,7 +1624,7 @@
    "class": "monk",
    "level": 0,
    "max": 5,
-   "name": "最大法力",
+   "name": "最大法力值",
    "text": "+6 法力/点",
    "mods": {
     "stat": {
@@ -1638,7 +1638,7 @@
    "class": "monk",
    "level": 5,
    "max": 5,
-   "name": "移速",
+   "name": "移动速度",
    "text": "移速",
    "mods": {
     "def": 1
@@ -1650,7 +1650,7 @@
    "class": "monk",
    "level": 5,
    "max": 8,
-   "name": "治疗与魔抗",
+   "name": "治疗与魔法抗性",
    "text": "治疗/魔抗",
    "mods": {
     "def": 1
@@ -1662,7 +1662,7 @@
    "class": "monk",
    "level": 5,
    "max": 6,
-   "name": "攻速",
+   "name": "攻击速度",
    "text": "+4% 攻速/点",
    "mods": {
     "stat": {
@@ -1676,7 +1676,7 @@
    "class": "monk",
    "level": 5,
    "max": 5,
-   "name": "击杀回蓝",
+   "name": "击杀恢复法力",
    "text": "+2 击杀回蓝/点",
    "mods": {
     "flag": "mana_on_kill"
@@ -1702,7 +1702,7 @@
    "class": "monk",
    "level": 10,
    "max": 1,
-   "name": "镜像步",
+   "name": "镜影步",
    "text": "闪避后 +60% 物理 4 秒",
    "mods": {
     "flag": "mirror_steps"
@@ -1714,7 +1714,7 @@
    "class": "monk",
    "level": 10,
    "max": 1,
-   "name": "链劲",
+   "name": "连环劲",
    "text": "每第 3 次基础攻击那一发 +100%（乘区，不是每次都加）",
    "mods": {
     "flag": "chain_force"
@@ -1726,7 +1726,7 @@
    "class": "monk",
    "level": 10,
    "max": 1,
-   "name": "暴露打击",
+   "name": "破绽连击",
    "text": "技能施加破绽，5 层变易伤",
    "mods": {
     "flag": "exposed_strikes"
@@ -1750,7 +1750,7 @@
    "class": "monk",
    "level": 15,
    "max": 5,
-   "name": "疾风",
+   "name": "微风之流",
    "text": "闪避回蓝",
    "mods": {
     "def": 1
@@ -1762,7 +1762,7 @@
    "class": "monk",
    "level": 15,
    "max": 8,
-   "name": "活力",
+   "name": "强劲",
    "text": "物理暴击率 +2.5%/点",
    "mods": {
     "flag": "physical_cc_only"
@@ -1800,7 +1800,7 @@
    "class": "monk",
    "level": 15,
    "max": 8,
-   "name": "闪电暴击率",
+   "name": "强化闪电技能：暴击几率",
    "text": "闪电暴击 +2.5%/点",
    "mods": {
     "flag": "lightning_cc_only"
@@ -1812,7 +1812,7 @@
    "class": "monk",
    "level": 20,
    "max": 5,
-   "name": "庇护吐纳",
+   "name": "护持之息",
    "text": "灵流减伤",
    "mods": {
     "def": 1
@@ -1836,7 +1836,7 @@
    "class": "monk",
    "level": 20,
    "max": 8,
-   "name": "重手",
+   "name": "沉重之手",
    "text": "强力攻击暴伤 +20%/点",
    "mods": {
     "flag": "strong_cd_only"
@@ -1848,7 +1848,7 @@
    "class": "monk",
    "level": 20,
    "max": 8,
-   "name": "突进伤害",
+   "name": "强化穿刺突进：伤害",
    "text": "+20%/点",
    "mods": {
     "ability": {
@@ -1862,7 +1862,7 @@
    "class": "monk",
    "level": 20,
    "max": 10,
-   "name": "法球速度",
+   "name": "强化神圣法球：速度",
    "text": "转速 +20%/点",
    "mods": {
     "ability": {
@@ -1876,7 +1876,7 @@
    "class": "monk",
    "level": 30,
    "max": 1,
-   "name": "凝聚之力",
+   "name": "贯劲",
    "text": "每 2 次特殊技蓄 1 层，强力 +80%",
    "mods": {
     "flag": "gathered_force"
@@ -1900,7 +1900,7 @@
    "class": "monk",
    "level": 30,
    "max": 1,
-   "name": "真气护体",
+   "name": "护体真气",
    "text": "每 3 秒护盾 = 500% 法力",
    "mods": {
     "def": 1
@@ -1912,7 +1912,7 @@
    "class": "monk",
    "level": 40,
    "max": 6,
-   "name": "滑流",
+   "name": "疾风尾流",
    "text": "冲锋 +5% 闪避/点",
    "mods": {
     "def": 1
@@ -1924,7 +1924,7 @@
    "class": "monk",
    "level": 40,
    "max": 6,
-   "name": "双子延时",
+   "name": "强化灵体分身：持续时间",
    "text": "双子 +5% 持续/点",
    "mods": {
     "ability": {
@@ -1938,7 +1938,7 @@
    "class": "monk",
    "level": 40,
    "max": 8,
-   "name": "共气",
+   "name": "气脉相同",
    "text": "切换真气技能回蓝",
    "mods": {
     "flag": "shared_chi"
@@ -1950,7 +1950,7 @@
    "class": "monk",
    "level": 40,
    "max": 10,
-   "name": "横扫训练",
+   "name": "横扫修行",
    "text": "AOE 伤害 +10%/点",
    "mods": {
     "dmg": {
@@ -1965,7 +1965,7 @@
    "class": "monk",
    "level": 40,
    "max": 8,
-   "name": "充能法球",
+   "name": "蓄电法球",
    "text": "法球叠静电",
    "mods": {
     "flag": "charged_orb"
@@ -1977,7 +1977,7 @@
    "class": "monk",
    "level": 50,
    "max": 6,
-   "name": "真气弹治疗",
+   "name": "强化气弹：治疗",
    "text": "治疗",
    "mods": {
     "def": 1
@@ -1989,7 +1989,7 @@
    "class": "monk",
    "level": 50,
    "max": 8,
-   "name": "金掌强化",
+   "name": "强化双金掌：伤害与法力消耗",
    "text": "金掌 +10% 伤害/点，-5% 耗蓝/点",
    "mods": {
     "ability": {
@@ -2006,7 +2006,7 @@
    "class": "monk",
    "level": 50,
    "max": 5,
-   "name": "旋风击退",
+   "name": "旋风震退",
    "text": "击退",
    "mods": {
     "def": 1
@@ -2018,7 +2018,7 @@
    "class": "monk",
    "level": 50,
    "max": 5,
-   "name": "圣雷伤害",
+   "name": "强化神圣雷霆：伤害",
    "text": "圣雷 +40%/点",
    "mods": {
     "ability": {
@@ -2032,7 +2032,7 @@
    "class": "monk",
    "level": 50,
    "max": 10,
-   "name": "乘虚而入",
+   "name": "乘隙而击",
    "text": "对眩晕 +15%/点",
    "mods": {
     "vs": {
@@ -2046,7 +2046,7 @@
    "class": "monk",
    "level": 60,
    "max": 1,
-   "name": "雷鸣",
+   "name": "雷霆降临",
    "text": "暴击时 50% 消耗 1 层静电，造成该次命中伤害 ×3 的闪电伤害（不可暴击）",
    "mods": {
     "flag": "thundering"
@@ -2058,7 +2058,7 @@
    "class": "monk",
    "level": 60,
    "max": 1,
-   "name": "无形",
+   "name": "无相",
    "text": "暴伤 += 200% 闪避率",
    "mods": {
     "flag": "formless"
@@ -2070,7 +2070,7 @@
    "class": "monk",
    "level": 60,
    "max": 1,
-   "name": "铁躯",
+   "name": "铁血体魄",
    "text": "免死一次",
    "mods": {
     "def": 1
@@ -2082,7 +2082,7 @@
    "class": "monk",
    "level": 60,
    "max": 1,
-   "name": "真气倾泻",
+   "name": "倾气",
    "text": "强力攻击耗尽法力，每点 +1% 伤害",
    "mods": {
     "flag": "chi_expenditure"
