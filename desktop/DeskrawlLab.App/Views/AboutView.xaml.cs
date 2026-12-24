@@ -83,8 +83,8 @@ public partial class AboutView : UserControl
             if (open.Count > 10)
                 LedgerList.Children.Add(new TextBlock
                 {
-                    Text = $"… 还有 {open.Count - 10} 条，见仓库根 VERIFICATION.md",
-                    Style = Res.Style("FsSmall"), Foreground = muted, Margin = new System.Windows.Thickness(0, 4, 0, 0)
+                    Text = $"… 还有 {open.Count - 10} 条；完整台账在仓库的 truth/claims.json 与 VERIFICATION.md（安装版只带引擎，不含真源）",
+                    Style = Res.Style("FsSmall"), Foreground = muted, Margin = new System.Windows.Thickness(0, 4, 0, 0), TextWrapping = System.Windows.TextWrapping.Wrap
                 });
         }
         catch (Exception ex)

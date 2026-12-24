@@ -66,18 +66,19 @@
       <RowDefinition Height="*"/>
     </Grid.RowDefinitions>
 
-    <!-- 构筑工具条：两行。第一行是「算什么」，第二行是「谁的构筑」。 -->
+    <!-- 构筑工具条：两行。用 WrapPanel 而不是固定单行：最小窗宽 1040 时内容区约 800px，
+         旧单行被裁掉右侧控件（看不到、点不到）。现在按宽度自动换行，所有控件始终可见。 -->
     <StackPanel Grid.Row="0">
     <Border Style="{StaticResource Card}" Margin="0,0,0,8" Padding="14,10">
-      <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-        <StackPanel Margin="0,0,14,0">
+      <WrapPanel VerticalAlignment="Center">
+        <StackPanel Margin="0,0,14,4">
           <TextBlock Style="{StaticResource Cap}" Text="职业"/>
           <ComboBox x:Name="ClassBox" Width="118"/>
         </StackPanel>
         <!-- 元素不给选：它由所选技能决定（火球术 = 火焰）。曾经是自由下拉，于是能选出
              「法师 + 火球术 + 物理」：装备按物理生成、这一发吃不到火系词条，数字接近腰斩，
              面板还显示「元素伤 0%」。元素是跟着这一发走的属性，不是随手拨的开关。 -->
-        <StackPanel x:Name="EleChip" Margin="0,0,14,0"
+        <StackPanel x:Name="EleChip" Margin="0,0,14,4"
                     ToolTip="元素随技能：选了火球术就是火焰。装备的元素词条按这一系计入，换技能会跟着换。">
           <TextBlock Style="{StaticResource Cap}" Text="元素（随技能）"/>
           <Border Background="{StaticResource surface-2}" BorderBrush="{StaticResource line}" BorderThickness="1"
@@ -89,52 +90,62 @@
             </StackPanel>
           </Border>
         </StackPanel>
-        <StackPanel Margin="0,0,14,0">
+        <StackPanel Margin="0,0,14,4">
           <TextBlock Style="{StaticResource Cap}" Text="对敌"/>
           <ComboBox x:Name="EnemyBox" Width="180"/>
         </StackPanel>
-        <StackPanel Margin="0,0,14,0">
+        <StackPanel Margin="0,0,14,4">
           <TextBlock Style="{StaticResource Cap}" Text="装分"/>
           <TextBox x:Name="IlvlBox" Width="76" Text="700"/>
         </StackPanel>
-        <StackPanel Margin="0,0,14,0">
+        <StackPanel Margin="0,0,14,4">
           <TextBlock Style="{StaticResource Cap}" Text="稀有度"/>
           <ComboBox x:Name="RarityBox" Width="104" SelectedIndex="3"/>
         </StackPanel>
-        <StackPanel Margin="0,0,14,0">
+        <StackPanel Margin="0,0,14,4">
           <TextBlock Style="{StaticResource Cap}" Text="战斗药水"/>
           <ComboBox x:Name="BuffCombatBox" Width="150"/>
         </StackPanel>
-        <StackPanel>
+        <StackPanel Margin="0,0,0,4">
           <TextBlock Style="{StaticResource Cap}" Text="辅助药水"/>
           <ComboBox x:Name="BuffUtilBox" Width="140"/>
         </StackPanel>
-      </StackPanel>
+      </WrapPanel>
     </Border>
 
-      <!-- 第二行：角色来源与构筑存档。单列出来是因为窗口窄的时候它是第一个被挤掉的。 -->
+      <!-- 第二行：角色来源与构筑存档。同样可换行，不靠裁切。 -->
       <Border Style="{StaticResource Card}" Margin="0,0,0,12" Padding="14,8">
-        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-          <TextBlock Style="{StaticResource Cap}" Text="角色" VerticalAlignment="Center" Margin="0,0,10,0"/>
-          <Button x:Name="ImportBtn" Style="{StaticResource Ghost}" Content="从存档导入" Click="Import_Click"/>
-          <Button x:Name="ImportMemBtn" Style="{StaticResource Ghost}" Content="从游戏读取" Margin="8,0,0,0"
+        <WrapPanel VerticalAlignment="Center">
+          <TextBlock Style="{StaticResource Cap}" Text="角色" VerticalAlignment="Center" Margin="0,0,10,4"/>
+          <Button x:Name="ImportBtn" Style="{StaticResource Ghost}" Content="从存档导入" Click="Import_Click" Margin="0,0,8,4"/>
+          <Button x:Name="ImportMemBtn" Style="{StaticResource Ghost}" Content="从游戏读取" Margin="0,0,8,4"
                   Click="ImportMemory_Click"
                   ToolTip="只读读取正在运行的 Deskrawl 内存：当前角色的基值 + 7 个属性池（游戏面板的真实来源），不是从存档词条重算"/>
-          <Button x:Name="CalibrateBtn" Style="{StaticResource Ghost}" Content="对拍卡" Margin="8,0,0,0"
+          <Button x:Name="CalibrateBtn" Style="{StaticResource Ghost}" Content="对拍卡" Margin="0,0,8,4"
                   ToolTip="用存档里的真实角色，在「状态全关」的干净条件下算这一发，给出飘字该落在的区间"
                   Click="Calibrate_Click"/>
-          <TextBlock x:Name="ImportNote" Style="{StaticResource MutedText}" Margin="10,0,0,0"
-                     VerticalAlignment="Center" Text="未导入 · 用合成怪"/>
-          <Border Width="1" Background="{StaticResource line}" Margin="16,2,16,2"/>
-          <TextBlock Style="{StaticResource Cap}" Text="构筑" VerticalAlignment="Center" Margin="0,0,10,0"/>
-          <Button x:Name="SaveBuildBtn" Style="{StaticResource Ghost}" Content="保存" Click="SaveBuild_Click"/>
-          <ComboBox x:Name="BuildBox" Width="170" Margin="8,0,0,0"/>
-          <Button x:Name="LoadBuildBtn" Style="{StaticResource Ghost}" Content="载入" Margin="8,0,0,0" Click="LoadBuild_Click"/>
-          <Button x:Name="DelBuildBtn" Style="{StaticResource Danger}" Content="删除" Margin="8,0,0,0" Click="DelBuild_Click"
+          <TextBlock x:Name="ImportNote" Style="{StaticResource MutedText}" Margin="6,0,10,4"
+                     VerticalAlignment="Center" Text="未导入 · 用合成怪" TextWrapping="Wrap" MaxWidth="420"/>
+          <Border Width="1" Background="{StaticResource line}" Margin="6,2,10,6"/>
+          <TextBlock Style="{StaticResource Cap}" Text="构筑" VerticalAlignment="Center" Margin="0,0,10,4"/>
+          <Button x:Name="SaveBuildBtn" Style="{StaticResource Ghost}" Content="保存" Click="SaveBuild_Click" Margin="0,0,6,4"/>
+          <ComboBox x:Name="BuildBox" Width="170" Margin="0,0,8,4"/>
+          <Button x:Name="LoadBuildBtn" Style="{StaticResource Ghost}" Content="载入" Margin="0,0,8,4" Click="LoadBuild_Click"/>
+          <Button x:Name="DelBuildBtn" Style="{StaticResource Danger}" Content="删除" Margin="0,0,8,4" Click="DelBuild_Click"
                   ToolTip="删除当前构筑（会先问一次）"/>
-          <TextBlock x:Name="BuildNote" Style="{StaticResource MutedText}" Margin="10,0,0,0"
+          <TextBlock x:Name="BuildNote" Style="{StaticResource MutedText}" Margin="4,0,0,4"
                      VerticalAlignment="Center" Text=""/>
-        </StackPanel>
+        </WrapPanel>
+      </Border>
+
+      <!-- 非阻塞提示条：导入失败 / 职业切换等就地说明，不再用系统 MessageBox 打断输入。 -->
+      <Border x:Name="NoticeBar" Visibility="Collapsed" Margin="0,0,0,10" Padding="12,8"
+              Background="{StaticResource surface-2}" BorderBrush="{StaticResource warn}" BorderThickness="3,1,1,1" CornerRadius="6">
+        <DockPanel LastChildFill="True">
+          <Button x:Name="NoticeCloseBtn" DockPanel.Dock="Right" Style="{StaticResource Ghost}"
+                  Content="知道了" Click="NoticeClose_Click" Margin="10,0,0,0" VerticalAlignment="Top"/>
+          <TextBlock x:Name="NoticeText" Style="{StaticResource FsSmall}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
       </Border>
     </StackPanel>
 
@@ -239,6 +250,7 @@
                 <TextBlock x:Name="Badge" Text="上限参照" Style="{StaticResource FsCaption}" Foreground="{StaticResource warn}"
                            VerticalAlignment="Center" Margin="0,0,10,0"/>
                 <TextBlock x:Name="SkillName" Style="{StaticResource MutedText}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="UpdatedText" Style="{StaticResource MutedText}" VerticalAlignment="Center" Margin="12,0,0,0"/>
               </StackPanel>
               <StackPanel Orientation="Horizontal" Margin="0,6,0,0">
                 <TextBlock x:Name="BigNumber" Text="—" Style="{StaticResource FsDisplay}" FontWeight="Normal"

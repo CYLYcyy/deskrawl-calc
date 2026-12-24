@@ -38,6 +38,17 @@ public sealed class LabSession
     /// </summary>
     public Dictionary<string, object?> Extras { get; } = new();
 
+    /// <summary>当前这份构筑从哪来（常驻条显示用）：合成怪默认 / 游戏内存 / 存档导入 / 某份构筑。</summary>
+    public string BuildSource { get; private set; } = "合成怪（默认）";
+    public event System.Action? SourceChanged;
+
+    public void SetBuildSource(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text) || text == BuildSource) return;
+        BuildSource = text;
+        SourceChanged?.Invoke();
+    }
+
     public void SetExtra(string key, object? value)
     {
         if (value == null) Extras.Remove(key); else Extras[key] = value;
@@ -264,8 +275,12 @@ public sealed class LabSession
             if (info2.TryGetProperty("time", out var tv) && tv.ValueKind == System.Text.Json.JsonValueKind.String) snapTime = tv.GetString() ?? "";
         }
 
+        var hero = Str("hero");
+        var level = Int("level");
+        SetBuildSource((hero.Length > 0 ? hero : "角色") + (level > 0 ? " Lv" + level : "") +
+                       (method == "cfgFromMemory" ? " · 游戏内存" : " · 存档导入"));
         Notify();
-        return new ImportSummary(ClassKey, Str("hero"), Int("level"), Element,
+        return new ImportSummary(ClassKey, hero, level, Element,
             runeCount, skillLevels.Count, equips, warnings, invCount, stoCount, mode, snapTime);
     }
 }

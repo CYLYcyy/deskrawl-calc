@@ -88,6 +88,7 @@ public partial class SingleShotView : UserControl
         if (BuildBox.SelectedItem is not string name) return;
         var snap = _builds.FirstOrDefault(b => b.Name == name);
         if (snap == null) { BuildNote.Text = "存档不见了"; RefreshBuildBox(); return; }
+        _s.SetBuildSource($"构筑「{name}」");
         BuildStore.Apply(snap, _s);
         await SyncFromSessionAsync();
         var miss = snap.Missing.Count > 0 ? $" · 缺 {string.Join("、", snap.Missing)}" : "";
@@ -274,6 +275,7 @@ public partial class SingleShotView : UserControl
                 _s.PrimaryType = c.PrimaryType;
                 UpdateElementChip();
                 await LoadSkillsAsync();
+                ShowNotice($"已切换到「{c.Name}」：技能列表已刷新，元素跟着所选技能走，当前这一发按新职业重新计算。");
             }
         };
         EnemyBox.SelectionChanged += (_, _) =>
@@ -418,6 +420,19 @@ public partial class SingleShotView : UserControl
         Recalc();
     }
 
+    /// <summary>非阻塞提示：就地显示在工具条下方，可手动关掉；替代打断输入的 MessageBox。</summary>
+    private void ShowNotice(string text)
+    {
+        NoticeText.Text = text;
+        NoticeBar.Visibility = Visibility.Visible;
+    }
+
+    private void NoticeClose_Click(object sender, RoutedEventArgs e)
+    {
+        NoticeBar.Visibility = Visibility.Collapsed;
+        NoticeText.Text = "";
+    }
+
     private async void Recalc()
     {
         if (_skillId.Length == 0) { RenderEmpty(); return; }
@@ -428,12 +443,14 @@ public partial class SingleShotView : UserControl
             var r = await _s.CalcAsync(_skillId);
             if (my != _seq) return;            // 有更新的请求在飞，丢掉旧结果
             Render(r);
+            UpdatedText.Text = "更新于 " + DateTime.Now.ToString("HH:mm:ss");
             await LoadStateCostsAsync(my);     // 一次 RPC 拿全表，绝不在这里自己相除
         }
         catch (Exception ex)
         {
             if (my != _seq) return;
             BigNumber.Text = "—";
+            UpdatedText.Text = "";
             ConfText.Text = "计算失败：" + ex.Message;
             ClearCostBadges("这一项算不出：" + ex.Message);
         }
@@ -466,6 +483,7 @@ public partial class SingleShotView : UserControl
         BigNumber.Text = "—";
         BigUnit.Text = "这一发";
         SkillName.Text = "";
+        UpdatedText.Text = "";
         Badge.Text = "未选技能";   // 空态不能挂「上限参照」：那是对某个数的声明，这里没有数
         Badge.Foreground = Res.Brush("warn");
         ConfText.Text = _skills.Count == 0
@@ -795,8 +813,8 @@ public partial class SingleShotView : UserControl
             try { snap = MemoryReader.Read(); }
             catch (Exception ex)
             {
-                ImportNote.Text = "读取失败：" + ex.Message;
-                MessageBox.Show(Window.GetWindow(this)!, ex.Message, "读取游戏内存失败", MessageBoxButton.OK, MessageBoxImage.Warning);
+                ImportNote.Text = "读取失败";
+                ShowNotice("读取游戏内存失败：" + ex.Message);
                 return;
             }
 
@@ -817,8 +835,8 @@ public partial class SingleShotView : UserControl
         }
         catch (Exception ex)
         {
-            ImportNote.Text = "读取失败：" + ex.Message;
-            MessageBox.Show(Window.GetWindow(this)!, ex.Message, "读取游戏内存失败", MessageBoxButton.OK, MessageBoxImage.Warning);
+            ImportNote.Text = "读取失败";
+            ShowNotice("读取游戏内存失败：" + ex.Message);
         }
         finally
         {
@@ -871,14 +889,13 @@ public partial class SingleShotView : UserControl
             var warn = sum.Warnings.Count > 0 ? $" · {sum.Warnings.Count} 条提醒" : "";
             ImportNote.Text = $"已导入 {sum.Hero} Lv{sum.Level} · {sum.RuneCount} 符文 · {sum.EquipCount} 件装备{warn}";
             if (sum.Warnings.Count > 0)
-                MessageBox.Show(Window.GetWindow(this)!, string.Join("\n", sum.Warnings),
-                    "导入完成，但有几处没进计算", MessageBoxButton.OK, MessageBoxImage.Information);
+                ShowNotice("导入完成，但有几处没进计算：\n" + string.Join("\n", sum.Warnings));
         }
         catch (Exception ex)
         {
             ImportBtn.IsEnabled = true;
             ImportNote.Text = "导入失败";
-            MessageBox.Show(Window.GetWindow(this)!, ex.Message, "读存档失败", MessageBoxButton.OK, MessageBoxImage.Warning);
+            ShowNotice("读存档失败：" + ex.Message);
         }
     }
 
@@ -925,7 +942,7 @@ public partial class SingleShotView : UserControl
         catch (Exception ex)
         {
             ImportNote.Text = "对拍失败";
-            MessageBox.Show(Window.GetWindow(this)!, ex.Message, "生成对拍卡失败", MessageBoxButton.OK, MessageBoxImage.Warning);
+            ShowNotice("生成对拍卡失败：" + ex.Message);
         }
         finally
         {
