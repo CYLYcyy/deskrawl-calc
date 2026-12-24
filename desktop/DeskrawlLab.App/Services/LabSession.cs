@@ -239,6 +239,11 @@ public sealed class LabSession
         if (runes.Count > 0) Extras["runes"] = runes; else Extras.Remove("runes");
         if (skillLevels.Count > 0) Extras["skillLevels"] = skillLevels; else Extras.Remove("skillLevels");
 
+        // 内存导入：7 个属性池是游戏最终值（装备/符文/天赋/巅峰都已在池里）。
+        // 后续每次 calc 都会把 Extras 透传给 bridge——打上 poolsFinal 让 buildCfg 不再叠 runes/talents，
+        // 否则符文属性、天赋会被算第二遍（存档导入没有这个标记：它的面板不含符文，必须叠）。
+        if (method == "cfgFromMemory") Extras["poolsFinal"] = true; else Extras.Remove("poolsFinal");
+
         var mode = ""; var snapTime = "";
         if (el.TryGetProperty("importInfo", out var info2) && info2.ValueKind == System.Text.Json.JsonValueKind.Object)
         {

@@ -195,6 +195,10 @@ function buildCfg(p) {
   const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
   const element = (D.ELEMENTS && D.ELEMENTS[o.element]) ? o.element : DEFAULT_ELEMENT[classKey];
   const primaryType = o.primaryType || PRIMARY[classKey];
+  /* 内存导入的 7 个属性池是游戏最终值（已含装备/符文/天赋/巅峰/转化）。
+     桌面端在 cfgFromMemory 后给会话打 poolsFinal 标记——之后每次 calc 都带着它：
+     runes/talents 只用于界面展示，绝不能再叠进引擎，否则符文属性与天赋会被算两遍。 */
+  const poolsFinal = o.poolsFinal === true;
   const ilvl = Math.max(1, Math.min(1000, Number(o.ilvl) || 700));
   /* 装备来源：客户端带着自己编辑过的 gearBuild 就用它（装备页就是从这里落地的），
      没有就按「装分 + 稀有度」生成一套传奇怪，保证任何调用方都能算。 */
@@ -237,8 +241,8 @@ function buildCfg(p) {
     gear: Object.assign({}, E.BASE_GEAR, panel || {}),
     gearBuild: built.gearBuild,
     gems: Object.keys(gems).length ? gems : null,
-    skills: o.skills || {}, talents: o.talents || {}, skillLevels: o.skillLevels || {},
-    runes: o.runes || {},
+    skills: o.skills || {}, talents: poolsFinal ? {} : (o.talents || {}), skillLevels: o.skillLevels || {},
+    runes: poolsFinal ? [] : (o.runes || {}),
     setId: null, setCount: 0,
     legendaries,
     minionId: null, minionLevel: 10, minionReins: false, minionGear: 'none',
@@ -254,7 +258,7 @@ function buildCfg(p) {
     gcd: 0.45,
     buffs: { combat: (o.buffs && o.buffs.combat) || '', util: (o.buffs && o.buffs.util) || '' }
   };
-  if (o.autoTalents) {
+  if (o.autoTalents && !poolsFinal) {
     try {
       cfg.talents = E.autoTalents(cfg, 70) || {};
     } catch (e) { cfg.talents = {}; }
@@ -812,7 +816,10 @@ const METHODS = {
     const applyOneRune = (name, lvl) => {
       if (!name) return;
       const r = runeById[name];
-      runeDisplay.push({ id: name, level: lvl });
+      /* 名字归一：读活内存来的可能是符文 id，也可能只是物品名（_itemNames 的字符串）。
+         RunesView 只按 RUNES 的 id 认槽位；runeById 已按 id 和 name 双查，能对上就落 canonical id，
+         对不上保留原串不猜（真源认不出就让它显空，不伪造）。 */
+      runeDisplay.push({ id: (r && r.id) || name, level: lvl });
       if (!r) return;
       for (const a of (r.ability || [])) {
         if (!a || !a.id) continue;
