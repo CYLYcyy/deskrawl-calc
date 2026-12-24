@@ -17,6 +17,14 @@ public sealed class TalentTierDto
     public List<TalentNodeDto> Nodes { get; set; } = new();
 }
 
+/// <summary>活内存导入的一条天赋（只读展示）：SO 名 / 中文名 / 已投点数。</summary>
+public sealed class TalentImportDto
+{
+    public string Name { get; set; } = "";
+    public string Label { get; set; } = "";
+    public int Points { get; set; }
+}
+
 /// <summary>一个天赋节点。</summary>
 public sealed class TalentNodeDto
 {

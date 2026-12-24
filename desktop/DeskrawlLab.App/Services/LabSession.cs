@@ -92,13 +92,20 @@ public sealed class LabSession
         return p;
     }
 
-    public async Task<CalcResultDto> CalcAsync(string skillId)
+    /// <summary>技能相关的调用统一入口：单跳、全技能、装备对拍都必须带同一套技能上下文。</summary>
+    public Dictionary<string, object?> ToSkillParams(string skillId)
     {
         var p = ToParams();
         p["skillId"] = skillId;
         if (CastIndex > 1) p["castIndex"] = CastIndex;
         if (PartCrit.TryGetValue(skillId, out var pc) && pc != null && pc.Length > 0)
             p["critParts"] = pc.Select(v => (object)v).ToArray();
+        return p;
+    }
+
+    public async Task<CalcResultDto> CalcAsync(string skillId)
+    {
+        var p = ToSkillParams(skillId);
         var el = await Core.CallAsync("calc", p);
         return Json.To<CalcResultDto>(el) ?? new CalcResultDto();
     }
@@ -189,20 +196,20 @@ public sealed class LabSession
         if (el.TryGetProperty("equipped", out var eq) && eq.ValueKind == System.Text.Json.JsonValueKind.Array)
             equips = eq.GetArrayLength();
 
-        // 内存导入时 runes 恒为空数组（符文属性已经在活池里，再传会双计），
-        // 展示用的符文从 runeDisplay 取；RunesView 读 Extras["runes"]，所以用 runeDisplay 填给界面
-        //（桥的 cfgFromMemory 忽略参数 runes，不会双计）。
+        // 活内存导入：符文属性已经聚合进 7 个池，再传 runes 会被引擎重复叠加 →
+        // 计算态 Extras["runes"] 必须为空，展示态单独放 importRunes（RunesView 优先读它）。
+        var isLiveMode = el.TryGetProperty("liveState", out var liveStateEl) && liveStateEl.ValueKind == System.Text.Json.JsonValueKind.Object;
+        var displayRunes = new List<RunePickDto>();
         var runeCount = runes.Count;
         if (el.TryGetProperty("runeDisplay", out var rd) && rd.ValueKind == System.Text.Json.JsonValueKind.Array)
         {
-            if (runes.Count == 0)
-                foreach (var r in rd.EnumerateArray())
-                {
-                    var id = r.TryGetProperty("id", out var i) ? i.GetString() : null;
-                    if (string.IsNullOrEmpty(id)) continue;
-                    var lv = r.TryGetProperty("level", out var l) && l.ValueKind == System.Text.Json.JsonValueKind.Number ? l.GetInt32() : 1;
-                    runes.Add(new RunePickDto { Id = id, Level = Math.Clamp(lv, 1, 6) });
-                }
+            foreach (var r in rd.EnumerateArray())
+            {
+                var id = r.TryGetProperty("id", out var i) ? i.GetString() : null;
+                if (string.IsNullOrEmpty(id)) continue;
+                var lv = r.TryGetProperty("level", out var l) && l.ValueKind == System.Text.Json.JsonValueKind.Number ? l.GetInt32() : 1;
+                displayRunes.Add(new RunePickDto { Id = id, Level = Math.Clamp(lv, 1, 6) });
+            }
             runeCount = rd.GetArrayLength();
         }
 
@@ -216,19 +223,31 @@ public sealed class LabSession
         { stoCount = stoEl.GetArrayLength(); Extras["importStorage"] = stoEl.Clone(); } else Extras.Remove("importStorage");
         if (el.TryGetProperty("importInfo", out var infoEl) && infoEl.ValueKind == System.Text.Json.JsonValueKind.Object)
             Extras["importInfo"] = infoEl.Clone(); else Extras.Remove("importInfo");
+        var talentMap = new Dictionary<string, int>();
+        var liveTalentList = System.Text.Json.JsonDocument.Parse("[]").RootElement.Clone();
         if (el.TryGetProperty("talentList", out var tlEl) && tlEl.ValueKind == System.Text.Json.JsonValueKind.Array && tlEl.GetArrayLength() > 0)
         {
-            // 天赋页读 Extras["talents"]（name -> points）；cfgFromMemory 分支忽略参数 talents。
-            var map = new Dictionary<string, int>();
+            liveTalentList = tlEl.Clone();
             foreach (var t in tlEl.EnumerateArray())
             {
                 var name = t.TryGetProperty("name", out var n) ? n.GetString() : null;
                 var pts = t.TryGetProperty("points", out var p) && p.ValueKind == System.Text.Json.JsonValueKind.Number ? p.GetInt32() : 0;
-                if (!string.IsNullOrEmpty(name) && pts > 0) map[name!] = pts;
+                if (!string.IsNullOrEmpty(name) && pts > 0) talentMap[name!] = pts;
             }
-            if (map.Count > 0) Extras["talents"] = map; else Extras.Remove("talents");
         }
-        else if (!Extras.ContainsKey("talents")) Extras.Remove("talents");
+        if (isLiveMode)
+        {
+            // 活内存天赋只作展示（SO 名 + 中文名 + 点数）：数值已在池里，绝不写进计算态 Extras["talents"]。
+            Extras["importTalents"] = liveTalentList;
+            Extras.Remove("talents");
+            Extras["liveState"] = liveStateEl.Clone();
+        }
+        else
+        {
+            Extras.Remove("importTalents");
+            Extras.Remove("liveState");
+            if (talentMap.Count > 0) Extras["talents"] = talentMap; else if (!Extras.ContainsKey("talents")) Extras.Remove("talents");
+        }
         if (el.TryGetProperty("paragon", out var pgEl) && pgEl.ValueKind == System.Text.Json.JsonValueKind.Array)
             Extras["importParagon"] = pgEl.Clone(); else Extras.Remove("importParagon");
 
@@ -236,7 +255,16 @@ public sealed class LabSession
         Extras.Remove("gearBuild");
         if (el.TryGetProperty("gear", out var gear) && gear.ValueKind == System.Text.Json.JsonValueKind.Object)
             Extras["gearPanel"] = gear.Clone(); else Extras.Remove("gearPanel");
-        if (runes.Count > 0) Extras["runes"] = runes; else Extras.Remove("runes");
+        if (isLiveMode)
+        {
+            Extras.Remove("runes");   // 符文属性已在池里，计算态不得再传
+            if (displayRunes.Count > 0) Extras["importRunes"] = displayRunes; else Extras.Remove("importRunes");
+        }
+        else
+        {
+            Extras.Remove("importRunes");
+            if (runes.Count > 0) Extras["runes"] = runes; else Extras.Remove("runes");
+        }
         if (skillLevels.Count > 0) Extras["skillLevels"] = skillLevels; else Extras.Remove("skillLevels");
 
         var mode = ""; var snapTime = "";

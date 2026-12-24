@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
@@ -55,6 +56,11 @@ public partial class GearView : UserControl
 
     private bool _loaded;
     private bool _ready;
+    private bool _liveMode;
+    private int _loadSeq;
+    private bool _reloadQueued;
+    private int _liveSeq;
+    private List<LiveRowVm> _liveRows = new();
     private bool _applying;       // 本次 ConfigChanged 是自己触发的，别自己刷新自己
     private bool _suppressDetail; // 程序在填下拉/列表，别把事件当成用户操作
     private bool _syncing;
@@ -102,57 +108,323 @@ public partial class GearView : UserControl
 
     // ── 启动 ────────────────────────────────────────────────────────────────
 
+    private bool IsLiveMode() =>
+        _s.Extras.ContainsKey("liveState") || _s.Extras.ContainsKey("gearPanel");
+
     private async Task LoadAsync()
     {
+        var my = ++_loadSeq;
+        var live = IsLiveMode();
+        _ready = false;
+        _liveMode = live;
+        _build = null;
+        ++_seq;       // 作废在途的面板/贡献计算
+        ++_issueSeq;  // 作废在途的传奇缺词条结果
+        ++_liveSeq;   // 作废在途的装备明细
+        if (live)
+        {
+            await LoadLiveAsync(my);
+            return;
+        }
         try
         {
-            _plan = Json.To<GearPlanDto>(await _s.Core.CallAsync("gearPlan"));
+            FormTop.Visibility = Visibility.Visible;
+            FormMain.Visibility = Visibility.Visible;
+            FormBottom.Visibility = Visibility.Visible;
+            LiveLayer.Visibility = Visibility.Collapsed;
+            var planEl = await _s.Core.CallAsync("gearPlan");
+            if (my != _loadSeq) return;
+            _plan = Json.To<GearPlanDto>(planEl);
             if (_plan == null || _plan.Slots.Count == 0)
                 throw new InvalidOperationException("gearPlan 没返回部位表");
 
-            await LoadLegendsAsync();
+            await LoadLegendsAsync(my);
+            if (my != _loadSeq) return;
 
-            _build = ReadBuild();
-            if (!LooksUsable(_build))
-                _build = await FetchDefaultAsync(null);
+            var build = ReadBuild();
+            if (!LooksUsable(build))
+            {
+                build = await FetchDefaultAsync(null);
+                if (my != _loadSeq) return;
+            }
+            _build = build;
 
             _build!.ClassKey ??= _s.ClassKey;
             _build.Element ??= _s.Element;
             if (string.IsNullOrEmpty(_selectedKey))
                 _selectedKey = _build.Slots.FirstOrDefault()?.Key ?? "";
 
-            await EnsureSkillAsync();
-            _ready = true;
+            await EnsureSkillAsync(my);
+            if (my != _loadSeq) return;
             PushToSession();
             RefreshHeader();
             await RefreshIssuesAsync();
+            if (my != _loadSeq) return;
             RefreshRows();
             ShowDetail(_selectedKey);
+            _ready = true;
             Recalc();
         }
         catch (Exception ex)
         {
+            if (my != _loadSeq) return;
+            _ready = false;
             HeadLine.Text = "这套装备没读出来";
             HeadSub.Text = ex.Message;
             HeadSub.Foreground = Res.Brush("warn");
         }
     }
 
+    // ── 活内存实读配装（只读展示；配置已由导入直接应用，这里不再写 gearBuild） ──
+
+    // Extras 里同一个量可能是 JsonElement（桥返回原样）或 Dictionary/List（会话解析后）；
+    // 展示计数必须两种都认，否则活内存导入后符文/技能等级会显示成 0。
+    private int CountExtra(string key)
+    {
+        if (!_s.Extras.TryGetValue(key, out var raw) || raw == null) return 0;
+        if (raw is JsonElement el)
+        {
+            if (el.ValueKind == JsonValueKind.Array) return el.GetArrayLength();
+            if (el.ValueKind == JsonValueKind.Object) return el.EnumerateObject().Count();
+            return 0;
+        }
+        if (raw is System.Collections.IDictionary d) return d.Count;
+        if (raw is System.Collections.ICollection c) return c.Count;
+        if (raw is System.Collections.IEnumerable e)
+        {
+            var n = 0; foreach (var _ in e) n++; return n;
+        }
+        return 0;
+    }
+
+    private static string SlotCn(string slotId) => slotId switch
+    {
+        "Weapon" => "武器", "Helm" => "头盔", "Chest" => "胸甲", "Pants" => "腿甲",
+        "Boots" => "靴子", "Belt" => "腰带", "Ring" or "Ring1" or "Ring2" => "戒指",
+        "Necklace" => "项链", "Gloves" => "手套", "Shoulder" => "护肩",
+        "Back" or "Cloak" => "披风", "Minion" => "随从", _ => slotId
+    };
+
+    private static string RarityCn(string en, int? id)
+    {
+        var s = (en ?? "").ToLowerInvariant();
+        if (s.Contains("divine")) return "神圣";
+        if (s.Contains("legendary")) return "传奇";
+        if (s.Contains("rare")) return "稀有";
+        if (s.Contains("uncommon")) return "优秀";
+        if (s.Contains("common")) return "普通";
+        return (id ?? 0) switch { 4 => "神圣", 3 => "传奇", 2 => "稀有", 1 => "优秀", _ => "普通" };
+    }
+
+    private static string S(JsonElement el, string key)
+    {
+        if (el.ValueKind != JsonValueKind.Object) return "";
+        if (!el.TryGetProperty(key, out var v)) return "";
+        return v.ValueKind switch
+        {
+            JsonValueKind.String => v.GetString() ?? "",
+            JsonValueKind.Number => v.GetRawText(),
+            JsonValueKind.True => "true",
+            JsonValueKind.False => "false",
+            _ => ""
+        };
+    }
+
+    private static int I(JsonElement el, string key)
+    {
+        if (el.ValueKind != JsonValueKind.Object || !el.TryGetProperty(key, out var v)) return 0;
+        if (v.ValueKind == JsonValueKind.Number && v.TryGetInt32(out var i)) return i;
+        return int.TryParse(S(el, key), out var n) ? n : 0;
+    }
+
+    private JsonElement GetArrayExtra(string key)
+    {
+        if (_s.Extras.TryGetValue(key, out var raw) && raw is JsonElement el && el.ValueKind == JsonValueKind.Array)
+            return el;
+        if (raw is string s && !string.IsNullOrEmpty(s))
+        {
+            try { using var d = JsonDocument.Parse(s); return d.RootElement.Clone(); } catch { }
+        }
+        return default;
+    }
+
+    private async Task LoadLiveAsync(int my)
+    {
+        try
+        {
+            if (my != _loadSeq) return;
+            FormTop.Visibility = Visibility.Collapsed;
+            FormMain.Visibility = Visibility.Collapsed;
+            FormBottom.Visibility = Visibility.Collapsed;
+            LiveLayer.Visibility = Visibility.Visible;
+            LiveDetailTitle.Text = "正在读装备…";
+            LiveDetailSub.Text = "";
+            LiveDetailBody.Text = "";
+
+            var items = GetArrayExtra("importEquipped");
+            var rows = new List<LiveRowVm>();
+            if (items.ValueKind == JsonValueKind.Array)
+            {
+                foreach (var it in items.EnumerateArray())
+                {
+                    var slotId = S(it, "slotId");
+                    if (string.IsNullOrEmpty(slotId)) slotId = S(it, "equipSlotName");
+                    var name = S(it, "name");
+                    var legendName = S(it, "legendName");
+                    var up = I(it, "upgradeLevel");
+                    var ancient = S(it, "ancient") == "true" || S(it, "isAncient") == "true";
+                    var sub = $"+{up} · {RarityCn(S(it, "rarityName"), I(it, "rarity"))}{(ancient ? " · 远古" : "")}";
+                    rows.Add(new LiveRowVm
+                    {
+                        Title = $"{SlotCn(slotId)} · {(string.IsNullOrEmpty(legendName) ? name : legendName)}",
+                        Sub = sub,
+                        SlotId = slotId,
+                        Uid = S(it, "uid"),
+                        Item = it.Clone()
+                    });
+                }
+            }
+            if (my != _loadSeq) return;
+            _liveRows = rows;
+
+            _suppressDetail = true;
+            LiveGearList.ItemsSource = _liveRows;
+            LiveSub.Text = "当前角色穿着的装备来自游戏活单例；面板、符文、天赋、巅峰已直接应用到配置。";
+            var eqN = _liveRows.Count;
+            var invN = GetArrayExtra("importInventory").ValueKind == JsonValueKind.Array ? GetArrayExtra("importInventory").GetArrayLength() : 0;
+            var stoN = GetArrayExtra("importStorage").ValueKind == JsonValueKind.Array ? GetArrayExtra("importStorage").GetArrayLength() : 0;
+            var runeN = CountExtra("importRunes");
+            var talentN = CountExtra("importTalents");
+            var para = GetArrayExtra("importParagon");
+            var paraN = para.ValueKind == JsonValueKind.Array ? para.GetArrayLength() : 0;
+            var paraText = "";
+            if (para.ValueKind == JsonValueKind.Array)
+            {
+                var parts = new List<string>();
+                foreach (var p in para.EnumerateArray())
+                    parts.Add($"stat{I(p, "stat")} +{I(p, "points")}");
+                if (parts.Count > 0) paraText = "（" + string.Join("、", parts) + "）";
+            }
+            var skillN = CountExtra("skillLevels");
+            LiveSummary.Text =
+                $"装备 {eqN} 件 · 背包 {invN} 件 · 仓库 {stoN} 件 · 符文 {runeN} 枚 · 天赋 {talentN} 项 · 巅峰 {paraN} 项{paraText} · 技能等级 {skillN} 条。" +
+                "这些数值已并入当前面板，这里只读展示；公式配装请点右上角「改用公式配装」。";
+
+            if (_liveRows.Count > 0)
+            {
+                LiveGearList.SelectedIndex = 0;
+                _suppressDetail = false;
+                await ShowLiveDetailAsync(_liveRows[0]);
+            }
+            else
+            {
+                _suppressDetail = false;
+                LiveDetailTitle.Text = "没有读到装备";
+                LiveDetailSub.Text = "活内存里没有穿着的装备；请重新从游戏读取。";
+            }
+            if (my != _loadSeq) return;
+            _ready = true;
+        }
+        catch (Exception ex)
+        {
+            if (my != _loadSeq) return;
+            _suppressDetail = false;
+            LiveDetailTitle.Text = "这套实读配装没读出来";
+            LiveDetailSub.Text = ex.Message;
+            _ready = false;
+        }
+    }
+
+    private void LiveGearList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_liveMode || _suppressDetail) return;
+        if (LiveGearList.SelectedItem is LiveRowVm row) _ = ShowLiveDetailAsync(row);
+    }
+
+    private async Task ShowLiveDetailAsync(LiveRowVm row)
+    {
+        var seq = ++_liveSeq;
+        try
+        {
+            var dto = Json.To<DescribeItemDto>(await _s.Core.CallAsync("describeItem", new { item = row.Item }));
+            if (seq != _liveSeq || dto == null) return;
+            var sb = new StringBuilder();
+            var legendName = S(row.Item, "legendName");
+            var legendText = S(row.Item, "legendText");
+            if (!string.IsNullOrEmpty(legendName))
+                sb.AppendLine($"传奇被动 · {legendName}：{(string.IsNullOrEmpty(legendText) ? "（目录里暂无文案）" : legendText)}");
+            if (dto.Gems.Count > 0)
+                sb.AppendLine("宝石：" + string.Join("、", dto.Gems.Select(g => g.Label)));
+            else if (dto.Sockets > 0)
+                sb.AppendLine($"宝石：空（{dto.Sockets} 孔）");
+            foreach (var gl in dto.GemLines)
+                sb.AppendLine($"  · {gl.Gem} → {gl.StatLabel} {gl.Display}");
+            if (dto.Modifiers.Count > 0)
+            {
+                sb.AppendLine($"词条（已按 +{dto.UpgradeLevel} 强化折算）：");
+                foreach (var m in dto.Modifiers)
+                    sb.AppendLine($"  · {m.Label} {m.Display}");
+            }
+            if (sb.Length == 0) sb.AppendLine("这件没有词条与宝石。");
+            LiveDetailTitle.Text = string.IsNullOrEmpty(legendName) ? dto.Name : legendName;
+            LiveDetailSub.Text =
+                $"{(string.IsNullOrEmpty(dto.Where) ? "" : dto.Where + " · ")}{SlotCn(row.SlotId)} · 装等 {dto.ItemLevel?.ToString() ?? "—"} · {dto.RarityLabel}" +
+                (dto.UpgradeLevel > 0 ? $" · 强化 +{dto.UpgradeLevel}" : "") +
+                (dto.Sockets > 0 ? $" · 孔 {dto.Gems.Count}/{dto.Sockets}" : "");
+            LiveDetailBody.Text = sb.ToString().TrimEnd();
+        }
+        catch (Exception ex)
+        {
+            if (seq == _liveSeq)
+            {
+                LiveDetailTitle.Text = row.Title;
+                LiveDetailSub.Text = "";
+                LiveDetailBody.Text = "读取明细失败：" + ex.Message;
+            }
+        }
+        finally
+        {
+            // 晚到的结果由 seq 丢弃（这里无需额外状态）
+        }
+    }
+
+    private async void ExitLiveBtn_Click(object sender, RoutedEventArgs e)
+    {
+        // 离开活内存实读：清掉导入的整份活配置，回公式配装（gearBuild 由 LoadAsync 重建）。
+        _applying = true;
+        try
+        {
+            foreach (var k in new[]
+            {
+                "liveState", "gearPanel", "importEquipped", "importInventory", "importStorage",
+                "importRunes", "importTalents", "importParagon", "importInfo", "skillLevels", "equipped"
+            })
+                _s.Extras.Remove(k);
+            _s.Notify();
+        }
+        finally { _applying = false; }
+        _liveMode = false;
+        await LoadAsync();
+    }
+
+    /// <summary>
     /// <summary>
     /// 传奇清单来自 bridge meta 的 legendaries 投影。MetaDto 是跨页公共契约、没有这一列，
     /// 所以这里单独再问一次 meta，只解析本页要的 {id,name,slot,cls}（见 GearDto.cs 的 GearLegendaryMetaDto）。
     /// 这里不做任何过滤：哪些能穿在这件上属于展示逻辑，某件传奇生不生效只由引擎判定。
     /// </summary>
-    private async Task LoadLegendsAsync()
+    private async Task LoadLegendsAsync(int my)
     {
         try
         {
             var dto = Json.To<GearLegendaryMetaDto>(await _s.Core.CallAsync("meta"));
+            if (my != _loadSeq) return;
             _legends = dto?.Legendaries ?? new List<LegendaryDto>();
             _legendsFailed = false;
         }
         catch (Exception)
         {
+            if (my != _loadSeq) return;
             // 传奇清单读不到不该把整页打死：先按「没有传奇可选」用，提示由 ShowDetail 给
             _legends = new List<LegendaryDto>();
             _legendsFailed = true;
@@ -184,14 +456,16 @@ public partial class GearView : UserControl
     }
 
     /// 面板固定按这个职业的第一个技能算——只为了让「这一件差多少」有一个稳定口径。
-    private async Task EnsureSkillAsync()
+    private async Task EnsureSkillAsync(int my)
     {
         if (_skillClass == _s.ClassKey && _skillId.Length > 0) return;
-        var skills = await _s.SkillsAsync(_s.ClassKey);
+        var cls = _s.ClassKey;
+        var skills = await _s.SkillsAsync(cls);
+        if (my != _loadSeq || cls != _s.ClassKey) return;
         var first = skills.FirstOrDefault();
         _skillId = first?.Id ?? "";
         _skillName = first?.Name ?? "—";
-        _skillClass = _s.ClassKey;
+        _skillClass = cls;
     }
 
     private void PushToSession()
@@ -272,20 +546,34 @@ public partial class GearView : UserControl
 
     private void OnConfigChanged()
     {
-        if (!_ready || _build == null || _applying) return;
+        if (!_loaded || _applying) return;
+        if (IsLiveMode() || _liveMode || !_ready || _build == null)
+        {
+            if (_reloadQueued) return;
+            _reloadQueued = true;
+            Dispatcher.BeginInvoke(new Action(() =>
+            {
+                _reloadQueued = false;
+                _ = LoadAsync();
+            }));
+            return;
+        }
         Dispatcher.BeginInvoke(new Action(() => _ = SyncFromSessionAsync()));
     }
 
     /// 别的页改了职业/元素/装分：这里只跟着刷新显示，不动这套装备本身。
     private async Task SyncFromSessionAsync()
     {
-        if (_syncing || !_ready || _build == null) return;
+        if (_syncing || !_ready || _build == null || _liveMode) return;
+        var my = _loadSeq;
         _syncing = true;
         try
         {
-            await EnsureSkillAsync();
+            await EnsureSkillAsync(my);
+            if (my != _loadSeq || _liveMode || _build == null) return;
             RefreshHeader();
             await RefreshIssuesAsync();
+            if (my != _loadSeq || _liveMode || _build == null) return;
             RefreshRows();
             ShowDetail(_selectedKey);
             Recalc();
@@ -1028,4 +1316,14 @@ internal sealed class GearIssueDto
 internal sealed class GearIssuesDto
 {
     public List<GearIssueDto> Issues { get; set; } = new();
+}
+
+/// <summary>活内存实读配装的一行（装备页左列）。</summary>
+public sealed class LiveRowVm
+{
+    public string Title { get; set; } = "";
+    public string Sub { get; set; } = "";
+    public string SlotId { get; set; } = "";
+    public string Uid { get; set; } = "";
+    public JsonElement Item { get; set; }
 }

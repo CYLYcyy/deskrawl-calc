@@ -479,12 +479,26 @@ window.Engine = (function () {
     // 传奇特效（声明式 fx，由 applyLegendary 解释）
     // 职业限定在这里再拦一道：store/UI 已经过滤过，但外部 cfg（CLI --legendaries、手改分享码）
     // 可能带进别的职业的传奇，引擎不能照单全收。
+    const activeLegendaries = [];
     (cfg.legendaries || []).forEach(id => {
       const L = D.LEGENDARIES.find(x => x.id === id);
       if (!L) return;
       if (L.cls && L.cls.indexOf(cfg.classKey) < 0) return;
+      activeLegendaries.push(L);
       applyLegendary(s, L, cfg);
     });
+    /* 三件联动装备（战饮腰带 / 炼血者之履 / 收割者护肩）读的是触发器输入，
+       不是静态 uptime。aggregate 始终把推导结果挂在结果上供 UI/CLI 展示；
+       只有调用方显式给了 triggerRates 时，才把「平均增益」并入周期伤害，
+       没给输入就按 0 计并保留 warnings，不把暴击/喝药等假设混进单发或默认 DPS。 */
+    const chain = triggerChains({
+      legendaries: activeLegendaries.map(L => L.id),
+      classKey: cfg.classKey,
+    }, cfg.triggerRates || {});
+    s.triggerChains = chain;
+    if (!cfg._instant && chain.buff && chain.buff.uptime > 0) {
+      s.all = (s.all || 0) + chain.buff.averageAllPct;
+    }
 
     /* 甲壳尖刺肩甲「你 10% 的护甲同时计入荆棘」：引擎没有独立的护甲层，
        取装备词条汇总出的护甲（与装备页「护甲」同源）。旧版只把系数写进
@@ -727,6 +741,71 @@ window.Engine = (function () {
       s.weaponDamageMult = (s.weaponDamageMult || 1) * Math.pow(1 + per, stacks);
       s._reckoning = { per, stacks, max: w.maxStacks || 50 };
     }
+  }
+
+  /* ------------------------------------------------------------ 新传奇的联立触发链
+     三条几何/冷却机制不是固定 uptime，也不该由单发口径乘覆盖率：
+       战饮腰带      喝药成功 → 全伤 +35%，6 秒
+       炼血者之履    击杀事件 → 10% 掉药，内置冷却 1 秒；掉药立即拾取，满层自动喝
+       收割者护肩    直接命中 → 10% 触发「一次击杀效果」，内置冷却 0.2 秒
+     护肩触发的是掉药这种击杀效果，不是击杀本身，也不造成伤害。输入速率都由调用方
+     给出（不许拿面板攻速冒充「直接命中频率」，也不假设击杀数）；反汇编只证实装备把
+     概率/冷却加进玩家字段，冷却窗口按标准成功触发后重置做条件期望，稳态可得结果。 */
+  function triggerChains(cfgIn, opts) {
+    const cfg = cfgIn || {};
+    const o = opts || {};
+    const legs = cfg.legendaries || [];
+    // 从数据层 fx 读取概率/冷却/增益，而不是在引擎里再手写一份 10%/0.2s/35%/6s。
+    // 没有对应 fx 的条目不能产生联动。
+    const leg = id => D.LEGENDARIES.find(L => L.id === id
+      && legs.indexOf(id) >= 0
+      && (!L.cls || !cfg.classKey || L.cls.indexOf(cfg.classKey) >= 0));
+    const beltL = leg('draught'), bootsL = leg('blooddistiller'), shoulderL = leg('reaperpauldrons');
+    const beltFx = (beltL && beltL.fx && beltL.fx.potionDamageBuff) || null;
+    const bootsFx = (bootsL && bootsL.fx && bootsL.fx.potionDropOnKill) || null;
+    const shoulderFx = (shoulderL && shoulderL.fx && shoulderL.fx.killEffectsOnHit) || null;
+    const belt = !!beltFx, boots = !!bootsFx, shoulder = !!shoulderFx;
+    const shoulderChance = shoulderFx ? Number(shoulderFx.chance) || 0 : 0;
+    const shoulderCd = shoulderFx ? Math.max(0, Number(shoulderFx.cooldown) || 0) : 0;
+    const bootsChance = bootsFx ? Number(bootsFx.chance) || 0 : 0;
+    const bootsCd = bootsFx ? Math.max(0, Number(bootsFx.cooldown) || 0) : 0;
+    const buffAll = beltFx ? Number(beltFx.all) || 0 : 0;
+    const buffDuration = beltFx ? Math.max(0, Number(beltFx.duration) || 0) : 0;
+    const pos = v => (isFinite(Number(v)) && Number(v) > 0 ? Number(v) : 0);
+    const directHits = pos(o.directHitsPerSec != null ? o.directHitsPerSec : o.hitsPerSec);
+    const kills = pos(o.killsPerSec);
+    const manualDrinks = pos(o.potionUsesPerSec);
+    const maxCharges = Math.floor(pos(o.potionMaxCharges));
+    const potionCd = o.potionCooldownSec != null ? pos(o.potionCooldownSec) : 5;
+    const warnings = [];
+
+    // Poisson 到达经概率稀释后，再受「成功后 τ 秒不再触发」的 dead-time 修正。
+    const cooled = (rawRate, cooldown) => rawRate > 0 ? rawRate / (1 + rawRate * cooldown) : 0;
+    const shoulderRaw = shoulder ? directHits * shoulderChance : 0;
+    const shoulderProcs = cooled(shoulderRaw, shoulderCd);
+    const dropAttemptsRaw = boots ? kills * bootsChance + shoulderProcs * bootsChance : 0;
+    const drops = cooled(dropAttemptsRaw, bootsCd);
+    let autoDrinks = 0;
+    if (boots && drops > 0) {
+      if (maxCharges > 0) autoDrinks = Math.min(drops / maxCharges, potionCd > 0 ? 1 / potionCd : Infinity);
+      else if (o.autoDrink !== false) warnings.push('炼血者之履已装备并会掉药，但未给 potionMaxCharges：只算掉药率，不推算自动喝药次数');
+    }
+    const drinks = manualDrinks + autoDrinks;
+    const buffUptime = belt ? Math.min(1, drinks * buffDuration) : 0;
+    if (belt && manualDrinks === 0 && autoDrinks === 0 && o.potionUsesPerSec == null) warnings.push('战饮腰带需要喝药事件：当前未给手动喝药速率/自动喝药条件，增益按 0 计，不按固定覆盖率摊');
+    if (shoulder && directHits === 0) warnings.push('收割者护肩需要 directHitsPerSec（直接命中频率）；未给时触发率按 0 计');
+    if (boots && kills === 0 && directHits === 0) warnings.push('炼血者之履需要 killsPerSec（击杀频率）；未给时掉药率按 0 计');
+    return {
+      equipped: { belt, boots, shoulder },
+      inputs: { directHitsPerSec: directHits, killsPerSec: kills, potionUsesPerSec: manualDrinks, potionMaxCharges: maxCharges || null, potionCooldownSec: potionCd },
+      rates: {
+        shoulderRawPerSec: shoulderRaw, shoulderProcsPerSec: shoulderProcs,
+        dropAttemptsRawPerSec: dropAttemptsRaw, potionDropsPerSec: drops,
+        manualDrinksPerSec: manualDrinks, autoDrinksPerSec: autoDrinks, drinksPerSec: drinks
+      },
+      buff: belt ? { id: beltL.id, allPct: buffAll, durationSec: buffDuration, uptime: buffUptime, averageAllPct: buffAll * buffUptime } : null,
+      warnings
+    };
   }
 
   function scaleMods(m, k) {
@@ -2314,5 +2393,5 @@ window.Engine = (function () {
     };
   }
 
-  return { GEAR_PRESETS, BASE_GEAR, FLEX_SLOTS, MECHANICS: MED, STATE_KEYS, makeStateView, aggregate, simulate, perHitTable, singleShot, singleShotAll, singleShotStateCosts, skillList, rankAffixes, autoTalents, solveGems, hitDamage, hitZones, zoneSet, takenMultiplier, findAb, dotTick, deriveLegendaries, gearIssues };
+  return { GEAR_PRESETS, BASE_GEAR, FLEX_SLOTS, MECHANICS: MED, STATE_KEYS, makeStateView, aggregate, simulate, perHitTable, singleShot, singleShotAll, singleShotStateCosts, triggerChains, skillList, rankAffixes, autoTalents, solveGems, hitDamage, hitZones, zoneSet, takenMultiplier, findAb, dotTick, deriveLegendaries, gearIssues };
 })();

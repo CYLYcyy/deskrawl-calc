@@ -56,7 +56,7 @@
 | G04 | 知识库覆盖 | 四职业共 56 个技能，其中 44 个带直接伤害倍率，12 个是纯 buff/召唤 | engine/data.js CLASSES | data.js 全量；coverage.mjs 每次重算 | 逆向 AbilityData 技能表 | 逆向SO | ✅ | ✓ | 56/44 |
 | G05 | 知识库覆盖 | 符文 241 枚、套装 20 套 | engine/runes.js RUNES / SETS | runes.js RUNES / SETS 全量 | 逆向 SO 计数一致（旧文档 199/13 已过期） | 逆向SO | ✅ | ✓ | 241/20 |
 | G06 | 知识库覆盖 | 药水/附魔 14 条 = 附魔 3（48h）+ 药剂 11（1h） | engine/data.js CONSUMABLES | data.js CONSUMABLES | 逆向 SO：ItemData Type=2 & BuffCategory=1 共 14 条 | 逆向SO | ✅ | ✓ | 14/3/11/true/true |
-| G07 | 知识库覆盖 | 传奇 75 件（旧文档 64 件已过期） | engine/data.js LEGENDARIES | data.js LEGENDARIES | 逆向 SO + 1.2.0 公告新增 5 件 | 逆向SO | ✅ | ✓ | 75 |
+| G07 | 知识库覆盖 | 传奇 76 件（旧文档 64 件已过期；新增收割者护肩为 LegendaryShoulder3 的触发效果） | engine/data.js LEGENDARIES | data.js LEGENDARIES | 逆向 SO + 1.2.0 公告新增 5 件 | 逆向SO | ✅ | ✓ | 76 |
 | G08 | 知识库覆盖 | 敌方档位 6 档（小怪/精英/首领/世界首领/利维坦/秘境） | engine/data.js ENEMIES | data.js ENEMIES | 逆向 MapData + Enemy 表 | 逆向SO | ✅ | ✓ | 6 |
 | A04 | 减伤 | 四条上限：暴击率 85 / CDR 80 / 减伤 90 / 蓝耗 85 / 闪避 85 | engine/data.js MECHANICS.caps | MECHANICS.caps 在 aggregate 末尾统一钳制 | 逆向 08 §13.3 逐项 + StatCap.GetCap 实证 | 逆向SO | ✅ | ✓ | 85/80/90/85/85 |
 | Z05 | 乘区骨架 | 多目标不把单次伤害乘目标数：AOE 技能面对 N 个敌人，这一发的 total 与 1 个敌人相同 | engine/engine.js hitZones()（total 与目标数无关） | enemy.count 只进 ctx，乘区链里没有 count 因子（多目标走 flags.multiTarget） | 禁区清单第 9 条：把「多目标」存成 hits 会对 AOE 双计数；官方 04 §6 无 count 乘区 | 逆向SO | ✅ | ✓ | 1 |

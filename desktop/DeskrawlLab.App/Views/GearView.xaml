@@ -118,7 +118,7 @@
     </Grid.RowDefinitions>
 
     <!-- 顶部：这套是按谁生成的 + 两个重生成入口 -->
-    <Border Grid.Row="0" Style="{StaticResource Card}" Padding="14,11" Margin="0,0,0,12">
+    <Border x:Name="FormTop" Grid.Row="0" Style="{StaticResource Card}" Padding="14,11" Margin="0,0,0,12">
       <DockPanel LastChildFill="False">
         <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
           <TextBlock x:Name="HeadLine" Style="{StaticResource FsBody}" FontWeight="SemiBold" Text="正在读这套装备…"/>
@@ -136,7 +136,7 @@
       </DockPanel>
     </Border>
 
-    <Grid Grid.Row="1">
+    <Grid x:Name="FormMain" Grid.Row="1">
       <Grid.ColumnDefinitions>
         <ColumnDefinition Width="322"/>
         <ColumnDefinition Width="14"/>
@@ -317,7 +317,7 @@
     </Grid>
 
     <!-- 底部：这套装备算出来的面板 -->
-    <Border Grid.Row="2" Style="{StaticResource Card}" Padding="16,12" Margin="0,12,0,0">
+    <Border x:Name="FormBottom" Grid.Row="2" Style="{StaticResource Card}" Padding="16,12" Margin="0,12,0,0">
       <StackPanel>
         <DockPanel LastChildFill="False">
           <TextBlock DockPanel.Dock="Left" Text="这套装备的面板" Style="{StaticResource FsBody}" FontWeight="SemiBold"/>
@@ -327,6 +327,73 @@
         <WrapPanel x:Name="PanelWrap" Margin="0,9,0,0"/>
       </StackPanel>
     </Border>
+
+    <!-- 活内存实读配装：只读展示，配置已直接应用（gearPanel / 技能等级 / 已含符文天赋巅峰） -->
+    <Grid x:Name="LiveLayer" Grid.RowSpan="3" Visibility="Collapsed">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
+
+      <Border Grid.Row="0" Style="{StaticResource Card}" Padding="14,11" Margin="0,0,0,12">
+        <DockPanel LastChildFill="False">
+          <StackPanel DockPanel.Dock="Left" VerticalAlignment="Center">
+            <TextBlock Text="实读配装（活内存）" Style="{StaticResource FsBody}" FontWeight="SemiBold"/>
+            <TextBlock x:Name="LiveSub" Style="{StaticResource MutedText}" Margin="0,3,0,0" TextWrapping="Wrap"
+                       Text="当前角色穿着的装备来自游戏单例；面板、符文、天赋、巅峰已直接应用到配置。"/>
+          </StackPanel>
+          <Button x:Name="ExitLiveBtn" DockPanel.Dock="Right" Style="{StaticResource Ghost}" Content="改用公式配装"
+                  VerticalAlignment="Center" Margin="12,0,0,0" Click="ExitLiveBtn_Click"
+                  ToolTip="离开活内存实读，回到按装分/稀有度生成的公式配装（会覆盖当前导入配置）"/>
+        </DockPanel>
+      </Border>
+
+      <Grid Grid.Row="1">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="322"/>
+          <ColumnDefinition Width="14"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <Border Grid.Column="0" Style="{StaticResource Card}" Padding="10,12">
+          <DockPanel>
+            <TextBlock DockPanel.Dock="Top" Style="{StaticResource MutedTextCaption}" Text="当前穿着的装备" Margin="4,0,0,8"/>
+            <ListBox x:Name="LiveGearList" Background="Transparent" BorderThickness="0"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     SelectionChanged="LiveGearList_SelectionChanged">
+              <ListBox.ItemTemplate>
+                <DataTemplate>
+                  <StackPanel Margin="2,5">
+                    <TextBlock Text="{Binding Title}" Style="{StaticResource FsBody}"
+                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}"/>
+                    <TextBlock Text="{Binding Sub}" Style="{StaticResource MutedTextCaption}" Margin="0,2,0,0"
+                               TextTrimming="CharacterEllipsis" ToolTip="{Binding Sub}"/>
+                  </StackPanel>
+                </DataTemplate>
+              </ListBox.ItemTemplate>
+            </ListBox>
+          </DockPanel>
+        </Border>
+
+        <Border Grid.Column="2" Style="{StaticResource Card}" Padding="16,14">
+          <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+              <TextBlock x:Name="LiveDetailTitle" Style="{StaticResource FsTitle}" FontWeight="Normal" Text="装备"/>
+              <TextBlock x:Name="LiveDetailSub" Style="{StaticResource MutedTextCaption}" Margin="0,3,0,0" TextWrapping="Wrap"/>
+              <TextBlock x:Name="LiveDetailBody" Style="{StaticResource FsBody}" Margin="0,12,0,0" TextWrapping="Wrap" LineHeight="22"/>
+            </StackPanel>
+          </ScrollViewer>
+        </Border>
+      </Grid>
+
+      <Border Grid.Row="2" Style="{StaticResource Card}" Padding="14,10" Margin="0,12,0,0">
+        <StackPanel>
+          <TextBlock Text="这套实读配装已直接应用到当前配置" Style="{StaticResource FsBody}" FontWeight="SemiBold"/>
+          <TextBlock x:Name="LiveSummary" Style="{StaticResource MutedText}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+        </StackPanel>
+      </Border>
+    </Grid>
 
     <!-- 词条浮层：一个部位十来条、全表二十多条，用原生下拉会瞎眼，所以铺成一张可点的网 -->
     <Popup x:Name="Picker" StaysOpen="False" AllowsTransparency="True" Placement="Bottom"

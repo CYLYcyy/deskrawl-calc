@@ -41,8 +41,9 @@
         <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Stretch" Margin="26,0,0,0">
           <RadioButton x:Name="TopDiag" Style="{StaticResource TopNav}" GroupName="domain" IsChecked="True"
                        Content="诊断台" Click="TopDomain_Click" Tag="诊断台"/>
-          <RadioButton Style="{StaticResource TopNav}" GroupName="domain" Content="取舍台" IsEnabled="False"
-                       ToolTip="手册02 里与诊断台平级；桌面端还没做，先占位"/>
+          <RadioButton x:Name="TopTrade" Style="{StaticResource TopNav}" GroupName="domain" Content="取舍台"
+                       Click="TopDomain_Click" Tag="取舍台"
+                       ToolTip="装备对比：当前穿着 vs 背包/仓库候选（活内存）"/>
           <RadioButton x:Name="TopAlloc" Style="{StaticResource TopNav}" GroupName="domain"
                        Content="配点台" Click="TopDomain_Click" Tag="配点台"/>
           <RadioButton Style="{StaticResource TopNav}" GroupName="domain" Content="最优台" IsEnabled="False"
@@ -97,11 +98,23 @@
                 </Grid>
               </RadioButton>
 
+              <TextBlock Text="取舍台" Style="{StaticResource GroupCap}"/>
+              <RadioButton x:Name="NavCompare" Style="{StaticResource NavItem}" GroupName="nav">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <TextBlock Grid.Column="0" Text="3" Style="{StaticResource NavNum}"/>
+                  <StackPanel Grid.Column="1">
+                    <TextBlock Text="装备对比" Style="{StaticResource NavName}"/>
+                    <TextBlock Text="背包仓库候选换装试算" Style="{StaticResource NavDesc}"/>
+                  </StackPanel>
+                </Grid>
+              </RadioButton>
+
               <TextBlock Text="配点台" Style="{StaticResource GroupCap}"/>
               <RadioButton x:Name="NavGear" Style="{StaticResource NavItem}" GroupName="nav">
                 <Grid>
                   <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                  <TextBlock Grid.Column="0" Text="3" Style="{StaticResource NavNum}"/>
+                  <TextBlock Grid.Column="0" Text="4" Style="{StaticResource NavNum}"/>
                   <StackPanel Grid.Column="1">
                     <TextBlock Text="装备" Style="{StaticResource NavName}"/>
                     <TextBlock Text="12 件 + 传奇词条" Style="{StaticResource NavDesc}"/>
@@ -111,7 +124,7 @@
               <RadioButton x:Name="NavRunes" Style="{StaticResource NavItem}" GroupName="nav">
                 <Grid>
                   <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                  <TextBlock Grid.Column="0" Text="4" Style="{StaticResource NavNum}"/>
+                  <TextBlock Grid.Column="0" Text="5" Style="{StaticResource NavNum}"/>
                   <StackPanel Grid.Column="1">
                     <TextBlock Text="符文" Style="{StaticResource NavName}"/>
                     <TextBlock Text="六槽 × 等级 × 套装" Style="{StaticResource NavDesc}"/>
@@ -121,7 +134,7 @@
               <RadioButton x:Name="NavTalent" Style="{StaticResource NavItem}" GroupName="nav">
                 <Grid>
                   <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                  <TextBlock Grid.Column="0" Text="5" Style="{StaticResource NavNum}"/>
+                  <TextBlock Grid.Column="0" Text="6" Style="{StaticResource NavNum}"/>
                   <StackPanel Grid.Column="1">
                     <TextBlock Text="天赋" Style="{StaticResource NavName}"/>
                     <TextBlock Text="70 点分配与专精" Style="{StaticResource NavDesc}"/>
@@ -132,7 +145,7 @@
               <RadioButton x:Name="NavAbout" Style="{StaticResource NavItem}" GroupName="nav">
                 <Grid>
                   <Grid.ColumnDefinitions><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
-                  <TextBlock Grid.Column="0" Text="6" Style="{StaticResource NavNum}"/>
+                  <TextBlock Grid.Column="0" Text="7" Style="{StaticResource NavNum}"/>
                   <StackPanel Grid.Column="1">
                     <TextBlock Text="关于与证据" Style="{StaticResource NavName}"/>
                     <TextBlock Text="公式出处与验算台账" Style="{StaticResource NavDesc}"/>

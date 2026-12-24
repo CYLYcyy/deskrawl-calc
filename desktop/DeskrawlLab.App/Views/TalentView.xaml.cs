@@ -43,6 +43,10 @@ public partial class TalentView : UserControl
     private int _seq;
     private bool _loadedOnce;
     private int _columns = 3;
+    private bool _liveMode;
+    private bool _pushing;
+    /// <summary>活内存导入的天赋明细：{so, label, points}，只读展示。</summary>
+    private List<TalentImportDto> _imported = new();
 
     public TalentView(LabSession session)
     {
@@ -58,7 +62,6 @@ public partial class TalentView : UserControl
         _loadedOnce = true;
         Loaded -= OnFirstLoad;
         _s.ConfigChanged += OnConfigChanged;
-        Unloaded += (_, _) => _s.ConfigChanged -= OnConfigChanged;
         await LoadAsync();
     }
 
@@ -69,7 +72,14 @@ public partial class TalentView : UserControl
     /// </summary>
     private void OnConfigChanged()
     {
-        if (_s.ClassKey != _loadedClass)
+        if (_pushing) return;
+        var liveNow = _s.Extras.ContainsKey("liveState");
+        if (_s.ClassKey != _loadedClass || liveNow != _liveMode)
+        {
+            _ = LoadAsync();
+            return;
+        }
+        if (liveNow)
         {
             _ = LoadAsync();
             return;
@@ -101,6 +111,21 @@ public partial class TalentView : UserControl
     private Dictionary<string, int> ReadSessionRanks()
     {
         var map = new Dictionary<string, int>();
+        if (_liveMode)
+        {
+            // 活内存：只把导入天赋按中文名对到当前天赋表节点上做展示，不作为计算输入。
+            var byLabel = new Dictionary<string, int>();
+            foreach (var t in _imported)
+            {
+                var key = string.IsNullOrEmpty(t.Label) ? t.Name : t.Label;
+                if (!string.IsNullOrEmpty(key) && t.Points > 0) byLabel[key!] = t.Points;
+            }
+            foreach (var tier in _plan.Tiers)
+                foreach (var node in tier.Nodes)
+                    if (byLabel.TryGetValue(node.Name, out var pts) && pts > 0)
+                        map[node.Id] = Math.Min(pts, Math.Max(1, node.Max));
+            return map;
+        }
         if (!_s.Extras.TryGetValue("talents", out var raw) || raw == null) return map;
         try
         {
@@ -142,6 +167,14 @@ public partial class TalentView : UserControl
     private async Task LoadAsync()
     {
         var my = ++_seq;
+        _liveMode = _s.Extras.ContainsKey("liveState");
+        _imported = new List<TalentImportDto>();
+        if (_liveMode && _s.Extras.TryGetValue("importTalents", out var imp) && imp is JsonElement impEl && impEl.ValueKind == JsonValueKind.Array)
+        {
+            try { _imported = JsonSerializer.Deserialize<List<TalentImportDto>>(impEl.GetRawText(), Json.Options) ?? new List<TalentImportDto>(); }
+            catch { _imported = new List<TalentImportDto>(); }
+        }
+        ClearBtn.IsEnabled = !_liveMode;
         var classKey = _s.ClassKey;
         var error = "";
         try
@@ -172,6 +205,14 @@ public partial class TalentView : UserControl
         else if (nodeCount == 0) SetHint("这个职业还没有天赋数据。", true);
         else SetHint($"读到 {tierCount} 层、{nodeCount} 个节点。点 − / + 投点，改动会立刻写回会话，单跳页下一步就用上。", false);
 
+        if (_liveMode)
+        {
+            SetAllDeltas("—");
+            SumDelta.Text = "活内存导入：天赋效果已计入面板";
+            SumDelta.Foreground = Res.Brush("accent");
+            SetHint($"活内存导入：天赋已投 {LivePoints()} 点（读自游戏），数值已在 7 个属性池里；本页只读展示，不会再次叠加计算。", false);
+            return;
+        }
         await RunRefreshAsync();
     }
 
@@ -371,6 +412,7 @@ public partial class TalentView : UserControl
     // ── 投点 ───────────────────────────────────────────────────────
     private void ApplyNode(TalentTierDto tier, TalentNodeDto node, int delta)
     {
+        if (_liveMode) return;
         var map = new Dictionary<string, int>(_ranks);
         if (!ApplyMove(map, tier, node, delta, out var reason))
         {
@@ -436,7 +478,7 @@ public partial class TalentView : UserControl
 
     private void Clear_Click(object sender, RoutedEventArgs e)
     {
-        if (_ranks.Count == 0) return;
+        if (_liveMode || _ranks.Count == 0) return;
         _ranks.Clear();
         Push();
         SetHint("配点已清空，单跳页按无点重算。", false);
@@ -444,11 +486,17 @@ public partial class TalentView : UserControl
     }
 
     /// <summary>写回会话的唯一入口：形状就是 {id: 点数}，键换成引擎要的那一份。</summary>
-    private void Push() => _s.SetExtra("talents", new Dictionary<string, int>(_ranks));
+    private void Push()
+    {
+        if (_liveMode) return;
+        _pushing = true;
+        try { _s.SetExtra("talents", new Dictionary<string, int>(_ranks)); } finally { _pushing = false; }
+    }
 
     private int Rank(TalentNodeDto node) => _ranks.TryGetValue(node.Id, out var r) ? r : 0;
 
     private int TotalPoints() => _ranks.Values.Sum();
+    private int LivePoints() => _imported.Where(t => t.Points > 0).Sum(t => t.Points);
 
     private bool CanAdd(TalentTierDto tier, TalentNodeDto node)
     {
@@ -475,6 +523,11 @@ public partial class TalentView : UserControl
     {
         var my = ++_seq;
         RenderState();
+        if (_liveMode)
+        {
+            SetAllDeltas("—");
+            return;
+        }
 
         if (_skillId.Length == 0)
         {
@@ -570,7 +623,7 @@ public partial class TalentView : UserControl
     // ── 静态部分 ───────────────────────────────────────────────────
     private void RenderState()
     {
-        var total = TotalPoints();
+        var total = _liveMode ? LivePoints() : TotalPoints();
         var cls = _s.Meta.Classes.FirstOrDefault(c => c.Key == _loadedClass);
         ClassText.Text = cls?.Name ?? (_loadedClass.Length > 0 ? _loadedClass : _s.ClassKey);
 
@@ -593,8 +646,16 @@ public partial class TalentView : UserControl
             ui.Rank.Foreground = Res.Brush(rank > 0 ? "accent" : "text-muted");
             ui.Box.Opacity = locked ? 0.85 : 1.0;
             ui.Box.BorderBrush = Res.Brush(rank > 0 ? "accent" : "line");
-            ui.Plus.IsEnabled = !locked && rank < max && total < PointCap;
-            ui.Minus.IsEnabled = rank > 0;
+            if (_liveMode)
+            {
+                ui.Plus.IsEnabled = false;
+                ui.Minus.IsEnabled = false;
+            }
+            else
+            {
+                ui.Plus.IsEnabled = !locked && rank < max && total < PointCap;
+                ui.Minus.IsEnabled = rank > 0;
+            }
         }
 
         foreach (var t in _tierUis)
@@ -626,6 +687,33 @@ public partial class TalentView : UserControl
     private void RenderBreakdown()
     {
         Breakdown.Children.Clear();
+        if (_liveMode)
+        {
+            var imported = _imported.Where(t => t.Points > 0).OrderByDescending(t => t.Points).ToList();
+            if (imported.Count == 0)
+            {
+                Breakdown.Children.Add(new TextBlock
+                {
+                    Text = "活内存里没有读到已投天赋。",
+                    Style = Res.Style("FsCaption"),
+                    Foreground = Res.Brush("text-muted"),
+                    TextWrapping = TextWrapping.Wrap
+                });
+                return;
+            }
+            foreach (var t in imported)
+            {
+                Breakdown.Children.Add(new TextBlock
+                {
+                    Text = (string.IsNullOrEmpty(t.Label) ? t.Name : t.Label) + " " + t.Points.ToString(CultureInfo.InvariantCulture),
+                    Style = Res.Style("FsCaption"),
+                    Foreground = Res.Brush("text"),
+                    TextWrapping = TextWrapping.Wrap,
+                    Margin = new Thickness(0, 0, 0, 4)
+                });
+            }
+            return;
+        }
         var any = false;
         foreach (var tier in _plan.Tiers)
         {

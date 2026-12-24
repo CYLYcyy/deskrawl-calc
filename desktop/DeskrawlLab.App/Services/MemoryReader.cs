@@ -110,6 +110,9 @@ public sealed class MemoryReader : IDisposable
     public static bool TryFindProcess(out int pid, out string message)
     {
         pid = 0; message = "";
+        // 自动化/受限子进程里 Toolhelp 可能只看到自身；允许显式指定已由用户确认的游戏 PID（只影响查找，读取仍走同一只读校验）。
+        var forcedPid = Environment.GetEnvironmentVariable("DESKRAWL_GAME_PID");
+        if (int.TryParse(forcedPid, out var fp) && fp > 0) { pid = fp; return true; }
         // 优先 Toolhelp 快照（与 mem_probe 同一条路）；.NET 的 Process.GetProcessesByName 在某些沙箱子进程里会返回空表
         var snap = CreateToolhelp32Snapshot(0x00000002, 0);
         if (snap != IntPtr.Zero && snap != new IntPtr(-1))

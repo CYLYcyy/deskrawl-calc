@@ -801,14 +801,14 @@
     {
       "id": "G07",
       "area": "知识库覆盖",
-      "claim": "传奇 75 件（旧文档 64 件已过期）",
+      "claim": "传奇 76 件（旧文档 64 件已过期；新增收割者护肩为 LegendaryShoulder3 的触发效果）",
       "ours": "data.js LEGENDARIES",
       "truth": "逆向 SO + 1.2.0 公告新增 5 件",
       "grade": "逆向SO",
       "status": "aligned",
       "probe": {
         "expr": "D.LEGENDARIES.length",
-        "expect": "75"
+        "expect": "76"
       },
       "site": "engine/data.js LEGENDARIES",
       "l1": "ledger",

@@ -57,32 +57,62 @@ public partial class RunesView : UserControl
     private int _slotIndex = -1;
     private int _level = 1;
     private bool _ready;
+    private bool _liveMode;
+    private bool _pushing;
+    private int _loadSeq;
+    private int _deltaSeq;
 
     public RunesView(LabSession session)
     {
         _s = session;
         InitializeComponent();
+        _s.ConfigChanged += OnConfigChanged;
+        _ = LoadAsync();
+    }
+
+    private void OnConfigChanged()
+    {
+        if (_pushing) return;
         _ = LoadAsync();
     }
 
     public async Task LoadAsync()
     {
+        var my = ++_loadSeq;
+        var live = _s.Extras.ContainsKey("liveState");
+        _ready = false;
+        _liveMode = live;
+        ++_deltaSeq;
         try
         {
             var el = await _s.Core.CallAsync("runePlan", _s.ToParams());
+            if (my != _loadSeq) return;
             _plan = Json.To<RunePlanDto>(el) ?? new RunePlanDto();
         }
         catch (Exception ex)
         {
+            if (my != _loadSeq) return;
             PickHint.Text = "读不到符文表：" + ex.Message;
             _plan = new RunePlanDto();
         }
+        if (my != _loadSeq) return;
         RestoreFromSession();
-        await LoadDeltaAsync();
+        // 重载时选中框与等级都以第一槽为准；空槽的默认等级是 1。
+        _slotIndex = _slots.Length > 0 ? 0 : -1;
+        _level = _slotIndex >= 0 ? _slots[_slotIndex]?.Level ?? 1 : 1;
+        var delta = await FetchDeltaAsync();
+        if (my != _loadSeq) return;
+        _delta = delta;
         BuildSlotList();
         RenderSets();
         _ready = true;
-        if (_slots.Length > 0 && SlotList.Items.Count > 0) SlotList.SelectedIndex = 0;
+        // 不禁用 ListBox：禁用态会被系统样式刷成白底；保留启用只挡输入，点击处理器另有 _liveMode guard。
+        RuneList.IsHitTestVisible = !_liveMode;
+        RuneList.Opacity = _liveMode ? 0.55 : 1.0;
+        ClearBtn.IsEnabled = !_liveMode;
+        LvUp.IsEnabled = !_liveMode;
+        LvDown.IsEnabled = !_liveMode;
+        if (_slotIndex >= 0 && SlotList.Items.Count > 0) SlotList.SelectedIndex = _slotIndex;
         RefreshRuneList();
         UpdateSummary();
     }
@@ -91,37 +121,48 @@ public partial class RunesView : UserControl
     /// 向引擎要「每枚符文在某等级给什么」。数值全部来自 bridge 的 runeDelta（引擎 aggregate 相减），
     /// 本页只负责译名与排版 —— 原来这里的 base+(lv-1)*per 是第二份实现，已删除。
     /// </summary>
-    private async Task LoadDeltaAsync()
+    private async Task<Dictionary<string, RuneDeltaDto>> FetchDeltaAsync()
     {
-        _delta = new Dictionary<string, RuneDeltaDto>();
+        var delta = new Dictionary<string, RuneDeltaDto>();
+        var level = _level;
+        var slots = _slots.Select(x => x == null ? null : new RunePickDto { Id = x.Id, Level = x.Level }).ToArray();
         try
         {
-            var el = await _s.Core.CallAsync("runeDelta", new { classKey = _s.ClassKey, level = _level });
-            foreach (var r in Json.To<RuneDeltaResultDto>(el)?.Rows ?? new List<RuneDeltaDto>())
-                _delta[r.Id + "@" + r.Level] = r;
+            // 当前等级给全量行；有空槽时再补 1 级（选空槽会回落到 1 级）。
+            // 其余已装槽位的等级用 picks 补齐，这样切换槽位/等级时缓存里始终有对应行。
+            var levels = new HashSet<int> { level };
+            if (slots.Any(x => x == null)) levels.Add(1);
+            foreach (var lv in levels)
+            {
+                var el = await _s.Core.CallAsync("runeDelta", new { classKey = _s.ClassKey, level = lv });
+                foreach (var r in Json.To<RuneDeltaResultDto>(el)?.Rows ?? new List<RuneDeltaDto>())
+                    delta[r.Id + "@" + r.Level] = r;
+            }
 
             // 已装槽位的等级可能和 _level 不同，按它们各自的等级再问一次，避免张冠李戴
-            var picks = _slots.Where(x => x != null && x.Level != _level)
+            var picks = slots.Where(x => x != null && !levels.Contains(x.Level))
                               .Select(x => new { id = x!.Id, level = x.Level })
                               .ToList();
             if (picks.Count > 0)
             {
-                var el2 = await _s.Core.CallAsync("runeDelta", new { classKey = _s.ClassKey, level = _level, picks });
+                var el2 = await _s.Core.CallAsync("runeDelta", new { classKey = _s.ClassKey, level, picks });
                 foreach (var r in Json.To<RuneDeltaResultDto>(el2)?.Rows ?? new List<RuneDeltaDto>())
-                    _delta[r.Id + "@" + r.Level] = r;
+                    delta[r.Id + "@" + r.Level] = r;
             }
         }
         catch
         {
-            _delta = new Dictionary<string, RuneDeltaDto>();
+            delta.Clear();
         }
+        return delta;
     }
 
     /// <summary>从共享构筑里恢复六槽（别的页面或上次会话可能已经装过）</summary>
     private void RestoreFromSession()
     {
         _slots = new RunePickDto?[6];
-        if (_s.Extras.TryGetValue("runes", out var o) && o is IEnumerable<RunePickDto> list)
+        var key = _s.Extras.ContainsKey("importRunes") ? "importRunes" : "runes";
+        if (_s.Extras.TryGetValue(key, out var o) && o is IEnumerable<RunePickDto> list)
         {
             var arr = list.ToList();
             for (var i = 0; i < Math.Min(6, arr.Count); i++)
@@ -132,8 +173,10 @@ public partial class RunesView : UserControl
 
     private void Push()
     {
+        if (_liveMode) return;   // 活内存模式：符文已在面板池里，改动不得写回计算态
         var list = _slots.Where(x => x != null).Select(x => new RunePickDto { Id = x!.Id, Level = x.Level }).ToList();
-        _s.SetExtra("runes", list);
+        _pushing = true;
+        try { _s.SetExtra("runes", list); } finally { _pushing = false; }
     }
 
     // ── 左栏：六个槽位 ─────────────────────────────────────────────
@@ -206,9 +249,13 @@ public partial class RunesView : UserControl
             RuneList.Items.Add(item);
         }
         LvText.Text = _level.ToString(CultureInfo.InvariantCulture);
-        PickHint.Text = _slotIndex < 0
-            ? "先在左边选一个槽位，再点这里的符文装上去。"
-            : $"正在给 {SlotNames[_slotIndex]} 挑符文 · 等级 {_level}";
+        PickHint.Text = _liveMode
+            ? (_slotIndex < 0
+                ? "活内存导入：六槽符文读自游戏，属性与技能等级已计入面板（本页只读）。"
+                : $"活内存导入 · {SlotNames[_slotIndex]} 已计入面板（本页只读，不再叠加）")
+            : (_slotIndex < 0
+                ? "先在左边选一个槽位，再点这里的符文装上去。"
+                : $"正在给 {SlotNames[_slotIndex]} 挑符文 · 等级 {_level}");
     }
 
     /// <summary>
@@ -322,9 +369,11 @@ public partial class RunesView : UserControl
         var bits = new List<string>();
         if (stats > 0) bits.Add($"{stats} 条属性");
         if (ability.Count > 0) bits.Add("授予技能等级：" + string.Join("、", ability.Distinct()));
-        SumDetail.Text = bits.Count == 0
-            ? "装上去之后，右侧会按六槽逐件统计套装触发；数值改动会立刻进单跳计算。"
-            : string.Join(" · ", bits) + "。这些都会进面板，单跳页下一步就能看到变化。";
+        SumDetail.Text = _liveMode
+            ? (bits.Count == 0 ? "活内存导入：六槽为空。" : string.Join(" · ", bits) + "。活内存模式这些已计入面板，不重复叠加。")
+            : (bits.Count == 0
+                ? "装上去之后，右侧会按六槽逐件统计套装触发；数值改动会立刻进单跳计算。"
+                : string.Join(" · ", bits) + "。这些都会进面板，单跳页下一步就能看到变化。");
     }
 
     // ── 事件 ───────────────────────────────────────────────────────
@@ -333,15 +382,22 @@ public partial class RunesView : UserControl
         base.OnInitialized(e);
         SlotList.SelectionChanged += (_, _) =>
         {
-            if (!_ready || SlotList.SelectedItem is not ListBoxItem it || it.Tag is not int idx) return;
+            // 重建槽位列表也会把选中项挂回同一个槽位；那不是用户换槽，
+            // 不能把空槽刚调好的等级重置回 1（空槽的 pick 默认是 1 级）。
+            if (!_ready || SlotList.SelectedItem is not ListBoxItem it || it.Tag is not int idx
+                || idx == _slotIndex) return;
             _slotIndex = idx;
             var pick = _slots[idx];
-            _level = pick?.Level ?? 1;
+            var level = pick?.Level ?? 1;
+            var levelChanged = level != _level;
+            _level = level;
             RefreshRuneList();
+            // 「可装符文」整列都按当前槽位的等级显示；换到不同等级的槽位时要把该等级的表补回来。
+            if (levelChanged) _ = RefreshDeltaAsync();
         };
         RuneList.SelectionChanged += (_, _) =>
         {
-            if (!_ready || _slotIndex < 0) return;
+            if (!_ready || _slotIndex < 0 || _liveMode) return;
             if (RuneList.SelectedItem is not ListBoxItem it || it.Tag is not RuneDto rune) return;
             _slots[_slotIndex] = new RunePickDto { Id = rune.Id, Level = _level };
             RuneList.SelectedItem = null;
@@ -355,7 +411,7 @@ public partial class RunesView : UserControl
 
     private void ClearSlot_Click(object sender, RoutedEventArgs e)
     {
-        if (_slotIndex < 0) return;
+        if (!_ready || _slotIndex < 0 || _liveMode) return;
         _slots[_slotIndex] = null;
         Push();
         BuildSlotList();
@@ -368,15 +424,30 @@ public partial class RunesView : UserControl
 
     private void LvDown_Click(object sender, RoutedEventArgs e) => StepLevel(-1);
 
+    private async Task RefreshDeltaAsync()
+    {
+        var myLoad = _loadSeq;
+        var myDelta = ++_deltaSeq;
+        var map = await FetchDeltaAsync();
+        if (myLoad != _loadSeq || myDelta != _deltaSeq || !_ready) return;
+        _delta = map;
+        RefreshRuneList();
+    }
+
     private async void StepLevel(int delta)
     {
+        if (!_ready || _liveMode) return;
+        var myLoad = _loadSeq;
+        var myDelta = ++_deltaSeq;
         _level = Math.Max(1, Math.Min(6, _level + delta));
         if (_slotIndex >= 0 && _slots[_slotIndex] != null)
         {
             _slots[_slotIndex]!.Level = _level;
             Push();
         }
-        await LoadDeltaAsync();      // 等级变了，让引擎重算这一级的数字
+        var map = await FetchDeltaAsync();      // 等级变了，让引擎重算这一级的数字
+        if (myLoad != _loadSeq || myDelta != _deltaSeq || !_ready || _liveMode) return;
+        _delta = map;
         BuildSlotList();
         RenderSets();
         UpdateSummary();

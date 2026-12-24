@@ -297,7 +297,8 @@
                       <TextBlock Grid.Column="1" Text="{Binding MultText}" Style="{StaticResource FsSmall}"
                                  Foreground="{StaticResource accent}" FontFamily="Consolas, Microsoft YaHei UI"/>
                       <TextBlock Grid.Column="2" Text="{Binding Note}" Style="{StaticResource FsCaption}"
-                                 Foreground="{StaticResource text-muted}" TextTrimming="CharacterEllipsis"/>
+                                 Foreground="{StaticResource text-muted}" TextTrimming="CharacterEllipsis"
+                                 ToolTip="{Binding Note}"/>
                     </Grid>
                   </DataTemplate>
                 </ItemsControl.ItemTemplate>

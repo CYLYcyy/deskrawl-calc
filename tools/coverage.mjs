@@ -34,6 +34,8 @@ const FX_KEYS = new Set([
   'cdAbility', 'abVs', 'cdVs', 'ccVs', 'ability', 'thornsPct', 'thornsFromArmor', 'hpPct',
   'takenDR', 'physDRFromDodge', 'manaRegen', 'manaOnPotion', 'basicExtra', 'proc',
   'procDps', 'multiTarget', 'manaFree', 'perSummon', 'weaponDamageMult',
+  // 联动触发器：engine.js triggerChains 从这些字段读取概率/冷却/增益
+  'potionDamageBuff', 'potionDropOnKill', 'killEffectsOnHit',
 ]);
 // applyTalent 真正读取的 mods 键
 const TALENT_KEYS = new Set(['stat', 'dmg', 'vs', 'mana', 'ability', 'flatDmg', 'flag']);
@@ -359,5 +361,4 @@ line('');
 line('== 其它 ==');
 line(`  药水/附魔 ${out.consumables.total} 条（进计算 ${out.consumables.withStats}，仅展示 ${out.consumables.displayOnly.length}）`);
 line(`  仆从 ${out.minions.total} 只；敌人档位 ${out.enemies.enemies}、具体战斗 ${out.enemies.encounters}`);
-
 
