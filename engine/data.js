@@ -121,10 +121,10 @@ window.DESKRAWL_DATA = (function () {
       { id: 'w_val', name: '英勇打击', ele: 'physical', pct: 107, perLevel: 3.0, mana: 8, vuln: { chance: 20, dur: 3 }, tags: ['single'], text: '单体重击，20% 概率施加易伤。' },
       { id: 'w_cleave', name: '横扫', ele: 'physical', pct: 97, perLevel: 3.0, mana: 6, tags: ['aoe'], text: '横扫前方所有敌人。1.1.11 基础值 70%，每级 +3%（基准 pct=97 为 10 级值，待游戏面板实测 97/100/75 定稿）。' },
       { id: 'w_blood', name: '血刃', ele: 'physical', pct: 72, perLevel: 2.5, mana: 7, dot: { pct: 250, dur: 5, ele: 'physical', canCrit: false, st: 'bleed', so: 'Bleeding 66326' }, tags: ['single', 'bleed'], text: '直伤 + 5 秒流血 250%（真源 Bleeding：0.5 倍武器伤害/秒 × 5 秒，不暴击）。' },
-      { id: 'w_steady', name: '稳固重击', ele: 'physical', pct: 82, perLevel: 2.5, mana: 6, tags: ['single'], text: '叠加壁垒，偏防御。' }
+      { id: 'w_steady', name: '稳固打击', ele: 'physical', pct: 82, perLevel: 2.5, mana: 6, tags: ['single'], text: '叠加壁垒，偏防御。' }
     ],
     strongs: [
-      { id: 'w_flame', name: '烈焰打击', ele: 'fire', pct: 340, perLevel: 10.0, mana: 35, tags: ['single'], text: '单体火焰爆发，战士最高单发。' },
+      { id: 'w_flame', name: '烈焰斩', ele: 'fire', pct: 340, perLevel: 10.0, mana: 35, tags: ['single'], text: '单体火焰爆发，战士最高单发。' },
       { id: 'w_half', name: '半月斩', ele: 'physical', pct: 213, perLevel: 7.0, mana: 55, tags: ['aoe', 'pierce'], text: '穿透所有敌人。' },
       { id: 'w_whirl', name: '旋风斩', ele: 'physical', pct: 145, perLevel: 5.0, mana: 85, channel: { dur: 3, interval: 0.4 }, tags: ['aoe', 'channel'], text: '持续旋转，每 0.4 秒一跳。' },
       { id: 'w_rend', name: '裂血连击', ele: 'physical', pct: 127, perLevel: 3.0, hits: 3, mana: 28, dot: { pct: 250, dur: 5, ele: 'physical', canCrit: false, st: 'bleed', so: 'Bleeding 66326' }, tags: ['aoe', 'bleed'], text: '三段斩击，每段附带流血（真源 WarriorHeavyAttack4 / Bleeding：0.5 倍/跳、TickRate 1、5 秒，不暴击）；旧称「撕裂猛击」。' }
@@ -132,8 +132,8 @@ window.DESKRAWL_DATA = (function () {
     specials: [
       { id: 'w_shout', name: '狂暴怒吼', perLevel: 1, cd: 25, buff: { as: 35, dur: 4 }, tags: ['warcry'], text: '攻速 +35%，持续 4 秒。' },
       { id: 'w_shield', name: '狂怒护盾', perLevel: 1.5, cd: 28, tags: ['warcry', 'def'], text: '吸收 55% 最大生命的护盾，持续 9 秒。' },
-      { id: 'w_hook', name: '夺命钩', ele: 'physical', pct: 88, perLevel: 1.5, cd: 10, vuln: { chance: 100, dur: 4 }, tags: ['aoe'], text: '拉怪并施加易伤。' },
-      { id: 'w_earth', name: '大地震击', ele: 'physical', pct: 408, perLevel: 12.0, cd: 16, tags: ['aoe', 'stun'], text: '高伤 AOE 并眩晕。' },
+      { id: 'w_hook', name: '夺命钩爪', ele: 'physical', pct: 88, perLevel: 1.5, cd: 10, vuln: { chance: 100, dur: 4 }, tags: ['aoe'], text: '拉怪并施加易伤。' },
+      { id: 'w_earth', name: '裂地击', ele: 'physical', pct: 408, perLevel: 12.0, cd: 16, tags: ['aoe', 'stun'], text: '高伤 AOE 并眩晕。' },
       { id: 'w_thorn', name: '铁荆棘', perLevel: 10, cd: 25, thorns: { mult: 1.0, dur: 8, interval: 1 }, tags: ['aoe'], text: '8 秒内每秒对周围造成 100% 荆棘值的物理伤害。' },
       { id: 'w_molten', name: '熔火之力', perLevel: 3, cd: 10, buff: { strong: 55, costRed: 50, manaRestore: 50, dur: 11 }, tags: ['warcry'], text: '回复 50% 法力，11 秒内强力攻击 +55% 且耗蓝 -50%。' }
     ],
@@ -152,9 +152,9 @@ window.DESKRAWL_DATA = (function () {
     tagline: '远程元素 · 闪电风暴',
     weapon: { name: '琥珀骷髅杖', dps: 230, speed: 1.0 },
     basics: [
-      { id: 's_fireball', name: '火球术', ele: 'fire', pct: 102, perLevel: 3.0, mana: 9, tags: ['aoe'], text: '小范围爆炸。' },
-      { id: 's_ice', name: '寒冰碎片', ele: 'cold', pct: 170, perLevel: 5.0, mana: 9, tags: ['single'], text: '单发最高基础倍率。' },
-      { id: 's_electro', name: '电弧', ele: 'lightning', pct: 92, perLevel: 2.5, mana: 9, tags: ['aoe'], text: '扇形命中前方全部敌人。' },
+      { id: 's_fireball', name: '火球', ele: 'fire', pct: 102, perLevel: 3.0, mana: 9, tags: ['aoe'], text: '小范围爆炸。' },
+      { id: 's_ice', name: '冰碎片', ele: 'cold', pct: 170, perLevel: 5.0, mana: 9, tags: ['single'], text: '单发最高基础倍率。' },
+      { id: 's_electro', name: '电击', ele: 'lightning', pct: 92, perLevel: 2.5, mana: 9, tags: ['aoe'], text: '扇形命中前方全部敌人。' },
       { id: 's_flamelight', name: '烈焰雷电', ele: 'lightning', pct: 87.5, perLevel: 2.5, mana: 9, tags: ['single'],
         parts: [{ ele: 'lightning', pct: 87.5, perLevel: 2.5 }, { ele: 'fire', pct: 78, perLevel: 2.0 }],
         text: '一次施放两个独立伤害实例：闪电 87.5% + 火焰 78%（各吃自己的元素乘区、各自暴击/浮动/截断/跳字）。真源 SorcererBasicAttack4 挂两个 DamageEffect（0.65+0.025/级 雷、0.60+0.02/级 火）。' }
@@ -163,15 +163,15 @@ window.DESKRAWL_DATA = (function () {
       { id: 's_breath', name: '烈焰吐息', ele: 'fire', pct: 234, perLevel: 6.0, mana: 65, cd: 1.5, dot: { pct: 240, dur: 4, ele: 'fire', canCrit: false, st: 'burn', so: 'Burn 66328' }, tags: ['aoe'], text: '直线火焰并点燃（真源 Burn：0.3 倍/跳、TickRate 0.5、4 秒共 8 跳 = 240%，不暴击）。' },
       { id: 's_icemeteor', name: '冰陨石', ele: 'cold', pct: 83, perLevel: 2.0, mana: 80, cd: 4, channel: { dur: 3, interval: 0.5 }, tags: ['aoe', 'field'], text: '留下 3 秒冰霜领域，每 0.5 秒一跳。' },
       { id: 's_storm', name: '闪电风暴', ele: 'lightning', pct: 217, perLevel: 7.5, hits: 3, spread: true, mana: 50, tags: ['aoe'], text: '随机打击 3 个敌人。3 下随机分布：对单集中 3 下，对多分散到不同目标，总伤害不随目标数放大（用户 2026-11-30 实测裁定）。' },
-      { id: 's_frostbeam', name: '寒冰射线', ele: 'cold', pct: 78, perLevel: 2.0, mana: 45, cd: 3.3, channel: { dur: 3, interval: 0.5 }, tags: ['aoe', 'channel'], text: '引导 3 秒，每 0.5 秒一跳。' }
+      { id: 's_frostbeam', name: '冰霜光束', ele: 'cold', pct: 78, perLevel: 2.0, mana: 45, cd: 3.3, channel: { dur: 3, interval: 0.5 }, tags: ['aoe', 'channel'], text: '引导 3 秒，每 0.5 秒一跳。' }
     ],
     specials: [
       { id: 's_nova', name: '冰霜新星', ele: 'cold', pct: 39, perLevel: 1.0, cd: 22, tags: ['aoe', 'freeze'], text: '冻结周围敌人。' },
       { id: 's_elemental', name: '火焰元素', perLevel: 3, cd: 30, summon: { pct: 110, dur: 12, interval: 1 }, tags: ['summon'], text: '召唤火元素持续攻击。' },
       { id: 's_iceblock', name: '寒冰屏障', perLevel: 10, cd: 30, tags: ['def'], text: '5 秒无敌但无法行动。' },
-      { id: 's_meteor', name: '火焰陨石', ele: 'fire', pct: 535, perLevel: 15.0, cd: 24, dot: { pct: 240, dur: 4, ele: 'fire', canCrit: false, st: 'burn', so: 'Burn 66328' }, tags: ['aoe', 'burn'], text: '大范围爆发并点燃（真源 Burn：240% 火伤、4 秒、不暴击）。' },
+      { id: 's_meteor', name: '火陨石', ele: 'fire', pct: 535, perLevel: 15.0, cd: 24, dot: { pct: 240, dur: 4, ele: 'fire', canCrit: false, st: 'burn', so: 'Burn 66328' }, tags: ['aoe', 'burn'], text: '大范围爆发并点燃（真源 Burn：240% 火伤、4 秒、不暴击）。' },
       { id: 's_aura', name: '烈焰光环', perLevel: 10, cd: 21, buff: { cc: 10, cd: 150, dur: 5 }, tags: ['buff'], text: '5 秒内暴击率 +10%、暴伤 +150%。' },
-      { id: 's_cloud', name: '闪电云', ele: 'lightning', pct: 68, perLevel: 2.0, hits: 8, cd: 24, tags: ['aoe', 'field'], text: '4 秒内 8 道闪电。' }
+      { id: 's_cloud', name: '雷云', ele: 'lightning', pct: 68, perLevel: 2.0, hits: 8, cd: 24, tags: ['aoe', 'field'], text: '4 秒内 8 道闪电。' }
     ],
     sets: [
       { id: 's_storm', name: '风暴召唤者', b: { 2: { dmg: { lightning: 50 } }, 4: { flag: 'storm_splash' }, 6: { flag: 'storm_ball' } }, text: '2: 闪电 +50%; 4: 风暴溅射; 6: 每次命中生成闪电球(50%×3)' },
@@ -187,20 +187,20 @@ window.DESKRAWL_DATA = (function () {
     tagline: '远程物理 · 速射与陷阱',
     weapon: { name: '黑鸦反曲弓', dps: 230, speed: 1.0 },
     basics: [
-      { id: 'h_poison', name: '毒液射击', ele: 'poison', pct: 132, perLevel: 3.5, mana: 8, dot: { pct: 300, dur: 6, ele: 'poison', canCrit: false, stacks: 1, st: 'poison', so: 'HunterPoison 66367' }, tags: ['single', 'poison'], text: '每 2 秒 100% 武器伤害，持续 6 秒（共 300%）。真源 HunterPoison：1.0 倍/跳、TickRate 2、持续 6 秒、不暴击；命中后 30% 几率挂上（10 级）。' },
+      { id: 'h_poison', name: '毒箭', ele: 'poison', pct: 132, perLevel: 3.5, mana: 8, dot: { pct: 300, dur: 6, ele: 'poison', canCrit: false, stacks: 1, st: 'poison', so: 'HunterPoison 66367' }, tags: ['single', 'poison'], text: '每 2 秒 100% 武器伤害，持续 6 秒（共 300%）。真源 HunterPoison：1.0 倍/跳、TickRate 2、持续 6 秒、不暴击；命中后 30% 几率挂上（10 级）。' },
       { id: 'h_bomb', name: '奥术炸弹', ele: 'arcane', pct: 88, perLevel: 2.0, mana: 10, tags: ['aoe'], text: '小范围爆炸。' },
-      { id: 'h_knife', name: '飞刀弹幕', ele: 'physical', pct: 117, perLevel: 3.0, hits: 3, mana: 7, tags: ['aoe'], text: '同时打 3 个目标，单体时集中。' },
-      { id: 'h_twin', name: '双箭', ele: 'physical', pct: 88, perLevel: 2.0, hits: 2, mana: 9, tags: ['single'], text: '单体时两箭都命中同一目标。' }
+      { id: 'h_knife', name: '飞刀连击', ele: 'physical', pct: 117, perLevel: 3.0, hits: 3, mana: 7, tags: ['aoe'], text: '同时打 3 个目标，单体时集中。' },
+      { id: 'h_twin', name: '二连矢', ele: 'physical', pct: 88, perLevel: 2.0, hits: 2, mana: 9, tags: ['single'], text: '单体时两箭都命中同一目标。' }
     ],
     strongs: [
       { id: 'h_steady', name: '稳固射击', ele: 'physical', pct: 322, perLevel: 8.0, mana: 55, cd: 0.8, tags: ['pierce'], text: '穿透直线。' },
       { id: 'h_multi', name: '多重射击', ele: 'arcane', pct: 258, perLevel: 6.5, mana: 65, cd: 0.6, tags: ['aoe'], text: '宽锥形 AOE。' },
-      { id: 'h_rapid', name: '快速射击', ele: 'physical', pct: 59, perLevel: 1.6, mana: 70, cd: 2.5, channel: { dur: 2, interval: 0.25 }, tags: ['channel'], text: '引导 2 秒，每 0.25 秒一箭。' },
-      { id: 'h_venom', name: '毒液弩矢', ele: 'poison', pct: 205, perLevel: 5.0, mana: 80, cd: 0.8, dot: { pct: 300, dur: 6, ele: 'poison', canCrit: false, stacks: 2, st: 'poison', so: 'HunterPoison 66367' }, tags: ['aoe', 'poison'], text: '范围爆发并叠 2 层中毒（真源 Stacks=2：2 × 300% = 600%）。10 级命中必挂。' }
+      { id: 'h_rapid', name: '急速射击', ele: 'physical', pct: 59, perLevel: 1.6, mana: 70, cd: 2.5, channel: { dur: 2, interval: 0.25 }, tags: ['channel'], text: '引导 2 秒，每 0.25 秒一箭。' },
+      { id: 'h_venom', name: '剧毒弹', ele: 'poison', pct: 205, perLevel: 5.0, mana: 80, cd: 0.8, dot: { pct: 300, dur: 6, ele: 'poison', canCrit: false, stacks: 2, st: 'poison', so: 'HunterPoison 66367' }, tags: ['aoe', 'poison'], text: '范围爆发并叠 2 层中毒（真源 Stacks=2：2 × 300% = 600%）。10 级命中必挂。' }
     ],
     specials: [
       { id: 'h_trap', name: '毒陷阱', ele: 'poison', pct: 340, perLevel: 10.0, cd: 30, tags: ['aoe', 'trap'], dot: { pct: 300, dur: 6, ele: 'poison', canCrit: false, stacks: 3, st: 'poison', so: 'HunterPoison 66367' }, text: '3 层中毒（真源 Stacks=3）：每层 2 秒 100%、持续 6 秒，合计 3 × 300% = 900%。命中必挂。' },
-      { id: 'h_shock', name: '震荡波', ele: 'physical', pct: 127, perLevel: 3.0, cd: 20, tags: ['aoe'] },
+      { id: 'h_shock', name: '冲击波', ele: 'physical', pct: 127, perLevel: 3.0, cd: 20, tags: ['aoe'] },
       { id: 'h_flare', name: '照明弹', perLevel: 0, cd: 25, vuln: { chance: 100, dur: 3 }, tags: ['aoe'], text: '施加易伤与眩晕 3 秒。' },
       { id: 'h_arrowstorm', name: '奥术箭雨', ele: 'arcane', pct: 205, perLevel: 5.0, hits: 6, cd: 24, tags: ['aoe', 'field'] },
       { id: 'h_phantom', name: '幻影形态', perLevel: 0, cd: 24, buff: { as: 50, dur: 6 }, tags: ['buff'] },
@@ -234,16 +234,16 @@ window.DESKRAWL_DATA = (function () {
     strongs: [
       { id: 'm_judgment', name: '圣裁之击', ele: 'lightning', pct: 508, perLevel: 12.0, splash: { ele: 'lightning', pct: 136, perLevel: 4 }, mana: 45, tags: ['single'], text: '主目标 508%，周围敌人另吃 136%（MonkHeavyAttack1：400+12/级；粒子段 100+4/级）。周围伤害只打周围、主目标不吃。' },
       { id: 'm_lunge', name: '穿刺突进', ele: 'physical', pct: 234, perLevel: 6.0, mana: 32, tags: ['aoe'], text: '直线穿透。' },
-      { id: 'm_staff', name: '旋风棍', ele: 'physical', pct: 92, perLevel: 2.5, hits: 2, mana: 75, cd: 1, tags: ['aoe'], text: '两道龙卷，各 95%。' },
-      { id: 'm_palms', name: '金掌', ele: 'physical', pct: 223, perLevel: 7.0, mana: 40, cd: 1, tags: ['aoe'], text: '双掌穿透并击退。' }
+      { id: 'm_staff', name: '旋风棍式', ele: 'physical', pct: 92, perLevel: 2.5, hits: 2, mana: 75, cd: 1, tags: ['aoe'], text: '两道龙卷，各 95%。' },
+      { id: 'm_palms', name: '双金掌', ele: 'physical', pct: 223, perLevel: 7.0, mana: 40, cd: 1, tags: ['aoe'], text: '双掌穿透并击退。' }
     ],
     specials: [
-      { id: 'm_orbs', name: '圣光法球', ele: 'lightning', pct: 100, perLevel: 1.5, hits: 4, cd: 18, tags: ['aoe'], text: '环绕 6 秒，多次命中。' },
+      { id: 'm_orbs', name: '神圣法球', ele: 'lightning', pct: 100, perLevel: 1.5, hits: 4, cd: 18, tags: ['aoe'], text: '环绕 6 秒，多次命中。' },
       { id: 'm_stream', name: '灵流', perLevel: 1, cd: 16, tags: ['def'], text: '每秒回复 21% 最大生命，持续 4 秒。' },
       { id: 'm_charge', name: '冲锋', ele: 'physical', pct: 252, perLevel: 8.0, cd: 12, tags: ['aoe', 'stun'] },
       { id: 'm_twin', name: '灵魂双子', perLevel: 20, cd: 28, buff: { mirror: 1, dur: 10 }, tags: ['summon'], text: '10 秒内复制你的基础与强力攻击。' },
       { id: 'm_wind', name: '踏风', perLevel: 0, cd: 16, buff: { dodge: 30, dur: 5 }, tags: ['def'] },
-      { id: 'm_thunder', name: '圣雷', ele: 'lightning', pct: 370, perLevel: 10.0, cd: 18, tags: ['aoe'] }
+      { id: 'm_thunder', name: '神圣雷霆', ele: 'lightning', pct: 370, perLevel: 10.0, cd: 18, tags: ['aoe'] }
     ],
     sets: [
       { id: 'm_hundred', name: '百手', b: { 2: { dmg: { basic: 100 } }, 4: { flag: 'fist_phys' }, 6: { flag: 'fist_palms' } }, text: '2: 基础攻击 +100%; 4: 怒拳每层 +3% 物理; 6: 25% 概率免费金掌' },
@@ -286,7 +286,7 @@ window.DESKRAWL_DATA = (function () {
     { at: 20, items: [
       { id: 'warcrycd', so: 'WarriorTalent16', name: '强化战吼：冷却', max: 6, text: '-5% 战吼冷却/点', mods: { stat: { cdr: 5 } } },
       { id: 'concuss', so: 'WarriorTalent23', name: '震荡打击', max: 5, text: '基础攻击 3%/点 眩晕', mods: { def: 1 } },
-      { id: 'spread', so: 'WarriorTalent25', name: '蔓延烈焰', max: 10, text: '烈焰打击对周围溅射 20% 武器伤害/点（单体 Boss 无收益）', mods: { flag: 'spread_flame' } },
+      { id: 'spread', so: 'WarriorTalent25', name: '蔓延烈焰', max: 10, text: '烈焰斩对周围溅射 20% 武器伤害/点（单体 Boss 无收益）', mods: { flag: 'spread_flame' } },
       { id: 'weakness', so: 'WarriorTalent9', name: '弱点掌握', max: 8, text: '对易伤目标 +10%/点', mods: { vs: { vulnerable: 10 } } },
       { id: 'crescent', so: 'WarriorTalent34', name: '弦月收割', max: 10, text: '半月斩 +10%/点', mods: { ability: { w_half: 10 } } }
     ] },
@@ -364,17 +364,17 @@ window.DESKRAWL_DATA = (function () {
       { id: 'electromana', so: 'SorcererTalent23', name: '强化电击：法力获取', max: 6, text: '+2 回蓝/点', mods: { mana: { genFlat: 2 } } }
     ] },
     { at: 50, items: [
-      { id: 'plasma', so: 'SorcererTalent29', name: '等离子传导', max: 8, text: '烈焰闪电对燃烧/静电目标 +6%/点', mods: { ability: { s_flamelight: 6 } } },
+      { id: 'plasma', so: 'SorcererTalent29', name: '等离子传导', max: 8, text: '烈焰雷电对燃烧/静电目标 +6%/点', mods: { ability: { s_flamelight: 6 } } },
       { id: 'flameward2', so: 'SorcererTalent35', name: '烈焰守护 II', max: 8, text: '光环期间护甲魔抗', mods: { def: 1 } },
       { id: 'beamexp', so: 'SorcererTalent30', name: '冰霜光束扩展', max: 5, text: '射线范围', mods: { def: 1 } },
       { id: 'current', so: 'SorcererTalent41', name: '电流传导', max: 5, text: '静电传播', mods: { def: 1 } },
-      { id: 'lingering', so: 'SorcererTalent36', name: '持久雷云', max: 8, text: '闪电云持续 +10%/点', mods: { ability: { s_cloud: 10 } } }
+      { id: 'lingering', so: 'SorcererTalent36', name: '持久雷云', max: 8, text: '雷云持续 +10%/点', mods: { ability: { s_cloud: 10 } } }
     ] },
     { at: 60, items: [
       { id: 'exposure', so: 'SorcererTalent38', name: '奥术暴露', max: 1, text: '每 4 次强力攻击施易伤，对易伤 +150%', mods: { flag: 'arcane_exposure' } },
       { id: 'detonate', so: 'SorcererTalent15', name: '爆燃', max: 1, text: '技能命中灼烧目标时 35% 引发烈焰爆炸：半径 2.5、900% 武器伤害（火，可暴击）', mods: { flag: 'detonate' } },
       { id: 'shatter', so: 'SorcererTalent7', name: '碎冰', max: 1, text: '对冻结目标 +50% 暴击率、+250% 暴伤', mods: { flag: 'shatter' } },
-      { id: 'stormconduit', so: 'SorcererTalent26', name: '风暴导体', max: 1, text: '电弧/烈焰闪电 30% 概率追加一次闪电风暴（伤害取风暴自身倍率）', mods: { flag: 'storm_conduit' } }
+      { id: 'stormconduit', so: 'SorcererTalent26', name: '风暴导体', max: 1, text: '电击/烈焰雷电 30% 概率追加一次闪电风暴（伤害取风暴自身倍率）', mods: { flag: 'storm_conduit' } }
     ] }
   ];
   hunter.talents = [
@@ -417,7 +417,7 @@ window.DESKRAWL_DATA = (function () {
       { id: 'leech', so: 'HunterTalent36', name: '毒液汲取', max: 1, text: '中毒触发击中回复', mods: { def: 1 } }
     ] },
     { at: 40, items: [
-      { id: 'sustained', so: 'HunterTalent37', name: '持续火力', max: 8, text: '快速射击持续 +6%/点', mods: { ability: { h_rapid: 6 } } },
+      { id: 'sustained', so: 'HunterTalent37', name: '持续火力', max: 8, text: '急速射击持续 +6%/点', mods: { ability: { h_rapid: 6 } } },
       { id: 'deadlyknife', so: 'HunterTalent30', name: '致命飞刀连击', max: 6, text: '飞刀 +4% 暴击率/点', mods: { ability: { h_knife: 4 } } },
       { id: 'hardened', so: 'HunterTalent8', name: '硬化兽皮', max: 8, text: '暴伤减免', mods: { def: 1 } },
       { id: 'rapidflare', so: 'HunterTalent42', name: '急速照明弹', max: 5, text: '照明弹冷却 -6%/点', mods: { stat: { cdr: 6 } } },
@@ -425,7 +425,7 @@ window.DESKRAWL_DATA = (function () {
     ] },
     { at: 50, items: [
       { id: 'knifestorm', so: 'HunterTalent31', name: '飞刀风暴', max: 3, text: '飞刀 +1 目标/点', mods: { flag: 'knife_storm' } },
-      { id: 'imptwin', so: 'HunterTalent32', name: '强化二连矢', max: 6, text: '双箭 +5% 伤害/点并弹射', mods: { ability: { h_twin: 5 } } },
+      { id: 'imptwin', so: 'HunterTalent32', name: '强化二连矢', max: 6, text: '二连矢 +5% 伤害/点并弹射', mods: { ability: { h_twin: 5 } } },
       { id: 'deadlytraps', so: 'HunterTalent29', name: '致命陷阱 II', max: 8, text: '陷阱 +4% 暴击/点', mods: { ability: { h_trap: 4, h_arctrap: 4 } } },
       { id: 'dazzling', so: 'HunterTalent41', name: '炫光回能', max: 8, text: '照明弹回蓝 10/点', mods: { flag: 'dazzling' } },
       { id: 'phantom', so: 'HunterTalent34', name: '强化幻影形态', max: 8, text: '幻影形态 +8%/点', mods: { flag: 'phantom_plus' } }
@@ -486,9 +486,9 @@ window.DESKRAWL_DATA = (function () {
     ] },
     { at: 50, items: [
       { id: 'chibolt', so: 'MonkTalent37', name: '强化气弹：治疗', max: 6, text: '治疗', mods: { def: 1 } },
-      { id: 'palms', so: 'MonkTalent34', name: '强化双金掌：伤害与法力消耗', max: 8, text: '金掌 +10% 伤害/点，-5% 耗蓝/点', mods: { ability: { m_palms: 10 }, mana: { costRed: 5 } } },
+      { id: 'palms', so: 'MonkTalent34', name: '强化双金掌：伤害与法力消耗', max: 8, text: '双金掌 +10% 伤害/点，-5% 耗蓝/点', mods: { ability: { m_palms: 10 }, mana: { costRed: 5 } } },
       { id: 'cyclone', so: 'MonkTalent18', name: '旋风震退', max: 5, text: '击退', mods: { def: 1 } },
-      { id: 'thunder', so: 'MonkTalent38', name: '强化神圣雷霆：伤害', max: 5, text: '圣雷 +40%/点', mods: { ability: { m_thunder: 40 } } },
+      { id: 'thunder', so: 'MonkTalent38', name: '强化神圣雷霆：伤害', max: 5, text: '神圣雷霆 +40%/点', mods: { ability: { m_thunder: 40 } } },
       { id: 'exploit', so: 'MonkTalent22', name: '乘隙而击', max: 10, text: '对眩晕 +15%/点', mods: { vs: { immobilized: 15 } } }
     ] },
     { at: 60, items: [

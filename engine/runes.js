@@ -73,7 +73,7 @@ const SETS = [
   } },
   { id: "MonkSetRune2", name: "九天轮", cls: 8, bonus: {
     2: { dmg: {"special":100}, text: "特殊技能伤害 +100%。" },
-    4: { flag: "set_extra_sacred_orb", text: "神圣法球将额外召唤一颗法球。", note: "机制：圣光法球额外 +1 颗" },
+    4: { flag: "set_extra_sacred_orb", text: "神圣法球将额外召唤一颗法球。", note: "机制：神圣法球额外 +1 颗" },
     6: { flag: "set_orb_burst_300", text: "神圣法球持续时间结束时不再消散，而是脱离轨道飞向最近的敌人，在3米范围内爆开，造成相当于450%武器伤害的闪电伤害，并对命中的敌人施加[恍惚]。", note: "机制（1.0.5 SO AbilityEffectOverride）：法球到期追踪爆炸，DamageEffect Base 4.5 + 0.1/级（游戏文本按 1 级写 450%，10 级为 540%）；并施加[恍惚]（旧值 300% 已过期）" },
   } },
   { id: "MonkSetRune3", name: "蛇信", cls: 8, bonus: {
@@ -99,7 +99,7 @@ const SETS = [
   { id: "SorcererSetRune2", name: "冰封弹幕", cls: 2, bonus: {
     2: { vs: {"slowed":65}, text: "对减速敌人的伤害 +65%。" },
     4: { stat: {"as":60}, flag: "set_ice_chill", text: "攻击速度 +60%。冰片也会施加[冰寒]。", note: "攻速 +60%（SO 文本）；冰霜碎片附带冰寒为机制" },
-    6: { flag: "set_ice_shards_plus4", text: "冰片额外发射4枚投射物，每枚可穿透1个目标。", note: "机制：寒冰碎片额外 4 发、每发穿透 1 目标" },
+    6: { flag: "set_ice_shards_plus4", text: "冰片额外发射4枚投射物，每枚可穿透1个目标。", note: "机制：冰碎片额外 4 发、每发穿透 1 目标" },
   } },
   { id: "SorcererSetRune3", name: "唤雷者", cls: 2, bonus: {
     2: { dmg: {"lightning":50}, text: "闪电伤害 +50%。" },

@@ -23,7 +23,7 @@ export const WIRED = {
   },
   storm_conduit: {
     so: 'SorcererTalent26', name: '风暴导体', kind: 'abilityCast',
-    how: '电弧/烈焰闪电命中时 30% 触发一次闪电风暴（SorcererStrongAttack3）'
+    how: '电击/烈焰雷电命中时 30% 触发一次闪电风暴（SorcererStrongAttack3）'
   },
   counter: {
     so: 'WarriorTalent49', name: '反攻风暴', kind: 'hitsTaken',
@@ -36,7 +36,7 @@ export const MANUAL = {
   SorcererTalent15: { to: 'engine.js TRIGGERS.detonate', why: '爆燃已作为天赋触发通道手写（命中灼烧目标 35% 引发 900% 火爆炸）' },
   MonkTalent28: { to: 'engine.js applyMods gathered_force', why: '贯劲 = 强力攻击 +80，属数值加成不是新实例' },
   WarriorTalent48: { to: 'engine.js applyMods bloodlust', why: '嗜血的自伤叠加按 +50 全伤近似；击杀触发未建（单跳无输入）' },
-  SorcererTalent29: { to: 'data.js 天赋 ability 加成', why: '等离子传导 = 烈焰闪电对燃烧/静电目标 +6%/点，已进技能专属加成' },
+  SorcererTalent29: { to: 'data.js 天赋 ability 加成', why: '等离子传导 = 烈焰雷电对燃烧/静电目标 +6%/点，已进技能专属加成' },
   SorcererTalent7: { to: 'engine.js applyMods shatter', why: '碎冰按冻结覆盖率折成暴率/暴伤（近似，覆盖率不是单跳口径）' }
 };
 
