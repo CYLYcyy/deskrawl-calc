@@ -606,7 +606,8 @@ const METHODS = {
     const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
     const tiers = ((D.CLASSES[classKey] || {}).talents || []).map(t => ({
       level: t.at, nodes: (t.items || []).map(n => ({
-        id: n.id, name: n.name, max: n.max, text: n.text, mods: n.mods || {}
+        /* so = TalentData._name：内存导入的 talentList 用它作 key，TalentView 靠这个字段把 SO 名翻成节点 id */
+        id: n.id, so: n.so || null, name: n.name, max: n.max, text: n.text, mods: n.mods || {}
       }))
     }));
     return { tiers };
@@ -908,7 +909,10 @@ const METHODS = {
     const applyOneRune = (name, lvl) => {
       if (!name) return;
       const r = runeById[name];
-      runeDisplay.push({ id: name, level: lvl });
+      /* 名字归一：读活内存来的可能是符文 id，也可能只是物品名（_itemNames 的字符串）。
+         RunesView 只按 RUNES 的 id 认槽位；runeById 已按 id 和 name 双查，能对上就落 canonical id，
+         对不上保留原串不猜（真源认不出就让它显空，不伪造）。 */
+      runeDisplay.push({ id: (r && r.id) || name, level: lvl });
       if (!r) return;
       for (const a of (r.ability || [])) {
         if (!a || !a.id) continue;

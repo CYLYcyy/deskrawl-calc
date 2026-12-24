@@ -42,6 +42,8 @@ public sealed class BuildStore
         public List<RunePickDto>? Runes { get; set; }
         public Dictionary<string, int>? SkillLevels { get; set; }
         public JsonElement? Talents { get; set; }
+        /// <summary>池是游戏最终值（内存导入）：载回后不得再叠 runes/talents。</summary>
+        public bool PoolsFinal { get; set; }
 
         /// <summary>存档里没填的字段名，供界面提示「这份存档缺什么」。</summary>
         [JsonIgnore] public List<string> Missing = new();
@@ -170,6 +172,7 @@ public sealed class BuildStore
 
         if (s.Extras.TryGetValue("gearBuild", out var gb) && gb is GearBuildDto build)
             snap.GearBuild = DeepClone(build);
+        if (s.Extras.TryGetValue("poolsFinal", out var pf) && pf is bool pfb) snap.PoolsFinal = pfb;
         if (s.Extras.TryGetValue("gearPanel", out var gp) && gp is JsonElement panel)
             snap.GearPanel = panel.Clone();
         // 符文有两代写法：早期导入存的是 Dictionary 列表，符文页存的是 RunePickDto。两种都收，别丢数据。
@@ -219,6 +222,8 @@ public sealed class BuildStore
         s.Extras.Remove("runes");
         s.Extras.Remove("skillLevels");
         s.Extras.Remove("talents");
+        s.Extras.Remove("poolsFinal");
+        if (snap.PoolsFinal) s.Extras["poolsFinal"] = true;
 
         if (snap.GearBuild != null) s.Extras["gearBuild"] = DeepClone(snap.GearBuild);
         if (snap.GearPanel is JsonElement panel) s.Extras["gearPanel"] = panel.Clone();

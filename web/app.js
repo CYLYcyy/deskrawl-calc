@@ -4084,7 +4084,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       { id: 'w_forge', name: '火焰强力 · 熔炉', element: 'fire', primaryType: 'strong',
         skills: { basic: 'w_val', strong: 'w_flame', special1: 'w_hook', special2: 'w_molten' },
         set: ['w_eye', 4], specPins: { 60: 'forge' },
-        desc: '烈焰打击主输出，夺命钩铺易伤，熔火之力回蓝增伤；专精锁定「熔炉之心」。' },
+        desc: '烈焰打击主输出，夺命钩铺易伤，熔火之力回蓝增伤；专精锁定「内焰熔炉」。' },
       { id: 'w_bleed', name: '流血旋风 · 荆棘', element: 'physical', primaryType: 'strong',
         skills: { basic: 'w_blood', strong: 'w_whirl', special1: 'w_thorn', special2: 'w_shout' },
         set: ['w_eye', 6], specPins: { 60: 'bloodlust' },
@@ -4104,21 +4104,21 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       { id: 'h_poison', name: '毒伤陷阱', element: 'poison', primaryType: 'strong',
         skills: { basic: 'h_poison', strong: 'h_venom', special1: 'h_trap', special2: 'h_flare' },
         set: ['h_venom', 2], specPins: { 60: 'injection' },
-        desc: '毒射与毒液弩矢叠毒，陷阱爆发；专精锁定「致命注射」。' },
-      { id: 'h_physical', name: '物理速射 · 孤猎', element: 'physical', primaryType: 'strong',
+        desc: '毒射与毒液弩矢叠毒，陷阱爆发；专精锁定「暴击注毒」。' },
+      { id: 'h_physical', name: '物理速射 · 独行猎手', element: 'physical', primaryType: 'strong',
         skills: { basic: 'h_twin', strong: 'h_rapid', special1: 'h_steady', special2: 'h_phantom' },
         set: ['h_deadeye', 6], specPins: { 60: 'lone' },
-        desc: '双箭 + 快速射击高频输出，神射手 6 件翻倍；专精锁定「孤猎」。' }
+        desc: '双箭 + 快速射击高频输出，神射手 6 件翻倍；专精锁定「独行猎手」。' }
     ],
     monk: [
-      { id: 'm_orbs', name: '雷电法球 · 凝聚', element: 'lightning', primaryType: 'strong',
+      { id: 'm_orbs', name: '雷电法球 · 贯劲', element: 'lightning', primaryType: 'strong',
         skills: { basic: 'm_fist', strong: 'm_judgment', special1: 'm_orbs', special2: 'm_twin' },
         set: ['m_hundred', 4], specPins: { 30: 'gathered' },
-        desc: '怒拳叠攻速，裁决与法球吃闪电乘区；专精锁定「凝聚之力」。' },
-      { id: 'm_palms', name: '金掌物理 · 链劲', element: 'physical', primaryType: 'strong',
+        desc: '怒拳叠攻速，裁决与法球吃闪电乘区；专精锁定「贯劲」。' },
+      { id: 'm_palms', name: '金掌物理 · 连环劲', element: 'physical', primaryType: 'strong',
         skills: { basic: 'm_three', strong: 'm_palms', special1: 'm_charge', special2: 'm_twin' },
         set: ['m_hundred', 6], specPins: { 10: 'chain' },
-        desc: '三连击起手，金掌穿透，冲锋控场；专精锁定「链劲」。' }
+        desc: '三连击起手，金掌穿透，冲锋控场；专精锁定「连环劲」。' }
     ]
   };
 

@@ -22,6 +22,13 @@ public partial class MainWindow : Window
     private TalentView? _talent;
     private AboutView? _about;
     private bool _allWired;
+    private bool _viewsBuilt;
+    private bool _navWired;
+    private string? _startClass;
+    private string? _startSkill;
+    private int? _startView;
+    private int? _startCast;
+    private string? _payloadFile;
 
     public MainWindow()
     {
@@ -33,93 +40,20 @@ public partial class MainWindow : Window
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
-        try
+        if (!_navWired)
         {
-            _core = CoreClient.Create();
-            _core.Log += msg => Dispatcher.Invoke(() => StatusText.Text = msg);
-            await _core.StartAsync();
-            _session = new LabSession(_core);
-            await _session.LoadMetaAsync();
-
-            var v = _session.Meta.Version;
-            VerText.Text = $"游戏 {v?.Game} · 数据 {v?.DataDate}";
-            Title = $"Deskrawl 伤害实验室 — 游戏 {v?.Game}";
-            StatusText.Text = $"引擎 {_core.EngineVersion} 就绪";
-
-            /* --class= / --skill= / --view= 只给截图与自动化用：让首屏直接停在某个技能或某一页上，
-               免得每次验收都要手点四层。正常启动不传这些参数，行为完全不变。 */
-            string? startSkill = null;
-            int? startView = null;
-            int? startCast = null;
-            string? payloadFile = null;
-            foreach (var a in Environment.GetCommandLineArgs())
-            {
-                if (a.StartsWith("--class=", StringComparison.OrdinalIgnoreCase))
-                {
-                    var k = a.Substring(8).Trim().ToLowerInvariant();
-                    if (k.Length > 0) _session.ClassKey = k;
-                }
-                else if (a.StartsWith("--skill=", StringComparison.OrdinalIgnoreCase))
-                {
-                    var s = a.Substring(8).Trim();
-                    if (s.Length > 0) startSkill = s;
-                }
-                else if (a.StartsWith("--cast=", StringComparison.OrdinalIgnoreCase))
-                {
-                    if (int.TryParse(a.Substring(7).Trim(), out var ci) && ci >= 1) startCast = ci;
-                }
-                else if (a.StartsWith("--view=", StringComparison.OrdinalIgnoreCase))
-                {
-                    startView = a.Substring(7).Trim().ToLowerInvariant() switch
-                    {
-                        "all" => 1, "compare" => 2, "gear" => 3, "runes" => 4, "talent" => 5, "about" => 6,
-                        _ => 0
-                    };
-                }
-                else if (a.StartsWith("--payload-file=", StringComparison.OrdinalIgnoreCase))
-                {
-                    var f = a.Substring(15).Trim().Trim('"');
-                    if (f.Length > 0) payloadFile = f;
-                }
-            }
-
-            _single = new SingleShotView(_session);
-            _all = new AllSkillsView(_session);
-            _compare = new CompareView(_session);
-            _gear = new GearView(_session);
-            _runes = new RunesView(_session);
-            _talent = new TalentView(_session);
-            _about = new AboutView(_session);
-
-            // --payload-file=<json>（截图与自动化用）：启动时直接把一份活内存快照灌进会话，
-            // 走与「从游戏读取」完全相同的 ImportFromMemoryAsync 路径。文件顶层若是 {memory:{...}} 取内层。
-            if (!string.IsNullOrEmpty(payloadFile) && System.IO.File.Exists(payloadFile))
-            {
-                using var doc = JsonDocument.Parse(System.IO.File.ReadAllText(payloadFile));
-                var root = doc.RootElement.Clone();
-                var mem = root.ValueKind == JsonValueKind.Object && root.TryGetProperty("memory", out var mm)
-                    ? mm.Clone() : root;
-                await _session.ImportFromMemoryAsync(mem);
-            }
-
-            Splash.Visibility = Visibility.Collapsed;
-            ShowPage(startView ?? StartPage());
-            if (startSkill != null) _single.SelectSkill(startSkill);
-            if (startCast != null) _single.SetCastIndex(startCast.Value);
+            _navWired = true;
+            NavSingle.Checked += (_, _) => ShowPage(0);
+            NavAll.Checked += (_, _) => ShowPage(1);
+            NavCompare.Checked += (_, _) => ShowPage(2);
+            NavGear.Checked += (_, _) => ShowPage(3);
+            NavRunes.Checked += (_, _) => ShowPage(4);
+            NavTalent.Checked += (_, _) => ShowPage(5);
+            NavAbout.Checked += (_, _) => ShowPage(6);
         }
-        catch (Exception ex)
-        {
-            SplashMsg.Text = ex.Message;
-            StatusText.Text = "引擎启动失败";
-        }
+        ParseStartArgs();
 
-        NavSingle.Checked += (_, _) => ShowPage(0);
-        NavAll.Checked += (_, _) => ShowPage(1);
-        NavCompare.Checked += (_, _) => ShowPage(2);
-        NavGear.Checked += (_, _) => ShowPage(3);
-        NavRunes.Checked += (_, _) => ShowPage(4);
-        NavTalent.Checked += (_, _) => ShowPage(5);
-        NavAbout.Checked += (_, _) => ShowPage(6);
+        await TryStartAsync();
 
         // --shot=<png> ：把窗口自己渲染成图片再退出。
         // 为什么不用屏幕截图：这台机器上常有别的窗口盖在前面，CopyFromScreen 抓到的是别人的界面；
@@ -132,6 +66,130 @@ public partial class MainWindow : Window
             catch (Exception ex) { Console.Error.WriteLine(ex); }
             finally { Close(); }
         }
+    }
+
+    /// <summary>启动参数（截图/自动化用）。正常启动不传这些参数，行为完全不变。</summary>
+    private void ParseStartArgs()
+    {
+        foreach (var a in Environment.GetCommandLineArgs())
+        {
+            if (a.StartsWith("--class=", StringComparison.OrdinalIgnoreCase))
+            {
+                var k = a.Substring(8).Trim().ToLowerInvariant();
+                if (k.Length > 0) _startClass = k;
+            }
+            else if (a.StartsWith("--skill=", StringComparison.OrdinalIgnoreCase))
+            {
+                var s = a.Substring(8).Trim();
+                if (s.Length > 0) _startSkill = s;
+            }
+            else if (a.StartsWith("--cast=", StringComparison.OrdinalIgnoreCase))
+            {
+                if (int.TryParse(a.Substring(7).Trim(), out var ci) && ci >= 1) _startCast = ci;
+            }
+            else if (a.StartsWith("--view=", StringComparison.OrdinalIgnoreCase))
+            {
+                _startView = a.Substring(7).Trim().ToLowerInvariant() switch
+                {
+                    "all" => 1, "compare" => 2, "gear" => 3, "runes" => 4, "talent" => 5, "about" => 6,
+                    _ => 0
+                };
+            }
+            else if (a.StartsWith("--payload-file=", StringComparison.OrdinalIgnoreCase))
+            {
+                var f = a.Substring("--payload-file=".Length).Trim().Trim('"');
+                if (f.Length > 0) _payloadFile = f;
+            }
+        }
+    }
+
+    /// <summary>
+    /// 启动引擎（可按「重试」重复调用）。失败时把原因、排查方向和重试按钮留在 Splash 上，
+    /// 不静默卡住：人是能看见并恢复的，窗口不会变成一块写着「引擎启动失败」的死屏。
+    /// </summary>
+    private async Task<bool> TryStartAsync()
+    {
+        Splash.Visibility = Visibility.Visible;
+        SplashMsg.Text = "";
+        SplashHint.Visibility = Visibility.Collapsed;
+        SplashRetry.Visibility = Visibility.Collapsed;
+        StatusText.Text = "引擎加载中…";
+        try
+        {
+            _core?.Dispose();
+            _core = CoreClient.Create();
+            _core.Log += msg => Dispatcher.Invoke(() => StatusText.Text = msg);
+            await _core.StartAsync();
+            _session = new LabSession(_core);
+            if (_startClass != null) _session.ClassKey = _startClass;
+            _session.SourceChanged += () => Dispatcher.Invoke(UpdateDockInfo);
+            await _session.LoadMetaAsync();
+
+            var v = _session.Meta.Version;
+            VerText.Text = $"游戏 {v?.Game} · 数据 {v?.DataDate}";
+            Title = $"Deskrawl 伤害实验室 — 游戏 {v?.Game}";
+            StatusText.Text = $"引擎 {_core.EngineVersion} 就绪";
+            UpdateDockInfo();
+            await BuildViewsAsync();
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine(ex);
+            SplashMsg.Text = ex.Message;
+            SplashHint.Text =
+                "可以这样排查：\n" +
+                "1. 这台机器 PATH 上要有 Node（命令行敲 node -v 能出版本号）；\n" +
+                "2. 程序所在目录旁要有 core\\bridge.mjs（重新构建会一起拷过去）；\n" +
+                "3. 改好后再点下面的「重试启动」，不用关掉窗口重开。";
+            SplashHint.Visibility = Visibility.Visible;
+            SplashRetry.Visibility = Visibility.Visible;
+            StatusText.Text = "引擎启动失败";
+            return false;
+        }
+    }
+
+    private async Task BuildViewsAsync()
+    {
+        if (_session == null) return;
+        if (!_viewsBuilt)
+        {
+            _single = new SingleShotView(_session);
+            _all = new AllSkillsView(_session);
+            _compare = new CompareView(_session);
+            _gear = new GearView(_session);
+            _runes = new RunesView(_session);
+            _talent = new TalentView(_session);
+            _about = new AboutView(_session);
+
+            // --payload-file=<json>（截图与自动化用）：启动时直接把一份活内存快照灌进会话，
+            // 走与「从游戏读取」完全相同的 ImportFromMemoryAsync 路径。文件顶层若是 {memory:{...}} 取内层。
+            if (!string.IsNullOrEmpty(_payloadFile) && System.IO.File.Exists(_payloadFile))
+            {
+                using var doc = JsonDocument.Parse(System.IO.File.ReadAllText(_payloadFile));
+                var root = doc.RootElement.Clone();
+                var mem = root.ValueKind == JsonValueKind.Object && root.TryGetProperty("memory", out var mm)
+                    ? mm.Clone() : root;
+                await _session.ImportFromMemoryAsync(mem);
+            }
+            _viewsBuilt = true;
+        }
+        Splash.Visibility = Visibility.Collapsed;
+        ShowPage(_startView ?? StartPage());
+        if (_startSkill != null) _single?.SelectSkill(_startSkill);
+        if (_startCast != null) _single?.SetCastIndex(_startCast.Value);
+    }
+
+    private void UpdateDockInfo()
+    {
+        if (_session == null) return;
+        DockBuild.Text = _session.BuildSource;
+    }
+
+    private async void SplashRetry_Click(object sender, RoutedEventArgs e)
+    {
+        SplashMsg.Text = "正在重试…";
+        await TryStartAsync();
     }
 
     private void CaptureTo(string path)
@@ -169,6 +227,7 @@ public partial class MainWindow : Window
 
     private void ShowPage(int i)
     {
+        if (!_viewsBuilt) return;
         Host.Content = i switch
         {
             1 => _all,
@@ -208,7 +267,7 @@ public partial class MainWindow : Window
     /// <summary>顶栏能力域：点一下落到该域的第一个页面（域之间平级，没有先后）。</summary>
     private void TopDomain_Click(object sender, RoutedEventArgs e)
     {
-        if (sender is System.Windows.Controls.RadioButton rb)
+        if (sender is RadioButton rb)
         {
             if ((rb.Tag as string) == "配点台") { ShowPage(3); return; }
             if ((rb.Tag as string) == "取舍台") { ShowPage(2); return; }
