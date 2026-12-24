@@ -1,0 +1,194 @@
+{
+  "meta": {
+    "layer": "L0",
+    "role": "烈焰光环（SorcererSpecial5 / MageFlameAura）的每级成长机器定义：状态修饰的 Base/PerLevel、技能与符文的等级来源、天赋附加。01 与证据文档只给口径与指针，不抄表。",
+    "source": "/workspace/Deskrawl-Reverse/data/so_dump/{StatusEffectData,AbilityData,RuneData,TalentData,TalentEffects,GameConfig}.json",
+    "generatedBy": "tools/check-flame-aura.mjs（对拍 SO；数值来自 SO dump，非生成器产物）",
+    "updated": "2026-12-25",
+    "consumedBy": [
+      "项目手册/核查/证据/反汇编-烈焰光环每级数据.md",
+      "tools/check-flame-aura.mjs",
+      "truth/claims.json S28"
+    ],
+    "notes": [
+      "StatModifierBehavior.Modifiers 的 Type=0 是 Flat（ModifierType Flat=0/PercentAdd=1/PercentMult=2），进 StatusEffectController 的 dictFlat；Final(stat)=(Base+ΣFlat)×(1+ΣPercentAdd)×Π(1+PercentMult)。",
+      "LeveledFloat 取值 Base+max(0,L−1)×PerLevel（等级 1 基；RVA 0x4A9D80，LeveledFloat.bah 0x4B83F0）。",
+      "状态等级 L 按施放技能等级取值（与 ApplyStatusEffectEffect.Chance 同口径）；静态文档未做指令级确认，游戏内悬停光环 buff/技能提示框可复核。",
+      "暴击率 Stat4 有 0.85 封顶；光环 +10% 是 Flat 加在封顶之前。"
+    ]
+  },
+  "status": {
+    "so": "MageFlameAura",
+    "pathid": 66370,
+    "icon": 5533,
+    "duration": {
+      "base": 5,
+      "perLevel": 0
+    },
+    "stackable": false,
+    "maxStacks": 1,
+    "tickRate": 0,
+    "modifiers": [
+      {
+        "stat": 4,
+        "name": "CritChance",
+        "zh": "暴击率",
+        "type": 0,
+        "typeName": "Flat",
+        "base": 0.1,
+        "perLevel": 0,
+        "token": "critChance"
+      },
+      {
+        "stat": 5,
+        "name": "CritDamage",
+        "zh": "暴击伤害",
+        "type": 0,
+        "typeName": "Flat",
+        "base": 0.5,
+        "perLevel": 0.1,
+        "token": "critDamage"
+      }
+    ]
+  },
+  "ability": {
+    "so": "SorcererSpecial5",
+    "pathid": 65694,
+    "levelRequirement": 40,
+    "cooldown": {
+      "base": 21,
+      "perLevel": 0
+    },
+    "manaCost": {
+      "base": 0,
+      "perLevel": 0
+    },
+    "applyStatus": {
+      "pathid": 66370,
+      "chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "stacks": 1
+    }
+  },
+  "levelFormula": {
+    "expr": "Base + max(0, L-1) × PerLevel",
+    "rva": "0x4A9D80",
+    "levelBase": 1,
+    "maxAbilityLevel": 10
+  },
+  "levels": [
+    {
+      "level": 1,
+      "critChance": 0.1,
+      "critDamage": 0.5,
+      "duration": 5
+    },
+    {
+      "level": 2,
+      "critChance": 0.1,
+      "critDamage": 0.6,
+      "duration": 5
+    },
+    {
+      "level": 3,
+      "critChance": 0.1,
+      "critDamage": 0.7,
+      "duration": 5
+    },
+    {
+      "level": 4,
+      "critChance": 0.1,
+      "critDamage": 0.8,
+      "duration": 5
+    },
+    {
+      "level": 5,
+      "critChance": 0.1,
+      "critDamage": 0.9,
+      "duration": 5
+    },
+    {
+      "level": 6,
+      "critChance": 0.1,
+      "critDamage": 1.0,
+      "duration": 5
+    },
+    {
+      "level": 7,
+      "critChance": 0.1,
+      "critDamage": 1.1,
+      "duration": 5
+    },
+    {
+      "level": 8,
+      "critChance": 0.1,
+      "critDamage": 1.2,
+      "duration": 5
+    },
+    {
+      "level": 9,
+      "critChance": 0.1,
+      "critDamage": 1.3,
+      "duration": 5
+    },
+    {
+      "level": 10,
+      "critChance": 0.1,
+      "critDamage": 1.4,
+      "duration": 5
+    }
+  ],
+  "runes": [
+    {
+      "so": "LegendaryRune_SorcererSpecial5",
+      "pathid": 5574,
+      "rarity": "宏伟",
+      "levels": 4,
+      "everyNRuneLevels": 3,
+      "grantedAt6": 6
+    },
+    {
+      "so": "RareRune_SorcererSpecial5",
+      "pathid": 5660,
+      "rarity": "金",
+      "levels": 2,
+      "everyNRuneLevels": 3,
+      "grantedAt6": 4
+    }
+  ],
+  "talent": {
+    "so": "SorcererTalent35",
+    "name": "烈焰守护",
+    "pathid": 66643,
+    "maxPoints": 8,
+    "levelRequirement": 50,
+    "effect": {
+      "pathid": 66517,
+      "so": "Flame Aura Defense",
+      "class": "TalentEffect_StatusStatBonus",
+      "status": 66370
+    },
+    "modifiers": [
+      {
+        "stat": 44,
+        "name": "ArmorPercent",
+        "zh": "护甲%",
+        "type": 0,
+        "base": 0.1,
+        "perLevel": 0.1,
+        "token": "value"
+      },
+      {
+        "stat": 59,
+        "name": "MagicResistPercent",
+        "zh": "魔抗%",
+        "type": 0,
+        "base": 0.1,
+        "perLevel": 0.1,
+        "token": ""
+      }
+    ]
+  }
+}

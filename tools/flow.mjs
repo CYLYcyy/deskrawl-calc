@@ -134,6 +134,8 @@ const STEPS = [
     why: '实机锚点：模型能否还原真游戏飘字' },
   { id: 'verify:trigger-chains', stage: 'verify', cmd: ['node', 'tools/check-trigger-chains.mjs'],
     why: '三件联动装备（战饮腰带/炼血者之履/收割者护肩）引擎↔桥↔桌面端全链路一致' },
+  { id: 'verify:flame-aura', stage: 'verify', cmd: ['node', 'tools/check-flame-aura.mjs'],
+    why: '烈焰光环每级数据（truth/flame-aura.json）按 LeveledFloat 自洽 + 对拍 SO dump' },
   { id: 'verify:reconcile', stage: 'verify', group: 'docs', cmd: ['node', 'tools/reconcile.mjs', '--write'], writes: true,
     why: '探针/落点/未决登记 → VERIFICATION.md' },
 

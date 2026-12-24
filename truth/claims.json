@@ -1615,6 +1615,22 @@
         "tol": 0.001
       },
       "l1": "computed"
+    },
+    {
+      "id": "S28",
+      "area": "技能状态",
+      "claim": "烈焰光环（SorcererSpecial5 → MageFlameAura）每级给 +10% 暴击几率（恒定）与 +50%+10%×(L−1) 暴击伤害（L10=+140%），持续 5 秒，两者都是 Flat 加进暴击率/暴伤 base 层，不是独立乘区",
+      "ours": "引擎尚未建模该周期 buff；机器定义在 truth/flame-aura.json（L1–L10 展开表 + SO 字段），由 tools/check-flame-aura.mjs 按 LeveledFloat 公式自洽并对拍 SO；单跳页未来给「光环 on」开关，不预设固定 uptime",
+      "truth": "2026-12-25 逆向 SO：StatusEffectData MageFlameAura(66370) 的 StatModifierBehavior.Modifiers = [Stat4 CritChance Type0 Base0.1 PerLevel0, Stat5 CritDamage Type0 Base0.5 PerLevel0.1]，Duration.Base 5s；AbilityData SorcererSpecial5(65694) ApplyStatusEffectEffect→66370 Chance1.0 Stacks1、Cooldown21s、LevelRequirement40；GameConfig.MaxAbilityLevel10。LeveledFloat 公式 Base+max(0,L−1)×PerLevel（RVA 0x4A9D80）；ModifierType Flat=0、Stat 4/5=CritChance/CritDamage（docs/04 §6.1/§7.3、truth/stat-registry.json）。符文宏伟+6/金+4（同闪电风暴符文口径）、天赋烈焰守护 SorcererTalent35 每点给光环期间护甲%/魔抗% +10%",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "impact": "补齐法师复盘 U4；L10 的 +140% 暴伤使爆燃暴击条件值从 20,254,847（头盔加算池）升到 26,514,623，×1.5 满蓝充能 = 39,771,934，再叠南瓜王 = 45,189,224，覆盖录屏 42.7M 的缺口区间。状态等级按技能等级取值（与 ApplyStatusEffectEffect.Chance 同口径）未经指令级确认，游戏内悬停 tooltip 可复核",
+      "site": {
+        "file": "truth/flame-aura.json",
+        "symbol": "levels / status.modifiers"
+      },
+      "coveredBy": "tools/check-flame-aura.mjs",
+      "l1": "computed"
     }
   ]
 }
