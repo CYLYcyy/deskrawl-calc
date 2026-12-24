@@ -14,7 +14,9 @@
       </Grid.RowDefinitions>
       <TextBlock x:Name="TitleText" Grid.Row="0" Style="{StaticResource FsSubtitle}" FontWeight="SemiBold" Foreground="{StaticResource text}"/>
       <TextBlock x:Name="SummaryText" Grid.Row="1" Style="{StaticResource MutedText}" Margin="0,6,0,10" TextWrapping="Wrap"/>
-      <TextBox x:Name="ReportBox" Grid.Row="2" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+      <!-- 全局 TextBox 样式是单行输入框（Height=32、垂直居中）；报告框必须显式覆盖，否则多行正文只会露出第一行。 -->
+      <TextBox x:Name="ReportBox" Grid.Row="2" Height="Auto" VerticalAlignment="Stretch" VerticalContentAlignment="Top"
+               IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
                HorizontalScrollBarVisibility="Disabled" AcceptsReturn="True" FontFamily="Consolas, Microsoft YaHei UI, Segoe UI"
                FontSize="12" Background="{StaticResource surface}" Foreground="{StaticResource text}" BorderThickness="0" Padding="10"/>
       <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
