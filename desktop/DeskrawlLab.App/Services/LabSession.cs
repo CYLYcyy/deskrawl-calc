@@ -70,7 +70,15 @@ public sealed class LabSession
 
     public void Notify() => ConfigChanged?.Invoke();
 
-    /// <summary>当前构筑 → bridge 参数（null 表示「不指定」，由引擎按默认推）</summary>
+    /// <summary>Extras 里属于「计算输入」的白名单（展示数据不在其列，永远不进 calc 参数）。</summary>
+    private static readonly string[] CalcExtraKeys = { "gearBuild", "gearPanel", "runes", "skillLevels", "talents" };
+
+    /// <summary>
+    /// 当前构筑 → bridge 参数（null 表示「不指定」，由引擎按默认推）。
+    /// **白名单**：会话字段 + <see cref="CalcExtraKeys"/>；展示用的 Extras（importInfo / importEquipped /
+    /// importInventory / importStorage / importParagon …）一律不传——不再 foreach Extras 全量透传。
+    /// 内存导入（poolsFinal）：7 池是游戏最终值，已含符文/天赋/巅峰 → runes/talents 只用于界面展示，不进计算。
+    /// </summary>
     public Dictionary<string, object?> ToParams()
     {
         var p = new Dictionary<string, object?>
@@ -88,7 +96,12 @@ public sealed class LabSession
             ["triggers"] = Triggers.Count == 0 ? null : Triggers.ToDictionary(k => k.Key, v => (object)v.Value),
             ["buffs"] = new { combat = BuffCombat, util = BuffUtil }
         };
-        foreach (var kv in Extras) if (kv.Value != null) p[kv.Key] = kv.Value;
+        var poolsFinal = Extras.TryGetValue("poolsFinal", out var pf) && pf is true;
+        foreach (var key in CalcExtraKeys)
+        {
+            if (poolsFinal && (key == "runes" || key == "talents")) continue;
+            if (Extras.TryGetValue(key, out var v) && v != null) p[key] = v;
+        }
         return p;
     }
 

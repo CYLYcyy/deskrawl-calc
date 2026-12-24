@@ -253,257 +253,252 @@ window.DESKRAWL_DATA = (function () {
   };
 
   /* ---------------------------------------------------------------- 天赋
-     行门槛: 0 / 5 / 10(cap1) / 15 / 20 / 30(cap2) / 40 / 50 / 60(cap3)
-     mods 键位见 engine.js applyMods()
-  */
-  const T = (at, items) => ({ at, items });
-  const t = (id, name, max, text, mods) => ({ id, name, max, text, mods: mods || {} });
-
+     162 节点天赋树：唯一真源 truth/talents.json；本块是投影，勿手改。
+     so = TalentData._name（身份，内存导入的 talentList 用它来对节点）；mods 键位见 engine.js applyTalent()。 */
+  /* === GENERATED:talents-start — 由 tools/build-talents.mjs 从 truth/talents.json 生成，勿手改 === */
   warrior.talents = [
-    T(0, [
-      t('str', '力量', 10, '+5 力量/点', { stat: { str: 5 } }),
-      t('vit', '体魄', 6, '+50 最大生命/点', { def: 1 }),
-      t('armor', '护甲', 5, '+40 护甲/魔抗', { def: 1 }),
-      t('cc', '暴击率', 5, '+2% 暴击率/点', { stat: { cc: 2 } }),
-      t('thorn', '荆棘', 8, '+8 荆棘/点', { def: 1 })
-    ]),
-    T(5, [
-      t('cd', '暴击伤害', 8, '+10% 暴伤/点', { stat: { cd: 10 } }),
-      t('cleaving', '劈砍之怒', 6, '基础攻击命中 +6% 攻速/层，10 层（按 60% 平均覆盖）', { stat: { as: 10 } }),
-      t('hold', '坚守', 5, '3 名敌人近身时减伤', { def: 1 }),
-      t('valvuln', '英勇打击：易伤', 5, '英勇打击额外 +10% 易伤概率/点', { flag: 'val_vuln' }),
-      t('thornboost', '荆棘强化', 10, '+10% 荆棘/点', { def: 1 })
-    ]),
-    T(10, [
-      t('heavy', '重击', 1, '强力攻击暴击施加 3 秒易伤', { flag: 'heavy_blow' }),
-      t('vicious', '恶毒荆棘', 1, '荆棘可暴击', { def: 1 }),
-      t('focused', '专注技法', 1, '基础攻击 +100%，但基础回蓝 -50%', { dmg: { basic: 100 }, mana: { genPct: -50 } })
-    ]),
-    T(15, [
-      t('defstance', '防御姿态', 10, '+10% 护甲/点', { def: 1 }),
-      t('ragechannel', '怒气引导', 8, '开护盾回蓝', { def: 1 }),
-      t('shoutplus', '怒吼强化', 5, '怒吼攻速 +15%/点，持续 +0.5 秒/点', { flag: 'shout_plus' }),
-      t('valmana', '英勇打击：回蓝', 8, '+2 回蓝/点', { mana: { genFlat: 2 } }),
-      t('strongmana', '强力攻击：减耗', 5, '-5% 强力耗蓝/点', { mana: { costRed: 5 } })
-    ]),
-    T(20, [
-      t('warcrycd', '战吼冷却', 6, '-5% 战吼冷却/点', { stat: { cdr: 5 } }),
-      t('concuss', '震荡打击', 5, '基础攻击 3%/点 眩晕', { def: 1 }),
-      t('spread', '烈焰扩散', 10, '烈焰打击对周围溅射 20% 武器伤害/点（单体 Boss 无收益）', { flag: 'spread_flame' }),
-      t('weakness', '弱点精通', 8, '对易伤目标 +10%/点', { vs: { vulnerable: 10 } }),
-      t('crescent', '新月收割', 10, '半月斩 +10%/点', { ability: { w_half: 10 } })
-    ]),
-    T(30, [
-      t('charged', '蓄势待发', 1, '10 层后全伤害 +80%（1.1.11 上调）', { flag: 'charged_ready' }),
-      t('inspiration', '战斗灵感', 1, '战吼减少另一特殊技冷却 1 秒', { flag: 'inspiration' }),
-      t('returning', '怒气回流', 1, '每次直接命中回 1% 法力', { flag: 'returning_fury' })
-    ]),
-    T(40, [
-      t('press', '乘胜追击', 8, '对眩晕目标 +20%/点', { vs: { immobilized: 20 } }),
-      t('hemorrhage', '出血', 10, '流血伤害 +10%/点（1.1.11 重做）', { dmg: { dot: 10 } }),
-      t('peak', '巅峰状态', 5, '生命 >80% 时全伤害 +15%/点', { vs: { healthy: 15 } }),
-      t('demoral', '挫志怒吼', 6, '战吼降低敌人伤害', { def: 1 }),
-      t('reapers', '收割者律动', 10, '旋风斩速度 +10%/点', { ability: { w_whirl: 10 } })
-    ]),
-    T(50, [
-      t('rageinf', '怒气灌注', 10, '强力攻击 +15%/点，耗蓝 +10%/点', { dmg: { strong: 15 }, mana: { costAdd: 10 } }),
-      t('deep', '深创', 6, '流血击杀处决', { def: 1 }),
-      t('butcher', '屠夫节奏', 3, '撕裂猛击 +1 段/点', { flag: 'butcher' }),
-      t('secondwind', '复苏之风', 5, '低血回复', { def: 1 }),
-      t('ironblood', '铁血', 10, '30% 最大生命计入荆棘', { def: 1 })
-    ]),
-    T(60, [
-      t('forge', '熔炉之心', 1, '每秒耗 1% 法力，换 +75% 强力伤害、-20% 耗蓝', { flag: 'forge' }),
-      t('bloodlust', '嗜血', 1, '流血死亡叠层，每层 +50% 伤害，10 层（仅流血流派计入 2 层）', { flag: 'bloodlust' }),
-      t('ironward', '铁壁', 1, '基础攻击获得 5% 最大生命护盾', { def: 1 }),
-      t('counter', '反击风暴', 1, '每受击 5 次反击一次 250% 物理伤害（结构型：受击计数触发，不是常驻增伤）', { flag: 'counter' })
-    ])
+    { at: 0, items: [
+      { id: 'str', so: 'WarriorTalent0', name: '力量', max: 10, text: '+5 力量/点', mods: { stat: { str: 5 } } },
+      { id: 'vit', so: 'WarriorTalent1', name: '体魄', max: 6, text: '+50 最大生命/点', mods: { def: 1 } },
+      { id: 'armor', so: 'WarriorTalent2', name: '护甲', max: 5, text: '+40 护甲/魔抗', mods: { def: 1 } },
+      { id: 'cc', so: 'WarriorTalent4', name: '暴击率', max: 5, text: '+2% 暴击率/点', mods: { stat: { cc: 2 } } },
+      { id: 'thorn', so: 'WarriorTalent6', name: '荆棘', max: 8, text: '+8 荆棘/点', mods: { def: 1 } }
+    ] },
+    { at: 5, items: [
+      { id: 'cd', so: 'WarriorTalent5', name: '暴击伤害', max: 8, text: '+10% 暴伤/点', mods: { stat: { cd: 10 } } },
+      { id: 'cleaving', so: 'WarriorTalent10', name: '劈砍之怒', max: 6, text: '基础攻击命中 +6% 攻速/层，10 层（按 60% 平均覆盖）', mods: { stat: { as: 10 } } },
+      { id: 'hold', so: 'WarriorTalent3', name: '坚守', max: 5, text: '3 名敌人近身时减伤', mods: { def: 1 } },
+      { id: 'valvuln', so: 'WarriorTalent43', name: '英勇打击：易伤', max: 5, text: '英勇打击额外 +10% 易伤概率/点', mods: { flag: 'val_vuln' } },
+      { id: 'thornboost', so: 'WarriorTalent13', name: '荆棘强化', max: 10, text: '+10% 荆棘/点', mods: { def: 1 } }
+    ] },
+    { at: 10, items: [
+      { id: 'heavy', so: 'WarriorTalent12', name: '重击', max: 1, text: '强力攻击暴击施加 3 秒易伤', mods: { flag: 'heavy_blow' } },
+      { id: 'vicious', so: 'WarriorTalent28', name: '恶毒荆棘', max: 1, text: '荆棘可暴击', mods: { def: 1 } },
+      { id: 'focused', so: 'WarriorTalent46', name: '专注技法', max: 1, text: '基础攻击 +100%，但基础回蓝 -50%', mods: { dmg: { basic: 100 }, mana: { genPct: -50 } } }
+    ] },
+    { at: 15, items: [
+      { id: 'defstance', so: 'WarriorTalent20', name: '防御姿态', max: 10, text: '+10% 护甲/点', mods: { def: 1 } },
+      { id: 'ragechannel', so: 'WarriorTalent17', name: '怒气引导', max: 8, text: '开护盾回蓝', mods: { def: 1 } },
+      { id: 'shoutplus', so: 'WarriorTalent33', name: '怒吼强化', max: 5, text: '怒吼攻速 +15%/点，持续 +0.5 秒/点', mods: { flag: 'shout_plus' } },
+      { id: 'valmana', so: 'WarriorTalent26', name: '英勇打击：回蓝', max: 8, text: '+2 回蓝/点', mods: { mana: { genFlat: 2 } } },
+      { id: 'strongmana', so: 'WarriorTalent14', name: '强力攻击：减耗', max: 5, text: '-5% 强力耗蓝/点', mods: { mana: { costRed: 5 } } }
+    ] },
+    { at: 20, items: [
+      { id: 'warcrycd', so: 'WarriorTalent16', name: '战吼冷却', max: 6, text: '-5% 战吼冷却/点', mods: { stat: { cdr: 5 } } },
+      { id: 'concuss', so: 'WarriorTalent23', name: '震荡打击', max: 5, text: '基础攻击 3%/点 眩晕', mods: { def: 1 } },
+      { id: 'spread', so: 'WarriorTalent25', name: '烈焰扩散', max: 10, text: '烈焰打击对周围溅射 20% 武器伤害/点（单体 Boss 无收益）', mods: { flag: 'spread_flame' } },
+      { id: 'weakness', so: 'WarriorTalent9', name: '弱点精通', max: 8, text: '对易伤目标 +10%/点', mods: { vs: { vulnerable: 10 } } },
+      { id: 'crescent', so: 'WarriorTalent34', name: '新月收割', max: 10, text: '半月斩 +10%/点', mods: { ability: { w_half: 10 } } }
+    ] },
+    { at: 30, items: [
+      { id: 'charged', so: 'WarriorTalent37', name: '蓄势待发', max: 1, text: '10 层后全伤害 +80%（1.1.11 上调）', mods: { flag: 'charged_ready' } },
+      { id: 'inspiration', so: 'WarriorTalent11', name: '战斗灵感', max: 1, text: '战吼减少另一特殊技冷却 1 秒', mods: { flag: 'inspiration' } },
+      { id: 'returning', so: 'WarriorTalent44', name: '怒气回流', max: 1, text: '每次直接命中回 1% 法力', mods: { flag: 'returning_fury' } }
+    ] },
+    { at: 40, items: [
+      { id: 'press', so: 'WarriorTalent24', name: '乘胜追击', max: 8, text: '对眩晕目标 +20%/点', mods: { vs: { immobilized: 20 } } },
+      { id: 'hemorrhage', so: 'WarriorTalent30', name: '出血', max: 10, text: '流血伤害 +10%/点（1.1.11 重做）', mods: { dmg: { dot: 10 } } },
+      { id: 'peak', so: 'WarriorTalent39', name: '巅峰状态', max: 5, text: '生命 >80% 时全伤害 +15%/点', mods: { vs: { healthy: 15 } } },
+      { id: 'demoral', so: 'WarriorTalent8', name: '挫志怒吼', max: 6, text: '战吼降低敌人伤害', mods: { def: 1 } },
+      { id: 'reapers', so: 'WarriorTalent61', name: '收割者律动', max: 10, text: '旋风斩速度 +10%/点', mods: { ability: { w_whirl: 10 } } }
+    ] },
+    { at: 50, items: [
+      { id: 'rageinf', so: 'WarriorTalent15', name: '怒气灌注', max: 10, text: '强力攻击 +15%/点，耗蓝 +10%/点', mods: { dmg: { strong: 15 }, mana: { costAdd: 10 } } },
+      { id: 'deep', so: 'WarriorTalent42', name: '深创', max: 6, text: '流血击杀处决', mods: { def: 1 } },
+      { id: 'butcher', so: 'WarriorTalent45', name: '屠夫节奏', max: 3, text: '撕裂猛击 +1 段/点', mods: { flag: 'butcher' } },
+      { id: 'secondwind', so: 'WarriorTalent22', name: '复苏之风', max: 5, text: '低血回复', mods: { def: 1 } },
+      { id: 'ironblood', so: 'WarriorTalent60', name: '铁血', max: 10, text: '30% 最大生命计入荆棘', mods: { def: 1 } }
+    ] },
+    { at: 60, items: [
+      { id: 'forge', so: 'WarriorTalent47', name: '熔炉之心', max: 1, text: '每秒耗 1% 法力，换 +75% 强力伤害、-20% 耗蓝', mods: { flag: 'forge' } },
+      { id: 'bloodlust', so: 'WarriorTalent48', name: '嗜血', max: 1, text: '流血死亡叠层，每层 +50% 伤害，10 层（仅流血流派计入 2 层）', mods: { flag: 'bloodlust' } },
+      { id: 'ironward', so: 'WarriorTalent38', name: '铁壁', max: 1, text: '基础攻击获得 5% 最大生命护盾', mods: { def: 1 } },
+      { id: 'counter', so: 'WarriorTalent49', name: '反击风暴', max: 1, text: '每受击 5 次反击一次 250% 物理伤害（结构型：受击计数触发，不是常驻增伤）', mods: { flag: 'counter' } }
+    ] }
   ];
-
   sorcerer.talents = [
-    T(0, [
-      t('int', '奥术洞察', 10, '+5 智力/点', { stat: { int: 5 } }),
-      t('searing', '灼热之刃', 6, '基础攻击暴击率 +3%/点', { flag: 'basic_cc_only' }),
-      t('frostarmor', '霜甲', 8, '护甲', { def: 1 }),
-      t('reach', '奥术延伸', 6, '基础攻击射程', { def: 1 }),
-      t('manaflow', '法力涌流', 8, '+4 最大法力/点', { stat: { manaMax: 4 } })
-    ]),
-    T(5, [
-      t('flameward', '烈焰守护', 8, '火焰伤害 +5%/点', { dmg: { fire: 5 } }),
-      t('conduit', '法力导管', 6, '基础攻击 +1 回蓝/点', { mana: { genFlat: 1 } }),
-      t('frostmastery', '冰霜精通', 10, '冰霜伤害 +7%/点', { dmg: { cold: 7 } }),
-      t('stormexec', '风暴处刑', 10, '闪电 +4%/点，对精英 +3%/点', { dmg: { lightning: 4 }, vs: { elite: 3 } }),
-      t('manaregen', '法力回复', 6, '+1 回蓝/点', { mana: { regen: 1 } })
-    ]),
-    T(10, [
-      t('momentum', '奥术动能', 1, '放特殊技后基础攻击 +40%，5 秒', { flag: 'arcane_momentum' }),
-      t('immolation', '献祭', 1, '火球 15% 点燃', { flag: 'ignite_basic' }),
-      t('coldret', '寒冷惩罚', 1, '护甲 +10%，近战者被冰缓', { def: 1 }),
-      t('thunderstruck', '雷击', 1, '闪电风暴 15% 短眩晕', { flag: 'storm_stun' })
-    ]),
-    T(15, [
-      t('breathcrit', '吐息：暴伤', 6, '烈焰吐息暴伤 +20%/点', { ability: { s_breath: 20 }, flag: 'ability_cd_only' }),
-      t('elemfury', '元素之怒', 6, '火元素攻速 +15%/点', { flag: 'elemental_fury' }),
-      t('frostalac', '霜寒迅捷', 6, '冰霜技能冷却 -4%/点', { stat: { cdr: 4 } }),
-      t('deepchill', '深寒', 8, '冰缓更强', { def: 1 }),
-      t('elecshield', '电盾', 8, '护甲 + 回蓝', { def: 1 })
-    ]),
-    T(20, [
-      t('reservoir', '奥术蓄池', 8, '法力 5%/点 计入智力', { flag: 'mana_to_int' }),
-      t('conflag', '焚灭', 8, '对燃烧 +12%/点', { vs: { burning: 12 } }),
-      t('icemana', '冰陨石：减耗', 8, '-4% 耗蓝/点', { mana: { costRed: 4 } }),
-      t('iceshards', '寒冰碎片：伤害', 8, '+10%/点', { ability: { s_ice: 10 } }),
-      t('stormmastery', '风暴精通', 8, '闪电暴伤 +12%/点', { flag: 'lightning_cd_only' })
-    ]),
-    T(30, [
-      t('ignite', '点燃', 1, '暴击必定点燃', { flag: 'crit_burn' }),
-      t('flashfreeze', '急速冰冻', 1, '冰缓 15% 概率冻结', { flag: 'freeze' }),
-      t('static', '静电充能', 1, '闪电技能必定叠静电', { flag: 'static' })
-    ]),
-    T(40, [
-      t('cataclysm', '灾变', 8, '陨石 +15%/点，冷却 +2%/点', { ability: { s_meteor: 15 } }),
-      t('frozenres', '冰封蓄能', 8, '冰霜新星回蓝', { flag: 'nova_mana' }),
-      t('permafrost', '永冻', 6, '冻结更久', { def: 1 }),
-      t('frozenrenew', '冰封复苏', 5, '冰障回血', { def: 1 }),
-      t('electromana', '电弧：回蓝', 6, '+2 回蓝/点', { mana: { genFlat: 2 } })
-    ]),
-    T(50, [
-      t('plasma', '等离子传导', 8, '烈焰闪电对燃烧/静电目标 +6%/点', { ability: { s_flamelight: 6 } }),
-      t('flameward2', '烈焰守护 II', 8, '光环期间护甲魔抗', { def: 1 }),
-      t('beamexp', '射线扩张', 5, '射线范围', { def: 1 }),
-      t('current', '电流转移', 5, '静电传播', { def: 1 }),
-      t('lingering', '滞留风暴', 8, '闪电云持续 +10%/点', { ability: { s_cloud: 10 } })
-    ]),
-    T(60, [
-      t('exposure', '奥术暴露', 1, '每 4 次强力攻击施易伤，对易伤 +150%', { flag: 'arcane_exposure' }),
-      t('detonate', '爆燃', 1, '技能命中灼烧目标时 35% 引发烈焰爆炸：半径 2.5、900% 武器伤害（火，可暴击）', { flag: 'detonate' }),
-      t('shatter', '碎冰', 1, '对冻结目标 +50% 暴击率、+250% 暴伤', { flag: 'shatter' }),
-      t('stormconduit', '风暴导管', 1, '电弧/烈焰闪电 30% 概率追加一次闪电风暴（伤害取风暴自身倍率）', { flag: 'storm_conduit' })
-    ])
+    { at: 0, items: [
+      { id: 'int', so: 'SorcererTalent0', name: '奥术洞察', max: 10, text: '+5 智力/点', mods: { stat: { int: 5 } } },
+      { id: 'searing', so: 'SorcererTalent4', name: '灼热之刃', max: 6, text: '基础攻击暴击率 +3%/点', mods: { flag: 'basic_cc_only' } },
+      { id: 'frostarmor', so: 'SorcererTalent2', name: '霜甲', max: 8, text: '护甲', mods: { def: 1 } },
+      { id: 'reach', so: 'SorcererTalent3', name: '奥术延伸', max: 6, text: '基础攻击射程', mods: { def: 1 } },
+      { id: 'manaflow', so: 'SorcererTalent1', name: '法力涌流', max: 8, text: '+4 最大法力/点', mods: { stat: { manaMax: 4 } } }
+    ] },
+    { at: 5, items: [
+      { id: 'flameward', so: 'SorcererTalent21', name: '烈焰守护', max: 8, text: '火焰伤害 +5%/点', mods: { dmg: { fire: 5 } } },
+      { id: 'conduit', so: 'SorcererTalent18', name: '法力导管', max: 6, text: '基础攻击 +1 回蓝/点', mods: { mana: { genFlat: 1 } } },
+      { id: 'frostmastery', so: 'SorcererTalent9', name: '冰霜精通', max: 10, text: '冰霜伤害 +7%/点', mods: { dmg: { cold: 7 } } },
+      { id: 'stormexec', so: 'SorcererTalent20', name: '风暴处刑', max: 10, text: '闪电 +4%/点，对精英 +3%/点', mods: { dmg: { lightning: 4 }, vs: { elite: 3 } } },
+      { id: 'manaregen', so: 'SorcererTalent11', name: '法力回复', max: 6, text: '+1 回蓝/点', mods: { mana: { regen: 1 } } }
+    ] },
+    { at: 10, items: [
+      { id: 'momentum', so: 'SorcererTalent40', name: '奥术动能', max: 1, text: '放特殊技后基础攻击 +40%，5 秒', mods: { flag: 'arcane_momentum' } },
+      { id: 'immolation', so: 'SorcererTalent8', name: '献祭', max: 1, text: '火球 15% 点燃', mods: { flag: 'ignite_basic' } },
+      { id: 'coldret', so: 'SorcererTalent6', name: '寒冷惩罚', max: 1, text: '护甲 +10%，近战者被冰缓', mods: { def: 1 } },
+      { id: 'thunderstruck', so: 'SorcererTalent17', name: '雷击', max: 1, text: '闪电风暴 15% 短眩晕', mods: { flag: 'storm_stun' } }
+    ] },
+    { at: 15, items: [
+      { id: 'breathcrit', so: 'SorcererTalent25', name: '吐息：暴伤', max: 6, text: '烈焰吐息暴伤 +20%/点', mods: { ability: { s_breath: 20 }, flag: 'ability_cd_only' } },
+      { id: 'elemfury', so: 'SorcererTalent32', name: '元素之怒', max: 6, text: '火元素攻速 +15%/点', mods: { flag: 'elemental_fury' } },
+      { id: 'frostalac', so: 'SorcererTalent28', name: '霜寒迅捷', max: 6, text: '冰霜技能冷却 -4%/点', mods: { stat: { cdr: 4 } } },
+      { id: 'deepchill', so: 'SorcererTalent16', name: '深寒', max: 8, text: '冰缓更强', mods: { def: 1 } },
+      { id: 'elecshield', so: 'SorcererTalent19', name: '电盾', max: 8, text: '护甲 + 回蓝', mods: { def: 1 } }
+    ] },
+    { at: 20, items: [
+      { id: 'reservoir', so: 'SorcererTalent39', name: '奥术蓄池', max: 8, text: '法力 5%/点 计入智力', mods: { flag: 'mana_to_int' } },
+      { id: 'conflag', so: 'SorcererTalent10', name: '焚灭', max: 8, text: '对燃烧 +12%/点', mods: { vs: { burning: 12 } } },
+      { id: 'icemana', so: 'SorcererTalent24', name: '冰陨石：减耗', max: 8, text: '-4% 耗蓝/点', mods: { mana: { costRed: 4 } } },
+      { id: 'iceshards', so: 'SorcererTalent22', name: '寒冰碎片：伤害', max: 8, text: '+10%/点', mods: { ability: { s_ice: 10 } } },
+      { id: 'stormmastery', so: 'SorcererTalent42', name: '风暴精通', max: 8, text: '闪电暴伤 +12%/点', mods: { flag: 'lightning_cd_only' } }
+    ] },
+    { at: 30, items: [
+      { id: 'ignite', so: 'SorcererTalent5', name: '点燃', max: 1, text: '暴击必定点燃', mods: { flag: 'crit_burn' } },
+      { id: 'flashfreeze', so: 'SorcererTalent12', name: '急速冰冻', max: 1, text: '冰缓 15% 概率冻结', mods: { flag: 'freeze' } },
+      { id: 'static', so: 'SorcererTalent27', name: '静电充能', max: 1, text: '闪电技能必定叠静电', mods: { flag: 'static' } }
+    ] },
+    { at: 40, items: [
+      { id: 'cataclysm', so: 'SorcererTalent34', name: '灾变', max: 8, text: '陨石 +15%/点，冷却 +2%/点', mods: { ability: { s_meteor: 15 } } },
+      { id: 'frozenres', so: 'SorcererTalent31', name: '冰封蓄能', max: 8, text: '冰霜新星回蓝', mods: { flag: 'nova_mana' } },
+      { id: 'permafrost', so: 'SorcererTalent37', name: '永冻', max: 6, text: '冻结更久', mods: { def: 1 } },
+      { id: 'frozenrenew', so: 'SorcererTalent33', name: '冰封复苏', max: 5, text: '冰障回血', mods: { def: 1 } },
+      { id: 'electromana', so: 'SorcererTalent23', name: '电弧：回蓝', max: 6, text: '+2 回蓝/点', mods: { mana: { genFlat: 2 } } }
+    ] },
+    { at: 50, items: [
+      { id: 'plasma', so: 'SorcererTalent29', name: '等离子传导', max: 8, text: '烈焰闪电对燃烧/静电目标 +6%/点', mods: { ability: { s_flamelight: 6 } } },
+      { id: 'flameward2', so: 'SorcererTalent35', name: '烈焰守护 II', max: 8, text: '光环期间护甲魔抗', mods: { def: 1 } },
+      { id: 'beamexp', so: 'SorcererTalent30', name: '射线扩张', max: 5, text: '射线范围', mods: { def: 1 } },
+      { id: 'current', so: 'SorcererTalent41', name: '电流转移', max: 5, text: '静电传播', mods: { def: 1 } },
+      { id: 'lingering', so: 'SorcererTalent36', name: '滞留风暴', max: 8, text: '闪电云持续 +10%/点', mods: { ability: { s_cloud: 10 } } }
+    ] },
+    { at: 60, items: [
+      { id: 'exposure', so: 'SorcererTalent38', name: '奥术暴露', max: 1, text: '每 4 次强力攻击施易伤，对易伤 +150%', mods: { flag: 'arcane_exposure' } },
+      { id: 'detonate', so: 'SorcererTalent15', name: '爆燃', max: 1, text: '技能命中灼烧目标时 35% 引发烈焰爆炸：半径 2.5、900% 武器伤害（火，可暴击）', mods: { flag: 'detonate' } },
+      { id: 'shatter', so: 'SorcererTalent7', name: '碎冰', max: 1, text: '对冻结目标 +50% 暴击率、+250% 暴伤', mods: { flag: 'shatter' } },
+      { id: 'stormconduit', so: 'SorcererTalent26', name: '风暴导管', max: 1, text: '电弧/烈焰闪电 30% 概率追加一次闪电风暴（伤害取风暴自身倍率）', mods: { flag: 'storm_conduit' } }
+    ] }
   ];
-
   hunter.talents = [
-    T(0, [
-      t('dex', '敏捷', 10, '+5 敏捷/点', { stat: { dex: 5 } }),
-      t('as', '攻速', 10, '+3% 攻速 +0.5 伤害/点', { stat: { as: 3 }, flatDmg: 0.5 }),
-      t('longshot', '远程射击', 8, '对远处 +15%/点', { vs: { distant: 15 } }),
-      t('dodge', '闪避', 8, '+1.5% 闪避/点', { def: 1 }),
-      t('fleet', '轻步', 6, '移速', { def: 1 })
-    ]),
-    T(5, [
-      t('steadyaim', '稳定瞄准', 6, '射程', { def: 1 }),
-      t('sharpshooter', '神射手', 6, '对远处 +3% 暴击率/点', { vs: { distant: 3 } }),
-      t('arcane', '奥术知识', 10, '奥术 +5%/点', { dmg: { arcane: 5 } }),
-      t('venomlore', '毒理', 8, '对中毒 +8%/点', { vs: { poisoned: 8 } }),
-      t('deadlytoxin', '致命毒素', 8, '中毒伤害 +6%/点', { dmg: { dot: 6 } })
-    ]),
-    T(10, [
-      t('efficient', '高效突袭', 1, '强力攻击耗蓝 -25%', { mana: { costRed: 25 } }),
-      t('rapidreset', '快速重置', 1, '强力攻击减少陷阱冷却 2 秒', { flag: 'rapid_reset' }),
-      t('cornered', '困兽', 1, '低血眩晕', { def: 1 })
-    ]),
-    T(15, [
-      t('brutality', '物理暴行', 8, '物理暴伤 +15%/点', { flag: 'physical_cd_only' }),
-      t('bombsplash', '炸弹扩散', 6, '炸弹范围', { def: 1 }),
-      t('concussive', '震荡力', 5, '击退', { def: 1 }),
-      t('lethaltraps', '致命陷阱', 6, '陷阱伤害 +10%/点', { ability: { h_trap: 10, h_arctrap: 10 } }),
-      t('secondwind', '复苏', 8, '脱战回蓝', { mana: { regen: 3 } })
-    ]),
-    T(20, [
-      t('impsteady', '稳固射击强化', 8, '每穿透 +3%/点', { ability: { h_steady: 3 } }),
-      t('forceful', '强力箭雨', 6, '多重击退', { def: 1 }),
-      t('imppoison', '毒射强化', 6, '毒射 +5% 施加概率/点', { flag: 'poison_chance' }),
-      t('quicktraps', '迅捷陷阱', 6, '陷阱冷却 -5%/点', { stat: { cdr: 5 } }),
-      t('survival', '生存本能', 8, '闪避', { def: 1 })
-    ]),
-    T(30, [
-      t('doubletap', '双发', 1, '基础攻击命中后 35% 概率立刻再打一次（同倍率、独立掷骰与暴击）', { flag: 'double_tap' }),
-      t('arcancharge', '奥术充能', 1, '奥术伤害每层 +8%，50 层', { flag: 'arcane_charge' }),
-      t('leech', '剧毒汲取', 1, '中毒触发击中回复', { def: 1 })
-    ]),
-    T(40, [
-      t('sustained', '持续火力', 8, '快速射击持续 +6%/点', { ability: { h_rapid: 6 } }),
-      t('deadlyknife', '致命飞刀', 6, '飞刀 +4% 暴击率/点', { ability: { h_knife: 4 } }),
-      t('hardened', '硬化皮肤', 8, '暴伤减免', { def: 1 }),
-      t('rapidflare', '迅捷照明', 5, '照明弹冷却 -6%/点', { stat: { cdr: 6 } }),
-      t('marked', '死亡印记', 6, '易伤延长', { def: 1 })
-    ]),
-    T(50, [
-      t('knifestorm', '飞刀风暴', 3, '飞刀 +1 目标/点', { flag: 'knife_storm' }),
-      t('imptwin', '双箭强化', 6, '双箭 +5% 伤害/点并弹射', { ability: { h_twin: 5 } }),
-      t('deadlytraps', '致命陷阱 II', 8, '陷阱 +4% 暴击/点', { ability: { h_trap: 4, h_arctrap: 4 } }),
-      t('dazzling', '炫目回复', 8, '照明弹回蓝 10/点', { flag: 'dazzling' }),
-      t('phantom', '幻影强化', 8, '幻影形态 +8%/点', { flag: 'phantom_plus' })
-    ]),
-    T(60, [
-      t('lone', '孤猎', 1, '周围 ≤1 敌人时 +80% 攻速、+120% 全伤、+150% 强力', { flag: 'lone_hunter' }),
-      t('corrosion', '奥术腐蚀', 1, '箭雨叠腐蚀，炸弹引爆 400/700%', { flag: 'corrosion' }),
-      t('injection', '致命注射', 1, '毒暴击额外 3 层', { flag: 'injection' }),
-      t('exposing', '暴露陷阱', 1, '陷阱施加易伤，陷阱暴伤 +300%', { flag: 'exposing_traps' })
-    ])
+    { at: 0, items: [
+      { id: 'dex', so: 'HunterTalent0', name: '敏捷', max: 10, text: '+5 敏捷/点', mods: { stat: { dex: 5 } } },
+      { id: 'as', so: 'HunterTalent2', name: '攻速', max: 10, text: '+3% 攻速 +0.5 伤害/点', mods: { stat: { as: 3 }, flatDmg: 0.5 } },
+      { id: 'longshot', so: 'HunterTalent3', name: '远程射击', max: 8, text: '对远处 +15%/点', mods: { vs: { distant: 15 } } },
+      { id: 'dodge', so: 'HunterTalent1', name: '闪避', max: 8, text: '+1.5% 闪避/点', mods: { def: 1 } },
+      { id: 'fleet', so: 'HunterTalent4', name: '轻步', max: 6, text: '移速', mods: { def: 1 } }
+    ] },
+    { at: 5, items: [
+      { id: 'steadyaim', so: 'HunterTalent5', name: '稳定瞄准', max: 6, text: '射程', mods: { def: 1 } },
+      { id: 'sharpshooter', so: 'HunterTalent6', name: '神射手', max: 6, text: '对远处 +3% 暴击率/点', mods: { vs: { distant: 3 } } },
+      { id: 'arcane', so: 'HunterTalent13', name: '奥术知识', max: 10, text: '奥术 +5%/点', mods: { dmg: { arcane: 5 } } },
+      { id: 'venomlore', so: 'HunterTalent7', name: '毒理', max: 8, text: '对中毒 +8%/点', mods: { vs: { poisoned: 8 } } },
+      { id: 'deadlytoxin', so: 'HunterTalent11', name: '致命毒素', max: 8, text: '中毒伤害 +6%/点', mods: { dmg: { dot: 6 } } }
+    ] },
+    { at: 10, items: [
+      { id: 'efficient', so: 'HunterTalent22', name: '高效突袭', max: 1, text: '强力攻击耗蓝 -25%', mods: { mana: { costRed: 25 } } },
+      { id: 'rapidreset', so: 'HunterTalent21', name: '快速重置', max: 1, text: '强力攻击减少陷阱冷却 2 秒', mods: { flag: 'rapid_reset' } },
+      { id: 'cornered', so: 'HunterTalent40', name: '困兽', max: 1, text: '低血眩晕', mods: { def: 1 } }
+    ] },
+    { at: 15, items: [
+      { id: 'brutality', so: 'HunterTalent35', name: '物理暴行', max: 8, text: '物理暴伤 +15%/点', mods: { flag: 'physical_cd_only' } },
+      { id: 'bombsplash', so: 'HunterTalent27', name: '炸弹扩散', max: 6, text: '炸弹范围', mods: { def: 1 } },
+      { id: 'concussive', so: 'HunterTalent16', name: '震荡力', max: 5, text: '击退', mods: { def: 1 } },
+      { id: 'lethaltraps', so: 'HunterTalent24', name: '致命陷阱', max: 6, text: '陷阱伤害 +10%/点', mods: { ability: { h_trap: 10, h_arctrap: 10 } } },
+      { id: 'secondwind', so: 'HunterTalent23', name: '复苏', max: 8, text: '脱战回蓝', mods: { mana: { regen: 3 } } }
+    ] },
+    { at: 20, items: [
+      { id: 'impsteady', so: 'HunterTalent33', name: '稳固射击强化', max: 8, text: '每穿透 +3%/点', mods: { ability: { h_steady: 3 } } },
+      { id: 'forceful', so: 'HunterTalent10', name: '强力箭雨', max: 6, text: '多重击退', mods: { def: 1 } },
+      { id: 'imppoison', so: 'HunterTalent26', name: '毒射强化', max: 6, text: '毒射 +5% 施加概率/点', mods: { flag: 'poison_chance' } },
+      { id: 'quicktraps', so: 'HunterTalent12', name: '迅捷陷阱', max: 6, text: '陷阱冷却 -5%/点', mods: { stat: { cdr: 5 } } },
+      { id: 'survival', so: 'HunterTalent9', name: '生存本能', max: 8, text: '闪避', mods: { def: 1 } }
+    ] },
+    { at: 30, items: [
+      { id: 'doubletap', so: 'HunterTalent18', name: '双发', max: 1, text: '基础攻击命中后 35% 概率立刻再打一次（同倍率、独立掷骰与暴击）', mods: { flag: 'double_tap' } },
+      { id: 'arcancharge', so: 'HunterTalent43', name: '奥术充能', max: 1, text: '奥术伤害每层 +8%，50 层', mods: { flag: 'arcane_charge' } },
+      { id: 'leech', so: 'HunterTalent36', name: '剧毒汲取', max: 1, text: '中毒触发击中回复', mods: { def: 1 } }
+    ] },
+    { at: 40, items: [
+      { id: 'sustained', so: 'HunterTalent37', name: '持续火力', max: 8, text: '快速射击持续 +6%/点', mods: { ability: { h_rapid: 6 } } },
+      { id: 'deadlyknife', so: 'HunterTalent30', name: '致命飞刀', max: 6, text: '飞刀 +4% 暴击率/点', mods: { ability: { h_knife: 4 } } },
+      { id: 'hardened', so: 'HunterTalent8', name: '硬化皮肤', max: 8, text: '暴伤减免', mods: { def: 1 } },
+      { id: 'rapidflare', so: 'HunterTalent42', name: '迅捷照明', max: 5, text: '照明弹冷却 -6%/点', mods: { stat: { cdr: 6 } } },
+      { id: 'marked', so: 'HunterTalent28', name: '死亡印记', max: 6, text: '易伤延长', mods: { def: 1 } }
+    ] },
+    { at: 50, items: [
+      { id: 'knifestorm', so: 'HunterTalent31', name: '飞刀风暴', max: 3, text: '飞刀 +1 目标/点', mods: { flag: 'knife_storm' } },
+      { id: 'imptwin', so: 'HunterTalent32', name: '双箭强化', max: 6, text: '双箭 +5% 伤害/点并弹射', mods: { ability: { h_twin: 5 } } },
+      { id: 'deadlytraps', so: 'HunterTalent29', name: '致命陷阱 II', max: 8, text: '陷阱 +4% 暴击/点', mods: { ability: { h_trap: 4, h_arctrap: 4 } } },
+      { id: 'dazzling', so: 'HunterTalent41', name: '炫目回复', max: 8, text: '照明弹回蓝 10/点', mods: { flag: 'dazzling' } },
+      { id: 'phantom', so: 'HunterTalent34', name: '幻影强化', max: 8, text: '幻影形态 +8%/点', mods: { flag: 'phantom_plus' } }
+    ] },
+    { at: 60, items: [
+      { id: 'lone', so: 'HunterTalent20', name: '孤猎', max: 1, text: '周围 ≤1 敌人时 +80% 攻速、+120% 全伤、+150% 强力', mods: { flag: 'lone_hunter' } },
+      { id: 'corrosion', so: 'HunterTalent39', name: '奥术腐蚀', max: 1, text: '箭雨叠腐蚀，炸弹引爆 400/700%', mods: { flag: 'corrosion' } },
+      { id: 'injection', so: 'HunterTalent38', name: '致命注射', max: 1, text: '毒暴击额外 3 层', mods: { flag: 'injection' } },
+      { id: 'exposing', so: 'HunterTalent17', name: '暴露陷阱', max: 1, text: '陷阱施加易伤，陷阱暴伤 +300%', mods: { flag: 'exposing_traps' } }
+    ] }
   ];
-
   monk.talents = [
-    T(0, [
-      t('dodge', '闪避', 8, '+1.5% 闪避/点', { def: 1 }),
-      t('vit', '体魄', 8, '+75 生命/点', { def: 1 }),
-      t('dex', '敏捷', 10, '+5 敏捷/点', { stat: { dex: 5 } }),
-      t('phys', '物理伤害', 10, '+8% 物理/点', { dmg: { physical: 8 } }),
-      t('mana', '最大法力', 5, '+6 法力/点', { stat: { manaMax: 6 } })
-    ]),
-    T(5, [
-      t('move', '移速', 5, '移速', { def: 1 }),
-      t('healing', '治疗与魔抗', 8, '治疗/魔抗', { def: 1 }),
-      t('as', '攻速', 6, '+4% 攻速/点', { stat: { as: 4 } }),
-      t('manakill', '击杀回蓝', 5, '+2 击杀回蓝/点', { flag: 'mana_on_kill' }),
-      t('lightning', '闪电伤害', 10, '+8% 闪电/点', { dmg: { lightning: 8 } })
-    ]),
-    T(10, [
-      t('mirror', '镜像步', 1, '闪避后 +60% 物理 4 秒', { flag: 'mirror_steps' }),
-      t('chain', '链劲', 1, '每第 3 次基础攻击那一发 +100%（乘区，不是每次都加）', { flag: 'chain_force' }),
-      t('exposing', '暴露打击', 1, '技能施加破绽，5 层变易伤', { flag: 'exposed_strikes' }),
-      t('illum', '启明', 1, '闪电暴击 30% 触发击杀回蓝', { flag: 'illumination' })
-    ]),
-    T(15, [
-      t('zephyr', '疾风', 5, '闪避回蓝', { def: 1 }),
-      t('vigor', '活力', 8, '物理暴击率 +2.5%/点', { flag: 'physical_cc_only' }),
-      t('thunderclap', '雷鸣', 5, '裁决眩晕', { def: 1 }),
-      t('fundamentals', '基本功', 10, '基础攻击 +10%/点', { dmg: { basic: 10 } }),
-      t('lightcc', '闪电暴击率', 8, '闪电暴击 +2.5%/点', { flag: 'lightning_cc_only' })
-    ]),
-    T(20, [
-      t('shelter', '庇护吐纳', 5, '灵流减伤', { def: 1 }),
-      t('precise', '精准打击', 8, '基础攻击暴伤 +20%/点', { flag: 'basic_cd_only' }),
-      t('heavy', '重手', 8, '强力攻击暴伤 +20%/点', { flag: 'strong_cd_only' }),
-      t('lunge', '突进伤害', 8, '+20%/点', { ability: { m_lunge: 20 } }),
-      t('orbspeed', '法球速度', 10, '转速 +20%/点', { ability: { m_orbs: 20 } })
-    ]),
-    T(30, [
-      t('gathered', '凝聚之力', 1, '每 2 次特殊技蓄 1 层，强力 +80%', { flag: 'gathered_force' }),
-      t('aftershock', '余震', 1, '每 3 次基础攻击 80% 眩晕', { flag: 'aftershock' }),
-      t('chiward', '真气护体', 1, '每 3 秒护盾 = 500% 法力', { def: 1 })
-    ]),
-    T(40, [
-      t('slipstream', '滑流', 6, '冲锋 +5% 闪避/点', { def: 1 }),
-      t('twin', '双子延时', 6, '双子 +5% 持续/点', { ability: { m_twin: 5 } }),
-      t('sharedchi', '共气', 8, '切换真气技能回蓝', { flag: 'shared_chi' }),
-      t('sweeping', '横扫训练', 10, 'AOE 伤害 +10%/点', { dmg: { special: 0 }, flag: 'aoe_dmg' }),
-      t('chargedorb', '充能法球', 8, '法球叠静电', { flag: 'charged_orb' })
-    ]),
-    T(50, [
-      t('chibolt', '真气弹治疗', 6, '治疗', { def: 1 }),
-      t('palms', '金掌强化', 8, '金掌 +10% 伤害/点，-5% 耗蓝/点', { ability: { m_palms: 10 }, mana: { costRed: 5 } }),
-      t('cyclone', '旋风击退', 5, '击退', { def: 1 }),
-      t('thunder', '圣雷伤害', 5, '圣雷 +40%/点', { ability: { m_thunder: 40 } }),
-      t('exploit', '乘虚而入', 10, '对眩晕 +15%/点', { vs: { immobilized: 15 } })
-    ]),
-    T(60, [
-      t('thundering', '雷鸣', 1, '暴击时 50% 消耗 1 层静电，造成该次命中伤害 ×3 的闪电伤害（不可暴击）', { flag: 'thundering' }),
-      t('formless', '无形', 1, '暴伤 += 200% 闪避率', { flag: 'formless' }),
-      t('iron', '铁躯', 1, '免死一次', { def: 1 }),
-      t('expenditure', '真气倾泻', 1, '强力攻击耗尽法力，每点 +1% 伤害', { flag: 'chi_expenditure' })
-    ])
+    { at: 0, items: [
+      { id: 'dodge', so: 'MonkTalent1', name: '闪避', max: 8, text: '+1.5% 闪避/点', mods: { def: 1 } },
+      { id: 'vit', so: 'MonkTalent3', name: '体魄', max: 8, text: '+75 生命/点', mods: { def: 1 } },
+      { id: 'dex', so: 'MonkTalent0', name: '敏捷', max: 10, text: '+5 敏捷/点', mods: { stat: { dex: 5 } } },
+      { id: 'phys', so: 'MonkTalent6', name: '物理伤害', max: 10, text: '+8% 物理/点', mods: { dmg: { physical: 8 } } },
+      { id: 'mana', so: 'MonkTalent4', name: '最大法力', max: 5, text: '+6 法力/点', mods: { stat: { manaMax: 6 } } }
+    ] },
+    { at: 5, items: [
+      { id: 'move', so: 'MonkTalent2', name: '移速', max: 5, text: '移速', mods: { def: 1 } },
+      { id: 'healing', so: 'MonkTalent7', name: '治疗与魔抗', max: 8, text: '治疗/魔抗', mods: { def: 1 } },
+      { id: 'as', so: 'MonkTalent5', name: '攻速', max: 6, text: '+4% 攻速/点', mods: { stat: { as: 4 } } },
+      { id: 'manakill', so: 'MonkTalent8', name: '击杀回蓝', max: 5, text: '+2 击杀回蓝/点', mods: { flag: 'mana_on_kill' } },
+      { id: 'lightning', so: 'MonkTalent11', name: '闪电伤害', max: 10, text: '+8% 闪电/点', mods: { dmg: { lightning: 8 } } }
+    ] },
+    { at: 10, items: [
+      { id: 'mirror', so: 'MonkTalent43', name: '镜像步', max: 1, text: '闪避后 +60% 物理 4 秒', mods: { flag: 'mirror_steps' } },
+      { id: 'chain', so: 'MonkTalent12', name: '链劲', max: 1, text: '每第 3 次基础攻击那一发 +100%（乘区，不是每次都加）', mods: { flag: 'chain_force' } },
+      { id: 'exposing', so: 'MonkTalent47', name: '暴露打击', max: 1, text: '技能施加破绽，5 层变易伤', mods: { flag: 'exposed_strikes' } },
+      { id: 'illum', so: 'MonkTalent16', name: '启明', max: 1, text: '闪电暴击 30% 触发击杀回蓝', mods: { flag: 'illumination' } }
+    ] },
+    { at: 15, items: [
+      { id: 'zephyr', so: 'MonkTalent21', name: '疾风', max: 5, text: '闪避回蓝', mods: { def: 1 } },
+      { id: 'vigor', so: 'MonkTalent32', name: '活力', max: 8, text: '物理暴击率 +2.5%/点', mods: { flag: 'physical_cc_only' } },
+      { id: 'thunderclap', so: 'MonkTalent17', name: '雷鸣', max: 5, text: '裁决眩晕', mods: { def: 1 } },
+      { id: 'fundamentals', so: 'MonkTalent26', name: '基本功', max: 10, text: '基础攻击 +10%/点', mods: { dmg: { basic: 10 } } },
+      { id: 'lightcc', so: 'MonkTalent10', name: '闪电暴击率', max: 8, text: '闪电暴击 +2.5%/点', mods: { flag: 'lightning_cc_only' } }
+    ] },
+    { at: 20, items: [
+      { id: 'shelter', so: 'MonkTalent23', name: '庇护吐纳', max: 5, text: '灵流减伤', mods: { def: 1 } },
+      { id: 'precise', so: 'MonkTalent20', name: '精准打击', max: 8, text: '基础攻击暴伤 +20%/点', mods: { flag: 'basic_cd_only' } },
+      { id: 'heavy', so: 'MonkTalent29', name: '重手', max: 8, text: '强力攻击暴伤 +20%/点', mods: { flag: 'strong_cd_only' } },
+      { id: 'lunge', so: 'MonkTalent25', name: '突进伤害', max: 8, text: '+20%/点', mods: { ability: { m_lunge: 20 } } },
+      { id: 'orbspeed', so: 'MonkTalent33', name: '法球速度', max: 10, text: '转速 +20%/点', mods: { ability: { m_orbs: 20 } } }
+    ] },
+    { at: 30, items: [
+      { id: 'gathered', so: 'MonkTalent28', name: '凝聚之力', max: 1, text: '每 2 次特殊技蓄 1 层，强力 +80%', mods: { flag: 'gathered_force' } },
+      { id: 'aftershock', so: 'MonkTalent39', name: '余震', max: 1, text: '每 3 次基础攻击 80% 眩晕', mods: { flag: 'aftershock' } },
+      { id: 'chiward', so: 'MonkTalent45', name: '真气护体', max: 1, text: '每 3 秒护盾 = 500% 法力', mods: { def: 1 } }
+    ] },
+    { at: 40, items: [
+      { id: 'slipstream', so: 'MonkTalent30', name: '滑流', max: 6, text: '冲锋 +5% 闪避/点', mods: { def: 1 } },
+      { id: 'twin', so: 'MonkTalent31', name: '双子延时', max: 6, text: '双子 +5% 持续/点', mods: { ability: { m_twin: 5 } } },
+      { id: 'sharedchi', so: 'MonkTalent13', name: '共气', max: 8, text: '切换真气技能回蓝', mods: { flag: 'shared_chi' } },
+      { id: 'sweeping', so: 'MonkTalent9', name: '横扫训练', max: 10, text: 'AOE 伤害 +10%/点', mods: { dmg: { special: 0 }, flag: 'aoe_dmg' } },
+      { id: 'chargedorb', so: 'MonkTalent41', name: '充能法球', max: 8, text: '法球叠静电', mods: { flag: 'charged_orb' } }
+    ] },
+    { at: 50, items: [
+      { id: 'chibolt', so: 'MonkTalent37', name: '真气弹治疗', max: 6, text: '治疗', mods: { def: 1 } },
+      { id: 'palms', so: 'MonkTalent34', name: '金掌强化', max: 8, text: '金掌 +10% 伤害/点，-5% 耗蓝/点', mods: { ability: { m_palms: 10 }, mana: { costRed: 5 } } },
+      { id: 'cyclone', so: 'MonkTalent18', name: '旋风击退', max: 5, text: '击退', mods: { def: 1 } },
+      { id: 'thunder', so: 'MonkTalent38', name: '圣雷伤害', max: 5, text: '圣雷 +40%/点', mods: { ability: { m_thunder: 40 } } },
+      { id: 'exploit', so: 'MonkTalent22', name: '乘虚而入', max: 10, text: '对眩晕 +15%/点', mods: { vs: { immobilized: 15 } } }
+    ] },
+    { at: 60, items: [
+      { id: 'thundering', so: 'MonkTalent42', name: '雷鸣', max: 1, text: '暴击时 50% 消耗 1 层静电，造成该次命中伤害 ×3 的闪电伤害（不可暴击）', mods: { flag: 'thundering' } },
+      { id: 'formless', so: 'MonkTalent36', name: '无形', max: 1, text: '暴伤 += 200% 闪避率', mods: { flag: 'formless' } },
+      { id: 'iron', so: 'MonkTalent44', name: '铁躯', max: 1, text: '免死一次', mods: { def: 1 } },
+      { id: 'expenditure', so: 'MonkTalent46', name: '真气倾泻', max: 1, text: '强力攻击耗尽法力，每点 +1% 伤害', mods: { flag: 'chi_expenditure' } }
+    ] }
   ];
+  /* === GENERATED:talents-end === */
 
   const CLASSES = { warrior, sorcerer, hunter, monk };
 

@@ -107,8 +107,20 @@ public partial class TalentView : UserControl
             var json = raw is JsonElement je ? je.GetRawText() : JsonSerializer.Serialize(raw);
             var parsed = JsonSerializer.Deserialize<Dictionary<string, int>>(json, Json.Options);
             if (parsed != null)
+            {
+                // 内存导入写进来的 key 是 SO 天赋名（HunterTalent18）；本页与引擎用节点短 id。
+                // 用当前天赋表节点的 So 字段把 SO 名翻成节点 id（本来就是节点 id 的原样收，用户在本页投的点）。
+                var soToId = new Dictionary<string, string>();
+                foreach (var tier in _plan.Tiers)
+                    foreach (var node in tier.Nodes)
+                        if (!string.IsNullOrEmpty(node.So)) soToId[node.So] = node.Id;
                 foreach (var kv in parsed)
-                    if (kv.Value > 0) map[kv.Key] = kv.Value;
+                {
+                    if (kv.Value <= 0) continue;
+                    var key = soToId.TryGetValue(kv.Key, out var nid) ? nid : kv.Key;
+                    map[key] = kv.Value;
+                }
+            }
         }
         catch
         {
@@ -371,6 +383,12 @@ public partial class TalentView : UserControl
     // ── 投点 ───────────────────────────────────────────────────────
     private void ApplyNode(TalentTierDto tier, TalentNodeDto node, int delta)
     {
+        // 内存导入：配点是游戏里投的，属性池已含天赋收益 —— 本页只读（改点不能改变单跳计算）。
+        if (_s.Extras.TryGetValue("poolsFinal", out var pff) && pff is true)
+        {
+            SetHint("内存导入的配点来自游戏，本页只读：属性池已含天赋收益，改点不会改变单跳计算。", true);
+            return;
+        }
         var map = new Dictionary<string, int>(_ranks);
         if (!ApplyMove(map, tier, node, delta, out var reason))
         {
@@ -437,6 +455,11 @@ public partial class TalentView : UserControl
     private void Clear_Click(object sender, RoutedEventArgs e)
     {
         if (_ranks.Count == 0) return;
+        if (_s.Extras.TryGetValue("poolsFinal", out var pff) && pff is true)
+        {
+            SetHint("内存导入的配点来自游戏，本页只读。", true);
+            return;
+        }
         _ranks.Clear();
         Push();
         SetHint("配点已清空，单跳页按无点重算。", false);
@@ -475,6 +498,15 @@ public partial class TalentView : UserControl
     {
         var my = ++_seq;
         RenderState();
+
+        // 内存导入：7 池是游戏最终值（已含天赋收益）。这里若再把 _ranks 塞进 calc 就是双计；
+        // 本页只显示从游戏读到的配点，"边际收益"算不出来（池里没法扣掉某一个天赋）。
+        if (_s.Extras.TryGetValue("poolsFinal", out var pff) && pff is true)
+        {
+            SetAllDeltas("—");
+            SumDelta.Text = "内存导入：属性池已含天赋收益，本页不重复计入";
+            return;
+        }
 
         if (_skillId.Length == 0)
         {

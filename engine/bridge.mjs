@@ -195,10 +195,6 @@ function buildCfg(p) {
   const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
   const element = (D.ELEMENTS && D.ELEMENTS[o.element]) ? o.element : DEFAULT_ELEMENT[classKey];
   const primaryType = o.primaryType || PRIMARY[classKey];
-  /* 内存导入的 7 个属性池是游戏最终值（已含装备/符文/天赋/巅峰/转化）。
-     桌面端在 cfgFromMemory 后给会话打 poolsFinal 标记——之后每次 calc 都带着它：
-     runes/talents 只用于界面展示，绝不能再叠进引擎，否则符文属性与天赋会被算两遍。 */
-  const poolsFinal = o.poolsFinal === true;
   const ilvl = Math.max(1, Math.min(1000, Number(o.ilvl) || 700));
   /* 装备来源：客户端带着自己编辑过的 gearBuild 就用它（装备页就是从这里落地的），
      没有就按「装分 + 稀有度」生成一套传奇怪，保证任何调用方都能算。 */
@@ -241,8 +237,8 @@ function buildCfg(p) {
     gear: Object.assign({}, E.BASE_GEAR, panel || {}),
     gearBuild: built.gearBuild,
     gems: Object.keys(gems).length ? gems : null,
-    skills: o.skills || {}, talents: poolsFinal ? {} : (o.talents || {}), skillLevels: o.skillLevels || {},
-    runes: poolsFinal ? [] : (o.runes || {}),
+    skills: o.skills || {}, talents: o.talents || {}, skillLevels: o.skillLevels || {},
+    runes: o.runes || {},
     setId: null, setCount: 0,
     legendaries,
     minionId: null, minionLevel: 10, minionReins: false, minionGear: 'none',
@@ -258,7 +254,7 @@ function buildCfg(p) {
     gcd: 0.45,
     buffs: { combat: (o.buffs && o.buffs.combat) || '', util: (o.buffs && o.buffs.util) || '' }
   };
-  if (o.autoTalents && !poolsFinal) {
+  if (o.autoTalents) {
     try {
       cfg.talents = E.autoTalents(cfg, 70) || {};
     } catch (e) { cfg.talents = {}; }
@@ -473,7 +469,8 @@ const METHODS = {
     const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
     const tiers = ((D.CLASSES[classKey] || {}).talents || []).map(t => ({
       level: t.at, nodes: (t.items || []).map(n => ({
-        id: n.id, name: n.name, max: n.max, text: n.text, mods: n.mods || {}
+        /* so = TalentData._name：内存导入的 talentList 用它作 key，TalentView 靠这个字段把 SO 名翻成节点 id */
+        id: n.id, so: n.so || null, name: n.name, max: n.max, text: n.text, mods: n.mods || {}
       }))
     }));
     return { tiers };
