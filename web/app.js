@@ -149,6 +149,11 @@
     castIndex: 1,         // 施放次序型技能（cycle）：这是第几次施放，1 基
     singleSkill: '',      // 单跳看哪个技能（空 = 用第一个可用技能）
     singleStacks: null,   // 单跳静电层数覆盖（null = 自动推算）
+    auraOn: false,        // 单跳：这一发命中瞬间烈焰光环是否在身（S28）
+    auraLevel: 10,        // 烈焰光环等级（1–10；10 级暴伤 +140%）
+    manaFill: null,       // 充能指环法力充盈度 0–100（null = 单跳按满盈上限参照；S29）
+    pumpkinOn: false,     // 单跳：这一发是否吃到南瓜王「丰收之怒」（S31）
+    pumpkinLevel: 5,      // 丰收之怒等级（1–10；5 级全伤 +60%）
     chi: 0,               // 单跳真气层数（无尽流之器：每层 +2.2 平伤）
     near: 0,              // 单跳半径 3 内敌人数（噬魂肩甲：每敌 +3% 全伤，BOSS 按 5 计）
     scopeMode: 'cycle',   // 计算口径：'cycle' 周期 / 'single' 单跳（持久化：刷新/分享后保持同一口径）
@@ -193,6 +198,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
   const PERSIST_KEYS = ['classKey', 'element', 'primaryType', 'gear', 'gearBuild', 'skills', 'talents', 'setId', 'setCount', 'runeSlots',
     'legendaries', 'minionId', 'minionLevel', 'minionReins', 'minionGearBuild', 'minionSynergy',
     'electroStacks', 'brittleStacks', 'brittleZone', 'reckoningStacks', 'singleMask', 'singleCrit', 'partCrit', 'castIndex', 'singleSkill', 'singleStacks', 'chi', 'near', 'scopeMode', 'triggers',
+    'auraOn', 'auraLevel', 'manaFill', 'pumpkinOn', 'pumpkinLevel',
     'buffs', 'gems', 'enemy', 'encounter', 'diff', 'duration', 'gcd', 'preset', 'slot'];
 
   function snapshot() { return Store.normalize(Object.assign({}, state, { preset: state._preset })); }
@@ -542,6 +548,11 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     setVal('#eBleeding', en.bleeding); setVal('#ePoisoned', en.poisoned); setVal('#eBurning', en.burning);
     setVal('#eCritdr', en.critdr);
 
+    const da = $('#dmAura'); if (da) da.checked = !!state.auraOn;
+    setVal('#dmAuraLevel', state.auraLevel || 10);
+    setVal('#dmManaFill', state.manaFill == null ? '' : state.manaFill);
+    const dp = $('#dmPumpkin'); if (dp) dp.checked = !!state.pumpkinOn;
+    setVal('#dmPumpkinLevel', state.pumpkinLevel || 5);
     safeRun('传奇特效', renderLegendaries);
     safeRun('技能槽', renderSlots);
     const tpEl = $('#tpCount');
@@ -1344,6 +1355,13 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       gems: state.gems || {},
       // 药水/附魔：自身固定增益，单跳与周期同吃（真源 CONSUMABLES）
       buffs: state.buffs || { combat: '', util: '' },
+      // 动态增益（S28 光环 / S29 充盈度 / S31 丰收之怒）：单跳按这一发实测状态填；
+      // 引擎在单跳口径吃 cfg.aura / cfg.auraLevel / cfg.manaFill / cfg.pumpkinFury / cfg.pumpkinFuryLevel
+      aura: state.auraOn === true,
+      auraLevel: state.auraLevel || 10,
+      manaFill: (state.manaFill == null || state.manaFill === '') ? undefined : Math.max(0, Math.min(1, Number(state.manaFill) / 100)),
+      pumpkinFury: state.pumpkinOn === true,
+      pumpkinFuryLevel: state.pumpkinLevel || 5,
       enemy: {
         hp: state.enemy.hp, armor: state.enemy.armor, mr: state.enemy.mr, count: state.enemy.count,
         elite: state.enemy.elite, distant: (state.enemy.distant || 0) / 100,
@@ -3094,6 +3112,35 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       safeRun('单跳结果', renderDamageSingle);
       scheduleDraft();
     });
+    /* 动态增益（S28/S29/S31）：单跳只改这一发的实测状态，不摊覆盖率 */
+    const dau = $('#dmAura');
+    if (dau) dau.addEventListener('change', () => {
+      state.auraOn = dau.checked;
+      safeRun('单跳结果', renderDamageSingle); scheduleDraft();
+    });
+    const dalv = $('#dmAuraLevel');
+    if (dalv) dalv.addEventListener('input', () => {
+      const n = parseInt(dalv.value, 10);
+      state.auraLevel = isFinite(n) ? Math.max(1, Math.min(10, n)) : 10;
+      safeRun('单跳结果', renderDamageSingle); scheduleDraft();
+    });
+    const dmfl = $('#dmManaFill');
+    if (dmfl) dmfl.addEventListener('input', () => {
+      if (dmfl.value === '') state.manaFill = null;
+      else { const n = parseFloat(dmfl.value); state.manaFill = isFinite(n) ? Math.max(0, Math.min(100, n)) : null; }
+      safeRun('单跳结果', renderDamageSingle); scheduleDraft();
+    });
+    const dpk = $('#dmPumpkin');
+    if (dpk) dpk.addEventListener('change', () => {
+      state.pumpkinOn = dpk.checked;
+      safeRun('单跳结果', renderDamageSingle); scheduleDraft();
+    });
+    const dplv = $('#dmPumpkinLevel');
+    if (dplv) dplv.addEventListener('input', () => {
+      const n = parseInt(dplv.value, 10);
+      state.pumpkinLevel = isFinite(n) ? Math.max(1, Math.min(10, n)) : 5;
+      safeRun('单跳结果', renderDamageSingle); scheduleDraft();
+    });
     Object.keys(HIT_STATE_INPUT).forEach(id => {
       const box = $('#' + id);
       if (!box) return;
@@ -3161,6 +3208,11 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
     const ie = $('#dmElectro'); if (ie && document.activeElement !== ie) ie.value = state.singleStacks == null ? '' : state.singleStacks;
     const ichi = $('#dmChi'); if (ichi && document.activeElement !== ichi) ichi.value = state.chi ? state.chi : '';
     const inear = $('#dmNear'); if (inear && document.activeElement !== inear) inear.value = state.near ? state.near : '';
+    const da = $('#dmAura'); if (da) da.checked = !!state.auraOn;
+    const dal = $('#dmAuraLevel'); if (dal && document.activeElement !== dal) dal.value = state.auraLevel || 10;
+    const dmf = $('#dmManaFill'); if (dmf && document.activeElement !== dmf) dmf.value = state.manaFill == null ? '' : state.manaFill;
+    const dp = $('#dmPumpkin'); if (dp) dp.checked = !!state.pumpkinOn;
+    const dpl = $('#dmPumpkinLevel'); if (dpl && document.activeElement !== dpl) dpl.value = state.pumpkinLevel || 5;
     const hs = hitStates();
     Object.keys(HIT_STATE_INPUT).forEach(id => {
       const box = $('#' + id);
@@ -3381,6 +3433,7 @@ triggers: {},         // 单跳「这一次触发了什么」：{传奇id: 0|1}�
       ['等效倍率', ((hz.total / Math.max(1, agg.weaponDamage)) * 100).toFixed(0) + '%'],
       ['静电层数', stacks + ' 层'], ['结构口径', '相乘（已定论）'],
       ['确认状态', hitStateNames()],
+      ['动态增益', (state.auraOn ? '烈焰光环 Lv' + (state.auraLevel || 10) : '光环 —') + ' · ' + (state.manaFill == null ? '充盈 自动(单跳满盈)' : '充盈 ' + state.manaFill + '%') + ' · ' + (state.pumpkinOn ? '丰收之怒 Lv' + (state.pumpkinLevel || 5) : '丰收之怒 —')],
       ['暴击判定', state.singleCrit === 1 ? '这发暴击' : state.singleCrit === 0 ? '这发未暴击' : '暴击期望'],
       ...(r.dot && r.dot.total > 0
         ? [['附带持续伤害', fmt(r.dot.total) + '（' + r.dot.dur + ' 秒内 ' + r.dot.ticks + ' 跳，不并入这一发）']]

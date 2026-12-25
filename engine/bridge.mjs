@@ -419,6 +419,13 @@ function buildCfg(p) {
     brittleStacks: Number(o.brittleStacks) || 0,
     brittleZone: o.brittleZone || 'crit',
     reckoningStacks: Number(o.reckoningStacks) || 0,
+    /* 2026-12-25 实测补入的动态量（S27–S31）：全部是 cfg 级字段，calc / allSkills / 单跳 /
+       对比件都从同一份 cfg 读，不各自算。缺省值 = 旧行为（不生效/上限参照），不破坏既有调用。 */
+    manaFill: o.manaFill != null ? Math.max(0, Math.min(1, Number(o.manaFill))) : undefined,
+    aura: o.aura === true || o.aura === 1,
+    auraLevel: o.auraLevel != null ? Number(o.auraLevel) : undefined,
+    pumpkinFury: (o.pumpkinFury === true || o.pumpkinFury === false || o.pumpkinFury == null) ? o.pumpkinFury : Math.max(0, Math.min(1, Number(o.pumpkinFury))),
+    pumpkinFuryLevel: o.pumpkinFuryLevel != null ? Number(o.pumpkinFuryLevel) : undefined,
     // 引擎只认 'multiplicative'（engine.js takenMultiplier）；这里做命名归一，
     // 不要把 'multiply' 直接透传——那会让「相乘」档静默退化成加算。
     // 默认相乘（易伤/静电各自独立乘区，用户 2026-11-21 裁决）；只有显式要加算才退回

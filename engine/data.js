@@ -170,7 +170,7 @@ window.DESKRAWL_DATA = (function () {
       { id: 's_elemental', name: '火焰元素', perLevel: 3, cd: 30, summon: { pct: 110, dur: 12, interval: 1 }, tags: ['summon'], text: '召唤火元素持续攻击。' },
       { id: 's_iceblock', name: '寒冰屏障', perLevel: 10, cd: 30, tags: ['def'], text: '5 秒无敌但无法行动。' },
       { id: 's_meteor', name: '火陨石', ele: 'fire', pct: 535, perLevel: 15.0, cd: 24, dot: { pct: 240, dur: 4, ele: 'fire', canCrit: false, st: 'burn', so: 'Burn 66328' }, tags: ['aoe', 'burn'], text: '大范围爆发并点燃（真源 Burn：240% 火伤、4 秒、不暴击）。' },
-      { id: 's_aura', name: '烈焰光环', perLevel: 10, cd: 21, buff: { cc: 10, cd: 150, dur: 5 }, tags: ['buff'], text: '5 秒内暴击率 +10%、暴伤 +150%。' },
+  { id: 's_aura', name: '烈焰光环', perLevel: 10, cd: 21, buff: { cc: 10, cdBase: 50, cdPerLevel: 10, dur: 5 }, tags: ['buff'], text: '5 秒内暴击率 +10%、暴伤 +50%+10%×(等级−1)（10 级 +140%）；真源 truth/flame-aura.json。' },
       { id: 's_cloud', name: '雷云', ele: 'lightning', pct: 68, perLevel: 2.0, hits: 8, cd: 24, tags: ['aoe', 'field'], text: '4 秒内 8 道闪电。' }
     ],
     sets: [
@@ -879,8 +879,9 @@ window.DESKRAWL_DATA = (function () {
       text: '圣球额外召唤 1 个。', fx: { ability: { m_orbs: 100 } } },
     { id: 'fourthflame', name: '第四焰之戒', slot: '戒指', lvl: 40, cls: ['sorcerer'], conf: 'modeled',
       text: '每第 4 次火球变成追踪的炎爆，爆炸伤害周围敌人。', fx: { ability: { s_fireball: 60 } } },
-    { id: 'charged', name: '充能指环', slot: '戒指', lvl: 45, conf: 'modeled', base: 'LegendaryRing5',
-      text: '技能伤害随当前法力最多 +50%。', fx: { dmg: { all: 50 }, uptime: 0.7 } },
+  { id: 'charged', name: '充能指环', slot: '戒指', lvl: 45, conf: 'modeled', base: 'LegendaryRing5',
+      text: '技能伤害随当前法力最多 +50%，进全伤加算池（S29）：all += 50 × 法力充盈度。周期口径默认 0.7 充盈，单跳默认 1（上限参照），可用 manaFill（0–1）显式指定。',
+      fx: { dmg: { all: 50 }, manaFill: true } },
     { id: 'cryofracture', name: '霜裂之戒', slot: '戒指', lvl: 60, cls: ['sorcerer'], conf: 'modeled',
       text: '冰霜强力攻击每击施加 1 层脆裂（每层 +5% 受到暴击伤害）。',
       fx: { cdEle: { cold: 30 }, note: '按 6 层均值' } },
@@ -918,6 +919,16 @@ window.DESKRAWL_DATA = (function () {
       text: '1.0.4 真源：直接暴击时获得 1 层「武器伤害 +1.25%」，最多 50 层、持续 3 秒（AncientReckoning pathid 5757）。每层乘算 (1.0125)^层数。',
       fx: { weaponDamageMult: { perStack: 0.0125, maxStacks: 50 } },
       note: '真源 pathid 5110 → AncientReckoning(5757) Stat20 Type:2 Value=0.0125。层数由 reckoningStacks 录入，0 层时无效果' },
+
+    /* ---- 2026-12-25 实测补入：配置 A 全装备法师（实测总登记 §9.2 / §10.1） ---- */
+    { id: 'ancientdivinehelm3', name: '铁面暴君之盔', slot: '头盔', lvl: 70, conf: 'modeled', base: 'AncientDivineHelm3',
+      text: '伤害额外提高 30%，对精英和首领提高至 60%（S27）：进全伤加算池 all += 60（精英/首领）或 +30（普通），不是独立乘区。',
+      fx: { enemyDmg: { normal: 30, elite: 60 } },
+      note: 'S27 实测：视频2 面板 80.5 → 140.5 全伤、暴击比值 1.195→1.158。SO ItemData AncientDivineHelm3（EquipSlot 2）。单跳口径档位由 states.elite 决定，周期口径由 cfg.enemy.elite 决定' },
+    { id: 'schrodinger', name: '薛定谔之戒', slot: '戒指', lvl: 70, conf: 'modeled', base: 'AncientDivineRing2',
+      text: '对健康目标 +50%、对受伤目标 +50%（已含在面板 对健康 409.7 / 对受伤 429.7 里）；攻击始终同时视为健康与受伤目标（S30）：healthy 与 injured 两个条件永远同时命中，两份词条一起进 vs 加算。',
+      fx: { dualHealthyInjured: true },
+      note: 'S30 实测：视频2 面板 对健康 409.7 / 对受伤 429.7；逐跳拟合中 healthy 与 injured 必须同时为 1 才合上（对健康+对受伤两份 100% 条件伤同时生效）。SO ItemData AncientDivineRing2。引擎置 flags.dualHealthyInjured，vs 与条件词条均按双计；+50/+50 词条值已读进面板，这里不再加一次（避免双计）' },
 
     /* ---- 1.2.0（内部 1.0.5）新增传奇：赛季 3 / 深渊利维坦掉落 ----
        来源：官方 2026-12-01 公告。特效文本按公告原文落库；

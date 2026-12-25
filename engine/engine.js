@@ -489,6 +489,21 @@ window.Engine = (function () {
     // 传奇特效（声明式 fx，由 applyLegendary 解释）
     // 职业限定在这里再拦一道：store/UI 已经过滤过，但外部 cfg（CLI --legendaries、手改分享码）
     // 可能带进别的职业的传奇，引擎不能照单全收。
+    /* 薛定谔之戒（S30）：「攻击始终同时视为健康与受伤目标」——先置 flags，
+       再让 healthy / injured 两份条件词条与 vs 条件伤同时生效（见 legendCondMiss / vsMultiplier）。 */
+    (cfg.legendaries || []).forEach(id => {
+      const L = D.LEGENDARIES.find(x => x.id === id);
+      if (L && L.fx && L.fx.dualHealthyInjured) s.flags.dualHealthyInjured = true;
+    });
+    /* 南瓜王·丰收之怒（S31）：+60% 全伤，进全伤加算池（L1 = +50%，每级 +2.5 百分点；6 秒）。
+       周期口径按 cfg.pumpkinFury（0–1 覆盖率）折算；单跳口径这一发触发即满额；缺省 0 = 不生效。 */
+    if (cfg.pumpkinFury != null && cfg.pumpkinFury !== false && cfg.pumpkinFury !== 0) {
+      const pLv = Math.max(1, Math.min(10, Math.round(Number(cfg.pumpkinFuryLevel) || 5)));
+      const pPct = 50 + 2.5 * (pLv - 1);
+      const pCover = cfg._instant ? 1 : (cfg.pumpkinFury === true ? 1 : Math.max(0, Math.min(1, Number(cfg.pumpkinFury))));
+      s.all = (s.all || 0) + pPct * pCover;
+      s._pumpkinFury = { lv: pLv, pct: pPct, uptime: pCover };
+    }
     const activeLegendaries = [];
     (cfg.legendaries || []).forEach(id => {
       const L = D.LEGENDARIES.find(x => x.id === id);
@@ -674,14 +689,15 @@ window.Engine = (function () {
      只有「结构上确定不成立」才算 miss——敌人数量、精英与否是硬条件；
      状态类条件只有在调用方显式把覆盖率设成 0 时才判 miss，避免旧 cfg（没带这些字段）
      被静默判死。 */
-  function legendCondMiss(cond, cfg) {
+  function legendCondMiss(cond, cfg, s) {
     if (!cond) return false;
     const en = (cfg && cfg.enemy) || {};
+    const dual = !!(s && s.flags && s.flags.dualHealthyInjured);
     switch (cond) {
       case 'elite': return !en.elite;
       case 'single': return (en.count || 1) > 1;
-      case 'healthy': return en.healthyUptime === 0;
-      case 'injured': return en.injuredUptime === 0;
+      case 'healthy': return en.healthyUptime === 0 && !dual;
+      case 'injured': return en.injuredUptime === 0 && !dual;
       case 'slowed': return en.slowedUptime === 0 && en.immobilizedUptime === 0;
       case 'immobilized': return en.immobilizedUptime === 0;
       case 'bleeding': return en.bleedingUptime === 0;
@@ -701,11 +717,22 @@ window.Engine = (function () {
        type/vs/dot/ability 都不会被退掉，等于条件形同虚设。
        单跳（cfg._instant）不吃覆盖率：这一发「该触发就算触发」，up 恒为 1，
        否则 fx.uptime 会把平均值混进「这一发」，违反红线一。 */
-    const up = legendCondMiss(fx.cond, cfg) ? 0
+    const up = legendCondMiss(fx.cond, cfg, s) ? 0
       : (cfg._instant ? 1 : (fx.uptime != null ? fx.uptime : 1));
     const add = (k, v) => { s[k] = (s[k] || 0) + v; };
     if (fx.stat) for (const k in fx.stat) add(k, fx.stat[k] * up);
-    if (fx.dmg) for (const k in fx.dmg) add(k, fx.dmg[k] * up);
+    /* 充能指环（S29）：全伤 +50% 随法力充盈度线性生效（进 s.all 加算池，不是独立乘区）。
+       单跳口径缺省取 1（上限参照），周期口径缺省 0.7；调用方可用 cfg.manaFill（0–1）显式指定。 */
+    const fill = fx.manaFill
+      ? Math.max(0, Math.min(1, cfg.manaFill != null ? Number(cfg.manaFill) : (cfg._instant ? 1 : 0.7)))
+      : 1;
+    if (fx.dmg) for (const k in fx.dmg) add(k, fx.dmg[k] * up * fill);
+    /* 铁面暴君之盔（S27）：伤害额外提高 30%，对精英和首领提高至 60% —— 进全伤加算池。
+       单跳口径由 states.elite 决定档位（_singlePrepare 已把 sc.enemy.elite 对齐成 0/1）。 */
+    if (fx.enemyDmg) {
+      const isElite = !!(cfg.enemy && cfg.enemy.elite);
+      add('all', (isElite ? fx.enemyDmg.elite : fx.enemyDmg.normal) * up);
+    }
     // 棱彩之心（pathid 65648）：把「同组里最高的那项元素伤害加成」乘 (1+bonus)，不是加 buff×100 个点。
     // 面板实证 157.3% → 196.6% 即 ×1.25；机制侧 Player.boh 只对同组最大值施加（poh 0x334，cdz 0x788C00 +0.25）。
     // 这里只记乘子，具体乘给哪一项由 eleMultOf 按「当前 agg 的最大元素」判定。
@@ -1271,8 +1298,13 @@ window.Engine = (function () {
     if (s.bleeding) m += (v.bleeding || 0) / 100;
     if (s.poisoned) m += (v.poisoned || 0) / 100;
     if (s.burning) m += (v.burning || 0) / 100;
-    m += (v.healthy || 0) / 100 * s.healthy;
-    m += (v.injured || 0) / 100 * s.injured;
+    if (agg.flags && agg.flags.dualHealthyInjured) {
+      // 薛定谔之戒（S30）：健康/受伤两套条件伤同时命中（实测 409.7% + 429.7% 同时计入）
+      m += ((v.healthy || 0) + (v.injured || 0)) / 100;
+    } else {
+      m += (v.healthy || 0) / 100 * s.healthy;
+      m += (v.injured || 0) / 100 * s.injured;
+    }
     m += (v.slowed || 0) / 100 * s.slowed;
     m += (v.immobilized || 0) / 100 * s.immobilized;
     if (s.distant) m += (v.distant || 0) / 100 * s.distant;
@@ -1336,6 +1368,11 @@ window.Engine = (function () {
       staticFlag: !!agg.flags.static
     } : { mode: 'coverage', staticFlag: !!agg.flags.static });
     agg.electroStacks = ctx.electroStacks;
+    if (agg.flags && agg.flags.dualHealthyInjured) {
+      // 薛定谔之戒（S30）：周期口径下健康/受伤覆盖率恒为 1（与 elapsed time 无关）
+      ctx._state.healthy = 1;
+      ctx._state.injured = 1;
+    }
 
     const st = {
       mana: agg.manaMax,
@@ -1565,6 +1602,11 @@ window.Engine = (function () {
         if (b.costRed) mod.costRed = b.costRed;
         if (b.cc) mod.cc = b.cc;
         if (b.cd) mod.cd = b.cd;
+        // 烈焰光环（S28）：暴伤 = 50% + 10%×(技能等级−1)（10 级 +140%）。技能等级取 cfg.skillLevels。
+        if (b.cdBase != null) {
+          const blv = Math.max(1, Math.min(10, Math.round(Number(((cfg.skillLevels || {})[ab.id] != null) ? cfg.skillLevels[ab.id] : 10))));
+          mod.cd = b.cdBase + (blv - 1) * (b.cdPerLevel || 0);
+        }
         if (b.mirror) mod.mirror = b.mirror;
         if (b.dodge) mod.dodge = b.dodge;
         addBuff(mod, dur + (b.as ? (agg.flags.shout_plus_rank || 0) * 0.5 : 0));
@@ -1909,6 +1951,8 @@ window.Engine = (function () {
     sc.enemy.poisonedUptime = stConf.poisoned;
     sc.enemy.burningUptime = stConf.burning;
     sc.enemy.distant = stConf.distant;
+    // 铁面暴君之盔（S27）的档位跟这一发确认的精英状态走（见 applyLegendary 的 fx.enemyDmg）
+    sc.enemy.elite = stConf.elite === 1;
 
     // 还有两条不是 STATE_KEYS、但同样是「覆盖率」的通道，单跳必须按 1 处理：
     //   _freezeUptime（碎冰：对冻结目标 +50% 暴率/+250% 暴伤，engine.js:479）
@@ -1933,6 +1977,15 @@ window.Engine = (function () {
 
     const stacks = (raw != null && isFinite(raw)) ? raw : ((agg.flags && agg.flags.static) ? 6 : 0);
 
+    /* 烈焰光环（S28）：单跳口径由调用方确认这一发命中瞬间光环是否在（cfg.aura）。
+       暴击率 +10% 恒定；暴伤 +50% + 10%×(光环等级−1)（10 级 +140%）。等级取 cfg.auraLevel →
+       skillLevels.s_aura → 10。暴击相关走 ctx.buffCc / ctx.buffCd（makeStateView / critChance / critDamage 读取）。 */
+    let aura = null;
+    if (sc.aura) {
+      const aLv = Math.max(1, Math.min(10, Math.round(Number(sc.auraLevel != null ? sc.auraLevel : (((sc.skillLevels || {}).s_aura) != null ? sc.skillLevels.s_aura : 10)))));
+      aura = { cc: 10, cd: 50 + 10 * (aLv - 1), lv: aLv };
+    }
+
     const enemy = sc.enemy || {};
     const ctx = {
       armor: enemy.armor || 0, mr: enemy.mr || 0,
@@ -1942,17 +1995,23 @@ window.Engine = (function () {
       brittleStacks: sc.brittleStacks || 0,
       brittleZone: sc.brittleZone || 'crit'
     };
+    if (aura) { ctx.buffCc = aura.cc; ctx.buffCd = aura.cd; }
     if (critParts) ctx.critParts = critParts;
 
     ctx._state = makeStateView(ctx, {
       mode: 'instant', states: stConf, confirmed: true,
       staticFlag: !!(agg.flags && agg.flags.static)
     });
+    if (agg.flags && agg.flags.dualHealthyInjured) {
+      // 薛定谔之戒（S30）：攻击始终同时视为健康与受伤目标
+      ctx._state.healthy = 1;
+      ctx._state.injured = 1;
+    }
     const allOn = STATE_KEYS.every(k => stConf[k] === 1);
     const critUnset = !(o.critHit === 0 || o.critHit === 1);
     const partsAllSet = critParts != null && critParts.every(v => v === 0 || v === 1);
     return {
-      agg: agg, ctx: ctx, stacks: stacks, states: stConf,
+      agg: agg, ctx: ctx, stacks: stacks, states: stConf, aura: aura,
       critHit: critUnset ? null : o.critHit,
       critParts: critParts,
       chi: chi, near: near,

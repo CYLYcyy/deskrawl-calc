@@ -34,6 +34,9 @@ const FX_KEYS = new Set([
   'cdAbility', 'abVs', 'cdVs', 'ccVs', 'ability', 'thornsPct', 'thornsFromArmor', 'hpPct',
   'takenDR', 'physDRFromDodge', 'manaRegen', 'manaOnPotion', 'basicExtra', 'proc',
   'procDps', 'multiTarget', 'manaFree', 'perSummon', 'weaponDamageMult',
+  // 2026-12-25 落引擎：铁面暴君之盔 enemyDmg（按精英/普通进 all 加算池）、
+  // 薛定谔之戒 dualHealthyInjured（healthy+injured 双计）、充能指环 manaFill（all+=50×充盈度）
+  'enemyDmg', 'dualHealthyInjured', 'manaFill',
   // 联动触发器：engine.js triggerChains 从这些字段读取概率/冷却/增益
   'potionDamageBuff', 'potionDropOnKill', 'killEffectsOnHit',
 ]);

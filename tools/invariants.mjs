@@ -765,7 +765,7 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   });
   const a = E.simulate(mk(''), { duration: 60 });
   const b = E.simulate(mk('s_aura'), { duration: 60 });
-  ok('技能 buff（烈焰光环 cc+10/cd+150）真的进暴率暴伤', b.dps > a.dps * 1.05,
+  ok('技能 buff（烈焰光环 cc+10 / 10 级 cd+140 = 50%+10%×9）真的进暴率暴伤', b.dps > a.dps * 1.05,
     `无光环 ${Math.round(a.dps)} → 有光环 ${Math.round(b.dps)}（+${((b.dps / a.dps - 1) * 100).toFixed(1)}%）`);
 }
 
@@ -1196,6 +1196,82 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   ok('套装 2 件不触发这条条件乘子（只有 +50% 强力攻击）', cond(2) === 1, 'abilityCond ' + cond(2));
   ok('同套装的 2 件档仍生效（type 乘区 1.5）',
     Math.abs((z(2).find((x) => x.id === 'type') || {}).mult - 1.5) < 1e-9, 'type ' + (z(2).find((x) => x.id === 'type') || {}).mult);
+}
+
+/* 第 32 组：2026-12-25 实测补入的全装备法师建模（S27 头盔 / S28 烈焰光环 / S29 充能指环 / S30 薛定谔 / S31 南瓜王） */
+{
+  const mk = (extra) => Object.assign({
+    classKey: 'sorcerer', element: 'lightning', primaryType: 'intelligence',
+    gear: Object.assign({}, E.BASE_GEAR, {
+      weaponDamage: 473, flat: 108, main: 802, cc: 51.5, cd: 353, all: 0,
+      eleBonus: { fire: 200, lightning: 157.3 },
+      vsBonus: { healthy: 409.7, injured: 429.7, elite: 217, vulnerable: 329.1 },
+      typeBonus: { strong: 132 }
+    }),
+    legendaries: [], runes: [], gems: [], skills: {}, talents: {}, enemy: { elite: true },
+    skillLevels: { s_storm: 10, s_aura: 10 }, takenMode: 'multiplicative'
+  }, extra || {});
+  const st = (o) => Object.assign({
+    vulnerable: 0, elite: 1, immobilized: 0, slowed: 0,
+    healthy: 1, injured: 1, bleeding: 0, poisoned: 0, burning: 1, distant: 0
+  }, o || {});
+  const zOf = (r, id) => (r.hz.zones || []).find((z) => z.id === id) || {};
+  const el = (extra, states) => zOf(E.singleShot(mk(extra), 's_storm', { states: st(states), critHit: 1 }), 'element').mult;
+
+  // S27 铁面暴君之盔：all += 60（精英）/ +30（普通），进全伤加算池
+  const el0 = el({});
+  ok('铁面暴君之盔（S27）：精英 +60% 进全伤加算池（1 + 电 157.3% + 60% = 3.173）',
+    Math.abs(el({ legendaries: ['ancientdivinehelm3'] }) - 3.173) < 1e-9 && Math.abs(el0 - 2.573) < 1e-9,
+    '无头盔 ' + el0.toFixed(3) + ' → 穿头盔 ' + el({ legendaries: ['ancientdivinehelm3'] }).toFixed(3));
+  ok('铁面暴君之盔（S27）：非精英档只 +30%（过精英态切档，不是一律 +60）',
+    Math.abs(el({ legendaries: ['ancientdivinehelm3'] }, { elite: 0 }) - 2.873) < 1e-9,
+    '非精英 element ' + el({ legendaries: ['ancientdivinehelm3'] }, { elite: 0 }).toFixed(3));
+
+  // S29 充能指环：all += 50 × manaFill（0–1），不是独立乘区
+  ok('充能指环（S29）：满蓝 all += 50（1 + 157.3% + 50% = 3.073），零蓝不加',
+    Math.abs(el({ legendaries: ['charged'], manaFill: 1 }) - 3.073) < 1e-9 &&
+    Math.abs(el({ legendaries: ['charged'], manaFill: 0 }) - 2.573) < 1e-9,
+    'fill1 element ' + el({ legendaries: ['charged'], manaFill: 1 }).toFixed(3) +
+    ' / fill0 ' + el({ legendaries: ['charged'], manaFill: 0 }).toFixed(3));
+  ok('充能指环（S29）：法力充盈度线性（fill 0.5 → all +25 → 2.823）',
+    Math.abs(el({ legendaries: ['charged'], manaFill: 0.5 }) - 2.823) < 1e-9,
+    'fill0.5 element ' + el({ legendaries: ['charged'], manaFill: 0.5 }).toFixed(3));
+
+  // S28 烈焰光环：暴击率 +10、暴伤 +50% + 10%×(等级−1)，进暴击相关 base 层（crit 区）
+  const crit = (extra) => zOf(E.singleShot(mk(extra), 's_storm', { states: st(), critHit: 1 }), 'crit').mult;
+  const cA = crit({}), cL10 = crit({ aura: true, auraLevel: 10 }), cL1 = crit({ aura: true, auraLevel: 1 }), cL5 = crit({ aura: true, auraLevel: 5 });
+  ok('烈焰光环（S28）：10 级暴伤 +140%（4.53 → 5.93）、1 级 +50%（5.03）、5 级 +90%（5.43）',
+    Math.abs(cA - 4.53) < 1e-9 && Math.abs(cL10 - 5.93) < 1e-9 && Math.abs(cL1 - 5.03) < 1e-9 && Math.abs(cL5 - 5.43) < 1e-9,
+    `无 ${cA.toFixed(2)} / L1 ${cL1.toFixed(2)} / L5 ${cL5.toFixed(2)} / L10 ${cL10.toFixed(2)}`);
+  const rA = E.singleShot(mk({ aura: true, auraLevel: 10 }), 's_storm', { states: st(), critHit: 1 });
+  ok('烈焰光环（S28）：暴击率 +10 进 critChance 通道（ctx.buffCc = 10）',
+    rA.ctx && rA.ctx.buffCc === 10 && rA.ctx.buffCd === 140,
+    'buffCc ' + (rA.ctx && rA.ctx.buffCc) + ' / buffCd ' + (rA.ctx && rA.ctx.buffCd));
+
+  // S30 薛定谔之戒：healthy / injured 两条条件伤同时生效（不依赖状态勾选）
+  const vs = (extra, states) => zOf(E.singleShot(mk(extra), 's_storm', { states: st(states), critHit: 1 }), 'vs').mult;
+  ok('薛定谔之戒（S30）：healthy/injured 同时视为命中（对健康 409.7 + 对受伤 429.7 同时进 vs）',
+    Math.abs(vs({ legendaries: ['schrodinger'] }, { healthy: 0, injured: 0 }) - 11.564) < 1e-9 &&
+    Math.abs(vs({}, { healthy: 0, injured: 0 }) - 3.17) < 1e-9,
+    '双计 ' + vs({ legendaries: ['schrodinger'] }, { healthy: 0, injured: 0 }).toFixed(3) +
+    ' / 无戒 ' + vs({}, { healthy: 0, injured: 0 }).toFixed(3));
+  ok('薛定谔之戒（S30）：面板已含 +50，引擎不重复加（戴与不戴、状态全 1 时 vs 同为 11.564）',
+    Math.abs(vs({ legendaries: ['schrodinger'] }) - 11.564) < 1e-9 && Math.abs(vs({}) - 11.564) < 1e-9,
+    '戴 ' + vs({ legendaries: ['schrodinger'] }).toFixed(3) + ' / 不戴 ' + vs({}).toFixed(3));
+
+  // S31 南瓜王·丰收之怒：Stat65 全局伤害 +50% + 2.5%×(等级−1)（L5 = +60%）进全伤池
+  ok('南瓜王丰收之怒（S31）：L5 +60% 进全伤池（1 + 157.3% + 60% = 3.173），L1 +50%（3.073）',
+    Math.abs(el({ pumpkinFury: 1, pumpkinFuryLevel: 5 }) - 3.173) < 1e-9 &&
+    Math.abs(el({ pumpkinFury: 1, pumpkinFuryLevel: 1 }) - 3.073) < 1e-9 &&
+    Math.abs(el({ pumpkinFury: 0 }) - 2.573) < 1e-9,
+    'L5 ' + el({ pumpkinFury: 1, pumpkinFuryLevel: 5 }).toFixed(3) +
+    ' / L1 ' + el({ pumpkinFury: 1, pumpkinFuryLevel: 1 }).toFixed(3) +
+    ' / off ' + el({ pumpkinFury: 0 }).toFixed(3));
+
+  // 静电：taken = (1 + 0.3×易伤) × (1 + 0.1×层数)（仅闪电）
+  const tk = zOf(E.singleShot(mk({}), 's_storm', { states: st(), critHit: 1, stacks: 4 }), 'taken').mult;
+  ok('静电通道：4 层 → taken ×1.4（与易伤相乘；vulnerable=0 时只吃静电）',
+    Math.abs(tk - 1.4) < 1e-9, 'taken ' + tk.toFixed(3));
 }
 
 /* ---------- 输出 ---------- */

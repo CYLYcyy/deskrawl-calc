@@ -15,7 +15,7 @@
       "unverified"
     ],
     "lastReview": "2026-12-13",
-    "updated": "2026-12-13",
+    "updated": "2026-12-26",
     "l1": {
       "note": "L1 对齐状态：每条 claim 必须说明引擎怎么对待它。computed=参与计算（必须有 probe 或 verifiedBy）；ledger=数量/参与度台账；structural=架构断言；inert=机制存在但当前数据下恒为 1。由 tools/check-claims-l1.mjs 守。",
       "values": [
@@ -801,14 +801,14 @@
     {
       "id": "G07",
       "area": "知识库覆盖",
-      "claim": "传奇 76 件（旧文档 64 件已过期；新增收割者护肩为 LegendaryShoulder3 的触发效果）",
+      "claim": "传奇 78 件（旧文档 64 件已过期；新增收割者护肩为 LegendaryShoulder3 的触发效果；2026-12-25 落引擎增补铁面暴君之盔 ancientdivinehelm3、薛定谔之戒 schrodinger 2 件）",
       "ours": "data.js LEGENDARIES",
       "truth": "逆向 SO + 1.2.0 公告新增 5 件",
       "grade": "逆向SO",
       "status": "aligned",
       "probe": {
         "expr": "D.LEGENDARIES.length",
-        "expect": "76"
+        "expect": "78"
       },
       "site": "engine/data.js LEGENDARIES",
       "l1": "ledger",
@@ -1600,11 +1600,11 @@
       "id": "S27",
       "area": "传奇乘区",
       "claim": "铁面暴君之盔「额外提高 30%，对精英和首领提高至 60%」进全伤加算池（与面板全伤、元素伤同池加算），不是独立 ×1.6 乘区",
-      "ours": "引擎尚未建模该传奇；正确建模口径是把 all += 60（对精英/首领）或 += 30（普通敌人），与面板 all=80.5 同池，element = 1 + 元素伤% + 全伤%。本条 probe 用引擎真跑两阶段雷系比值钉住这个池口径，防止按 SO 字段名 Multiplier 改回独立乘区",
+      "ours": "引擎已建模（2026-12-25 落引擎）：传奇表新增 `ancientdivinehelm3`（`fx.enemyDmg={normal:30, elite:60}`）——aggregate 按 `cfg.enemy.elite` 把 60（精英/首领）或 30（普通）加进 `s.all` 全伤加算池，单跳口径 `_singlePrepare` 已把 `sc.enemy.elite` 对齐成 `states.elite`；不是独立乘区。本条 probe 仍用引擎真跑两阶段雷系比值钉住池口径，防止按 SO 字段名 Multiplier 改回独立乘区",
       "truth": "2026-12-25 脱装补测（Lv70 法师，头盔摘下/戴上两段，其余装备不变）与同日逐跳重拟合（实测总登记 §9.3）：同一雷系白字（`s_storm` 非暴击单跳）33,360 → 66,818，实测比值 2.0034；两段面板实读 智力 451→481、全伤 0→140.5%，引擎按 all 0→140.5 给 31,313 → 66,154（实测/预测 1.065 / 1.010，均在 ±10% 浮动内），独立 ×1.6 预测 83,206（实测/预测 0.803）被排除。旧版「同面板 80.5 下 2.0036 对 2.0034」是巧合，已作废。面板佐证：摘下无「全伤害加成」行，戴上为 80.5%，与头盔特效 60 同池共 140.5；CDR 24.3→43.9%、护甲 3573→4539 与头盔词缀 +19.6% CDR / +978 生命同源",
       "grade": "实测",
       "status": "aligned",
-      "impact": "原法师复盘把头盔按独立 ×1.6、满蓝再 ×1.5 得 ×2.4 是未经实测的手工假设，据此得到的 41,990,297↔42.7M 一致性不成立；头盔生效时 all 应为 140.5。SO EquipmentEffect_DivineHelmet3 字段名 EliteEnemyMultiplier:1.6 不能当池归属证据。视频2 的 42.7M 已由 `s_storm` 暴击单跳（n=22、静电 3 层、实读 8 天赋下 43.59M，r=0.980）解释（实测总登记 §9.2），不再需要把爆燃暴击凑到 42.7M",
+      "impact": "原法师复盘把头盔按独立 ×1.6、满蓝再 ×1.5 得 ×2.4 是未经实测的手工假设，据此得到的 41,990,297↔42.7M 一致性不成立；头盔生效时 all 应为 140.5。SO EquipmentEffect_DivineHelmet3 字段名 EliteEnemyMultiplier:1.6 不能当池归属证据。视频2 的 42.7M 已由 `s_storm` 暴击单跳（n=22、静电 3 层、实读 8 天赋下 43.59M，r=0.980）解释（实测总登记 §9.2），不再需要把爆燃暴击凑到 42.7M；引擎建模后同一发 now = 43.59M（四重来源：头盔/光环/充能/薛定谔/南瓜 全走引擎）",
       "site": {
         "file": "engine/engine.js",
         "symbol": "hitZones() 的 element 乘区（1 + 元素伤% + 全伤%）"
@@ -1620,7 +1620,7 @@
       "id": "S28",
       "area": "技能状态",
       "claim": "烈焰光环（SorcererSpecial5 → MageFlameAura）每级给 +10% 暴击几率（恒定）与 +50%+10%×(L−1) 暴击伤害（L10=+140%），持续 5 秒，两者都是 Flat 加进暴击率/暴伤 base 层，不是独立乘区",
-      "ours": "引擎尚未建模该周期 buff；机器定义在 truth/flame-aura.json（L1–L10 展开表 + SO 字段），由 tools/check-flame-aura.mjs 按 LeveledFloat 公式自洽并对拍 SO；单跳页未来给「光环 on」开关，不预设固定 uptime",
+      "ours": "引擎已建模（2026-12-25 落引擎）：`engine/data.js` 的 `s_aura.buff` 改为 `{cc:10, cdBase:50, cdPerLevel:10, dur:5}`（按技能等级展开暴伤 50%+10%×(L−1)，10 级 +140%）；`simulate` 周期口径读 `cfg.skillLevels.s_aura` 并进 buff 暴伤/暴击；单跳口径由调用方确认命中瞬间光环在：`aura:true` + 可选 `auraLevel`（缺省取 `skillLevels.s_aura`→10），`_singlePrepare` 写 `ctx.buffCc=10`、`ctx.buffCd=50+10×(L−1)`，`critChance`/`critDamage` 经 `stateOf(ctx)` 读；不预设固定 uptime。机器定义在 `truth/flame-aura.json`，由 `tools/check-flame-aura.mjs` 对拍 SO",
       "truth": "2026-12-25 逆向 SO：StatusEffectData MageFlameAura(66370) 的 StatModifierBehavior.Modifiers = [Stat4 CritChance Type0 Base0.1 PerLevel0, Stat5 CritDamage Type0 Base0.5 PerLevel0.1]，Duration.Base 5s；AbilityData SorcererSpecial5(65694) ApplyStatusEffectEffect→66370 Chance1.0 Stacks1、Cooldown21s、LevelRequirement40；GameConfig.MaxAbilityLevel10。LeveledFloat 公式 Base+max(0,L−1)×PerLevel（RVA 0x4A9D80）；ModifierType Flat=0、Stat 4/5=CritChance/CritDamage（docs/04 §6.1/§7.3、truth/stat-registry.json）。符文宏伟+6/金+4（同闪电风暴符文口径）、天赋烈焰守护 SorcererTalent35 每点给光环期间护甲%/魔抗% +10%",
       "grade": "逆向SO",
       "status": "aligned",
@@ -1636,11 +1636,11 @@
       "id": "S29",
       "area": "传奇乘区",
       "claim": "充能指环「至多 50% 额外伤害，随法力充盈程度提升」是进全伤加算池（满蓝 all += 50，与面板全伤/头盔特效同池），不是独立 ×(1+0.5×充盈) 乘区",
-      "ours": "引擎尚未建模该传奇；正确建模口径是把 50×法力充盈度 加进 all 加算池（与 S27 头盔同池），element = 1 + 元素伤% + 全伤%。本条 probe 用引擎真跑 P1 加算池电击白 m=2、同 m 的独立×1.5 对照、P2 电击白 m=0 与 P1 冰陨石暴击绝对值，钉住加算口径与绝对量级",
+      "ours": "引擎已建模（2026-12-25 落引擎）：传奇表 `charged` 的 `fx` 改为 `{dmg:{all:50}, manaFill:true}` —— 全伤 +50% 乘 `manaFill`（0–1；缺省：单跳 1 作上限参照、周期 0.7）加进 `s.all` 全伤加算池，`bridge.buildCfg` 透传 `cfg.manaFill`。本条 probe 用引擎真跑 P1 加算池电击白 m=2、同 m 的独立×1.5 对照、P2 电击白 m=0 与 P1 冰陨石暴击绝对值，钉住加算口径与绝对量级",
       "truth": "2026-12-25 充能戒四阶段补测与同日逐跳重拟合（实测总登记 §9.4）：P1 带戒(智力612/暴伤238/电196.6/全伤50)、P2 摘戒(智力539/暴伤150/电40/全伤0)、P3 带戒+头盔(all 190.5)、P4 改技能。重拟合表明旧锚点 56,678/46,051 是两招不同技能（56,678=冰陨石 `s_icemeteor` 暴击单跳 56,047，r=1.011；46,051=电击白 m=4 候选 45,394，r=1.015），1.2307 比值作废；两段面板也不同（612 vs 539），不能直接归因戒指。冰系 0% 冰伤时 1+all(50)=1.5 与独立 ×1.5 数值重合（冰陨石暴击 56,047 vs 56,048），分不了池。分辨力只在电击：P1 加算池电击白 89,443(m0)/107,332(m2)、实测 107,168 → m=2 r=0.999；独立×1.5 同 m=2 为 137,772（r=0.778 出带），仅「独立且 P1 未叠层 m=0」的 114,810（r=0.933）仍在带内；49 万簇 465,816–543,456 = 加算池 m=2–4（r 0.99–1.03）或独立×1.5 m=0–1（498,278/548,106，r 0.93–1.09）。P2 已实读叠层 m=0/2/3（32,440/38,700/41,180 对 32,424/38,908/42,151）且天赋页 static:1，P1/P2 同构筑 → P1 应同样叠层 → 只有加算池 m=2 成立。结论：维持加算池裁决，但严格性弱于 S27（依赖 P1/P2 同天赋前提）",
       "grade": "实测",
       "status": "aligned",
-      "impact": "与 S27（头盔加算池）同类：SO 字段名 EliteEnemyMultiplier / DamagePerManaFraction 都不能当独立乘区证据。原法师复盘把充能戒按满蓝 ×1.5 独立乘区补乘作废；全装备综合重算改用 all += 50 加算池",
+      "impact": "与 S27（头盔加算池）同类：SO 字段名 EliteEnemyMultiplier / DamagePerManaFraction 都不能当独立乘区证据。原法师复盘把充能戒按满蓝 ×1.5 独立乘区补乘作废；全装备综合重算改用 all += 50 加算池。引擎对视频2 逐跳拟合时按 `manaFill=fill(t)`（法力条实测充盈度，见 §9.2）逐秒给值，不再用固定 0.7",
       "site": {
         "file": "engine/engine.js",
         "symbol": "hitZones() 的 element 乘区（1 + 元素伤% + 全伤%）与 takenMultiplier() 静电通道（× (1 + 0.1m)）"
@@ -1648,6 +1648,46 @@
       "probe": {
         "expr": "(()=>{const mk=(d,all)=>({classKey:'sorcerer',gear:Object.assign({},E.BASE_GEAR,{weaponDamage:329,flat:53,speed:0.99,main:d.main,cc:d.cc,cd:d.cd,eleBonus:{fire:d.fire,lightning:d.light},typeBonus:{basic:110.6,dot:158.1},vsBonus:{healthy:359.7,injured:517.8,elite:30,vulnerable:179.9},all}),element:'lightning',primaryType:'strong',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});const st={vulnerable:0,elite:1,immobilized:0,slowed:0,healthy:1,injured:0,bleeding:0,poisoned:0,burning:0,distant:0};const P1={main:612,cc:36,cd:238,fire:136.4,light:196.6},P2={main:539,cc:24.3,cd:150,fire:170.5,light:40};const p1=E.singleShot(mk(P1,50),'s_electro',{states:st,critHit:0,stacks:2}).hz.perHit;const p1i=E.singleShot(mk(P1,0),'s_electro',{states:st,critHit:0,stacks:2}).hz.perHit*1.5;const p2=E.singleShot(mk(P2,0),'s_electro',{states:st,critHit:0,stacks:0}).hz.perHit;const ic=E.singleShot(mk(P1,50),'s_icemeteor',{states:st,critHit:1,stacks:0}).hz.perHit;return [Math.round(p1),Math.round(p1i),Math.round(p2),Math.round(ic)].join('/');})()",
         "expect": "107332/137772/32424/56047",
+        "tol": 0
+      },
+      "l1": "computed"
+    },
+    {
+      "id": "S30",
+      "area": "传奇语义",
+      "claim": "薛定谔之戒（AncientDivineRing2）「攻击始终同时视为健康与受伤目标」：对健康/对受伤两条 vs 条件伤同时生效（面板 对健康 409.7 / 对受伤 429.7 两份都吃）；其 +50% 对健康词条已计在面板 409.7 里，引擎不再额外加一次",
+      "ours": "引擎已建模（2026-12-25 落引擎）：传奇表新增 `schrodinger`（`fx.dualHealthyInjured:true`）；aggregate 置 `s.flags.dualHealthyInjured`，`vsMultiplier` 改按 `(healthy+injured)` 两份同时计入，`legendCondMiss` 的 healthy/injured 条件对 dual 不判 miss，`simulate` 与 `_singlePrepare` 的 `ctx._state.healthy/injured` 恒为 1；面板值照读，引擎只负责「两份同时生效」、不重复加 +50",
+      "truth": "2026-12-25 视频2 逐跳重拟合与面板实读（实测总登记 §9.2/§10.1）：面板 对健康 409.7% / 对受伤 429.7% 并存；把 healthy、injured 两条同时按 1 计（vs=1+(409.7+429.7+217+96[燎原之火8])/100=12.524）时 `s_storm` 暴击单跳与 40+ 条实测逐跳对上（r≈0.97–1.03）；只算一条则整体差约 1.52 倍、逐跳全部出带。戒指自带 +50% 对健康已计在面板 409.7 内（面板 对健康 409.7 比脱戒面板 359.7 高 50）；SO ItemData AncientDivineRing2（Lv70 戒指，对健康+50%、对受伤+50%）",
+      "grade": "实测",
+      "status": "aligned",
+      "impact": "视频2 全装备法师的 vs 从 12.524 起算；不建模 dual 时默认调用会系统性偏低约 1.52×。旧报告按「单状态」处理的写法作废。引擎建模后与重拟合口径一致（同一发 43.59M）",
+      "site": {
+        "file": "engine/engine.js",
+        "symbol": "aggregate 的 flags.dualHealthyInjured 预扫 / vsMultiplier 的 healthy+injured 双计 / legendCondMiss 的 dual 分支"
+      },
+      "probe": {
+        "expr": "(()=>{const mk=(legs)=>({classKey:'sorcerer',gear:Object.assign({},E.BASE_GEAR,{weaponDamage:473,flat:108,speed:0.88,main:802,cc:51.5,cd:353,eleBonus:{fire:200,lightning:157.3},typeBonus:{strong:132},vsBonus:{healthy:409.7,injured:429.7,elite:217,vulnerable:329.1},all:0}),element:'fire',primaryType:'strong',legendaries:legs,runes:[],gems:[],skills:{},talents:{},enemy:{elite:true},takenMode:'multiplicative'});const st={vulnerable:0,elite:1,immobilized:0,slowed:0,healthy:0,injured:0,bleeding:0,poisoned:0,burning:1,distant:0};const z=(r)=>Math.round(r.hz.zones.find(x=>x.id==='vs').mult*1000)/1000;return [z(E.singleShot(mk(['schrodinger']),'s_storm',{states:st,critHit:1})),z(E.singleShot(mk([]),'s_storm',{states:st,critHit:1}))].join('/');})()",
+        "expect": "11.564/3.17",
+        "tol": 0
+      },
+      "l1": "computed"
+    },
+    {
+      "id": "S31",
+      "area": "仆从",
+      "claim": "南瓜王「丰收之怒」的全部伤害 +50%+2.5%×(等级−1)（视频2 的 +4 档 = 等级 5 → +60%）进全伤加算池，持续 6 秒；周期口径不预设固定 uptime（缺省 0 不生效），按实测覆盖率/显式开关给值",
+      "ours": "引擎已建模（2026-12-25 落引擎）：`cfg.pumpkinFury`（0–1 覆盖率，或 true=满额；false/0=不生效）、`cfg.pumpkinFuryLevel`（缺省 5，即 +4 档）；aggregate 读 `pPct = 50 + 2.5×(lv−1)`，`s.all += pPct × cover`（单跳 cover=1，周期=覆盖率）",
+      "truth": "2026-12-25 逆向 SO：StatusEffectData SlavePumpkinHarvestFury(66383) 的 StatModifierBehavior Modifiers = [Stat65 全局伤害 Type0 Flat Base0.5 PerLevel0.025, Stat56 治疗 Type0 Flat −0.05]，Duration 6s；AbilityData SlavePumpkinHarvestFury(66252) Cooldown Base15 PerLevel−0.3（等级 5 → 13.8s）。录屏 t≈121–130s 仆从页 tooltip「丰收之怒 +4 全部伤害 +60%、持续 6 秒、受到治疗 −5%」——+4 即比 1 级高 4 级 = 等级 5：50+2.5×4=60 ✓。视频2 逐跳重拟合只在亮框区间（10.4–16.3、24.2–30.1、38.0–43.9、51.8–57.7、65.6–71.5、79.4–80.4 等，实测总登记 §9.2）加 +60 全伤，40+ 条 `s_storm` 单跳 r≈0.97–1.03",
+      "grade": "逆向SO",
+      "status": "aligned",
+      "impact": "视频2 全装备法师的 all 池在丰收之怒亮框时 = 80.5(面板)+60(头盔)+35(战饮)+50×fill(充能戒)+60(南瓜王)；不建模则亮框内系统性偏低约 1.2×。引擎现在按亮框区间逐跳给 `pumpkinFury:1` 复现 refitA2 的 43.59M 等锚点（1.000）",
+      "site": {
+        "file": "engine/engine.js",
+        "symbol": "aggregate 的 pumpkinFury 全伤加算块（cfg.pumpkinFury / cfg.pumpkinFuryLevel）"
+      },
+      "probe": {
+        "expr": "(()=>{const mk=(extra)=>Object.assign({classKey:'sorcerer',gear:Object.assign({},E.BASE_GEAR,{weaponDamage:473,flat:108,speed:0.88,main:802,cc:51.5,cd:353,eleBonus:{fire:200,lightning:157.3},typeBonus:{strong:132},vsBonus:{healthy:409.7,injured:429.7,elite:217,vulnerable:329.1},all:0}),element:'lightning',primaryType:'strong',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{elite:true},takenMode:'multiplicative'},extra||{});const st={vulnerable:0,elite:1,immobilized:0,slowed:0,healthy:1,injured:1,bleeding:0,poisoned:0,burning:0,distant:0};const el=(x)=>Math.round(E.singleShot(mk(x),'s_storm',{states:st,critHit:1}).hz.zones.find(z=>z.id==='element').mult*1000)/1000;return [el({pumpkinFury:1,pumpkinFuryLevel:5}),el({pumpkinFury:1,pumpkinFuryLevel:1}),el({pumpkinFury:0})].join('/');})()",
+        "expect": "3.173/3.073/2.573",
         "tol": 0
       },
       "l1": "computed"

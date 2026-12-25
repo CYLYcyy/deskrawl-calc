@@ -15,7 +15,8 @@
    "TalentEffect_StatusStackTriggerEffect": 5,
    "TalentEffect_TriggerAbilityTwice": 1
   },
-  "note": "pct/perLevel/bonusPct 已乘 100；on=触发时机；parts=触发出来的伤害实例；shf>0 表示按本次命中伤害的倍数结算"
+  "note": "pct/perLevel/bonusPct 已乘 100；on=触发时机；parts=触发出来的伤害实例；shf>0 表示按本次命中伤害的倍数结算",
+  "groupsNote": "exclusiveGroups = TalentData.ExclusiveGroup 全量成员（含无 Effects 的 StatModifiers 卡，如 Capstone60 的 SorcererTalent38 奥术暴露）；同组只能点一张"
  },
  "talents": [
   {
@@ -635,5 +636,400 @@
     }
    ]
   }
- ]
+ ],
+ "exclusiveGroups": {
+  "Capstone60": [
+   {
+    "so": "HunterTalent17",
+    "name": "破绽陷阱",
+    "class": "hunter",
+    "level": 60,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": false
+   },
+   {
+    "so": "HunterTalent20",
+    "name": "独行猎手",
+    "class": "hunter",
+    "level": 60,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": false
+   },
+   {
+    "so": "HunterTalent38",
+    "name": "暴击注毒",
+    "class": "hunter",
+    "level": 60,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": false
+   },
+   {
+    "so": "HunterTalent39",
+    "name": "奥术侵蚀",
+    "class": "hunter",
+    "level": 60,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": true
+   },
+   {
+    "so": "MonkTalent36",
+    "name": "无相",
+    "class": "monk",
+    "level": 60,
+    "maxPoints": 1,
+    "isLockedInDemo": true,
+    "hasEffects": false
+   },
+   {
+    "so": "MonkTalent42",
+    "name": "雷霆降临",
+    "class": "monk",
+    "level": 60,
+    "maxPoints": 1,
+    "isLockedInDemo": true,
+    "hasEffects": true
+   },
+   {
+    "so": "MonkTalent44",
+    "name": "铁血体魄",
+    "class": "monk",
+    "level": 60,
+    "maxPoints": 1,
+    "isLockedInDemo": true,
+    "hasEffects": false
+   },
+   {
+    "so": "MonkTalent46",
+    "name": "倾气",
+    "class": "monk",
+    "level": 60,
+    "maxPoints": 1,
+    "isLockedInDemo": true,
+    "hasEffects": true
+   },
+   {
+    "so": "SorcererTalent15",
+    "name": "爆燃",
+    "class": "sorcerer",
+    "level": 60,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": true
+   },
+   {
+    "so": "SorcererTalent26",
+    "name": "风暴导体",
+    "class": "sorcerer",
+    "level": 60,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": true
+   },
+   {
+    "so": "SorcererTalent38",
+    "name": "奥术暴露",
+    "class": "sorcerer",
+    "level": 60,
+    "maxPoints": 1,
+    "isLockedInDemo": true,
+    "hasEffects": false
+   },
+   {
+    "so": "SorcererTalent7",
+    "name": "碎冰",
+    "class": "sorcerer",
+    "level": 60,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": true
+   },
+   {
+    "so": "WarriorTalent38",
+    "name": "铁壁护盾",
+    "class": "warrior",
+    "level": 60,
+    "maxPoints": 1,
+    "isLockedInDemo": true,
+    "hasEffects": false
+   },
+   {
+    "so": "WarriorTalent47",
+    "name": "内焰熔炉",
+    "class": "warrior",
+    "level": 60,
+    "maxPoints": 1,
+    "isLockedInDemo": true,
+    "hasEffects": false
+   },
+   {
+    "so": "WarriorTalent48",
+    "name": "嗜血",
+    "class": "warrior",
+    "level": 60,
+    "maxPoints": 1,
+    "isLockedInDemo": true,
+    "hasEffects": true
+   },
+   {
+    "so": "WarriorTalent49",
+    "name": "反攻风暴",
+    "class": "warrior",
+    "level": 60,
+    "maxPoints": 1,
+    "isLockedInDemo": true,
+    "hasEffects": true
+   }
+  ],
+  "Capstone30": [
+   {
+    "so": "HunterTalent18",
+    "name": "双重射击",
+    "class": "hunter",
+    "level": 30,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": true
+   },
+   {
+    "so": "HunterTalent36",
+    "name": "毒液汲取",
+    "class": "hunter",
+    "level": 30,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": false
+   },
+   {
+    "so": "HunterTalent43",
+    "name": "奥术充能",
+    "class": "hunter",
+    "level": 30,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": false
+   },
+   {
+    "so": "HunterTalent44",
+    "name": "弱点打击",
+    "class": "hunter",
+    "level": 30,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": true
+   },
+   {
+    "so": "MonkTalent28",
+    "name": "贯劲",
+    "class": "monk",
+    "level": 30,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": true
+   },
+   {
+    "so": "MonkTalent39",
+    "name": "余震",
+    "class": "monk",
+    "level": 30,
+    "maxPoints": 1,
+    "isLockedInDemo": true,
+    "hasEffects": false
+   },
+   {
+    "so": "MonkTalent45",
+    "name": "护体真气",
+    "class": "monk",
+    "level": 30,
+    "maxPoints": 1,
+    "isLockedInDemo": true,
+    "hasEffects": false
+   },
+   {
+    "so": "SorcererTalent12",
+    "name": "速冻",
+    "class": "sorcerer",
+    "level": 30,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": false
+   },
+   {
+    "so": "SorcererTalent27",
+    "name": "静电充能",
+    "class": "sorcerer",
+    "level": 30,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": false
+   },
+   {
+    "so": "SorcererTalent5",
+    "name": "点燃",
+    "class": "sorcerer",
+    "level": 30,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": false
+   },
+   {
+    "so": "WarriorTalent11",
+    "name": "战斗激励",
+    "class": "warrior",
+    "level": 30,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": false
+   },
+   {
+    "so": "WarriorTalent37",
+    "name": "蓄势待发",
+    "class": "warrior",
+    "level": 30,
+    "maxPoints": 1,
+    "isLockedInDemo": true,
+    "hasEffects": false
+   },
+   {
+    "so": "WarriorTalent44",
+    "name": "怒火回流",
+    "class": "warrior",
+    "level": 30,
+    "maxPoints": 1,
+    "isLockedInDemo": true,
+    "hasEffects": true
+   }
+  ],
+  "Capstone10": [
+   {
+    "so": "HunterTalent21",
+    "name": "迅速重置",
+    "class": "hunter",
+    "level": 10,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": false
+   },
+   {
+    "so": "HunterTalent22",
+    "name": "高效强攻",
+    "class": "hunter",
+    "level": 10,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": false
+   },
+   {
+    "so": "HunterTalent40",
+    "name": "困兽反击",
+    "class": "hunter",
+    "level": 10,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": false
+   },
+   {
+    "so": "MonkTalent12",
+    "name": "连环劲",
+    "class": "monk",
+    "level": 10,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": true
+   },
+   {
+    "so": "MonkTalent16",
+    "name": "启明",
+    "class": "monk",
+    "level": 10,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": false
+   },
+   {
+    "so": "MonkTalent43",
+    "name": "镜影步",
+    "class": "monk",
+    "level": 10,
+    "maxPoints": 1,
+    "isLockedInDemo": true,
+    "hasEffects": false
+   },
+   {
+    "so": "MonkTalent47",
+    "name": "破绽连击",
+    "class": "monk",
+    "level": 10,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": false
+   },
+   {
+    "so": "SorcererTalent17",
+    "name": "雷霆震慑",
+    "class": "sorcerer",
+    "level": 10,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": false
+   },
+   {
+    "so": "SorcererTalent40",
+    "name": "奥术动能",
+    "class": "sorcerer",
+    "level": 10,
+    "maxPoints": 1,
+    "isLockedInDemo": true,
+    "hasEffects": false
+   },
+   {
+    "so": "SorcererTalent6",
+    "name": "冰寒惩戒",
+    "class": "sorcerer",
+    "level": 10,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": true
+   },
+   {
+    "so": "SorcererTalent8",
+    "name": "焚烧",
+    "class": "sorcerer",
+    "level": 10,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": false
+   },
+   {
+    "so": "WarriorTalent12",
+    "name": "重击",
+    "class": "warrior",
+    "level": 10,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": false
+   },
+   {
+    "so": "WarriorTalent28",
+    "name": "凶狠荆棘",
+    "class": "warrior",
+    "level": 10,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": false
+   },
+   {
+    "so": "WarriorTalent46",
+    "name": "专注武技",
+    "class": "warrior",
+    "level": 10,
+    "maxPoints": 1,
+    "isLockedInDemo": false,
+    "hasEffects": false
+   }
+  ]
+ }
 }

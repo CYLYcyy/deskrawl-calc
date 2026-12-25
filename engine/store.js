@@ -466,6 +466,7 @@
       brittleStacks: 0,
       brittleZone: 'crit',
       reckoningStacks: 0,
+      auraOn: false, auraLevel: 10, manaFill: null, pumpkinOn: false, pumpkinLevel: 5,
       gems: {},
       enemy: sanitizeEnemy({}, 6),
       encounter: null,
@@ -582,6 +583,16 @@
       brittleStacks: int(s.brittleStacks != null ? s.brittleStacks : s.bs, 0, 0, 100),
       brittleZone: pick(s.brittleZone || s.bz, ['crit', 'taken', 'off'], 'crit'),
       reckoningStacks: int(s.reckoningStacks != null ? s.reckoningStacks : s.rk, 0, 0, 30),
+      // 动态增益（S28 光环 / S29 充盈度 / S31 丰收之怒）：单跳实测状态，随存档/分享保留
+      auraOn: (s.auraOn !== undefined ? s.auraOn : s.au) === true || (s.auraOn !== undefined ? s.auraOn : s.au) === 1,
+      auraLevel: int(s.auraLevel != null ? s.auraLevel : s.al, 10, 1, 10),
+      manaFill: (function () {
+        const v = s.manaFill !== undefined ? s.manaFill : s.mf;
+        if (v == null || v === '') return null;
+        return num(v, null, 0, 100);
+      })(),
+      pumpkinOn: (s.pumpkinOn !== undefined ? s.pumpkinOn : s.po) === true || (s.pumpkinOn !== undefined ? s.pumpkinOn : s.po) === 1,
+      pumpkinLevel: int(s.pumpkinLevel != null ? s.pumpkinLevel : s.pl, 5, 1, 10),
       // 单跳状态确认位掩码：bit 顺序 = Engine.STATE_KEYS（vulnerable/elite/immob/slow/healthy/injured/bleed/poison/burn/distant）
       // 默认全 1（1023）= 上限参照；用户逐项取消后按实际 0/1 计，不摊覆盖率。
       singleMask: int(s.singleMask != null ? s.singleMask : s.sm, 1023, 0, 1023),
@@ -631,6 +642,7 @@
     minionReins: 'mr', minionGearBuild: 'm13', minionSynergy: 'mSyn',
     electroStacks: 'es', encounter: 'ec', brittleStacks: 'bs', brittleZone: 'bz', reckoningStacks: 'rk', gems: 'gm', singleMask: 'sm', singleCrit: 'sk',
     singleSkill: 'ss', singleStacks: 'st', chi: 'ch', near: 'nr', scopeMode: 'mo', buffs: 'bf', triggers: 'tg',
+    auraOn: 'au', auraLevel: 'al', manaFill: 'mf', pumpkinOn: 'po', pumpkinLevel: 'pl',
     gearBuild: 'gb', runeSlots: 'rs',
     enemy: 'en', diff: 'df', duration: 'du', gcd: 'gc', preset: 'pr', slot: 'sl'
   };

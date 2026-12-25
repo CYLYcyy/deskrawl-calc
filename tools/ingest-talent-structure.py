@@ -214,6 +214,31 @@ def build(dump, loc):
     for r in rows:
         for e in r['effects']:
             counts[e['class']] = counts.get(e['class'], 0) + 1
+    # 互斥组（2026-12-25 补）：`talents` 只收有 Effects 的结构型天赋（23 条），会漏掉
+    # 只带 StatModifiers 的 Lv60 卡（如法师「奥术暴露」SorcererTalent38，Capstone60）。
+    # 「同一互斥组只能选一张」是构筑合法性硬约束，与有没有结构效果无关 —— 所以按
+    # TalentData.ExclusiveGroup 全量导出（含是否结构型 hasEffects）。
+    groups = {}
+    for t in talents:
+        eg = t.get('ExclusiveGroup') or ''
+        if not eg:
+            continue
+        so = t.get('_name') or ''
+        cls = 'warrior'
+        for k, v in (('Warrior', 'warrior'), ('Hunter', 'hunter'), ('Monk', 'monk'), ('Sorcerer', 'sorcerer')):
+            if so.startswith(k):
+                cls = v
+        groups.setdefault(str(eg), []).append({
+            'so': so,
+            'name': zh.get(so) or so,
+            'class': cls,
+            'level': t.get('LevelRequirement'),
+            'maxPoints': t.get('MaxPoints'),
+            'isLockedInDemo': bool(t.get('IsLockedInDemo')),
+            'hasEffects': any(r['so'] == so for r in rows),
+        })
+    for k in groups:
+        groups[k].sort(key=lambda r: (r['class'], r['so']))
     return {
         'meta': {
             'generatedBy': 'tools/ingest-talent-structure.py',
@@ -221,8 +246,10 @@ def build(dump, loc):
             'count': len(rows),
             'effectCounts': dict(sorted(counts.items())),
             'note': 'pct/perLevel/bonusPct 已乘 100；on=触发时机；parts=触发出来的伤害实例；shf>0 表示按本次命中伤害的倍数结算',
+            'groupsNote': 'exclusiveGroups = TalentData.ExclusiveGroup 全量成员（含无 Effects 的 StatModifiers 卡，如 Capstone60 的 SorcererTalent38 奥术暴露）；同组只能点一张',
         },
         'talents': rows,
+        'exclusiveGroups': groups,
     }
 
 
