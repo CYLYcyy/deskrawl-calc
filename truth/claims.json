@@ -1601,18 +1601,18 @@
       "area": "传奇乘区",
       "claim": "铁面暴君之盔「额外提高 30%，对精英和首领提高至 60%」进全伤加算池（与面板全伤、元素伤同池加算），不是独立 ×1.6 乘区",
       "ours": "引擎尚未建模该传奇；正确建模口径是把 all += 60（对精英/首领）或 += 30（普通敌人），与面板 all=80.5 同池，element = 1 + 元素伤% + 全伤%。本条 probe 用引擎真跑两阶段雷系比值钉住这个池口径，防止按 SO 字段名 Multiplier 改回独立乘区",
-      "truth": "2026-12-25 脱装补测（Lv70 法师，头盔摘下/戴上两阶段，其余装备与面板伤害链输入不变）：同一雷系白字 33,360 → 66,818，实测比值 2.0034；引擎按 all 0→140.5（80.5 词缀 +60 特效）给雷系 2.0036（偏差 0.01%），独立乘区假设预测 2.520（雷）/2.076（火）被排除。面板佐证：摘下无「全伤害加成」行，戴上为 80.5%；CDR 24.3→43.9%、护甲 3573→4539 与头盔词缀 +19.6% CDR / +978 生命同源",
+      "truth": "2026-12-25 脱装补测（Lv70 法师，头盔摘下/戴上两段，其余装备不变）与同日逐跳重拟合（实测总登记 §9.3）：同一雷系白字（`s_storm` 非暴击单跳）33,360 → 66,818，实测比值 2.0034；两段面板实读 智力 451→481、全伤 0→140.5%，引擎按 all 0→140.5 给 31,313 → 66,154（实测/预测 1.065 / 1.010，均在 ±10% 浮动内），独立 ×1.6 预测 83,206（实测/预测 0.803）被排除。旧版「同面板 80.5 下 2.0036 对 2.0034」是巧合，已作废。面板佐证：摘下无「全伤害加成」行，戴上为 80.5%，与头盔特效 60 同池共 140.5；CDR 24.3→43.9%、护甲 3573→4539 与头盔词缀 +19.6% CDR / +978 生命同源",
       "grade": "实测",
       "status": "aligned",
-      "impact": "原法师复盘把头盔按独立 ×1.6、满蓝再 ×1.5 得 ×2.4 是未经实测的手工假设，据此得到的 41,990,297↔42.7M 一致性不成立；头盔生效时 all 应为 140.5。SO EquipmentEffect_DivineHelmet3 字段名 EliteEnemyMultiplier:1.6 不能当池归属证据",
+      "impact": "原法师复盘把头盔按独立 ×1.6、满蓝再 ×1.5 得 ×2.4 是未经实测的手工假设，据此得到的 41,990,297↔42.7M 一致性不成立；头盔生效时 all 应为 140.5。SO EquipmentEffect_DivineHelmet3 字段名 EliteEnemyMultiplier:1.6 不能当池归属证据。视频2 的 42.7M 已由 `s_storm` 暴击单跳（n=22、静电 4 层）解释（实测总登记 §9.2），不再需要把爆燃暴击凑到 42.7M",
       "site": {
         "file": "engine/engine.js",
         "symbol": "hitZones() 的 element 乘区（1 + 元素伤% + 全伤%）"
       },
       "probe": {
-        "expr": "(()=>{const mk=(all)=>({classKey:'sorcerer',gear:Object.assign({},E.BASE_GEAR,{weaponDamage:329,flat:53,speed:0.99,main:802,cc:24.3,cd:150,eleBonus:{fire:170.5,lightning:40},typeBonus:{basic:110.6,dot:158.1},vsBonus:{healthy:359.7,injured:517.8,elite:30,vulnerable:179.9},all}),element:'lightning',primaryType:'strong',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});const a=E.singleShot(mk(0),'s_storm',{states:{elite:1},critHit:0}).hz.total;const b=E.singleShot(mk(140.5),'s_storm',{states:{elite:1},critHit:0}).hz.total;return +(b/a).toFixed(4);})()",
-        "expect": 2.0036,
-        "tol": 0.001
+        "expr": "(()=>{const st={vulnerable:0,healthy:1,injured:0,elite:1,immobilized:0,slowed:0,bleeding:0,poisoned:0,burning:0,distant:0};const mk=(main,all)=>({classKey:'sorcerer',gear:Object.assign({},E.BASE_GEAR,{weaponDamage:329,flat:53,speed:0.99,main,cc:24.3,cd:150,eleBonus:{fire:170.5,lightning:40},typeBonus:{basic:110.6,dot:158.1},vsBonus:{healthy:359.7,injured:517.8,elite:30,vulnerable:179.9},all}),element:'lightning',primaryType:'strong',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});const h=(m,a)=>E.singleShot(mk(m,a),'s_storm',{states:st,critHit:0}).hz.perHit;return [Math.round(h(451,0)),Math.round(h(481,140.5)),Math.round(h(481,80.5)*1.6)].join('/');})()",
+        "expect": "31313/66154/83206",
+        "tol": 0
       },
       "l1": "computed"
     },
@@ -1624,7 +1624,7 @@
       "truth": "2026-12-25 逆向 SO：StatusEffectData MageFlameAura(66370) 的 StatModifierBehavior.Modifiers = [Stat4 CritChance Type0 Base0.1 PerLevel0, Stat5 CritDamage Type0 Base0.5 PerLevel0.1]，Duration.Base 5s；AbilityData SorcererSpecial5(65694) ApplyStatusEffectEffect→66370 Chance1.0 Stacks1、Cooldown21s、LevelRequirement40；GameConfig.MaxAbilityLevel10。LeveledFloat 公式 Base+max(0,L−1)×PerLevel（RVA 0x4A9D80）；ModifierType Flat=0、Stat 4/5=CritChance/CritDamage（docs/04 §6.1/§7.3、truth/stat-registry.json）。符文宏伟+6/金+4（同闪电风暴符文口径）、天赋烈焰守护 SorcererTalent35 每点给光环期间护甲%/魔抗% +10%",
       "grade": "逆向SO",
       "status": "aligned",
-      "impact": "补齐法师复盘 U4；L10 的 +140% 暴伤使爆燃暴击条件值从 20,254,847（头盔加算池）升到 26,514,623，×1.5 满蓝充能 = 39,771,934，再叠南瓜王 = 45,189,224，覆盖录屏 42.7M 的缺口区间。状态等级按技能等级取值（与 ApplyStatusEffectEffect.Chance 同口径）未经指令级确认，游戏内悬停 tooltip 可复核",
+      "impact": "补齐法师复盘 U4；L10 的 +140% 暴伤与 +10% 暴击率在视频2 逐跳重拟合里直接用于 `s_storm` 暴击带（光环 on 时暴伤 6.63→8.03、暴击率 51.5→61.5，实测总登记 §9.2）；42.7M 已由 `s_storm` 暴击单跳（n=22、静电 4 层）解释，不再需要 26,514,623→45,189,224 的爆燃链路。状态等级按技能等级取值（与 ApplyStatusEffectEffect.Chance 同口径）未经指令级确认，游戏内悬停 tooltip 可复核",
       "site": {
         "file": "truth/flame-aura.json",
         "symbol": "levels / status.modifiers"
@@ -1636,19 +1636,19 @@
       "id": "S29",
       "area": "传奇乘区",
       "claim": "充能指环「至多 50% 额外伤害，随法力充盈程度提升」是进全伤加算池（满蓝 all += 50，与面板全伤/头盔特效同池），不是独立 ×(1+0.5×充盈) 乘区",
-      "ours": "引擎尚未建模该传奇；正确建模口径是把 50×法力充盈度 加进 all 加算池（与 S27 头盔同池），element = 1 + 元素伤% + 全伤%。本条 probe 用引擎真跑戴戒/摘戒两面板的火系白字比值钉住这个池口径",
-      "truth": "2026-12-25 充能戒四阶段补测（补测核对 §3）：P1 带戒 / P2 摘戒，两阶段只差充能戒，技能栏与蓝球（满）相同。高帧率全宽抽帧读清反复出现的固定白字：P1=56,678（t≈27.5/32/52）、P2=46,051（t≈97.5/100），比值 1.2307；引擎三假设火系白字 P1/P2 = 独立×1.5:1.461 / 加算池+50:1.180 / 无特效:0.974，只有加算池落在 ±10% 浮动内（差 4.3%），排除独立乘区（−16%）与无特效（+26%）。绝对值也吻合：P2 46,051 对引擎 s_meteor 白字 45,922（差 0.3%），P1 56,678 对预测 54,176（差 4.6%），共同乘区 K≈1，证实该白字是火系火陨石类技能而非不吃加成的固定来源",
+      "ours": "引擎尚未建模该传奇；正确建模口径是把 50×法力充盈度 加进 all 加算池（与 S27 头盔同池），element = 1 + 元素伤% + 全伤%。本条 probe 用引擎真跑 P1 加算池电击白 m=2、同 m 的独立×1.5 对照、P2 电击白 m=0 与 P1 冰陨石暴击绝对值，钉住加算口径与绝对量级",
+      "truth": "2026-12-25 充能戒四阶段补测与同日逐跳重拟合（实测总登记 §9.4）：P1 带戒(智力612/暴伤238/电196.6/全伤50)、P2 摘戒(智力539/暴伤150/电40/全伤0)、P3 带戒+头盔(all 190.5)、P4 改技能。重拟合表明旧锚点 56,678/46,051 是两招不同技能（56,678=冰陨石 `s_icemeteor` 暴击单跳 56,047，r=1.011；46,051=电击白 m=4 候选 45,394，r=1.015），1.2307 比值作废；两段面板也不同（612 vs 539），不能直接归因戒指。冰系 0% 冰伤时 1+all(50)=1.5 与独立 ×1.5 数值重合（冰陨石暴击 56,047 vs 56,048），分不了池。分辨力只在电击：P1 加算池电击白 89,443(m0)/107,332(m2)、实测 107,168 → m=2 r=0.999；独立×1.5 同 m=2 为 137,772（r=0.778 出带），仅「独立且 P1 未叠层 m=0」的 114,810（r=0.933）仍在带内；49 万簇 465,816–543,456 = 加算池 m=2–4（r 0.99–1.03）或独立×1.5 m=0–1（498,278/548,106，r 0.93–1.09）。P2 已实读叠层 m=0/2/3（32,440/38,700/41,180 对 32,424/38,908/42,151）且天赋页 static:1，P1/P2 同构筑 → P1 应同样叠层 → 只有加算池 m=2 成立。结论：维持加算池裁决，但严格性弱于 S27（依赖 P1/P2 同天赋前提）",
       "grade": "实测",
       "status": "aligned",
       "impact": "与 S27（头盔加算池）同类：SO 字段名 EliteEnemyMultiplier / DamagePerManaFraction 都不能当独立乘区证据。原法师复盘把充能戒按满蓝 ×1.5 独立乘区补乘作废；全装备综合重算改用 all += 50 加算池",
       "site": {
-        "file": "truth/claims.json",
-        "symbol": "S29"
+        "file": "engine/engine.js",
+        "symbol": "hitZones() 的 element 乘区（1 + 元素伤% + 全伤%）与 takenMultiplier() 静电通道（× (1 + 0.1m)）"
       },
       "probe": {
-        "expr": "(()=>{const mk=(d,all)=>({classKey:'sorcerer',gear:Object.assign({},E.BASE_GEAR,{weaponDamage:329,flat:53,speed:0.99,main:d.main,cc:d.cc,cd:d.cd,eleBonus:{fire:d.fire,lightning:d.light},typeBonus:{basic:110.6,dot:158.1},vsBonus:{healthy:359.7,injured:517.8,elite:30,vulnerable:179.9},all}),element:'lightning',primaryType:'strong',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});const P1={main:612,cc:36,cd:238,fire:136.4,light:196.6},P2={main:539,cc:24.3,cd:150,fire:170.5,light:40};const st={vulnerable:0,elite:1,immobilized:0,slowed:0,healthy:0,injured:0,bleeding:0,poisoned:0,burning:0,distant:0};const a=E.singleShot(mk(P1,50),'s_meteor',{states:st,critHit:0}).hz.total;const b=E.singleShot(mk(P2,0),'s_meteor',{states:st,critHit:0}).hz.total;return +(a/b).toFixed(4);})()",
-        "expect": 1.1797,
-        "tol": 0.001
+        "expr": "(()=>{const mk=(d,all)=>({classKey:'sorcerer',gear:Object.assign({},E.BASE_GEAR,{weaponDamage:329,flat:53,speed:0.99,main:d.main,cc:d.cc,cd:d.cd,eleBonus:{fire:d.fire,lightning:d.light},typeBonus:{basic:110.6,dot:158.1},vsBonus:{healthy:359.7,injured:517.8,elite:30,vulnerable:179.9},all}),element:'lightning',primaryType:'strong',legendaries:[],runes:[],gems:[],skills:{},talents:{},enemy:{},takenMode:'multiplicative'});const st={vulnerable:0,elite:1,immobilized:0,slowed:0,healthy:1,injured:0,bleeding:0,poisoned:0,burning:0,distant:0};const P1={main:612,cc:36,cd:238,fire:136.4,light:196.6},P2={main:539,cc:24.3,cd:150,fire:170.5,light:40};const p1=E.singleShot(mk(P1,50),'s_electro',{states:st,critHit:0,stacks:2}).hz.perHit;const p1i=E.singleShot(mk(P1,0),'s_electro',{states:st,critHit:0,stacks:2}).hz.perHit*1.5;const p2=E.singleShot(mk(P2,0),'s_electro',{states:st,critHit:0,stacks:0}).hz.perHit;const ic=E.singleShot(mk(P1,50),'s_icemeteor',{states:st,critHit:1,stacks:0}).hz.perHit;return [Math.round(p1),Math.round(p1i),Math.round(p2),Math.round(ic)].join('/');})()",
+        "expect": "107332/137772/32424/56047",
+        "tol": 0
       },
       "l1": "computed"
     }
