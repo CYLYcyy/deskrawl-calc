@@ -1604,7 +1604,7 @@
       "truth": "2026-12-25 脱装补测（Lv70 法师，头盔摘下/戴上两段，其余装备不变）与同日逐跳重拟合（实测总登记 §9.3）：同一雷系白字（`s_storm` 非暴击单跳）33,360 → 66,818，实测比值 2.0034；两段面板实读 智力 451→481、全伤 0→140.5%，引擎按 all 0→140.5 给 31,313 → 66,154（实测/预测 1.065 / 1.010，均在 ±10% 浮动内），独立 ×1.6 预测 83,206（实测/预测 0.803）被排除。旧版「同面板 80.5 下 2.0036 对 2.0034」是巧合，已作废。面板佐证：摘下无「全伤害加成」行，戴上为 80.5%，与头盔特效 60 同池共 140.5；CDR 24.3→43.9%、护甲 3573→4539 与头盔词缀 +19.6% CDR / +978 生命同源",
       "grade": "实测",
       "status": "aligned",
-      "impact": "原法师复盘把头盔按独立 ×1.6、满蓝再 ×1.5 得 ×2.4 是未经实测的手工假设，据此得到的 41,990,297↔42.7M 一致性不成立；头盔生效时 all 应为 140.5。SO EquipmentEffect_DivineHelmet3 字段名 EliteEnemyMultiplier:1.6 不能当池归属证据。视频2 的 42.7M 已由 `s_storm` 暴击单跳（n=22、静电 4 层）解释（实测总登记 §9.2），不再需要把爆燃暴击凑到 42.7M",
+      "impact": "原法师复盘把头盔按独立 ×1.6、满蓝再 ×1.5 得 ×2.4 是未经实测的手工假设，据此得到的 41,990,297↔42.7M 一致性不成立；头盔生效时 all 应为 140.5。SO EquipmentEffect_DivineHelmet3 字段名 EliteEnemyMultiplier:1.6 不能当池归属证据。视频2 的 42.7M 已由 `s_storm` 暴击单跳（n=22、静电 3 层、实读 8 天赋下 43.59M，r=0.980）解释（实测总登记 §9.2），不再需要把爆燃暴击凑到 42.7M",
       "site": {
         "file": "engine/engine.js",
         "symbol": "hitZones() 的 element 乘区（1 + 元素伤% + 全伤%）"
@@ -1624,7 +1624,7 @@
       "truth": "2026-12-25 逆向 SO：StatusEffectData MageFlameAura(66370) 的 StatModifierBehavior.Modifiers = [Stat4 CritChance Type0 Base0.1 PerLevel0, Stat5 CritDamage Type0 Base0.5 PerLevel0.1]，Duration.Base 5s；AbilityData SorcererSpecial5(65694) ApplyStatusEffectEffect→66370 Chance1.0 Stacks1、Cooldown21s、LevelRequirement40；GameConfig.MaxAbilityLevel10。LeveledFloat 公式 Base+max(0,L−1)×PerLevel（RVA 0x4A9D80）；ModifierType Flat=0、Stat 4/5=CritChance/CritDamage（docs/04 §6.1/§7.3、truth/stat-registry.json）。符文宏伟+6/金+4（同闪电风暴符文口径）、天赋烈焰守护 SorcererTalent35 每点给光环期间护甲%/魔抗% +10%",
       "grade": "逆向SO",
       "status": "aligned",
-      "impact": "补齐法师复盘 U4；L10 的 +140% 暴伤与 +10% 暴击率在视频2 逐跳重拟合里直接用于 `s_storm` 暴击带（光环 on 时暴伤 6.63→8.03、暴击率 51.5→61.5，实测总登记 §9.2）；42.7M 已由 `s_storm` 暴击单跳（n=22、静电 4 层）解释，不再需要 26,514,623→45,189,224 的爆燃链路。状态等级按技能等级取值（与 ApplyStatusEffectEffect.Chance 同口径）未经指令级确认，游戏内悬停 tooltip 可复核",
+      "impact": "补齐法师复盘 U4；L10 的 +140% 暴伤与 +10% 暴击率在视频2 逐跳重拟合里直接用于 `s_storm` 暴击带（光环 on 时暴伤 6.99→8.39、暴击率 51.5→61.5，实测总登记 §9.2）；42.7M 已由 `s_storm` 暴击单跳（n=22、静电 3 层、43.59M，r=0.980）解释，不再需要 26,514,623→45,189,224 的爆燃链路。状态等级按技能等级取值（与 ApplyStatusEffectEffect.Chance 同口径）未经指令级确认，游戏内悬停 tooltip 可复核",
       "site": {
         "file": "truth/flame-aura.json",
         "symbol": "levels / status.modifiers"

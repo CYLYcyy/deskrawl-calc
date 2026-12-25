@@ -1606,7 +1606,7 @@
       "file": "engine/engine.js",
       "symbol": "hitZones() 的 element 乘区（1 + 元素伤% + 全伤%）"
      },
-     "impact": "原法师复盘把头盔按独立 ×1.6、满蓝再 ×1.5 得 ×2.4 是未经实测的手工假设，据此得到的 41,990,297↔42.7M 一致性不成立；头盔生效时 all 应为 140.5。SO EquipmentEffect_DivineHelmet3 字段名 EliteEnemyMultiplier:1.6 不能当池归属证据。视频2 的 42.7M 已由 `s_storm` 暴击单跳（n=22、静电 4 层）解释（实测总登记 §9.2），不再需要把爆燃暴击凑到 42.7M",
+     "impact": "原法师复盘把头盔按独立 ×1.6、满蓝再 ×1.5 得 ×2.4 是未经实测的手工假设，据此得到的 41,990,297↔42.7M 一致性不成立；头盔生效时 all 应为 140.5。SO EquipmentEffect_DivineHelmet3 字段名 EliteEnemyMultiplier:1.6 不能当池归属证据。视频2 的 42.7M 已由 `s_storm` 暴击单跳（n=22、静电 3 层、实读 8 天赋下 43.59M，r=0.980）解释（实测总登记 §9.2），不再需要把爆燃暴击凑到 42.7M",
      "how": "",
      "affects": [],
      "short": "",
@@ -1624,7 +1624,7 @@
       "file": "truth/flame-aura.json",
       "symbol": "levels / status.modifiers"
      },
-     "impact": "补齐法师复盘 U4；L10 的 +140% 暴伤与 +10% 暴击率在视频2 逐跳重拟合里直接用于 `s_storm` 暴击带（光环 on 时暴伤 6.63→8.03、暴击率 51.5→61.5，实测总登记 §9.2）；42.7M 已由 `s_storm` 暴击单跳（n=22、静电 4 层）解释，不再需要 26,514,623→45,189,224 的爆燃链路。状态等级按技能等级取值（与 ApplyStatusEffectEffect.Chance 同口径）未经指令级确认，游戏内悬停 tooltip 可复核",
+     "impact": "补齐法师复盘 U4；L10 的 +140% 暴伤与 +10% 暴击率在视频2 逐跳重拟合里直接用于 `s_storm` 暴击带（光环 on 时暴伤 6.99→8.39、暴击率 51.5→61.5，实测总登记 §9.2）；42.7M 已由 `s_storm` 暴击单跳（n=22、静电 3 层、43.59M，r=0.980）解释，不再需要 26,514,623→45,189,224 的爆燃链路。状态等级按技能等级取值（与 ApplyStatusEffectEffect.Chance 同口径）未经指令级确认，游戏内悬停 tooltip 可复核",
      "how": "",
      "affects": [],
      "short": "",
