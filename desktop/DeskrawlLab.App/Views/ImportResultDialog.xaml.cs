@@ -103,7 +103,11 @@ public partial class ImportResultDialog : Window
         sb.AppendLine("【身份 / 元信息】");
         if (_sess.Extras.TryGetValue("importInfo", out var infoObj) && infoObj is JsonElement info && info.ValueKind == JsonValueKind.Object)
         {
-            sb.AppendLine($"  hero={S(info, "hero")} mode={S(info, "mode")} time={S(info, "time")} pid={(info.TryGetProperty("pid", out var pv) && pv.ValueKind == JsonValueKind.Number ? pv.GetInt64() : 0)}");
+            // importInfo 是 bridge 的读取元信息，不含 hero；职业名在顶层/ImportSummary 里，
+            // 直读 info.hero 会恒为空，退回 _sum.Hero 让这行能对上人。
+            var heroName = S(info, "hero");
+            if (heroName.Length == 0) heroName = _sum.Hero;
+            sb.AppendLine($"  hero={heroName} mode={S(info, "mode")} time={S(info, "time")} pid={(info.TryGetProperty("pid", out var pv) && pv.ValueKind == JsonValueKind.Number ? pv.GetInt64() : 0)}");
             if (info.TryGetProperty("heroData", out var hd) && hd.ValueKind == JsonValueKind.Object)
                 sb.AppendLine($"  gameHero={S(hd, "heroName")} primaryStat={I(hd, "primaryStat")} heroClass={I(hd, "heroClass")}");
         }
@@ -142,7 +146,20 @@ public partial class ImportResultDialog : Window
 
         sb.AppendLine();
         sb.AppendLine("【天赋】");
-        if (_sess.Extras.TryGetValue("talents", out var tlObj) && tlObj is Dictionary<string, int> tm)
+        // 活内存导入：天赋只作展示，列表在 importTalents（JsonElement 数组），计算态 talents 被主动移除；
+        // 存档导入才写 Dictionary<string,int> 到 talents。两种来源都读，别只认一个键。
+        if (_sess.Extras.TryGetValue("importTalents", out var tlObj) && tlObj is JsonElement tlEl && tlEl.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var t in tlEl.EnumerateArray())
+            {
+                var so = S(t, "name");
+                var label = S(t, "label");
+                var nm = label.Length > 0 ? label : (talentNames.TryGetValue(so, out var tn) ? tn : so);
+                if (nm.Length == 0) nm = "（未命名天赋）";
+                sb.AppendLine($"  {nm} · {I(t, "points")} 点");
+            }
+        }
+        else if (_sess.Extras.TryGetValue("talents", out var tlObj2) && tlObj2 is Dictionary<string, int> tm)
             foreach (var kv in tm)
                 sb.AppendLine($"  {(talentNames.TryGetValue(kv.Key, out var tn) ? tn : kv.Key)} · {kv.Value} 点");
 
