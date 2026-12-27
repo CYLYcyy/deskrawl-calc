@@ -1688,15 +1688,15 @@
      "id": "S32",
      "area": "状态栏buff",
      "claim": "状态栏「蓝球+斜纹」= 奥数动能（`SorcererTalent40`）：施放特殊技能后 5 秒内，普通攻击/基础攻击伤害 +40%（`Stat 33 BasicAttackDamage` Flat 0.40，进 basic 类型池加算，不是独立乘区）；不影响强力/特殊/持续/触发伤害",
-     "ours": "已登记、未建模：`engine/data.js` 天赋表有 `momentum`（`so:'SorcererTalent40'`，`mods:{flag:'arcane_momentum'}`），但 `engine/engine.js` 没有 `arcane_momentum` 分支 —— `typeBonus.basic` 不会自动 +40，单跳/周期页也不暴露该开关；视频2 已归属的 71+18+9+1 条读数都是 s_storm / 灼烧 / 爆燃，不吃 basic 池，现有拟合不含它",
-     "truth": "2026-12-27 用户实机状态栏识别（蓝球+斜纹 = 奥数动能）+ SO 反查：`TalentData SorcererTalent40`（中文本地化「奥术动能」，用户写作奥数动能）→ `TalentEffects.json` 66541 `TalentEffect_AbilityApplyStatus`（Tag 2 特殊技 → StatusEffect 66397）→ `StatusEffectData.json` 66397：`StatModifierBehavior Stat 33 BasicAttackDamage, Type 0(Flat), Base 0.40, Duration 5.0, MaxStacks 1, Stackable false`。视频2 蓝球窗 [10.0,14.9]/[21.9,26.8]/[34.0,38.9]/[46.0,51.0]/[58.1,63.0]/[70.1,75.0]/[82.2,82.7]/[83.4,86.9] 与烈焰光环（特殊槽 2，Lv10 CD 21×(1−43.5%)=11.9s）施放后 5s 窗重合。反证 6 位白字不是火球直击：蓝球窗内火球白应 ×1.4（+40 进 basic 池 0→40），但实测 381,537 ≈ 火球白无加成 383,962（r=0.994），含加成应为 537,547（r=0.710）",
+     "ours": "已登记、未建模：`engine/data.js` 天赋表有 `momentum`（`so:'SorcererTalent40'`，`mods:{flag:'arcane_momentum'}`），但 `engine/engine.js` 没有 `arcane_momentum` 分支 —— `typeBonus.basic` 不会自动 +40，单跳/周期页也不暴露该开关；正推普查（`.audit/fit/fwd_A.mjs`）以 `typeBonus.basic=40` 注入代替。此前已归属的 71+18+9 条读数（s_storm 暴击/多段/白）不吃 basic 池；正推后 3.0–3.3M 4 条黄字只落「烈焰雷电·雷段暴击（m≈1.5–3.6）」、4.6M 亦可能为雷段暴击（m≈2.2，蓝球窗内 mom=+40 已计入）——这两簇是 basic 池候选（3.0–3.3M 4 条在蓝球窗外 mom=0）",
+     "truth": "2026-12-27 用户实机状态栏识别（蓝球+斜纹 = 奥数动能）+ SO 反查：`TalentData SorcererTalent40`（中文本地化「奥术动能」，用户写作奥数动能）→ `TalentEffects.json` 66541 `TalentEffect_AbilityApplyStatus`（Tag 2 特殊技 → StatusEffect 66397）→ `StatusEffectData.json` 66397：`StatModifierBehavior Stat 33 BasicAttackDamage, Type 0(Flat), Base 0.40, Duration 5.0, MaxStacks 1, Stackable false`。视频2 蓝球窗 [10.0,14.9]/[21.9,26.8]/[34.0,38.9]/[46.0,51.0]/[58.1,63.0]/[70.1,75.0]/[82.2,82.7]/[83.4,86.9] 与烈焰光环（特殊槽 2，Lv10 CD 21×(1−43.5%)=11.9s）施放后 5s 窗重合。用户 2026-12-27 确认：这几次实测的普通槽是烈焰雷电（不是火球术）；其两段白（雷 87.5% / 火 78%）在蓝球窗 ×1.4 下同落 380–580k，正推窗口与 6 位白字重叠、无分辨力（台账 §9.2（0）），故 6 位白字归属改以 DoT 时序签名（同值 0.5s 级重复 4s）+ 用户确认为准（= 点燃灼烧）",
      "grade": "实测",
      "status": "aligned",
      "site": {
       "file": "truth/talents.json",
       "symbol": "sorcerer · momentum（奥术动能）/ engine/data.js 天赋 momentum（flag arcane_momentum，未接线）"
      },
-     "impact": "配置 A 面板未显示「普攻攻击伤害」行（=0）→ 奥数动能窗内基础攻击 ×(1+40/100)=×1.4 仅作用于普通槽（火球/电击）；`s_storm`、灼烧、爆燃都不受影响。本轮未改 §9.2 任何已归属读数。若后续把 6 位白字或其他读数归给普通攻击，必须先确认是否在蓝球窗内；视频3/4 的电击读数也要回看是否落在特殊技后 5s 窗内",
+     "impact": "配置 A 面板未显示「普攻攻击伤害」行（=0）→ 奥数动能窗内基础攻击 ×(1+40/100)=×1.4 仅作用于普通槽（烈焰雷电/电击）；`s_storm`、灼烧、爆燃都不受影响。3.0–3.3M 4 条在蓝球窗外（mom=0），+40 不改变该簇；4.6M 在蓝球窗内（34.0–38.9），其「雷段暴击」候选已含 +40（m≈2.2）。若后续把 6 位白字或其他读数归给普通攻击，必须先确认是否在蓝球窗内；视频3/4 的电击读数也要回看是否落在特殊技后 5s 窗内",
      "how": "",
      "affects": [],
      "short": "",
