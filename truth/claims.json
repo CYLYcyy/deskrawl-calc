@@ -15,7 +15,7 @@
       "unverified"
     ],
     "lastReview": "2026-12-13",
-    "updated": "2026-12-26",
+    "updated": "2026-12-27",
     "l1": {
       "note": "L1 对齐状态：每条 claim 必须说明引擎怎么对待它。computed=参与计算（必须有 probe 或 verifiedBy）；ledger=数量/参与度台账；structural=架构断言；inert=机制存在但当前数据下恒为 1。由 tools/check-claims-l1.mjs 守。",
       "values": [
@@ -1691,6 +1691,38 @@
         "tol": 0
       },
       "l1": "computed"
+    },
+    {
+      "id": "S32",
+      "area": "状态栏buff",
+      "claim": "状态栏「蓝球+斜纹」= 奥数动能（`SorcererTalent40`）：施放特殊技能后 5 秒内，普通攻击/基础攻击伤害 +40%（`Stat 33 BasicAttackDamage` Flat 0.40，进 basic 类型池加算，不是独立乘区）；不影响强力/特殊/持续/触发伤害",
+      "ours": "已登记、未建模：`engine/data.js` 天赋表有 `momentum`（`so:'SorcererTalent40'`，`mods:{flag:'arcane_momentum'}`），但 `engine/engine.js` 没有 `arcane_momentum` 分支 —— `typeBonus.basic` 不会自动 +40，单跳/周期页也不暴露该开关；视频2 已归属的 71+18+9+1 条读数都是 s_storm / 灼烧 / 爆燃，不吃 basic 池，现有拟合不含它",
+      "truth": "2026-12-27 用户实机状态栏识别（蓝球+斜纹 = 奥数动能）+ SO 反查：`TalentData SorcererTalent40`（中文本地化「奥术动能」，用户写作奥数动能）→ `TalentEffects.json` 66541 `TalentEffect_AbilityApplyStatus`（Tag 2 特殊技 → StatusEffect 66397）→ `StatusEffectData.json` 66397：`StatModifierBehavior Stat 33 BasicAttackDamage, Type 0(Flat), Base 0.40, Duration 5.0, MaxStacks 1, Stackable false`。视频2 蓝球窗 [10.0,14.9]/[21.9,26.8]/[34.0,38.9]/[46.0,51.0]/[58.1,63.0]/[70.1,75.0]/[82.2,82.7]/[83.4,86.9] 与烈焰光环（特殊槽 2，Lv10 CD 21×(1−43.5%)=11.9s）施放后 5s 窗重合。反证 6 位白字不是火球直击：蓝球窗内火球白应 ×1.4（+40 进 basic 池 0→40），但实测 381,537 ≈ 火球白无加成 383,962（r=0.994），含加成应为 537,547（r=0.710）",
+      "grade": "实测",
+      "status": "aligned",
+      "impact": "配置 A 面板未显示「普攻攻击伤害」行（=0）→ 奥数动能窗内基础攻击 ×(1+40/100)=×1.4 仅作用于普通槽（火球/电击）；`s_storm`、灼烧、爆燃都不受影响。本轮未改 §9.2 任何已归属读数。若后续把 6 位白字或其他读数归给普通攻击，必须先确认是否在蓝球窗内；视频3/4 的电击读数也要回看是否落在特殊技后 5s 窗内",
+      "site": {
+        "file": "truth/talents.json",
+        "symbol": "sorcerer · momentum（奥术动能）/ engine/data.js 天赋 momentum（flag arcane_momentum，未接线）"
+      },
+      "l1": "ledger",
+      "l1Note": "身份与数值登记：用户实机识别 + SO StatusEffect 66397（Stat 33 Flat 0.40 / 5s）双证据把身份钉死；引擎尚未为它接线（flag 未实现），本轮没有任何已归属读数用到 basic 池，所以是台账级、不进单次计算，待实测闭合后再落引擎"
+    },
+    {
+      "id": "S33",
+      "area": "状态栏buff",
+      "claim": "状态栏「绿色双竖条」= 魔能护腿（`LegendaryPants3`）：击杀敌人后获得 +15 法力回复（`Stat 47 ManaRegen` Flat 15.0），持续 4 秒、不可叠层；只影响回蓝→法力充盈（进而充能指环 `all` 池的 `fill(t)`），没有直接伤害乘区",
+      "ours": "已登记、未建模：`engine/data.js` 传奇表暂无 `LegendaryPants3` 条目（`manaflowgreaves`「法力涌流护胫」Lv25 文案同为回蓝但 `fx.manaRegen:7`，是另一件，不是它）；单跳/周期页不读「击杀」事件，`fill(t)` 由用户按实测法力条给值",
+      "truth": "2026-12-27 用户实机状态栏识别（绿色双竖条 = 裤子 = 魔能护腿）+ SO 反查：`LegendaryPants3`（魔能护腿，加 86 智力/9.0% 闪避/35.8% 生命/17.8% 蓝耗/34.2% 金币；Desc「击杀敌人后，获得15点法力恢复，持续4秒。」）→ EquipmentEffects 5241 `EquipmentEffect_StatusOnKill` → StatusEffect 5849 `_name LegendaryPants3`：`StatModifierBehavior Stat 47 ManaRegen, Type 0(Flat), Base 15.0, Duration 4.0, MaxStacks 1, Stackable false`, Icon pathID 1179。视频2 绿竖条窗 12–34/37–70/77–84 与战斗期击杀一致；§9.2 的 `fill(t)` 为法力条实读，不另加项",
+      "grade": "实测",
+      "status": "aligned",
+      "impact": "绿竖条不改任何伤害乘区；它只通过回蓝速率改变 `fill(t)`（充能指环 `all += 50×fill`）。§9.2 用逐秒实读 fill(t)，已隐含该效果，不重复加。周期模拟若不做击杀事件建模，可继续把 `fill` 当输入；不要把它当常驻 buff 计入",
+      "site": {
+        "file": "engine/data.js",
+        "symbol": "LEGENDARIES 暂无 LegendaryPants3；manaflowgreaves 为另一件（fx.manaRegen:7）"
+      },
+      "l1": "ledger",
+      "l1Note": "身份与数值登记：用户实机识别 + SO 5849（Stat 47 Flat 15.0 / 4s / StatusOnKill）双证据；它没有独立伤害乘区，只影响回蓝→`fill(t)`，而已归属读数用的是实读法力条，故是台账级、不进单次伤害计算"
     }
   ]
 }
