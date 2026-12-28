@@ -826,11 +826,15 @@ window.DESKRAWL_DATA = (function () {
       text: '铁棘激活期间，每 2 次受击额外触发一次铁棘脉冲（0.2 秒一次上限）。',
       fx: { thornsPct: 100 } },
 
-    /* ---- 护腿 4 ---- */
+    /* ---- 护腿 5 ---- */
     { id: 'stalwart', name: '坚毅药汤护胫', slot: '护腿', lvl: 1, conf: 'modeled',
       text: '饮用生命药水后获得 30% 减伤，持续 5 秒。', fx: { takenDR: 15 } },
     { id: 'manaflowgreaves', name: '法力涌流护胫', slot: '护腿', lvl: 25, conf: 'modeled',
       text: '击杀敌人后获得 15 点法力回复，持续 4 秒。', fx: { manaRegen: 7 } },
+    { id: 'manapants', name: '魔能护腿', slot: '护腿', lvl: 70, conf: 'mechanism', base: 'LegendaryPants3',
+      text: '击杀敌人后，获得 15 点法力恢复，持续 4 秒。',
+      fx: { killEffectHot: { manaRegen: 15, dur: 4 } },
+      note: 'ItemData LegendaryPants3 → EquipmentEffects 5241 EquipmentEffect_StatusOnKill → StatusEffect 5849：Stat 47 ManaRegen Flat 15.0 / Duration 4.0s / MaxStacks 1 / 不可叠层（刷新时长）。击杀或「击杀效果」（收割者护肩）触发时给 4 秒 +15/s 回蓝；只影响回蓝→法力充盈，没有直接伤害乘区。由 simulate 消费（hotUntil）。' },
     { id: 'arcaneedge', name: '奥术之刃护胫', slot: '护腿', lvl: 50, conf: 'official',
       text: '火焰、闪电、奥术技能 +150% 暴击伤害。',
       fx: { cdEle: { fire: 150, lightning: 150, arcane: 150 } } },

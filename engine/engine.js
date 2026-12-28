@@ -1473,7 +1473,33 @@ window.Engine = (function () {
       channelTickCount: 0,
       targetHp: enemy.hp,
       targetMax: enemy.hp,
-      kills: 0
+      kills: 0,
+      // 击杀效果触发链（护肩 proc / 护腿 HoT）诊断计数
+      procAcc: 0, procReadyAt: 0, procs: 0, hitsDirect: 0, hotUntil: 0, hotTime: 0
+    };
+
+    /* 击杀效果触发链（2026-12-29）：收割者护肩「直接命中 10% 触发击杀效果」+ 魔能护腿「击杀后 +15/s 回蓝 4s」。
+       期望模型：命中按 chance 累积确定性预算（不引入随机数），满 1 触发一次并进入 cooldown 秒 ICD；
+       触发时结算「击杀效果」= 击杀回蓝（agg.manaOnKill，面板「击杀恢复法力」）+ 护腿 HoT（刷新时长不叠层）。
+       真击杀也结算同样效果。爆燃等非 doHit 伤害不算「直接命中」。 */
+    const legFx = id => {
+      if ((cfg.legendaries || []).indexOf(id) < 0) return null;
+      const L = (D.LEGENDARIES || []).find(x => x.id === id);
+      if (!L || (L.cls && L.cls.length && L.cls.indexOf(cfg.classKey) < 0)) return null;
+      return L.fx || null;
+    };
+    const shoulderFx = (legFx('reaperpauldrons') || {}).killEffectsOnHit || null;
+    const pantsFx = (legFx('manapants') || {}).killEffectHot || null;
+    const killProcChance = shoulderFx ? Math.max(0, Math.min(1, Number(shoulderFx.chance) || 0)) : 0;
+    const killProcCd = shoulderFx ? Math.max(0, Number(shoulderFx.cooldown) || 0) : 0;
+    const hotRegen = pantsFx ? Math.max(0, Number(pantsFx.manaRegen) || 0) : 0;
+    const hotDur = pantsFx ? Math.max(0, Number(pantsFx.dur) || 0) : 0;
+    const killEffect = () => {
+      if (agg.manaOnKill) {
+        st.mana = Math.min(agg.manaMax, st.mana + agg.manaOnKill);
+        st.gained = (st.gained || 0) + agg.manaOnKill;
+      }
+      if (hotRegen > 0 && hotDur > 0) st.hotUntil = Math.max(st.hotUntil, st.t + hotDur);
     };
 
     const abInfo = id => (st.byAb[id] = st.byAb[id] || { dmg: 0, casts: 0, hits: 0, crit: 0 });
@@ -1556,6 +1582,23 @@ window.Engine = (function () {
       info.hits += opts.oneHit ? 1 : resolveHits(ab);
       st.targetHp -= d;
       if (st.targetHp <= 0) st.targetHp = 0;
+
+      // 击杀效果触发链（护肩）：直接伤害命中 → 按 chance 累积期望预算触发；ICD 内的命中不累积
+      if (killProcChance > 0) {
+        const nh = opts.oneHit ? 1 : resolveHits(ab);
+        st.hitsDirect = (st.hitsDirect || 0) + nh;
+        for (let i = 0; i < nh; i++) {
+          if (st.t < st.procReadyAt - 1e-9) break;
+          st.procAcc += killProcChance;
+          if (st.procAcc >= 1 - 1e-9) {
+            st.procAcc -= 1;
+            st.procs = (st.procs || 0) + 1;
+            st.procReadyAt = st.t + killProcCd;
+            killEffect();
+            break;
+          }
+        }
+      }
 
       // 触发型传奇（地狱风暴：每 10 次基础攻击一次 1000% 闪电）
       if (ab.type === 'basic') {
@@ -1934,9 +1977,12 @@ window.Engine = (function () {
         }
       }
 
-      // 法力回复
-      st.mana = Math.min(agg.manaMax, st.mana + agg.manaRegen * dt);
-      st.gained = (st.gained || 0) + agg.manaRegen * dt;
+      // 法力回复（基础 + 护腿击杀效果 HoT：+15/s，4 秒，刷新不叠层）
+      const hotOn = hotRegen > 0 && st.t < st.hotUntil - 1e-9;
+      const regenNow = agg.manaRegen + (hotOn ? hotRegen : 0);
+      if (hotOn) st.hotTime = (st.hotTime || 0) + dt;
+      st.mana = Math.min(agg.manaMax, st.mana + regenNow * dt);
+      st.gained = (st.gained || 0) + regenNow * dt;
 
       // 时间轴采样
       winAcc += 0;
@@ -1949,12 +1995,9 @@ window.Engine = (function () {
       if (st.targetHp <= 0) {
         if (!st.killTime) st.killTime = st.t;
         st.targetHp = st.targetMax;
-        // 击杀：回蓝（击杀恢复法力 Stat35，面板「击杀恢复法力」）
+        // 击杀：结算「击杀效果」= 击杀恢复法力（Stat35，面板「击杀恢复法力」）+ 护腿 HoT
         st.kills = (st.kills || 0) + 1;
-        if (agg.manaOnKill) {
-          st.mana = Math.min(agg.manaMax, st.mana + agg.manaOnKill);
-          st.gained = (st.gained || 0) + agg.manaOnKill; // 击杀回蓝计入 manaGained（与 regen / 普攻回蓝同账）
-        }
+        killEffect();
       }
     }
 
@@ -1987,6 +2030,10 @@ window.Engine = (function () {
       manaSpent: st.spent || 0, manaGained: st.gained || 0,
       killTime: st.killTime || null,
       kills: st.kills || 0,
+      // 击杀效果触发链（2026-12-29）：护肩期望触发次数 / 直接命中数 / 护腿 HoT 覆盖率（0~1）
+      killProcs: st.procs || 0,
+      directHits: st.hitsDirect || 0,
+      hotUptime: elapsed ? (st.hotTime || 0) / elapsed : 0,
       timeline: st.timeline,
       manaTimeline: st.manaTimeline,
       events: st.events,

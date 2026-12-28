@@ -39,6 +39,8 @@ const FX_KEYS = new Set([
   'enemyDmg', 'dualHealthyInjured', 'manaFill',
   // 联动触发器：engine.js triggerChains 从这些字段读取概率/冷却/增益
   'potionDamageBuff', 'potionDropOnKill', 'killEffectsOnHit',
+  // 2026-12-29 Round 2 落引擎：魔能护腿 manapants 的击杀效果 HoT（simulate 读 fx.killEffectHot）
+  'killEffectHot',
 ]);
 // applyTalent 真正读取的 mods 键
 const TALENT_KEYS = new Set(['stat', 'dmg', 'vs', 'mana', 'ability', 'flatDmg', 'flag']);

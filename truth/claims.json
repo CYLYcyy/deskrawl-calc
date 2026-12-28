@@ -801,14 +801,14 @@
     {
       "id": "G07",
       "area": "知识库覆盖",
-      "claim": "传奇 78 件（旧文档 64 件已过期；新增收割者护肩为 LegendaryShoulder3 的触发效果；2026-12-25 落引擎增补铁面暴君之盔 ancientdivinehelm3、薛定谔之戒 schrodinger 2 件）",
+      "claim": "传奇 79 件（旧文档 64 件已过期；新增收割者护肩为 LegendaryShoulder3 的触发效果；2026-12-25 落引擎增补铁面暴君之盔 ancientdivinehelm3、薛定谔之戒 schrodinger 2 件；2026-12-29 Round 2 增补魔能护腿 manapants）",
       "ours": "data.js LEGENDARIES",
       "truth": "逆向 SO + 1.2.0 公告新增 5 件",
       "grade": "逆向SO",
       "status": "aligned",
       "probe": {
         "expr": "D.LEGENDARIES.length",
-        "expect": "78"
+        "expect": "79"
       },
       "site": "engine/data.js LEGENDARIES",
       "l1": "ledger",
@@ -1712,17 +1712,17 @@
       "id": "S33",
       "area": "状态栏buff",
       "claim": "状态栏「绿色双竖条」= 魔能护腿（`LegendaryPants3`）：击杀敌人后获得 +15 法力回复（`Stat 47 ManaRegen` Flat 15.0），持续 4 秒、不可叠层；只影响回蓝→法力充盈（进而充能指环 `all` 池的 `fill(t)`），没有直接伤害乘区",
-      "ours": "已登记、未建模：`engine/data.js` 传奇表暂无 `LegendaryPants3` 条目（`manaflowgreaves`「法力涌流护胫」Lv25 文案同为回蓝但 `fx.manaRegen:7`，是另一件，不是它）；单跳/周期页不读「击杀」事件，`fill(t)` 由用户按实测法力条给值",
+      "ours": "已建模（2026-12-29 Round 2）：`engine/data.js` 护腿段新增 `manapants`（魔能护腿，base `LegendaryPants3`，`fx.killEffectHot:{manaRegen:15,dur:4}`）；`engine/engine.js` 的 `simulate` 消费它——收割者护肩 `reaperpauldrons` 直接命中按 10% / 0.2s ICD 触发「击杀效果」（真击杀也触发）→ `agg.manaOnKill`（37，武器 19+腰带 18）+ 护腿 HoT（+15/s×4s，刷新不叠层）；HoT 期间回蓝 = `agg.manaRegen + 15`；`simulate` 返回新增诊断 `killProcs` / `directHits` / `hotUptime`。`manaflowgreaves`（法力涌流护胫 Lv25，`fx.manaRegen:7`）仍是另一件。不再需要 kills/s 手填",
       "truth": "2026-12-27 用户实机状态栏识别（绿色双竖条 = 裤子 = 魔能护腿）+ SO 反查：`LegendaryPants3`（魔能护腿，加 86 智力/9.0% 闪避/35.8% 生命/17.8% 蓝耗/34.2% 金币；Desc「击杀敌人后，获得15点法力恢复，持续4秒。」）→ EquipmentEffects 5241 `EquipmentEffect_StatusOnKill` → StatusEffect 5849 `_name LegendaryPants3`：`StatModifierBehavior Stat 47 ManaRegen, Type 0(Flat), Base 15.0, Duration 4.0, MaxStacks 1, Stackable false`, Icon pathID 1179。视频2 绿竖条窗 12–34/37–70/77–84 与战斗期击杀一致；§9.2 的 `fill(t)` 为法力条实读，不另加项",
       "grade": "实测",
       "status": "aligned",
-      "impact": "绿竖条不改任何伤害乘区；它只通过回蓝速率改变 `fill(t)`（充能指环 `all += 50×fill`）。§9.2 用逐秒实读 fill(t)，已隐含该效果，不重复加。周期模拟若不做击杀事件建模，可继续把 `fill` 当输入；不要把它当常驻 buff 计入",
+      "impact": "绿竖条不改任何伤害乘区；它只通过回蓝速率改变 `fill(t)`（充能指环 `all += 50×fill`）。§9.2 用逐秒实读 fill(t)，已隐含该效果，不重复加。周期模拟若不做击杀事件建模，可继续把 `fill` 当输入；不要把它当常驻 buff 计入 2026-12-29 Round 2：`simulate` 已把「护肩触发 → 击杀回蓝 37 + 护腿 HoT 15/s×4s」接入（`manapants` 新条目），配置 A 全量重跑总次数 119/25/7/0 与实测相等、时序仍有差（台账 §9.2(h) ⑤）",
       "site": {
         "file": "engine/data.js",
-        "symbol": "LEGENDARIES 暂无 LegendaryPants3；manaflowgreaves 为另一件（fx.manaRegen:7）"
+        "symbol": "LEGENDARIES.manapants（fx.killEffectHot: +15/s×4s）；simulate killEffect() / hotUntil"
       },
       "l1": "ledger",
-      "l1Note": "身份与数值登记：用户实机识别 + SO 5849（Stat 47 Flat 15.0 / 4s / StatusOnKill）双证据；它没有独立伤害乘区，只影响回蓝→`fill(t)`，而已归属读数用的是实读法力条，故是台账级、不进单次伤害计算"
+      "l1Note": "身份与数值登记：用户实机识别 + SO 5849（Stat 47 ManaRegen Flat 15.0 / 4s / EquipmentEffects 5241 StatusOnKill）双证据；它没有独立伤害乘区，只影响回蓝（HoT）→法力充盈→充能戒 `all` 池。2026-12-29 Round 2 已落 `manapants` 条目并由 `simulate` 消费（见台账 §9.2(h) ⑤），故 `ours` 从「已登记、未建模」改为「已建模」"
     }
   ]
 }
