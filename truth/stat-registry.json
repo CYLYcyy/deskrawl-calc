@@ -137,7 +137,7 @@
       "zh": "冷却缩减",
       "chain": "rotation",
       "evidence": "指令",
-      "note": "clamp(Final(13)+Σ逐技能, 0, 0.80)；公冷 1.5×(1−CDR)"
+      "note": "clamp(Final(13)+Σ逐技能, 0, 0.80)；公冷 0.75×(1−CDR)"
     },
     {
       "stat": 14,

@@ -271,6 +271,7 @@ window.Engine = (function () {
       s.vs.vulnerable = g.vsVuln || 0;
     }
     s.manaMax = g.manaMax || 0; s.manaRegen = g.regen || 0; s.costRed = g.costRed || 0;
+    s.manaOnKill = g.manaOnKill || 0; // 击杀回蓝（Stat35），simulate 击杀时回蓝
     s.cdr = g.cdr || 0;
     s.dot = g.dot || 0;
     s.flatDmg = g.flat || 0;
@@ -1328,6 +1329,66 @@ window.Engine = (function () {
     const sp1 = findAb(c, cfg.skills.special1, 'specials');
     const sp2 = findAb(c, cfg.skills.special2, 'specials');
 
+    // ── 距离与几何（用户 m07878 五步计划第 3 步）──────────────────────────────
+    // cfg.sim = { dist, enemySize?, playerSize? }：dist 为玩家↔敌人 XZ 距离（米）。给出时按
+    // AbilityData 的 Targeting/Range/AoERadius/ConeAngle/LineWidth 算命中数（几何见 rev-target.md）；
+    // 不给时保持旧口径（按 tags 判 aoe → enemy.count），因此所有旧调用的数字不变。
+    // SKILL_GEOM 由 tools/build-skill-cycles.mjs 从 truth/skill-cycles.json 生成进 data.js，勿手改。
+    const simOpts = cfg.sim || {};
+    const simDist = (typeof simOpts.dist === 'number' && isFinite(simOpts.dist) && simOpts.dist >= 0) ? simOpts.dist : null;
+    const simEnemyR = simOpts.enemySize != null ? Number(simOpts.enemySize) : 0.5;
+    const simPlayerR = simOpts.playerSize != null ? Number(simOpts.playerSize) : 0.5;
+    const GEOM = D.SKILL_GEOM || {};
+    const geomOf = ab => (ab && GEOM[ab.id]) || null;
+    /* 命中数（指令级几何，rev-target.md「命中数形状」）：
+       - 0 最近单目标 / 5 随机单目标：d ≤ 1.1×(Range + 敌r + 我r) 才有 1 个目标
+       - 1 自身：1（若带 AoERadius 且 Affinity=Enemies → 周围 AoERadius 内全部）
+       - 2 点 AoE：先要在 Range 内取到最近敌，落点在其位置 → 其 AoERadius 内的敌人命中
+       - 3 扇形：Range 内（假设敌人在正前方，夹角 0 ≤ ConeAngle/2）→ 全部命中
+       - 4 自身半径：d ≤ 1.1×(AoERadius + 敌r + 我r) 内全部命中
+       - 6 无 / 8 友方 / 10 友方随机：不命中敌人 → 0
+       - 9 线形：t ≤ 1.1×((Range+0.5)+敌r+我r) → 沿线全部命中
+       返回 null = 无几何数据（退回旧口径）。 */
+    function geomTargets(ab) {
+      if (simDist == null) return null;
+      const g = geomOf(ab);
+      if (!g || g.targeting == null) return null;
+      const cnt = Math.max(1, enemy.count | 0);
+      const T = Number(g.targeting);
+      const R = Number(g.range || 0), A = Number(g.aoe || 0);
+      const d = simDist;
+      const near = rad => d <= 1.1 * (rad + simEnemyR) + 1e-9;                 // 单半径：bck/biv 单目标、bcl 点AoE、bcn 线形
+      const near2 = rad => d <= 1.1 * (rad + simEnemyR + simPlayerR) + 1e-9; // 双半径：bix 自身半径、biy 玩家扇形
+      switch (T) {
+        case 0: case 5: return near(R) ? 1 : 0;
+        case 1: return A > 0 ? (near(A) ? cnt : 1) : 1;
+        case 2: if (!near(R)) return 0; return near(A) ? cnt : 0;
+        case 3: return near2(R) ? cnt : 0;
+        case 4: return near2(A) ? cnt : 0;
+        case 6: case 8: case 10: return 0;
+        case 7: return null; // 目标=玩家（仅敌方技能）；玩家 59 条技能无此枚举
+        case 9: return d <= 1.1 * ((R + 0.5) + simEnemyR) + 1e-9 ? cnt : 0;
+        default: return null;
+      }
+    }
+    function needsTarget(ab) {
+      const g = geomOf(ab);
+      if (!g || g.targeting == null) return false;
+      return ![1, 6, 8, 10].includes(Number(g.targeting));
+    }
+    /* 施法锁（bhr 0x4D9071，rev-gate §2.1）：IsStandingUponCasting=true 才写 Combat.castLock(+0x48)。
+       - 普攻：StandingTime / aps（把「施法动作结束」延后到计时器起点）
+       - 非普攻：StandingTime（引导技取引导时长 dur）
+       - 无几何数据时退回旧的占位（特殊 0.3、强击 0.45） */
+    function castLockFor(ab) {
+      const g = geomOf(ab);
+      if (!g || !g.standingUponCast) return 0;
+      const stt = Number(g.standing || 0);
+      if (!(stt > 0)) return 0;
+      if (ab.type === 'basic') return stt / Math.max(0.05, (1 + curAS() / 100) * agg.gear.speed);
+      return stt;
+    }
+
     const enemy = cfg.enemy;
     const ctx = {
       elite: !!enemy.elite,
@@ -1388,7 +1449,7 @@ window.Engine = (function () {
       vulnUntil: 0,
       stacks: { fist: 0, fistUntil: 0, focus: 0, charge: 0 },
       castLock: 0,
-      gcd: 0, // 公共冷却剩余（S5）：放任何非普攻技能后 1.5×(1−CDR)，夹全部 4 槽含普攻
+      gcd: 0, // 公共冷却剩余（S5/r50）：放任何非普攻技能后 0.75×(1−CDR)，夹全部 4 槽含普攻
       vulnActiveTime: 0,
       total: 0,
       taken: 0,
@@ -1402,11 +1463,17 @@ window.Engine = (function () {
       timeline: [],
       manaTimeline: [],
       events: [],
+      // 状态变化轴（2026-12-29）：施放 / buff 生效 / buff 结束，供 UI 画「模拟状态轴」
+      stateTimeline: [],
+      buffSpans: [],
+      buffAcc: {},
+      noTarget: {},
       // P2 技能轴：引导技能按 interval 排入的待结算跳，每跳在自身时刻结算并单独入轴
       channelTicks: [],
       channelTickCount: 0,
       targetHp: enemy.hp,
-      targetMax: enemy.hp
+      targetMax: enemy.hp,
+      kills: 0
     };
 
     const abInfo = id => (st.byAb[id] = st.byAb[id] || { dmg: 0, casts: 0, hits: 0, crit: 0 });
@@ -1414,7 +1481,14 @@ window.Engine = (function () {
 
     st.vulnUntil = 0;
 
-    const addBuff = (mods, dur) => st.buffs.push(Object.assign({ until: st.t + dur }, mods));
+    const addBuff = (mods, dur, src) => {
+      const until = st.t + dur;
+      const b = Object.assign({ until: until, _src: src || 'buff' }, mods);
+      st.buffs.push(b);
+      st.buffSpans.push({ src: b._src, from: st.t, until: until, mods: Object.keys(mods) });
+      if (!lite) st.stateTimeline.push({ t: st.t, kind: 'buff', src: b._src, until: until, mods: mods });
+      return b;
+    };
     const buffSum = key => st.buffs.reduce((a, b) => a + (b[key] || 0), 0);
 
     const curCC = ab => {
@@ -1458,13 +1532,17 @@ window.Engine = (function () {
         restore = {};
         for (const k in opts.overrides) { restore[k] = c2._state[k]; c2._state[k] = opts.overrides[k]; }
       }
+      // 奥数动能（SorcererTalent40）：放特殊技后 5s 内基础攻击 +40% —— 加算进 basic 类型池
+      // （与 Stat33 同池相加，不是独立乘区；视频2 蓝球窗证据见总登记 §9.2(d)）。
+      const bdM = buffSum('basicDmg');
+      const agUse = (bdM && ab.type === 'basic') ? Object.assign({}, agg, { basic: (agg.basic || 0) + bdM }) : agg;
       let d;
       try {
-        d = (opts.oneHit ? hitZones(agg, ab, c2, pctOverride, opts.castIndex).perHit : hitDamage(agg, ab, c2, pctOverride, opts.castIndex)) * (mult || 1);
+        d = (opts.oneHit ? hitZones(agUse, ab, c2, pctOverride, opts.castIndex).perHit : hitDamage(agUse, ab, c2, pctOverride, opts.castIndex)) * (mult || 1);
 
         // 附加元素伤害（如北境巨人之斧：每次基础攻击附带 50% 冰霜）
         if (ab.type === 'basic' && agg.basicExtra) {
-          d += hitDamage(agg, { id: ab.id, name: ab.name, ele: agg.basicExtra.ele, pct: agg.basicExtra.pct }, c2);
+          d += hitDamage(agUse, { id: ab.id, name: ab.name, ele: agg.basicExtra.ele, pct: agg.basicExtra.pct }, c2);
         }
       } finally {
         if (restore) for (const k in restore) c2._state[k] = restore[k];
@@ -1500,9 +1578,11 @@ window.Engine = (function () {
        遍历全局敌列表，**没有上限**，也不读 TargetCount（11 个选中目标方法体对 [+0x80] 全为 0）。
        引擎没有敌人坐标输入，所以 N_hit 就是用户给的 enemy.count：aoe 视为全部命中，不再截 6 个。 */
     function targetsFor(ab) {
-      let t = (ab.tags || []).includes('aoe') ? Math.max(1, enemy.count) : 1;
+      // 2026-12-29：cfg.sim.dist 给出时以几何判定为准（geomTargets）；否则沿用旧的 tags 口径。
+      const gn = geomTargets(ab);
+      let t = gn != null ? gn : ((ab.tags || []).includes('aoe') ? Math.max(1, enemy.count) : 1);
       const mt = agg.multiTarget[ab.id];
-      if (mt && enemy.count > 1) t = Math.max(1, Math.min(enemy.count, t * mt));
+      if (mt && enemy.count > 1 && t > 0) t = Math.max(1, Math.min(enemy.count, t * mt));
       return t;
     }
 
@@ -1576,11 +1656,17 @@ window.Engine = (function () {
     function castSpecial(ab) {
       if (!ab || (st.cd[ab.id] || 0) > 0) return false;
       if (st.gcd > 0) return false;
-      st.gcd = Math.max(st.gcd, MED.rotation.gcdBase * (1 - agg.cdr / 100)); // S5：GlobalCooldown 1.5×(1−CDR)
+      // 几何：需要目标但射程/半径内没有敌人 → 这一帧这一步「尝试失败」，不消耗 CD/GCD（流水线里 mzu/mzv 也不写）
+      if (needsTarget(ab) && geomTargets(ab) === 0) { st.noTarget[ab.id] = (st.noTarget[ab.id] || 0) + 1; return false; }
+      st.gcd = Math.max(st.gcd, MED.rotation.gcdBase * (1 - agg.cdr / 100)); // S5：GlobalCooldown 0.75×(1−CDR)
       const cdBase = ab.cd || 20;
       st.cd[ab.id] = cdBase * (1 - agg.cdr / 100);
-      st.castLock = Math.max(st.castLock, Math.min(0.3, cfg.gcd || 0.45));
-      st.events.push({ t: st.t, id: ab.id, kind: 'special' });
+      // 施法锁（bhr）：指令级取 StandingTime；无几何数据时退回旧占位 0.3
+      const lk = castLockFor(ab);
+      st.castLock = Math.max(st.castLock, lk > 0 ? lk : (geomOf(ab) ? 0 : Math.min(0.3, cfg.gcd || 0.45)));
+      const tgN = targetsFor(ab);
+      st.events.push({ t: st.t, id: ab.id, kind: 'special', targets: tgN });
+      if (!lite) st.stateTimeline.push({ t: st.t, kind: 'cast', slot: 'special', id: ab.id, targets: tgN });
       if (MED.chi && cfg.classKey === 'monk') { // S15：真气是武僧天赋（MonkTalent28 66559），每 2 次 Special 事件 +1 层（cqw 0x7B9EF0）
         st.chiCast = (st.chiCast || 0) + 1;
         if (st.chiCast >= MED.chi.castsRequired) { st.chiCast = 0; st.chi = (st.chi || 0) + MED.chi.stacksPerGrant; st.chiGranted = (st.chiGranted || 0) + MED.chi.stacksPerGrant; }
@@ -1609,12 +1695,17 @@ window.Engine = (function () {
         }
         if (b.mirror) mod.mirror = b.mirror;
         if (b.dodge) mod.dodge = b.dodge;
-        addBuff(mod, dur + (b.as ? (agg.flags.shout_plus_rank || 0) * 0.5 : 0));
+        addBuff(mod, dur + (b.as ? (agg.flags.shout_plus_rank || 0) * 0.5 : 0), ab.id);
         if (b.manaRestore) {
           const amt = agg.manaMax * b.manaRestore / 100;
           st.mana = Math.min(agg.manaMax, st.mana + amt);
           st.gained = (st.gained || 0) + amt;
         }
+      }
+      // 奥数动能（SorcererTalent40）：释放特殊技后 5 秒内基础攻击 +40%（加算进 basic 池）
+      if (agg.flags && agg.flags.arcane_momentum) {
+        addBuff({ basicDmg: 40 }, 5, 'arcane_momentum');
+        st.events.push({ t: st.t, id: 'arcane_momentum', kind: 'buff' });
       }
       if (ab.summon) {
         // 火元素：按秒结算
@@ -1642,6 +1733,8 @@ window.Engine = (function () {
       if (st.mana < cost - 0.01) return false;
       if ((st.strongCd || 0) > 0) return false;
       if (st.gcd > 0) return false;
+      // 几何：强击也需要目标（射程/半径内无敌人 → 失败，不扣蓝、不进 CD/GCD）
+      if (needsTarget(ab) && geomTargets(ab) === 0) { st.noTarget[ab.id] = (st.noTarget[ab.id] || 0) + 1; return false; }
       st.gcd = Math.max(st.gcd, MED.rotation.gcdBase * (1 - agg.cdr / 100)); // S5
       st.mana -= cost;
       st.spent = (st.spent || 0) + cost;
@@ -1650,10 +1743,16 @@ window.Engine = (function () {
       st.strongCd = ab.cd || 0;
       const dur = ab.channel ? ab.channel.dur : 0;
       if (dur) st.channelUntil = st.t + dur;
-      st.castLock = Math.max(st.castLock, dur || (cfg.gcd || 0.45));
+      // 施法锁：引导技取引导时长；否则按指令级 StandingTime（无几何数据退回旧占位 cfg.gcd）
+      if (dur) st.castLock = Math.max(st.castLock, dur);
+      else {
+        const lk = castLockFor(ab);
+        st.castLock = Math.max(st.castLock, lk > 0 ? lk : (geomOf(ab) ? 0 : (cfg.gcd || 0.45)));
+      }
       let chiBonus = 0; // S15：Strong 消耗 1 层真气、该次伤害 ×(1+0.8)（cqz 0x7BA390）
       if (MED.chi && cfg.classKey === 'monk' && (st.chi || 0) > 0) { st.chi--; chiBonus = MED.chi.strongBonus; }
-      st.events.push({ t: st.t, id: ab.id, kind: 'strong' });
+      st.events.push({ t: st.t, id: ab.id, kind: 'strong', targets: targetsFor(ab) });
+      if (!lite) st.stateTimeline.push({ t: st.t, kind: 'cast', slot: 'strong', id: ab.id, targets: targetsFor(ab) });
       abInfo(ab.id).casts++;
       st.castSeq = st.castSeq || {};
       const castIndex = (st.castSeq[ab.id] = (st.castSeq[ab.id] || 0) + 1);
@@ -1695,10 +1794,20 @@ window.Engine = (function () {
 
     for (let step = 0; step < duration / dt; step++) {
       st.t = step * dt;
+      // 普攻槽冷却（mzu）每帧并行递减，不受 GCD / 施法锁阻挡（rev-gate §2.4：并行计时）
+      if (basic) st.basicT -= dt;
       // 诊断：技能轴实际打出的易伤窗口时长（供校准对敌模型的假设覆盖率，不参与伤害计算）
       if (st.vulnUntil > st.t) st.vulnActiveTime += dt;
       // buff 过期
-      st.buffs = st.buffs.filter(b => b.until > st.t);
+      const buffsBefore = st.buffs;
+      st.buffs = buffsBefore.filter(b => b.until > st.t);
+      if (!lite && st.buffs.length !== buffsBefore.length) {
+        for (const b of buffsBefore) if (b.until <= st.t) st.stateTimeline.push({ t: st.t, kind: 'buffEnd', src: b._src });
+      }
+      // 覆盖率诊断：实际生效 buff 的「值×时长」累加（结束时 /elapsed 得到平均加成）
+      for (const b of st.buffs) for (const k of ['as', 'strong', 'costRed', 'cc', 'cd', 'mirror', 'dodge', 'basicDmg']) {
+        if (typeof b[k] === 'number') st.buffAcc[k] = (st.buffAcc[k] || 0) + b[k] * dt;
+      }
       if (st.t > st.stacks.fistUntil) st.stacks.fist = 0;
 
       // 持续型传奇副伤（愤怒壁垒每 3 秒 210%、无尽流之器每秒 160% 等）
@@ -1752,14 +1861,15 @@ window.Engine = (function () {
       st.castLock = Math.max(0, st.castLock - dt);
       st.gcd = Math.max(0, st.gcd - dt);
 
-      // 特殊技能（按优先级）
-      if (st.castLock <= 0) {
-        if (sp1 && !sp1.defensive) castSpecial(sp1);
-        if (sp2 && !sp2.defensive && st.castLock <= 0) castSpecial(sp2);
+      // 特殊技能：指令级槽序 3→2→1→0（rev-gate §2.1 / 0x4D7CF0：特殊2 先于特殊1；一帧最多施放一个，
+      // 施放后 GCD>0 自然挡住后续槽）
+      if (st.castLock <= 0 && st.gcd <= 0) {
+        if (sp2 && !sp2.defensive) castSpecial(sp2);
+        if (sp1 && !sp1.defensive && st.castLock <= 0 && st.gcd <= 0) castSpecial(sp1);
       }
 
       // 强力攻击
-      if (st.castLock <= 0) castStrong();
+      if (st.castLock <= 0 && st.gcd <= 0) castStrong();
 
       // P2 技能轴：结算到期的引导跳。放在施法判定之后，让施法瞬间的第 0 跳
       // 当步就落地（at===st.t）。每跳走 dealMultiHit(oneHit) 只算一段，
@@ -1779,36 +1889,44 @@ window.Engine = (function () {
         }
       }
 
-      // 基础攻击：自动攻击，与动作条并行（仅被引导类技能打断）
+      // 基础攻击：自动攻击，与动作条并行；受 GCD 与施法锁阻挡（rev-gate：castLock 挡全部 4 槽）
       // 允许留空：basic 为 null 时不普攻、不回蓝，只靠法力自然回复。
-      if (basic && st.gcd <= 0 && st.t >= (st.channelUntil || 0)) {
+      if (basic && st.gcd <= 0 && st.castLock <= 0 && st.t >= (st.channelUntil || 0)) {
         // S6 定论：普攻间隔就是 1/aps，没有 max(CD, 1/aps)、也不吃 CDR
         //（PlayerAbilityController.bhd 对 BasicAttack tag 直接 1.0/aps；SO 里的 1.0–1.5s 普攻 CD 是死数据）
         const interval = 1 / ((1 + curAS() / 100) * agg.gear.speed);
-        st.basicT -= dt;
         if (st.basicT <= 0) {
-          st.basicT += interval;
+          st.basicT = interval;
           const ab = basic;
           const targets = targetsFor(ab);
-          abInfo(ab.id).casts++;
-          st.events.push({ t: st.t, id: ab.id, kind: 'basic' });
-          st.castSeq = st.castSeq || {};
-          const castIndex = (st.castSeq[ab.id] = (st.castSeq[ab.id] || 0) + 1);
-          for (let i = 0; i < targets; i++) doHit(ab, 1, null, { castIndex: castIndex });
-          let gen = ab.mana || 0;
-          gen += agg.genFlat;
-          gen *= 1 + agg.genPct / 100;
-          st.mana = Math.min(agg.manaMax, st.mana + gen);
-          st.gained = (st.gained || 0) + gen;
-          if (ab.vuln) st.vulnUntil = Math.max(st.vulnUntil, st.t + ab.vuln.dur * (ab.vuln.chance / 100) * 0.5);
-          if (ab.dot) applyDot(ab);
-          if (ab.selfBuff) { st.stacks.fist = Math.min(ab.selfBuff.max, st.stacks.fist + 1); st.stacks.fistUntil = st.t + ab.selfBuff.dur; }
-          if (agg.flags.hellstorm) {
-            st.stacks.charge = (st.stacks.charge || 0) + 1;
-            if (st.stacks.charge >= 10) {
-              st.stacks.charge = 0;
-              const d = wdOf(agg) * 10 * (1 + attrOf(agg) / 100) * (1 + (agg.lightning || 0) / 100) * (1 + (agg.all || 0) / 100);
-              st.total += d; abInfo('地狱风暴').dmg += d; st.targetHp -= d;
+          if (!targets) {
+            // 射程内无目标（如木桩不够近）：这一下打空，不造成伤害、不回蓝
+            st.noTarget[ab.id] = (st.noTarget[ab.id] || 0) + 1;
+          } else {
+            abInfo(ab.id).casts++;
+            st.events.push({ t: st.t, id: ab.id, kind: 'basic', targets: targets });
+            if (!lite) st.stateTimeline.push({ t: st.t, kind: 'cast', slot: 'basic', id: ab.id, targets: targets });
+            st.castSeq = st.castSeq || {};
+            const castIndex = (st.castSeq[ab.id] = (st.castSeq[ab.id] || 0) + 1);
+            for (let i = 0; i < targets; i++) doHit(ab, 1, null, { castIndex: castIndex });
+            // 普攻的施法锁 = StandingTime/aps（IsStandingUponCasting=true 时，bhr 0x4D9071）
+            const lk = castLockFor(ab);
+            if (lk > 0) st.castLock = Math.max(st.castLock, lk);
+            let gen = ab.mana || 0;
+            gen += agg.genFlat;
+            gen *= 1 + agg.genPct / 100;
+            st.mana = Math.min(agg.manaMax, st.mana + gen);
+            st.gained = (st.gained || 0) + gen;
+            if (ab.vuln) st.vulnUntil = Math.max(st.vulnUntil, st.t + ab.vuln.dur * (ab.vuln.chance / 100) * 0.5);
+            if (ab.dot) applyDot(ab);
+            if (ab.selfBuff) { st.stacks.fist = Math.min(ab.selfBuff.max, st.stacks.fist + 1); st.stacks.fistUntil = st.t + ab.selfBuff.dur; }
+            if (agg.flags.hellstorm) {
+              st.stacks.charge = (st.stacks.charge || 0) + 1;
+              if (st.stacks.charge >= 10) {
+                st.stacks.charge = 0;
+                const d = wdOf(agg) * 10 * (1 + attrOf(agg) / 100) * (1 + (agg.lightning || 0) / 100) * (1 + (agg.all || 0) / 100);
+                st.total += d; abInfo('地狱风暴').dmg += d; st.targetHp -= d;
+              }
             }
           }
         }
@@ -1829,6 +1947,9 @@ window.Engine = (function () {
       if (st.targetHp <= 0) {
         if (!st.killTime) st.killTime = st.t;
         st.targetHp = st.targetMax;
+        // 击杀：回蓝（击杀恢复法力 Stat35，面板「击杀恢复法力」）
+        st.kills = (st.kills || 0) + 1;
+        if (agg.manaOnKill) st.mana = Math.min(agg.manaMax, st.mana + agg.manaOnKill);
       }
     }
 
@@ -1860,9 +1981,32 @@ window.Engine = (function () {
       avgMana: st.manaTimeline.length ? st.manaTimeline.reduce((a, b) => a + b, 0) / st.manaTimeline.length / agg.manaMax : 1,
       manaSpent: st.spent || 0, manaGained: st.gained || 0,
       killTime: st.killTime || null,
+      kills: st.kills || 0,
       timeline: st.timeline,
       manaTimeline: st.manaTimeline,
       events: st.events,
+      // 状态变化轴（2026-12-29）：cast（slot/id/targets）· buff（src/until/mods）· buffEnd（src）
+      stateTimeline: lite ? [] : st.stateTimeline,
+      // 实际 buff 覆盖率（按 buff 源：生效时长 / 总时长；跨源叠加取并集时长，故可能 >1 请按源看）
+      buffUptime: (() => {
+        const o = {};
+        for (const sp of st.buffSpans) {
+          const from = Math.max(0, sp.from), to = Math.min(elapsed, sp.until);
+          if (to > from) o[sp.src] = (o[sp.src] || 0) + (to - from);
+        }
+        for (const k in o) o[k] = o[k] / elapsed;
+        return o;
+      })(),
+      // 实际生效的「值×时长 / 总时长」（如 cc=3.4 表示平均 +3.4 暴击率）
+      buffAvg: (() => {
+        const o = {};
+        for (const k in st.buffAcc) o[k] = st.buffAcc[k] / elapsed;
+        return o;
+      })(),
+      // 几何门控：需要目标但射程内无敌人而被拒的尝试次数（按技能 id）
+      noTarget: st.noTarget,
+      // 本次模拟的距离输入（active=false 表示未启用几何，走旧的 enemy.count 口径）
+      sim: { active: simDist != null, dist: simDist, enemySize: simEnemyR, playerSize: simPlayerR },
       basicInterval: 1 / ((1 + agg.as / 100) * agg.gear.speed),
       targetMax: enemy.hp,
       minion: agg.minion || null,

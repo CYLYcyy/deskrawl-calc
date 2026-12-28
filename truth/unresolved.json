@@ -81,7 +81,7 @@
     {
       "id": "S5",
       "closedAt": "2026-12-12",
-      "oneLine": "GlobalCooldown=1.5 是真公共冷却（bhr 0x4D914D 置 mzv=1.5×(1−CDR)、bhl 0x4D8474 施放闸门 4 槽全夹含普攻；普攻不置）"
+      "oneLine": "GlobalCooldown=0.75 是真公共冷却（bhr 0x4D914D 置 mzv=0.75×(1−CDR)、bhl 0x4D8474 施放闸门 4 槽全夹含普攻；普攻不置；.ctor 0x4DF8D4 写 0x3F400000=0.75f）"
     },
     {
       "id": "G-06",

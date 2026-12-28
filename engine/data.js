@@ -520,7 +520,7 @@ window.DESKRAWL_DATA = (function () {
       brittle: { perStackCD: 5, max: 100 }
     },
     playerLevel: 70,
-    rotation: { gcdBase: 1.5, basicInterval: '1/aps' },
+    rotation: { gcdBase: 0.75, basicInterval: '1/aps' },
     spread: { min: 0.9, max: 1.1 },
     paragonStats: [
       { stat: 0, per: 1, max: 0 },
@@ -1162,6 +1162,67 @@ window.DESKRAWL_DATA = (function () {
     { v: '1.0.2b', d: '2026-10-13', items: ['减伤与元素抗性上限 90%', '冷却缩减上限 85%→80%'] }
   ];
 
-  return { VERSION, ELEMENTS, CLASSES, MINIONS, LEGENDARIES, AFFIXES, ENEMIES, ENCOUNTERS, CLASS_RANGE, PATCHES, MECHANICS, TALENT_STRUCT, CONSUMABLES,
+  /* === GENERATED:skill-geom-start — 由 tools/build-skill-cycles.mjs 从 truth/skill-cycles.json 生成，勿手改 === */
+  const SKILL_GEOM = {
+    w_val: { targeting: 0, range: 1, aoe: 0, cone: 0, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: false },
+    w_flame: { targeting: 0, range: 1, aoe: 0, cone: 0, lineW: 0, targetCount: 1, standing: 0.8, standingUponCast: true },
+    w_shout: { targeting: 1, range: 5, aoe: 5, cone: 160, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: false },
+    w_cleave: { targeting: 3, range: 1, aoe: 0, cone: 160, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: false },
+    w_shield: { targeting: 1, range: 1, aoe: 0, cone: 160, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: false },
+    w_half: { targeting: 0, range: 7, aoe: 0, cone: 0, lineW: 0, targetCount: 1, standing: 1, standingUponCast: true },
+    w_hook: { targeting: 0, range: 8, aoe: 0, cone: 0, lineW: 0, targetCount: 1, standing: 0.9, standingUponCast: true },
+    w_blood: { targeting: 0, range: 1, aoe: 0, cone: 160, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: false },
+    w_earth: { targeting: 3, range: 3, aoe: 4, cone: 60, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: true },
+    w_whirl: { targeting: 4, range: 2.5, aoe: 3, cone: 0, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: false },
+    w_thorn: { targeting: 1, range: 1, aoe: 0, cone: 0, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: false },
+    w_steady: { targeting: 0, range: 1, aoe: 0, cone: 0, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: false },
+    w_molten: { targeting: 1, range: 1, aoe: 0, cone: 0, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: true },
+    w_rend: { targeting: 4, range: 1.5, aoe: 2.5, cone: 0, lineW: 0, targetCount: 1, standing: 1, standingUponCast: true },
+    s_fireball: { targeting: 0, range: 8.5, aoe: 0, cone: 0, lineW: 0, targetCount: 1, standing: 0.4, standingUponCast: true },
+    s_breath: { targeting: 9, range: 8.5, aoe: 0, cone: 50, lineW: 0.7, targetCount: 1, standing: 0.5, standingUponCast: true },
+    s_nova: { targeting: 2, range: 4.5, aoe: 6, cone: 160, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: false },
+    s_ice: { targeting: 0, range: 8.5, aoe: 0, cone: 0, lineW: 0, targetCount: 1, standing: 0.4, standingUponCast: true },
+    s_elemental: { targeting: 1, range: 4, aoe: 0, cone: 160, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: true },
+    s_icemeteor: { targeting: 0, range: 11.5, aoe: 0, cone: 0, lineW: 0, targetCount: 1, standing: 1, standingUponCast: true },
+    s_iceblock: { targeting: 0, range: 2, aoe: 0, cone: 160, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: false },
+    s_electro: { targeting: 3, range: 3.5, aoe: 0, cone: 50, lineW: 0, targetCount: 1, standing: 0.4, standingUponCast: true },
+    s_meteor: { targeting: 0, range: 11.5, aoe: 0, cone: 160, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: true },
+    s_storm: { targeting: 4, range: 10, aoe: 14, cone: 60, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: true },
+    s_aura: { targeting: 1, range: 13, aoe: 0, cone: 160, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: false },
+    s_flamelight: { targeting: 5, range: 8, aoe: 0, cone: 50, lineW: 0, targetCount: 1, standing: 0.4, standingUponCast: true },
+    s_cloud: { targeting: 0, range: 11, aoe: 0, cone: 160, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: true },
+    s_frostbeam: { targeting: 0, range: 10, aoe: 0, cone: 0, lineW: 0, targetCount: 1, standing: 3.25, standingUponCast: true },
+    h_poison: { targeting: 0, range: 10, aoe: 0, cone: 0, lineW: 0, targetCount: 1, standing: 0.3, standingUponCast: true },
+    h_steady: { targeting: 0, range: 11, aoe: 0, cone: 0, lineW: 0, targetCount: 1, standing: 0.7, standingUponCast: true },
+    h_trap: { targeting: 0, range: 12, aoe: 0, cone: 160, lineW: 0, targetCount: 1, standing: 0.3, standingUponCast: true },
+    h_bomb: { targeting: 5, range: 9, aoe: 0, cone: 0, lineW: 0, targetCount: 1, standing: 0.3, standingUponCast: true },
+    h_shock: { targeting: 2, range: 4.5, aoe: 8, cone: 160, lineW: 0, targetCount: 1, standing: 1, standingUponCast: true },
+    h_multi: { targeting: 3, range: 10, aoe: 0, cone: 45, lineW: 0, targetCount: 1, standing: 0.6, standingUponCast: true },
+    h_flare: { targeting: 0, range: 11, aoe: 5, cone: 160, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: true },
+    h_knife: { targeting: 4, range: 8, aoe: 30, cone: 160, lineW: 0, targetCount: 1, standing: 0.3, standingUponCast: true },
+    h_arrowstorm: { targeting: 0, range: 11.5, aoe: 0, cone: 160, lineW: 0, targetCount: 1, standing: 1, standingUponCast: true },
+    h_rapid: { targeting: 0, range: 10, aoe: 0, cone: 45, lineW: 0, targetCount: 1, standing: 2, standingUponCast: true },
+    h_phantom: { targeting: 1, range: 1, aoe: 0, cone: 160, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: false },
+    h_twin: { targeting: 4, range: 10, aoe: 30, cone: 160, lineW: 0, targetCount: 1, standing: 0.3, standingUponCast: true },
+    h_arctrap: { targeting: 0, range: 12, aoe: 0, cone: 160, lineW: 0, targetCount: 1, standing: 0.3, standingUponCast: true },
+    h_venom: { targeting: 0, range: 10, aoe: 0, cone: 0, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: true },
+    m_three: { targeting: 0, range: 1.8, aoe: 0, cone: 0, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: false },
+    m_judgment: { targeting: 0, range: 1.8, aoe: 0, cone: 0, lineW: 0, targetCount: 1, standing: 1.2, standingUponCast: true },
+    m_orbs: { targeting: 1, range: 2.5, aoe: 2, cone: 160, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: true },
+    m_fist: { targeting: 0, range: 1, aoe: 0, cone: 160, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: false },
+    m_stream: { targeting: 1, range: 1, aoe: 0, cone: 160, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: true },
+    m_lunge: { targeting: 9, range: 4, aoe: 0, cone: 0, lineW: 1.6, targetCount: 1, standing: 0.8, standingUponCast: true },
+    m_charge: { targeting: 0, range: 8, aoe: 0, cone: 0, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: true },
+    m_seismic: { targeting: 0, range: 1.8, aoe: 0, cone: 160, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: false },
+    m_twin: { targeting: 1, range: 4, aoe: 0, cone: 160, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: true },
+    m_staff: { targeting: 5, range: 2.5, aoe: 2.5, cone: 0, lineW: 0, targetCount: 1, standing: 0.75, standingUponCast: true },
+    m_wind: { targeting: 1, range: 1, aoe: 0, cone: 160, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: false },
+    m_chi: { targeting: 0, range: 4, aoe: 0, cone: 0, lineW: 0, targetCount: 1, standing: 0.5, standingUponCast: false },
+    m_thunder: { targeting: 4, range: 2.8, aoe: 1.8, cone: 0, lineW: 0, targetCount: 1, standing: 3, standingUponCast: true },
+    m_palms: { targeting: 3, range: 2.4, aoe: 0, cone: 190, lineW: 0, targetCount: 1, standing: 0.8, standingUponCast: true }
+  };
+  /* === GENERATED:skill-geom-end === */
+
+  return { VERSION, ELEMENTS, CLASSES, MINIONS, LEGENDARIES, AFFIXES, ENEMIES, ENCOUNTERS, CLASS_RANGE, PATCHES, MECHANICS, TALENT_STRUCT, SKILL_GEOM, CONSUMABLES,
     GEMS: { GRADES: GEM_GRADES, FAMILIES: GEM_FAMILIES, SLOT_TYPE: GEM_SLOT_TYPE, SLOT_CAP: GEM_SLOT_CAP, CONFIG: GEM_CONFIG, KEY_TO_SLOT: GEM_KEY_TO_SLOT, name: gemName } };
 })();

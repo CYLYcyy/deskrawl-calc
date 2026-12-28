@@ -81,7 +81,7 @@ const RE = {
   armor: /R \+ (\d+) × max\(1, 攻击方等级\)/,
   dot: /TickRate \/ max\(([\d.]+), 1 \+/,
   // S5/S6（r27）：01§3.5.1(A)/(A′)
-  gcd: /1\.(\d)×\(1−CDR\) 秒内连普攻也打不出/,
+  gcd: /0\.(\d+)×\(1−CDR\) 秒内连普攻也打不出/,
   basic: /普攻间隔就是 `([^`]+)`/,
   // P03（r28）：01§2.4 巅峰点数表
   paCount: /共 (\d+) 条加成/,
@@ -108,7 +108,7 @@ const DOC_CHECKS = [
   { id: 'DC.VULN.MULT', re: RE.vuln, pick: 0, label: '01§3 易伤倍率' },
   { id: 'DC.ARMOR.FACTOR', re: RE.armor, pick: 0, label: '01§3.6.2 护甲分母系数' },
   { id: 'DC.DOT.ACCEL_FLOOR', re: RE.dot, pick: 0, label: '01§3.5.5 DoT加速下限' },
-  { id: 'RO.GCD.BASE', re: RE.gcd, pick: 0, label: '01§3.5.1(A′) 公共冷却', convert: (v) => Number('1.' + v) },
+  { id: 'RO.GCD.BASE', re: RE.gcd, pick: 0, label: '01§3.5.1(A′) 公共冷却', convert: (v) => Number('0.' + v) },
   { id: 'RO.BASIC.INTERVAL', re: RE.basic, pick: 0, label: '01§3.5.1(A) 普攻间隔' },
   { id: 'PA.COUNT', re: RE.paCount, pick: 0, label: '01§2.4 巅峰加成条数' },
 ];

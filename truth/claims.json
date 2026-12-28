@@ -1328,14 +1328,14 @@
     {
       "id": "V04",
       "area": "周期",
-      "claim": "公共冷却 1.5×(1−CDR) 真实存在，夹全部 4 个技能槽（含 slot0 普攻）；UI 上不可见",
+      "claim": "公共冷却 0.75×(1−CDR) 真实存在，夹全部 4 个技能槽（含 slot0 普攻）；UI 上不可见；普攻不置位 GCD",
       "ours": "engine.js castSpecial/castStrong 成功后置 st.gcd，普攻与技能都受它夹",
-      "truth": "GlobalCooldown +0x40 = 1.5（.ctor RVA 0x4DF8D4）；bhr RVA 0x4D914D 置 1.5×(1−max(0,Final(13)))，普攻跳过置位；bhl RVA 0x4D8474 闸门",
+      "truth": "GlobalCooldown +0x40 = 0.75（.ctor RVA 0x4DF8D4 写 0x3F400000=0.75f，旧注 1.5f 为误读）；bhr RVA 0x4D914D 置 0.75×(1−max(0,Final(13)))，普攻跳过置位；bhl RVA 0x4D8474 闸门",
       "grade": "逆向SO",
       "status": "aligned",
       "probe": {
         "expr": "D.MECHANICS.rotation.gcdBase",
-        "expect": 1.5
+        "expect": 0.75
       },
       "site": "engine/data.js MECHANICS.rotation + engine/engine.js castSpecial",
       "l1": "computed"
