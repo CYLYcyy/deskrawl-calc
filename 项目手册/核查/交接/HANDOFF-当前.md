@@ -14,16 +14,23 @@
 7. **验证**：`node tools/flow.mjs build` 8/8、`node tools/flow.mjs verify` 25/25、`flow ship` 通过。
 8. **视觉门禁复原**（commit `cd3af44`）：`tools/visual/gate.mjs` 的 web 映射改挂 9 条 hash 路由（`plan` / `diagnose/{overview,timeline,states,single}` / `compare` / `allocate` / `optimize` / `verify`），截图走 `location.hash` + 等 `.view-*`；断言按新 UI 调整（视图根匹配路由、`>=26px` 文本 1–12 处、最小字号 `>=10px`、主色占比阈值 0.03%→0.02%）。桌面端 `--shot` 修复：首帧 `RenderTargetBitmap` 可能全透明（刚构建后首跑复现），`CaptureTo` 改为中心像素 alpha 探测 + `VisualBrush` 兜底并返回是否出像素，`OnLoaded` 重试最多 30 次。`node tools/flow.mjs visual` → 91 通过 / 0 失败（约 1–3 分钟，需 Chrome）；`verify` 25/25。
 
+## 0.5 Round 2 追加（2026-12-29，commit `434b094`）
+
+- **击杀效果链已落引擎**：`data.js` 护腿段新增 `manapants`（魔能护腿，`base:LegendaryPants3`，`fx.killEffectHot:{manaRegen:15,dur:4}`）；`simulate` 消费 `reaperpauldrons` 直接命中（10% / 0.2 s ICD，确定性期望预算）与真击杀 → `agg.manaOnKill`（37，武器 19 + 腰带 18）+ 护腿 HoT（+15/s × 4 s，刷新不叠层）；返回 `killProcs` / `directHits` / `hotUptime`。
+- **配置 A 全量重跑**（`.audit/team/axis_sim2.mjs`，13 项天赋 + 护肩 + 护腿 + 药水 + `manaOnKill:37`）：闪电风暴 119 / 烈焰雷电 25 / 烈焰光环 7 / 冰霜新星 0——**四项次数与实测全等**；killProcs 36 / directHits 382 / hotUptime 0.973 / manaSpent 3778 / manaGained 3635 / avgMana 0.219 / dps 39.3M。**时序未逐位吻合**（首普攻 19.95 vs 30.86；前段蓝量早吃紧；70–77 s 空档）。
+- **文档**：01 §3.5.4 补「击杀效果触发链」段、§7 传奇件数订正 **79**（实际条目）；02 两版 G16 / §15.10 补链与字段；台账 §9.2(h) ⑤ 引擎复核、§7 第 9 条、§9.2(g)(h) 状态；`truth/claims.json` S33 改为已建模、G07 78→79；`tools/coverage.mjs` FX_KEYS 加 `killEffectHot`。
+- 验证：`flow build` 8/8 · `flow verify` 25/25（提交前）。
+
 ## 1. 关键未决（P0）
 
-- **技能轴仍未复现**（实测 119 强击 / 25 普攻@30.9s / 7 光环 / 0 新星）：机制层解释对（GCD 0.75、castLock 0.5、普攻 0.883、强击 0.5s 连发饿死普攻）；引擎层差三层——① castLock 浮点残差（已修）；② 击杀回蓝代理（simulate 只吃 `kills×37`，不消费 `triggerChains` 肩甲/护腿）→ 应改成「直接命中 10% / 0.2s ICD → +37 蓝 + 刷新 4s HoT 15/s」；③ 回蓝参数校准：现有参数下 2/s 平台只撑 10–12s（实测 20.4s），需用实测法力曲线（报告见 `.audit/team/REPORT-axis2.md`）校准 proc 率/HoT/命中数/起始蓝（台账 220 vs engine agg 240）/regen。
+- **技能轴：次数全等、时序未逐位吻合**（实测 119 强击 / 25 普攻@30.9s / 7 光环 / 0 新星；Round 2 引擎 119/25/7/0 全等）。机制层解释对（GCD 0.75、castLock 0.5、普攻 0.883、强击 0.5s 连发饿死普攻）；剩余差异：首普攻 19.95 vs 30.86、前段蓝量早吃紧、70–77 s 长空档 → 回蓝参数（护肩触发链的 10%/0.2 s ICD 期望预算、击杀计数时机）仍待校准；不得引用为「逐位复现」。详见台账 §9.2(h) ⑤ 与 `.audit/team/REPORT-axis2.md`。
 - 排版口径偏离（2026-12-29 视觉门禁重挂时发现，未改 UI）：02-AI「门禁 V2」写「字号只取 11/13/14/26/27px 五档」，新 web CSS 实际还有 10/15/16/18/20/21/22/24px（如 `22px×5`、`24px×3`、`16px×4`、`20px×2`、`18px×2`、`15px×1`、`10px×1`）；小字面积按旧口径（视口占比 ≤65%）实测 77–218%（新 UI 是高密度表格）。门禁只保留了「最小字号 >=10px」，五档/小字面积是否收紧待裁。
 - 机制未决：SizeRadius（Re/Rp）未测；视频2 距离 d（新星 0 次 vs 烈焰雷电 25 次 → 窗口 d∈(1.1(4.5+Re), 1.1(8+Re)] m）；视频2 静电来源（配置 A 无静电充能/等离子传导）；视频2 82–130M 段合计来源未定（§9.2(f)）；灼烧跳字残差 r 0.83–1.21（已改进未闭合）。
 
 ## 2. 下一步
 
-1. 命中触发链落 `simulate` + 用实测法力曲线校准（`.audit/team/REPORT-axis2.md` §6）。
-2. 补测清单见台账 §7。
+1. 用实测法力曲线继续校准击杀回蓝链（护肩触发频率 / 击杀计数时机 / 护腿 HoT 覆盖；`.audit/team/REPORT-axis2.md` §6）。
+2. 补测清单见台账 §7（SizeRadius、距离 d、静电来源、82–130M 段合计、灼烧残差等）。
 3. 若要把 02-AI 门禁 V2 的「五档字号」当硬约束：需 web 收掉 10/15/16/18/20/21/22/24px 那批字号后，再在 gate 里加断言。
 
 ## 3. 验证基线
