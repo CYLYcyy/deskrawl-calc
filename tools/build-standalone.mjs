@@ -21,6 +21,18 @@ while ((m = scriptRe.exec(html)) !== null) files.push(m[1]);
 const safe = s => s.replace(/<\/script>/gi, '<\\/script>');
 
 let out = html;
+
+/* 样式表内联：<link rel="stylesheet" href="./styles.css"> → <style>。单文件产物在 file:// 下
+ * 没有相对路径可解析，外链 CSS 会 404、整页裸奔；内联后再统一跑 assets 的 url() 内联。 */
+const linkRe = /<link\s+rel=["']stylesheet["']\s+href=["']([^"']+)["']\s*\/?>/g;
+let cssCount = 0;
+out = out.replace(linkRe, (whole, rel) => {
+  const fp = path.join(WEB, rel);
+  if (!fs.existsSync(fp)) { console.error('缺少样式:', rel); process.exit(1); }
+  cssCount++;
+  const css = fs.readFileSync(fp, 'utf8').replace(/<\/style>/gi, '<\\/style>');
+  return `<style data-href="${rel}">\n${css}\n</style>`;
+});
 for (const rel of files) {
   const fp = path.join(WEB, rel);
   if (!fs.existsSync(fp)) {
@@ -75,6 +87,7 @@ fs.writeFileSync(outPath, out, 'utf8');
 console.log('已打包:', outPath);
 console.log('内联资产:', assetHits.size, [...assetHits].join(', '));
 console.log('内联脚本数:', files.length);
+console.log('内联样式表:', cssCount);
 console.log('内联文件:', files.join(', '));
 console.log('单文件大小:', (Buffer.byteLength(out, 'utf8') / 1024).toFixed(0) + ' KB');
 console.log('Worker 内联源:', WORKER_DEPS.concat('../engine/combo-worker.js').join(', '),

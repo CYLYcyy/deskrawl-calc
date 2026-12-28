@@ -1,0 +1,780 @@
+/* Deskrawl Lab Web 2.0 · app.js
+ * 应用外壳：hash 路由、事件委托（click / input / change）、顶栏与底栏 chrome、
+ * 异步生命周期回调（afterCompute / marginals / optimize）、方案库与导入导出动作。
+ * 所有数字只来自 engine；本文件不实现任何伤害公式。
+ */
+(function () {
+  'use strict';
+  var DL = window.DL, D = window.DESKRAWL_DATA, App = DL.App, M = DL.model, ui = DL.ui, views = DL.views;
+  if (!DL || !D || !App || !M || !ui || !views) throw new Error('app.js 需要 core/model/calc/ui/views 先加载');
+  var root = document.getElementById('view');
+  var SUBS = ['overview', 'timeline', 'states', 'single'];
+  var VIEW_IDS = ['plan', 'diagnose', 'compare', 'allocate', 'optimize', 'verify'];
+
+  function $(sel, ctx) { return (ctx || document).querySelector(sel); }
+  function $all(sel, ctx) { return Array.prototype.slice.call((ctx || document).querySelectorAll(sel)); }
+  function cssEsc(v) { return String(v == null ? '' : v).replace(/\\/g, '\\\\').replace(/"/g, '\\"'); }
+  function safe(fn, label) {
+    try { return fn(); }
+    catch (e) {
+      if (window.console && console.error) console.error('[app] ' + label, e);
+      DL.toast('操作失败：' + ((e && e.message) || e), 'bad');
+      return undefined;
+    }
+  }
+
+  /* ================= 路由 ================= */
+  function parseHash() {
+    var h = String(location.hash || '').replace(/^#\/?/, '');
+    var parts = h.split('/').filter(Boolean);
+    var view = parts[0] || 'plan';
+    if (VIEW_IDS.indexOf(view) < 0) view = 'plan';
+    var sub = view === 'diagnose' ? (SUBS.indexOf(parts[1]) >= 0 ? parts[1] : 'overview') : '';
+    return { view: view, sub: sub };
+  }
+  function updateNav() {
+    $all('[data-nav]').forEach(function (a) {
+      var on = a.getAttribute('data-nav') === App.route.view;
+      a.classList.toggle('is-on', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+  }
+  function renderRoute(opts) {
+    opts = opts || {};
+    App.route = parseHash();
+    var v = views[App.route.view] || views.plan;
+    var html;
+    try {
+      html = App.route.view === 'diagnose' ? v.render(App.state, App.route.sub) : v.render(App.state);
+    } catch (e) {
+      if (window.console && console.error) console.error('[app] render ' + App.route.view, e);
+      html = '<div class="view"><div class="glass">' + ui.errorBox('页面渲染失败：' + ((e && e.message) || e), '<p class="card-note">请刷新页面重试；若仍失败，请查看控制台错误。</p>') + '</div></div>';
+    }
+    root.innerHTML = html;
+    safe(function () { if (v.mounted) v.mounted(root, App.state); }, 'mounted ' + App.route.view);
+    updateNav();
+    updateChrome();
+    if (opts.keepScroll !== true) {
+      try { window.scrollTo(0, 0); } catch (e) { /* noop */ }
+    }
+    if (App.ui && App.ui._scrollScn) {
+      App.ui._scrollScn = false;
+      setTimeout(function () {
+        var sec = root.querySelector('.sec-scn');
+        if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 70);
+    }
+  }
+  function gotoHash(hash) {
+    if (!hash) return;
+    if (location.hash === hash) { renderRoute({ keepScroll: false }); return; }
+    location.hash = hash;
+  }
+  window.addEventListener('hashchange', function () { renderRoute(); });
+
+  /* ================= Chrome（顶栏 / 底栏） ================= */
+  function setChrome(key, text) {
+    $all('[data-chrome="' + key + '"]').forEach(function (el) { el.textContent = text; });
+  }
+  function updateChrome() {
+    var state = App.state;
+    if (!state) return;
+    var sc = state.scenario || {};
+    var busy = !!App.busy;
+    var r = App.res && App.res.r;
+    var dpsEl = document.getElementById('hdrDps');
+    if (dpsEl) {
+      if (r && Number.isFinite(r.dps)) dpsEl.textContent = DL.fmtWan(r.dps);
+      else if (App.err) dpsEl.textContent = '错误';
+      else dpsEl.textContent = '—';
+    }
+    setChrome('buildName', state.name || '未命名方案');
+    var cls = D.CLASSES[state.cls] || {};
+    setChrome('classTag', cls.name || state.cls || '—');
+    setChrome('pointsTag', '天赋 ' + M.talentPoints(state) + ' / ' + (M.TALENT_CAP || 70));
+    setChrome('scenarioTags', DL.fmtDist(sc.dist) + ' · ' + sc.enemyCount + ' 敌 · ' + DL.fmtInt(sc.enemyHp) + ' HP · ' + sc.duration + 's');
+    setChrome('scenarioMini', DL.fmtDist(sc.dist) + ' · ' + sc.duration + 's');
+    setChrome('savedState', busy ? '正在重算…' : '已自动保存');
+    var dot = document.getElementById('savedDot');
+    if (dot) { dot.classList.toggle('is-busy', busy); dot.classList.toggle('is-ok', !busy); }
+    setChrome('dataVersion', '数据版本 ' + ((D.VERSION && (D.VERSION.patch || D.VERSION.game)) || '—') + ' · 真源 ' + ((D.VERSION && D.VERSION.dataDate) || '—'));
+  }
+
+  /* ================= 局部刷新（焦点与输入保持） ================= */
+  function activeKey() {
+    var a = document.activeElement;
+    if (!a || !root.contains(a)) return '';
+    return a.getAttribute ? (a.getAttribute('data-fk') || '') : '';
+  }
+  function restoreFocus(fk) {
+    if (!fk) return;
+    var cur = document.activeElement;
+    if (cur && cur.getAttribute && cur.getAttribute('data-fk') === fk) return;
+    var n = root.querySelector('[data-fk="' + cssEsc(fk) + '"]');
+    if (n && n.focus) { try { n.focus({ preventScroll: true }); } catch (e) { try { n.focus(); } catch (e2) { /* noop */ } } }
+  }
+  function patchView(stage, fn) {
+    var r = root.querySelector('[data-view="' + App.route.view + '"]');
+    if (!r) return;
+    var act = document.activeElement;
+    var inside = !!(act && r.contains(act));
+    var fk = inside ? (act.getAttribute('data-fk') || '') : '';
+    var sel = null;
+    if (inside && typeof act.selectionStart === 'number') {
+      try { sel = [act.selectionStart, act.selectionEnd]; } catch (e) { sel = null; }
+    }
+    var gi = r.querySelector('[data-cmp="gearVal"]');
+    var keepGear = !!(gi && gi === act);
+    var gv = keepGear ? gi.value : null;
+    var gsel = null;
+    if (keepGear && typeof gi.selectionStart === 'number') { try { gsel = [gi.selectionStart, gi.selectionEnd]; } catch (e) { gsel = null; } }
+    var ok = safe(function () { fn(r); }, 'patch ' + App.route.view);
+    if (ok === undefined && r.innerHTML === '') return;
+    var gi2 = r.querySelector('[data-cmp="gearVal"]');
+    if (keepGear && gi2 && document.activeElement !== gi2) {
+      gi2.value = gv;
+      try { gi2.focus({ preventScroll: true }); if (gsel) gi2.setSelectionRange(gsel[0], gsel[1]); } catch (e) { /* noop */ }
+    }
+    if (fk) {
+      var n = r.querySelector('[data-fk="' + cssEsc(fk) + '"]');
+      if (n && n !== document.activeElement && n.focus) {
+        try {
+          n.focus({ preventScroll: true });
+          if (sel && typeof n.setSelectionRange === 'function') n.setSelectionRange(sel[0], sel[1]);
+        } catch (e) { /* noop */ }
+      }
+    }
+  }
+  function currentViewRoot() { return root.querySelector('[data-view="' + App.route.view + '"]'); }
+
+  /* ================= 计算完成回调 ================= */
+  function afterCompute() {
+    updateChrome();
+    var w = currentViewRoot();
+    if (!w) return;
+    try {
+      if (App.route.view === 'plan') {
+        patchView('result', function (r) { views.plan.patch(r, App.state, 'result'); });
+      } else if (App.route.view === 'diagnose') {
+        patchView('state', function (r) { views.diagnose.patch(r, App.state, 'state'); });
+      } else if (App.route.view === 'compare') {
+        patchView('state', function (r) { views.compare.patch(r, App.state); });
+      } else if (App.route.view === 'allocate') {
+        patchView('state', function (r) {
+          views.allocate.refreshTree(r, App.state);
+          views.allocate.patch(r, App.state, 'state');
+        });
+        App.ensureMarginals(false);
+      } else if (App.route.view === 'optimize') {
+        /* opt 面板在 optLive 中读取 App.res 但只在回调时刷新；计算完成后刷新一次以保持复算区最新 */
+        patchView('opt', function (r) { views.optimize.patch(r, App.state, 'result'); });
+      }
+    } catch (e) {
+      if (window.console && console.error) console.error('[app] afterCompute patch failed', e);
+    }
+    if (App.busy) { App.busy = false; updateChrome(); }
+  }
+  var margRaf = 0, optRaf = 0;
+  function onMargProgress() {
+    if (App.route.view !== 'allocate') return;
+    if (margRaf) return;
+    margRaf = (window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(function () {
+      margRaf = 0;
+      if (App.route.view === 'allocate') {
+        try { if (views.allocate.refreshMarginals) views.allocate.refreshMarginals(); } catch (e) { console.error('[app] marginals patch failed', e); }
+      }
+    });
+  }
+  function onOptProgress() {
+    if (App.route.view !== 'optimize') return;
+    if (optRaf) return;
+    optRaf = (window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); })(function () {
+      optRaf = 0;
+      if (App.route.view === 'optimize') {
+        try { if (views.optimize.refresh) views.optimize.refresh(); } catch (e) { console.error('[app] optimize patch failed', e); }
+        updateChrome();
+      }
+    });
+  }
+
+  /* ================= 场景 / 面板 / 技能 / 单发 ================= */
+  function onGear(el, isChange) {
+    var path = el.getAttribute('data-gear');
+    if (el.value === '' || !Number.isFinite(Number(el.value))) {
+      if (isChange) { el.value = M.getGearValue(App.state, path); }
+      return;
+    }
+    M.setGearValue(App.state, path, Number(el.value));
+    App.touch();
+    if (isChange) {
+      var v = M.getGearValue(App.state, path);
+      el.value = v;
+      patchView('result', function (r) { views.plan.patch(r, App.state, 'result'); });
+      var cur = App.state && App.state.cls;
+      if (cur) updateChrome();
+    }
+  }
+  function scnLabel(path, v) {
+    var f = M.SCENARIO_FIELD_BY_PATH[path];
+    if (!f) return String(v);
+    return String(v) + (f.unit ? ' ' + f.unit : '');
+  }
+  function onScn(el, isChange) {
+    var path = el.getAttribute('data-scn');
+    if (!path) return;
+    var f = M.SCENARIO_FIELD_BY_PATH[path];
+    if (!f) return;
+    var isRange = el.type === 'range';
+    var isCheck = el.type === 'checkbox';
+    if (isCheck) {
+      M.setScenarioValue(App.state, path, el.checked);
+      App.touch();
+      patchScenario();
+      return;
+    }
+    if (el.tagName === 'SELECT') {
+      M.setScenarioValue(App.state, path, el.value);
+      App.touch();
+      patchScenario();
+      return;
+    }
+    if (el.value === '' || !Number.isFinite(Number(el.value))) {
+      if (isChange && !isRange) patchScenario();
+      return;
+    }
+    var ok = M.setScenarioValue(App.state, path, Number(el.value));
+    if (!ok) return;
+    var v = M.getScenarioValue(App.state, path);
+    /* 同步滑块 / 数字镜像与标签 */
+    var peers = $all('[data-scn="' + cssEsc(path) + '"]', currentViewRoot() || root);
+    peers.forEach(function (p) {
+      if (p === el) return;
+      p.value = v;
+    });
+    var lab = currentViewRoot() ? currentViewRoot().querySelector('[data-scn-val="' + cssEsc(path) + '"]') : null;
+    if (lab) lab.textContent = scnLabel(path, v);
+    /* 预设 chip 高亮（enemyHp） */
+    if (path === 'enemyHp' && currentViewRoot()) {
+      $all('[data-action="scn-enemy"]', currentViewRoot()).forEach(function (b) {
+        var e = D.ENEMIES.filter(function (x) { return x.id === b.getAttribute('data-id'); })[0];
+        if (e) b.classList.toggle('is-on', Math.abs(e.hp - Number(v)) / Math.max(1, e.hp) < 0.005);
+      });
+    }
+    App.touch();
+    if (isChange && !isRange) {
+      if (Number(el.value) !== v) el.value = v;
+      /* 数字框失焦后把整块场景面板对齐到模型值（含提示与已联动项） */
+      if (el.getAttribute('data-fk') !== 'scn-enemyHp') patchScenarioLight();
+    }
+  }
+  function patchScenario() {
+    patchView('scenario', function (r) { views.diagnose.patch(r, App.state, 'scenario'); });
+    updateChrome();
+  }
+  function patchScenarioLight() {
+    /* 仅当路由是诊断台且存在场景面板时刷新；保留焦点由 patchView 处理 */
+    if (App.route.view === 'diagnose' && currentViewRoot() && currentViewRoot().querySelector('.sec-scn')) patchScenario();
+  }
+  function onSkillLv(el, isChange) {
+    var slot = el.getAttribute('data-skill-lv');
+    var id = App.state.skills[slot];
+    if (!id) return;
+    var raw = el.value === '' ? NaN : Number(el.value);
+    var w = currentViewRoot() || root;
+    var peers = $all('input[data-skill-lv="' + cssEsc(slot) + '"]', w).filter(function (p) { return p !== el; });
+    if (!Number.isFinite(raw)) {
+      if (isChange) {
+        var cur = App.state.skillLevels[id] || 10;
+        el.value = cur;
+        peers.forEach(function (p) { p.value = cur; });
+      }
+      return;
+    }
+    var lv = Math.round(Math.min(M.MAX_SKILL_LEVEL, Math.max(M.MIN_SKILL_LEVEL, raw)));
+    App.state.skillLevels[id] = lv;
+    peers.forEach(function (p) { p.value = lv; });
+    if (isChange && Number(el.value) !== lv) el.value = lv;
+    App.touch();
+  }
+  function onPlanName(el) {
+    var v = String(el.value || '').slice(0, 80);
+    App.state.name = v;
+    M.saveCurrent(App.state);
+    setChrome('buildName', v || '未命名方案');
+  }
+  function onLegendSearch(el) {
+    if (!App.ui) App.ui = {};
+    App.ui.legendQuery = String(el.value || '');
+    patchView('legends', function (r) { views.plan.patch(r, App.state, 'legends'); });
+  }
+  function onSingleCast(el, isChange) {
+    var raw = el.value === '' ? 0 : Number(el.value);
+    var n = Math.max(0, Math.floor(Number.isFinite(raw) ? raw : 0));
+    var sg = App.single;
+    sg.castIndex = n;
+    if (isChange && Number(el.value) !== n) el.value = n;
+    App.ensureSingle(true);
+    if (App.route.view === 'diagnose') {
+      patchView('single', function (r) { views.diagnose.patch(r, App.state, 'single'); });
+    }
+  }
+  function onSkillSelect(el) {
+    var slot = el.getAttribute('data-slot');
+    var val = el.value || '';
+    var state = App.state;
+    if (!slot || !M.SLOT_META.some(function (m) { return m.key === slot; })) return;
+    if (val) {
+      var poolKey = slot === 'basic' ? 'basic' : slot === 'strong' ? 'strong' : 'special';
+      var ok = M.skillPool(state.cls, poolKey).some(function (s) { return s.id === val; });
+      if (!ok) { el.value = state.skills[slot] || ''; return; }
+      state.skills[slot] = val;
+      if (!state.skillLevels[val]) state.skillLevels[val] = 10;
+    } else {
+      state.skills[slot] = '';
+    }
+    App.touch();
+    if (App.route.view === 'plan') {
+      patchView('skills', function (r) { views.plan.patch(r, App.state, 'skills'); });
+    } else if (App.route.view === 'allocate') {
+      patchView('skills', function (r) { views.allocate.patch(r, App.state, 'skills'); });
+      App.ensureMarginals(false);
+    } else if (App.route.view === 'compare') {
+      patchView('state', function (r) { views.compare.patch(r, App.state); });
+    }
+    updateChrome();
+  }
+
+  /* ================= 方案库动作 ================= */
+  function planLibraryPatch() {
+    if (App.route.view !== 'plan') return;
+    patchView('library', function (r) { views.plan.patch(r, App.state, 'library'); });
+  }
+  function safeFileName(name) {
+    return String(name || 'deskrawl-plan').replace(/[\\/:*?"<>|\s]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'deskrawl-plan';
+  }
+  function loadStateIntoApp(next, toastText) {
+    App.state = next;
+    App.single.sig = '';
+    App.single.result = null;
+    App.single.got = undefined;
+    App.opt.applied = false;
+    if (!App.ui) App.ui = {};
+    App.ui.legendQuery = App.ui.legendQuery || '';
+    if (App.ui.tlPick) App.ui.tlPick = null;
+    App.touch();
+    App.flush();
+    renderRoute();
+    if (toastText) DL.toast(toastText, 'ok');
+  }
+
+  var actions = {
+    'goto': function (el) {
+      var hash = el.getAttribute('data-href') || el.getAttribute('href') || '';
+      if (hash) gotoHash(hash);
+      return true;
+    },
+    'goto-scenario': function () {
+      if (!App.ui) App.ui = {};
+      App.ui._scrollScn = true;
+      gotoHash('#/diagnose/overview');
+      return true;
+    },
+    'preset-a': function () {
+      var preset = M.presetA();
+      function apply() {
+        loadStateIntoApp(preset, '已恢复预设：' + preset.name);
+      }
+      if (App.sig(App.state) === App.sig(preset)) { DL.toast('当前方案已经是预设 A', 'info'); return true; }
+      DL.confirm({
+        title: '恢复预设 A',
+        body: '将把当前方案替换为「配置 A · 70 级燃爆法师（视频2）」。当前方案若未保存到方案库，改动会被覆盖（自动保存的当前方案也会更新）。',
+        confirmText: '恢复预设 A', cancelText: '取消'
+      }).then(function (ok) { if (ok) apply(); });
+      return true;
+    },
+    'plan-new': function () {
+      DL.confirm({
+        title: '新建空白方案',
+        body: '将用「空白模板 · ' + ((D.CLASSES[App.state.cls] || {}).name || App.state.cls) + '」替换当前方案。如需保留当前构筑，请先点「保存当前方案到方案库」。',
+        confirmText: '新建空白', cancelText: '取消', danger: true
+      }).then(function (ok) {
+        if (!ok) return;
+        var blank = M.blankTemplate(App.state.cls);
+        loadStateIntoApp(M.normalizeState(blank), '已新建空白方案（' + ((D.CLASSES[blank.cls] || {}).name || blank.cls) + '）');
+      });
+      return true;
+    },
+    'plan-save': function () {
+      var name = String(App.state.name || '').trim();
+      if (!name) {
+        DL.toast('请先在上方填写方案名称，再保存到方案库', 'warn');
+        var inp = root.querySelector('[data-plan-name]');
+        if (inp && inp.focus) inp.focus();
+        return true;
+      }
+      var rec = M.savePlan(App.state);
+      planLibraryPatch();
+      DL.toast('已保存到方案库：' + rec.name, 'ok');
+      DL.announce('方案已保存到方案库');
+      return true;
+    },
+    'plan-overwrite': function (el) {
+      var id = el.getAttribute('data-id');
+      var rec = M.listPlans().filter(function (r) { return r.id === id; })[0];
+      if (!rec) { DL.toast('未找到该方案，可能已被删除', 'warn'); planLibraryPatch(); return true; }
+      DL.confirm({
+        title: '覆盖方案库快照',
+        body: '用当前方案覆盖方案库中的「' + rec.name + '」？原快照内容将不可恢复。',
+        confirmText: '覆盖', cancelText: '取消', danger: true
+      }).then(function (ok) {
+        if (!ok) return;
+        var done = M.overwritePlan(id, App.state);
+        planLibraryPatch();
+        if (done) DL.toast('已覆盖方案「' + rec.name + '」', 'ok'); else DL.toast('覆盖失败：方案不存在', 'bad');
+      });
+      return true;
+    },
+    'plan-load': function (el) {
+      var id = el.getAttribute('data-id');
+      var rec = M.listPlans().filter(function (r) { return r.id === id; })[0];
+      if (!rec) { DL.toast('未找到该方案，可能已被删除', 'warn'); planLibraryPatch(); return true; }
+      DL.confirm({
+        title: '读取方案',
+        body: '读取方案库中的「' + rec.name + '」将替换当前方案（当前自动保存会被覆盖；如需保留请先保存）。',
+        confirmText: '读取并替换', cancelText: '取消'
+      }).then(function (ok) {
+        if (!ok) return;
+        var next;
+        try { next = M.normalizeState(DL.clone(rec.state)); }
+        catch (e) { DL.toast('方案数据异常，无法读取：' + ((e && e.message) || e), 'bad'); return; }
+        if (!App.ui) App.ui = {};
+        App.ui.scrollTo = 'library';
+        loadStateIntoApp(next, '已读取方案「' + rec.name + '」');
+      });
+      return true;
+    },
+    'plan-delete': function (el) {
+      var id = el.getAttribute('data-id');
+      var rec = M.listPlans().filter(function (r) { return r.id === id; })[0];
+      if (!rec) { planLibraryPatch(); return true; }
+      DL.confirm({
+        title: '删除方案库快照',
+        body: '删除方案库中的「' + rec.name + '」？此操作不可恢复（当前方案不受影响）。',
+        confirmText: '删除', cancelText: '取消', danger: true
+      }).then(function (ok) {
+        if (!ok) return;
+        M.deletePlan(id);
+        planLibraryPatch();
+        DL.toast('已删除方案「' + rec.name + '」', 'ok');
+      });
+      return true;
+    },
+    'plan-export': function () {
+      var name = safeFileName(App.state.name) + '.json';
+      var ok = DL.download(name, M.exportPayload(App.state), 'application/json');
+      if (ok) { DL.toast('已导出当前方案：' + name, 'ok'); DL.announce('已导出当前方案 JSON'); }
+      else DL.toast('导出失败：浏览器不支持下载', 'bad');
+      return true;
+    },
+    'plan-export-one': function (el) {
+      var id = el.getAttribute('data-id');
+      var rec = M.listPlans().filter(function (r) { return r.id === id; })[0];
+      if (!rec) { DL.toast('未找到该方案', 'warn'); planLibraryPatch(); return true; }
+      var name = safeFileName(rec.name) + '.json';
+      var ok = DL.download(name, M.exportPayload(rec.state), 'application/json');
+      DL.toast(ok ? '已导出方案 JSON：' + name : '导出失败：浏览器不支持下载', ok ? 'ok' : 'bad');
+      return true;
+    },
+    'plan-import': function () {
+      DL.pickFile().then(function (file) {
+        if (!file) return;
+        var res = M.importPayload(file.text);
+        if (!res.ok) { DL.toast('导入失败：' + res.error, 'bad'); DL.announce('导入失败：' + res.error); return; }
+        loadStateIntoApp(res.state, '已导入方案：' + (res.state.name || file.name));
+        DL.announce('方案已导入');
+      }).catch(function (err) {
+        DL.toast('导入失败：' + ((err && err.message) || err), 'bad');
+      });
+      return true;
+    },
+    'legend-clear': function () {
+      if (!App.state.legendaries.length) { DL.toast('当前没有已选传奇', 'info'); return true; }
+      var n = App.state.legendaries.length;
+      App.state.legendaries = [];
+      App.touch();
+      patchView('legends', function (r) { views.plan.patch(r, App.state, 'legends'); });
+      DL.toast('已清空 ' + n + ' 件已选传奇', 'ok');
+      return true;
+    },
+    'legend-search-clear': function () {
+      if (!App.ui) App.ui = {};
+      App.ui.legendQuery = '';
+      patchView('legends', function (r) { views.plan.patch(r, App.state, 'legends'); });
+      var inp = root.querySelector('[data-legend-search]');
+      if (inp && inp.focus) { try { inp.focus({ preventScroll: true }); } catch (e) { inp.focus(); } }
+      return true;
+    },
+    'leg-toggle': function (el) {
+      var id = el.getAttribute('data-id');
+      var on = App.state.legendaries.indexOf(id) >= 0;
+      M.toggleLegendary(App.state, id, !on);
+      App.touch();
+      updateChrome();
+      if (App.route.view === 'plan') {
+        patchView('legends', function (r) { views.plan.patch(r, App.state, 'legends'); });
+      } else if (App.route.view === 'compare') {
+        patchView('state', function (r) { views.compare.patch(r, App.state); });
+      }
+      return true;
+    },
+    'tal-add': function (el) {
+      var id = el.getAttribute('data-id');
+      var res = M.talentAdd(App.state, id);
+      if (!res.ok) {
+        if (res.switchFrom) {
+          var res2 = M.talentSwitch(App.state, id);
+          if (!res2.ok) { DL.toast('无法切换专精：' + (res2.reason || '未知原因'), 'warn'); return true; }
+        } else {
+          DL.toast('无法加点：' + (res.reason || '未知原因'), 'warn');
+          return true;
+        }
+      }
+      App.touch();
+      var w = currentViewRoot();
+      if (App.route.view === 'plan' && w) {
+        patchView('talents', function (r) { views.plan.patch(r, App.state, 'talents'); });
+      } else if (App.route.view === 'allocate' && w) {
+        patchView('talents', function (r) {
+          views.allocate.refreshTree(r, App.state);
+          views.allocate.patch(r, App.state, 'state');
+        });
+        App.ensureMarginals(false);
+      } else if (App.route.view === 'compare' && w) {
+        patchView('state', function (r) { views.compare.patch(r, App.state); });
+      }
+      updateChrome();
+      return true;
+    },
+    'tal-remove': function (el) {
+      var id = el.getAttribute('data-id');
+      var res = M.talentRemove(App.state, id);
+      if (!res.ok) { DL.toast('无法移除：' + (res.reason || '未知原因'), 'warn'); return true; }
+      App.touch();
+      var w = currentViewRoot();
+      if (App.route.view === 'plan' && w) {
+        patchView('talents', function (r) { views.plan.patch(r, App.state, 'talents'); });
+      } else if (App.route.view === 'allocate' && w) {
+        patchView('talents', function (r) {
+          views.allocate.refreshTree(r, App.state);
+          views.allocate.patch(r, App.state, 'state');
+        });
+        App.ensureMarginals(false);
+      } else if (App.route.view === 'compare' && w) {
+        patchView('state', function (r) { views.compare.patch(r, App.state); });
+      }
+      updateChrome();
+      return true;
+    },
+    'tal-clear': function () {
+      if (!Object.keys(App.state.talents || {}).length) { DL.toast('当前没有已点天赋', 'info'); return true; }
+      var pts = M.talentPoints(App.state);
+      DL.confirm({
+        title: '清空天赋',
+        body: '将移除当前已点的 ' + pts + ' 点天赋，配点归零（可通过方案库快照回退）。',
+        confirmText: '清空 ' + pts + ' 点', cancelText: '取消', danger: true
+      }).then(function (ok) {
+        if (!ok) return;
+        M.talentClear(App.state);
+        App.touch();
+        var w = currentViewRoot();
+        if (App.route.view === 'plan' && w) patchView('talents', function (r) { views.plan.patch(r, App.state, 'talents'); });
+        else if (App.route.view === 'allocate' && w) {
+          patchView('talents', function (r) { views.allocate.refreshTree(r, App.state); views.allocate.patch(r, App.state, 'state'); });
+          App.ensureMarginals(false);
+        }
+        updateChrome();
+        DL.toast('已清空天赋', 'ok');
+      });
+      return true;
+    },
+    'scn-enemy': function (el) {
+      var id = el.getAttribute('data-id');
+      var e = D.ENEMIES.filter(function (x) { return x.id === id; })[0];
+      if (!e) return true;
+      M.setScenarioValue(App.state, 'enemyHp', e.hp);
+      App.touch();
+      patchScenario();
+      DL.announce('敌人 HP 已设为 ' + e.name);
+      return true;
+    },
+    'scn-reset': function () {
+      App.state.scenario = M.defaultScenario();
+      App.touch();
+      patchScenario();
+      DL.toast('已恢复默认场景', 'ok');
+      return true;
+    },
+    'single-crit': function (el) {
+      App.single.critHit = el.getAttribute('data-v') === '1' ? 1 : 0;
+      App.ensureSingle(true);
+      patchView('single', function (r) { views.diagnose.patch(r, App.state, 'single'); });
+      return true;
+    },
+    'single-trigger': function (el) {
+      var id = el.getAttribute('data-id');
+      if (!id) return true;
+      App.single.triggers = App.single.triggers || {};
+      App.single.triggers[id] = App.single.triggers[id] ? 0 : 1;
+      App.ensureSingle(true);
+      patchView('single', function (r) { views.diagnose.patch(r, App.state, 'single'); });
+      return true;
+    },
+    'single-states-reset': function () {
+      App.single.states = App.defaultSingleStates(App.state);
+      App.ensureSingle(true);
+      patchView('single', function (r) { views.diagnose.patch(r, App.state, 'single'); });
+      DL.toast('已按当前场景重置单发假设状态', 'ok');
+      return true;
+    }
+  };
+
+  /* ================= 事件委托 ================= */
+  function onClick(e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var scrollEl = t.closest('[data-scroll]');
+    if (scrollEl) {
+      e.preventDefault();
+      var sid = scrollEl.getAttribute('data-scroll');
+      var sec = sid ? document.getElementById(sid) : null;
+      if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    var el = t.closest('[data-action]');
+    if (!el) return;
+    if (el.disabled || el.getAttribute('aria-disabled') === 'true') return;
+    var action = el.getAttribute('data-action');
+    var view = views[App.route.view];
+    var handler = (view && view.actions && typeof view.actions[action] === 'function') ? view.actions[action] :
+      (typeof actions[action] === 'function' ? actions[action] : null);
+    if (!handler) {
+      if (window.console && console.warn) console.warn('[app] 未处理的 data-action：' + action);
+      return;
+    }
+    if (el.tagName === 'A') e.preventDefault();
+    var act = document.activeElement;
+    var fk = (act && act.getAttribute && act.getAttribute('data-fk')) || el.getAttribute('data-fk') || '';
+    try {
+      var ret = handler(el, App.state);
+      if (ret && typeof ret.then === 'function') ret.catch(function (err) { console.error('[app] action failed: ' + action, err); DL.toast('操作失败：' + ((err && err.message) || err), 'bad'); });
+    } catch (err) {
+      if (window.console && console.error) console.error('[app] action failed: ' + action, err);
+      DL.toast('操作失败：' + ((err && err.message) || err), 'bad');
+    }
+    if (fk) restoreFocus(fk);
+  }
+
+  function onChange(e) {
+    var el = e.target;
+    if (!el || !el.getAttribute) return;
+    if (el.matches('[data-gear]')) { onGear(el, true); return; }
+    if (el.matches('select[data-scn]') || el.matches('input[data-scn]')) { onScn(el, true); return; }
+    if (el.matches('input[data-skill-lv]')) { onSkillLv(el, true); return; }
+    if (el.matches('[data-plan-cls]')) { onClassChange(el); return; }
+    if (el.matches('select[data-select="skill"]')) { onSkillSelect(el); return; }
+    if (el.hasAttribute('data-plan-name')) { onPlanName(el); return; }
+    if (el.hasAttribute('data-legend-search')) { return; }
+    if (el.matches('select[data-single-skill]')) { onSingleSkill(el); return; }
+    if (el.matches('input[data-single-cast]')) { onSingleCast(el, true); return; }
+    if (el.matches('input[data-single-state]')) { onSingleState(el); return; }
+    if (el.matches('[data-cmp]')) {
+      var fn = views.compare && views.compare.onCmp;
+      if (fn) {
+        var fk = el.getAttribute('data-fk') || '';
+        try { fn(el); } catch (err) { console.error('[app] compare change failed', err); DL.toast('操作失败：' + ((err && err.message) || err), 'bad'); }
+        if (fk) restoreFocus(fk);
+      }
+      return;
+    }
+  }
+  function onInput(e) {
+    var el = e.target;
+    if (!el || !el.getAttribute) return;
+    if (el.matches('[data-gear]')) { onGear(el, false); return; }
+    if (el.matches('input[data-scn]')) { if (el.type !== 'checkbox') onScn(el, false); return; }
+    if (el.matches('input[data-skill-lv]')) { onSkillLv(el, false); return; }
+    if (el.hasAttribute('data-plan-name')) { onPlanName(el); return; }
+    if (el.hasAttribute('data-legend-search')) { onLegendSearch(el); return; }
+    if (el.matches('input[data-single-cast]')) { onSingleCast(el, false); return; }
+  }
+  function onClassChange(el) {
+    var cls = el.value;
+    if (!M.CLASS_KEYS || M.CLASS_KEYS.indexOf(cls) < 0) { el.value = App.state.cls; return; }
+    if (cls === App.state.cls) return;
+    var cname = (D.CLASSES[cls] || {}).name || cls;
+    DL.confirm({
+      title: '切换职业',
+      body: '切换到「' + cname + '」会重置天赋、传奇、技能槽与主属性（面板其余数值保留，并按新职业重建冷却/资源约束）。当前方案已自动保存；如需保留请先到方案库保存。',
+      confirmText: '切换到 ' + cname, cancelText: '取消'
+    }).then(function (ok) {
+      if (!ok) { el.value = App.state.cls; return; }
+      M.switchClass(App.state, cls);
+      App.single.sig = '';
+      App.single.skillId = '';
+      App.single.triggers = {};
+      App.single.castIndex = 0;
+      App.single.states = {};
+      if (App.ui) { App.ui.legendQuery = ''; App.ui.tlPick = null; }
+      App.touch();
+      App.flush();
+      renderRoute();
+      DL.toast('已切换到「' + cname + '」', 'ok');
+      DL.announce('已切换职业为 ' + cname);
+    });
+  }
+  function onSingleSkill(el) {
+    var id = el.value;
+    if (!id) return;
+    App.single.skillId = id;
+    App.single.triggers = {};
+    App.single.castIndex = 0;
+    App.ensureSingle(true);
+    if (App.route.view === 'diagnose') patchView('single', function (r) { views.diagnose.patch(r, App.state, 'single'); });
+  }
+  function onSingleState(el) {
+    var k = el.getAttribute('data-single-state');
+    if (!k) return;
+    App.single.states = App.single.states || {};
+    App.single.states[k] = el.checked ? 1 : 0;
+    App.ensureSingle(true);
+    if (App.route.view === 'diagnose') patchView('single', function (r) { views.diagnose.patch(r, App.state, 'single'); });
+  }
+
+  /* ================= 启动 ================= */
+  function bind() {
+    root.addEventListener('click', onClick);
+    document.addEventListener('change', onChange);
+    document.addEventListener('input', onInput);
+  }
+  function boot() {
+    try {
+      App.boot();
+    } catch (e) {
+      if (window.console && console.error) console.error('[app] boot failed', e);
+      if (root) root.innerHTML = '<div class="view boot-fail"><div class="glass">' + ui.errorBox('应用启动失败：' + ((e && e.message) || e)) + '</div></div>';
+      return;
+    }
+    App.onChrome = updateChrome;
+    App.afterCompute = afterCompute;
+    App.onMarginalsProgress = onMargProgress;
+    App.onOptimizeProgress = onOptProgress;
+    bind();
+    renderRoute();
+    /* 首次计算：同步 flush，避免首屏空等；App.touch 同时落盘当前方案 */
+    App.touch();
+    App.flush();
+    updateChrome();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})();

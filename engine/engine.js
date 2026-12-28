@@ -1855,11 +1855,13 @@ window.Engine = (function () {
       }
       st.dots = st.dots.filter(d => d.until > st.t || (!d.done && d.thorns));
 
-      // 冷却
-      for (const k in st.cd) st.cd[k] = Math.max(0, st.cd[k] - dt);
-      st.strongCd = Math.max(0, st.strongCd - dt);
-      st.castLock = Math.max(0, st.castLock - dt);
-      st.gcd = Math.max(0, st.gcd - dt);
+      // 冷却（近零归零：0.5−10×0.05=1.7e−17>0 会让闸门多等一帧 → 强击 0.55s 而非 0.5s；
+      // 逆向 bhl 判 >0，1e−9 内视同 0，见 REPORT-axis2 R1）
+      const decay = (x) => { const v = x - dt; return v <= 1e-9 ? 0 : v; };
+      for (const k in st.cd) st.cd[k] = Math.max(0, decay(st.cd[k]));
+      st.strongCd = Math.max(0, decay(st.strongCd));
+      st.castLock = Math.max(0, decay(st.castLock));
+      st.gcd = Math.max(0, decay(st.gcd));
 
       // 特殊技能：指令级槽序 3→2→1→0（rev-gate §2.1 / 0x4D7CF0：特殊2 先于特殊1；一帧最多施放一个，
       // 施放后 GCD>0 自然挡住后续槽）
@@ -1949,7 +1951,10 @@ window.Engine = (function () {
         st.targetHp = st.targetMax;
         // 击杀：回蓝（击杀恢复法力 Stat35，面板「击杀恢复法力」）
         st.kills = (st.kills || 0) + 1;
-        if (agg.manaOnKill) st.mana = Math.min(agg.manaMax, st.mana + agg.manaOnKill);
+        if (agg.manaOnKill) {
+          st.mana = Math.min(agg.manaMax, st.mana + agg.manaOnKill);
+          st.gained = (st.gained || 0) + agg.manaOnKill; // 击杀回蓝计入 manaGained（与 regen / 普攻回蓝同账）
+        }
       }
     }
 
@@ -1987,7 +1992,7 @@ window.Engine = (function () {
       events: st.events,
       // 状态变化轴（2026-12-29）：cast（slot/id/targets）· buff（src/until/mods）· buffEnd（src）
       stateTimeline: lite ? [] : st.stateTimeline,
-      // 实际 buff 覆盖率（按 buff 源：生效时长 / 总时长；跨源叠加取并集时长，故可能 >1 请按源看）
+      // 实际 buff 生效占比（按 buff 源：Σ该源生效段时长 / 总时长 = 平均同时生效实例数；可 >1 表示平均叠加层数）
       buffUptime: (() => {
         const o = {};
         for (const sp of st.buffSpans) {

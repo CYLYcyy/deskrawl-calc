@@ -35,7 +35,7 @@ Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）的伤害实验室：回答"�
 │   ├── store.js               配置存档：schema 校验 / 导入导出 / 分享链接
 │   └── bridge.mjs             桌面端 JSON-RPC 薄桥（禁止写计算）
 ├── web/                       浏览器前端源码
-│   ├── index.html / app.js
+│   ├── index.html / styles.css / src/{core,model,calc,ui,views,app,rune-labels}.js
 ├── knowledge/                 生成物，禁止手改（由 truth + engine 生成）
 │   ├── 01-…11-*.md / kb.json / kb-data.js
 ├── tools/                     全部生成 / 校验 / 视觉门禁脚本

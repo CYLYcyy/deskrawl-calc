@@ -88,7 +88,12 @@ for (const level of [1, 6]) {
 if (bad.length) fail("符文效果展示不完整（" + bad.length + " 处）：\n  " + bad.slice(0, 20).join("\n  "));
 
 // ── 3) 每个属性键都要有中文标签 ────────────────────────────────────────────
-const web = read("web/app.js");
+// 新 web 架构（Web 2.0）：标签唯一映射表在 web/src/rune-labels.js；同时扫 web/src 其余源码，
+// 兼容旧版把标签内联在 app.js 的写法。不再依赖已移除的 web/app.js。
+const web = fs.readdirSync(path.join(ROOT, "web", "src"))
+  .filter((f) => f.endsWith(".js"))
+  .map((f) => read("web/src/" + f))
+  .join("\n");
 const desk = read("desktop/DeskrawlLab.App/Views/RunesView.xaml.cs");
 const missingLabel = [];
 const seen = new Set();
@@ -97,7 +102,7 @@ for (const k of seen) {
   const bare = k.indexOf("vs.") === 0 ? k.slice(3) : k;
   const inWeb = web.indexOf("'" + k + "'") >= 0 || web.indexOf('"' + k + '"') >= 0 || web.indexOf(bare + ":") >= 0 || web.indexOf(bare + "'") >= 0;
   const inDesk = desk.indexOf('["' + k + '"]') >= 0 || desk.indexOf('"' + k + '"') >= 0;
-  if (!inWeb) missingLabel.push("web/app.js 缺 " + k);
+  if (!inWeb) missingLabel.push("web/src 缺 " + k);
   if (!inDesk) missingLabel.push("RunesView.xaml.cs 缺 " + k);
 }
 if (missingLabel.length) fail("属性键没有中文标签，界面会把机器键甩给用户：\n  " + missingLabel.join("\n  "));
