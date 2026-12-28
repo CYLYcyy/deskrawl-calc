@@ -27,6 +27,10 @@
 - 排版口径偏离（2026-12-29 视觉门禁重挂时发现，未改 UI）：02-AI「门禁 V2」写「字号只取 11/13/14/26/27px 五档」，新 web CSS 实际还有 10/15/16/18/20/21/22/24px（如 `22px×5`、`24px×3`、`16px×4`、`20px×2`、`18px×2`、`15px×1`、`10px×1`）；小字面积按旧口径（视口占比 ≤65%）实测 77–218%（新 UI 是高密度表格）。门禁只保留了「最小字号 >=10px」，五档/小字面积是否收紧待裁。
 - 机制未决：SizeRadius（Re/Rp）未测；视频2 距离 d（新星 0 次 vs 烈焰雷电 25 次 → 窗口 d∈(1.1(4.5+Re), 1.1(8+Re)] m）；视频2 静电来源（配置 A 无静电充能/等离子传导）；视频2 82–130M 段合计来源未定（§9.2(f)）；灼烧跳字残差 r 0.83–1.21（已改进未闭合）。
 
+## 1.5 视觉门禁复跑异常（2026-12-29 06:59，环境性，非代码回归）
+
+Round 2 收尾时重跑 `node tools/flow.mjs visual`：**web 9 张（六域 hash 路由）pixel/layout 全过**；**WPF 6 页 `wpf-p0..p5.png` 全为 4512 B 全透明**（`colors=1 / mean=0`）。证据指向桌面会话状态而非代码：同一 exe（`desktop/DeskrawlLab.App/bin/Release/net8.0-windows/DeskrawlLab.exe`，6:29:57 构建）在 06:29–06:38 曾产出 300–445 KB 正常截图、`flow visual` 91/91 通过（commit `cd3af44`）；现在最小 `RenderTargetBitmap` 测试（`.audit/rtbtest`）也稳定返回 `alpha=0`（连续 5 次）。已排除：进程残留、显示器空闲超时（AC 下 `VIDEOIDLE=0`）、会话锁定（`cua.getCapabilities().sessionLocked=false`）；`SetThreadExecutionState(ES_DISPLAY_REQUIRED)` 唤醒无效。环境恢复（或用户结束当前前台状态）后请**先跑一次 `node tools/flow.mjs visual` 复核 91/91** 再引用视觉回归结论。
+
 ## 2. 下一步
 
 1. 用实测法力曲线继续校准击杀回蓝链（护肩触发频率 / 击杀计数时机 / 护腿 HoT 覆盖；`.audit/team/REPORT-axis2.md` §6）。
