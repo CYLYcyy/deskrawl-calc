@@ -194,7 +194,10 @@ async function webChecks(page, label, route) {
   const wantClass = 'view-' + (route || '').split('/')[0];
   assert(label + ' 视图根匹配路由', d.view.split(/\s+/).includes(wantClass), 'view=[' + d.view + '] want=' + wantClass);
   assert(label + ' 主数字/大标题存在（>=26px 文本 1–12 处）', d.big >= 1 && d.big <= 12, 'count=' + d.big + ' ' + d.bigList.join(' | '));
-  assert(label + ' 最小字号 >=10px', d.minFs >= 10, 'min=' + d.minFs + ' tiers=' + Object.keys(d.tiers).join(','));
+  // 2026-12-29：02-AI 门禁 V2「字号只取 11/13/14/26/27px 五档」硬化（web 侧全量收口；WPF 只用样式 key/不在此探针范围）。
+  const FIVE_TIERS = ['11', '13', '14', '26', '27'];
+  const tierKeys = Object.keys(d.tiers);
+  assert(label + ' 字号只取五档 11/13/14/26/27', tierKeys.every(k => FIVE_TIERS.includes(k)) && d.minFs >= 11, 'min=' + d.minFs + ' tiers=' + tierKeys.join(','));
   assert(label + ' 主色 token = #D6E7B4', d.primary.toUpperCase() === '#D6E7B4', d.primary);
 }
 

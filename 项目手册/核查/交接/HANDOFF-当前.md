@@ -20,6 +20,7 @@
 - **配置 A 全量重跑**（`.audit/team/axis_sim2.mjs`，13 项天赋 + 护肩 + 护腿 + 药水 + `manaOnKill:37`）：闪电风暴 119 / 烈焰雷电 25 / 烈焰光环 7 / 冰霜新星 0——**四项次数与实测全等**；killProcs 36 / directHits 382 / hotUptime 0.973 / manaSpent 3778 / manaGained 3635 / avgMana 0.219 / dps 39.3M。**时序未逐位吻合**（首普攻 19.95 vs 30.86；前段蓝量早吃紧；70–77 s 空档）。
 - **文档**：01 §3.5.4 补「击杀效果触发链」段、§7 传奇件数订正 **79**（实际条目）；02 两版 G16 / §15.10 补链与字段；台账 §9.2(h) ⑤ 引擎复核、§7 第 9 条、§9.2(g)(h) 状态；`truth/claims.json` S33 改为已建模、G07 78→79；`tools/coverage.mjs` FX_KEYS 加 `killEffectHot`。
 - 验证：`flow build` 8/8 · `flow verify` 25/25（提交前）。
+- **五档字号收口**（2026-12-29）：web `styles.css` 22 处非五档字号并入 11/13/14/26/27；`tools/visual/gate.mjs` web 探针加「字号只取五档」断言；`check-web` 9/9 路由通过。
 
 ## 1. 关键未决（P0）
 
@@ -35,7 +36,7 @@ Round 2 收尾时重跑 `node tools/flow.mjs visual`：**web 9 张（六域 hash
 
 1. 用实测法力曲线继续校准击杀回蓝链（护肩触发频率 / 击杀计数时机 / 护腿 HoT 覆盖；`.audit/team/REPORT-axis2.md` §6）。
 2. 补测清单见台账 §7（SizeRadius、距离 d、静电来源、82–130M 段合计、灼烧残差等）。
-3. 若要把 02-AI 门禁 V2 的「五档字号」当硬约束：需 web 收掉 10/15/16/18/20/21/22/24px 那批字号后，再在 gate 里加断言。
+3. ~~五档字号门禁~~ **已收口（2026-12-29）**：web `styles.css` 非五档字号（10/15/16/18/20/21/22/24px 共 22 处）已归并到 11/13/14/26/27；compare 台 `.cmp-editor-head h2` 补 14px；`tools/visual/gate.mjs` web 探针新增「字号只取五档 11/13/14/26/27」断言（9 条路由全过）。
 
 ## 3. 验证基线
 
