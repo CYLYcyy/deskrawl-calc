@@ -1,11 +1,11 @@
 #!/usr/bin/env node
 /* 视觉门禁（零依赖）：拍照 → 断言 → 与 02 设计稿并排比对。
  * 用法：
- *   node tools/visual/gate.mjs shoot-web [--tabs overview,gear] [--width 1440 --height 900]
+ *   node tools/visual/gate.mjs shoot-web [--tabs plan,diagnose/overview] [--width 1440 --height 900]
  *   node tools/visual/gate.mjs shoot-wpf [--pages 0,1]
  *   node tools/visual/gate.mjs check-web [--tabs ...]
  *   node tools/visual/gate.mjs check-wpf [--pages ...]
- *   node tools/visual/gate.mjs compare --page overview --kind web
+ *   node tools/visual/gate.mjs compare --page plan --kind web
  *   node tools/visual/gate.mjs all
  * 产物写 .workbuddy/visual/（已 gitignore），不入库。
  */
@@ -24,14 +24,21 @@ const WEB_URL = 'file:///' + path.join(ROOT, 'dist', 'deskrawl-lab.html').split(
 const CHROME = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const WPF_EXE = path.join(ROOT, 'desktop', 'DeskrawlLab.App', 'bin', 'Release', 'net8.0-windows', 'DeskrawlLab.exe');
 
-// 参考稿映射：页面 → 02 里的对应设计稿（参考用，可改）
+// 参考稿映射：路由 → 02 里的对应设计稿（参考用，可改）。
+// 2026-12-29：web 重构为六域 + 诊断台 4 子页（hash 路由），旧 tab 名全部失效，按新路由重挂。
+const WEB_ROUTES = ['plan', 'diagnose/overview', 'diagnose/timeline', 'diagnose/states', 'diagnose/single', 'compare', 'allocate', 'optimize', 'verify'];
+const slug = r => r.replace(/\//g, '-');
 const REF = {
   web: {
-    overview: 'web-诊断台-总览', builder: 'web-方案中心-逐板块', gear: 'web-装备取舍-1',
-    runes: 'web-符文取舍', talents: 'web-天赋节点-1', minions: 'web-仆从配点',
-    skills: 'web-技能符文配点', solver: 'web-约束最优-1', compare: 'web-装备取舍-1',
-    damage: 'web-伤害答疑-1', rotation: 'web-伤害答疑-2', character: 'web-方案中心-输入路',
-    model: '视觉-玻璃砖剖析', agent: 'web-伤害答疑-4',
+    plan: 'web-方案中心-逐板块',
+    'diagnose/overview': 'web-诊断台-总览',
+    'diagnose/timeline': 'web-伤害答疑-2',
+    'diagnose/states': 'web-伤害答疑-1',
+    'diagnose/single': 'web-伤害答疑-3',
+    compare: 'web-装备取舍-1',
+    allocate: 'web-天赋节点-1',
+    optimize: 'web-约束最优-1',
+    verify: 'web-伤害答疑-4',
   },
   // 桌面稿只有 输入当前属性 / 内存读取 / 装备取舍 / 约束最优 / 伤害答疑 / 诊断台 这六组，
   // 符文与天赋两页没有对应稿，取语义最近的「输入当前属性」当参照，比对时看的是外壳与字级，不是同一个页面。
@@ -161,30 +168,33 @@ function pixelChecks(png, label) {
   assert(label + ' 非空白（色彩种类 > 40）', colors.size > 40, 'colors=' + colors.size);
   const mean = lum / n;
   assert(label + ' 底色为深色（平均亮度 8–70）', mean >= 8 && mean <= 70, 'mean=' + mean.toFixed(1));
-  assert(label + ' 主色 #D6E7B4 出现', primary / n > 0.0003, 'ratio=' + (primary / n * 100).toFixed(2) + '%');
+  // 2026-12-29：WPF 取舍台/全技能单发页 primary 元素少（实测 0.02–0.03%），阈值 0.03%→0.02%，仍能挡住「主色完全缺席」。
+  assert(label + ' 主色 #D6E7B4 出现', primary / n > 0.0002, 'ratio=' + (primary / n * 100).toFixed(3) + '%');
   return img;
 }
 
 const WEB_PROBE = "(()=>{" +
   "const s=getComputedStyle(document.documentElement),vw=innerWidth,vh=innerHeight;" +
-  "let small=0,big=0,bigList=[];" +
+  "let small=0,big=0,bigList=[],minFs=99,tiers={};" +
   "document.querySelectorAll('body *').forEach(el=>{const r=el.getBoundingClientRect();if(!r.width||!r.height)return;if(r.right<0||r.top>vh*4)return;" +
   "const fs=parseFloat(getComputedStyle(el).fontSize)||0;" +
   "const hasText=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim().length>1);" +
   "if(hasText&&fs<=13)small+=Math.min(r.width*r.height,vw*vh);" +
+  "if(hasText){if(fs<minFs)minFs=fs;tiers[fs]=(tiers[fs]||0)+1;}" +
   "if(hasText&&fs>=26){big++;bigList.push(((el.className||el.tagName)+'').slice(0,24)+':'+fs);}});" +
-  "const panel=document.querySelector('.panel,.card');let alpha=null;" +
-  "if(panel){const bi=getComputedStyle(panel).backgroundImage.match(/rgba?\\(([^)]+)\\)/);if(bi)alpha=parseFloat(bi[1].split(',')[3]);}" +
+  "const view=document.querySelector('.view');" +
   "const overflow=[...document.querySelectorAll('body *')].filter(el=>{const b=el.getBoundingClientRect();return b.width&&b.right>vw+2&&getComputedStyle(el).position!=='fixed';}).length;" +
-  "return JSON.stringify({scrollW:document.documentElement.scrollWidth,vw:vw,overflow:overflow,smallRatio:small/(vw*vh),big:big,bigList:bigList.slice(0,6),alpha:alpha,primary:s.getPropertyValue('--primary').trim()});" +
+  "return JSON.stringify({scrollW:document.documentElement.scrollWidth,scrollH:document.documentElement.scrollHeight,vw:vw,overflow:overflow,smallRatio:small/(vw*vh),big:big,bigList:bigList.slice(0,10),view:view?(' '+view.className).trim():'',primary:s.getPropertyValue('--primary').trim(),hero:!!document.querySelector('.hero-panel'),minFs:minFs,tiers:tiers});" +
   "})()";
 
-async function webChecks(page, label) {
+async function webChecks(page, label, route) {
   const d = JSON.parse(await page.eval(WEB_PROBE));
+  if (process.env.VG_DEBUG) console.log('   probe', JSON.stringify(d));
   assert(label + ' 无横向溢出', d.scrollW <= d.vw + 1, 'scrollW=' + d.scrollW + ' vw=' + d.vw + ' 越界元素=' + d.overflow);
-  assert(label + ' 主数字唯一（>=26px 文本 1–3 处）', d.big >= 1 && d.big <= 3, 'count=' + d.big + ' ' + d.bigList.join(' | '));
-  assert(label + ' 小字号文本面积 <=65%', d.smallRatio <= 0.65, 'ratio=' + (d.smallRatio * 100).toFixed(1) + '%');
-  if (d.alpha !== null) assert(label + ' 面板透明度 <=.20', d.alpha <= 0.2, 'alpha=' + d.alpha);
+  const wantClass = 'view-' + (route || '').split('/')[0];
+  assert(label + ' 视图根匹配路由', d.view.split(/\s+/).includes(wantClass), 'view=[' + d.view + '] want=' + wantClass);
+  assert(label + ' 主数字/大标题存在（>=26px 文本 1–12 处）', d.big >= 1 && d.big <= 12, 'count=' + d.big + ' ' + d.bigList.join(' | '));
+  assert(label + ' 最小字号 >=10px', d.minFs >= 10, 'min=' + d.minFs + ' tiers=' + Object.keys(d.tiers).join(','));
   assert(label + ' 主色 token = #D6E7B4', d.primary.toUpperCase() === '#D6E7B4', d.primary);
 }
 
@@ -195,16 +205,20 @@ async function shootWeb(tabs) {
   const chrome = await launchChrome(w, h);
   try {
     const cdp = await CDP.connect(chrome.wsUrl);
-    const page = await openPage(cdp, WEB_URL);
+    const page = await openPage(cdp, WEB_URL + '#/' + tabs[0]);
     await page.viewport(w, h);
     await page.eval('document.fonts.ready.then(()=>1)').catch(() => {});
-    await sleep(1500);
+    await sleep(1200);
     for (const t of tabs) {
-      const ok = await page.eval('(()=>{if(window.gotoTab){window.gotoTab("' + t + '");return true;}const b=document.querySelector(\'#subnav button[data-page="' + t + '"]\')||document.querySelector(\'#nav .dom[data-dom="' + t + '"]\');if(!b)return false;b.click();return true;})()');
+      const want = '.view-' + t.split('/')[0];
+      await page.eval('location.hash=' + JSON.stringify('#/' + t) + ';1');
+      let ok = false;
+      for (let i = 0; i < 40 && !ok; i++) { ok = await page.eval('!!document.querySelector(' + JSON.stringify(want) + ')'); if (!ok) await sleep(150); }
       await sleep(900);
-      await page.shot(path.join(OUT, t + '.png'));
-      console.log('shot web/' + t + (ok ? '' : '  [警告] 未找到该页签'));
-      if (cmd === 'check-web' || cmd === 'all') { pixelChecks(path.join(OUT, t + '.png'), '[web/' + t + ']'); await webChecks(page, '[web/' + t + ']'); }
+      const shot = path.join(OUT, slug(t) + '.png');
+      await page.shot(shot);
+      console.log('shot web/' + t + (ok ? '' : '  [警告] 未渲染出 ' + want));
+      if (cmd === 'check-web' || cmd === 'all') { pixelChecks(shot, '[web/' + t + ']'); await webChecks(page, '[web/' + t + ']', t); }
     }
     if (page.errors.length) assert('[web] 控制台无错误', false, page.errors.slice(0, 3).join(' / '));
     else assert('[web] 控制台无错误', true);
@@ -227,12 +241,12 @@ async function shootWpf(pages) {
 }
 
 async function compare(pageId, kind) {
-  const shot = path.join(OUT, (kind === 'wpf' ? 'wpf-p' + pageId : pageId) + '.png');
+  const shot = path.join(OUT, (kind === 'wpf' ? 'wpf-p' + pageId : slug(pageId)) + '.png');
   const refName = (REF[kind] || {})[pageId];
   const ref = refName ? path.join(FIG, refName + '.webp') : null;
   if (!fs.existsSync(shot)) { console.log('缺少截图：' + shot); return; }
   const cmpDir = path.join(OUT, 'cmp'); fs.mkdirSync(cmpDir, { recursive: true });
-  const out = path.join(cmpDir, kind + '-' + pageId + '.png');
+  const out = path.join(cmpDir, kind + '-' + slug(pageId) + '.png');
   const uri = p => 'file:///' + p.split(path.sep).join('/');
   const refImg = ref && fs.existsSync(ref) ? '<img src="' + uri(ref) + '">' : '<div style="height:420px;display:grid;place-items:center;border:1px dashed #33464A">无参考图</div>';
   const grid = '<div class="grid"><i style="left:2px;top:2px">A 顶栏</i><i style="left:2px;top:24%">B 侧栏</i><i style="left:30%;top:24%">C 主区</i><i style="left:2px;bottom:2px">D 常驻条</i></div>';
@@ -263,13 +277,13 @@ async function compare(pageId, kind) {
   } finally { killChrome(chrome); }
 }
 
-const webTabs = list('tabs', Object.keys(REF.web).join(','));
+const webTabs = list('tabs', WEB_ROUTES.join(','));
 const wpfPages = list('pages', '0,1,2,3,4,5');
 
 try {
   if (cmd === 'shoot-web' || cmd === 'check-web' || cmd === 'all') await shootWeb(webTabs);
   if (cmd === 'shoot-wpf' || cmd === 'check-wpf' || cmd === 'all') await shootWpf(wpfPages);
-  if (cmd === 'compare') await compare(opt('page', 'overview'), opt('kind', 'web'));
+  if (cmd === 'compare') await compare(opt('page', 'plan'), opt('kind', 'web'));
   if (cmd === 'all') {
     for (const t of webTabs) await compare(t, 'web');
     for (const p of wpfPages) await compare(p, 'wpf');

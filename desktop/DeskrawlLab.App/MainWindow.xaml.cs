@@ -61,10 +61,16 @@ public partial class MainWindow : Window
         var shot = ArgValue("--shot=");
         if (shot != null)
         {
-            await Task.Delay(700);
-            try { CaptureTo(shot); }
-            catch (Exception ex) { Console.Error.WriteLine(ex); }
-            finally { Close(); }
+            // 2026-12-29：首跑（尤其刚构建完）时窗口第一帧可能还没出像素，RenderTargetBitmap 会得到
+            // 一张全透明图（尺寸正常、日志正常）。改为重试到出像素为止（最多约 15 秒）。
+            var ok = false;
+            for (var attempt = 0; attempt < 30 && !ok; attempt++)
+            {
+                await Task.Delay(attempt == 0 ? 700 : 250);
+                try { ok = CaptureTo(shot); }
+                catch (Exception ex) { Console.Error.WriteLine(ex); }
+            }
+            Close();
         }
     }
 
@@ -192,7 +198,7 @@ public partial class MainWindow : Window
         await TryStartAsync();
     }
 
-    private void CaptureTo(string path)
+    private bool CaptureTo(string path)
     {
         // 先强制走一遍布局：窗口刚 Loaded 时 ActualWidth 可能还是 0，直接量会截出一张 1x1 的图。
         UpdateLayout();
@@ -204,17 +210,41 @@ public partial class MainWindow : Window
         try
         {
             System.IO.File.AppendAllText(path + ".size.txt",
-                $"content={fw.ActualWidth}x{fw.ActualHeight} window={ActualWidth}x{ActualHeight} state={WindowState}\n");
+                $"content={fw.ActualWidth}x{fw.ActualHeight} window={ActualWidth}x{ActualHeight} state={WindowState} host={(Host.Content as FrameworkElement)?.GetType().Name}\n");
         }
         catch { /* 诊断写不进去不影响截图 */ }
         var rtb = new RenderTargetBitmap(Math.Max(1, w), Math.Max(1, h), 96, 96, PixelFormats.Pbgra32);
         rtb.Render(root);
+        var ok = false;
+        // 先看中心像素透明不透明；全透明就改走 VisualBrush 重画一遍兜底（离屏渲染路径不同），
+        // 仍全透明则由调用方再等一会重试。
+        try
+        {
+            var probe = new byte[4];
+            rtb.CopyPixels(new Int32Rect(w / 2, h / 2, 1, 1), probe, 4, 0);
+            if (probe[3] == 0)
+            {
+                var dv = new DrawingVisual();
+                using (var dc = dv.RenderOpen())
+                {
+                    var vb = new VisualBrush(fw) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top };
+                    dc.DrawRectangle(vb, null, new Rect(0, 0, w, h));
+                }
+                var rtb2 = new RenderTargetBitmap(Math.Max(1, w), Math.Max(1, h), 96, 96, PixelFormats.Pbgra32);
+                rtb2.Render(dv);
+                rtb = rtb2;
+                rtb.CopyPixels(new Int32Rect(w / 2, h / 2, 1, 1), probe, 4, 0);
+            }
+            ok = probe[3] != 0;
+        }
+        catch { /* 兜底失败就沿用第一次的结果 */ }
         var enc = new PngBitmapEncoder();
         enc.Frames.Add(BitmapFrame.Create(rtb));
         var dir = System.IO.Path.GetDirectoryName(path);
         if (!string.IsNullOrEmpty(dir)) System.IO.Directory.CreateDirectory(dir);
         using var fs = System.IO.File.Create(path);
         enc.Save(fs);
+        return ok;
     }
 
     private static string? ArgValue(string prefix)
