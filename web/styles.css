@@ -1240,6 +1240,11 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 .single-crit-inline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .single-states { display: flex; flex-wrap: wrap; gap: 5px; }
 .single-states .check-chip { height: 25px; font-size: 11px; }
+.single-dyn { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
+.dyn-field { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-3); white-space: nowrap; }
+.dyn-field input.num { width: 54px; height: 26px; padding: 0 5px; text-align: right; font-size: 13px; border-radius: 8px; }
+.single-row .dyn-field select { flex: none; width: auto; min-width: 0; height: 26px; font-size: 11px; padding: 0 4px; border-radius: 8px; }
+.single-dyn .check-chip { height: 25px; font-size: 11px; }
 .single-trig-toggle { margin-left: auto; }
 
 .single-result { display: flex; flex-direction: column; gap: 10px; min-width: 0; }

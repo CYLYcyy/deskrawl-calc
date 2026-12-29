@@ -861,6 +861,14 @@
       refreshVerifyCal(true);
       DL.toast('已按当前场景重置单发假设状态', 'ok');
       return true;
+    },
+    'single-dyn-reset': function () {
+      App.single.dyn = App.defaultSingleDyn();
+      App.ensureSingle(true);
+      patchView('single', function (r) { views.diagnose.patch(r, App.state, 'single'); });
+      refreshVerifyCal(true);
+      DL.toast('单发动态量已恢复默认（蓝量 100%，其余 0 / 关）', 'ok');
+      return true;
     }
   };
 
@@ -934,6 +942,7 @@
     if (el.matches('select[data-single-skill]')) { onSingleSkill(el); return; }
     if (el.matches('input[data-single-cast]')) { onSingleCast(el, true); return; }
     if (el.matches('input[data-single-state]')) { onSingleState(el); return; }
+    if (el.matches('[data-single-dyn]')) { onSingleDyn(el); return; }
     if (el.matches('[data-cmp]')) {
       var fn = views.compare && views.compare.onCmp;
       if (fn) {
@@ -1005,6 +1014,24 @@
     if (!k) return;
     App.single.states = App.single.states || {};
     App.single.states[k] = el.checked ? 1 : 0;
+    App.ensureSingle(true);
+    if (App.route.view === 'diagnose') patchView('single', function (r) { views.diagnose.patch(r, App.state, 'single'); });
+    refreshVerifyCal(true);
+  }
+  /* 单发动态量（用户 2026-12-30 口径）：这一发命中瞬间的具体值，由用户直接填；
+     引擎不推算层数、不乘覆盖率。蓝量充盈界面用 0–100%，存 0–1。 */
+  function onSingleDyn(el) {
+    var k = el.getAttribute('data-single-dyn');
+    if (!k) return;
+    App.single.dyn = App.single.dyn || App.defaultSingleDyn();
+    if (el.type === 'checkbox') App.single.dyn[k] = el.checked ? 1 : 0;
+    else if (el.tagName === 'SELECT') App.single.dyn[k] = el.value;
+    else {
+      var n = Number(el.value);
+      if (!isFinite(n)) n = 0;
+      if (k === 'manaFill') n = Math.max(0, Math.min(100, n)) / 100;
+      App.single.dyn[k] = n;
+    }
     App.ensureSingle(true);
     if (App.route.view === 'diagnose') patchView('single', function (r) { views.diagnose.patch(r, App.state, 'single'); });
     refreshVerifyCal(true);

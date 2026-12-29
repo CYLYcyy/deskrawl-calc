@@ -1250,6 +1250,11 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 .single-crit-inline { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .single-states { display: flex; flex-wrap: wrap; gap: 5px; }
 .single-states .check-chip { height: 25px; font-size: 11px; }
+.single-dyn { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 8px; }
+.dyn-field { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-3); white-space: nowrap; }
+.dyn-field input.num { width: 54px; height: 26px; padding: 0 5px; text-align: right; font-size: 13px; border-radius: 8px; }
+.single-row .dyn-field select { flex: none; width: auto; min-width: 0; height: 26px; font-size: 11px; padding: 0 4px; border-radius: 8px; }
+.single-dyn .check-chip { height: 25px; font-size: 11px; }
 .single-trig-toggle { margin-left: auto; }
 
 .single-result { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
@@ -5745,8 +5750,33 @@ window.Engine = (function () {
 
     // 只读入参：一律深拷贝后再改（simulate/aggregate 不得写回，见项目手册 01/03 红线）
     const sc = JSON.parse(JSON.stringify(cfg));
-    const raw = (o.stacks == null || o.stacks === '') ? null : Number(o.stacks);
-    if (raw != null && isFinite(raw)) sc.electroStacks = raw;   // 必须在 aggregate 之前，与 web 页一致
+    /* 单跳的「动态量」一律按命中瞬间的具体值直接代入（用户 2026-12-30 口径）：
+       静电层数 stacks / 蓝量充盈 manaFill / 清算层数 reckoningStacks / 脆裂层数 brittleStacks /
+       光环 aura / 奥术动能 momentum / 战饮 potionBuff。引擎不做任何推算（不按暴击率、时间、
+       命中频率估算层数），也不乘覆盖率；缺省沿用各自的「上限参照」语义。 */
+    const dynNum = (k, lo, hi) => {
+      const v = o[k];
+      if (v == null || v === '') return null;
+      const n = Number(v);
+      return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : null;
+    };
+    const flagIn = v => (v === 1 || v === true || v === '1') ? 1 : 0;
+    const rawIn = dynNum('stacks', 0, MED.status.electrostatic.max);
+    if (rawIn != null) sc.electroStacks = rawIn;   // 必须在 aggregate 之前，与 web 页一致
+    const raw = rawIn;                             // 缺省由下面的 static 规则给 6/0（上限参照）
+    const fillIn = dynNum('manaFill', 0, 1);
+    if (fillIn != null) sc.manaFill = fillIn;      // 充能指环：all += 50% × fill（aggregate 读取）
+    const reckIn = dynNum('reckoningStacks', 0, 50);
+    if (reckIn != null) sc.reckoningStacks = reckIn;  // 魔翼之锤：暴击叠层 ×1.0125^n（aggregate 读取，上限 50）
+    const brittleIn = dynNum('brittleStacks', 0, MED.status.brittle.max);
+    if (brittleIn != null) sc.brittleStacks = brittleIn;  // 脆裂：每层暴伤 +5%（或受伤区，看 brittleZone）
+    if (o.brittleZone === 'crit' || o.brittleZone === 'taken') sc.brittleZone = o.brittleZone;
+    if (o.aura != null) sc.aura = flagIn(o.aura);
+    if (o.auraLevel != null && isFinite(Number(o.auraLevel))) {
+      sc.auraLevel = Math.max(1, Math.min(10, Math.round(Number(o.auraLevel))));
+    }
+    const momentumIn = flagIn(o.momentum);   // 奥术动能 T40：放特殊技后 5s 基础攻击 +40%
+    const potionIn = flagIn(o.potionBuff);   // 战饮腰带：喝药后 6s 全伤 +35%
     // 单跳不许摊覆盖率：把「对敌状态覆盖率」字段全部对齐成命中瞬间的 0/1。
     // 条件传奇（legendCondMiss）与条件词条目前只认这些 uptime 字段，
     // 不先对齐的话 aggregate 会把「这一发」按平均覆盖率打折——两条口径就混了。
@@ -5784,6 +5814,16 @@ window.Engine = (function () {
     sc._dodgeUptime = 1;
 
     const agg = aggregate(sc);
+
+    /* 上面三个 0/1 动态增益：与 simulate 的 addBuff 落进同一个乘区池，不另起乘区。 */
+    if (momentumIn) agg.basic = (agg.basic || 0) + 40;   // 加算进 basic 类型池（与 Stat33 同池）
+    if (potionIn) {
+      (sc.legendaries || []).forEach(id => {
+        const L = D.LEGENDARIES.find(x => x.id === id);
+        const b = L && L.fx && L.fx.potionDamageBuff;
+        if (b && (!L.cls || L.cls.indexOf(sc.classKey) >= 0)) agg.all = (agg.all || 0) + (b.all || 0);
+      });
+    }
 
     // 现场计数类特效：由用户在界面上按「这一刻」的实际情况填整数，和静电层数同一条规矩——
     // 单跳只取这一瞬的计数，不乘任何时间覆盖率；周期口径不给默认值（缺省 0 等于不生效）。
@@ -5835,6 +5875,11 @@ window.Engine = (function () {
       critHit: critUnset ? null : o.critHit,
       critParts: critParts,
       chi: chi, near: near,
+      manaFill: sc.manaFill != null ? Number(sc.manaFill) : 1,
+      reckoningStacks: agg._reckoning ? agg._reckoning.stacks : 0,
+      brittleStacks: sc.brittleStacks || 0,
+      brittleZone: sc.brittleZone || 'crit',
+      momentum: momentumIn, potionBuff: potionIn,
       untouched: allOn && critUnset && !partsAllSet,
       statesOn: STATE_KEYS.filter(k => stConf[k] === 1)
     };
@@ -6027,7 +6072,10 @@ window.Engine = (function () {
       const states = {};
       keys.forEach((k, i) => { states[k] = ((mask >>> i) & 1) ? 1 : 0; });
       return singleShot(cfg, skillId, {
-        states: states, critHit: o.critHit, stacks: o.stacks, chi: o.chi, near: o.near
+        states: states, critHit: o.critHit, stacks: o.stacks, chi: o.chi, near: o.near,
+        manaFill: o.manaFill, reckoningStacks: o.reckoningStacks,
+        brittleStacks: o.brittleStacks, brittleZone: o.brittleZone,
+        aura: o.aura, auraLevel: o.auraLevel, momentum: o.momentum, potionBuff: o.potionBuff
       }).hz.total;
     };
 
@@ -12563,7 +12611,7 @@ else globalThis.RuneData = { SETS, RUNES, grantedLevels, runeEffects, applyRunes
     afterCompute: null,
     onOptimizeProgress: null,
     onMarginalsProgress: null,
-    single: { skillId: '', critHit: 0, states: {}, triggers: {}, castIndex: 0, result: null, costs: null, err: '', sig: '' },
+    single: { skillId: '', critHit: 0, states: {}, triggers: {}, castIndex: 0, dyn: null, result: null, costs: null, err: '', sig: '' },
     compare: { a: null, aRes: null, aErr: '', aMs: 0, aSig: '', aDuration: 0 },
     marginals: { sig: '', status: 'idle', baseDps: null, items: {}, specs: [], done: 0, total: 0, error: '', token: 0 },
     opt: { status: 'idle', rounds: [], totalRounds: M.TALENT_CAP, done: 0, baseDps: null, currentDps: null, result: null, error: '', elapsedMs: 0, evals: 0, token: 0, startedAt: 0, sourceSig: '', applied: false, note: '' }
@@ -12859,6 +12907,21 @@ else globalThis.RuneData = { SETS, RUNES, grantedLevels, runeEffects, applyRunes
     c.specials.forEach(function (s) { out.push({ s: s, group: '特殊技能' }); });
     return out;
   };
+  /* 单发「动态量」（用户 2026-12-30 口径）：这一发命中瞬间的具体值，由用户直接填。
+     不是覆盖率、不由引擎推算；只在该构筑/该状态存在时才有意义。
+     manaFill 0–1（充能指环按蓝量充盈折算全伤）；reckoningStacks 0–50（魔翼之锤暴击叠层）；
+     brittleStacks 0–100（脆裂每层暴伤 +5%，作用区 crit/taken）；aura/auraLevel（烈焰光环）；
+     momentum（奥术动能：放特殊技后基础攻击 +40%）；potionBuff（战饮：喝药后全伤 +35%）。 */
+  App.defaultSingleDyn = function () {
+    return { manaFill: 1, reckoningStacks: 0, brittleStacks: 0, brittleZone: 'crit', aura: 0, auraLevel: 10, momentum: 0, potionBuff: 0 };
+  };
+  App.singleDynOpts = function (sg) {
+    var d = (sg && sg.dyn) || App.defaultSingleDyn();
+    return {
+      manaFill: d.manaFill, reckoningStacks: d.reckoningStacks, brittleStacks: d.brittleStacks,
+      brittleZone: d.brittleZone, aura: d.aura, auraLevel: d.auraLevel, momentum: d.momentum, potionBuff: d.potionBuff
+    };
+  };
   App.ensureSingle = function (sync) {
     var state = App.state, sg = App.single;
     var pool = App.singleSkillPool(state.cls);
@@ -12872,15 +12935,28 @@ else globalThis.RuneData = { SETS, RUNES, grantedLevels, runeEffects, applyRunes
     }
     E.STATE_KEYS.forEach(function (k) { if (sg.states[k] == null) sg.states[k] = 0; sg.states[k] = sg.states[k] ? 1 : 0; });
     sg.critHit = sg.critHit ? 1 : 0;
-    var mySig = JSON.stringify([sig(state), sg.skillId, sg.critHit, sg.states, sg.triggers, sg.castIndex]);
+    if (!sg.dyn || typeof sg.dyn !== 'object') sg.dyn = App.defaultSingleDyn();
+    var dyn = sg.dyn;
+    dyn.manaFill = isFinite(Number(dyn.manaFill)) ? Math.max(0, Math.min(1, Number(dyn.manaFill))) : 1;
+    dyn.reckoningStacks = isFinite(Number(dyn.reckoningStacks)) ? Math.max(0, Math.min(50, Math.round(Number(dyn.reckoningStacks)))) : 0;
+    dyn.brittleStacks = isFinite(Number(dyn.brittleStacks)) ? Math.max(0, Math.min(100, Math.round(Number(dyn.brittleStacks)))) : 0;
+    dyn.brittleZone = dyn.brittleZone === 'taken' ? 'taken' : 'crit';
+    dyn.aura = dyn.aura ? 1 : 0;
+    dyn.auraLevel = isFinite(Number(dyn.auraLevel)) ? Math.max(1, Math.min(10, Math.round(Number(dyn.auraLevel)))) : 10;
+    dyn.momentum = dyn.momentum ? 1 : 0;
+    dyn.potionBuff = dyn.potionBuff ? 1 : 0;
+    var mySig = JSON.stringify([sig(state), sg.skillId, sg.critHit, sg.states, sg.triggers, sg.castIndex, dyn]);
     if (sg.sig === mySig && sg.result && !sync) return sg.result;
     sg.sig = mySig;
     try {
       var cfg = M.buildCfg(state);
       var opts = { critHit: sg.critHit, states: DL.clone(sg.states), triggers: DL.clone(sg.triggers) };
+      Object.keys(App.singleDynOpts(sg)).forEach(function (k) { opts[k] = sg.dyn[k]; });
       if (sg.castIndex) opts.castIndex = sg.castIndex;
       var ss = E.singleShot(cfg, sg.skillId, opts);
-      var costs = E.singleShotStateCosts(cfg, sg.skillId, { critHit: sg.critHit, states: DL.clone(sg.states) });
+      var cOpts = { critHit: sg.critHit, states: DL.clone(sg.states) };
+      Object.keys(App.singleDynOpts(sg)).forEach(function (k) { cOpts[k] = sg.dyn[k]; });
+      var costs = E.singleShotStateCosts(cfg, sg.skillId, cOpts);
       sg.result = ss; sg.costs = costs; sg.err = '';
       /* 若调用方给了非法 castIndex，引擎可能抛错；已在上方捕获 */
     } catch (e) {
@@ -14370,6 +14446,28 @@ else globalThis.RuneData = { SETS, RUNES, grantedLevels, runeEffects, applyRunes
   function appsTotal(apps) { return Object.keys(apps).reduce(function (n, k) { return n + apps[k]; }, 0); }
 
   /* ---- 单发验算 ---- */
+  /* 单发动态量控件：这一发命中瞬间的具体值（用户 2026-12-30 口径）。
+     只在该构筑 / 该状态存在时才有意义：充能指环 / 魔翼之锤 / 脆裂 / 烈焰光环 / 奥术动能 / 战饮。
+     引擎不推算层数、不乘覆盖率；默认值 = 蓝量充盈 100%（上限参照）、其余 0 / 关。 */
+  function singleDynHtml(sg) {
+    var d = (sg && sg.dyn) || (App.defaultSingleDyn ? App.defaultSingleDyn() : { manaFill: 1, reckoningStacks: 0, brittleStacks: 0, brittleZone: 'crit', aura: 0, auraLevel: 10, momentum: 0, potionBuff: 0 });
+    var pct = Math.round((Number(d.manaFill) || 0) * 100);
+    function num(k, v, min, max, fk) {
+      return '<input class="num" type="number" inputmode="numeric" min="' + min + '" max="' + max + '" step="1" value="' + v + '" data-single-dyn="' + k + '" data-fk="' + fk + '">';
+    }
+    return '<div class="single-row single-row-top"><span class="single-label">动态量 <button type="button" class="linkbtn" data-action="single-dyn-reset" data-fk="ss-dyn-reset">恢复默认</button></span>' +
+      '<div class="single-dyn" role="group" aria-label="这一发命中瞬间的动态量">' +
+      '<label class="dyn-field"><span>蓝量充盈</span>' + num('manaFill', pct, 0, 100, 'ss-dyn-fill') + '<em>%</em></label>' +
+      '<label class="dyn-field"><span>清算层数</span>' + num('reckoningStacks', Number(d.reckoningStacks) || 0, 0, 50, 'ss-dyn-reck') + '</label>' +
+      '<label class="dyn-field"><span>脆裂层数</span>' + num('brittleStacks', Number(d.brittleStacks) || 0, 0, 100, 'ss-dyn-brittle') + '</label>' +
+      '<label class="dyn-field"><span>脆裂作用区</span><select data-single-dyn="brittleZone" data-fk="ss-dyn-bzone"><option value="crit"' + (d.brittleZone === 'crit' ? ' selected' : '') + '>暴击区</option><option value="taken"' + (d.brittleZone === 'taken' ? ' selected' : '') + '>受伤区</option></select></label>' +
+      '<label class="check-chip' + (d.aura ? ' is-on' : '') + '"><input type="checkbox" data-single-dyn="aura" data-fk="ss-dyn-aura"' + (d.aura ? ' checked' : '') + '><span>烈焰光环</span></label>' +
+      '<label class="dyn-field"><span>光环等级</span>' + num('auraLevel', Number(d.auraLevel) || 10, 1, 10, 'ss-dyn-aura-lv') + '</label>' +
+      '<label class="check-chip' + (d.momentum ? ' is-on' : '') + '"><input type="checkbox" data-single-dyn="momentum" data-fk="ss-dyn-mom"' + (d.momentum ? ' checked' : '') + '><span>奥术动能</span></label>' +
+      '<label class="check-chip' + (d.potionBuff ? ' is-on' : '') + '"><input type="checkbox" data-single-dyn="potionBuff" data-fk="ss-dyn-draught"' + (d.potionBuff ? ' checked' : '') + '><span>战饮</span></label>' +
+      '</div></div>' +
+      '<p class="single-hint single-ctl-note">' + icon('info') + ' <b>动态量</b>：只在该构筑 / 该状态存在的具体值，按这一发命中瞬间代入（引擎不推算层数、不乘覆盖率）。充能指环 = 蓝量充盈 → 全伤 +50%×充盈；魔翼之锤 = 暴击叠清算 ×1.0125^层（≤50）；脆裂 = 每层暴伤 +5%（或计入受伤区）；烈焰光环 = 暴伤 +50% + 10%×(等级−1)、暴击率 +10%；奥术动能 T40 = 放特殊技后基础攻击 +40%；战饮 = 喝药后全伤 +35%（需穿战饮腰带）。默认蓝量 100% 为上限参照，其余 0 / 关。</p>';
+  }
   function singleInner(state) {
     var sg = App.single;
     App.ensureSingle(false);
@@ -14407,7 +14505,9 @@ else globalThis.RuneData = { SETS, RUNES, grantedLevels, runeEffects, applyRunes
       var other = null;
       try {
         var cfg = M.buildCfg(state);
-        other = E.singleShot(cfg, sg.skillId, { critHit: sg.critHit ? 0 : 1, states: DL.clone(sg.states), triggers: DL.clone(sg.triggers || {}) });
+        var oOpts = { critHit: sg.critHit ? 0 : 1, states: DL.clone(sg.states), triggers: DL.clone(sg.triggers || {}) };
+        if (App.singleDynOpts) { var dOpts = App.singleDynOpts(sg); Object.keys(dOpts).forEach(function (k) { oOpts[k] = dOpts[k]; }); }
+        other = E.singleShot(cfg, sg.skillId, oOpts);
       } catch (e) { other = null; }
       var altTxt = '';
       if (other && other.hz && hz.total > 0 && other.hz.total > 0) {
@@ -14484,6 +14584,7 @@ else globalThis.RuneData = { SETS, RUNES, grantedLevels, runeEffects, applyRunes
         '<section class="dash-card single-ctl"><h3 class="card-h">' + icon('spark') + ' 验算条件 <span class="card-h-sub">单发独立于循环；不影响方案与自动保存</span></h3>' +
           '<div class="single-row"><label class="single-label" for="ss-skill">技能</label><select id="ss-skill" data-single-skill data-fk="ss-skill">' + skillOpts + '</select></div>' +
           '<div class="single-row"><label class="single-label" for="ss-cast">第几次施放 castIndex</label><input id="ss-cast" class="num" type="number" inputmode="numeric" min="0" max="999" step="1" value="' + (sg.castIndex || 0) + '" data-single-cast data-fk="ss-cast"><span class="single-hint">0 = 默认；部分技能按施放次序变化</span></div>' +
+          singleDynHtml(sg) +
           '<div class="single-row single-row-top"><span class="single-label">暴击假设</span><div class="single-crit-inline" role="group" aria-label="暴击假设"><button type="button" class="crit-btn' + (!sg.critHit ? ' is-on' : '') + '" data-action="single-crit" data-v="0" data-fk="ss-crit-0b" aria-pressed="' + (!sg.critHit) + '">未暴击</button><button type="button" class="crit-btn' + (sg.critHit ? ' is-on' : '') + '" data-action="single-crit" data-v="1" data-fk="ss-crit-1b" aria-pressed="' + (!!sg.critHit) + '">暴击</button></div></div>' +
           '<div class="single-row single-row-top"><span class="single-label">假设状态 <button type="button" class="linkbtn" data-action="single-states-reset" data-fk="ss-states-reset">按场景重置</button></span>' + stateChecks + '</div>' +
           '<p class="single-hint single-ctl-note">' + icon('info') + ' 状态复选框是「这一发命中时的敌人状态假设」，与场景覆盖率无关；默认按场景中非零覆盖率的状态置 1（易伤 / 健康等）。' + (cur && cur.text ? ' 技能说明：' + esc(cur.text) : '') + '</p>' +
@@ -15859,6 +15960,7 @@ else globalThis.RuneData = { SETS, RUNES, grantedLevels, runeEffects, applyRunes
     var controls = mode === 'single' ? '<div class="ver-cal-ctl">' +
       '<div class="single-row"><label class="single-label" for="ver-skill">技能</label><select id="ver-skill" data-single-skill data-fk="ver-skill">' + skillOpts + '</select></div>' +
       '<div class="single-row"><label class="single-label" for="ver-cast">第几次施放 castIndex</label><input id="ver-cast" class="num" type="number" inputmode="numeric" min="0" max="999" step="1" value="' + (sg.castIndex || 0) + '" data-single-cast data-fk="ver-cast"></div>' +
+      singleDynHtml(sg) +
       '<div class="single-row single-row-top"><span class="single-label">暴击假设</span><div class="single-crit-inline" role="group" aria-label="暴击假设"><button type="button" class="crit-btn' + (!sg.critHit ? ' is-on' : '') + '" data-action="single-crit" data-v="0" data-fk="ver-crit-0" aria-pressed="' + (!sg.critHit) + '">未暴击</button><button type="button" class="crit-btn' + (sg.critHit ? ' is-on' : '') + '" data-action="single-crit" data-v="1" data-fk="ver-crit-1" aria-pressed="' + (!!sg.critHit) + '">暴击</button></div></div>' +
       '<div class="single-row single-row-top"><span class="single-label">假设状态 <button type="button" class="linkbtn" data-action="single-states-reset" data-fk="ver-states-reset">按场景重置</button></span>' + stateChecks + '</div>' +
       '<p class="single-hint">改技能 / 暴击 / 状态会同步到诊断台「单发验算」；状态是命中瞬间手动假设 0/1，不是覆盖率。</p></div>' : '';
@@ -15892,6 +15994,7 @@ else globalThis.RuneData = { SETS, RUNES, grantedLevels, runeEffects, applyRunes
       var cfg = M.buildCfg(state), sg = App.single || {};
       var o = { states: DL.clone(sg.states || {}), castIndex: sg.castIndex || 0, triggers: DL.clone(sg.triggers || {}) };
       if (sg.critHit === 0 || sg.critHit === 1) o.critHit = sg.critHit;
+      if (App.singleDynOpts) { var dOpts = App.singleDynOpts(sg); Object.keys(dOpts).forEach(function (k) { o[k] = dOpts[k]; }); }
       ss = E.singleShot(cfg, sk.id, o);
     } catch (e) { return '<p class="muted">乘区链计算失败：' + esc(String((e && e.message) || e)) + '</p>'; }
     var hz = ss && ss.hz;
@@ -16985,6 +17088,14 @@ else globalThis.RuneData = { SETS, RUNES, grantedLevels, runeEffects, applyRunes
       refreshVerifyCal(true);
       DL.toast('已按当前场景重置单发假设状态', 'ok');
       return true;
+    },
+    'single-dyn-reset': function () {
+      App.single.dyn = App.defaultSingleDyn();
+      App.ensureSingle(true);
+      patchView('single', function (r) { views.diagnose.patch(r, App.state, 'single'); });
+      refreshVerifyCal(true);
+      DL.toast('单发动态量已恢复默认（蓝量 100%，其余 0 / 关）', 'ok');
+      return true;
     }
   };
 
@@ -17058,6 +17169,7 @@ else globalThis.RuneData = { SETS, RUNES, grantedLevels, runeEffects, applyRunes
     if (el.matches('select[data-single-skill]')) { onSingleSkill(el); return; }
     if (el.matches('input[data-single-cast]')) { onSingleCast(el, true); return; }
     if (el.matches('input[data-single-state]')) { onSingleState(el); return; }
+    if (el.matches('[data-single-dyn]')) { onSingleDyn(el); return; }
     if (el.matches('[data-cmp]')) {
       var fn = views.compare && views.compare.onCmp;
       if (fn) {
@@ -17129,6 +17241,24 @@ else globalThis.RuneData = { SETS, RUNES, grantedLevels, runeEffects, applyRunes
     if (!k) return;
     App.single.states = App.single.states || {};
     App.single.states[k] = el.checked ? 1 : 0;
+    App.ensureSingle(true);
+    if (App.route.view === 'diagnose') patchView('single', function (r) { views.diagnose.patch(r, App.state, 'single'); });
+    refreshVerifyCal(true);
+  }
+  /* 单发动态量（用户 2026-12-30 口径）：这一发命中瞬间的具体值，由用户直接填；
+     引擎不推算层数、不乘覆盖率。蓝量充盈界面用 0–100%，存 0–1。 */
+  function onSingleDyn(el) {
+    var k = el.getAttribute('data-single-dyn');
+    if (!k) return;
+    App.single.dyn = App.single.dyn || App.defaultSingleDyn();
+    if (el.type === 'checkbox') App.single.dyn[k] = el.checked ? 1 : 0;
+    else if (el.tagName === 'SELECT') App.single.dyn[k] = el.value;
+    else {
+      var n = Number(el.value);
+      if (!isFinite(n)) n = 0;
+      if (k === 'manaFill') n = Math.max(0, Math.min(100, n)) / 100;
+      App.single.dyn[k] = n;
+    }
     App.ensureSingle(true);
     if (App.route.view === 'diagnose') patchView('single', function (r) { views.diagnose.patch(r, App.state, 'single'); });
     refreshVerifyCal(true);
@@ -21394,8 +21524,33 @@ window.Engine = (function () {
 
     // 只读入参：一律深拷贝后再改（simulate/aggregate 不得写回，见项目手册 01/03 红线）
     const sc = JSON.parse(JSON.stringify(cfg));
-    const raw = (o.stacks == null || o.stacks === '') ? null : Number(o.stacks);
-    if (raw != null && isFinite(raw)) sc.electroStacks = raw;   // 必须在 aggregate 之前，与 web 页一致
+    /* 单跳的「动态量」一律按命中瞬间的具体值直接代入（用户 2026-12-30 口径）：
+       静电层数 stacks / 蓝量充盈 manaFill / 清算层数 reckoningStacks / 脆裂层数 brittleStacks /
+       光环 aura / 奥术动能 momentum / 战饮 potionBuff。引擎不做任何推算（不按暴击率、时间、
+       命中频率估算层数），也不乘覆盖率；缺省沿用各自的「上限参照」语义。 */
+    const dynNum = (k, lo, hi) => {
+      const v = o[k];
+      if (v == null || v === '') return null;
+      const n = Number(v);
+      return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : null;
+    };
+    const flagIn = v => (v === 1 || v === true || v === '1') ? 1 : 0;
+    const rawIn = dynNum('stacks', 0, MED.status.electrostatic.max);
+    if (rawIn != null) sc.electroStacks = rawIn;   // 必须在 aggregate 之前，与 web 页一致
+    const raw = rawIn;                             // 缺省由下面的 static 规则给 6/0（上限参照）
+    const fillIn = dynNum('manaFill', 0, 1);
+    if (fillIn != null) sc.manaFill = fillIn;      // 充能指环：all += 50% × fill（aggregate 读取）
+    const reckIn = dynNum('reckoningStacks', 0, 50);
+    if (reckIn != null) sc.reckoningStacks = reckIn;  // 魔翼之锤：暴击叠层 ×1.0125^n（aggregate 读取，上限 50）
+    const brittleIn = dynNum('brittleStacks', 0, MED.status.brittle.max);
+    if (brittleIn != null) sc.brittleStacks = brittleIn;  // 脆裂：每层暴伤 +5%（或受伤区，看 brittleZone）
+    if (o.brittleZone === 'crit' || o.brittleZone === 'taken') sc.brittleZone = o.brittleZone;
+    if (o.aura != null) sc.aura = flagIn(o.aura);
+    if (o.auraLevel != null && isFinite(Number(o.auraLevel))) {
+      sc.auraLevel = Math.max(1, Math.min(10, Math.round(Number(o.auraLevel))));
+    }
+    const momentumIn = flagIn(o.momentum);   // 奥术动能 T40：放特殊技后 5s 基础攻击 +40%
+    const potionIn = flagIn(o.potionBuff);   // 战饮腰带：喝药后 6s 全伤 +35%
     // 单跳不许摊覆盖率：把「对敌状态覆盖率」字段全部对齐成命中瞬间的 0/1。
     // 条件传奇（legendCondMiss）与条件词条目前只认这些 uptime 字段，
     // 不先对齐的话 aggregate 会把「这一发」按平均覆盖率打折——两条口径就混了。
@@ -21433,6 +21588,16 @@ window.Engine = (function () {
     sc._dodgeUptime = 1;
 
     const agg = aggregate(sc);
+
+    /* 上面三个 0/1 动态增益：与 simulate 的 addBuff 落进同一个乘区池，不另起乘区。 */
+    if (momentumIn) agg.basic = (agg.basic || 0) + 40;   // 加算进 basic 类型池（与 Stat33 同池）
+    if (potionIn) {
+      (sc.legendaries || []).forEach(id => {
+        const L = D.LEGENDARIES.find(x => x.id === id);
+        const b = L && L.fx && L.fx.potionDamageBuff;
+        if (b && (!L.cls || L.cls.indexOf(sc.classKey) >= 0)) agg.all = (agg.all || 0) + (b.all || 0);
+      });
+    }
 
     // 现场计数类特效：由用户在界面上按「这一刻」的实际情况填整数，和静电层数同一条规矩——
     // 单跳只取这一瞬的计数，不乘任何时间覆盖率；周期口径不给默认值（缺省 0 等于不生效）。
@@ -21484,6 +21649,11 @@ window.Engine = (function () {
       critHit: critUnset ? null : o.critHit,
       critParts: critParts,
       chi: chi, near: near,
+      manaFill: sc.manaFill != null ? Number(sc.manaFill) : 1,
+      reckoningStacks: agg._reckoning ? agg._reckoning.stacks : 0,
+      brittleStacks: sc.brittleStacks || 0,
+      brittleZone: sc.brittleZone || 'crit',
+      momentum: momentumIn, potionBuff: potionIn,
       untouched: allOn && critUnset && !partsAllSet,
       statesOn: STATE_KEYS.filter(k => stConf[k] === 1)
     };
@@ -21676,7 +21846,10 @@ window.Engine = (function () {
       const states = {};
       keys.forEach((k, i) => { states[k] = ((mask >>> i) & 1) ? 1 : 0; });
       return singleShot(cfg, skillId, {
-        states: states, critHit: o.critHit, stacks: o.stacks, chi: o.chi, near: o.near
+        states: states, critHit: o.critHit, stacks: o.stacks, chi: o.chi, near: o.near,
+        manaFill: o.manaFill, reckoningStacks: o.reckoningStacks,
+        brittleStacks: o.brittleStacks, brittleZone: o.brittleZone,
+        aura: o.aura, auraLevel: o.auraLevel, momentum: o.momentum, potionBuff: o.potionBuff
       }).hz.total;
     };
 

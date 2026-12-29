@@ -1147,6 +1147,28 @@
   function appsTotal(apps) { return Object.keys(apps).reduce(function (n, k) { return n + apps[k]; }, 0); }
 
   /* ---- 单发验算 ---- */
+  /* 单发动态量控件：这一发命中瞬间的具体值（用户 2026-12-30 口径）。
+     只在该构筑 / 该状态存在时才有意义：充能指环 / 魔翼之锤 / 脆裂 / 烈焰光环 / 奥术动能 / 战饮。
+     引擎不推算层数、不乘覆盖率；默认值 = 蓝量充盈 100%（上限参照）、其余 0 / 关。 */
+  function singleDynHtml(sg) {
+    var d = (sg && sg.dyn) || (App.defaultSingleDyn ? App.defaultSingleDyn() : { manaFill: 1, reckoningStacks: 0, brittleStacks: 0, brittleZone: 'crit', aura: 0, auraLevel: 10, momentum: 0, potionBuff: 0 });
+    var pct = Math.round((Number(d.manaFill) || 0) * 100);
+    function num(k, v, min, max, fk) {
+      return '<input class="num" type="number" inputmode="numeric" min="' + min + '" max="' + max + '" step="1" value="' + v + '" data-single-dyn="' + k + '" data-fk="' + fk + '">';
+    }
+    return '<div class="single-row single-row-top"><span class="single-label">动态量 <button type="button" class="linkbtn" data-action="single-dyn-reset" data-fk="ss-dyn-reset">恢复默认</button></span>' +
+      '<div class="single-dyn" role="group" aria-label="这一发命中瞬间的动态量">' +
+      '<label class="dyn-field"><span>蓝量充盈</span>' + num('manaFill', pct, 0, 100, 'ss-dyn-fill') + '<em>%</em></label>' +
+      '<label class="dyn-field"><span>清算层数</span>' + num('reckoningStacks', Number(d.reckoningStacks) || 0, 0, 50, 'ss-dyn-reck') + '</label>' +
+      '<label class="dyn-field"><span>脆裂层数</span>' + num('brittleStacks', Number(d.brittleStacks) || 0, 0, 100, 'ss-dyn-brittle') + '</label>' +
+      '<label class="dyn-field"><span>脆裂作用区</span><select data-single-dyn="brittleZone" data-fk="ss-dyn-bzone"><option value="crit"' + (d.brittleZone === 'crit' ? ' selected' : '') + '>暴击区</option><option value="taken"' + (d.brittleZone === 'taken' ? ' selected' : '') + '>受伤区</option></select></label>' +
+      '<label class="check-chip' + (d.aura ? ' is-on' : '') + '"><input type="checkbox" data-single-dyn="aura" data-fk="ss-dyn-aura"' + (d.aura ? ' checked' : '') + '><span>烈焰光环</span></label>' +
+      '<label class="dyn-field"><span>光环等级</span>' + num('auraLevel', Number(d.auraLevel) || 10, 1, 10, 'ss-dyn-aura-lv') + '</label>' +
+      '<label class="check-chip' + (d.momentum ? ' is-on' : '') + '"><input type="checkbox" data-single-dyn="momentum" data-fk="ss-dyn-mom"' + (d.momentum ? ' checked' : '') + '><span>奥术动能</span></label>' +
+      '<label class="check-chip' + (d.potionBuff ? ' is-on' : '') + '"><input type="checkbox" data-single-dyn="potionBuff" data-fk="ss-dyn-draught"' + (d.potionBuff ? ' checked' : '') + '><span>战饮</span></label>' +
+      '</div></div>' +
+      '<p class="single-hint single-ctl-note">' + icon('info') + ' <b>动态量</b>：只在该构筑 / 该状态存在的具体值，按这一发命中瞬间代入（引擎不推算层数、不乘覆盖率）。充能指环 = 蓝量充盈 → 全伤 +50%×充盈；魔翼之锤 = 暴击叠清算 ×1.0125^层（≤50）；脆裂 = 每层暴伤 +5%（或计入受伤区）；烈焰光环 = 暴伤 +50% + 10%×(等级−1)、暴击率 +10%；奥术动能 T40 = 放特殊技后基础攻击 +40%；战饮 = 喝药后全伤 +35%（需穿战饮腰带）。默认蓝量 100% 为上限参照，其余 0 / 关。</p>';
+  }
   function singleInner(state) {
     var sg = App.single;
     App.ensureSingle(false);
@@ -1184,7 +1206,9 @@
       var other = null;
       try {
         var cfg = M.buildCfg(state);
-        other = E.singleShot(cfg, sg.skillId, { critHit: sg.critHit ? 0 : 1, states: DL.clone(sg.states), triggers: DL.clone(sg.triggers || {}) });
+        var oOpts = { critHit: sg.critHit ? 0 : 1, states: DL.clone(sg.states), triggers: DL.clone(sg.triggers || {}) };
+        if (App.singleDynOpts) { var dOpts = App.singleDynOpts(sg); Object.keys(dOpts).forEach(function (k) { oOpts[k] = dOpts[k]; }); }
+        other = E.singleShot(cfg, sg.skillId, oOpts);
       } catch (e) { other = null; }
       var altTxt = '';
       if (other && other.hz && hz.total > 0 && other.hz.total > 0) {
@@ -1261,6 +1285,7 @@
         '<section class="dash-card single-ctl"><h3 class="card-h">' + icon('spark') + ' 验算条件 <span class="card-h-sub">单发独立于循环；不影响方案与自动保存</span></h3>' +
           '<div class="single-row"><label class="single-label" for="ss-skill">技能</label><select id="ss-skill" data-single-skill data-fk="ss-skill">' + skillOpts + '</select></div>' +
           '<div class="single-row"><label class="single-label" for="ss-cast">第几次施放 castIndex</label><input id="ss-cast" class="num" type="number" inputmode="numeric" min="0" max="999" step="1" value="' + (sg.castIndex || 0) + '" data-single-cast data-fk="ss-cast"><span class="single-hint">0 = 默认；部分技能按施放次序变化</span></div>' +
+          singleDynHtml(sg) +
           '<div class="single-row single-row-top"><span class="single-label">暴击假设</span><div class="single-crit-inline" role="group" aria-label="暴击假设"><button type="button" class="crit-btn' + (!sg.critHit ? ' is-on' : '') + '" data-action="single-crit" data-v="0" data-fk="ss-crit-0b" aria-pressed="' + (!sg.critHit) + '">未暴击</button><button type="button" class="crit-btn' + (sg.critHit ? ' is-on' : '') + '" data-action="single-crit" data-v="1" data-fk="ss-crit-1b" aria-pressed="' + (!!sg.critHit) + '">暴击</button></div></div>' +
           '<div class="single-row single-row-top"><span class="single-label">假设状态 <button type="button" class="linkbtn" data-action="single-states-reset" data-fk="ss-states-reset">按场景重置</button></span>' + stateChecks + '</div>' +
           '<p class="single-hint single-ctl-note">' + icon('info') + ' 状态复选框是「这一发命中时的敌人状态假设」，与场景覆盖率无关；默认按场景中非零覆盖率的状态置 1（易伤 / 健康等）。' + (cur && cur.text ? ' 技能说明：' + esc(cur.text) : '') + '</p>' +
@@ -2636,6 +2661,7 @@
     var controls = mode === 'single' ? '<div class="ver-cal-ctl">' +
       '<div class="single-row"><label class="single-label" for="ver-skill">技能</label><select id="ver-skill" data-single-skill data-fk="ver-skill">' + skillOpts + '</select></div>' +
       '<div class="single-row"><label class="single-label" for="ver-cast">第几次施放 castIndex</label><input id="ver-cast" class="num" type="number" inputmode="numeric" min="0" max="999" step="1" value="' + (sg.castIndex || 0) + '" data-single-cast data-fk="ver-cast"></div>' +
+      singleDynHtml(sg) +
       '<div class="single-row single-row-top"><span class="single-label">暴击假设</span><div class="single-crit-inline" role="group" aria-label="暴击假设"><button type="button" class="crit-btn' + (!sg.critHit ? ' is-on' : '') + '" data-action="single-crit" data-v="0" data-fk="ver-crit-0" aria-pressed="' + (!sg.critHit) + '">未暴击</button><button type="button" class="crit-btn' + (sg.critHit ? ' is-on' : '') + '" data-action="single-crit" data-v="1" data-fk="ver-crit-1" aria-pressed="' + (!!sg.critHit) + '">暴击</button></div></div>' +
       '<div class="single-row single-row-top"><span class="single-label">假设状态 <button type="button" class="linkbtn" data-action="single-states-reset" data-fk="ver-states-reset">按场景重置</button></span>' + stateChecks + '</div>' +
       '<p class="single-hint">改技能 / 暴击 / 状态会同步到诊断台「单发验算」；状态是命中瞬间手动假设 0/1，不是覆盖率。</p></div>' : '';
@@ -2669,6 +2695,7 @@
       var cfg = M.buildCfg(state), sg = App.single || {};
       var o = { states: DL.clone(sg.states || {}), castIndex: sg.castIndex || 0, triggers: DL.clone(sg.triggers || {}) };
       if (sg.critHit === 0 || sg.critHit === 1) o.critHit = sg.critHit;
+      if (App.singleDynOpts) { var dOpts = App.singleDynOpts(sg); Object.keys(dOpts).forEach(function (k) { o[k] = dOpts[k]; }); }
       ss = E.singleShot(cfg, sk.id, o);
     } catch (e) { return '<p class="muted">乘区链计算失败：' + esc(String((e && e.message) || e)) + '</p>'; }
     var hz = ss && ss.hz;

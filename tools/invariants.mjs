@@ -698,6 +698,106 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
     ok('技能清单完备（四职业各 14 条、id 唯一、全部可算）', bad.length === 0,
       bad.join(' / ') || 'warrior/sorcerer/hunter/monk 各 14');
   }
+
+  /* 16.11 单跳动态量直接代入（用户 2026-12-30 口径）：蓝量充盈 / 清算层数 / 脆裂层数 /
+     光环 / 奥术动能 / 战饮。单发只接受调用方给的具体值（不做推算、不乘覆盖率），
+     且必须落进与周期口径相同的乘区池 / 走同一套传奇与天赋数据。 */
+  {
+    const zoneOf = (s, id) => {
+      const list = (s.hz.parts && s.hz.parts[0] && s.hz.parts[0].zones) || s.hz.zones || [];
+      const z = list.find(x => x.id === id);
+      return z ? z.mult : NaN;
+    };
+    // 蓝量充盈：充能指环 all += 50% × fill（0–1）
+    {
+      const c = Object.assign(base(), { legendaries: ['charged'] });
+      const f0 = E.singleShot(c, sid, { critHit: 0, manaFill: 0 });
+      const f5 = E.singleShot(c, sid, { critHit: 0, manaFill: 0.5 });
+      const f1 = E.singleShot(c, sid, { critHit: 0, manaFill: 1 });
+      ok('单发动态输入·蓝量：充能指环 fill 0 < 0.5 < 1，element 乘区线性 +50×fill',
+        f0.hz.total < f5.hz.total && f5.hz.total < f1.hz.total
+        && Math.abs(zoneOf(f5, 'element') - (zoneOf(f0, 'element') + 0.25)) <= 1e-9
+        && Math.abs(zoneOf(f1, 'element') - (zoneOf(f0, 'element') + 0.50)) <= 1e-9,
+        `fill 0→0.5→1：element ${zoneOf(f0, 'element').toFixed(2)} → ${zoneOf(f5, 'element').toFixed(2)} → ${zoneOf(f1, 'element').toFixed(2)}`);
+      const nc = E.singleShot(base(), sid, { critHit: 0, manaFill: 0.3 });
+      const nd = E.singleShot(base(), sid, { critHit: 0 });
+      ok('单发动态输入·蓝量：没戴充能指环时 manaFill 不改变结果', Math.abs(nc.hz.total - nd.hz.total) <= 1e-9);
+    }
+    // 清算层数：魔翼之锤（远古 1.0125/层，上限 50）
+    {
+      const c = Object.assign(base(), { legendaries: ['ancientdivinemace2'] });
+      const r0 = E.singleShot(c, sid, { critHit: 0, reckoningStacks: 0 });
+      const r10 = E.singleShot(c, sid, { critHit: 0, reckoningStacks: 10 });
+      const r50 = E.singleShot(c, sid, { critHit: 0, reckoningStacks: 50 });
+      const r99 = E.singleShot(c, sid, { critHit: 0, reckoningStacks: 99 });
+      ok('单发动态输入·清算：0 < 10 < 50 层，10 层原始值 == 1.0125^10；>50 按 50 钳制',
+        r0.hz.total < r10.hz.total && r10.hz.total < r50.hz.total
+        && relErr(r10.hz.rawTotal / r0.hz.rawTotal, Math.pow(1.0125, 10)) <= 1e-9
+        && Math.abs(r99.hz.total - r50.hz.total) <= 1e-9,
+        `×${(r10.hz.rawTotal / r0.hz.rawTotal).toFixed(4)} vs 1.0125^10=${Math.pow(1.0125, 10).toFixed(4)}；99 层同 50 层`);
+    }
+    // 脆裂层数：每层暴伤 +5%
+    {
+      const w = E.singleShot(base(), sid, { critHit: 1 });
+      const b10 = E.singleShot(base(), sid, { critHit: 1, brittleStacks: 10 });
+      const m0 = zoneOf(w, 'crit'), m1 = zoneOf(b10, 'crit');
+      ok('单发动态输入·脆裂：10 层 → 暴伤 +50（crit 乘区 1+cd/100 涨 0.5），原始值比 == 乘区比',
+        b10.hz.total > w.hz.total && Math.abs(m1 - m0 - 0.5) <= 1e-9
+        && relErr(b10.hz.rawTotal / w.hz.rawTotal, m1 / m0) <= 1e-9,
+        `crit ×${m0.toFixed(3)} → ×${m1.toFixed(3)}`);
+    }
+    // 烈焰光环：暴伤 +50/+10×(lv−1)
+    {
+      const w = E.singleShot(base(), sid, { critHit: 1 });
+      const a1 = E.singleShot(base(), sid, { critHit: 1, aura: 1 });
+      const a5 = E.singleShot(base(), sid, { critHit: 1, aura: 1, auraLevel: 5 });
+      ok('单发动态输入·光环：暴伤 +140（10 级）/ +90（5 级）体现在 crit 乘区差',
+        Math.abs(zoneOf(a1, 'crit') - zoneOf(w, 'crit') - 1.4) <= 1e-9
+        && Math.abs(zoneOf(a5, 'crit') - zoneOf(w, 'crit') - 0.9) <= 1e-9 && a1.hz.total > w.hz.total,
+        `crit ×${zoneOf(w, 'crit').toFixed(2)} → L10 ×${zoneOf(a1, 'crit').toFixed(2)} / L5 ×${zoneOf(a5, 'crit').toFixed(2)}`);
+    }
+    // 奥术动能 T40：放特殊技后 5s 基础攻击 +40%（只加 basic 类型池）
+    {
+      const bs = c0.basics[0].id;
+      const st = { vulnerable: 0, elite: 0, healthy: 0, injured: 0, slowed: 0, immobilized: 0, bleeding: 0, poisoned: 0, burning: 0, distant: 0 };
+      const b0 = E.singleShot(base(), bs, { critHit: 0, states: st });
+      const b1 = E.singleShot(base(), bs, { critHit: 0, states: st, momentum: 1 });
+      const s0 = E.singleShot(base(), sid, { critHit: 0 });
+      const s1 = E.singleShot(base(), sid, { critHit: 0, momentum: 1 });
+      ok('单发动态输入·奥术动能：基础攻击 type 乘区 +0.40（同池加算），强击不受影响',
+        Math.abs(zoneOf(b1, 'type') - zoneOf(b0, 'type') - 0.4) <= 1e-9
+        && b1.hz.total > b0.hz.total && Math.abs(s1.hz.total - s0.hz.total) <= 1e-9,
+        `基础 type ×${zoneOf(b0, 'type').toFixed(2)} → ×${zoneOf(b1, 'type').toFixed(2)}；强击不变`);
+    }
+    // 战饮腰带：喝药后 6s 全伤 +35%（只加 all 池，需真穿）
+    {
+      const c = Object.assign(base(), { legendaries: ['draught'] });
+      const p0 = E.singleShot(c, sid, { critHit: 0 });
+      const p1 = E.singleShot(c, sid, { critHit: 0, potionBuff: 1 });
+      ok('单发动态输入·战饮：喝药窗口内全伤 +35（element 乘区差 0.35）',
+        Math.abs(zoneOf(p1, 'element') - zoneOf(p0, 'element') - 0.35) <= 1e-9 && p1.hz.total > p0.hz.total,
+        `element ×${zoneOf(p0, 'element').toFixed(2)} → ×${zoneOf(p1, 'element').toFixed(2)}`);
+      const n0 = E.singleShot(base(), sid, { critHit: 0 });
+      const n1 = E.singleShot(base(), sid, { critHit: 0, potionBuff: 1 });
+      ok('单发动态输入·战饮：没穿战饮腰带时 potionBuff 不生效', Math.abs(n1.hz.total - n0.hz.total) <= 1e-9);
+    }
+    // 状态成本表透传动态输入；静电层数钳制 0–10；不写回入参
+    {
+      const c = Object.assign(base(), { legendaries: ['charged'] });
+      const st = { vulnerable: 0, elite: 0, healthy: 0, injured: 0, slowed: 0, immobilized: 0, bleeding: 0, poisoned: 0, burning: 0, distant: 0 };
+      const a = E.singleShotStateCosts(c, sid, { critHit: 0, states: st, manaFill: 0.2 });
+      const one = E.singleShot(c, sid, { critHit: 0, states: st, manaFill: 0.2 });
+      ok('单发动态输入·singleShotStateCosts 透传（基准 == 同参数 singleShot）',
+        Math.abs(a.base - one.hz.total) <= 1e-9, `${Math.round(a.base)} vs ${Math.round(one.hz.total)}`);
+      const hi = E.singleShot(base(), sid, { stacks: 99 });
+      const ten = E.singleShot(base(), sid, { stacks: 10 });
+      ok('单发动态输入·静电层数钳制 0–10（99 层 == 10 层）', Math.abs(hi.hz.total - ten.hz.total) <= 1e-9);
+      const raw = base();
+      const before = JSON.stringify(raw);
+      E.singleShot(raw, sid, { manaFill: 0.3, reckoningStacks: 5, brittleStacks: 3, aura: 1, momentum: 1, potionBuff: 1 });
+      ok('单发动态输入不写回入参', JSON.stringify(raw) === before);
+    }
+  }
 }
 
 /* ---------- 17. 单跳不吃任何「覆盖率」：fx.uptime / 冻结 / 闪避 三条通道 ---------- */

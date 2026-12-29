@@ -2121,8 +2121,33 @@ window.Engine = (function () {
 
     // 只读入参：一律深拷贝后再改（simulate/aggregate 不得写回，见项目手册 01/03 红线）
     const sc = JSON.parse(JSON.stringify(cfg));
-    const raw = (o.stacks == null || o.stacks === '') ? null : Number(o.stacks);
-    if (raw != null && isFinite(raw)) sc.electroStacks = raw;   // 必须在 aggregate 之前，与 web 页一致
+    /* 单跳的「动态量」一律按命中瞬间的具体值直接代入（用户 2026-12-30 口径）：
+       静电层数 stacks / 蓝量充盈 manaFill / 清算层数 reckoningStacks / 脆裂层数 brittleStacks /
+       光环 aura / 奥术动能 momentum / 战饮 potionBuff。引擎不做任何推算（不按暴击率、时间、
+       命中频率估算层数），也不乘覆盖率；缺省沿用各自的「上限参照」语义。 */
+    const dynNum = (k, lo, hi) => {
+      const v = o[k];
+      if (v == null || v === '') return null;
+      const n = Number(v);
+      return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : null;
+    };
+    const flagIn = v => (v === 1 || v === true || v === '1') ? 1 : 0;
+    const rawIn = dynNum('stacks', 0, MED.status.electrostatic.max);
+    if (rawIn != null) sc.electroStacks = rawIn;   // 必须在 aggregate 之前，与 web 页一致
+    const raw = rawIn;                             // 缺省由下面的 static 规则给 6/0（上限参照）
+    const fillIn = dynNum('manaFill', 0, 1);
+    if (fillIn != null) sc.manaFill = fillIn;      // 充能指环：all += 50% × fill（aggregate 读取）
+    const reckIn = dynNum('reckoningStacks', 0, 50);
+    if (reckIn != null) sc.reckoningStacks = reckIn;  // 魔翼之锤：暴击叠层 ×1.0125^n（aggregate 读取，上限 50）
+    const brittleIn = dynNum('brittleStacks', 0, MED.status.brittle.max);
+    if (brittleIn != null) sc.brittleStacks = brittleIn;  // 脆裂：每层暴伤 +5%（或受伤区，看 brittleZone）
+    if (o.brittleZone === 'crit' || o.brittleZone === 'taken') sc.brittleZone = o.brittleZone;
+    if (o.aura != null) sc.aura = flagIn(o.aura);
+    if (o.auraLevel != null && isFinite(Number(o.auraLevel))) {
+      sc.auraLevel = Math.max(1, Math.min(10, Math.round(Number(o.auraLevel))));
+    }
+    const momentumIn = flagIn(o.momentum);   // 奥术动能 T40：放特殊技后 5s 基础攻击 +40%
+    const potionIn = flagIn(o.potionBuff);   // 战饮腰带：喝药后 6s 全伤 +35%
     // 单跳不许摊覆盖率：把「对敌状态覆盖率」字段全部对齐成命中瞬间的 0/1。
     // 条件传奇（legendCondMiss）与条件词条目前只认这些 uptime 字段，
     // 不先对齐的话 aggregate 会把「这一发」按平均覆盖率打折——两条口径就混了。
@@ -2160,6 +2185,16 @@ window.Engine = (function () {
     sc._dodgeUptime = 1;
 
     const agg = aggregate(sc);
+
+    /* 上面三个 0/1 动态增益：与 simulate 的 addBuff 落进同一个乘区池，不另起乘区。 */
+    if (momentumIn) agg.basic = (agg.basic || 0) + 40;   // 加算进 basic 类型池（与 Stat33 同池）
+    if (potionIn) {
+      (sc.legendaries || []).forEach(id => {
+        const L = D.LEGENDARIES.find(x => x.id === id);
+        const b = L && L.fx && L.fx.potionDamageBuff;
+        if (b && (!L.cls || L.cls.indexOf(sc.classKey) >= 0)) agg.all = (agg.all || 0) + (b.all || 0);
+      });
+    }
 
     // 现场计数类特效：由用户在界面上按「这一刻」的实际情况填整数，和静电层数同一条规矩——
     // 单跳只取这一瞬的计数，不乘任何时间覆盖率；周期口径不给默认值（缺省 0 等于不生效）。
@@ -2211,6 +2246,11 @@ window.Engine = (function () {
       critHit: critUnset ? null : o.critHit,
       critParts: critParts,
       chi: chi, near: near,
+      manaFill: sc.manaFill != null ? Number(sc.manaFill) : 1,
+      reckoningStacks: agg._reckoning ? agg._reckoning.stacks : 0,
+      brittleStacks: sc.brittleStacks || 0,
+      brittleZone: sc.brittleZone || 'crit',
+      momentum: momentumIn, potionBuff: potionIn,
       untouched: allOn && critUnset && !partsAllSet,
       statesOn: STATE_KEYS.filter(k => stConf[k] === 1)
     };
@@ -2403,7 +2443,10 @@ window.Engine = (function () {
       const states = {};
       keys.forEach((k, i) => { states[k] = ((mask >>> i) & 1) ? 1 : 0; });
       return singleShot(cfg, skillId, {
-        states: states, critHit: o.critHit, stacks: o.stacks, chi: o.chi, near: o.near
+        states: states, critHit: o.critHit, stacks: o.stacks, chi: o.chi, near: o.near,
+        manaFill: o.manaFill, reckoningStacks: o.reckoningStacks,
+        brittleStacks: o.brittleStacks, brittleZone: o.brittleZone,
+        aura: o.aura, auraLevel: o.auraLevel, momentum: o.momentum, potionBuff: o.potionBuff
       }).hz.total;
     };
 

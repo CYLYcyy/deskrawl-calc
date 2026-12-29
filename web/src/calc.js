@@ -19,7 +19,7 @@
     afterCompute: null,
     onOptimizeProgress: null,
     onMarginalsProgress: null,
-    single: { skillId: '', critHit: 0, states: {}, triggers: {}, castIndex: 0, result: null, costs: null, err: '', sig: '' },
+    single: { skillId: '', critHit: 0, states: {}, triggers: {}, castIndex: 0, dyn: null, result: null, costs: null, err: '', sig: '' },
     compare: { a: null, aRes: null, aErr: '', aMs: 0, aSig: '', aDuration: 0 },
     marginals: { sig: '', status: 'idle', baseDps: null, items: {}, specs: [], done: 0, total: 0, error: '', token: 0 },
     opt: { status: 'idle', rounds: [], totalRounds: M.TALENT_CAP, done: 0, baseDps: null, currentDps: null, result: null, error: '', elapsedMs: 0, evals: 0, token: 0, startedAt: 0, sourceSig: '', applied: false, note: '' }
@@ -315,6 +315,21 @@
     c.specials.forEach(function (s) { out.push({ s: s, group: '特殊技能' }); });
     return out;
   };
+  /* 单发「动态量」（用户 2026-12-30 口径）：这一发命中瞬间的具体值，由用户直接填。
+     不是覆盖率、不由引擎推算；只在该构筑/该状态存在时才有意义。
+     manaFill 0–1（充能指环按蓝量充盈折算全伤）；reckoningStacks 0–50（魔翼之锤暴击叠层）；
+     brittleStacks 0–100（脆裂每层暴伤 +5%，作用区 crit/taken）；aura/auraLevel（烈焰光环）；
+     momentum（奥术动能：放特殊技后基础攻击 +40%）；potionBuff（战饮：喝药后全伤 +35%）。 */
+  App.defaultSingleDyn = function () {
+    return { manaFill: 1, reckoningStacks: 0, brittleStacks: 0, brittleZone: 'crit', aura: 0, auraLevel: 10, momentum: 0, potionBuff: 0 };
+  };
+  App.singleDynOpts = function (sg) {
+    var d = (sg && sg.dyn) || App.defaultSingleDyn();
+    return {
+      manaFill: d.manaFill, reckoningStacks: d.reckoningStacks, brittleStacks: d.brittleStacks,
+      brittleZone: d.brittleZone, aura: d.aura, auraLevel: d.auraLevel, momentum: d.momentum, potionBuff: d.potionBuff
+    };
+  };
   App.ensureSingle = function (sync) {
     var state = App.state, sg = App.single;
     var pool = App.singleSkillPool(state.cls);
@@ -328,15 +343,28 @@
     }
     E.STATE_KEYS.forEach(function (k) { if (sg.states[k] == null) sg.states[k] = 0; sg.states[k] = sg.states[k] ? 1 : 0; });
     sg.critHit = sg.critHit ? 1 : 0;
-    var mySig = JSON.stringify([sig(state), sg.skillId, sg.critHit, sg.states, sg.triggers, sg.castIndex]);
+    if (!sg.dyn || typeof sg.dyn !== 'object') sg.dyn = App.defaultSingleDyn();
+    var dyn = sg.dyn;
+    dyn.manaFill = isFinite(Number(dyn.manaFill)) ? Math.max(0, Math.min(1, Number(dyn.manaFill))) : 1;
+    dyn.reckoningStacks = isFinite(Number(dyn.reckoningStacks)) ? Math.max(0, Math.min(50, Math.round(Number(dyn.reckoningStacks)))) : 0;
+    dyn.brittleStacks = isFinite(Number(dyn.brittleStacks)) ? Math.max(0, Math.min(100, Math.round(Number(dyn.brittleStacks)))) : 0;
+    dyn.brittleZone = dyn.brittleZone === 'taken' ? 'taken' : 'crit';
+    dyn.aura = dyn.aura ? 1 : 0;
+    dyn.auraLevel = isFinite(Number(dyn.auraLevel)) ? Math.max(1, Math.min(10, Math.round(Number(dyn.auraLevel)))) : 10;
+    dyn.momentum = dyn.momentum ? 1 : 0;
+    dyn.potionBuff = dyn.potionBuff ? 1 : 0;
+    var mySig = JSON.stringify([sig(state), sg.skillId, sg.critHit, sg.states, sg.triggers, sg.castIndex, dyn]);
     if (sg.sig === mySig && sg.result && !sync) return sg.result;
     sg.sig = mySig;
     try {
       var cfg = M.buildCfg(state);
       var opts = { critHit: sg.critHit, states: DL.clone(sg.states), triggers: DL.clone(sg.triggers) };
+      Object.keys(App.singleDynOpts(sg)).forEach(function (k) { opts[k] = sg.dyn[k]; });
       if (sg.castIndex) opts.castIndex = sg.castIndex;
       var ss = E.singleShot(cfg, sg.skillId, opts);
-      var costs = E.singleShotStateCosts(cfg, sg.skillId, { critHit: sg.critHit, states: DL.clone(sg.states) });
+      var cOpts = { critHit: sg.critHit, states: DL.clone(sg.states) };
+      Object.keys(App.singleDynOpts(sg)).forEach(function (k) { cOpts[k] = sg.dyn[k]; });
+      var costs = E.singleShotStateCosts(cfg, sg.skillId, cOpts);
       sg.result = ss; sg.costs = costs; sg.err = '';
       /* 若调用方给了非法 castIndex，引擎可能抛错；已在上方捕获 */
     } catch (e) {

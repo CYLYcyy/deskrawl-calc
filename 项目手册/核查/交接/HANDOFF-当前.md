@@ -92,6 +92,13 @@
 - 单发乘数：vulnerable ×2.214（vs +150 与 taken 1.3 合计）、elite ×1.307、burning ×1.107、静电线性 (1+0.1×层)、清算 1.0125^n（须 cfg.reckoningStacks）。
 - 判断：蓝量已能代入（fill 修掉）；剩余 ×1.6→×3.6 是层数（静电/清算/易伤）——单发静态算不出，需要逐事件反推层数轨迹后回灌 simulate。
 
+### 0.12 单发动态输入（引擎 + web 单发页，2026-12-30）
+
+- 引擎 `_singlePrepare` 接动态量 opts：`manaFill` 0–1（充能指环 → all += 50×fill）、`reckoningStacks` 0–50（魔翼之锤暴击叠层 ×1.0125^n）、`brittleStacks` + `brittleZone`（crit 暴击区 / taken 受伤区）、`aura` + `auraLevel`（烈焰光环）、`momentum`（T40 → 基础攻击 basic 池 +40%）、`potionBuff`（穿战饮腰带时 all +35%）；`singleShotStateCosts` 同步透传；`tools/invariants.mjs` 新增 16.11 段（175/175）。
+- web：单发验算页左侧「验算条件」新增「动态量」区（蓝量充盈 %、清算层数、脆裂层数 + 作用区、烈焰光环开关 + 等级、奥术动能、战饮，共 8 控件 + 恢复默认；默认蓝量 100% / 其余 0 关）；`App.single.dyn` 进入 `ensureSingle` 签名与 `opts`/costs；验算台单发口径复用同一 `singleDynHtml` + `singleDynOpts`。口径文案写明：这一发命中瞬间的具体值，引擎不推算层数、不乘覆盖率。
+- 验收：`node .audit/team/probe-single-dyn.mjs` 12/12（默认总伤 1678.0 万；蓝量 100→50 ×0.9487；清算 10 层 = ×1.0125^10；脆裂 10 层暴击区 ×1.0715、切受伤区 ×1.5；光环 L10 / L5；奥术动能普攻 ×1.400；战饮；混合动态量界面值 === `Engine.singleShot` 直算 163,851,609）；`flow build` 8/8、`flow verify` 25/25、`flow visual` 254/0。
+- 02 同步：AI 执行版故事 6 + 维护台账 r6；人读版补「单发动态量」段。
+
 ## 1. 关键未决（P0）
 
 - **技能轴：次数全等、时序未逐位吻合**（实测 119 强击 / 25 普攻@30.9s / 7 光环 / 0 新星；引擎 119/25/7/0 全等）。机制层解释对（GCD 0.75、castLock 0.5、普攻 0.883、强击 0.5s 连发饿死普攻）；剩余差异：首普攻 19.95 vs 30.86、前段蓝量早吃紧、70–77 s 长空档 → 回蓝参数（护肩触发链的 10%/0.2 s ICD 期望预算、击杀计数时机）待校准；不得引用为「逐位复现」。详见台账 §9.2(h) ⑤ 与 `.audit/team/REPORT-axis2.md`。
