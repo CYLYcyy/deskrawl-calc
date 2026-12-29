@@ -104,8 +104,74 @@
     if (res && res.hint) return res.hint;
     return HINTS[res && res.code] || '可以重试；若仍失败，请改用手动输入或读取存档文件。';
   }
+  /* 失败面板显式回答「哪一步」：按错误码映射到读取 / 应用链路中的具体步骤。 */
+  var STEP_BY_CODE = {
+    'no-process': '读取第 1 步 · 定位游戏进程',
+    'wrong-arch': '读取第 1 步 · 检查进程架构',
+    'not-loaded': '读取第 2 步 · 检查 GameAssembly.dll 加载',
+    'fingerprint': '读取第 3 步 · 校验版本指纹',
+    'access-denied': '读取第 4 步 · 只读打开游戏进程',
+    'engine-failed': '读取第 5 步 · 读取并解析属性池',
+    'timeout': '读取 · 等待桌面端响应',
+    'throttled': '按钮防连点 · 未发起读取',
+    'engine-not-ready': '应用前 · 等待页面引擎就绪',
+    'validate-failed': '应用第 1 步 · 校验导入后的方案',
+    'map-failed': '应用第 1 步 · 映射导入数据到当前构筑',
+    'apply-failed': '应用第 2 步 · 写回当前方案',
+    'compute-failed': '应用第 3 步 · 引擎重算',
+    'save-failed': '读取 · 读取存档文件'
+  };
+
+  /* 换数据源作新起点：导入成功后，旧角色上的撤销点与旧解不再可能回写当前方案。
+     只清「能回到旧角色」的栈：A/B 撤销点、组合最优的撤销/结果、天赋贪心结果；
+     保留玩家显式设置的 A/B 基准 A（口径参照，不是可回写快照）。 */
+  function invalidateOldSolutions() {
+    var DL = window.DL || {};
+    var App = DL.App || {};
+    try { if (App.compare) App.compare.undo = null; } catch (e) { /* noop */ }
+    try {
+      var cs = window.DLCombo && window.DLCombo._store;
+      if (cs) {
+        if (cs.job && cs.job.timer) clearTimeout(cs.job.timer);
+        cs.job = null;
+        cs.status = 'idle';
+        cs.result = null;
+        cs.partial = null;
+        cs.undo = null;
+        cs.applied = false;
+        cs.appliedSig = '';
+        cs.error = '';
+        cs.log = [];
+      }
+    } catch (e2) { /* noop */ }
+    try {
+      var opt = App.opt;
+      if (opt) {
+        if (typeof opt.token === 'number') opt.token += 1;
+        opt.status = 'idle';
+        opt.rounds = [];
+        opt.done = 0;
+        opt.baseDps = null;
+        opt.currentDps = null;
+        opt.result = null;
+        opt.error = '';
+        opt.note = '';
+        opt.applied = false;
+        opt.evals = 0;
+        opt.startedAt = 0;
+        opt.elapsedMs = 0;
+      }
+    } catch (e3) { /* noop */ }
+  }
 
   /* ---------- cfg → 当前方案（沿用页面自己的状态模型与自动保存） ---------- */
+  /* engine/bridge.mjs 的 cfgFromMemory / cfgFromSave 把技能读成 skillsSeen 数组
+     （[{id, level, raw}]），而 state.skills 是四槽对象。数组/非对象不写入：
+     保留当前技能栏，避免 normalizeState 回退成默认技能并丢掉 skillLevels。 */
+  function isNonSlotSkills(s) {
+    return s == null || typeof s !== 'object' || Array.isArray(s);
+  }
+
   function applyCfg(cfg, meta) {
     var DL = window.DL || {};
     var M = DL.model, App = DL.App;
@@ -117,8 +183,14 @@
     var beforeMain = (prev.gear && isFinite(Number(prev.gear.main))) ? Number(prev.gear.main) : null;
     var next;
     try {
-      if (typeof M.stateFromCfg === 'function') next = M.stateFromCfg(cfg, prev);
-      else next = fallbackFromCfg(cfg, prev);
+      if (typeof M.stateFromCfg === 'function') {
+        var stateCfg = cfg;
+        if (isNonSlotSkills(cfg && cfg.skills)) {
+          stateCfg = Object.assign({}, cfg);
+          delete stateCfg.skills;
+        }
+        next = M.stateFromCfg(stateCfg, prev);
+      } else next = fallbackFromCfg(cfg, prev);
     } catch (e) {
       return { ok: false, code: 'map-failed', message: '导入数据无法映射到当前方案：' + errText(e) };
     }
@@ -146,6 +218,9 @@
       try { App.state = prev; App.touch(); App.flush(); window.dispatchEvent(new Event('hashchange')); } catch (e4) { /* noop */ }
       return { ok: false, code: 'compute-failed', message: '导入的数据读取成功，但应用到当前方案后计算失败：' + msg, hint: '已恢复导入前的方案，没有留下半截状态。' };
     }
+    /* 校验、重算都已通过，才把旧数据源的撤销点与旧解作废；失败/回滚路径不动它们。 */
+    invalidateOldSolutions();
+    try { window.dispatchEvent(new Event('hashchange')); } catch (eRe) { /* noop */ }
     var afterDps = isFinite(Number(App.res.r.dps)) ? Number(App.res.r.dps) : null;
     var afterMain = (App.state.gear && isFinite(Number(App.state.gear.main))) ? Number(App.state.gear.main) : null;
     var summary = summarize(cfg, meta);
@@ -158,7 +233,18 @@
     };
     lastImport = out;
     window.__DL_NATIVE_LAST_IMPORT__ = out;
+    /* 只读诊断镜像：仅供探针/后续「桌面端候选来自内存仓库」核对，页面不回读、不写回、不参与计算。 */
+    try {
+      window.__DL_NATIVE_IMPORTED__ = {
+        cfg: cfg, meta: Object.assign({}, meta || {}),
+        summary: summary, at: out.at
+      };
+    } catch (eImp) { /* noop */ }
     return out;
+  }
+
+  function isMinionEquipped(it) {
+    return !!(it && (it.slotId === 'Minion' || Number(it.slot) === 12));
   }
 
   function summarize(cfg, meta) {
@@ -174,16 +260,45 @@
     var heroName = '';
     if (hero) heroName = (DL.heroName && typeof DL.heroName === 'function') ? DL.heroName(hero) : hero;
     var level = (cfg && cfg.level != null) ? cfg.level : (info.level != null ? info.level : null);
+    /* 装备计数以 12 件主装备（槽 1..11，戒指两枚）为准；仆从装备单列，不混进「装备 12 件」。
+       不用 importInfo.equipmentCount 直接展示：它把 slot 12 的 Minion 也算进去了（13）。 */
+    var eqList = (cfg && Array.isArray(cfg.equipped)) ? cfg.equipped : null;
+    var eqTotal, eqMinion = 0, eqMain;
+    if (eqList) {
+      eqMinion = eqList.filter(isMinionEquipped).length;
+      eqMain = eqList.length - eqMinion;
+      eqTotal = eqList.length;
+    } else {
+      eqTotal = info.equipmentCount != null ? (Number(info.equipmentCount) || 0) : 0;
+      eqMinion = info.minionEquipmentCount != null ? (Number(info.minionEquipmentCount) || 0) : 0;
+      eqMain = Math.max(0, eqTotal - eqMinion);
+    }
+    /* 符文数量：内存快照的计数来自 importInfo.runeCount（runeDisplay 长度）；
+       存档路径的 importInfo 没有该字段，按实际写回 state.runeSlots 的有效槽位计数。 */
+    var infoRunes = (info.runeCount != null) ? (Number(info.runeCount) || 0) : 0;
+    var stateSlots = (DL.App && DL.App.state && Array.isArray(DL.App.state.runeSlots)) ? DL.App.state.runeSlots : [];
+    var runesWritten = stateSlots.filter(Boolean).length;
+    var runeCount = (src === 'save') ? runesWritten : (infoRunes || runesWritten);
+    var runeNote = (src === 'save')
+      ? (runesWritten ? '已写入当前符文槽' : '当前未写入符文槽')
+      : (infoRunes && !runesWritten ? '内存快照计数；符文槽保留当前' : '');
     return {
       source: src,
       mode: mode,
       modeRaw: modeRaw,
       time: info.time || (meta && meta.time) || (src === 'save' ? '存档文件（无内存快照时间）' : '—'),
       hero: heroName, clsName: clsName, level: level,
-      equipmentCount: info.equipmentCount != null ? info.equipmentCount : ((cfg && cfg.equipped && cfg.equipped.length) || 0),
+      equipmentCount: eqMain,
+      equipmentTotalCount: eqTotal,
+      minionEquipmentCount: eqMinion,
       inventoryCount: info.inventoryCount != null ? info.inventoryCount : 0,
       storageCount: info.storageCount != null ? info.storageCount : 0,
-      runeCount: info.runeCount != null ? info.runeCount : 0,
+      runeCount: runeCount,
+      runeNote: runeNote,
+      skillsPreserved: isNonSlotSkills(cfg && cfg.skills),
+      skillsNote: isNonSlotSkills(cfg && cfg.skills)
+        ? (src === 'save' ? '保留当前（存档快照未含技能槽位）' : '保留当前（内存快照未含技能栏）')
+        : '',
       warnings: (cfg && cfg.warnings) || [],
       note: (cfg && cfg.note) || ''
     };
@@ -269,6 +384,7 @@
     '.dl-native-grid{display:grid;grid-template-columns:96px 1fr;gap:6px 10px;margin:0;}',
     '.dl-native-grid dt{color:#93A8A1;font-size:12.5px;margin:0;}',
     '.dl-native-grid dd{color:#EDF4EE;font-size:13px;margin:0;word-break:break-word;font-variant-numeric:tabular-nums;}',
+    '.dl-native-sub{margin-top:2px;color:#93A8A1;font-size:11.5px;line-height:1.5;}',
     '.dl-native-em{color:#D6E7B4;font-weight:600;}',
     '.dl-native-note{margin-top:9px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.1);color:#A9BCB6;font-size:12px;line-height:1.6;}',
     '.dl-native-warn{margin-top:7px;color:#F3D7A0;font-size:12px;line-height:1.6;}',
@@ -491,8 +607,10 @@
   }
 
   function failHtml(message, hint, code) {
+    var step = STEP_BY_CODE[code] || '导入 · 未完成';
     return [
       '<div class="dl-native-fail-head"><span class="dl-native-cross">✗</span><span>没有导入，当前方案未改动</span></div>',
+      '<div class="dl-native-sub"><b>哪一步</b>：' + esc(step) + '</div>',
       '<div class="dl-native-msg">' + esc(message) + '</div>',
       hint ? '<div class="dl-native-note"><b>出路</b>：' + esc(hint) + '</div>' : '',
       '<div class="dl-native-note">可以点上面的「重试检查 / 从游戏内存读取」，或改用「读取存档文件…」；也可以关闭本面板在页面里手动输入。' + (code ? '（错误码：' + esc(code) + '）' : '') + '</div>'
@@ -510,13 +628,17 @@
     } else {
       mainLine = '—（导入前方案没有可比较的主属性 / 导入后无主属性）';
     }
+    var eqLine = esc((s.equipmentCount || 0) + ' 件 / ' + (s.storageCount || 0) + ' 件 / ' + (s.inventoryCount || 0) + ' 件');
+    if (s.minionEquipmentCount) eqLine += '<div class="dl-native-sub">另含仆从装备 ' + esc(String(s.minionEquipmentCount)) + ' 件（不计入 12 件主装备）</div>';
     var rows = [
       ['读取来源', srcLine],
       ['快照时间', esc(s.time || '—')],
-      ['装备 / 仓库 / 背包', esc((s.equipmentCount || 0) + ' 件 / ' + (s.storageCount || 0) + ' 件 / ' + (s.inventoryCount || 0) + ' 件')],
-      ['主属性提升', mainLine],
-      ['DPS（导入前 → 后）', esc(fmtDps(out.dpsBefore) + ' → ' + fmtDps(out.dpsAfter))]
+      ['装备 / 仓库 / 背包', eqLine]
     ];
+    if (s.runeCount != null) rows.push(['符文数量', esc(String(s.runeCount) + ' 个' + (s.runeNote ? '（' + s.runeNote + '）' : ''))]);
+    if (s.skillsPreserved) rows.push(['技能栏', esc(s.skillsNote || '保留当前（内存快照未含技能栏）')]);
+    rows.push(['主属性提升', mainLine]);
+    rows.push(['DPS（导入前 → 后）', esc(fmtDps(out.dpsBefore) + ' → ' + fmtDps(out.dpsAfter))]);
     var html = [
       '<div class="dl-native-ok-head"><span class="dl-native-check">✓</span><span>已导入并重算当前方案</span></div>',
       '<dl class="dl-native-grid">'
@@ -526,7 +648,8 @@
     if (s.warnings && s.warnings.length) {
       html.push('<div class="dl-native-warn">读取提醒：' + s.warnings.map(esc).join('；') + '</div>');
     }
-    html.push('<div class="dl-native-note">已写回当前方案（自动保存同一条路径）；需要留档可到「方案中心」保存到方案库。' + (s.note ? ' ' + esc(s.note) : '') + '</div>');
+    html.push('<div class="dl-native-note">已写回当前方案（自动保存同一条路径）；需要留档可到「方案中心」保存到方案库。' + (s.note ? ' ' + esc(s.note) : '') +
+      ' <b>口径提示</b>：页面数值是写回的构筑与保留的当前技能栏经引擎即时重算的结果（页面不直接读取内存属性池快照）；与游戏面板是否逐位一致，需在真游戏可读时复核。</div>');
     return html.join('');
   }
 

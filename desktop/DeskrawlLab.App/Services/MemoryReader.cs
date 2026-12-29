@@ -23,6 +23,7 @@ namespace DeskrawlLab.App.Services;
 public sealed class MemoryReader : IDisposable
 {
     private const uint PROCESS_QUERY_INFORMATION = 0x0400;
+    private const uint PROCESS_QUERY_LIMITED_INFORMATION = 0x1000;
     private const uint PROCESS_VM_READ = 0x0010;
     private const string EmbeddedMapName = "DeskrawlLab.App.Truth.memory-map.json";
 
@@ -32,6 +33,8 @@ public sealed class MemoryReader : IDisposable
     private static extern bool ReadProcessMemory(IntPtr hProcess, IntPtr lpBaseAddress, [Out] byte[] lpBuffer, int dwSize, out IntPtr lpNumberOfBytesRead);
     [DllImport("kernel32.dll", SetLastError = true)]
     private static extern bool CloseHandle(IntPtr hObject);
+    [DllImport("kernel32.dll", SetLastError = true)]
+    private static extern bool IsWow64Process(IntPtr hProcess, out bool wow64Process);
     [DllImport("psapi.dll", SetLastError = true)]
     private static extern bool EnumProcessModulesEx(IntPtr hProcess, [Out] IntPtr[] lphModule, int cb, out int lpcbNeeded, uint dwFilterFlag);
     [DllImport("psapi.dll", CharSet = CharSet.Unicode, SetLastError = true)]
@@ -166,6 +169,21 @@ public sealed class MemoryReader : IDisposable
     public static MemoryMap LoadMap() => MemoryMap.Load();
 
     /// <summary>
+    /// 64 位桌面端读 32 位游戏时，.NET 的模块枚举/内存偏移都不适用（ReadProcessMemory 也不会报
+    /// 一个能让人看懂的原因）。这里用 IsWow64Process 明确识别 32 位游戏进程，归入 wrong-arch。
+    /// 只查询进程位数，不读游戏内存；拿不到查询句柄时返回 false，交给后续步骤按原有方式报错。
+    /// </summary>
+    private static bool Is32BitGameProcess(int pid)
+    {
+        if (!Environment.Is64BitProcess) return false;
+        var h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid);
+        if (h == IntPtr.Zero) return false;
+        try { return IsWow64Process(h, out var wow64) && wow64; }
+        catch { return false; }
+        finally { CloseHandle(h); }
+    }
+
+    /// <summary>
     /// 导入前置检查：只做「找到进程 → 打开进程 → 找到 GameAssembly.dll → 比对 SHA-256/大小」，
     /// 不读角色内存、不写游戏、不在后台轮询。失败分类给宿主与页面用于展示出路。
     /// </summary>
@@ -181,6 +199,10 @@ public sealed class MemoryReader : IDisposable
         catch (ArgumentException) { return new MemoryProbe(false, "no-process", 0, "没找到正在运行的 Deskrawl 游戏进程（进程已退出）"); }
         using (proc)
         {
+            if (Is32BitGameProcess(pid))
+                return new MemoryProbe(false, "wrong-arch", pid,
+                    "游戏进程架构不匹配：Deskrawl 游戏是 32 位进程，而本桌面端是 64 位（只支持读取 64 位游戏进程；32 位游戏的内存偏移不适用），已中止读取。",
+                    "请确认游戏为 64 位版本；暂时无法更换时，请改用「读取存档文件…」或手动输入。");
             string asmPath = "";
             try
             {
@@ -238,6 +260,9 @@ public sealed class MemoryReader : IDisposable
         if (_h == IntPtr.Zero)
             throw new Win32Exception(Marshal.GetLastWin32Error(),
                 "打不开 Deskrawl 进程（权限不足）。请把游戏和桌面端都放在同一用户会话下运行，或游戏以管理员身份启动时同样以管理员启动桌面端");
+        if (Is32BitGameProcess(_pid))
+            throw new InvalidOperationException(
+                "游戏进程架构不匹配：Deskrawl 游戏是 32 位进程，而本桌面端是 64 位（只支持读取 64 位游戏进程；32 位游戏的内存偏移不适用），已中止读取。");
 
         var module = FindModule("GameAssembly.dll");
         _base = module.Base;

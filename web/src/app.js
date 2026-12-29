@@ -92,11 +92,17 @@
     var cls = D.CLASSES[state.cls] || {};
     setChrome('classTag', cls.name || state.cls || '—');
     setChrome('pointsTag', '天赋 ' + M.talentPoints(state) + ' / ' + (M.TALENT_CAP || 70));
-    setChrome('scenarioTags', DL.fmtDist(sc.dist) + ' · ' + sc.enemyCount + ' 敌 · ' + DL.fmtInt(sc.enemyHp) + ' HP · ' + sc.duration + 's');
-    setChrome('scenarioMini', DL.fmtDist(sc.dist) + ' · ' + sc.duration + 's');
+    var distTag = sc.distGate === false ? '旧口径（无距离门控）' : DL.fmtDist(sc.dist);
+    setChrome('scenarioTags', distTag + ' · ' + sc.enemyCount + ' 敌 · ' + DL.fmtInt(sc.enemyHp) + ' HP · ' + sc.duration + 's');
+    setChrome('scenarioMini', (sc.distGate === false ? '旧口径' : DL.fmtDist(sc.dist)) + ' · ' + sc.duration + 's');
     setChrome('savedState', busy ? '正在重算…' : '已自动保存');
     var dot = document.getElementById('savedDot');
     if (dot) { dot.classList.toggle('is-busy', busy); dot.classList.toggle('is-ok', !busy); }
+    /* 诊断台重算忙态：旧结果降透明（App.touch 立即调用本函数），计算完成后 patch 去掉该 class */
+    var liveBodies = document.querySelectorAll('[data-live="diag-body"], [data-live="diag-top"]');
+    for (var li = 0; li < liveBodies.length; li++) liveBodies[li].classList.toggle('is-stale', busy);
+    var busyBar = document.querySelector('[data-live="diag-busy"]');
+    if (busyBar) busyBar.hidden = !busy;
     setChrome('dataVersion', '数据版本 ' + ((D.VERSION && (D.VERSION.patch || D.VERSION.game)) || '—') + ' · 真源 ' + ((D.VERSION && D.VERSION.dataDate) || '—'));
   }
 
@@ -110,6 +116,8 @@
     if (!fk) return;
     var cur = document.activeElement;
     if (cur && cur.getAttribute && cur.getAttribute('data-fk') === fk) return;
+    /* 动作本身已把焦点移入场景面板（如「去场景调距离」聚焦距离输入）时不再抢回按钮 */
+    if (cur && cur.matches && cur.matches('input, select, textarea') && cur.closest && cur.closest('[data-live="scn-panel"]')) return;
     var n = root.querySelector('[data-fk="' + cssEsc(fk) + '"]');
     if (n && n.focus) { try { n.focus({ preventScroll: true }); } catch (e) { try { n.focus(); } catch (e2) { /* noop */ } } }
   }
@@ -168,6 +176,8 @@
       } else if (App.route.view === 'optimize') {
         /* opt 面板在 optLive 中读取 App.res 但只在回调时刷新；计算完成后刷新一次以保持复算区最新 */
         patchView('opt', function (r) { views.optimize.patch(r, App.state, 'result'); });
+      } else if (App.route.view === 'verify') {
+        patchView('state', function (r) { views.verify.patch(r, App.state, 'state'); });
       }
     } catch (e) {
       if (window.console && console.error) console.error('[app] afterCompute patch failed', e);
@@ -200,11 +210,24 @@
   /* ================= 场景 / 面板 / 技能 / 单发 ================= */
   function onGear(el, isChange) {
     var path = el.getAttribute('data-gear');
-    if (el.value === '' || !Number.isFinite(Number(el.value))) {
-      if (isChange) { el.value = M.getGearValue(App.state, path); }
+    var f = M.GEAR_FIELD_BY_PATH && M.GEAR_FIELD_BY_PATH[path];
+    var raw = String(el.value == null ? '' : el.value).trim();
+    var num = Number(raw);
+    var bad = raw === '' || !Number.isFinite(num) ||
+      !!(f && ((f.min != null && num < f.min) || (f.max != null && num > f.max)));
+    if (bad) {
+      if (isChange) {
+        /* 非法输入不写回模型、不夹取：进入可恢复的错误态，保留上次有效构筑。 */
+        var label = (f && f.label) || path || '数值';
+        var range = f && f.min != null && f.max != null ? '（允许 ' + f.min + '–' + f.max + (f.unit ? ' ' + f.unit : '') + '）' : '';
+        App.inputErr = '「' + label + '」输入非法：' + (raw === '' ? '不能为空' : '「' + raw + '」超出范围' + range) + '。已保留上次有效值';
+        App.touch();
+        App.flush();
+      }
       return;
     }
-    M.setGearValue(App.state, path, Number(el.value));
+    if (App.inputErr) App.inputErr = '';
+    M.setGearValue(App.state, path, num);
     App.touch();
     if (isChange) {
       var v = M.getGearValue(App.state, path);
@@ -317,6 +340,23 @@
     if (App.route.view === 'diagnose') {
       patchView('single', function (r) { views.diagnose.patch(r, App.state, 'single'); });
     }
+    refreshVerifyCal(!!isChange);
+  }
+  /* 验算台：口径面板 / 乘区链随单发假设与场景实时刷新（full=true 重建控件，false 只刷结果避免输入失焦） */
+  function refreshVerifyCal(full) {
+    if (App.route.view !== 'verify') return;
+    var view = document.querySelector('[data-view="verify"]');
+    if (!view) return;
+    if (full) {
+      var box = view.querySelector('[data-live="ver-cal-panel"]');
+      if (box) box.innerHTML = views.verifyCalPanel(App.state);
+    }
+    var res = view.querySelector('[data-live="ver-cal-result"]');
+    if (res) {
+      var panel = res.closest ? res.closest('.ver-cal-panel') : null;
+      var mode = (App.ui && App.ui.verMode) === 'single' ? 'single' : 'cycle';
+      if (!panel || panel.getAttribute('data-cal-mode') === mode) res.innerHTML = views.verifyCalResult(App.state);
+    }
   }
   function onSkillSelect(el) {
     var slot = el.getAttribute('data-slot');
@@ -354,6 +394,7 @@
   }
   function loadStateIntoApp(next, toastText) {
     App.state = next;
+    App.inputErr = '';
     App.single.sig = '';
     App.single.result = null;
     App.single.got = undefined;
@@ -377,6 +418,20 @@
       if (!App.ui) App.ui = {};
       App.ui._scrollScn = true;
       gotoHash('#/diagnose/overview');
+      return true;
+    },
+    'recalc': function () {
+      App.flush();
+      DL.toast('已重新计算当前方案', 'info');
+      return true;
+    },
+    'focus-scn': function () {
+      var p = document.querySelector('[data-live="scn-panel"]');
+      if (p) {
+        if (p.scrollIntoView) p.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        var first = p.querySelector('input[data-scn="dist"], select[data-scn], input[data-scn]');
+        if (first && first.focus) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
+      }
       return true;
     },
     'preset-a': function () {
@@ -786,6 +841,7 @@
       App.single.critHit = el.getAttribute('data-v') === '1' ? 1 : 0;
       App.ensureSingle(true);
       patchView('single', function (r) { views.diagnose.patch(r, App.state, 'single'); });
+      refreshVerifyCal(true);
       return true;
     },
     'single-trigger': function (el) {
@@ -795,12 +851,14 @@
       App.single.triggers[id] = App.single.triggers[id] ? 0 : 1;
       App.ensureSingle(true);
       patchView('single', function (r) { views.diagnose.patch(r, App.state, 'single'); });
+      refreshVerifyCal(true);
       return true;
     },
     'single-states-reset': function () {
       App.single.states = App.defaultSingleStates(App.state);
       App.ensureSingle(true);
       patchView('single', function (r) { views.diagnose.patch(r, App.state, 'single'); });
+      refreshVerifyCal(true);
       DL.toast('已按当前场景重置单发假设状态', 'ok');
       return true;
     }
@@ -822,6 +880,9 @@
     if (!el) return;
     if (el.disabled || el.getAttribute('aria-disabled') === 'true') return;
     var action = el.getAttribute('data-action');
+    if (action && action.indexOf('con-') === 0 && window.DLDecide) {
+      if (window.DLDecide.onAction(action, el, App.state)) return;
+    }
     var view = views[App.route.view];
     var handler = (view && view.actions && typeof view.actions[action] === 'function') ? view.actions[action] :
       (typeof actions[action] === 'function' ? actions[action] : null);
@@ -847,6 +908,13 @@
     if (!el || !el.getAttribute) return;
     if (el.matches('[data-combo-sys]')) { if (window.DLCombo) window.DLCombo.onToggle(el); return; }
     if (el.matches('[data-combo-rounds]')) { if (window.DLCombo) window.DLCombo.onRounds(el); return; }
+    if (el.hasAttribute('data-opt-budget')) {
+      var ob = Math.max(1, Math.min(M.TALENT_CAP, Math.round(Number(el.value) || M.TALENT_CAP)));
+      App.opt.budget = ob; el.value = String(ob);
+      var obl = document.querySelector('[data-opt-budget-label]');
+      if (obl) obl.textContent = '点数预算 ' + ob + ' / ' + M.TALENT_CAP;
+      return;
+    }
     if (el.matches('[data-build-gen]')) { onBuildGen(el); return; }
     if (el.matches('[data-build-field]')) { onBuildField(el); return; }
     if (el.matches('[data-build-base]')) { onBuildBase(el); return; }
@@ -885,6 +953,17 @@
     if (el.hasAttribute('data-plan-name')) { onPlanName(el); return; }
     if (el.hasAttribute('data-legend-search')) { onLegendSearch(el); return; }
     if (el.matches('input[data-single-cast]')) { onSingleCast(el, false); return; }
+    if (el.matches('input[data-chain-add]')) {
+      App.ui = App.ui || {};
+      var n = Number(el.value); if (!isFinite(n) || n < 0) n = 0;
+      App.ui.verChainAdd = n;
+      var vview = document.querySelector('[data-view="verify"]');
+      if (vview) {
+        var lab = vview.querySelector('[data-chain-add-val]'); if (lab) lab.textContent = String(n);
+        var cres = vview.querySelector('[data-live="ver-chain-result"]'); if (cres) cres.innerHTML = views.verifyChainResult(App.state);
+      }
+      return;
+    }
   }
   function onClassChange(el) {
     var cls = el.value;
@@ -919,6 +998,7 @@
     App.single.castIndex = 0;
     App.ensureSingle(true);
     if (App.route.view === 'diagnose') patchView('single', function (r) { views.diagnose.patch(r, App.state, 'single'); });
+    refreshVerifyCal(true);
   }
   function onSingleState(el) {
     var k = el.getAttribute('data-single-state');
@@ -927,6 +1007,7 @@
     App.single.states[k] = el.checked ? 1 : 0;
     App.ensureSingle(true);
     if (App.route.view === 'diagnose') patchView('single', function (r) { views.diagnose.patch(r, App.state, 'single'); });
+    refreshVerifyCal(true);
   }
 
   /* ================= 方案中心 · 构筑装备 ================= */
@@ -1058,14 +1139,24 @@
   }
 
   /* ================= 启动 ================= */
+  function onKeydown(e) {
+    var t = e.target;
+    if (!t || !t.matches || !t.matches('[data-ask-input]')) return;
+    if (e.key !== 'Enter' && e.keyCode !== 13) return;
+    e.preventDefault();
+    var btn = t.parentNode && t.parentNode.querySelector('[data-action="ver-ask-submit"]');
+    if (btn) btn.click();
+  }
   function bind() {
     root.addEventListener('click', onClick);
     document.addEventListener('change', onChange);
     document.addEventListener('input', onInput);
+    document.addEventListener('keydown', onKeydown);
   }
   function boot() {
     try {
       App.boot();
+      if (window.DLDecide) window.DLDecide.install();
     } catch (e) {
       if (window.console && console.error) console.error('[app] boot failed', e);
       if (root) root.innerHTML = '<div class="view boot-fail"><div class="glass">' + ui.errorBox('应用启动失败：' + ((e && e.message) || e)) + '</div></div>';

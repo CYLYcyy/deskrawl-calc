@@ -638,7 +638,8 @@
 
   /* ============ 场景字段 ============ */
   var SCENARIO_FIELDS = [
-    { path: 'dist', label: '距离', unit: 'm', min: 0, max: 15, step: 0.5, kind: 'range', hint: '玩家 ↔ 敌人 XZ 距离，驱动技能几何门控（射程 / 半径）' },
+    { path: 'dist', label: '距离', unit: 'm', min: 0, max: 15, step: 0.5, kind: 'range', hint: '玩家 ↔ 敌人 XZ 距离，驱动技能几何门控（射程 / 半径）；关闭「距离门控」后不参与判定' },
+    { path: 'distGate', label: '距离门控', kind: 'toggle', hint: '开：按 1.0.5 几何门控判定每次施放是否命中（1.1×射程 / 半径）；关：旧口径，不含距离与范围门控（不产生 noTarget）' },
     { path: 'enemyCount', label: '敌人数', unit: '个', min: 1, max: 10, step: 1, kind: 'number', hint: '场上敌人数；自身 AoE 技能按命中数结算' },
     { path: 'enemyHp', label: '敌人 HP', min: 1000, max: 100000000000, step: 1000, kind: 'number', hint: '击杀时间与击杀回蓝依赖它；极高值 ≈ 木桩' },
     { path: 'duration', label: '模拟时长', unit: 's', min: 10, max: 120, step: 1, kind: 'number', hint: '周期模拟总时长；含起手 1 秒' },
@@ -651,16 +652,19 @@
     { path: 'healthyUptime', label: '健康覆盖率', unit: '%', min: 0, max: 100, step: 1, kind: 'range', hint: '目标生命 > 阈值的时间占比' },
     { path: 'injuredUptime', label: '受伤覆盖率', unit: '%', min: 0, max: 100, step: 1, kind: 'range', hint: '目标处于受伤状态的时间占比' },
     { path: 'slowedUptime', label: '减速覆盖率', unit: '%', min: 0, max: 100, step: 1, kind: 'range', hint: '目标被减速的时间占比' },
-    { path: 'immobilizedUptime', label: '定身覆盖率', unit: '%', min: 0, max: 100, step: 1, kind: 'range', hint: '目标被定身 / 控制的时间占比' }
+    { path: 'immobilizedUptime', label: '定身覆盖率', unit: '%', min: 0, max: 100, step: 1, kind: 'range', hint: '目标被定身 / 控制的时间占比' },
+    { path: 'enemySize', label: '敌人碰撞半径', unit: 'm', min: 0, max: 2, step: 0.1, kind: 'number', hint: '几何门控用：命中判定 d ≤ 1.1×(Range + 敌r + 我r)。真源未读出读数，0.5 为假设占位' },
+    { path: 'playerSize', label: '玩家碰撞半径', unit: 'm', min: 0, max: 2, step: 0.1, kind: 'number', hint: '几何门控用；真源未读出读数，0.5 为假设占位' }
   ];
   var SCENARIO_FIELD_BY_PATH = {};
   SCENARIO_FIELDS.forEach(function (f) { SCENARIO_FIELD_BY_PATH[f.path] = f; });
 
   function defaultScenario() {
     return {
-      dist: 8, enemyCount: 1, enemyHp: 3000000000, duration: 60, vulnUptime: 45, takenMode: 'multiplicative',
+      dist: 8, distGate: true, enemyCount: 1, enemyHp: 3000000000, duration: 60, vulnUptime: 45, takenMode: 'multiplicative',
       enemyElite: true, enemyArmor: 0, enemyMr: 0, critDR: 0,
-      healthyUptime: 20, injuredUptime: 20, slowedUptime: 0, immobilizedUptime: 0
+      healthyUptime: 20, injuredUptime: 20, slowedUptime: 0, immobilizedUptime: 0,
+      enemySize: 0.5, playerSize: 0.5
     };
   }
 
@@ -681,9 +685,10 @@
     talents: { detonate: 1, stormmastery: 8, conflag: 8, ignite: 1, searing: 4, momentum: 1, conduit: 6, reservoir: 8, int: 10, manaflow: 5, flameward: 2, stormexec: 10, manaregen: 6 },
     legendaries: ['ancientdivinemace2', 'ancientdivinehelm3', 'runeward', 'LegendaryPants3', 'blooddistiller', 'draught', 'charged', 'AncientDivineRing2', 'prismheart', 'reaperpauldrons', 'stormcaller', 'LegendaryBack3', 'LegendaryMinionGear1'],
     scenario: {
-      dist: 8, enemyCount: 1, enemyHp: 3000000000, duration: 60, vulnUptime: 45, takenMode: 'multiplicative',
+      dist: 8, distGate: true, enemyCount: 1, enemyHp: 3000000000, duration: 60, vulnUptime: 45, takenMode: 'multiplicative',
       enemyElite: true, enemyArmor: 0, enemyMr: 0, critDR: 0,
-      healthyUptime: 20, injuredUptime: 20, slowedUptime: 0, immobilizedUptime: 0
+      healthyUptime: 20, injuredUptime: 20, slowedUptime: 0, immobilizedUptime: 0,
+      enemySize: 0.5, playerSize: 0.5
     }
   };
 
@@ -965,7 +970,8 @@
       vulnUptime: numOr(sc.vulnUptime, 45) / 100,
       takenMode: sc.takenMode === 'additive' ? 'additive' : 'multiplicative',
       duration: Math.max(10, Math.round(numOr(sc.duration, 60))),
-      sim: { dist: Math.max(0, numOr(sc.dist, 8)), enemySize: 0.5, playerSize: 0.5 }
+      /* distGate 开且 dist 有值 → 进几何门控；distGate 关或 dist 为空/未启用 → sim.dist=null（旧口径，引擎以 simDist != null 判 active） */
+      sim: { dist: (sc.distGate !== false && sc.dist !== null && sc.dist !== undefined && sc.dist !== '' && Number.isFinite(Number(sc.dist))) ? Math.max(0, Number(sc.dist)) : null, enemySize: Math.max(0, numOr(sc.enemySize, 0.5)), playerSize: Math.max(0, numOr(sc.playerSize, 0.5)) }
     };
     /* 装备构筑：12 件可编辑装备；有 gearBuild 时面板为角色裸面板，装备词条由引擎叠加 */
     if (state.gearBuild && Array.isArray(state.gearBuild.slots) && state.gearBuild.slots.length) {
@@ -995,7 +1001,7 @@
   /* 场景摘要文案 */
   function scenarioTags(state) {
     var s = state.scenario, out = [];
-    out.push(fmtDist(s.dist) + ' · ' + (s.enemyCount || 1) + ' 敌 · ' + fmtHp(s.enemyHp));
+    out.push((s.distGate === false ? '旧口径 · 无距离门控' : fmtDist(s.dist)) + ' · ' + (s.enemyCount || 1) + ' 敌 · ' + fmtHp(s.enemyHp));
     out.push((s.enemyElite ? '精英' : '普通') + ' · 易伤 ' + Math.round(s.vulnUptime) + '%');
     return out;
   }
@@ -1156,6 +1162,8 @@
     out.minionGearBuild = out.minionId ? sanitizeMinionGear(raw.minionGearBuild, cls, out.element) : null;
     /* scenario */
     out.scenario = defaultScenario();
+    var rawScn = raw.scenario || {};
+    if (Object.prototype.hasOwnProperty.call(rawScn, 'dist') && (rawScn.dist == null || rawScn.dist === '') && rawScn.distGate === undefined) out.scenario.distGate = false;
     SCENARIO_FIELDS.forEach(function (f) {
       var v = readPath(raw.scenario || {}, f.path);
       if (f.kind === 'toggle') out.scenario[f.path] = v === undefined ? out.scenario[f.path] : !!v;
@@ -1421,7 +1429,8 @@
     var raw = prev ? clone(prev) : blankTemplate(cfg.classKey || 'sorcerer');
     if (CLASS_KEYS.indexOf(cfg.classKey) >= 0) raw.cls = cfg.classKey;
     if (cfg.gear && typeof cfg.gear === 'object') raw.gear = clone(cfg.gear);
-    if (cfg.skills && typeof cfg.skills === 'object') raw.skills = clone(cfg.skills);
+    // bridge 的 cfgFromMemory / cfgFromSave 返回 skills=skillsSeen（数组，无槽位信息）；数组不是槽对象，保留当前技能栏
+    if (cfg.skills && typeof cfg.skills === 'object' && !Array.isArray(cfg.skills)) raw.skills = clone(cfg.skills);
     if (cfg.skillLevels && typeof cfg.skillLevels === 'object') raw.skillLevels = clone(cfg.skillLevels);
     if (cfg.talents && typeof cfg.talents === 'object') raw.talents = clone(cfg.talents);
     if (Array.isArray(cfg.legendaries)) raw.legendaries = clone(cfg.legendaries);

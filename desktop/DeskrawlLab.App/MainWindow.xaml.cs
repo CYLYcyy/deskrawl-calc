@@ -28,6 +28,9 @@ namespace DeskrawlLab.App;
 ///   --fixture=memory|save 让宿主真的走一遍原生导入（内存只读 / 存档文件；save 需 --fixture-save=）
 ///   --fixture-file=&lt;json&gt; 直接把夹具 cfg（或失败对象）经 host bridge 发给页面（不依赖游戏进程）
 ///   --fixture-save=&lt;path&gt; 配合 --fixture=save，指定存档文件
+///   --eval=&lt;js&gt;           页面就绪且夹具（如有）完成后，在页面里执行验收脚本（结果并入 probe JSON）
+///   --eval-pre=&lt;js&gt;       夹具之前执行验收脚本（用于安装钩子、测回滚/失败分支）
+///   --eval-timeout=&lt;ms&gt;   验收脚本超时（默认 30000）
 ///   --width= --height= --timeout= --settle=
 /// 交互模式下这些参数都不给：窗口常驻，页面就绪后隐藏 Shell。
 /// </summary>
@@ -43,6 +46,9 @@ public partial class MainWindow : Window
     private readonly string? _fixtureKind;
     private readonly string? _fixtureFile;
     private readonly string? _fixtureSave;
+    private readonly string? _evalPath;
+    private readonly string? _evalPrePath;
+    private readonly int _evalTimeoutMs;
     private readonly int _width;
     private readonly int _height;
     private readonly int _timeoutMs;
@@ -65,7 +71,7 @@ public partial class MainWindow : Window
     private bool _finished;
     private DateTime _lastMemoryAt = DateTime.MinValue;
 
-    private bool IsAutomation => _shotPath != null || _probePath != null || HasFixture;
+    private bool IsAutomation => _shotPath != null || _probePath != null || HasFixture || _evalPath != null || _evalPrePath != null;
     private bool HasFixture => _fixtureKind != null || _fixtureFile != null;
 
     public MainWindow()
@@ -77,6 +83,9 @@ public partial class MainWindow : Window
         _fixtureKind = Arg(args, "fixture")?.Trim().ToLowerInvariant();
         _fixtureFile = Arg(args, "fixture-file");
         _fixtureSave = Arg(args, "fixture-save");
+        _evalPath = Arg(args, "eval");
+        _evalPrePath = Arg(args, "eval-pre");
+        _evalTimeoutMs = Math.Max(1000, ParseInt(Arg(args, "eval-timeout"), 30000));
         _udfOverride = Arg(args, "udf");
         _route = NormalizeRoute(Arg(args, "route"));
         _width = ParseInt(Arg(args, "width"), 0);
@@ -237,6 +246,14 @@ public partial class MainWindow : Window
             ShowWeb();
             await Task.Delay(Math.Max(120, _settleMs));
 
+            /* 验收脚本（夹具前）：只用于探针，安装钩子 / 准备失败分支。 */
+            string? preEvalError = null;
+            if (!string.IsNullOrEmpty(_evalPrePath))
+            {
+                _state = "eval-pre";
+                preEvalError = await RunEvalAsync(_evalPrePath!, "__DL_EVAL_PRE__");
+            }
+
             /* 自动化夹具：宿主经同一条 host bridge 把 cfg（或失败对象）交给页面 native-bridge。 */
             if (HasFixture)
             {
@@ -270,6 +287,14 @@ public partial class MainWindow : Window
                 await Task.Delay(Math.Max(200, _settleMs));
             }
 
+            /* 验收脚本（夹具后）：驱动真实页面 / 断言状态与对话框。 */
+            string? evalError = null;
+            if (!string.IsNullOrEmpty(_evalPath))
+            {
+                _state = "eval";
+                evalError = await RunEvalAsync(_evalPath!, "__DL_EVAL__");
+            }
+
             if (!IsAutomation)
             {
                 /* 交互模式：常驻。 */
@@ -292,6 +317,8 @@ public partial class MainWindow : Window
 
             /* 最后一次探针（截图后页面状态仍然有效）。 */
             var finalProbe = await ReadProbeAsync() ?? probe;
+            var evalResult = await ReadEvalAsync("__DL_EVAL__");
+            var preEvalResult = await ReadEvalAsync("__DL_EVAL_PRE__");
             bool pageOk = finalProbe.HasValue && IsPageReady(finalProbe.Value);
             bool shotOk = string.IsNullOrEmpty(_shotPath) || ShotValid(_shotPath!);
             bool fixtureOk = true;
@@ -310,13 +337,19 @@ public partial class MainWindow : Window
                 }
                 else fixtureError = "页面没有回报夹具结果";
             }
-            bool allOk = pageOk && shotOk && fixtureOk;
+            bool evalOk = preEvalError == null && evalError == null;
+            if (!string.IsNullOrEmpty(_evalPrePath))
+                evalOk = evalOk && preEvalResult.HasValue && preEvalResult.Value.TryGetProperty("ok", out var peo) && peo.ValueKind == JsonValueKind.True;
+            if (!string.IsNullOrEmpty(_evalPath))
+                evalOk = evalOk && evalResult.HasValue && evalResult.Value.TryGetProperty("ok", out var eo) && eo.ValueKind == JsonValueKind.True;
+            bool allOk = pageOk && shotOk && fixtureOk && evalOk;
             string? error = null;
             if (!pageOk) error = "页面未就绪";
             else if (!shotOk) error = "截图失败：" + (shotError ?? "文件无效");
             else if (!fixtureOk) error = "夹具导入失败：" + (fixtureError ?? "未知");
+            else if (!evalOk) error = "页面脚本探针失败：" + (preEvalError ?? evalError ?? "脚本未回报 ok");
             _state = allOk ? "done" : "failed";
-            await FinishAsync(allOk, error, allOk ? 0 : 2, finalProbe);
+            await FinishAsync(allOk, error, allOk ? 0 : 2, finalProbe, evalResult, preEvalResult);
         }
         catch (Exception ex)
         {
@@ -393,6 +426,52 @@ public partial class MainWindow : Window
         }
     }
 
+    private async Task<JsonElement?> ReadEvalAsync(string slot)
+    {
+        try
+        {
+            if (_core == null) return null;
+            var raw = await Web.ExecuteScriptAsync(
+                "(function(){try{return window." + slot + "||null;}catch(e){return {done:true,ok:false,error:String((e&&e.message)||e)};}})()");
+            if (string.IsNullOrWhiteSpace(raw) || raw == "null") return null;
+            var el = JsonSerializer.Deserialize<JsonElement>(raw);
+            return el.ValueKind == JsonValueKind.Object ? el : null;
+        }
+        catch (Exception ex)
+        {
+            Log("eval-read", ex);
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// 验收脚本入口（仅 --eval / --eval-pre）：把文件内容当 async 函数体执行，结果写入 window[slot]。
+    /// 先返回 'scheduled' 再异步跑，避免脚本等待夹具事件时阻塞宿主轮询。返回 null 表示成功，否则是错误文本。
+    /// </summary>
+    private async Task<string?> RunEvalAsync(string path, string slot)
+    {
+        string full = Path.GetFullPath(path);
+        if (!File.Exists(full)) return "找不到验收脚本：" + full;
+        string code = await File.ReadAllTextAsync(full);
+        string wrapped = "(function(){try{(async function(){try{var r=await (async function(){\n" + code + "\n})();window." + slot + "={done:true,ok:true,result:(r===undefined?null:r)};}catch(e){window." + slot + "={done:true,ok:false,error:String((e&&e.stack)||e)};}})();}catch(e){window." + slot + "={done:true,ok:false,error:String((e&&e.stack)||e)};}return 'scheduled';})()";
+        try { await Web.ExecuteScriptAsync(wrapped); }
+        catch (Exception ex) { Log("eval-exec", ex); return "验收脚本注入失败：" + ex.Message; }
+        var deadline = DateTime.UtcNow.AddMilliseconds(_evalTimeoutMs);
+        while (DateTime.UtcNow < deadline)
+        {
+            await Task.Delay(160);
+            var ev = await ReadEvalAsync(slot);
+            if (ev.HasValue && ev.Value.TryGetProperty("done", out var d) && d.ValueKind == JsonValueKind.True)
+            {
+                if (ev.Value.TryGetProperty("ok", out var o) && o.ValueKind == JsonValueKind.True) return null;
+                var msg = ev.Value.TryGetProperty("error", out var er) ? er.ToString() : "未知脚本错误";
+                Log("eval", new Exception(msg));
+                return "页面脚本抛错：" + msg;
+            }
+        }
+        return "验收脚本在 " + _evalTimeoutMs + "ms 内未完成";
+    }
+
     private static bool IsPageReady(JsonElement probe)
     {
         return probe.TryGetProperty("ready", out var r) && r.ValueKind == JsonValueKind.True
@@ -442,7 +521,7 @@ public partial class MainWindow : Window
         throw new InvalidOperationException("CapturePreviewAsync 失败：" + (last?.Message ?? "未知"), last);
     }
 
-    private async Task FinishAsync(bool ok, string? error, int exitCode, JsonElement? pageProbe = null)
+    private async Task FinishAsync(bool ok, string? error, int exitCode, JsonElement? pageProbe = null, JsonElement? evalResult = null, JsonElement? preEvalResult = null)
     {
         if (_finished) return;
         _finished = true;
@@ -472,6 +551,8 @@ public partial class MainWindow : Window
             ["elapsedMs"] = (int)(DateTime.UtcNow - _startedAt).TotalMilliseconds,
             ["log"] = logTail,
             ["page"] = pageProbe.HasValue ? (object)pageProbe.Value : null,
+            ["evalPre"] = preEvalResult.HasValue ? (object)preEvalResult.Value : null,
+            ["eval"] = evalResult.HasValue ? (object)evalResult.Value : null,
         };
         if (!string.IsNullOrEmpty(_probePath))
         {

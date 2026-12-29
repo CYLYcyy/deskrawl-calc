@@ -34,6 +34,7 @@
   function doCompute() {
     var t0 = now();
     var errs = M.validateState(App.state);
+    if (App.inputErr) errs.unshift(App.inputErr);
     if (errs.length) {
       App.res = null; App.err = errs.join('；'); App.busy = false; App.computedAt = Date.now();
       if (App.afterCompute) App.afterCompute();

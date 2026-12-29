@@ -4,7 +4,7 @@
  */
 (function () {
   'use strict';
-  var DL = window.DL, D = window.DESKRAWL_DATA, M = DL.model, ui = DL.ui, App = DL.App;
+  var DL = window.DL, D = window.DESKRAWL_DATA, M = DL.model, ui = DL.ui, App = DL.App, E = window.Engine;
   if (!DL || !D || !M || !ui || !App) throw new Error('views.js 需要 core/model/calc/ui 先加载');
   var esc = DL.esc, icon = DL.icon;
 
@@ -55,7 +55,7 @@
   }
   function noResult(state) {
     if (App.busy) return ui.busy('正在计算当前方案…');
-    if (App.err) return ui.errorBox(App.err, '<p class="muted">修正输入后会自动重算；也可以点上方「配置 A」恢复示例方案。</p>');
+    if (App.err) return ui.errorBox(App.err, '<p class="muted">修正输入后会自动重算；也可以点下方按钮立即重试，或点「配置 A」恢复示例方案。</p><p><button type="button" class="btn btn-primary btn-sm" data-action="recalc" data-fk="recalc">' + icon('refresh') + '重新计算</button> <button type="button" class="btn btn-sm" data-action="preset-a" data-fk="preset-a">载入配置 A</button></p>');
     return ui.empty({ icon: 'activity', title: '还没有模拟结果', desc: '填写面板或点击「配置 A · 70 级燃爆法师」后，这里会显示当前方案的计算结果。', actions: '<button type="button" class="btn btn-primary" data-action="preset-a">载入配置 A</button>' });
   }
   function resultFoot(res) {
@@ -618,16 +618,199 @@
   /* =====================================================================
    * 2. 诊断台
    * ===================================================================== */
+  function simGeomOn(res) { var sim = res && res.r && res.r.sim; return !!(sim && sim.active); }
+  function diagCaliberNote(res) {
+    if (!res || !res.r || simGeomOn(res)) return '';
+    return '<div class="oldcal-banner" role="status" data-oldcal="1">' + icon('alert') + '<div><strong>旧口径 · 不含距离与范围门控</strong><span>当前场景未启用距离门控（或 dist 为空）：DPS 与技能轴不应用 1.0.5 几何判定，也不产生 noTarget /「需再近」归因。打开场景中的「距离与范围门控」可查看超射程停施放的真实结果。</span></div></div>';
+  }
+  /* 按 engine 的几何门控口径反推「需再近多少米」：T0/5 单半径；T2 用施放半径；T3/4 双半径含我r；T9 线宽 +0.5。 */
+  function skillGeomHint(state, id, res) {
+    if (res && res.r && !simGeomOn(res)) return '';
+    var g = (D.SKILL_GEOM || {})[id]; if (!g || g.targeting == null) return '';
+    var sc = state.scenario, er = sc.enemySize != null ? Number(sc.enemySize) : 0.5, pr = sc.playerSize != null ? Number(sc.playerSize) : 0.5;
+    var T = Number(g.targeting), d = Number(sc.dist) || 0, maxD = null, formula = '';
+    if (T === 0 || T === 5 || T === 2) { maxD = 1.1 * ((+g.range || 0) + er); formula = '1.1×(Range+敌r)'; }
+    else if (T === 3) { maxD = 1.1 * ((+g.range || 0) + er + pr); formula = '1.1×(Range+敌r+我r)'; }
+    else if (T === 4) { maxD = 1.1 * ((+g.aoe || 0) + er + pr); formula = '1.1×(AOE+敌r+我r)'; }
+    else if (T === 9) { maxD = 1.1 * ((+g.range || 0) + 0.5 + er); formula = '1.1×((Range+0.5)+敌r)'; }
+    if (maxD == null) return '';
+    if (T === 2) {
+      var hitD = 1.1 * ((+g.aoe || 0) + er);
+      if (d > hitD + 1e-9) return '需再近 ' + DL.fmtNum(d - hitD, 2) + 'm 才能命中范围（当前 ' + DL.fmtNum(d, 2) + 'm > 命中上限 ' + DL.fmtNum(hitD, 2) + 'm = 1.1×(AOE+敌r)）';
+      return '';
+    }
+    if (d > maxD + 1e-9) return '需再近 ' + DL.fmtNum(d - maxD, 2) + 'm（当前 ' + DL.fmtNum(d, 2) + 'm > 施放上限 ' + DL.fmtNum(maxD, 2) + 'm = ' + formula + '）';
+    return '';
+  }
+  /* ---- 快照 / 瓶颈 / 提升票 / 法力曲线（故事 2 整改） ---- */
+  function diagResNow(res) {
+    var r = res && res.r; if (!r) return null;
+    var geomOn = simGeomOn(res), sc = App.state.scenario;
+    return {
+      dps: r.dps || 0, total: r.total || 0, avgMana: r.avgMana || 0,
+      manaSpent: r.manaSpent || 0, manaGained: r.manaGained || 0,
+      kills: r.kills || 0, killTime: r.killTime != null ? r.killTime : null,
+      noT: geomOn ? Object.keys(r.noTarget || {}).reduce(function (n, k) { return n + (r.noTarget[k] || 0); }, 0) : 0,
+      geomOn: geomOn, dist: sc.dist, enemyCount: sc.enemyCount, duration: sc.duration,
+      elite: !!sc.enemyElite, vuln: sc.vulnUptime, hp: sc.enemyHp
+    };
+  }
+  function diagSig(state, res) {
+    if (!res || !res.r) return '';
+    /* 用完整引擎输入（含装备 / 技能 / 天赋 / 场景 / 门控开关）做签名：任何影响 simulate 的改动都会让旧快照判 stale。 */
+    try { return JSON.stringify(res.cfg || null); } catch (e) { return ''; }
+  }
+  function diagBottles(r, state, res) {
+    var out = [], sc = state.scenario, geomOn = simGeomOn(res);
+    if (!r) return out;
+    if (geomOn) {
+      var noT = 0, parts = [];
+      Object.keys(r.noTarget || {}).forEach(function (k) {
+        var n = r.noTarget[k] || 0; if (!n) return; noT += n;
+        var h = skillGeomHint(state, k, res);
+        parts.push(friendly(state, k) + ' ' + n + ' 次' + (h ? '（' + h + '）' : ''));
+      });
+      if (noT > 0) out.push({ key: 'range', label: '射程 / 范围（几何门控）', body: '当前距离 ' + DL.fmtDist(sc.dist) + '：' + parts.join('；') + '。', action: 'goto', href: '#/diagnose/timeline', actionLabel: '去技能轴看 noTarget 与空窗' });
+    }
+    var avgM = Number(r.avgMana) || 0;
+    var manaOnKill = Number(r.agg && r.agg.manaOnKill) || 0;
+    if (avgM < 0.2999) out.push({ key: 'mana', label: '法力（资源）', body: '平均剩余法力仅 ' + DL.fmtPct(avgM * 100, 1) + '（低于 30% 阈值）：窗口蓝耗 ' + DL.fmtInt(r.manaSpent) + ' / 回蓝 ' + DL.fmtInt(r.manaGained) + (r.kills ? '，击杀 ' + r.kills + ' 个' : '，窗口未击杀') + '。', action: 'diag-focus', target: '[data-curve="mana"]', actionLabel: '看当前法力曲线' });
+    if (manaOnKill > 0 && !(r.kills > 0)) out.push({ key: 'kill', label: '击杀回蓝（未生效）', body: '本构筑 <code>agg.manaOnKill = ' + DL.fmtNum(manaOnKill, 1) + '</code>，但窗口内 <code>r.kills = ' + (r.kills || 0) + '</code>（HP ' + DL.fmtInt(sc.enemyHp) + ' 未被击穿，<code>killTime = ' + (r.killTime != null ? DL.fmtSec(r.killTime) : 'null') + '</code>）→ <code>killEffect()</code> 未触发，<code>manaGained</code> 不含击杀回蓝。', action: 'diag-focus', target: '[data-curve="mana"]', actionLabel: '看法力曲线与击杀时刻' });
+    var gap = rhythmGap(r);
+    if (gap.n > 0 && (Number(sc.duration) || 0) >= 5) {
+      if (gap.max > 2.0001) out.push({ key: 'rhythm', label: '节奏（施放空窗）', body: '最长空窗 <b>' + DL.fmtNum(gap.max, 2) + 's</b>：' + DL.fmtNum(gap.a, 2) + 's → ' + DL.fmtNum(gap.b, 2) + 's 无任何造成伤害的施放（窗口 ' + sc.duration + 's，共 ' + gap.n + ' 次伤害类事件）。', action: 'goto', href: '#/diagnose/timeline', actionLabel: '去技能轴看空窗时刻' });
+    } else if (gap.n === 0 && geomOn) {
+      out.push({ key: 'rhythm', label: '节奏（整场无伤害事件）', body: '窗口内没有任何伤害类事件（<code>events</code> 为空或仅增益施放）；若 noTarget 已列出全部施放，请先处理射程 / 范围门控。', action: 'goto', href: '#/diagnose/timeline', actionLabel: '去技能轴核对事件与空窗' });
+    }
+    var bu = r.buffUptime || {}, over = Object.keys(bu).filter(function (k) { return Number(bu[k]) > 1.0005; });
+    if (over.length) out.push({ key: 'buff', label: '增益覆盖（层叠 >100%）', body: over.map(function (k) { return esc(friendly(state, k)) + ' 平均同时生效 <b>×' + DL.fmtNum(bu[k], 2) + '</b>'; }).join('；') + '。<code>buffUptime</code> 按 Σ生效段 ÷ 窗口累加，可 &gt;100%，不截断。', action: 'goto', href: '#/diagnose/states', actionLabel: '去状态轴看堆叠区间' });
+    return out;
+  }
+  function rhythmGap(r) {
+    var evs = (r.events || []).filter(function (e) { return e.kind !== 'buff'; }).sort(function (a, b) { return a.t - b.t; });
+    if (!evs.length) return { n: 0, max: 0, a: 0, b: 0 };
+    var max = 0, a = 0, b = 0, prev = 0;
+    evs.forEach(function (e) { var g = e.t - prev; if (g > max) { max = g; a = prev; b = e.t; } prev = e.t; });
+    return { n: evs.length, max: max, a: a, b: b };
+  }
+  function diagSnapFrom(cur, state, res) {
+    var bn = diagBottles(res.r, state, res).map(function (b) { return b.key; });
+    return Object.assign({ sig: diagSig(state, res), at: new Date(), bn: bn, locked: false }, cur, { sceneSig: diagSceneSig(res) });
+  }
+  function diagSceneSig(res) {
+    var sim = res && res.cfg && res.cfg.sim;
+    return sim ? JSON.stringify(sim) : '';
+  }
+  function diagEnsureSnap(state, res) {
+    if (!res || !res.r) return null;
+    if (!App.ui) App.ui = {};
+    var sig = diagSig(state, res);
+    var s = App.ui.diagSnap;
+    /* 未锁定：同场景改构筑保留基线以便出 Δ；场景一变自动重设基线（不跨场景假比）。 */
+    if (!s || (!s.locked && s.sig !== sig && s.sceneSig !== diagSceneSig(res))) App.ui.diagSnap = diagSnapFrom(diagResNow(res), state, res);
+    return App.ui.diagSnap;
+  }
+  function hmsTxt(d) { function p(n) { return n < 10 ? '0' + n : '' + n; } return p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()); }
+  function diagDiff(snap, cur) {
+    var out = [];
+    if (!!snap.geomOn !== !!cur.geomOn) out.push('距离门控 ' + (snap.geomOn ? '开' : '关') + ' → ' + (cur.geomOn ? '开' : '关'));
+    else if (snap.geomOn && Number(snap.dist) !== Number(cur.dist)) out.push('距离 ' + DL.fmtNum(snap.dist, 2) + 'm → ' + DL.fmtNum(cur.dist, 2) + 'm');
+    if (Number(snap.enemyCount) !== Number(cur.enemyCount)) out.push('敌人数 ' + snap.enemyCount + ' → ' + cur.enemyCount);
+    if (Number(snap.hp) !== Number(cur.hp)) out.push('HP ' + DL.fmtInt(snap.hp) + ' → ' + DL.fmtInt(cur.hp));
+    if (Number(snap.duration) !== Number(cur.duration)) out.push('时长 ' + snap.duration + 's → ' + cur.duration + 's');
+    if (!!snap.elite !== !!cur.elite) out.push('精英 ' + (snap.elite ? '是' : '否') + ' → ' + (cur.elite ? '是' : '否'));
+    if (Number(snap.vuln) !== Number(cur.vuln)) out.push('易伤 ' + snap.vuln + '% → ' + cur.vuln + '%');
+    return out;
+  }
+  function manaCurveSvg(r) {
+    var mt = r.manaTimeline || [], mmax = Number(r.agg && r.agg.manaMax) || 1;
+    var dur = Math.max(1, Number(App.state.scenario.duration) || mt.length || 1);
+    var mk = Number(r.agg && r.agg.manaOnKill) || 0;
+    var killTxt = r.killTime != null ? ('击杀时刻 ' + DL.fmtSec(r.killTime) + '（kills=' + (r.kills || 0) + '）') : ('窗口内未击杀（kills=' + (r.kills || 0) + '；killTime=null）');
+    if (!mt.length) return '<div class="mana-curve" data-curve="mana" data-mana-points="0"><p class="muted">manaTimeline 为空：窗口内没有法力采样。</p></div>';
+    var W = 520, H = 120, pad = 8;
+    var pts = mt.map(function (v, i) {
+      var x = pad + (i + 1) / mt.length * (W - 2 * pad);
+      var y = pad + (1 - Math.max(0, Math.min(1, v / mmax))) * (H - 2 * pad);
+      return [x, y, v];
+    });
+    var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join(' ');
+    var area = line + ' L' + pts[pts.length - 1][0].toFixed(1) + ' ' + (H - pad) + ' L' + pts[0][0].toFixed(1) + ' ' + (H - pad) + ' Z';
+    var minI = 0; mt.forEach(function (v, i) { if (Number(v) < Number(mt[minI])) minI = i; });
+    var killSvg = '';
+    if (r.killTime != null) {
+      var kx = pad + Math.min(1, Math.max(0, Number(r.killTime) / dur)) * (W - 2 * pad);
+      killSvg = '<line x1="' + kx.toFixed(1) + '" y1="' + pad + '" x2="' + kx.toFixed(1) + '" y2="' + (H - pad) + '" class="mc-kill"/><text x="' + Math.min(W - 96, kx + 4).toFixed(1) + '" y="' + (pad + 11) + '" class="mc-txt">击杀 ' + DL.fmtSec(r.killTime) + '</text>';
+    }
+    return '<div class="mana-curve" data-curve="mana" data-mana-points="' + mt.length + '" data-mana-min="' + DL.fmtNum(mt[minI] / mmax * 100, 1) + '">' +
+      '<svg class="mana-svg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="法力曲线：每秒采样 ' + mt.length + ' 点，最低 ' + DL.fmtPct(mt[minI] / mmax * 100, 1) + '">' +
+        '<line x1="' + pad + '" y1="' + pad + '" x2="' + (W - pad) + '" y2="' + pad + '" class="mc-ceil"/>' +
+        '<line x1="' + pad + '" y1="' + (H - pad) + '" x2="' + (W - pad) + '" y2="' + (H - pad) + '" class="mc-axis"/>' +
+        '<path d="' + area + '" class="mc-area"/><path d="' + line + '" class="mc-line"/>' + killSvg +
+        '<circle cx="' + pts[minI][0].toFixed(1) + '" cy="' + pts[minI][1].toFixed(1) + '" r="3.2" class="mc-dot"/>' +
+        '<text x="' + pad + '" y="' + (H - 1) + '" class="mc-txt">0%</text><text x="' + (W - 44) + '" y="' + (pad + 10) + '" class="mc-txt">100%</text>' +
+      '</svg>' +
+      '<div class="mc-foot"><span>采样 <b>' + mt.length + '</b> 点（每秒 1 点）</span><span>最低 <b>' + DL.fmtPct(mt[minI] / mmax * 100, 1) + '</b>（第 ' + (minI + 1) + ' 秒）</span><span>均值 ' + DL.fmtPct((r.avgMana || 0) * 100, 1) + '</span></div>' +
+      '<p class="card-note">' + icon('info') + ' <code>r.manaTimeline</code> 为每秒末的剩余法力绝对值（按 <code>r.agg.manaMax</code> = ' + DL.fmtInt(mmax) + ' 归一绘图）。' + esc(killTxt) + '；击杀回蓝 <code>agg.manaOnKill</code> = ' + DL.fmtNum(mk, 1) + (mk > 0 ? '，<code>killEffect()</code> 只在击杀时把回蓝计入 <code>st.gained</code>。' : '（无击杀回蓝来源）。') + '</p></div>';
+  }
+  function diagCockpit(state, res) {
+    var r = res && res.r; if (!r) return '';
+    var snap = diagEnsureSnap(state, res), cur = diagResNow(res);
+    var bottles = diagBottles(r, state, res);
+    var sig = diagSig(state, res), stale = !!(snap && snap.sig !== sig);
+    var cross = !!(snap && snap.sceneSig && snap.sceneSig !== diagSceneSig(res));
+    var dDps = cross ? 0 : cur.dps - snap.dps, dPct = (!cross && snap.dps) ? dDps / snap.dps * 100 : 0;
+    var dMana = cross ? 0 : (cur.avgMana - snap.avgMana) * 100, dNoT = cross ? 0 : cur.noT - snap.noT;
+    var diffs = diagDiff(snap, cur);
+    if (stale && !diffs.length && !cross) diffs.push('构筑 / 装备 / 技能变化（非场景）');
+    var curKeys = bottles.map(function (b) { return b.key; });
+    var newBn = cross ? [] : curKeys.filter(function (k) { return (snap.bn || []).indexOf(k) < 0; });
+    var goneBn = cross ? [] : (snap.bn || []).filter(function (k) { return curKeys.indexOf(k) < 0; });
+    var bnName = { range: '射程/范围', mana: '法力', kill: '击杀回蓝', rhythm: '节奏', buff: '增益覆盖' };
+    var bnChange = '';
+    if (cross) {
+      bnChange = '<div class="snap-bnchg" data-snap-bnchg="0"><span class="muted">场景已变：不比较旧场景与新场景的瓶颈集合；下方为当前场景的瓶颈卡。</span></div>';
+    } else if (stale || newBn.length || goneBn.length) {
+      bnChange = '<div class="snap-bnchg" data-snap-bnchg="1">' + (newBn.length ? '<span class="bn-new">新增瓶颈：' + newBn.map(function (k) { return esc(bnName[k] || k); }).join('、') + '</span>' : '') + (goneBn.length ? '<span class="bn-gone">已消除：' + goneBn.map(function (k) { return esc(bnName[k] || k); }).join('、') + '</span>' : '') + (newBn.length || goneBn.length ? '' : '<span class="muted">瓶颈集合未变</span>') + '</div>';
+    }
+    var sign = function (v) { return (v > 0 ? '+' : '') + v; };
+    var snapHtml = '<div class="snap-grid" data-snap-stale="' + (stale ? '1' : '0') + '" data-snap-cross="' + (cross ? '1' : '0') + '" data-snap-dps="' + DL.fmtNum(snap.dps, 1) + '" data-snap-cur-dps="' + DL.fmtNum(cur.dps, 1) + '">' +
+      '<div class="snap-cell snap-base"><span class="snap-k">基线快照 · ' + hmsTxt(snap.at) + '</span><strong>' + DL.fmtWan(snap.dps) + ' <em>DPS</em></strong><span class="snap-sub">avgMana ' + DL.fmtPct(snap.avgMana * 100, 1) + ' · noTarget ' + snap.noT + ' · kills ' + snap.kills + ' · ' + (snap.geomOn ? DL.fmtDist(snap.dist) : '旧口径') + ' · ' + snap.enemyCount + ' 敌 · ' + snap.duration + 's</span></div>' +
+      '<div class="snap-cell snap-cur"><span class="snap-k">当前结果（' + (cross ? '新场景 · 场景已变' : stale ? '同场景 · 已变化' : '与快照一致') + '）</span><strong>' + DL.fmtWan(cur.dps) + ' <em>DPS</em></strong><span class="snap-sub">avgMana ' + DL.fmtPct(cur.avgMana * 100, 1) + ' · noTarget ' + cur.noT + ' · kills ' + cur.kills + ' · ' + (cur.geomOn ? DL.fmtDist(cur.dist) : '旧口径') + ' · ' + cur.enemyCount + ' 敌 · ' + cur.duration + 's</span></div>' +
+      (cross
+        ? '<div class="snap-cell snap-delta is-cross" data-snap-cross="1" data-snap-delta=""><span class="snap-k">Δ 对比（当前 − 快照）</span><strong>—</strong><span class="snap-sub">场景已变 · 跨场景不给环比 Δ</span></div>'
+        : '<div class="snap-cell snap-delta' + (dDps > 0.0001 ? ' is-up' : dDps < -0.0001 ? ' is-down' : '') + '" data-snap-cross="0" data-snap-delta="' + DL.fmtNum(dDps, 1) + '" data-snap-dpct="' + DL.fmtNum(dPct, 2) + '"><span class="snap-k">Δ 对比（当前 − 快照）</span><strong>' + DL.fmtSignedWan(dDps) + '</strong><span class="snap-sub">' + (dDps === 0 ? '±0.00%' : DL.fmtPct(dPct, 2, true)) + ' · ΔavgMana ' + sign(DL.fmtNum(dMana, 1)) + 'pp · ΔnoTarget ' + sign(dNoT) + '</span></div>') +
+      '</div>' +
+      '<div class="snap-diff">' + diffs.map(function (x) { return '<span class="diff-chip">' + esc(x) + '</span>'; }).join('') + '<span class="snap-act"><button type="button" class="btn btn-sm btn-primary" data-action="diag-snap" data-fk="diag-snap">' + icon('check') + ' 把当前结果设为快照</button><button type="button" class="btn btn-sm btn-ghost" data-action="diag-rerun" data-fk="diag-rerun">' + icon('refresh') + ' 按当前方案重跑</button></span></div>' +
+      (cross ? '<div class="snap-cross" data-snap-cross="1">' + icon('alert') + ' 场景已变：锁定快照仍停在旧场景，<b>跨场景不给环比 Δ</b>；点「把当前结果设为快照」可重设基线。</div>' : '') + bnChange;
+    var bnHtml = '<div class="bn-grid" data-bn-count="' + bottles.length + '">' + (bottles.length ? bottles.map(function (b) {
+      return '<div class="bn-card" data-bn="' + esc(b.key) + '"><div class="bn-head"><span class="bn-tag">瓶颈</span><strong>' + esc(b.label) + '</strong></div><p>' + b.body + '</p>' +
+        '<button type="button" class="linkbtn bn-go" data-action="' + b.action + '" ' + (b.action === 'goto' ? 'data-href="' + esc(b.href) + '"' : 'data-target="' + esc(b.target) + '"') + '>' + esc(b.actionLabel) + ' →</button></div>';
+    }).join('') : '<p class="bn-ok" data-bn="none">' + icon('check') + ' 未发现射程 / 法力 / 节奏 / 增益覆盖 / 击杀回蓝瓶颈（阈值：avgMana ≥ 30%、最长施放空窗 ≤ 2s、无 noTarget、无 buffUptime &gt; 100%、已击杀或无击杀回蓝来源）。</p>') + '</div>';
+    var tickets = [];
+    function add(id, label, hint) { if (!tickets.some(function (x) { return x.id === id; })) tickets.push({ id: id, label: label, hint: hint }); }
+    if (curKeys.indexOf('range') >= 0) add('dist', '距离拉近 0.5m 复跑', '保持其他条件不变：看 noTarget 是否下降、DPS 是否回升。');
+    if (curKeys.indexOf('mana') >= 0 || curKeys.indexOf('kill') >= 0) add('hp', '敌人 HP 减半复跑', '看窗口内是否出现击杀、击杀回蓝是否被触发（killTime / kills / manaGained / manaTimeline）。');
+    if (curKeys.indexOf('mana') >= 0 || curKeys.indexOf('rhythm') >= 0 || curKeys.indexOf('buff') >= 0) add('duration', '窗口延长 30s 复跑', '更长时间观察法力枯竭、循环空窗与增益层叠是否持续。');
+    if (cur.geomOn) add('vuln', '易伤 +25pp 对照复跑', '看周期 DPS 对易伤假设的敏感度（只是场景对照，不是实战建议）。');
+    var boostHtml = tickets.length ? '<div class="boost-row"><div class="boost-head"><strong>' + icon('zap') + ' 提升票 · 可交互对照</strong><span>点击即改当前场景并同方案复跑，瓶颈卡按新场景重算。场景变化时未锁定快照会自动重设基线（避免跨场景假 Δ）；同场景改构筑才给 ΔDPS 与瓶颈新增 / 消除。</span></div><div class="boost-grid">' + tickets.map(function (t) {
+      return '<button type="button" class="boost-btn" data-action="diag-bump" data-bump="' + t.id + '" data-fk="diag-bump-' + t.id + '"><strong>' + esc(t.label) + '</strong><em>' + esc(t.hint) + '</em></button>';
+    }).join('') + '</div></div>' : '';
+    return '<section class="dash-card diag-cockpit" data-diag-cockpit="1" aria-label="快照、瓶颈与提升"><h3 class="card-h">' + icon('target') + ' 快照 · 瓶颈 · 提升 <span class="card-h-sub">同场景改构筑自动给 Δ 与瓶颈变化；场景一变自动重设基线（锁定后跨场景只提示不可比）</span></h3>' + snapHtml + bnHtml + boostHtml + '</section>';
+  }
   function diagTopInner(state) {
     var res = App.res, r = res && res.r;
     if (!r) return '<div class="glass diag-top">' + noResult(state) + '</div>';
-    var noT = Object.keys(r.noTarget || {}).reduce(function (n, k) { return n + (r.noTarget[k] || 0); }, 0);
+    var geomOn = simGeomOn(res);
+    var noT = geomOn ? Object.keys(r.noTarget || {}).reduce(function (n, k) { return n + (r.noTarget[k] || 0); }, 0) : 0;
     return '<div class="glass diag-top"><div class="diag-top-main">' +
-      '<div class="diag-top-item"><span>当前 DPS · 周期口径</span><strong>' + DL.fmtWan(r.dps) + '</strong><em>' + DL.fmtInt(Math.round(r.dps)) + ' / s</em></div>' +
+      '<div class="diag-top-item"><span>当前 DPS · 周期口径' + (geomOn ? '' : ' · 旧口径') + '</span><strong>' + DL.fmtWan(r.dps) + '</strong><em>' + DL.fmtInt(Math.round(r.dps)) + ' / s</em></div>' +
       '<div class="diag-top-item"><span>周期总伤</span><strong>' + DL.fmtWan(r.total) + '</strong><em>' + DL.fmtInt(r.total) + '</em></div>' +
-      '<div class="diag-top-item"><span>技能施放 / 未命中</span><strong>' + DL.fmtInt(totalCastsOf(r)) + ' <i>/ ' + DL.fmtInt(noT) + '</i></strong><em>总施放 / 几何门控未命中</em></div>' +
-      '<div class="diag-top-item"><span>模拟窗口</span><strong>' + state.scenario.duration + 's</strong><em>' + DL.fmtDist(state.scenario.dist) + ' · ' + state.scenario.enemyCount + ' 敌 · ' + DL.fmtInt(state.scenario.enemyHp) + ' HP</em></div>' +
-      '</div>' + resultFoot(res) + '</div>';
+      (geomOn
+        ? '<div class="diag-top-item"><span>技能施放 / 未命中</span><strong>' + DL.fmtInt(totalCastsOf(r)) + ' <i>/ ' + DL.fmtInt(noT) + '</i></strong><em>总施放 / 几何门控未命中</em></div>'
+        : '<div class="diag-top-item"><span>技能施放</span><strong>' + DL.fmtInt(totalCastsOf(r)) + '</strong><em>总施放 · 旧口径不计未命中</em></div>') +
+      '<div class="diag-top-item"><span>模拟窗口</span><strong>' + state.scenario.duration + 's</strong><em>' + (geomOn ? DL.fmtDist(state.scenario.dist) + ' · 敌 r ' + DL.fmtNum(state.scenario.enemySize != null ? state.scenario.enemySize : 0.5, 2) + 'm / 我 r ' + DL.fmtNum(state.scenario.playerSize != null ? state.scenario.playerSize : 0.5, 2) + 'm' : '旧口径 · 不含距离与范围门控') + ' · ' + state.scenario.enemyCount + ' 敌 · ' + (state.scenario.enemyElite ? '精英' : '普通') + ' · ' + DL.fmtInt(state.scenario.enemyHp) + ' HP · 易伤 ' + Math.round(Number(state.scenario.vulnUptime) || 0) + '%</em></div>' +
+      '</div>' + diagCaliberNote(res) + '<p class="cal-foot" data-cal-foot="1">' + icon('info') + ' <b>按当前模拟场景逐帧跑出 · 不是某一发的实测值</b>（场景：' + (geomOn ? DL.fmtDist(state.scenario.dist) + '、敌 r ' + DL.fmtNum(state.scenario.enemySize != null ? state.scenario.enemySize : 0.5, 2) + 'm / 我 r ' + DL.fmtNum(state.scenario.playerSize != null ? state.scenario.playerSize : 0.5, 2) + 'm、' : '旧口径 · 不含距离与范围门控、') + state.scenario.enemyCount + ' 敌、' + DL.fmtInt(state.scenario.enemyHp) + ' HP、' + state.scenario.duration + 's、易伤 ' + Math.round(Number(state.scenario.vulnUptime) || 0) + '%、' + (state.scenario.enemyElite ? '精英' : '普通') + '）。固定口径：本页周期结果 = 当前构筑 + 当前场景输入下 <code>E.simulate(cfg)</code> 的逐事件期望；<b>周期 DPS = 周期总伤 ÷ 模拟时长</b>；不是面板值、不是单发期望、也不是一次随机实测。单发验算见 <button type="button" class="linkbtn" data-action="goto" data-href="#/diagnose/single">诊断台 · 单发验算</button>，口径差异见验算台「单跳 vs 周期」。</p>' + resultFoot(res) + '</div>';
   }
   function totalCastsOf(r) {
     var n = 0, bd = r.breakdown || {};
@@ -651,18 +834,28 @@
     var bd = r.breakdown || {}, total = r.total || 0, cmap = skillColorMap(r);
     var rows = Object.keys(bd).map(function (id) {
       var b = bd[id] || {}, sk = M.skillDef(state.cls, id);
-      return { id: id, name: sk ? sk.name : friendly(state, id), ele: sk ? sk.ele : '', kind: sk ? sk.type : '', dmg: b.dmg || 0, casts: b.casts || 0, hits: b.hits || 0, crit: b.crit || 0, color: cmap[id] };
+      return { id: id, name: sk ? sk.name : friendly(state, id), ele: sk ? sk.ele : '', kind: sk ? sk.type : '', dmg: b.dmg || 0, casts: b.casts || 0, hits: b.hits || 0, crit: b.crit || 0, noT: (r.noTarget || {})[id] || 0, color: cmap[id] };
     });
     rows.sort(function (a, b) { return b.dmg - a.dmg; });
     rows.forEach(function (row, i) { row.idx = i + 1; });
     return rows;
   }
-  function dpsChart(r) {
+  function dpsChart(r, state) {
     var tl = r.timeline || [];
     if (!tl.length) return ui.empty({ icon: 'activity', title: '模拟窗口太短', desc: '把场景时长调大（≥ 5 秒）后这里会出现逐秒伤害曲线。' });
     var max = 0, sum = 0;
     tl.forEach(function (v) { if (v > max) max = v; sum += v; });
-    if (max <= 0) return ui.empty({ icon: 'alert', title: '窗口内没有任何伤害', desc: '技能全部未命中或未装备可造成伤害的技能：检查技能槽、距离（远距会因几何门控未命中）与场景。' });
+    if (max <= 0) {
+      var geomOn = state ? simGeomOn(App.res) : true;
+      var casts = totalCastsOf(r), noT = geomOn ? Object.keys(r.noTarget || {}).reduce(function (n, k) { return n + (r.noTarget[k] || 0); }, 0) : 0;
+      var title = casts === 0 ? '整场零施放' : (noT > 0 ? '整场零伤害：全部施放被几何门控拒绝' : '整场零伤害');
+      var desc = casts === 0
+        ? '窗口内没有产生任何施放记录：检查技能槽、施法条件（起手 / 循环）与场景时长。'
+        : (noT > 0
+          ? '共 ' + casts + ' 次施放，其中 ' + noT + ' 次因距离 / 体型不满足 1.0.5 几何门控被拒绝（不产生事件与伤害）：' + Object.keys(r.noTarget).map(function (k) { return friendly(state, k) + ' ' + r.noTarget[k] + ' 次'; }).join(' · ') + '。把「距离」拉近或恢复默认场景即可看到对照。'
+          : '有施放但没有任何伤害落地：检查技能是否被条件跳过、目标是否已被击杀，或场景假设。');
+      return ui.empty({ icon: 'alert', title: title, desc: desc, actions: '<button type="button" class="btn btn-sm btn-primary" data-action="focus-scn" data-fk="focus-scn">去场景调距离</button> <button type="button" class="btn btn-sm" data-action="goto" data-href="#/plan" data-fk="go-plan">回配装调技能</button> <button type="button" class="btn btn-sm" data-action="scn-reset" data-fk="scn-reset-empty">恢复默认场景</button>' });
+    }
     var avg = sum / tl.length;
     var bars = tl.map(function (v, i) {
       var h = Math.max(0.8, Math.min(100, v / max * 100));
@@ -670,14 +863,15 @@
     }).join('');
     var avgPos = Math.min(100, Math.max(0, avg / max * 100));
     var rowsHtml = tl.map(function (v, i) { return '<tr><td>' + i + '–' + (i + 1) + 's</td><td class="num">' + DL.fmtInt(v) + '</td><td class="num">' + pctStr(v, max) + '</td></tr>'; }).join('');
-    return '<div class="dchart-wrap">' +
+    var calNote = state && !simGeomOn(App.res) ? '<p class="chart-cal-note">' + icon('alert') + ' 口径：<b>旧口径 · 不含距离与范围门控</b>（几何门控未启用，本曲线不含超射程停施放与 noTarget）</p>' : '';
+    return '<div class="dchart-wrap">' + calNote +
       '<div class="dchart" role="img" aria-label="每秒伤害柱状图：' + tl.length + ' 个 1 秒区间，峰值 ' + DL.fmtInt(max) + '，均值 ' + DL.fmtInt(avg) + '">' +
         '<div class="dchart-grid"><span style="bottom:100%">' + DL.fmtWan(max) + '</span><span style="bottom:' + avgPos.toFixed(1) + '%">均值 ' + DL.fmtWan(avg) + '</span></div>' +
         '<div class="dchart-avg" style="bottom:' + avgPos.toFixed(1) + '%" aria-hidden="true"></div>' +
         '<div class="dchart-bars">' + bars + '</div>' +
       '</div>' +
       '<div class="dchart-x"><span>0s</span><span>' + Math.round(tl.length / 2) + 's</span><span>' + tl.length + 's</span></div>' +
-      '<p class="chart-note">' + icon('info') + ' 每个柱为 1 秒区间的期望伤害；虚线为该区间均值（' + DL.fmtWan(avg) + '），不等于右上角周期 DPS 的「总伤 ÷ 秒数」口径（' + DL.fmtWan(r.dps) + '）。</p>' +
+      '<p class="chart-note">' + icon('info') + ' 每个柱为 1 秒区间的期望伤害；虚线为该区间均值（' + DL.fmtWan(avg) + '），不等于右上角周期 DPS 的「总伤 ÷ 秒数」口径（' + DL.fmtWan(r.dps) + '）。单位：伤害 万/亿 · 时间 s · 距离 m · 速度 m/s · DPS 为 伤害/s。</p>' +
       '<details class="chart-table"><summary>查看逐秒数据表（' + tl.length + ' 行）</summary><div class="tbl-wrap"><table class="tbl"><thead><tr><th>区间</th><th class="num">期望伤害</th><th class="num">占峰值</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div></details>' +
       '</div>';
   }
@@ -687,11 +881,16 @@
     var ukeys = Object.keys(bu), akeys = Object.keys(ba);
     var uptimeHtml;
     if (!ukeys.length) uptimeHtml = ui.empty({ icon: 'layers', title: '未追踪到增益覆盖', desc: '当前构筑在模拟窗口内没有产生带有持续时间的增益（buffUptime 为空）。' });
-    else uptimeHtml = '<div class="uptime-list">' + ukeys.map(function (k) {
-      var v = Math.max(0, Math.min(1, Number(bu[k]) || 0)), col = colorAt(ukeys.indexOf(k) + 1);
-      return '<div class="uptime-row"><div class="uptime-head"><span class="uptime-name"><i class="dot" style="background:' + col + '"></i>' + esc(buffLabel(state, k)) + ' <code class="code-sm">' + esc(k) + '</code></span><strong class="num">' + DL.fmtPct(v * 100, 1) + '</strong></div>' +
-        '<div class="bar"><i style="width:' + (v * 100).toFixed(1) + '%;background:' + col + '"></i></div></div>';
-    }).join('') + '</div>';
+    else {
+      var overNames = [];
+      uptimeHtml = '<div class="uptime-list">' + ukeys.map(function (k) {
+        var raw = Math.max(0, Number(bu[k]) || 0), over = raw > 1.0005, col = colorAt(ukeys.indexOf(k) + 1);
+        if (over) overNames.push(buffLabel(state, k));
+        return '<div class="uptime-row' + (over ? ' is-over' : '') + '" data-src="' + esc(k) + '"><div class="uptime-head"><span class="uptime-name"><i class="dot" style="background:' + col + '"></i>' + esc(buffLabel(state, k)) + ' <code class="code-sm">' + esc(k) + '</code>' + (over ? ' <span class="over-tag">平均 ×' + DL.fmtNum(raw, 2) + ' 层</span>' : '') + '</span><strong class="num">' + (over ? DL.fmtNum(raw, 2) + '× <em>等效 ' + DL.fmtPct(raw * 100, 1) + '</em>' : DL.fmtPct(raw * 100, 1)) + '</strong></div>' +
+          '<div class="bar"><i style="width:' + Math.min(100, raw * 100).toFixed(1) + '%;background:' + col + '"></i></div></div>';
+      }).join('') + '</div>' +
+        (overNames.length ? '<p class="over-note">' + icon('info') + ' <b>' + esc(overNames.join('、')) + '</b> 的 buffUptime 超过 100%：表示模拟窗口内同一来源的多次 / 重叠施加被累加（平均同时生效实例数 > 1），不是错误也没有截断为 100%；到「状态轴」可看到每次施加的独立区间与堆叠层数。</p>' : '');
+    }
     var avgHtml;
     if (!akeys.length) avgHtml = '<p class="muted">没有按覆盖时长加权的增益（buffAvg 为空）。</p>';
     else avgHtml = '<div class="avgchips">' + akeys.map(function (k) {
@@ -700,29 +899,41 @@
     }).join('') + '</div>';
     return '<div class="dash-grid">' +
       '<div class="uptime-block"><h3 class="card-h">' + icon('layers') + ' 增益覆盖（buffUptime）</h3>' + uptimeHtml +
-        '<p class="card-note">按「实际处于增益状态的时间 ÷ 模拟窗口」计算；可对照「状态轴」查看每次施加区间。</p></div>' +
+        '<p class="card-note">按「该来源生效段时长之和 ÷ 模拟窗口」计算 = 平均同时生效实例数；同源重叠 / 多实例累加，可大于 100%（×N），不截断；可对照「状态轴」查看每次施加区间。</p></div>' +
       '<div class="uptime-block"><h3 class="card-h">' + icon('chart') + ' 平均覆盖加成（buffAvg）</h3>' + avgHtml +
-        '<p class="card-note">即「按覆盖时长加权的平均加成」，不是把峰值加成直接叠满；百分比数值与面板同单位。</p></div>' +
+        '<p class="card-note">即「按覆盖时长加权的平均加成」= Σ(加成值×生效时长) ÷ 窗口；不是把峰值加成直接叠满，数值可 &gt; 1（如暴击率加成按百分点计），百分比数值与面板同单位。</p></div>' +
       '</div>';
   }
   function resourcesCard(r, state) {
     var vulnModel = Number(r.vulnUptimeModel) || 0, vulnActual = Number(r.vulnUptimeActual) || 0;
-    var noT = Object.keys(r.noTarget || {}).reduce(function (n, k) { return n + (r.noTarget[k] || 0); }, 0);
-    var noTxt = noT ? Object.keys(r.noTarget || {}).map(function (k) { return friendly(state, k) + ' ' + r.noTarget[k] + ' 次'; }).join(' · ') : '全部施放命中（无几何门控损失）';
+    var geomOn = simGeomOn(App.res);
+    var noT = geomOn ? Object.keys(r.noTarget || {}).reduce(function (n, k) { return n + (r.noTarget[k] || 0); }, 0) : 0;
+    var noTxt = noT ? Object.keys(r.noTarget || {}).map(function (k) { var h = skillGeomHint(state, k, App.res); return friendly(state, k) + ' ' + r.noTarget[k] + ' 次' + (h ? '（' + h + '）' : ''); }).join(' · ') : '全部施放命中（无几何门控损失）';
+    var noTRow = geomOn
+      ? '<div><dt>未命中施放（noTarget）</dt><dd><strong class="' + (noT ? 'warn-text' : '') + '">' + DL.fmtInt(noT) + ' 次</strong><em>' + esc(noTxt) + '</em></dd></div>'
+      : '<div><dt>距离门控</dt><dd><strong>旧口径</strong><em>不含距离与范围门控（未应用 1.0.5 几何判定，noTarget 不启用）</em></dd></div>';
+    var mkMana = Number(r.agg && r.agg.manaOnKill) || 0;
+    var killManaTxt = mkMana > 0
+      ? (r.kills > 0 ? '已触发 ' + r.kills + ' 次（理论上限 ' + DL.fmtInt(r.kills * mkMana) + '，实际受法力上限截断）；首次击杀 ' + DL.fmtSec(r.killTime) : '未触发：窗口内 kills=0（killTime=' + (r.killTime != null ? DL.fmtSec(r.killTime) : 'null') + '），killEffect() 未被调用 → manaGained 不含击杀回蓝')
+      : (r.kills > 0 ? '本构筑没有击杀回蓝来源（agg.manaOnKill=0）；窗口内击杀 ' + r.kills + ' 个' : '本构筑没有击杀回蓝来源（agg.manaOnKill=0），窗口内也未击杀');
+    var killManaRow = '<div><dt>击杀回蓝（killEffect）</dt><dd><strong>' + (mkMana > 0 ? '每次 +' + DL.fmtNum(mkMana, 1) : '无来源') + '</strong><em>' + esc(killManaTxt) + (r.hotUptime ? '；护腿 HoT 覆盖 ' + DL.fmtPct((r.hotUptime || 0) * 100, 1) : '') + '</em></dd></div>';
     return '<div class="dash-grid dash-grid-2">' +
       '<div class="res-block"><h3 class="card-h">' + icon('droplet') + ' 法力与目标</h3><dl class="kv-list">' +
         '<div><dt>平均剩余法力</dt><dd><strong>' + DL.fmtPct((r.avgMana || 0) * 100, 1) + '</strong><em>时间平均占法力上限比例</em></dd></div>' +
         '<div><dt>蓝耗 / 回蓝</dt><dd><strong>' + DL.fmtInt(r.manaSpent) + ' <i>/</i> ' + DL.fmtInt(r.manaGained) + '</strong><em>窗口内累计（模拟值）</em></dd></div>' +
+        killManaRow +
         '<div><dt>击杀时间</dt><dd><strong>' + (r.killTime != null ? DL.fmtSec(r.killTime) : '未击杀') + '</strong><em>' + (r.kills ? '击杀 ' + r.kills + ' 个' : '当前敌方 HP ' + DL.fmtInt(r.targetMax || state.scenario.enemyHp) + ' 未被击穿') + '</em></dd></div>' +
         '<div><dt>易伤覆盖</dt><dd><strong>模型 ' + DL.fmtPct(vulnModel * 100, 1) + ' <i>/</i> 实测 ' + DL.fmtPct(vulnActual * 100, 1) + '</strong><em>模型 = 场景输入假设；实测 = 模拟中实际施加的覆盖</em></dd></div>' +
-        '<div><dt>未命中施放（noTarget）</dt><dd><strong class="' + (noT ? 'warn-text' : '') + '">' + DL.fmtInt(noT) + ' 次</strong><em>' + esc(noTxt) + '</em></dd></div>' +
+        noTRow +
         '<div><dt>敌方基础暴击减伤</dt><dd><strong>' + DL.fmtPct((r.critDR || 0) * 100, 1) + '</strong><em>场景输入 critDR；进暴击区 1 + 暴伤 × (1 − critDR)</em></dd></div>' +
-      '</dl></div>' +
+      '</dl>' + manaCurveSvg(r) + '</div>' +
       '<div class="res-block"><h3 class="card-h">' + icon('info') + ' 口径说明</h3><ul class="note-list">' +
         '<li><b>周期口径 DPS</b> = 周期总伤 ÷ 模拟时长；每轮伤害 = 一个技能循环的期望伤害，两者不可直接混用。</li>' +
         '<li><b>易伤模型 / 实测</b>：模型进「对敌乘区」的目标受伤增加；实测是本次模拟里由技能 / 天赋实际施加的覆盖时长占比。s_nova 等技能在几何门控下全部未命中时，模型仍按场景输入计，实测会掉到 0。</li>' +
-        '<li><b>未命中</b>来自 1.0.5 几何门控（dist / 体型），未命中的施放列入 noTarget 且不产生伤害与事件；本次模拟距离 <b>' + esc(DL.fmtDist(state.scenario.dist)) + '</b>。</li>' +
-        (noT ? '<li class="warn-text">距离变大导致 ' + DL.fmtInt(noT) + ' 次施放未命中；把「距离」拉回 0m 可看到对照。</li>' : '') +
+        (geomOn
+          ? '<li><b>未命中</b>来自 1.0.5 几何门控（dist / 体型）：需目标技能在门控失败时不产生伤害与事件，只记入 noTarget；本次模拟距离 <b>' + esc(DL.fmtDist(state.scenario.dist)) + '</b>、敌 r <b>' + DL.fmtNum(state.scenario.enemySize != null ? state.scenario.enemySize : 0.5, 2) + 'm</b>、我 r <b>' + DL.fmtNum(state.scenario.playerSize != null ? state.scenario.playerSize : 0.5, 2) + 'm</b>。</li>' +
+            (noT ? '<li class="warn-text">距离 / 体型不满足导致 ' + DL.fmtInt(noT) + ' 次施放未命中；把「距离」拉回 0m 可看到对照。</li>' : '')
+          : '<li class="warn-text"><b>旧口径 · 不含距离与范围门控</b>：当前场景未启用几何门控（或 dist 为空），本次 DPS 不应用 1.0.5 几何判定，也不产生 noTarget /「需再近」归因。</li>') +
       '</ul></div></div>';
   }
 
@@ -731,6 +942,7 @@
     if (!r) return noResult(state);
     var rows = breakdownRows(state, r), total = r.total || 0;
     var dmgRows = rows.filter(function (x) { return x.dmg > 0; });
+    var geomOn = simGeomOn(App.res);
     var stops = [], acc = 0;
     dmgRows.forEach(function (row) {
       var a = acc / total * 360; acc += row.dmg; var b = acc / total * 360;
@@ -744,20 +956,25 @@
         '<div class="donut-legend">' + rows.map(function (row) { return '<span class="dlg"><i class="dot" style="background:' + row.color + '"></i>' + esc(row.name) + '<em>' + DL.fmtPct(row.dmg / total * 100, 1) + '</em></span>'; }).join('') + '</div></div>' +
       '<div class="comp-bars">' + rows.map(function (row) {
         var share = total > 0 ? row.dmg / total * 100 : 0;
-        return '<div class="comp-row" data-skill="' + esc(row.id) + '">' +
+        var gated = row.noT > 0, gh = gated ? skillGeomHint(state, row.id, res) : '';
+        var footNote;
+        if (gated) footNote = '<span class="zero-note gate-note">' + icon('target') + ' 距离 / 范围门控拒绝 <b>' + row.noT + '</b> 次（不产生事件与伤害）' + (gh ? ' · ' + esc(gh) : '') + '</span>';
+        else if (row.dmg === 0) footNote = '<span class="zero-note">' + (row.casts === 0 ? '未施放（可能被条件/循环跳过）' : '施放 ' + row.casts + ' 次但窗口内未造成伤害') + '</span>';
+        else footNote = '<span class="comp-share">占比 ' + DL.fmtPct(share, 1) + '</span>';
+        return '<div class="comp-row' + (gated ? ' is-gated' : '') + (row.dmg === 0 ? ' is-zero' : '') + '" data-skill="' + esc(row.id) + '" data-gated="' + row.noT + '">' +
           '<div class="comp-row-head"><span class="comp-name"><i class="dot" style="background:' + row.color + '"></i><strong>' + esc(row.name) + '</strong>' + (row.ele ? ui.eleBadge(row.ele) : '') + '<code class="code-sm">' + esc(row.id) + '</code></span>' +
           '<span class="comp-nums"><strong>' + DL.fmtWan(row.dmg) + '</strong><em>' + DL.fmtInt(row.dmg) + '</em><span class="share">' + DL.fmtPct(share, 1) + '</span></span></div>' +
           '<div class="bar bar-lg"><i style="width:' + share.toFixed(2) + '%;background:' + row.color + '"></i></div>' +
           '<div class="comp-row-foot"><span>' + icon('cast') + ' 施放 <b>' + row.casts + '</b> 次 · 命中 <b>' + row.hits + '</b> · 暴击 <b>' + row.crit + '</b>' + (row.idx === 1 && share > 0 ? ' · 主力输出' : '') + '</span>' +
-            (row.dmg === 0 ? '<span class="zero-note">' + (row.casts === 0 ? '未施放（可能被条件/循环跳过）' : '施放 ' + row.casts + ' 次但窗口内未造成伤害') + '</span>' : '<span class="comp-share">占比 ' + DL.fmtPct(share, 1) + '</span>') + '</div>' +
+            footNote + '</div>' +
           '</div>';
       }).join('') + '</div></div>';
 
-    return '<div class="dash-grid dash-main">' +
+    return diagCockpit(state, res) + '<div class="dash-grid dash-main">' +
         '<section class="dash-card dash-comp" aria-label="伤害构成"><h3 class="card-h">' + icon('chart') + ' 伤害构成 <span class="card-h-sub">按技能归因 · 周期总伤 ' + DL.fmtWan(total) + '</span></h3>' + compHtml + '</section>' +
-        '<section class="dash-card dash-chart" aria-label="每秒伤害曲线"><h3 class="card-h">' + icon('activity') + ' 每秒伤害曲线 <span class="card-h-sub">逐秒期望伤害 · 均值 ' + DL.fmtWan((r.timeline || []).reduce(function (a, b) { return a + b; }, 0) / Math.max(1, (r.timeline || []).length)) + '</span></h3>' + dpsChart(r) + '</section>' +
+        '<section class="dash-card dash-chart" aria-label="每秒伤害曲线"><h3 class="card-h">' + icon('activity') + ' 每秒伤害曲线 <span class="card-h-sub">逐秒期望伤害 · 均值 ' + DL.fmtWan((r.timeline || []).reduce(function (a, b) { return a + b; }, 0) / Math.max(1, (r.timeline || []).length)) + ' · ' + (geomOn ? '周期口径' : '旧口径 · 不含距离与范围门控') + '</span></h3>' + dpsChart(r, state) + '</section>' +
       '</div>' +
-      '<section class="dash-card dash-buff" aria-label="增益覆盖"><h3 class="card-h">' + icon('layers') + ' 增益覆盖 <span class="card-h-sub">buffUptime 覆盖率 · buffAvg 平均覆盖加成</span></h3>' + buffOverview(r, state) + '</section>' +
+      '<section class="dash-card dash-buff" aria-label="增益覆盖"><h3 class="card-h">' + icon('layers') + ' 增益覆盖 <span class="card-h-sub">buffUptime 平均生效层数（可 &gt;100%）· buffAvg 平均覆盖加成</span></h3>' + buffOverview(r, state) + '</section>' +
       '<section class="dash-card dash-res" aria-label="资源与目标">' + resourcesCard(r, state) + '</section>';
   }
 
@@ -773,7 +990,15 @@
     ];
     var groups = {};
     events.forEach(function (ev) { (groups[ev.kind] = groups[ev.kind] || []).push(ev); });
-    var noT = Object.keys(r.noTarget || {}).reduce(function (n, k) { return n + (r.noTarget[k] || 0); }, 0);
+    var geomOn = simGeomOn(res);
+    var noT = geomOn ? Object.keys(r.noTarget || {}).reduce(function (n, k) { return n + (r.noTarget[k] || 0); }, 0) : 0;
+    var noTHtml = '';
+    if (noT) {
+      var parts = Object.keys(r.noTarget).map(function (k) { var h = skillGeomHint(state, k, res); return '<b>' + esc(friendly(state, k)) + '</b> ' + r.noTarget[k] + ' 次' + (h ? '（' + esc(h) + '）' : ''); }).join('；');
+      noTHtml = '<div class="tl-notarget">' + icon('target') + ' 另有 <b>' + noT + '</b> 次施放因几何门控未命中（不产生事件，未画在轴上）：' + parts + '。 <button type="button" class="linkbtn" data-action="goto" data-href="#/diagnose/overview">回总览看距离解释 →</button></div>';
+    } else if (!geomOn) {
+      noTHtml = '<div class="tl-notarget is-oldcal">' + icon('alert') + ' <b>旧口径 · 不含距离与范围门控</b>：当前未启用几何门控，轴上不会出现 noTarget /「需再近」归因。 <button type="button" class="linkbtn" data-action="focus-scn">去场景开启距离门控 →</button></div>';
+    }
     var lanesHtml = lanesDef.filter(function (d) { return d.key !== 'channelTick' || (groups[d.key] || []).length; }).map(function (d) {
       var list = (groups[d.key] || []).slice().sort(function (a, b) { return a.t - b.t; });
       var marks = list.map(function (ev, i) {
@@ -798,6 +1023,17 @@
       detailHtml = '<div class="glass tl-detail" role="status"><span class="tl-detail-dot" style="background:' + col + '"></span><div><strong>' + esc(friendly(state, pick.id)) + '</strong> <code class="code-sm">' + esc(pick.id) + '</code> · <b>' + DL.fmtT(pick.t) + '</b> · ' + esc(kindLabel(pick.kind)) + ' · 目标 ' + pick.targets + ' 个' +
         '<span class="tl-detail-pos">占窗口 ' + DL.fmtPct(pick.t / duration * 100, 1) + '</span></div><button type="button" class="btn btn-sm btn-ghost" data-action="tl-pick-clear" data-fk="tl-pick-clear" aria-label="关闭事件详情">' + icon('x') + '</button></div>';
     }
+    var gap = rhythmGap(r);
+    var gapHtml = gap.n > 0 && gap.max > 2.0001
+      ? '<div class="tl-gap" data-gap="' + DL.fmtNum(gap.max, 2) + '">' + icon('clock') + ' 最长施放空窗 <b>' + DL.fmtNum(gap.max, 2) + 's</b>：' + DL.fmtNum(gap.a, 2) + 's → ' + DL.fmtNum(gap.b, 2) + 's 之间没有任何伤害类施放（含起手；不含增益施放）。 <button type="button" class="linkbtn" data-action="goto" data-href="#/diagnose/overview">看瓶颈与提升票 →</button></div>'
+      : (gap.n > 0 ? '<div class="tl-gap is-ok" data-gap="' + DL.fmtNum(gap.max, 2) + '">' + icon('check') + ' 最长施放空窗 <b>' + DL.fmtNum(gap.max, 2) + 's</b>（≤ 2s 阈值）</div>' : '');
+    var bySkill = {};
+    events.forEach(function (ev) { var b = bySkill[ev.id] = bySkill[ev.id] || { id: ev.id, kind: ev.kind, ts: [], targets: 0 }; b.ts.push(ev.t); b.targets += Number(ev.targets) || 0; });
+    var skillRows = Object.keys(bySkill).map(function (id) { return bySkill[id]; }).sort(function (a, b) { return Math.min.apply(null, a.ts) - Math.min.apply(null, b.ts); }).map(function (b) {
+      var times = b.ts.slice().sort(function (x, y) { return x - y; });
+      var shown = times.slice(0, 18).map(function (t) { return t.toFixed(2); }).join(', ') + (times.length > 18 ? ' …（共 ' + times.length + ' 次）' : '');
+      return '<tr data-tl-skill="' + esc(b.id) + '"><td><b>' + esc(friendly(state, b.id)) + '</b> <code class="code-sm">' + esc(b.id) + '</code><span class="tl-kind">' + esc(kindLabel(b.kind)) + '</span></td><td class="num">' + b.ts.length + '</td><td class="tl-times">' + esc(shown) + '</td><td class="num">' + b.targets + '</td></tr>';
+    }).join('');
     var kindRows = lanesDef.map(function (d) { var l = groups[d.key] || []; if (!l.length) return ''; var ts = l.map(function (e) { return e.t; }); return '<tr><td>' + esc(d.label) + '</td><td class="num">' + l.length + '</td><td class="num">' + Math.min.apply(null, ts).toFixed(2) + 's</td><td class="num">' + Math.max.apply(null, ts).toFixed(2) + 's</td></tr>'; }).join('');
     var listRows = events.slice().sort(function (a, b) { return a.t - b.t; }).map(function (ev) { return '<tr><td class="num">' + ev.t.toFixed(2) + 's</td><td>' + esc(kindLabel(ev.kind)) + '</td><td>' + esc(friendly(state, ev.id)) + ' <code class="code-sm">' + esc(ev.id) + '</code></td><td class="num">' + (ev.targets || 0) + '</td></tr>'; }).join('');
     return '<div class="dash-grid dash-tl">' +
@@ -806,10 +1042,11 @@
         detailHtml +
         '<div class="tl-body">' + lanesHtml + '</div>' +
         '<div class="tl-axis"><div class="tl-axis-spacer"></div><div class="tl-axis-track">' + ticks.join('') + '</div></div>' +
-        (noT ? '<div class="tl-notarget">' + icon('target') + ' 另有 <b>' + noT + '</b> 次施放因几何门控未命中（不产生事件，未画在轴上）：' + esc(Object.keys(r.noTarget).map(function (k) { return friendly(state, k) + ' ' + r.noTarget[k] + ' 次'; }).join(' · ')) + '。 <button type="button" class="linkbtn" data-action="goto" data-href="#/diagnose/overview">回总览看距离解释 →</button></div>' : '') +
+        noTHtml + gapHtml +
         '<p class="card-note">' + icon('info') + ' 横轴 0–' + duration + 's 线性等距。刻度颜色按技能区分，与总览构成同色；「增益 / 触发施放」单列，不与伤害技能混算；「引导跳伤」仅当技能产生持续引导时出现。</p>' +
       '</section>' +
       '<aside class="tl-side">' +
+        '<section class="dash-card tl-skill-sum"><h3 class="card-h">' + icon('cast') + ' 按技能施放汇总 <span class="card-h-sub">每次施放时刻（s）与目标数合计</span></h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>技能</th><th class="num">次数</th><th>施放时刻</th><th class="num">目标数合计</th></tr></thead><tbody>' + skillRows + '</tbody></table></div><p class="card-note">只读 <code>r.events</code>；未命中的施放不产生事件，见 noTarget 条。</p></section>' +
         '<section class="dash-card"><h3 class="card-h">' + icon('grid') + ' 按类型统计</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>事件类型</th><th class="num">次数</th><th class="num">首次</th><th class="num">末次</th></tr></thead><tbody>' + kindRows + '</tbody></table></div></section>' +
         '<section class="dash-card"><h3 class="card-h">' + icon('list') + ' 事件明细 <span class="card-h-sub">共 ' + events.length + ' 条，按时刻排序</span></h3><div class="tbl-wrap tbl-scroll"><table class="tbl tbl-sm"><thead><tr><th class="num">时刻</th><th>类型</th><th>技能 / 来源</th><th class="num">目标</th></tr></thead><tbody>' + listRows + '</tbody></table></div></section>' +
       '</aside></div>';
@@ -828,19 +1065,18 @@
     var casts = stl.filter(function (x) { return x.kind === 'cast'; });
     var castBySlot = {};
     casts.forEach(function (c) { (castBySlot[c.slot] = castBySlot[c.slot] || []).push(c); });
-    var open = {}, segs = [], apps = {};
+    var segs = [], apps = {}, rowsBySrc = {};
+    /* 每次 buff 施加事件 → 一条独立区间 [t, until]，按引擎 buffUptime 的口径（Σ段长÷窗口，可 >1）还原；
+       同源重叠 / 多实例不再合并，按行堆叠绘制。 */
     stl.forEach(function (ev) {
-      if (ev.kind === 'buff') {
-        var src = ev.src || 'buff';
-        if (open[src] != null) { segs.push({ src: src, t0: open[src].t, t1: ev.t, mods: open[src].mods, open: false }); }
-        open[src] = { t: ev.t, mods: ev.mods || null, until: ev.until };
-        apps[src] = (apps[src] || 0) + 1;
-      } else if (ev.kind === 'buffEnd') {
-        var s = ev.src || 'buff';
-        if (open[s] != null) { segs.push({ src: s, t0: open[s].t, t1: ev.t, mods: open[s].mods, open: false }); delete open[s]; }
-      }
+      if (ev.kind !== 'buff') return;
+      var src = ev.src || 'buff';
+      var a = Math.max(0, Math.min(duration, ev.t));
+      var b = Math.max(a, Math.min(duration, ev.until != null ? ev.until : duration));
+      var sg = { src: src, t0: a, t1: b, rawT0: ev.t, rawT1: ev.until != null ? ev.until : duration, mods: ev.mods || null, open: ev.until != null && ev.until > duration + 1e-9 };
+      segs.push(sg); (rowsBySrc[src] = rowsBySrc[src] || []).push(sg);
+      apps[src] = (apps[src] || 0) + 1;
     });
-    Object.keys(open).forEach(function (s) { segs.push({ src: s, t0: open[s].t, t1: Math.max(open[s].t, Math.min(duration, open[s].until != null ? open[s].until : duration)), mods: open[s].mods, open: true }); });
     var srcs = Object.keys(apps).sort(function (a, b) { return apps[b] - apps[a]; });
     var cmap = skillColorMap(r);
     var castCols = { basic: '#93A87A', strong: '#D6E7B4', special: '#5FE3F5' };
@@ -855,19 +1091,28 @@
       return '<div class="g-lane"><div class="g-lane-head"><strong>' + esc(kindLabel(slot)) + '</strong><span class="g-lane-meta">' + list.length + ' 次施放</span></div><div class="g-track g-track-cast" role="img" aria-label="' + esc(kindLabel(slot)) + '施放时刻，共 ' + list.length + ' 次">' + marks + '</div></div>';
     }).join('');
     var ganttLanes = srcs.map(function (src, si) {
-      var list = segs.filter(function (sg) { return sg.src === src; });
-      var covered = 0;
-      var bars = list.map(function (sg) {
-        var a = Math.max(0, Math.min(duration, sg.t0)), b = Math.max(a, Math.min(duration, sg.t1)), w = b - a;
+      var list = rowsBySrc[src] || [];
+      list.sort(function (a, b) { return a.t0 - b.t0 || a.t1 - b.t1; });
+      var maxRow = -1;
+      list.forEach(function (sg) {
+        var row = 0;
+        while (list.some(function (o) { return o.row === row && o.t0 < sg.t1 - 1e-9 && o.t1 > sg.t0 + 1e-9; })) row++;
+        sg.row = row; if (row > maxRow) maxRow = row;
+      });
+      var rowsN = maxRow + 1;
+      var covered = 0, stacked = rowsN > 1;
+      var col = si === 0 ? '#5FE3F5' : si === 1 ? '#D6E7B4' : colorAt(si + 2);
+      var bars = list.map(function (sg, li) {
+        var a = sg.t0, b = sg.t1, w = b - a;
         covered += w;
-        var col = si === 0 ? '#5FE3F5' : si === 1 ? '#D6E7B4' : colorAt(si + 2);
-        return '<span class="g-seg' + (sg.open ? ' is-open' : '') + '" style="left:' + (a / duration * 100).toFixed(3) + '%;width:' + Math.max(0.6, w / duration * 100).toFixed(3) + '%;background:' + col + '" title="' + esc(friendly(state, src) + '：' + a.toFixed(2) + 's → ' + b.toFixed(2) + 's（' + w.toFixed(2) + 's）') + '"><em>' + DL.fmtNum(w, 2) + 's</em></span>';
+        return '<span class="g-seg' + (sg.open ? ' is-open' : '') + '" data-seg="' + li + '" style="left:' + (a / duration * 100).toFixed(3) + '%;width:' + Math.max(0.6, w / duration * 100).toFixed(3) + '%;background:' + col + ';top:' + (4 + sg.row * 15) + 'px;bottom:auto;height:11px" title="' + esc(friendly(state, src) + '：' + sg.rawT0.toFixed(2) + 's 施加 → ' + (sg.open ? '窗口末（until ' + sg.rawT1.toFixed(2) + 's）' : sg.rawT1.toFixed(2) + 's') + '，生效 ' + w.toFixed(2) + 's · 第 ' + (sg.row + 1) + ' 层') + '"><em>' + DL.fmtNum(w, 2) + 's</em></span>';
       }).join('');
-      var uptime = Math.max(0, Math.min(1, covered / duration));
+      var ups = covered / duration;
+      var upTxt = ups > 1.0005 ? DL.fmtNum(ups, 2) + '×（等效 ' + DL.fmtPct(ups * 100, 1) + '）' : DL.fmtPct(ups * 100, 1);
       var mods = '';
       var first = list[0];
       if (first && first.mods) { mods = Object.keys(first.mods).map(function (k) { return (AVG_LABELS[k] || k).replace('平均', '').replace('加成', '') + ' +' + first.mods[k]; }).join(' · '); }
-      return '<div class="g-lane g-lane-buff" data-src="' + esc(src) + '"><div class="g-lane-head"><strong><i class="dot" style="background:' + (si === 0 ? '#5FE3F5' : si === 1 ? '#D6E7B4' : colorAt(si + 2)) + '"></i>' + esc(friendly(state, src)) + '</strong><span class="g-lane-meta">' + esc(src) + ' · ' + apps[src] + ' 次施加 · <b>' + DL.fmtPct(uptime * 100, 1) + '</b> 覆盖' + (mods ? ' · ' + esc(mods) : '') + '</span></div><div class="g-track" role="img" aria-label="' + esc(friendly(state, src) + '增益区间，覆盖 ' + DL.fmtPct(uptime * 100, 1)) + '">' + bars + '</div></div>';
+      return '<div class="g-lane g-lane-buff' + (stacked ? ' is-stacked' : '') + '" data-src="' + esc(src) + '" data-layers="' + rowsN + '"><div class="g-lane-head"><strong><i class="dot" style="background:' + col + '"></i>' + esc(friendly(state, src)) + '</strong><span class="g-lane-meta">' + esc(src) + ' · ' + apps[src] + ' 次施加 · <b>' + upTxt + '</b> 覆盖' + (stacked ? ' · 最高 ' + rowsN + ' 层并发' : '') + (mods ? ' · ' + esc(mods) : '') + '</span></div><div class="g-track' + (stacked ? ' is-stacked' : '') + '"' + (stacked ? ' style="height:' + Math.max(24, rowsN * 15 + 8) + 'px"' : '') + ' role="img" aria-label="' + esc(friendly(state, src) + '增益区间，平均 ' + DL.fmtNum(ups, 2) + ' 层，共 ' + apps[src] + ' 段') + '">' + bars + '</div></div>';
     }).join('');
     var params = [];
     params.push('<span class="pm-chip">gcd <b>' + (D.MECHANICS.gcdBase != null ? D.MECHANICS.gcdBase : 0.75) + 's</b></span>');
@@ -883,17 +1128,20 @@
     return '<div class="dash-grid dash-st">' +
       '<section class="dash-card gantt-card" aria-label="状态时间线甘特图"><h3 class="card-h">' + icon('layers') + ' 状态时间线 <span class="card-h-sub">stateTimeline 共 ' + stl.length + ' 条 · cast ' + casts.length + ' · buff ' + appsTotal(apps) + ' 次施加 · buffEnd ' + stl.filter(function (x) { return x.kind === 'buffEnd'; }).length + '</span></h3>' +
         '<div class="gantt-legend"><span><i class="swatch" style="background:#5FE3F5"></i>增益区间（实测）</span><span><i class="swatch" style="background:#93A87A"></i>普攻施放</span><span><i class="swatch" style="background:#D6E7B4"></i>强力施放</span><span><i class="swatch" style="background:#5FE3F5"></i>特殊施放</span></div>' +
-        '<div class="gantt">' + '<div class="gantt-section-title">' + icon('cast') + ' 施放时刻（cast）</div>' + castLanes + '<div class="gantt-section-title">' + icon('layers') + ' 增益区间（buff → buffEnd，区间长度 = 覆盖时长）</div>' + (ganttLanes || '<p class="muted">窗口内没有增益区间。</p>') +
+        '<div class="gantt">' + '<div class="gantt-section-title">' + icon('cast') + ' 施放时刻（cast）</div>' + castLanes + '<div class="gantt-section-title">' + icon('layers') + ' 增益区间（每次 buff 施加 → until；同源重叠按行堆叠）</div>' + (ganttLanes || '<p class="muted">窗口内没有增益区间。</p>') +
         '<div class="g-axis"><div class="g-axis-spacer"></div><div class="g-axis-track">' + ticks.join('') + '</div></div></div>' +
         '<div class="pm-row">' + params.join('') + '</div>' +
-        '<p class="card-note">' + icon('info') + ' 区间由引擎 stateTimeline 的 buff 施加时刻与 buffEnd / until 还原，多个来源各占一行；同一来源重复施加会切成多段。条内数字为该段持续秒数。状态轴仅展示引擎返回值，不重新计算 DPS；法术施放（cast）用细刻度标出，点击请看技能轴。</p>' +
+        '<p class="card-note">' + icon('info') + ' 每次 buff 施加事件还原为一条独立区间 [t, min(until, 窗口)]，不合并；同一来源重叠 / 多实例按行堆叠（最高层数见左侧），条内数字为该段持续秒数。计时覆盖 = Σ段长 ÷ 窗口 = buffUptime，可 &gt;100%（×N = 平均同时生效实例数）；buffEnd 仅用于明细核对。状态轴只展示引擎返回值，不重新计算 DPS。</p>' +
       '</section>' +
       '<aside class="st-side"><section class="dash-card"><h3 class="card-h">' + icon('chart') + ' 来源覆盖汇总</h3><div class="tbl-wrap"><table class="tbl"><thead><tr><th>来源</th><th class="num">次施加</th><th class="num">计时覆盖</th><th class="num">buffUptime</th></tr></thead><tbody>' +
         srcs.map(function (src) {
-          var covered = segs.filter(function (sg) { return sg.src === src; }).reduce(function (n, sg) { return n + Math.max(0, Math.min(duration, sg.t1) - Math.max(0, sg.t0)); }, 0);
-          var bu = (r.buffUptime && r.buffUptime[src] != null) ? r.buffUptime[src] : null;
-          return '<tr><td>' + esc(friendly(state, src)) + ' <code class="code-sm">' + esc(src) + '</code></td><td class="num">' + apps[src] + '</td><td class="num">' + DL.fmtPct(covered / duration * 100, 1) + '</td><td class="num">' + (bu != null ? DL.fmtPct(bu * 100, 1) : '—') + '</td></tr>';
-        }).join('') + '</tbody></table></div><p class="card-note">「计时覆盖」由区间长度求和；「buffUptime」来自引擎独立字段，二者应一致，可用于核对。</p></section>' +
+          var covered = segs.filter(function (sg) { return sg.src === src; }).reduce(function (n, sg) { return n + Math.max(0, sg.t1 - sg.t0); }, 0);
+          var ups = covered / duration, bu = (r.buffUptime && r.buffUptime[src] != null) ? Number(r.buffUptime[src]) : null;
+          var covTxt = ups > 1.0005 ? DL.fmtNum(ups, 2) + '× (' + DL.fmtPct(ups * 100, 1) + ')' : DL.fmtPct(ups * 100, 1);
+          var buTxt = bu == null ? '—' : (bu > 1.0005 ? DL.fmtNum(bu, 2) + '× (' + DL.fmtPct(bu * 100, 1) + ')' : DL.fmtPct(bu * 100, 1));
+          var ok = bu == null ? '' : (Math.abs(ups - bu) < 0.005 ? ' <span class="ok-mark" title="区间求和与引擎 buffUptime 一致">✓</span>' : ' <span class="warn-text" title="区间求和与引擎 buffUptime 不一致">≠</span>');
+          return '<tr><td>' + esc(friendly(state, src)) + ' <code class="code-sm">' + esc(src) + '</code></td><td class="num">' + apps[src] + '</td><td class="num">' + covTxt + '</td><td class="num">' + buTxt + ok + '</td></tr>';
+        }).join('') + '</tbody></table></div><p class="card-note">「计时覆盖」= 该源所有独立区间长度之和 ÷ 窗口；「buffUptime」来自引擎独立字段。二者应一致（✓ 核对），且可 &gt;100%（×N 为平均同时生效层数）。</p></section>' +
         '<section class="dash-card"><h3 class="card-h">' + icon('list') + ' stateTimeline 明细 <span class="card-h-sub">' + stl.length + ' 条</span></h3><div class="tbl-wrap tbl-scroll"><table class="tbl tbl-sm"><thead><tr><th class="num">t</th><th>kind</th><th>对象</th><th>原始字段</th></tr></thead><tbody>' + detailRows + '</tbody></table></div></section></aside></div>';
   }
   function appsTotal(apps) { return Object.keys(apps).reduce(function (n, k) { return n + apps[k]; }, 0); }
@@ -930,7 +1178,7 @@
       }).join('') : '<p class="muted">引擎未返回该技能的条件触发候选（triggers 为空）。</p>') + '</div>' +
       '<div class="trig-note">' + icon('info') + ' <b>口径隔离：</b>触发类伤害（如爆燃）单列在此，<b>不并入</b>上方「这一发期望伤害」合计；每个触发是否生效由引擎按 states / triggers 判定，未触发时显示原因。注入按钮只是给引擎加假设，不改方案。</div>';
     }
-    var headBlock, chainBlock = '', costBlock = '', partBlock = '', extraBlock = '';
+    var headBlock, chainBlock = '', costBlock = '', partBlock = '', extraBlock = '', loopBlock = '';
     if (ss && !sg.err) {
       var hz = ss.hz || { total: 0, perHit: 0, hits: 0, parts: [], zones: [] };
       var other = null;
@@ -947,7 +1195,7 @@
         '<div class="single-total"><strong data-live="singleTotal">' + DL.fmtWan(hz.total) + '</strong><span class="single-total-exact">' + DL.fmtInt(hz.total) + '</span></div>' +
         '<div class="single-tags">' + (cur && cur.ele ? ui.eleBadge(cur.ele) : '') + '<span class="chip">单次命中 <b>' + DL.fmtWan(hz.perHit) + '</b></span><span class="chip">命中 <b>' + (hz.hits || 0) + '</b> 次</span>' + (hz.rawTotal != null && hz.rawTotal !== hz.total ? '<span class="chip">基础合计 <b>' + DL.fmtWan(hz.rawTotal) + '</b></span>' : '') + altTxt + '</div></div>' +
         '<div class="single-hero-side"><div class="single-crit-toggle" role="group" aria-label="本次命中是否暴击"><button type="button" class="crit-btn' + (!sg.critHit ? ' is-on' : '') + '" data-action="single-crit" data-v="0" data-fk="ss-crit-0" aria-pressed="' + (!sg.critHit) + '">' + icon('shield') + ' 未暴击</button><button type="button" class="crit-btn' + (sg.critHit ? ' is-on' : '') + '" data-action="single-crit" data-v="1" data-fk="ss-crit-1" aria-pressed="' + (!!sg.critHit) + '">' + icon('flame') + ' 暴击</button></div>' +
-        '<p class="single-hero-note">「暴击」只决定暴击区是否乘 <b>1 + 暴伤 × (1 − 场景 critDR)</b>；不改变暴击率，也不代表必定发生。</p></div></div>';
+        '<p class="single-hero-note">「暴击」只决定暴击区是否乘 <b>1 + 暴伤 × (1 − 场景 critDR)</b>；不改变暴击率，也不代表必定发生。单发只对当前这一击按上方状态假设求值：<b>不含自动施放循环中的增益</b>（见下方「自动循环中的增益」）与范围门控。</p></div></div>';
 
       /* 逐区乘区链：按 parts 展示；每段 zones 从基础到减伤 */
       if (hz.parts && hz.parts.length) {
@@ -995,6 +1243,19 @@
       if (ss.untouched) misc.push('untouched：<b>' + esc(String(ss.untouched)) + '</b>');
       if (misc.length) extraBlock += '<div class="misc-line">' + icon('info') + ' 引擎回显：' + misc.join(' · ') + '</div>';
     }
+    /* 自动施放循环中的 buff：只列出周期模拟实际产生的，并解释为什么没计入这一发 */
+    var loopRes = App.res && App.res.r;
+    if (loopRes) {
+      var lbu = loopRes.buffUptime || {}, lba = loopRes.buffAvg || {}, lkeys = Object.keys(lbu);
+      loopBlock = '<section class="dash-card single-loop" aria-label="自动循环中的增益"><h3 class="card-h">' + icon('layers') + ' 自动循环中的增益 <span class="card-h-sub">来自当前周期模拟 · 未计入本单发</span></h3>' +
+        (lkeys.length
+          ? '<div class="loop-chips">' + lkeys.map(function (k) {
+              var v = Number(lbu[k]) || 0;
+              return '<span class="loop-chip" data-loop-src="' + esc(k) + '"><i class="dot" style="background:' + colorAt(lkeys.indexOf(k) + 1) + '"></i><b>' + esc(friendly(state, k)) + '</b> <code class="code-sm">' + esc(k) + '</code> · 平均 <b>' + DL.fmtNum(v, 2) + '×</b> 层（等效 ' + DL.fmtPct(v * 100, 1) + '）' + (Object.keys(lba).length ? '' : '') + '</span>';
+            }).join('') + '</div>'
+          : '<p class="muted">当前构筑在周期模拟窗口内没有产生任何自动循环增益（buffUptime 为空）。</p>') +
+        '<p class="card-note">' + icon('info') + ' 这些增益由周期模拟里的自动施放 / 触发产生（例如普攻挂上的循环 buff），只在 <code>E.simulate</code> 中生效；单发验算走 <code>E.singleShot</code>，直接对当前技能的一击按上方状态复选框（0/1 假设）求值，<b>不跑循环、不调用 buff 施加</b>，所以它们<b>没有计入</b>「这一发期望伤害」。若某个循环 buff 的效果等价于某个状态位，可勾选对应「假设状态」在单发中观察；要看它们的真实覆盖与贡献，请到总览「增益覆盖」或状态轴。单发数值与周期总伤 / DPS 不可相加比较。</p></section>';
+    }
     return '<div class="single-wrap">' +
       '<div class="dash-grid single-grid">' +
         '<section class="dash-card single-ctl"><h3 class="card-h">' + icon('spark') + ' 验算条件 <span class="card-h-sub">单发独立于循环；不影响方案与自动保存</span></h3>' +
@@ -1011,6 +1272,7 @@
       (costBlock || '') +
       '<section class="dash-card single-trig"><h3 class="card-h">' + icon('spark') + ' 条件触发验算 <span class="card-h-sub">' + ((ss && ss.triggers) ? ss.triggers.length : 0) + ' 个候选 · 爆燃等单列不并入</span></h3>' + trigHtml + '</section>' +
       extraBlock +
+      loopBlock +
       '</div>';
   }
   function E_STATE_KEYS() { return (window.Engine && window.Engine.STATE_KEYS) ? window.Engine.STATE_KEYS.slice() : ['vulnerable', 'elite', 'healthy', 'injured', 'slowed', 'immobilized', 'bleeding', 'poisoned', 'burning', 'distant']; }
@@ -1032,6 +1294,7 @@
           sub === 'states' ? '状态轴：把 stateTimeline 还原为增益区间甘特图，核对 buffUptime / buffAvg 的覆盖与时长。' :
           '总览：周期口径 DPS、技能构成、逐秒曲线、增益覆盖、法力与目标；先看「打多少、怎么构成」，再去技能轴 / 状态轴 / 单发验算查细节。',
           '<button type="button" class="btn btn-ghost" data-action="goto" data-href="#/plan" data-fk="diag-back">' + icon('sliders') + ' 回方案中心编辑</button>') +
+        '<div class="diag-busy" data-live="diag-busy" role="status"' + (App.busy ? '' : ' hidden') + '>' + icon('refresh') + ' 正在重算当前方案…下方保留上一次结果（已降透明），计算完成后自动刷新。</div>' +
         '<div data-live="diag-top">' + diagTopInner(state) + '</div>' +
         subTabs(sub) +
         (sub === 'single' ? '' : scnSection(state)) +
@@ -1061,6 +1324,49 @@
         if (App.ui) App.ui.tlPick = null;
         viewDiagnose.patch(document.querySelector('[data-view="diagnose"]'), state, 'state');
         return true;
+      },
+      'diag-snap': function (el, state) {
+        var res = App.res;
+        if (!res || !res.r) { DL.toast('当前还没有可快照的模拟结果', 'warn'); return true; }
+        App.ui = App.ui || {};
+        var snap = diagSnapFrom(diagResNow(res), state, res);
+        snap.at = new Date(); snap.locked = true;
+        App.ui.diagSnap = snap;
+        var root = document.querySelector('[data-view="diagnose"]');
+        if (root) viewDiagnose.patch(root, state, 'state');
+        DL.announce('已把当前结果设为快照基线');
+        DL.toast('已把当前结果设为快照', 'ok');
+        return true;
+      },
+      'diag-bump': function (el, state) {
+        var k = el.getAttribute('data-bump');
+        var sc = state.scenario;
+        if (k === 'dist') M.setScenarioValue(state, 'dist', Math.max(0, Math.round(((Number(sc.dist) || 0) - 0.5) * 10) / 10));
+        else if (k === 'vuln') M.setScenarioValue(state, 'vulnUptime', Math.min(100, Math.round((Number(sc.vulnUptime) || 0) + 25)));
+        else if (k === 'duration') M.setScenarioValue(state, 'duration', Math.min(600, Math.round((Number(sc.duration) || 60) + 30)));
+        else if (k === 'hp') M.setScenarioValue(state, 'enemyHp', Math.max(1000, Math.round((Number(sc.enemyHp) || 1000) * 0.5 / 1000) * 1000));
+        else return true;
+        App.touch();
+        App.flush();
+        var root = document.querySelector('[data-view="diagnose"]');
+        if (root) viewDiagnose.patch(root, state, 'scenario');
+        DL.announce('已调整场景并同方案复跑');
+        return true;
+      },
+      'diag-rerun': function (el, state) {
+        App.touch();
+        App.flush();
+        var root = document.querySelector('[data-view="diagnose"]');
+        if (root) viewDiagnose.patch(root, state, 'state');
+        DL.toast('已按当前方案与场景重跑（快照不重置）', 'ok');
+        return true;
+      },
+      'diag-focus': function (el, state) {
+        var sel = el.getAttribute('data-target');
+        var n = sel ? document.querySelector(sel) : null;
+        if (n && n.scrollIntoView) n.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (n && n.setAttribute) { n.classList.add('is-flash'); window.setTimeout(function () { n.classList.remove('is-flash'); }, 1200); }
+        return true;
       }
     }
   });
@@ -1072,6 +1378,11 @@
     if (!App.ui.cmpMode) App.ui.cmpMode = 'b';
     if (!App.ui.cmpKind) App.ui.cmpKind = 'legend';
     if (!App.ui.cmpGearField) App.ui.cmpGearField = 'weaponDamage';
+    if (!App.ui.cmpItemSlot) App.ui.cmpItemSlot = 'weapon';
+    if (!App.ui.cmpAffixKind) App.ui.cmpAffixKind = 'main';
+    if (!App.ui.cmpRuneSlot) App.ui.cmpRuneSlot = 0;
+    if (!App.ui.cmpGenRarity) App.ui.cmpGenRarity = 'legendary';
+    if (!App.ui.cmpGenIlvl) App.ui.cmpGenIlvl = 700;
     return App.ui;
   }
   function cmpMode() { return cmpUi().cmpMode === 'a' ? 'a' : 'b'; }
@@ -1111,6 +1422,7 @@
   }
   function cmpPicker(state, A, B) {
     var u = cmpUi(), kind = u.cmpKind, target = cmpTargetState(), tm = cmpMode();
+    var Dc = window.DLDecide;
     if (!target) return u.errorBox('基准 A 不可用：请先点「把当前设为基准 A」。');
     var html = '';
     if (kind === 'legend') {
@@ -1118,7 +1430,7 @@
       html = '<div class="cmp-pick-head"><strong>选一件传奇' + (tm === 'a' ? '加到基准 A' : '加到当前 B') + '</strong><span class="muted">点已装备的传奇可卸下 · 共 ' + list.length + ' 件可选 · 高亮 = 当前已装备</span></div>' +
         '<div class="cmp-pick-grid cmp-leg-grid">' + list.map(function (l) {
           var on = target.legendaries.indexOf(l.id) >= 0, cm = M.confMeta(l.conf);
-          return '<button type="button" class="cmp-leg' + (on ? ' is-on' : '') + '" data-action="cmp-legend" data-id="' + esc(l.id) + '" data-fk="cml-' + esc(l.id) + '" aria-pressed="' + on + '" title="' + esc(l.text || '') + '"><span class="cmp-leg-name">' + (on ? icon('check') : '') + esc(l.name) + '</span><em>' + esc(l.slot) + ' · ' + cm.label + '</em></button>';
+          return '<span class="cmp-leg-wrap"><button type="button" class="cmp-leg' + (on ? ' is-on' : '') + '" data-action="cmp-legend" data-id="' + esc(l.id) + '" data-fk="cml-' + esc(l.id) + '" aria-pressed="' + on + '" title="' + esc(l.text || '') + '"><span class="cmp-leg-name">' + (on ? icon('check') : '') + esc(l.name) + '</span><em>' + esc(l.slot) + ' · ' + cm.label + '</em></button>' + (Dc ? Dc.pinBtn({ kind: 'legend', key: l.id }, '锁定') : '') + '</span>';
         }).join('') + '</div>';
     } else if (kind === 'talent') {
       var st = M.talentStatus(target), specs = App.marginalSpecs(target), removes = [];
@@ -1126,7 +1438,7 @@
       html = '<div class="cmp-pick-head"><strong>对' + (tm === 'a' ? '基准 A' : '当前 B') + '改一个天赋</strong><span class="muted">当前 ' + st.total + '/' + st.cap + ' 点 · 加/切换来自实时校验；负收益也会如实显示 ΔDPS</span></div>';
       if (specs.length) html += '<div class="cmp-pick-sub">加点 / 专精切换（' + specs.length + ' 个候选）</div><div class="cmp-talent-grid">' + specs.map(function (sp) {
         var label = (sp.type === 'switch' ? '切换 → ' : '+1 ') + sp.name, sub = sp.type === 'switch' ? '替换「' + sp.fromName + '」' : '第 ' + sp.nextRank + ' 点 · 门槛行 ' + sp.rowAt;
-        return '<button type="button" class="cmp-tal" data-action="cmp-talent" data-id="' + esc(sp.id) + '" data-fk="cmt-' + esc(sp.id) + '" title="' + esc(label + '：' + sub) + '"><span>' + esc(label) + '</span><em>' + esc(sub) + '</em></button>';
+        return '<span class="cmp-tal-wrap"><button type="button" class="cmp-tal" data-action="cmp-talent" data-id="' + esc(sp.id) + '" data-fk="cmt-' + esc(sp.id) + '" title="' + esc(label + '：' + sub) + '"><span>' + esc(label) + '</span><em>' + esc(sub) + '</em></button>' + (Dc ? Dc.pinBtn({ kind: 'talent', key: sp.id }, '铆定') : '') + '</span>';
       }).join('') + '</div>';
       else html += '<div class="cmp-pick-empty">当前没有可加 / 可切换的天赋候选（已满 70 点或候选行未解锁）。可在下方先移除一点，或去配点台查看全部节点。</div>';
       if (removes.length) html += '<div class="cmp-pick-sub">移除 1 点（' + removes.length + ' 个已点节点）</div><div class="cmp-chiprow">' + removes.map(function (rm) {
@@ -1136,8 +1448,81 @@
       html = '<div class="cmp-pick-head"><strong>对' + (tm === 'a' ? '基准 A' : '当前 B') + '换一个技能</strong><span class="muted">空槽也可选（空槽 = 不施放）</span></div><div class="cmp-skill-grid">' + M.SLOT_META.map(function (m) {
         var curId = target.skills[m.key] || '', pool = cmpSkillPool(target, m.key);
         var opts = '<option value="">— 空槽 —</option>' + pool.map(function (s) { return '<option value="' + esc(s.id) + '"' + (s.id === curId ? ' selected' : '') + '>' + esc(s.name) + ' · ' + (s.pct != null ? s.pct + '%' : '功能') + '</option>'; }).join('');
-        return '<label class="cmp-skill-row"><span>' + esc(m.label) + '</span><select data-cmp="skill:' + esc(m.key) + '" data-fk="cms-' + esc(m.key) + '">' + opts + '</select></label>';
+        return '<label class="cmp-skill-row"><span>' + esc(m.label) + '</span><select data-cmp="skill:' + esc(m.key) + '" data-fk="cms-' + esc(m.key) + '">' + opts + '</select>' + (curId && Dc ? Dc.pinBtn({ kind: 'skill', key: m.key, skillId: curId, slotLabel: m.label, skillName: Dc.skillNameOf(target.cls, curId) }, '铆定') : '') + '</label>';
       }).join('') + '</div>';
+    } else if (kind === 'equip') {
+      var gb = target.gearBuild, genRar = u.cmpGenRarity, genIl = u.cmpGenIlvl;
+      html = '<div class="cmp-pick-head"><strong>对' + (tm === 'a' ? '基准 A' : '当前 B') + '改整套装备</strong><span class="muted">整套生成 = 12 件装备（词条 / 传奇按生成规则）；已有构筑时重新生成会覆盖该侧全部装备</span></div>' +
+        (gb ? '<div class="cmp-eq-sum">当前已有整套装备：<b>' + ((gb.slots || []).length) + '</b> 件 · 稀有度 <b>' + esc((Dc && Dc.RARITY_CN[gb.rarity]) || gb.rarity || '—') + '</b> · 装分 <b>' + esc(gb.ilvl != null ? gb.ilvl : '—') + '</b>' + (gb.name ? ' · ' + esc(gb.name) : '') + '</div>'
+          : '<div class="cmp-pick-empty">' + (tm === 'a' ? '基准 A' : '当前 B') + ' 当前没有装备构筑（gearBuild = null，12 件装备按空槽处理）。先生成一套，再切到「装备」/「词条」标签做单件与单条词条对照。</div>') +
+        '<div class="cmp-eq-row"><label><span>生成稀有度</span><select data-cmp="genRarity" data-fk="cmp-genrar">' + M.RARITY_KEYS.map(function (r) { return '<option value="' + esc(r) + '"' + (r === genRar ? ' selected' : '') + '>' + esc((Dc && Dc.RARITY_CN[r]) || r) + '</option>'; }).join('') + '</select></label>' +
+        '<label><span>生成装分（ilvl 1–2000）</span><input type="number" data-cmp="genIlvl" data-fk="cmp-genil" min="1" max="2000" step="10" value="' + esc(genIl) + '"></label>' +
+        '<button type="button" class="btn btn-primary" data-action="cmp-equip-gen" data-fk="cmp-eqgen">' + (gb ? '重新生成整套装备' : '生成整套装备') + '</button>' +
+        (gb ? '<button type="button" class="btn btn-ghost" data-action="cmp-equip-clear" data-fk="cmp-eqclear">清空整套装备</button>' : '') +
+        '</div><p class="card-note">' + icon('info') + ' 生成后 A/B 的整套装备差异会计入 ΔDPS 与构成差；可用「撤销上一步」或「让 B 回到 A」回退。细调单件 / 词条请切「装备」/「词条」标签。</p>';
+    } else if (kind === 'item') {
+      var ikey = u.cmpItemSlot, gd = M.EQ_DEFS.filter(function (d) { return d.key === ikey; })[0] || M.EQ_DEFS[0];
+      ikey = gd.key;
+      var item = M.gearItem(target, ikey);
+      var legList = M.legendariesFor(target.cls).filter(function (l) { return Dc && Dc.normalizeLegendSlot(l.slot) === Dc.normalizeLegendSlot(gd.name); });
+      html = '<div class="cmp-pick-head"><strong>对' + (tm === 'a' ? '基准 A' : '当前 B') + '改单件装备</strong><span class="muted">选部位 → 卸下/恢复、稀有度、装分、roll、重掷、传奇身份</span></div>' +
+        '<div class="cmp-eq-row"><label><span>装备部位</span><select data-cmp="itemSlot" data-fk="cmp-itemslot">' + M.EQ_DEFS.map(function (d) { return '<option value="' + esc(d.key) + '"' + (d.key === ikey ? ' selected' : '') + '>' + esc(d.name) + '</option>'; }).join('') + '</select></label></div>';
+      if (!target.gearBuild) html += '<div class="cmp-pick-empty">该侧没有装备构筑（gearBuild = null）。先切到「整套装备」生成一套，才能逐件编辑。</div>';
+      else if (!item) html += '<div class="cmp-pick-empty">整套装备里没有部位「' + esc(gd.name) + '」的记录；可回「整套装备」重新生成。</div>';
+      else {
+        html += '<div class="cmp-item-card"><div class="cmp-item-head"><b>' + esc(gd.name) + '</b> ' + (item.none ? '<span class="badge badge-warn">已卸下</span>' : '<span class="badge badge-ok">已装备</span>') + ' ' + (Dc ? Dc.pinBtn({ kind: 'item', key: ikey }, '铆定此件') : '') + '<span class="muted">当前主词条 ' + ((item.main || []).length) + ' 条 / 副词条 ' + ((item.secondary || []).length) + ' 条</span></div>' +
+          '<div class="cmp-eq-row">' +
+            '<button type="button" class="btn btn-sm ' + (item.none ? 'btn-primary' : 'btn-ghost') + '" data-action="cmp-item-none" data-fk="cmp-itemnone">' + (item.none ? '恢复装备' : '卸下这件') + '</button>' +
+            '<label><span>稀有度</span><select data-cmp="itemRarity" data-fk="cmp-itemrar">' + M.RARITY_KEYS.map(function (r) { return '<option value="' + esc(r) + '"' + (r === item.rarity ? ' selected' : '') + '>' + esc((Dc && Dc.RARITY_CN[r]) || r) + '</option>'; }).join('') + '</select></label>' +
+            '<label><span>装分 ilvl</span><input type="number" data-cmp="itemIlvl" data-fk="cmp-itemilvl" min="1" max="2000" step="10" value="' + esc(item.ilvl != null ? item.ilvl : '') + '"></label>' +
+            '<label><span>roll</span><input type="number" data-cmp="itemRoll" data-fk="cmp-itemroll" min="0.1" max="5" step="0.05" value="' + esc(item.roll != null ? item.roll : '') + '"></label>' +
+            '<button type="button" class="btn btn-sm btn-ghost" data-action="cmp-item-reroll" data-fk="cmp-itemreroll">重掷词条</button>' +
+          '</div>' +
+          '<div class="cmp-eq-row"><label><span>传奇身份</span><select data-cmp="itemLeg" data-fk="cmp-itemleg"><option value="">— 无传奇 —</option>' + legList.map(function (l) { return '<option value="' + esc(l.id) + '"' + (item.leg === l.id ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') + '</select></label>' +
+          '<span class="muted">词条细调切「词条」标签；改稀有度 / 装分 / roll 会按规则重建该件词条。</span></div></div>';
+      }
+    } else if (kind === 'affix') {
+      var akey = u.cmpItemSlot, adef = M.EQ_DEFS.filter(function (d) { return d.key === akey; })[0] || M.EQ_DEFS[0];
+      akey = adef.key;
+      var aitem = M.gearItem(target, akey), ak = u.cmpAffixKind === 'secondary' ? 'secondary' : 'main';
+      var cap = ak === 'secondary' ? 1 : 4, arr = aitem ? ((ak === 'secondary' ? aitem.secondary : aitem.main) || []) : [];
+      html = '<div class="cmp-pick-head"><strong>对' + (tm === 'a' ? '基准 A' : '当前 B') + '改单条词条</strong><span class="muted">选部位与词条类型 → 移除 / 加入单条词条；容量：主词条 ' + 4 + ' 条、副词条 1 条</span></div>' +
+        '<div class="cmp-eq-row"><label><span>装备部位</span><select data-cmp="itemSlot" data-fk="cmp-affslot">' + M.EQ_DEFS.map(function (d) { return '<option value="' + esc(d.key) + '"' + (d.key === akey ? ' selected' : '') + '>' + esc(d.name) + '</option>'; }).join('') + '</select></label>' +
+        '<label><span>词条类型</span><select data-cmp="affixKind" data-fk="cmp-affkind"><option value="main"' + (ak === 'main' ? ' selected' : '') + '>主词条（上限 4）</option><option value="secondary"' + (ak === 'secondary' ? ' selected' : '') + '>副词条（上限 1）</option></select></label></div>';
+      if (!target.gearBuild || !aitem) html += '<div class="cmp-pick-empty">该侧没有装备构筑或缺少「' + esc(adef.name) + '」记录；请先到「整套装备」生成。</div>';
+      else {
+        var pools = M.gearPools(target.cls, akey), allow = ak === 'main' ? (pools.main || []) : (pools.secondary || []);
+        var avail = allow.filter(function (st) { return arr.indexOf(st) < 0; });
+        html += '<div class="cmp-aff-card"><div class="cmp-aff-head"><b>' + esc(adef.name) + ' · ' + (ak === 'secondary' ? '副词条' : '主词条') + '</b><span class="muted">' + arr.length + ' / ' + cap + ' 条</span></div>';
+        if (arr.length) html += '<div class="cmp-aff-list">' + arr.map(function (st, j) {
+          return '<span class="cmp-aff-item"><span class="cmp-aff-name">' + esc(M.gearAffixName(st)) + '</span><button type="button" class="btn btn-sm btn-ghost" data-action="cmp-affix-remove" data-key="' + esc(akey) + '" data-kind="' + esc(ak) + '" data-index="' + j + '" data-fk="cmp-affrm-' + esc(akey + '-' + ak + '-' + j) + '">移除</button>' + (Dc ? Dc.pinBtn({ kind: 'affix', key: akey, affKind: ak, stat: st, statName: M.gearAffixName(st) }, '铆定') : '') + '</span>';
+        }).join('') + '</div>';
+        else html += '<div class="cmp-pick-empty">当前没有' + (ak === 'secondary' ? '副词条' : '主词条') + '。</div>';
+        if (arr.length >= cap) html += '<p class="card-note">' + icon('info') + ' 已达容量上限（' + cap + ' 条）；先移除一条，或切换词条类型后再加入。</p>';
+        else if (avail.length) html += '<div class="cmp-eq-row"><label><span>加入一条词条</span><select data-cmp="affixAdd" data-fk="cmp-affadd"><option value="">— 选择要加入的词条（选中即加入） —</option>' + avail.map(function (st) { return '<option value="' + st + '">' + esc(M.gearAffixName(st)) + '</option>'; }).join('') + '</select></label></div>';
+        else html += '<p class="card-note">' + icon('info') + ' 该部位在' + (ak === 'secondary' ? '副' : '主') + '词条池里已没有可加入的新词条。</p>';
+        html += '</div>';
+      }
+    } else if (kind === 'rune') {
+      var rlist = M.classRunes(target.cls), rslots = target.runeSlots || [];
+      html = '<div class="cmp-pick-head"><strong>对' + (tm === 'a' ? '基准 A' : '当前 B') + '改符文页</strong><span class="muted">' + M.RUNE_SLOTS + ' 槽 · 等级 1–' + M.RUNE_MAX_LEVEL + ' · 同一符文不可重复装配 · 选「空槽」即卸下</span></div><div class="cmp-rune-list">';
+      for (var ri = 0; ri < M.RUNE_SLOTS; ri++) {
+        (function (i) {
+          var s = rslots[i] || null, curId = s ? s.id : '';
+          var opts = '<option value="">— 空槽 —</option>' + rlist.map(function (r) { return '<option value="' + esc(r.id) + '"' + (r.id === curId ? ' selected' : '') + '>' + esc(r.name) + (r.typeName ? ' · ' + esc(r.typeName) : '') + '</option>'; }).join('');
+          html += '<div class="cmp-rune-row"><span class="cmp-rune-idx">#' + (i + 1) + '</span><select data-cmp="runeSlot:' + i + '" data-fk="cmp-rune-' + i + '">' + opts + '</select>' +
+            (s ? '<label><span>Lv</span><input type="number" data-cmp="runeLv:' + i + '" data-fk="cmp-runelv-' + i + '" min="1" max="' + M.RUNE_MAX_LEVEL + '" step="1" value="' + s.level + '"></label>' + (Dc ? Dc.pinBtn({ kind: 'rune', id: s.id, idx: i, level: s.level, runeName: ((M.runeById(s.id) || {}).name || s.id) }, '铆定') : '') : '<span class="muted">空</span>') + '</div>';
+        })(ri);
+      }
+      html += '</div><p class="card-note">' + icon('info') + ' 符文套装效果随槽位自动重算；整页差异会计入 ΔDPS 与构成差。</p>';
+    } else if (kind === 'minion') {
+      var mlist = D.MINIONS || [], curM = target.minionId || '';
+      html = '<div class="cmp-pick-head"><strong>对' + (tm === 'a' ? '基准 A' : '当前 B') + '改仆从</strong><span class="muted">最多 1 个仆从 · 等级 1–10 · 备鞍 = 仆从效果 +15%</span></div>' +
+        '<div class="cmp-eq-row"><label><span>仆从</span><select data-cmp="minionId" data-fk="cmp-minion"><option value="">— 不带仆从 —</option>' + mlist.map(function (mn) { return '<option value="' + esc(mn.id) + '"' + (mn.id === curM ? ' selected' : '') + '>' + esc(mn.name) + ' · ' + esc(mn.rarity || '') + '</option>'; }).join('') + '</select></label>' + (curM && Dc ? Dc.pinBtn({ kind: 'minion', key: curM }, '铆定此仆从') : '') + '</div>' +
+        '<div class="cmp-eq-row"><label><span>仆从等级</span><input type="number" data-cmp="minionLevel" data-fk="cmp-minionlv" min="1" max="10" step="1" value="' + esc(target.minionLevel != null ? target.minionLevel : 10) + '"></label>' +
+        '<label class="cmp-check"><input type="checkbox" data-cmp="minionReins" data-fk="cmp-minionreins"' + (target.minionReins ? ' checked' : '') + '><span>备鞍（+15% 仆从效果）</span></label>' +
+        (target.minionGearBuild ? '<span class="muted">仆从装备：' + esc(target.minionGearBuild.name || '已配置') + '</span>' : '') + '</div>' +
+        '<p class="card-note">' + icon('info') + ' 这里只换仆从身份 / 等级 / 备鞍；仆从装备配置原样保留。差异会计入 ΔDPS 与构成差。</p>';
     } else {
       var field = u.cmpGearField, fd = M.GEAR_FIELDS.filter(function (f) { return f.path === field; })[0] || M.GEAR_FIELDS[0];
       var curVal = M.getGearValue(target, fd.path);
@@ -1153,14 +1538,17 @@
     var aDps = aRes && aRes.r ? aRes.r.dps : null, bDps = bRes && bRes.r ? bRes.r.dps : null;
     var aTxt = aDps != null ? DL.fmtWan(aDps) : (App.compare.aErr ? '基准 A 无法计算' : '—');
     var bTxt = bDps != null ? DL.fmtWan(bDps) : (App.err ? '当前 B 无法计算' : '—');
-    var delta = (aDps != null && bDps != null) ? bDps - aDps : null;
+    var sc = cmpSceneInfo(A, B);
+    var delta = (sc.same && aDps != null && bDps != null) ? bDps - aDps : null;
     var pct = (delta != null && aDps > 0) ? delta / aDps * 100 : null;
     var dCls = delta == null ? '' : (delta > 0 ? 'is-up' : delta < 0 ? 'is-down' : 'is-flat');
     var deltaInner;
-    if (delta == null) deltaInner = '<p class="cmp-delta-empty">A 或 B 当前没有有效结果，无法计算差值。修正输入或换一个合法改动。</p>';
+    if (!sc.same) deltaInner = '<div class="cmp-scene-warn" role="alert">' + icon('alert') + ' <b>场景不一致，ΔDPS 暂不显示（不同场景的 DPS 不能相减）。</b><span>差异：' + esc(sc.diff.map(function (d) { return d.label + ' ' + d.from + '→' + d.to; }).join('；')) + '。对齐场景后再对比：</span>' + cmpAlignButtons() + '</div>';
+    else if (delta == null) deltaInner = '<p class="cmp-delta-empty">A 或 B 当前没有有效结果，无法计算差值。修正输入或换一个合法改动。</p>';
     else if (Math.abs(delta) < 1e-9) deltaInner = '<p class="cmp-delta-empty">A 与 B 当前数值完全一致（ΔDPS = 0）。选一个改动后这里会显示差值。</p>';
-    else deltaInner = '<div class="cmp-delta-main"><span class="cmp-delta-arrow">' + (delta > 0 ? '▲' : '▼') + '</span><strong>' + (delta > 0 ? '+' : '') + DL.fmtWan(delta) + '</strong><span class="cmp-delta-pct">' + DL.fmtPct(pct, 2, true) + '</span></div><div class="cmp-delta-sub">按周期口径 DPS 计算：Δ = B − A；百分比 = Δ ÷ A</div>';
+    else deltaInner = '<div class="cmp-delta-main"><span class="cmp-delta-arrow">' + (delta > 0 ? '▲' : '▼') + '</span><strong>' + (delta > 0 ? '+' : '') + DL.fmtWan(delta) + '</strong><span class="cmp-delta-pct">' + DL.fmtPct(pct, 2, true) + '</span></div><div class="cmp-delta-sub">按周期口径 DPS 计算：Δ = B − A；百分比 = Δ ÷ A；同场景（全部场景字段一致）</div>';
     return '<section class="glass cmp-result ' + dCls + '" aria-label="A/B 对比结果" aria-live="polite">' +
+      '<div class="cmp-scene-row"><span class="cmp-scene-badge ' + (sc.same ? 'is-ok' : 'is-bad') + '" data-cmp-scene="' + (sc.same ? 'same' : 'diff') + '">' + icon(sc.same ? 'check' : 'alert') + ' ' + (sc.same ? '同场景 · 可作差' : '场景不一致 · 不作差') + '</span><span class="cmp-scene-txt" title="A 场景">A：' + esc(sc.aText || '—') + '</span><span class="cmp-scene-txt" title="B 场景">B：' + esc(sc.bText || '—') + '</span></div>' +
       '<div class="cmp-side cmp-side-a"><p class="eyebrow">A · 基准快照</p><div class="cmp-dps">' + aTxt + '</div><span class="cmp-side-name">' + esc((A && A.name) || '基准方案') + '</span>' +
         '<div class="cmp-side-meta">' + (aRes && aRes.r ? '总伤 ' + DL.fmtWan(aRes.r.total) + ' · 周期 ' + DL.fmtNum(aRes.r.cycle, 3) + 's · ' + (aRes.r.killTime != null ? '击杀 ' + DL.fmtSec(aRes.r.killTime) : '未击杀') : esc(App.compare.aErr || '—')) + '</div></div>' +
       '<div class="cmp-vs" aria-hidden="true"><span>VS</span></div>' +
@@ -1168,10 +1556,154 @@
         '<div class="cmp-side-meta">' + (bRes && bRes.r ? '总伤 ' + DL.fmtWan(bRes.r.total) + ' · 周期 ' + DL.fmtNum(bRes.r.cycle, 3) + 's · ' + (bRes.r.killTime != null ? '击杀 ' + DL.fmtSec(bRes.r.killTime) : '未击杀') : esc(App.err || '—')) + '</div></div>' +
       '<div class="cmp-delta">' + deltaInner + '</div></section>';
   }
+  function cmpSceneInfo(A, B) {
+    var info = { same: true, diff: [], aText: '', bText: '' };
+    try {
+      if (window.DLDecide && A && B) {
+        var ca = M.buildCfg(A), cb = M.buildCfg(B);
+        info.aText = DL.Decide.scenarioText(ca); info.bText = DL.Decide.scenarioText(cb);
+        info.same = DL.Decide.scenarioSame(ca, cb);
+        info.diff = info.same ? [] : DL.Decide.scenarioDiff(ca, cb);
+      }
+    } catch (e) { /* 场景信息只做提示，不影响主结果 */ }
+    return info;
+  }
+  function cmpAlignButtons() {
+    return '<div class="cmp-scene-btns"><button type="button" class="btn btn-sm btn-primary" data-action="cmp-align-scenario" data-v="a2b" data-fk="cmp-align-a2b" title="把基准 A 的场景字段改成与 B 一致">把 A 的场景对齐到 B</button><button type="button" class="btn btn-sm btn-ghost" data-action="cmp-align-scenario" data-v="b2a" data-fk="cmp-align-b2a" title="把当前 B 的场景字段改成与 A 一致">把 B 的场景对齐到 A</button></div>';
+  }
+  function cmpGateInfo(aRes, bRes) {
+    var out = { totalA: 0, totalB: 0, changed: [], rows: [] };
+    if (!aRes || !bRes || !aRes.r || !bRes.r || !window.DLDecide) return out;
+    var ha = DL.Decide.hitStats(aRes.r), hb = DL.Decide.hitStats(bRes.r), ids = {};
+    Object.keys(ha).forEach(function (k) { ids[k] = 1; }); Object.keys(hb).forEach(function (k) { ids[k] = 1; });
+    out.totalA = DL.Decide.noTargetTotal(aRes.r); out.totalB = DL.Decide.noTargetTotal(bRes.r);
+    Object.keys(ids).forEach(function (id) {
+      var a = ha[id] || {}, b = hb[id] || {};
+      var ntA = a.noTarget || 0, ntB = b.noTarget || 0;
+      var changed = ntA !== ntB || (a.casts || 0) !== (b.casts || 0) || (a.hits || 0) !== (b.hits || 0) || Math.abs((a.dmg || 0) - (b.dmg || 0)) > 1e-6;
+      if (!changed && !ntA && !ntB) return;
+      var row = { id: id, name: (M.skillDef(App.state.cls, id) || {}).name || id, a: a, b: b };
+      out.rows.push(row);
+      if (ntA !== ntB || (a.casts || 0) !== (b.casts || 0) || (a.hits || 0) !== (b.hits || 0)) out.changed.push(row);
+    });
+    out.rows.sort(function (x, y) { return Math.abs((y.b.dmg || 0) - (y.a.dmg || 0)) - Math.abs((x.b.dmg || 0) - (x.a.dmg || 0)); });
+    return out;
+  }
+  function cmpGateHtml(aRes, bRes) {
+    if (!aRes || !bRes || !aRes.r || !bRes.r) return '<p class="muted">A / B 都有有效结果后，这里单列命中 / 门控归因。</p>';
+    var g = cmpGateInfo(aRes, bRes);
+    var dGate = g.totalB - g.totalA;
+    var head;
+    if (dGate !== 0) head = '<div class="cmp-gate-alert" role="note">' + icon('alert') + ' <b>门控 / 命中发生变化：</b>noTarget 合计 A ' + g.totalA + ' → B ' + g.totalB + '（' + (dGate > 0 ? '+' : '') + dGate + ' 次）。命中次数变化导致的 ΔDPS 不应归因到乘区 / 数值；逐技能归因见下表（把鼠标悬停 / 点开各技能行看 noTarget 与施放、命中）。</div>';
+    else head = '<div class="cmp-gate-ok">' + icon('check') + ' 两侧 noTarget 合计均为 <b>' + g.totalA + '</b>：没有技能因射程 / 命中门控丢失施放。' + (g.rows.length ? '施放 / 命中 / 伤害仍有变化的技能如下表。' : '各技能施放与命中次数完全一致。') + '</div>';
+    if (!g.rows.length) return head;
+    var rows = g.rows.map(function (r) {
+      var a = r.a, b = r.b, dd = (b.dmg || 0) - (a.dmg || 0);
+      var attr;
+      if ((b.noTarget || 0) > (a.noTarget || 0)) attr = '门控变差：命中被拦下 +' + ((b.noTarget || 0) - (a.noTarget || 0)) + ' 次；该技能伤害 ' + (dd > 0 ? '+' : '') + DL.fmtWan(dd) + ' 属门控失效，不是乘区收益。';
+      else if ((b.noTarget || 0) < (a.noTarget || 0)) attr = '门控改善：noTarget 少 ' + ((a.noTarget || 0) - (b.noTarget || 0)) + ' 次；该技能伤害 ' + (dd > 0 ? '+' : '') + DL.fmtWan(dd) + ' 至少有门控改善的贡献。';
+      else if ((a.casts || 0) !== (b.casts || 0) || (a.hits || 0) !== (b.hits || 0)) attr = '施放 / 命中变化：casts ' + (a.casts || 0) + '→' + (b.casts || 0) + '，hits ' + (a.hits || 0) + '→' + (b.hits || 0) + '；该技能伤害 ' + (dd > 0 ? '+' : '') + DL.fmtWan(dd) + '，属循环 / 命中变化，不是纯乘区。';
+      else attr = '施放 / 命中 / 门控均未变，伤害 ' + (dd > 0 ? '+' : '') + DL.fmtWan(dd) + ' 属乘区 / 数值变化。';
+      return '<tr><td><b>' + esc(r.name) + '</b> <code class="code-sm">' + esc(r.id) + '</code></td><td class="num">' + (a.casts || 0) + ' → ' + (b.casts || 0) + '</td><td class="num">' + (a.hits || 0) + ' → ' + (b.hits || 0) + '</td><td class="num ' + ((b.noTarget || 0) - (a.noTarget || 0) > 0 ? 'down-text' : (b.noTarget || 0) - (a.noTarget || 0) < 0 ? 'up-text' : '') + '">' + (a.noTarget || 0) + ' → ' + (b.noTarget || 0) + '</td><td class="num ' + (dd > 0 ? 'up-text' : dd < 0 ? 'down-text' : '') + '">' + (Math.abs(dd) < 1e-6 ? '0' : (dd > 0 ? '+' : '') + DL.fmtWan(dd)) + '</td><td class="cmp-gate-attr">' + esc(attr) + '</td></tr>';
+    }).join('');
+    return head + '<div class="cmp-gate-wrap"><table class="cmp-gate-table"><thead><tr><th>技能</th><th>施放 A→B</th><th>命中 A→B</th><th>noTarget A→B</th><th>伤害差</th><th>归因（门控 / 命中 vs 乘区）</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  }
+  function cmpPinText(p, state) {
+    if (p.kind === 'talent') { var idx = M.talentIndex(state.cls), d = idx[p.key]; return '铆定「' + (d ? d.tal.name : p.key) + '」'; }
+    if (p.kind === 'legend') { var l = M.legendaryById(p.key); return '锁定「' + (l ? l.name : p.key) + '」'; }
+    if (p.kind === 'item') { var def = M.EQ_DEFS.filter(function (d) { return d.key === p.key; })[0]; return '铆定「' + (def ? def.name : p.key) + '」'; }
+    if (p.kind === 'skill') return '铆定「' + (p.skillName || p.skillId) + '」';
+    if (p.kind === 'rune') return '铆定「' + (p.runeName || p.id) + '」';
+    if (p.kind === 'minion') { var mn = M.minionById(p.key); return '铆定「' + (mn ? mn.name : p.key) + '」'; }
+    return '＋ 铆定';
+  }
+  function cmpPinRow(A, B) {
+    if (!A || !B || !window.DLDecide) return '';
+    var pins = [], seen = {}, Dc = DL.Decide;
+    function push(p) { var k = Dc.encode(p); if (seen[k]) return; seen[k] = 1; pins.push(p); }
+    var tids = {};
+    Object.keys(A.talents || {}).forEach(function (k) { tids[k] = 1; }); Object.keys(B.talents || {}).forEach(function (k) { tids[k] = 1; });
+    Object.keys(tids).forEach(function (id) { if ((Math.floor(Number(B.talents[id])) || 0) > (Math.floor(Number(A.talents[id])) || 0)) push({ kind: 'talent', key: id }); });
+    (B.legendaries || []).forEach(function (id) { if ((A.legendaries || []).indexOf(id) < 0) push({ kind: 'legend', key: id }); });
+    M.SLOT_META.forEach(function (m) {
+      var sa = A.skills[m.key] || '', sb = B.skills[m.key] || '';
+      if (sa !== sb && sb) push({ kind: 'skill', key: m.key, skillId: sb, slotLabel: m.label, skillName: Dc.skillNameOf(B.cls, sb) });
+    });
+    M.EQ_DEFS.forEach(function (d) {
+      var ia = M.gearItem(A, d.key), ib = M.gearItem(B, d.key);
+      if (JSON.stringify(ia || null) !== JSON.stringify(ib || null) && ib && !ib.none) push({ kind: 'item', key: d.key });
+    });
+    for (var i = 0; i < M.RUNE_SLOTS; i++) {
+      var ra = (A.runeSlots || [])[i], rb = (B.runeSlots || [])[i];
+      if (JSON.stringify(ra || null) !== JSON.stringify(rb || null) && rb) push({ kind: 'rune', id: rb.id, idx: i, level: rb.level, runeName: (M.runeById(rb.id) || {}).name || rb.id });
+    }
+    if ((A.minionId || '') !== (B.minionId || '') && B.minionId) push({ kind: 'minion', key: B.minionId });
+    if (!pins.length) return '';
+    return '<div class="cmp-pin-row"><span class="cmp-pin-label">' + icon('lock') + ' 把 B 相对 A 的改动用「铆定」写进共享约束清单（三台共享；配点台 / 最优台求解时强制落地）：</span><div class="cmp-pin-btns">' + pins.map(function (p) { return Dc.pinBtn(p, cmpPinText(p, B)); }).join('') + '</div></div>';
+  }
+  function cmpVerdictHtml(A, aRes, B, bRes, sc) {
+    if (!A || !B) return '<p class="muted">基准 A 不可用时无法下结论。</p>';
+    var ar = aRes && aRes.r, br = bRes && bRes.r;
+    var diffs = M.diffStates(A, B).filter(function (d) { return d.kind !== 'scenario'; });
+    var aDps = ar ? ar.dps : null, bDps = br ? br.dps : null;
+    var delta = (sc.same && aDps != null && bDps != null) ? bDps - aDps : null;
+    var pct = (delta != null && aDps > 0) ? delta / aDps * 100 : null;
+    var concl, ccls;
+    if (!sc.same) { ccls = 'warn'; concl = '场景不一致，暂不能给「留不留」的 ΔDPS 结论。先对齐场景（同一场景下重算 A / B）再看差：不同场景的 DPS 不能相减。'; }
+    else if (!diffs.length) { ccls = 'flat'; concl = 'A 与 B 完全相同（没有改动），无取舍可言。在上方选一个候选改动 B（或 A）再回来看结论。'; }
+    else if (delta == null) { ccls = 'warn'; concl = '有一侧没有有效结果（见上方错误），无法下结论。'; }
+    else if (Math.abs(delta) < 1e-6) { ccls = 'flat'; concl = '同场景下 B 与 A 的周期 DPS 持平（Δ = 0）：仅当你需要非 DPS 收益（功能 / 机制 / 手感）时才值得留在 B，否则留在 A。'; }
+    else if (delta > 0) { ccls = 'up'; concl = '同场景下 B 优于 A：DPS +' + DL.fmtWan(delta) + '（' + DL.fmtPct(pct, 2, true) + '）。若下方「代价」可接受，值得把 B 留在方案里。'; }
+    else { ccls = 'down'; concl = '同场景下 B 劣于 A：DPS ' + DL.fmtWan(delta) + '（' + DL.fmtPct(pct, 2, true) + '）。除非你明确需要「代价」之外的非 DPS 收益，否则不建议保留 B 的改动。'; }
+    var basis = [];
+    if (sc.same && delta != null && Math.abs(delta) > 1e-6) basis.push('两套方案用同一场景、同一引擎全量 simulate 算周期 DPS；Δ = B − A（' + DL.fmtWan(bDps) + ' − ' + DL.fmtWan(aDps) + '）。');
+    if (diffs.length) basis.push('改动 ' + diffs.length + ' 项：' + diffs.slice(0, 6).map(function (d) { return d.text; }).join('；') + (diffs.length > 6 ? ' …' : '') + '。');
+    if (ar && br) {
+      var ids = {}, bd = br.breakdown || {}, ad = ar.breakdown || {};
+      Object.keys(ad).forEach(function (k) { ids[k] = 1; }); Object.keys(bd).forEach(function (k) { ids[k] = 1; });
+      var rowsB = Object.keys(ids).map(function (id) { return { id: id, name: (M.skillDef(B.cls, id) || {}).name || id, dd: ((bd[id] || {}).dmg || 0) - ((ad[id] || {}).dmg || 0) }; });
+      rowsB.sort(function (x, y) { return Math.abs(y.dd) - Math.abs(x.dd); });
+      var top = rowsB.filter(function (r) { return Math.abs(r.dd) > 1e-6; }).slice(0, 4);
+      if (top.length) basis.push('DPS 变化主要来自：' + top.map(function (r) { return r.name + ' ' + (r.dd > 0 ? '+' : '') + DL.fmtWan(r.dd); }).join('，') + '（逐技能明细见下方「构成差」）。');
+    }
+    var g = cmpGateInfo(aRes, bRes);
+    if (g.totalA !== g.totalB || g.changed.length) basis.push('命中 / 门控：noTarget 合计 A ' + g.totalA + ' → B ' + g.totalB + (g.changed.length ? '；' + g.changed.length + ' 个技能的施放 / 命中 / 门控有变化，归因单列在下方「命中 / 门控归因」' : '') + '。');
+    else basis.push('命中 / 门控：两侧 noTarget 合计均为 ' + g.totalA + '，没有技能因射程 / 命中门控丢施放。');
+    var cost = [];
+    if (diffs.length) {
+      var removedLeg = diffs.filter(function (d) { return d.kind === 'legend' && /^卸下传奇/.test(d.text); });
+      var pa = M.talentPoints(A), pb = M.talentPoints(B), dp = pb - pa;
+      cost.push('天赋点：A ' + pa + ' → B ' + pb + (dp !== 0 ? '（' + (dp > 0 ? '+' : '') + dp + ' 点）' : ''));
+      cost.push('传奇：A ' + (A.legendaries || []).length + ' 件 → B ' + (B.legendaries || []).length + ' 件' + (removedLeg.length ? '（' + removedLeg.map(function (d) { return '失去 ' + d.text.replace(/^卸下传奇/, ''); }).join('、') + '）' : ''));
+      var aMain = 0, aSec = 0, bMain = 0, bSec = 0;
+      (A.gearBuild && A.gearBuild.slots || []).forEach(function (s) { if (s && !s.none) { aMain += (s.main || []).length; aSec += (s.secondary || []).length; } });
+      (B.gearBuild && B.gearBuild.slots || []).forEach(function (s) { if (s && !s.none) { bMain += (s.main || []).length; bSec += (s.secondary || []).length; } });
+      if (aMain !== bMain || aSec !== bSec || (A.gearBuild ? 1 : 0) !== (B.gearBuild ? 1 : 0)) cost.push('装备词条：主词条 A ' + aMain + ' → B ' + bMain + '，副词条 A ' + aSec + ' → B ' + bSec + '（按非卸下装备计）');
+      var panelChanged = diffs.filter(function (d) { return d.kind === 'gear'; }).map(function (d) { return d.text; });
+      if (panelChanged.length) cost.push('面板值连锁变化：' + panelChanged.slice(0, 4).join('；') + (panelChanged.length > 4 ? ' …' : ''));
+      var ned = diffs.filter(function (d) { return d.kind === 'skill' || d.kind === 'level'; });
+      if (ned.length) cost.push('技能 / 等级：' + ned.map(function (d) { return d.text; }).join('；'));
+      var rd = diffs.filter(function (d) { return d.kind === 'rune' || d.kind === 'minion' || d.kind === 'gem'; });
+      if (rd.length) cost.push(rd.map(function (d) { return d.text; }).join('；'));
+      if (!removedLeg.length && dp <= 0 && aMain === bMain && aSec === bSec) cost.push('没有明显被移除的资源（天赋点未增、传奇未减、词条未减）；若 Δ 为负，多为乘区稀释 / 阈值掉档 / 门控变化（见归因）。');
+    } else cost.push('无改动 → 无代价。');
+    var con = window.DLDecide ? DL.Decide.check(B) : null;
+    if (con && !con.ok) cost.push('约束清单可行性：未通过 — ' + con.conflicts.map(function (c) { return c.msg; }).join('；'));
+    else if (con && con.total) cost.push('约束清单可行性：通过（已满足 ' + (con.total - con.pending) + '/' + con.total + ' 条；' + (con.pending ? '待落地 ' + con.pending + ' 条' : '全部已落地') + '）');
+    var checks = [];
+    checks.push('到 <b>诊断台</b> 用「诊断当前 B」同场景复跑：' + esc(sc.bText || '按 B 的当前场景') + '；核对全量 DPS 是否等于上方 B。');
+    checks.push('在场景区抄下 B 的距离 / 敌数 / 敌血 / 时长 / 易伤 / 精英 / 抗性等参数，确认与 A 完全一致（上方徽标显示「同场景 · 可作差」）。');
+    checks.push('看下方「命中 / 门控归因」：若 noTarget 或施放 / 命中次数变化，先把归因落到门控 / 循环，再谈乘区与数值；必要时在诊断台改 dist 重跑确认。');
+    checks.push('到 <b>方案中心</b> 保存 B 快照，回诊断台复跑同一快照，验证结果可复现；或在 <b>最优台</b> 跑多系统组合后回到本台复核数字。');
+    checks.push('对 Δ 有疑问时用撤销 / 「让 B 回到 A」回退，一次只改一项再复测；满意后「把当前 B 设为基准 A」进入下一轮。');
+    var mk = function (t, items) { return '<div class="cmp-vd-part"><h3 class="cmp-vd-h">' + t + '</h3><ul>' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></div>'; };
+    return '<div class="cmp-verdict is-' + ccls + '" data-cmp-verdict="' + ccls + '"><div class="cmp-vd-concl"><span class="cmp-vd-tag">' + (ccls === 'up' ? '结论 · 留 B' : ccls === 'down' ? '结论 · 留 A' : ccls === 'flat' ? '结论 · 持平' : '结论 · 待定') + '</span><p>' + esc(concl) + '</p></div>' +
+      '<div class="cmp-vd-grid">' + mk('依据', basis) + mk('代价', cost) + mk('验证方法', checks) + '</div></div>';
+  }
   function cmpDiffHtml(A, B) {
     var diffs = M.diffStates(A, B);
     if (!diffs.length) return '<div class="cmp-nodiff">' + icon('equals') + ' <b>A 与 B 当前完全一致。</b><span class="muted">在上方选一个传奇 / 天赋 / 技能 / 面板值改动 B（或 A），这里会列出差异。</span></div>';
-    return '<div class="cmp-diffchips">' + diffs.map(function (d) { return '<span class="diffchip diff-' + esc(d.kind) + '">' + esc(d.text) + '</span>'; }).join('') + '</div>';
+    return '<div class="cmp-diffchips">' + diffs.map(function (d) { return '<span class="diffchip diff-' + esc(d.kind) + '">' + esc(d.text) + '</span>'; }).join('') + '</div>' + cmpPinRow(A, B);
   }
   function cmpCompHtml(aRes, bRes) {
     if (!aRes || !bRes || !aRes.r || !bRes.r) return '<p class="muted">A / B 都有有效结果后，这里显示逐技能构成差。</p>';
@@ -1209,7 +1741,7 @@
       '<section class="glass cmp-editor" aria-label="改动候选">' +
         '<div class="cmp-editor-head"><div><h2>' + icon('sliders') + ' 改动候选 <span class="muted">改一项，看 B 相对 A 的 ΔDPS 与构成差</span></h2></div>' +
           '<div class="cmp-mode" role="group" aria-label="编辑对象"><span class="cmp-mode-label">编辑对象</span><button type="button" class="seg-btn' + (ui2.cmpMode === 'b' ? ' is-on' : '') + '" data-action="cmp-mode" data-v="b" data-fk="cmm-b" aria-pressed="' + (ui2.cmpMode === 'b') + '">当前 B</button><button type="button" class="seg-btn' + (ui2.cmpMode === 'a' ? ' is-on' : '') + '" data-action="cmp-mode" data-v="a" data-fk="cmm-a" aria-pressed="' + (ui2.cmpMode === 'a') + '">基准 A</button></div></div>' +
-        '<div class="cmp-kindtabs" role="tablist" aria-label="改动类型">' + kindBtn('legend', '传奇', 'shield') + kindBtn('talent', '天赋', 'flame') + kindBtn('skill', '技能', 'spark') + kindBtn('gear', '面板值', 'sliders') + '</div>' +
+        '<div class="cmp-kindtabs" role="tablist" aria-label="改动类型">' + kindBtn('legend', '传奇', 'shield') + kindBtn('talent', '天赋', 'flame') + kindBtn('skill', '技能', 'spark') + kindBtn('gear', '面板值', 'sliders') + kindBtn('equip', '整套装备', 'layers') + kindBtn('item', '单件装备', 'shield') + kindBtn('affix', '单条词条', 'list') + kindBtn('rune', '符文', 'star') + kindBtn('minion', '仆从', 'heart') + '</div>' +
         '<div class="cmp-picker">' + cmpPicker(B, A, B) + '</div>' +
         '<div class="cmp-toolbar"><button type="button" class="btn btn-sm btn-soft" data-action="cmp-copy-b" data-fk="cmp-copy-b" title="把当前方案快照为新的基准 A">' + icon('equals') + ' 把当前 B 设为基准 A</button>' +
           '<button type="button" class="btn btn-sm btn-ghost" data-action="cmp-reset" data-fk="cmp-reset" title="让当前方案回到与 A 相同">' + icon('refresh') + ' 让 B 回到 A</button>' +
@@ -1218,6 +1750,9 @@
         '</div>' +
       '</section>' +
       '<section class="glass cmp-section"><div class="cmp-sec-head"><h2>' + icon('layers') + ' 改动差异 <span class="muted">' + (A && B ? M.diffStates(A, B).length : 0) + ' 项</span></h2><span class="muted">A ↔ B 逐项对照（场景字段也会列出）</span></div>' + (A ? cmpDiffHtml(A, B) : '') + '</section>' +
+      '<section class="glass cmp-section cmp-verdict-sec" id="cmp-verdict"><div class="cmp-sec-head"><h2>' + icon('verify') + ' 结论 <span class="muted">结论 / 依据 / 代价 / 验证方法</span></h2><span class="muted">ΔDPS 只在 A / B 同场景时给出</span></div>' + cmpVerdictHtml(A, aRes, B, bRes, cmpSceneInfo(A, B)) + '</section>' +
+      '<section class="glass cmp-section cmp-gate-sec" id="cmp-gate"><div class="cmp-sec-head"><h2>' + icon('target') + ' 命中 / 门控归因 <span class="muted">noTarget / 施放 / 命中变化单列</span></h2><span class="muted">区分门控失效、循环变化与纯乘区 / 数值</span></div>' + cmpGateHtml(aRes, bRes) + '</section>' +
+      '<section class="glass cmp-section cmp-con-sec" id="cmp-con"><div class="cmp-sec-head"><h2>' + icon('lock') + ' 约束清单 <span class="muted">与配点台 / 最优台共享 · 可移除 · 检查可行性</span></h2><span class="muted">铆定项会在求解前强制落地；冲突会挡下求解</span></div>' + (window.DLDecide ? DL.Decide.panel(B, {}) : '<p class="muted">约束清单模块未加载。</p>') + '</section>' +
       '<section class="glass cmp-section"><div class="cmp-sec-head"><h2>' + icon('chart') + ' 构成差 <span class="muted">按技能归因 · 周期总伤 / 施放次数 / 占比</span></h2></div>' + cmpCompHtml(aRes, bRes) + '</section>' +
       '<p class="cmp-foot">' + icon('info') + ' <b>口径：</b>A 是独立基准快照（持久化在本机，仅在取舍台编辑）；B 是当前方案。两者用同一场景与同一引擎全量 simulate，ΔDPS = B − A。把想要的候选保留在 B 后，回方案中心或配点台继续编辑即可。</p>' +
       '</div>';
@@ -1325,6 +1860,89 @@
         cmpRefresh();
         DL.toast('已撤销：' + (u.label || '上一步改动'), 'ok');
         return true;
+      },
+      'cmp-align-scenario': function (el) {
+        var v = el.getAttribute('data-v'), A = App.compare && App.compare.a;
+        if (!A || !App.state) return true;
+        if (v === 'a2b') {
+          cmpCommit('a', function (st) { st.scenario = DL.clone(App.state.scenario || {}); }, '把基准 A 的场景对齐到 B');
+          App.ensureCompare();
+        } else {
+          cmpPushUndo('b', '把 B 的场景对齐到 A');
+          App.state.scenario = DL.clone(A.scenario || {});
+          App.touch();
+        }
+        cmpRefresh();
+        DL.toast(v === 'a2b' ? '已把 A 的场景对齐到 B' : '已把 B 的场景对齐到 A', 'ok');
+        return true;
+      },
+      'cmp-equip-gen': function () {
+        var tm = cmpMode(), target = cmpTargetState(), u = cmpUi();
+        if (!target) return true;
+        var rarity = M.RARITY_KEYS.indexOf(u.cmpGenRarity) >= 0 ? u.cmpGenRarity : 'legendary';
+        var ilvl = Math.max(1, Math.min(2000, Math.round(Number(u.cmpGenIlvl) || 700)));
+        var had = !!target.gearBuild;
+        cmpCommit(tm, function (st) { M.generateGearBuild(st, { rarity: rarity, ilvl: ilvl, legs: (st.legendaries || []).slice() }); }, (had ? '重新生成' : '生成') + '整套装备（' + rarity + ' · ilvl ' + ilvl + '）到 ' + (tm === 'a' ? 'A' : 'B'));
+        cmpRefresh();
+        DL.toast((had ? '已重新生成' : '已生成') + '整套装备（' + rarity + ' · ilvl ' + ilvl + '）', 'ok');
+        return true;
+      },
+      'cmp-equip-clear': function () {
+        var tm = cmpMode(), target = cmpTargetState();
+        if (!target || !target.gearBuild) return true;
+        cmpCommit(tm, function (st) { M.clearGearBuild(st); }, '清空装备构筑（' + (tm === 'a' ? 'A' : 'B') + '）');
+        cmpRefresh();
+        DL.toast('已清空整套装备（含该侧传奇）', 'ok');
+        return true;
+      },
+      'cmp-item-none': function () {
+        var tm = cmpMode(), target = cmpTargetState();
+        if (!target) return true;
+        var key = cmpUi().cmpItemSlot, item = M.gearItem(target, key);
+        if (!item) return true;
+        var def = M.EQ_DEFS.filter(function (d) { return d.key === key; })[0] || { name: key };
+        var on = !!item.none;
+        cmpCommit(tm, function (st) { M.setGearNone(st, key, !on); }, (on ? '恢复装备「' : '卸下装备「') + def.name + '」在 ' + (tm === 'a' ? 'A' : 'B'));
+        cmpRefresh();
+        return true;
+      },
+      'cmp-item-reroll': function () {
+        var tm = cmpMode(), target = cmpTargetState();
+        if (!target) return true;
+        var key = cmpUi().cmpItemSlot, item = M.gearItem(target, key);
+        if (!item) return true;
+        var def = M.EQ_DEFS.filter(function (d) { return d.key === key; })[0] || { name: key };
+        var pools = M.gearPools(target.cls, key) || {};
+        function rerollList(cur, pool) {
+          cur = (cur || []).slice(); pool = (pool || []).slice();
+          if (pool.length < 2 || !cur.length) return cur;
+          var start = Math.floor(Math.random() * pool.length);
+          for (var t = 0; t < pool.length; t++) {
+            var s = (start + t) % pool.length, out = [];
+            for (var i = 0; i < cur.length; i++) out.push(pool[(s + i) % pool.length]);
+            if (out.join(',') !== cur.join(',')) return out;
+          }
+          return cur;
+        }
+        var nm = rerollList(item.main, pools.main), ns = rerollList(item.secondary, pools.secondary);
+        var nRoll = [0.85, 0.9, 0.95, 1, 1.05, 1.1, 1.15].filter(function (r) { return Math.abs(r - (Number(item.roll) || 1)) > 1e-6; })[Math.floor(Math.random() * 6)] || 1;
+        cmpCommit(tm, function (st) { M.setGearItem(st, key, { main: nm, secondary: ns, roll: nRoll }); }, '重掷「' + def.name + '」词条');
+        cmpRefresh();
+        DL.toast('已重掷「' + def.name + '」的词条', 'ok');
+        return true;
+      },
+      'cmp-affix-remove': function (el) {
+        var tm = cmpMode(), target = cmpTargetState();
+        if (!target) return true;
+        var key = el.getAttribute('data-key') || '', ak = el.getAttribute('data-kind') === 'secondary' ? 'secondary' : 'main';
+        var idx = Math.round(Number(el.getAttribute('data-index')));
+        var item = M.gearItem(target, key); if (!item) return true;
+        var arr = ak === 'secondary' ? (item.secondary || []) : (item.main || []);
+        var st = arr[idx]; if (st == null) return true;
+        var def = M.EQ_DEFS.filter(function (d) { return d.key === key; })[0] || { name: key };
+        cmpCommit(tm, function (s) { M.removeAffix(s, key, ak, idx); }, '移除「' + def.name + '」' + (ak === 'secondary' ? '副' : '主') + '词条「' + M.gearAffixName(st) + '」');
+        cmpRefresh();
+        return true;
       }
     }
   });
@@ -1332,6 +1950,7 @@
     var root = document.querySelector('[data-view="compare"]');
     if (root) viewCompare.patch(root, App.state, 'state');
   }
+  viewCompare.refresh = cmpRefresh;
   viewCompare.onCmp = function (el) {
     var kind = el.getAttribute('data-cmp') || '';
     if (kind === 'gearField') {
@@ -1345,6 +1964,96 @@
       var nextId = el.value || '';
       var label = '技能槽「' + ((M.SLOT_META.filter(function (m) { return m.key === slot; })[0] || {}).label || slot) + '」→ ' + (nextId ? friendly(target, nextId) : '空槽');
       cmpCommit(tm, function (st) { st.skills[slot] = nextId; }, label + '（' + (tm === 'a' ? 'A' : 'B') + '）');
+      cmpRefresh();
+      return true;
+    }
+    if (kind === 'genRarity') { cmpUi().cmpGenRarity = el.value || 'legendary'; cmpRefresh(); return true; }
+    if (kind === 'genIlvl') { cmpUi().cmpGenIlvl = el.value; return true; }
+    if (kind === 'itemSlot') { cmpUi().cmpItemSlot = el.value || 'weapon'; cmpRefresh(); return true; }
+    if (kind === 'affixKind') { cmpUi().cmpAffixKind = el.value === 'secondary' ? 'secondary' : 'main'; cmpRefresh(); return true; }
+    if (kind === 'itemRarity' || kind === 'itemIlvl' || kind === 'itemRoll' || kind === 'itemLeg') {
+      var tm2 = cmpMode(), tg2 = cmpTargetState();
+      if (!tg2) return true;
+      var k2 = cmpUi().cmpItemSlot, def2 = M.EQ_DEFS.filter(function (d) { return d.key === k2; })[0] || { name: k2, key: k2 };
+      var item2 = M.gearItem(tg2, k2);
+      if (!item2) return true;
+      if (kind === 'itemRarity') {
+        var rv = el.value || item2.rarity;
+        cmpCommit(tm2, function (st) { M.setGearRarity(st, k2, rv); }, '改「' + def2.name + '」稀有度 → ' + ((window.DLDecide && DL.Decide.RARITY_CN[rv]) || rv));
+      } else if (kind === 'itemIlvl') {
+        var iv = Math.max(1, Math.min(2000, Math.round(Number(el.value))));
+        if (!Number.isFinite(iv) || iv === item2.ilvl) { cmpRefresh(); return true; }
+        cmpCommit(tm2, function (st) { M.setGearIlvl(st, k2, iv); }, '改「' + def2.name + '」装分 → ' + iv);
+      } else if (kind === 'itemRoll') {
+        var rlv = Math.max(0.1, Math.min(5, Number(el.value)));
+        if (!Number.isFinite(rlv) || rlv === item2.roll) { cmpRefresh(); return true; }
+        cmpCommit(tm2, function (st) { M.setGearRoll(st, k2, rlv); }, '改「' + def2.name + '」roll → ' + rlv);
+      } else {
+        var legId = el.value || '';
+        cmpCommit(tm2, function (st) { M.setGearLeg(st, k2, legId); }, '改「' + def2.name + '」传奇身份 → ' + (legId ? ((M.legendaryById(legId) || {}).name || legId) : '无传奇'));
+        var after2 = M.gearItem(cmpTargetState(), k2) || {};
+        if ((after2.leg || '') !== legId) DL.toast('该传奇不能装在「' + def2.name + '」上（部位 / 职业不符）', 'warn');
+      }
+      cmpRefresh();
+      return true;
+    }
+    if (kind === 'affixAdd') {
+      var akey = cmpUi().cmpItemSlot, ak = cmpUi().cmpAffixKind === 'secondary' ? 'secondary' : 'main';
+      var stat = Number(el.value);
+      if (el.value === '' || !Number.isFinite(stat)) return true;
+      var tm3 = cmpMode(), tg3 = cmpTargetState();
+      if (!tg3) return true;
+      var def3 = M.EQ_DEFS.filter(function (d) { return d.key === akey; })[0] || { name: akey };
+      var okAdd = false, prevUndo = App.compare.undo;
+      cmpCommit(tm3, function (st) { okAdd = M.addAffix(st, akey, ak, stat); }, '给「' + def3.name + '」加' + (ak === 'secondary' ? '副' : '主') + '词条「' + M.gearAffixName(stat) + '」');
+      if (!okAdd) {
+        App.compare.undo = prevUndo;
+        DL.toast('加入失败：该部位词条池不含此词条、已重复或已达容量上限（主 4 / 副 1）', 'warn');
+      }
+      cmpRefresh();
+      return true;
+    }
+    if (kind.indexOf('runeSlot:') === 0) {
+      var ridx = Math.max(0, Math.min(M.RUNE_SLOTS - 1, Math.round(Number(kind.slice(9)))));
+      var tm4 = cmpMode(), tg4 = cmpTargetState();
+      if (!tg4) return true;
+      var rid = el.value || '', oldSlot = (tg4.runeSlots || [])[ridx] || null;
+      var rlv2 = oldSlot ? oldSlot.level : 6, rn = rid ? ((M.runeById(rid) || {}).name || rid) : '空槽';
+      var okRune = false;
+      cmpCommit(tm4, function (st) { okRune = M.setRuneSlot(st, ridx, rid, rlv2); }, '改符文槽 #' + (ridx + 1) + ' → ' + rn);
+      if (!okRune) {
+        DL.toast(rid ? '该符文不能装入此槽（职业不符或已在其他槽）' : '清空符文槽失败', 'warn');
+      }
+      cmpRefresh();
+      return true;
+    }
+    if (kind.indexOf('runeLv:') === 0) {
+      var lidx = Math.max(0, Math.min(M.RUNE_SLOTS - 1, Math.round(Number(kind.slice(7)))));
+      var tm5 = cmpMode(), tg5 = cmpTargetState();
+      if (!tg5) return true;
+      var ls = (tg5.runeSlots || [])[lidx] || null;
+      if (!ls) return true;
+      var llv = Math.max(1, Math.min(M.RUNE_MAX_LEVEL, Math.round(Number(el.value))));
+      if (!Number.isFinite(llv) || llv === ls.level) { cmpRefresh(); return true; }
+      cmpCommit(tm5, function (st) { M.setRuneSlot(st, lidx, ls.id, llv); }, '符文槽 #' + (lidx + 1) + '「' + ((M.runeById(ls.id) || {}).name || ls.id) + '」等级 → Lv' + llv);
+      cmpRefresh();
+      return true;
+    }
+    if (kind === 'minionId' || kind === 'minionLevel' || kind === 'minionReins') {
+      var tm6 = cmpMode(), tg6 = cmpTargetState();
+      if (!tg6) return true;
+      if (kind === 'minionId') {
+        var mid = el.value || '', mn = mid ? (M.minionById(mid) || {}) : null;
+        cmpCommit(tm6, function (st) { M.setMinionId(st, mid); }, '改仆从 → ' + (mn ? mn.name : '不带仆从'));
+      } else if (kind === 'minionLevel') {
+        var mlv = Math.max(1, Math.min(10, Math.round(Number(el.value))));
+        if (!Number.isFinite(mlv) || mlv === tg6.minionLevel) { cmpRefresh(); return true; }
+        cmpCommit(tm6, function (st) { M.setMinionLevel(st, mlv); }, '改仆从等级 → ' + mlv);
+      } else {
+        var mreins = !!el.checked;
+        if (mreins === !!tg6.minionReins) return true;
+        cmpCommit(tm6, function (st) { M.setMinionReins(st, mreins); }, (mreins ? '开启' : '关闭') + '仆从备鞍');
+      }
       cmpRefresh();
       return true;
     }
@@ -1363,16 +2072,40 @@
     return '<div class="glass alloc-top"><div class="alloc-top-main">' +
       '<div class="alloc-stat"><span>当前周期 DPS（全量）</span><strong>' + (r ? DL.fmtWan(r.dps) : '—') + '</strong><em>' + (r ? DL.fmtInt(Math.round(r.dps)) + ' / s' : (App.busy ? '计算中…' : '')) + '</em></div>' +
       '<div class="alloc-stat"><span>天赋点数</span><strong>' + pts + ' <i>/ ' + cap + '</i></strong><em>门槛 10 / 30 / 60 专精行互斥</em></div>' +
-      '<div class="alloc-stat"><span>边际基准 DPS（轻量）</span><strong>' + (mg.baseDps != null ? DL.fmtWan(mg.baseDps) : '—') + '</strong><em>E.simulate(lite) · 当前面板 / 技能 / 传奇 / 场景</em></div>' +
+      '<div class="alloc-stat"><span>边际基准 DPS（周期全量 · 投前）</span><strong>' + (mg.baseDps != null ? DL.fmtWan(mg.baseDps) : '—') + '</strong><em>同场景 E.simulate 全量 · 当前面板 / 技能 / 传奇 / 场景</em></div>' +
       '<div class="alloc-stat"><span>候选进度</span><strong>' + (mg.done || 0) + ' <i>/ ' + (mg.total || 0) + '</i></strong><em>' + badge + ' ' + esc(statusTxt) + '</em></div>' +
       '</div>' +
       '<div class="alloc-progress" role="progressbar" aria-label="边际试算进度" aria-valuemin="0" aria-valuemax="' + (mg.total || 0) + '" aria-valuenow="' + (mg.done || 0) + '"><i style="width:' + pctDone + '%;' + (mg.status === 'running' ? '' : 'transition:none') + '"></i></div>' +
-      '<p class="alloc-top-note">' + icon('info') + ' 边际 = 在当前配点基础上只加 1 点（或做一次专精切换）后的轻量 DPS − 当前轻量 DPS；<b>不是全局最优</b>，也不含天赋之间的联动折现。需要逐步贪心请去 <button type="button" class="linkbtn" data-action="goto" data-href="#/optimize">最优台</button>。</p></div>';
+      '<p class="alloc-top-note">' + icon('info') + ' <b>周期口径边际</b> = 在<strong>同一场景</strong>下只改这一个候选（加 1 点 / 专精切换 / 换一个技能槽），投前与投后各跑一次<strong>全量</strong> <code>E.simulate</code>，取周期 DPS 差（Δ = 投后 − 投前）；被门控（本场景 noTarget > 0）或未接线的节点按 <b>0</b> 显示并单独标注。<b>逐点比较、非联合最优</b>，不含天赋联动折现；需要逐步贪心请去 <button type="button" class="linkbtn" data-action="goto" data-href="#/optimize">最优台</button>。</p></div>';
+  }
+  function specConflict(state, sp) {
+    if (!window.DLDecide || !sp) return '';
+    var pins = DL.Decide.list();
+    if (!pins.length) return '';
+    if (sp.type === 'switch') {
+      var p1 = pins.filter(function (it) { return it.kind === 'talent' && it.key === sp.from; })[0];
+      if (p1) return '与已铆定「' + (p1.label || sp.fromName) + '」互斥：切换专精会移除它';
+    }
+    if (sp.type !== 'skill' && sp.rowAt != null) {
+      var tidx = M.talentIndex(state.cls);
+      var p3 = pins.filter(function (it) {
+        if (it.kind !== 'talent' || it.key === sp.id) return false;
+        var t = tidx[it.key];
+        var at = t && t.row ? t.row.at : (t && t.at);
+        return at != null && Math.floor(Number(at)) === Math.floor(Number(sp.rowAt));
+      })[0];
+      if (p3) return '与已铆定「' + (p3.label || p3.key) + '」同排互斥（' + sp.rowAt + ' 点行）：该行只能保留一个专精';
+    }
+    if (sp.type === 'skill') {
+      var p2 = pins.filter(function (it) { return it.kind === 'skill' && (it.slot || it.key) === sp.slot; })[0];
+      if (p2) return '与已铆定技能槽冲突：该槽已铆定「' + (p2.skillName || p2.skillId || '') + '」';
+    }
+    return '';
   }
   function allocMarg(state) {
     var mg = App.marginals || {};
     if (mg.status === 'error') return ui.errorBox(mg.error || '边际试算失败', '<button type="button" class="btn btn-primary btn-sm" data-action="alloc-recompute" data-fk="alloc-retry">重新试算</button>');
-    if (!mg.status || mg.status === 'idle') return ui.empty({ icon: 'sliders', title: '边际试算待启动', desc: '进入配点台后会自动对当前可加点的候选逐个跑轻量模拟；如果停留在本页，稍等片刻。', actions: '<button type="button" class="btn btn-primary" data-action="alloc-recompute" data-fk="alloc-start">开始边际试算</button>' });
+    if (!mg.status || mg.status === 'idle') return ui.empty({ icon: 'sliders', title: '边际试算待启动', desc: '进入配点台后会自动对当前可加点的节点 / 技能槽候选逐个跑同场景全量 simulate（投前 / 投后），被门控的候选按 0 显示并标「本场景被门控」。', actions: '<button type="button" class="btn btn-primary" data-action="alloc-recompute" data-fk="alloc-start">开始边际试算</button>' });
     var specs = mg.specs || [];
     if (!specs.length) return ui.empty({ icon: 'check', title: mg.status === 'running' ? '正在检查候选…' : '当前没有可加点的候选', desc: '天赋已满 70 点、预算用尽或全部节点都在行门槛之外。可在上方天赋树中移除 1 点，再回来看新的边际；或去最优台试算 0→70 的贪心路径。', actions: '<button type="button" class="btn btn-ghost" data-action="goto" data-href="#/optimize" data-fk="alloc-to-opt">去最优台</button>' });
     var items = specs.map(function (sp) {
@@ -1385,27 +2118,57 @@
       if (a.done !== b.done) return a.done ? -1 : 1;
       return 0;
     });
-    var base = mg.baseDps || 0, bestDone = items.filter(function (x) { return x.done && x.it.ok; })[0];
+    var base = mg.baseDps || 0, bestDone = items.filter(function (x) { return x.done && x.it.ok && !x.it.gated && !x.it.unwired; })[0];
+    var nGated = items.filter(function (x) { return x.done && x.it.ok && x.it.gated; }).length;
+    var nUnwired = items.filter(function (x) { return x.done && x.it.ok && x.it.unwired; }).length;
     var rows = items.map(function (x, i) {
       var sp = x.sp, it = x.it, rankNo = i + 1;
-      var label = sp.name, sub = sp.type === 'switch' ? '专精切换 · 替换「' + sp.fromName + '」' : '第 ' + sp.nextRank + ' 点 · 门槛行 ' + sp.rowAt;
+      var isSkill = sp.type === 'skill';
+      var label, sub, pin, kindIcon;
+      if (isSkill) {
+        label = '技能槽「' + (sp.slotLabel || sp.slot) + '」→ ' + sp.name;
+        sub = '技能替换 · 原为「' + (sp.fromName || '空') + '」';
+        kindIcon = 'spark';
+        pin = { kind: 'skill', key: sp.slot, slot: sp.slot, slotLabel: sp.slotLabel || sp.slot, skillId: sp.skillId, skillName: sp.name };
+      } else {
+        label = sp.name;
+        sub = sp.type === 'switch' ? '专精切换 · 替换「' + sp.fromName + '」' : '第 ' + sp.nextRank + ' 点 · 门槛行 ' + sp.rowAt;
+        kindIcon = 'flame';
+        pin = { kind: 'talent', key: sp.id, cls: state.cls };
+      }
+      var conflict = specConflict(state, sp);
+      var badges = '';
+      if (sp.type === 'switch') badges += '<span class="badge badge-warn">切换</span>';
+      if (sp.rowAt >= 10 && sp.rowAt % 10 === 0 && (sp.rowAt === 10 || sp.rowAt === 30 || sp.rowAt === 60)) badges += '<span class="badge badge-accent">专精行</span>';
+      if (x.done && it.ok && it.isStruct) badges += '<span class="badge badge-accent" title="' + esc('改变伤害结构：' + (it.struct || '机制改变') + '（结构变化，不是纯数值）') + '">改变伤害结构</span>';
+      if (x.done && it.ok && it.unwired) badges += '<span class="badge badge-warn" title="带 {def:1} 的未接线节点：引擎不消费，收益按 0 展示">未接线</span>';
+      if (x.done && it.ok && it.gated) badges += '<span class="badge badge-warn" title="' + esc(it.gatedNote || '本场景被门控') + '">本场景被门控</span>';
+      if (conflict) badges += '<span class="badge badge-warn" title="' + esc(conflict) + '">与已铆定冲突</span>';
       var val;
       if (!x.done) val = '<span class="marg-wait"><span class="spinner spinner-sm"></span> 试算中…</span>';
       else if (!it.ok) val = '<span class="marg-err">计算失败</span>';
-      else {
+      else if (it.gated || it.unwired) {
+        var why = it.gated
+          ? ('本场景被门控：技能「' + (DL.Decide.skillNameOf(state.cls, it.gatedSkill) || it.gatedSkill) + '」noTarget ' + Math.round(Number((it.noTarget || {})[it.gatedSkill] || 0)) + ' 次；投前→投后原始 Δ ' + (it.rawDelta >= 0 ? '+' : '') + DL.fmtWan(it.rawDelta) + '，按 0 记。' + (DL.Decide.noTargetText ? ' 全部 noTarget：' + DL.Decide.noTargetText(it.noTarget) : ''))
+          : '未接线：带 {def:1} 的节点，引擎不消费，收益按 0 展示。';
+        val = '<span class="marg-delta marg-zero is-flat">0 <em>0.00%</em></span><span class="marg-after">→ ' + DL.fmtWan(it.dps) + '</span><details class="marg-gate-det" data-marg-det="' + esc(sp.id) + '"><summary>noTarget / 原始差</summary><div>' + esc(why) + '</div></details>';
+      } else {
         var up = it.delta > 1e-9, flat = Math.abs(it.delta) <= 1e-9;
         val = '<span class="marg-delta ' + (up ? 'is-up' : flat ? 'is-flat' : 'is-down') + '">' + (up ? '+' : '') + DL.fmtWan(it.delta) + ' <em>' + DL.fmtPct(it.pct, 2, true) + '</em></span><span class="marg-after">→ ' + DL.fmtWan(it.dps) + '</span>';
       }
-      return '<div class="marg-row' + (x.done ? ' is-done' : '') + (bestDone && bestDone.sp.id === sp.id ? ' is-best' : '') + '">' +
+      var canApply = x.done && it.ok && !conflict;
+      return '<div class="marg-row' + (x.done ? ' is-done' : '') + (bestDone && bestDone.sp.id === sp.id ? ' is-best' : '') + (x.done && it.ok && (it.gated || it.unwired) ? ' is-gated' : '') + (conflict ? ' is-con-conflict' : '') + '" data-marg-row="' + esc(sp.id) + '" data-marg-type="' + esc(sp.type) + '"' + (x.done && it.ok && it.gated ? ' data-marg-gated="1"' : '') + '>' +
         '<span class="marg-rank">#' + rankNo + '</span>' +
-        '<span class="marg-name"><strong>' + esc(label) + '</strong>' + (sp.type === 'switch' ? '<span class="badge badge-warn">切换</span>' : '') + (sp.rowAt >= 10 && sp.rowAt % 10 === 0 && (sp.rowAt === 10 || sp.rowAt === 30 || sp.rowAt === 60) ? '<span class="badge badge-accent">专精行</span>' : '') + '<em>' + esc(sub) + '</em></span>' +
+        '<span class="marg-name">' + icon(kindIcon) + ' <strong>' + esc(label) + '</strong>' + badges + '<em>' + esc(sub) + '</em>' + (window.DLDecide ? DL.Decide.pinBtn(pin, '铆定此' + (isSkill ? '技能' : '节点')) : '') + '</span>' +
         '<span class="marg-val">' + val + '</span>' +
-        '<button type="button" class="btn btn-sm ' + (x.done && it.ok && it.delta > 0 ? 'btn-primary' : 'btn-ghost') + ' marg-apply" data-action="alloc-apply-marg" data-id="' + esc(sp.id) + '" data-fk="marg-' + esc(sp.id) + '"' + (x.done && it.ok ? '' : ' disabled') + ' title="' + esc(x.done && it.ok ? '把这个候选应用到当前天赋' : '等待该候选试算完成') + '">应用</button>' +
+        '<button type="button" class="btn btn-sm ' + (canApply && it.delta > 0 ? 'btn-primary' : 'btn-ghost') + ' marg-apply" data-action="alloc-apply-marg" data-id="' + esc(sp.id) + '" data-fk="marg-' + esc(sp.id) + '"' + (canApply ? '' : ' disabled') + ' title="' + esc(!x.done ? '等待该候选试算完成' : conflict ? conflict : it.ok ? '把这个候选应用到当前配点' : '计算失败') + '">应用</button>' +
         '</div>';
     }).join('');
-    var progressHead = mg.status === 'running' ? '<div class="marg-running"><span class="spinner"></span> 正在逐候选试算：已出结果 ' + items.filter(function (x) { return x.done; }).length + ' / ' + items.length + '，按边际收益实时排序（未完成的排在后面）。</div>' : '<div class="marg-summary">' + icon('check') + ' 试算完成：' + specs.length + ' 个候选，最高边际 <b>' + (bestDone ? esc(bestDone.sp.name) + ' +' + DL.fmtWan(bestDone.it.delta) : '—') + '</b>（相对基准 ' + DL.fmtWan(base) + '）。</div>';
+    var progressHead = mg.status === 'running'
+      ? '<div class="marg-running"><span class="spinner"></span> 正在逐候选试算（同场景全量 simulate 投前 / 投后）：已出结果 ' + items.filter(function (x) { return x.done; }).length + ' / ' + items.length + '，按边际收益实时排序（未完成的排在后面）。</div>'
+      : '<div class="marg-summary">' + icon('check') + ' 试算完成：' + specs.length + ' 个候选（周期全量口径），最高边际 <b>' + (bestDone ? esc(bestDone.sp.name) + ' +' + DL.fmtWan(bestDone.it.delta) : '—') + '</b>（相对基准 ' + DL.fmtWan(base) + '）。' + (nGated ? ' <span class="badge badge-warn">本场景被门控 ' + nGated + ' 项（按 0 显示）</span>' : '') + (nUnwired ? ' <span class="badge badge-warn">未接线 ' + nUnwired + ' 项（按 0 显示）</span>' : '') + '</div>';
     return '<div class="marg-wrap" aria-live="polite">' + progressHead + '<div class="marg-list">' + rows + '</div>' +
-      '<p class="card-note">' + icon('info') + ' 排序规则：已出结果的候选按 ΔDPS 降序，未完成的按原顺序排在下方；「应用」会直接把该候选加到当前配点，随后按新配点重算全部边际（需再看一轮）。轻量模拟（lite）不含事件 / 状态轴采集，数值口径与全量 DPS 可能有极小差异。</p></div>';
+      '<p class="card-note">' + icon('info') + ' 排序规则：已出结果的候选按 ΔDPS 降序，未完成的按原顺序排在下方；「应用」= 把该候选写到当前配点（技能候选直接替换对应槽），随后按新配点重算全部边际。口径：同场景全量 simulate 投前 / 投后周期 DPS 差；<b>被门控 / 未接线项按 0 展示</b>（点「noTarget / 原始差」看 noTarget 明细与原始 Δ）；<b>逐点比较 · 非联合最优</b>。</p></div>';
   }
   var viewAllocate = (views.allocate = {
     id: 'allocate', label: '配点台', short: '配点台', icon: 'sliders', kicker: 'ALLOCATION DESK',
@@ -1413,9 +2176,10 @@
       /* 进入配点台后自动启动边际试算（异步分片，路由需已置为 allocate，由 app.renderRoute 设置） */
       if (App.ensureMarginals) App.ensureMarginals(false);
       return '<div class="view view-allocate" data-view="allocate">' +
-        pageHead('ALLOCATION DESK · 配点台', '配点台', '先看每个可加节点的边际收益，再决定点哪一点：下方天赋树保留方案中心的完整加点能力，右侧（上方）是逐个候选跑轻量模拟得到的 ΔDPS 排序，以及技能槽的快捷调整。', '<button type="button" class="btn btn-ghost" data-action="goto" data-href="#/optimize" data-fk="alloc-go-opt">' + icon('spark') + ' 去最优台做完整贪心</button>') +
+        pageHead('ALLOCATION DESK · 配点台', '配点台', '先看每个可加节点的边际收益，再决定点哪一点：下方天赋树保留方案中心的完整加点能力，上方是逐个候选跑同场景全量模拟（周期口径）得到的 ΔDPS 排序，以及技能槽的快捷调整。', '<button type="button" class="btn btn-ghost" data-action="goto" data-href="#/optimize" data-fk="alloc-go-opt">' + icon('spark') + ' 去最优台做完整贪心</button>') +
         '<div data-live="alloc-top">' + allocTop(state) + '</div>' +
-        '<section class="sec" id="alloc-marg-sec"><div class="sec-head"><div class="sec-headtxt"><h2>天赋边际收益</h2><p>候选 = 当前可加点节点 + 专精行可切换节点；每项 = 只改这一个候选后 <code>E.simulate(lite)</code> 的 DPS 差。全过程分片计算，不阻塞页面。</p></div><div class="sec-actions"><button type="button" class="btn btn-sm btn-ghost" data-action="alloc-recompute" data-fk="alloc-recompute">' + icon('refresh') + ' 重算边际</button></div></div>' +
+        '<section class="glass alloc-con-sec" id="alloc-con"><div class="sec-head"><div class="sec-headtxt"><h2>' + icon('lock') + ' 约束清单 <span class="muted">与取舍台 / 最优台共享 · 铆定节点后求解前强制落地</span></h2></div></div>' + (window.DLDecide ? DL.Decide.panel(state, { marginals: true }) : '<p class="muted">约束清单模块未加载。</p>') + '</section>' +
+        '<section class="sec" id="alloc-marg-sec"><div class="sec-head"><div class="sec-headtxt"><h2>周期口径边际收益 <span class="sec-badge">节点 + 技能槽</span></h2><p>候选 = 当前可加点节点 + 专精行可切换节点 + 技能槽可换技能；每项 = <strong>同场景</strong>下只改这一个候选，投前 / 投后各跑一次<strong>全量</strong> <code>E.simulate</code> 的周期 DPS 差。被门控 / 未接线项按 0 展示并标注；全过程分片计算，不阻塞页面。</p></div><div class="sec-actions"><button type="button" class="btn btn-sm btn-ghost" data-action="alloc-recompute" data-fk="alloc-recompute">' + icon('refresh') + ' 重算边际</button></div></div>' +
           '<div class="glass marg-card" data-live="alloc-marg">' + allocMarg(state) + '</div></section>' +
         '<section class="sec" id="alloc-talent-sec"><div class="sec-head"><div class="sec-headtxt"><h2>天赋配置 <span class="sec-badge">70 点 · 门槛 · 互斥</span></h2><p>与方案中心共用同一套天赋树：节点右侧徽标实时显示该节点在「当前配点」下的边际 ΔDPS / 待算 / 不可用；点 + / − 直接加点 / 移除。</p></div><div class="sec-actions"><button type="button" class="btn btn-sm btn-ghost" data-action="tal-clear" data-fk="alloc-tal-clear">清空天赋</button></div></div>' +
           '<div data-live="alloc-talent">' + ui.talentTree(state, { mode: 'allocate' }) + '</div></section>' +
@@ -1444,8 +2208,11 @@
         var id = el.getAttribute('data-id'), mg = App.marginals || {};
         var sp = (mg.specs || []).filter(function (s) { return s.id === id; })[0];
         if (!sp) return true;
-        var next = App.applySpec(state, sp);
+        var conflict = specConflict(state, sp);
+        if (conflict) { DL.toast('不能应用：' + conflict + '（先到约束清单移除对应铆定项）', 'warn'); return true; }
+        var next = DL.Decide ? DL.Decide.applyMarginalSpec(state, sp) : App.applySpec(state, sp);
         state.talents = next.talents;
+        if (sp.type === 'skill') state.skills = next.skills;
         App.touch();
         var root = document.querySelector('[data-view="allocate"]');
         if (root) { viewAllocate.refreshTree(root, state); viewAllocate.patch(root, state, 'state'); }
@@ -1459,6 +2226,13 @@
     var root = document.querySelector('[data-view="allocate"]');
     if (root) viewAllocate.patch(root, App.state, 'marginals');
   }
+  viewAllocate.refresh = function () {
+    var root = document.querySelector('[data-view="allocate"]');
+    if (!root) return;
+    var con = root.querySelector('#alloc-con .con-panel');
+    if (con && window.DLDecide) con.outerHTML = DL.Decide.panel(App.state, { marginals: true });
+    allocRefresh();
+  };
   viewAllocate.refreshMarginals = allocRefresh;
 
   /* =====================================================================
@@ -1467,14 +2241,16 @@
   function optLive(state) {
     var opt = App.opt || { status: 'idle' };
     var r = App.res && App.res.r;
+    var budget = Math.max(1, Math.min(M.TALENT_CAP || 70, Math.round(Number(opt.budget) || M.TALENT_CAP || 70)));
     var headBtns = '';
     if (opt.status === 'running') headBtns = '<button type="button" class="btn btn-danger" data-action="opt-cancel" data-fk="opt-cancel">' + icon('x') + ' 取消试算</button>';
     else headBtns = '<button type="button" class="btn btn-primary" data-action="opt-start" data-fk="opt-start">' + icon('spark') + (opt.status === 'done' || opt.status === 'cancelled' ? ' 重新试算' : ' 开始天赋贪心试算') + '</button>';
     var startPanel = '<div class="glass opt-intro">' +
-      '<div class="opt-intro-main"><h2>' + icon('spark') + ' 天赋贪心试算 <span class="badge badge-warn">近似解</span></h2>' +
-        '<p>从 <b>0 点天赋</b> 出发（保留当前面板 / 技能 / 传奇 / 场景），每一步枚举所有「可加 1 点 / 可专精切换」的候选，对每个候选跑一次轻量模拟 <code>E.simulate(lite)</code>，取边际 DPS 最大的一个；重复直到 70 点或没有正收益候选。最后再做一次全量模拟复核。</p>' +
-        '<ul class="opt-limits"><li><b>近似而非最优</b>：贪心不回溯、不看组合联动（如先点低收益节点以解锁 10 / 30 / 60 专精行），结果依赖起点与当前构筑；</li><li><b>口径</b>：轻量模拟不含事件 / 状态轴，数值接近全量但不逐位相等；全量结果在「结果」里单列；</li><li><b>代价</b>：每轮对全部候选各跑一次 lite，可能耗时数秒到几十秒，随时可取消；</li><li><b>应用</b>：只覆盖当前方案的 70 点天赋，不动面板 / 技能 / 传奇 / 场景，可撤销（重新读取方案库快照）。</li></ul>' +
-        '<div class="opt-start-row">' + headBtns + '<span class="muted">起始基准（0 天赋）轻量 DPS：' + (opt.baseDps != null && opt.status !== 'idle' ? DL.fmtWan(opt.baseDps) : '开始后显示') + ' · 当前方案全量 DPS：' + (r ? DL.fmtWan(r.dps) : '—') + '</span></div></div></div>';
+      '<div class="opt-intro-main"><h2>' + icon('spark') + ' 天赋贪心试算 <span class="badge badge-warn">逐点贪心 · 非联合最优</span></h2>' +
+        '<p>从 <b>0 点天赋</b> 出发（保留当前面板 / 技能 / 传奇 / 场景），每一步枚举所有「可加 1 点 / 可专精切换」的候选，对每个候选跑一次<strong>同场景全量</strong>模拟 <code>E.simulate</code>（与诊断台同口径；被门控 / 未接线候选按 0 记并标注），取边际 DPS 最大的一个；重复直到<b>点数预算</b>用尽 / 70 点或没有正收益候选。最后再做一次全量模拟复核。</p>' +
+        '<ul class="opt-limits"><li><b>逐点贪心 · 非联合最优</b>：贪心不回溯、不看组合联动（如先点低收益节点以解锁 10 / 30 / 60 专精行），结果依赖起点与当前构筑；不冒充全局最优，也不替代最优台的组合搜索；</li><li><b>口径</b>：每步与复核都是同场景全量 simulate（含事件 / 状态轴）；被门控 / 未接线节点收益按 0 标注；</li><li><b>代价</b>：每轮对全部候选各跑一次全量模拟，可能耗时数十秒，随时可取消（已算轮次保留）；可逐步撤销最后一步；</li><li><b>应用</b>：只覆盖当前方案的天赋点，不动面板 / 技能 / 传奇 / 场景；撤销应用可用方案库快照或取舍台。</li></ul>' +
+        '<div class="opt-start-row">' + headBtns + '<label class="opt-budget-label">点数预算 <input type="number" class="opt-budget-input" data-opt-budget min="1" max="' + (M.TALENT_CAP || 70) + '" step="1" value="' + budget + '" aria-label="额外点数预算"' + (opt.status === 'running' ? ' disabled' : '') + '> <span class="muted" data-opt-budget-label>点数预算 ' + budget + ' / ' + (M.TALENT_CAP || 70) + '</span></label>' +
+          '<span class="muted">起始基准（0 天赋）全量 DPS：' + (opt.baseDps != null && opt.status !== 'idle' ? DL.fmtWan(opt.baseDps) : '开始后显示') + ' · 当前方案全量 DPS：' + (r ? DL.fmtWan(r.dps) : '—') + '</span></div></div></div>';
 
     if (opt.status === 'idle') {
       return startPanel + ui.empty({ icon: 'spark', title: '尚未开始试算', desc: '点「开始天赋贪心试算」后，本页会按轮显示：每一轮选了哪个节点、它的边际 ΔDPS、累计 DPS 轨迹；结束后可一键应用并回到诊断台验证。', actions: '<button type="button" class="btn btn-primary" data-action="opt-start" data-fk="opt-start-empty">' + icon('spark') + ' 开始天赋贪心试算</button>' });
@@ -1489,10 +2265,10 @@
       var cancelledNote = opt.status === 'cancelled' ? '<div class="opt-cancel-note">' + icon('alert') + ' 已在第 ' + (opt.done || 0) + ' 轮取消。以下为已算出的中间结果，<b>尚未应用</b>；可重新开始或继续查看轨迹。</div>' : '';
       var runHead = '<div class="glass opt-run" aria-live="polite"><div class="opt-run-head"><div><p class="eyebrow">' + (opt.status === 'cancelled' ? '已取消 · 中间结果' : '贪心试算进行中') + '</p><h2>' + icon('spark') + ' 第 ' + (opt.done || 0) + ' / ' + (opt.totalRounds || 70) + ' 轮 <span class="muted">当前轻量 DPS ' + DL.fmtWan(opt.currentDps || 0) + '</span></h2></div><div class="opt-run-btns">' + headBtns + '</div></div>' +
         '<div class="opt-progress" role="progressbar" aria-label="贪心试算进度" aria-valuemin="0" aria-valuemax="' + (opt.totalRounds || 70) + '" aria-valuenow="' + (opt.done || 0) + '"><i style="width:' + pct.toFixed(1) + '%"></i></div>' +
-        '<div class="opt-run-stats"><span>基准（0 天赋）<b>' + DL.fmtWan(opt.baseDps || 0) + '</b></span><span>当前累计 <b>' + DL.fmtWan(opt.currentDps || 0) + '</b></span><span>候选评估 <b>' + DL.fmtInt(opt.evals || 0) + '</b> 次</span><span>已耗时 <b>' + DL.fmtNum((opt.elapsedMs || 0) / 1000, 1) + 's</b></span></div>' +
+        '<div class="opt-run-stats"><span>基准（0 天赋 · 全量）<b>' + DL.fmtWan(opt.baseDps || 0) + '</b></span><span>当前累计（全量）<b>' + DL.fmtWan(opt.currentDps || 0) + '</b></span><span>候选评估 <b>' + DL.fmtInt(opt.evals || 0) + '</b> 次全量 simulate</span><span>已耗时 <b>' + DL.fmtNum((opt.elapsedMs || 0) / 1000, 1) + 's</b></span><span>预算 <b>' + (opt.rounds || []).length + ' / ' + budget + '</b> 点</span></div>' +
         cancelledNote +
-        (recent.length ? '<h3 class="card-h">最近轮次 <span class="card-h-sub">最新在前 · 完整轨迹见结束后的结果</span></h3><div class="tbl-wrap"><table class="tbl tbl-sm"><thead><tr><th class="num">轮</th><th>选中节点</th><th>类型</th><th class="num">本轮 ΔDPS</th><th class="num">累计轻量 DPS</th></tr></thead><tbody>' + recent.map(function (rd) {
-          return '<tr><td class="num">' + rd.round + '</td><td><b>' + esc(rd.name) + '</b>' + (rd.type === 'switch' ? ' <span class="badge badge-warn">切换自 ' + esc(rd.fromName) + '</span>' : ' <span class="muted">行 ' + rd.rowAt + ' · 第 ' + rd.rank + ' 点</span>') + '</td><td>' + (rd.type === 'switch' ? '专精切换' : '加点') + '</td><td class="num up-text">+' + DL.fmtWan(rd.gain) + ' <em>' + DL.fmtPct(rd.pct, 2, true) + '</em></td><td class="num">' + DL.fmtWan(rd.after) + '</td></tr>';
+        (recent.length ? '<h3 class="card-h">最近轮次 <span class="card-h-sub">最新在前 · 完整轨迹见结束后的结果</span></h3><div class="tbl-wrap"><table class="tbl tbl-sm"><thead><tr><th class="num">轮</th><th>选中节点</th><th>类型</th><th class="num">本轮 ΔDPS</th><th class="num">累计全量 DPS</th></tr></thead><tbody>' + recent.map(function (rd) {
+          return '<tr><td class="num">' + rd.round + '</td><td><b>' + esc(rd.name) + '</b>' + (rd.type === 'switch' ? ' <span class="badge badge-warn">切换自 ' + esc(rd.fromName) + '</span>' : ' <span class="muted">行 ' + rd.rowAt + ' · 第 ' + rd.rank + ' 点</span>') + (rd.gated ? ' <span class="badge badge-warn" title="' + esc(rd.gatedNote || '本场景被门控') + '">被门控</span>' : '') + (rd.struct ? ' <span class="badge badge-accent" title="改变伤害结构">改变伤害结构</span>' : '') + (rd.unwired ? ' <span class="badge badge-warn" title="未接线节点，引擎不消费">未接线</span>' : '') + '</td><td>' + (rd.type === 'switch' ? '专精切换' : '加点') + '</td><td class="num up-text">+' + DL.fmtWan(rd.gain) + ' <em>' + DL.fmtPct(rd.pct, 2, true) + '</em></td><td class="num">' + DL.fmtWan(rd.after) + '</td></tr>';
         }).join('') + '</tbody></table></div>' : '<p class="muted opt-wait">' + (opt.status === 'cancelled' ? '还没有完成任何一轮。' : '正在评估第一轮候选（可能需片刻）…') + '</p>') +
         '<p class="opt-hint">' + icon('info') + ' 每轮只让出一个事件循环，页面保持可操作；期间可切到其他页签，试算会继续。离开页面不会中断。</p>' +
         '</div>';
@@ -1505,23 +2281,23 @@
     var sameState = !!(opt.result && opt.sourceSig && JSON.stringify([App.state.cls, App.state.gear, App.state.skills, App.state.skillLevels, App.state.legendaries, App.state.scenario]) === opt.sourceSig);
     var deltaFull = (res.fullDps != null && r) ? res.fullDps - r.dps : null;
     var resHead = '<div class="glass opt-result" aria-live="polite">' +
-      '<div class="opt-res-top"><div>' + '<p class="eyebrow">试算完成 · 共 ' + res.points + ' 点 · ' + res.rounds + ' 轮</p><h2>' + icon('check') + ' 贪心结果 <span class="badge badge-warn">近似解</span>' + (applied ? ' <span class="badge badge-ok">已应用到当前方案</span>' : '') + '</h2>' +
-        '<div class="opt-res-dps"><div><span>起点（0 天赋）轻量 DPS</span><strong>' + DL.fmtWan(opt.baseDps || 0) + '</strong></div><div class="opt-arrow">' + icon('arrow') + '</div><div><span>贪心结果轻量 DPS</span><strong class="up-text">' + DL.fmtWan(res.liteDps || 0) + '</strong><em>×' + DL.fmtNum((res.liteDps || 0) / Math.max(1e-9, opt.baseDps || 1), 2) + '</em></div><div class="opt-arrow">' + icon('arrow') + '</div><div><span>全量复核 DPS</span><strong>' + (res.fullDps != null ? DL.fmtWan(res.fullDps) : '—') + '</strong><em>' + (res.fullDps != null ? '周期总伤 ' + DL.fmtWan(res.fullTotal || 0) : esc(res.fullError || '计算失败')) + '</em></div></div>' +
-        '</div><div class="opt-res-btns">' + (applied && sameState ? '<span class="opt-applied">' + icon('check') + ' 已应用：天赋 ' + res.points + ' 点</span>' : '<button type="button" class="btn btn-primary" data-action="opt-apply" data-fk="opt-apply">' + icon('check') + ' 一键应用（覆盖当前 70 点天赋）</button>') + '<button type="button" class="btn btn-ghost" data-action="opt-start" data-fk="opt-restart">' + icon('refresh') + ' 重新试算</button></div></div>' +
+      '<div class="opt-res-top"><div>' + '<p class="eyebrow">试算完成 · 预算 ' + (res.budget || budget) + ' 点 · 共 ' + res.points + ' 点 · ' + res.rounds + ' 轮</p><h2>' + icon('check') + ' 贪心结果 <span class="badge badge-warn">逐点贪心 · 非联合最优</span>' + (applied ? ' <span class="badge badge-ok">已应用到当前方案</span>' : '') + '</h2>' +
+        '<div class="opt-res-dps"><div><span>起点（0 天赋）全量 DPS</span><strong>' + DL.fmtWan(opt.baseDps || 0) + '</strong></div><div class="opt-arrow">' + icon('arrow') + '</div><div><span>贪心路径末点全量 DPS</span><strong class="up-text">' + DL.fmtWan(res.liteDps || 0) + '</strong><em>×' + DL.fmtNum((res.liteDps || 0) / Math.max(1e-9, opt.baseDps || 1), 2) + '</em></div><div class="opt-arrow">' + icon('arrow') + '</div><div><span>全量复核 DPS</span><strong>' + (res.fullDps != null ? DL.fmtWan(res.fullDps) : '—') + '</strong><em>' + (res.fullDps != null ? '周期总伤 ' + DL.fmtWan(res.fullTotal || 0) : esc(res.fullError || '计算失败')) + '</em></div></div>' +
+        '</div><div class="opt-res-btns">' + (applied && sameState ? '<span class="opt-applied">' + icon('check') + ' 已应用：天赋 ' + res.points + ' 点</span>' : '<button type="button" class="btn btn-primary" data-action="opt-apply" data-fk="opt-apply">' + icon('check') + ' 一键应用（覆盖当前天赋为贪心结果）</button>') + '<button type="button" class="btn btn-ghost" data-action="opt-undo-round" data-fk="opt-undo-round"' + (allRounds.length ? '' : ' disabled') + ' title="撤销贪心路径最后一步（逐步可撤销）">' + icon('undo') + ' 撤销最后一步</button>' + '<button type="button" class="btn btn-ghost" data-action="opt-start" data-fk="opt-restart">' + icon('refresh') + ' 重新试算</button></div></div>' +
       (applied ? '<div class="opt-applied-note">' + icon('info') + ' 已应用到当前方案；<button type="button" class="linkbtn" data-action="goto" data-href="#/diagnose/overview" data-fk="opt-go-diag">去诊断台复核总览 →</button> 或 <button type="button" class="linkbtn" data-action="goto" data-href="#/allocate" data-fk="opt-go-alloc">去配点台看新边际 →</button>' + (sameState ? '' : '（注意：应用后当前方案又被改动，下列全量数字为试算当时快照）') + '</div>' : '') +
       '</div>';
 
     /* 六块结果结构 */
     var blocks = [];
     blocks.push('<section class="glass opt-block"><h3 class="card-h">' + icon('info') + ' ① 方法与口径</h3><ul class="note-list">' +
-      '<li><b>算法：</b>0 天赋起点 → 每轮对每个候选（可加点 / 专精切换）做一次 <code>E.simulate(lite)</code> → 取 ΔDPS 最大且非负的候选 → 应用到工作副本 → 进入下一轮，直到 70 点或无候选。</li>' +
-      '<li><b>结果性质：</b><span class="warn-text">近似解</span>。贪心不回溯、不做组合搜索，也不会为了解锁 10 / 30 / 60 专精行而先点低收益节点；它给出的是「当前构筑下的局部贪心路径」，不是全局最优。</li>' +
+      '<li><b>算法：</b>0 天赋起点 → 每轮对每个候选（可加点 / 专精切换）做一次同场景<strong>全量</strong> <code>E.simulate</code> → 取 ΔDPS 最大且非负的候选 → 应用到工作副本 → 进入下一轮，直到点数预算 ' + (res.budget || budget) + ' / ' + (M.TALENT_CAP || 70) + ' 用尽或无候选 / 无正收益。</li>' +
+      '<li><b>结果性质：</b><span class="warn-text">逐点贪心 · 非联合最优</span>。贪心不回溯、不做组合搜索，也不会为了解锁 10 / 30 / 60 专精行而先点低收益节点；它给出的是「当前构筑下的局部贪心路径」，不冒充全局最优，也不是最优台组合求解的结果。</li>' +
       '<li><b>起点与输入：</b>保留当前面板 / 技能槽 / 传奇 / 场景，仅把天赋清空后重算；因此改面板或场景后重新试算，结果可能不同。</li>' +
-      '<li><b>轻量 vs 全量：</b>轮内决策用 lite（不含 events / stateTimeline 采集），结束用全量 simulate 复核；两者都计入同一套乘区与循环规则，仅诊断采集差异。</li>' +
-      '<li><b>代价：</b>共评估 ' + DL.fmtInt(res.evals || opt.evals || 0) + ' 次 lite 模拟，用时 ' + DL.fmtNum((res.elapsedMs || opt.elapsedMs || 0) / 1000, 1) + 's；换装备 / 改场景 / 换技能后需重新跑，旧结果不会自动更新。</li></ul></section>');
+      '<li><b>口径：</b>每步决策与最终复核都用全量 simulate（与诊断台同口径，duration / 场景一致）；被门控（本场景 noTarget &gt; 0）或未接线的节点收益按 0 记并在轨迹中标注。</li>' +
+      '<li><b>代价：</b>共评估 ' + DL.fmtInt(res.evals || opt.evals || 0) + ' 次全量模拟，用时 ' + DL.fmtNum((res.elapsedMs || opt.elapsedMs || 0) / 1000, 1) + 's；换装备 / 改场景 / 换技能后需重新跑，旧结果不会自动更新。</li></ul></section>');
     blocks.push('<section class="glass opt-block"><h3 class="card-h">' + icon('grid') + ' ② 结果摘要</h3><div class="opt-sum-grid">' +
       '<div class="opt-sum"><span>分配点数</span><strong>' + res.points + ' / 70</strong></div><div class="opt-sum"><span>轮数</span><strong>' + res.rounds + '</strong></div><div class="opt-sum"><span>候选评估次数</span><strong>' + DL.fmtInt(res.evals || opt.evals || 0) + '</strong></div><div class="opt-sum"><span>耗时</span><strong>' + DL.fmtNum((res.elapsedMs || opt.elapsedMs || 0) / 1000, 1) + 's</strong></div>' +
-      '<div class="opt-sum"><span>轻量 DPS 提升</span><strong class="up-text">+' + DL.fmtPct(((res.liteDps || 0) - (opt.baseDps || 0)) / Math.max(1e-9, opt.baseDps || 1) * 100, 2, true) + '</strong></div><div class="opt-sum"><span>全量复核</span><strong>' + (res.fullDps != null ? DL.fmtWan(res.fullDps) : '—') + '</strong></div></div>' +
+      '<div class="opt-sum"><span>全量 DPS 提升（路径末点）</span><strong class="up-text">+' + DL.fmtPct(((res.liteDps || 0) - (opt.baseDps || 0)) / Math.max(1e-9, opt.baseDps || 1) * 100, 2, true) + '</strong></div><div class="opt-sum"><span>全量复核</span><strong>' + (res.fullDps != null ? DL.fmtWan(res.fullDps) : '—') + '</strong></div></div>' +
       '<div class="opt-dist"><h4>最终天赋分配（' + Object.keys(res.talents || {}).length + ' 个节点）</h4><div class="opt-dist-chips">' + M.talentRows(state.cls).map(function (row) {
         var rowSum = 0, parts = [];
         row.items.forEach(function (t) { var rk = Math.floor(Number((res.talents || {})[t.id]) || 0); if (rk > 0) { rowSum += rk; parts.push(t.name + ' ' + rk); } });
@@ -1529,15 +2305,15 @@
         return '<span class="opt-dist-row"><em>行 ' + row.at + '</em>' + parts.map(function (p) { return '<b>' + esc(p) + '</b>'; }).join(' · ') + '</span>';
       }).join('') + '</div></div>' +
       (opt.note ? '<p class="card-note warn-text">' + icon('alert') + ' 提前停止原因：' + esc(opt.note) + '</p>' : '') + '</section>');
-    blocks.push('<section class="glass opt-block"><h3 class="card-h">' + icon('activity') + ' ③ 每轮轨迹 <span class="card-h-sub">共 ' + allRounds.length + ' 轮，按执行顺序</span></h3><div class="tbl-wrap tbl-scroll"><table class="tbl tbl-sm opt-tbl"><thead><tr><th class="num">轮</th><th>选中节点</th><th>类型</th><th class="num">本轮 ΔDPS</th><th class="num">Δ%</th><th class="num">累计轻量 DPS</th></tr></thead><tbody>' + allRounds.map(function (rd) {
-      return '<tr><td class="num">' + rd.round + '</td><td><b>' + esc(rd.name) + '</b>' + (rd.type === 'switch' ? ' <span class="badge badge-warn">切换自 ' + esc(rd.fromName) + '</span>' : ' <span class="muted">行 ' + rd.rowAt + ' · 第 ' + rd.rank + ' 点</span>') + '</td><td>' + (rd.type === 'switch' ? '专精切换' : '加点') + '</td><td class="num up-text">+' + DL.fmtWan(rd.gain) + '</td><td class="num">' + DL.fmtPct(rd.pct, 2, true) + '</td><td class="num">' + DL.fmtWan(rd.after) + '</td></tr>';
+    blocks.push('<section class="glass opt-block"><h3 class="card-h">' + icon('activity') + ' ③ 每轮轨迹 <span class="card-h-sub">共 ' + allRounds.length + ' 轮，按执行顺序 · 逐步列出选择与边际 · 可撤销最后一步</span></h3><div class="tbl-wrap tbl-scroll"><table class="tbl tbl-sm opt-tbl"><thead><tr><th class="num">轮</th><th>选中节点</th><th>类型</th><th class="num">本轮 ΔDPS</th><th class="num">Δ%</th><th class="num">累计全量 DPS</th></tr></thead><tbody>' + allRounds.map(function (rd) {
+      return '<tr><td class="num">' + rd.round + '</td><td><b>' + esc(rd.name) + '</b>' + (rd.type === 'switch' ? ' <span class="badge badge-warn">切换自 ' + esc(rd.fromName) + '</span>' : ' <span class="muted">行 ' + rd.rowAt + ' · 第 ' + rd.rank + ' 点</span>') + (rd.gated ? ' <span class="badge badge-warn" title="' + esc(rd.gatedNote || '本场景被门控') + '">被门控</span>' : '') + (rd.struct ? ' <span class="badge badge-accent" title="改变伤害结构">改变伤害结构</span>' : '') + (rd.unwired ? ' <span class="badge badge-warn" title="未接线节点，引擎不消费">未接线</span>' : '') + '</td><td>' + (rd.type === 'switch' ? '专精切换' : '加点') + '</td><td class="num up-text">+' + DL.fmtWan(rd.gain) + '</td><td class="num">' + DL.fmtPct(rd.pct, 2, true) + '</td><td class="num">' + DL.fmtWan(rd.after) + '</td></tr>';
     }).join('') + '</tbody></table></div></section>');
     blocks.push('<section class="glass opt-block"><h3 class="card-h">' + icon('flame') + ' ④ 约束与代价</h3><div class="opt-constraints">' +
       '<div class="opt-cons"><b>70 点上限</b><span>达到 ' + res.points + ' 点；每轮先校验 total &lt; cap。</span></div>' +
       '<div class="opt-cons"><b>门槛与互斥</b><span>只从 talentStatus 的 unlocked 行取候选；专精行（10/30/60）按「切换」候选处理，保持互斥。</span></div>' +
       '<div class="opt-cons"><b>贪心短视</b><span>每轮只看单节点边际；不回溯、不枚举组合。与真实全局最优可能有差距（尤其专精行与前置门槛）。</span></div>' +
-      '<div class="opt-cons"><b>时间成本</b><span>' + DL.fmtInt(res.evals || opt.evals || 0) + ' 次轻量模拟 / ' + DL.fmtNum((res.elapsedMs || opt.elapsedMs || 0) / 1000, 1) + 's，本次在本机完成，无网络请求。</span></div>' +
-      '<div class="opt-cons"><b>可撤销</b><span>应用前可在方案库保存一份快照；应用只改天赋，其他不变。</span></div>' +
+      '<div class="opt-cons"><b>时间成本</b><span>' + DL.fmtInt(res.evals || opt.evals || 0) + ' 次同场景全量模拟 / ' + DL.fmtNum((res.elapsedMs || opt.elapsedMs || 0) / 1000, 1) + 's，本次在本机完成，无网络请求。</span></div>' +
+      '<div class="opt-cons"><b>可撤销</b><span>结果区「撤销最后一步」按步回退贪心轨迹（每步重算全量）；应用前可在方案库保存快照；应用只改天赋，其他不变。</span></div>' +
       '</div></section>');
     blocks.push('<section class="glass opt-block"><h3 class="card-h">' + icon('swap') + ' ⑤ 与当前方案对比</h3>' +
       (r ? '<div class="opt-vs"><div><span>当前方案（全量）</span><strong>' + DL.fmtWan(r.dps) + '</strong><em>天赋 ' + M.talentPoints(state) + ' 点</em></div><div class="opt-vs-arrow">' + icon('arrow') + '</div><div><span>贪心结果（全量复核）</span><strong class="' + (deltaFull != null && deltaFull > 0 ? 'up-text' : deltaFull != null && deltaFull < 0 ? 'down-text' : '') + '">' + (res.fullDps != null ? DL.fmtWan(res.fullDps) : '—') + '</strong><em>' + (deltaFull != null ? 'Δ ' + DL.fmtSignedWan(deltaFull) + '（' + DL.fmtPct(r.dps > 0 ? deltaFull / r.dps * 100 : 0, 2, true) + '）' : esc(res.fullError || '')) + '</em></div></div>' +
@@ -1566,6 +2342,12 @@
     actions: {
       'opt-start': function () { App.startOptimize(); optRefresh(); return true; },
       'opt-cancel': function () { App.cancelOptimize(); optRefresh(); return true; },
+      'opt-undo-round': function () {
+        var ok = window.DLDecide && DL.Decide.undoOptimizeRound ? DL.Decide.undoOptimizeRound() : false;
+        optRefresh();
+        DL.toast(ok ? '已撤销贪心最后一步（剩余 ' + ((App.opt.rounds || []).length) + ' 步）' : '没有可撤销的步（试算进行中或轨迹为空）', ok ? 'ok' : 'warn');
+        return true;
+      },
       'opt-apply': function (el, state) {
         var res = App.applyOptimize();
         if (!res || !res.ok) { DL.toast('没有可应用的结果', 'warn'); return true; }
@@ -1576,7 +2358,8 @@
       'combo-start': function () { if (window.DLCombo) window.DLCombo.start(); return true; },
       'combo-stop': function () { if (window.DLCombo) window.DLCombo.stop(); return true; },
       'combo-apply': function (el, state) { if (window.DLCombo) window.DLCombo.apply(state); return true; },
-      'combo-undo': function (el, state) { if (window.DLCombo) window.DLCombo.undo(state); return true; }
+      'combo-undo': function (el, state) { if (window.DLCombo) window.DLCombo.undo(state); return true; },
+      'combo-copy-repro': function () { if (window.DLCombo && DLCombo.copyRepro) DLCombo.copyRepro(); return true; }
     }
   });
   function optRefresh() {
@@ -1610,7 +2393,329 @@
     }
     return id;
   }
-  function verifyBody() {
+  /* 验算台：直接提问（只引用页面内嵌数据与当前引擎结果，附真源出处） */
+  function verifyGeomLimit(g, sc) {
+    var er = sc.enemySize != null ? Number(sc.enemySize) : 0.5, pr = sc.playerSize != null ? Number(sc.playerSize) : 0.5;
+    var T = Number(g.targeting);
+    if (T === 0 || T === 5 || T === 2) return { maxD: 1.1 * ((+g.range || 0) + er), formula: '1.1×(Range+敌r)' };
+    if (T === 3) return { maxD: 1.1 * ((+g.range || 0) + er + pr), formula: '1.1×(Range+敌r+我r)' };
+    if (T === 4) return { maxD: 1.1 * ((+g.aoe || 0) + er + pr), formula: '1.1×(AOE+敌r+我r)' };
+    if (T === 9) return { maxD: 1.1 * ((+g.range || 0) + 0.5 + er), formula: '1.1×((Range+0.5)+敌r)' };
+    return null;
+  }
+  var VER_QA_PRESETS = [
+    'DPS 怎么算？', '为什么有施放没命中？', '哪些技能受距离门控？', '单发和周期为什么不一样？',
+    'buffUptime 为什么超过 100%？', '蓝够不够？', '击杀回蓝生效了吗？',
+    '自动循环里有哪些 buff？', '为什么周期 DPS 只有这些？', '当前版本有哪些关键改动？'
+  ];
+  /* 验算台回答的元信息：证据等级 / 复算追踪（读的 r 字段与推导）/ 游戏内确认步骤 */
+  var VER_META = {
+    buff: {
+      lv: 'L2 反汇编（addBuff / buffUptime 聚合）+ 引擎模拟复算；覆盖率为模拟值，非实机计时',
+      trace: function (state, r) { var bu = (r && r.buffUptime) || {}, ks = Object.keys(bu); return ['读取 <code>r.buffUptime</code>（' + ks.length + ' 个来源）：' + (ks.length ? ks.map(function (k) { return esc(friendly(state, k)) + '=' + DL.fmtNum(bu[k], 2) + '×'; }).join('，') : '空'), '读取 <code>r.buffAvg</code>：' + ((r && r.buffAvg && Object.keys(r.buffAvg).length) || 0) + ' 个来源；窗口 = ' + state.scenario.duration + 's', '推导：buffUptime[src] = Σ(每个实例生效段时长) ÷ 窗口 → 平均同时生效实例数；>1 即同源叠加']; },
+      steps: ['总览 → 增益覆盖：对照每个来源的 buffUptime 与加权均值', '状态轴：看同源重叠区间（独立行 = 层数），手算 Σ 段长 ÷ 窗口 与 buffUptime 对照', '游戏内：同一技能连续触发/刷新 buff，观察游戏是否叠加层数（引擎按同源叠加计）']
+    },
+    single: {
+      lv: 'L2 反汇编乘区链 + 引擎单发复算（非实机单发实测）',
+      trace: function (state, r) { var ss = App.single && App.single.result, hz = ss && ss.hz; return ['单发：<code>E.singleShot</code> → <code>hz.total</code>=' + (hz ? DL.fmtInt(hz.total) : '未算') + '（perHit ' + (hz ? DL.fmtInt(hz.perHit) + ' × hits ' + hz.hits : '—') + '）', '周期：<code>App.res.r.total</code>=' + (r ? DL.fmtInt(r.total) + '，dps=' + DL.fmtInt(r.dps) : '未算'), '两者分别来自不同引擎入口（E.singleShot vs E.simulate），不存在换算公式']; },
+      steps: ['诊断台 → 单发验算：看逐区乘区链、暴击/状态假设、条件触发', '验算台 → 单发 vs 周期：切换口径看当前值（下方口径选择）', '游戏内：同一发命中跳字对照「暴击 / 未暴击」两档（单跳值）']
+    },
+    geom: {
+      lv: 'L2 反汇编（指令级几何判定）+ L3 体型半径假设（默认 0.5m，真源未读出）',
+      trace: function (state, r, res) { var sc = state.scenario || {}, nt = (r && r.noTarget) || {}, ns = Object.keys(nt).filter(function (k) { return nt[k] > 0; }); return ['读取 <code>cfg.sim.dist</code>=' + (simGeomOn(res) ? DL.fmtDist(sc.dist) : 'null') + ' → <code>r.sim.active</code>=' + (simGeomOn(res) ? 'true' : 'false'), '读取 <code>r.noTarget</code>：' + (ns.length ? ns.map(function (k) { return k + '=' + nt[k]; }).join('，') : '空'), '逐技能：上限 = 1.1×(Range|AOE + 敌r [+ 我r])，与当前距离 ' + DL.fmtDist(sc.dist) + ' 相减得差距']; },
+      steps: ['诊断台 → 时间轴：看 noTarget 条与「需再近」提示', '诊断台 → 总览：看射程/范围瓶颈票，点「拉近 0.5m」同方案复跑', '游戏内：与木桩拉开固定距离施放，超出上限时观察是否不耗蓝/不进 CD']
+    },
+    rotation: {
+      lv: 'L2 反汇编（GCD / 施法锁 / 槽序）+ 引擎时间轴模拟',
+      trace: function (state, r) { var ev = (r && r.events) || [], c = {}; ev.forEach(function (e) { c[e.kind] = (c[e.kind] || 0) + 1; }); return ['读取 <code>r.events</code>：' + ev.length + ' 条（' + Object.keys(c).map(function (k) { return k + '=' + c[k]; }).join('，') + '）', '读取 <code>D.MECHANICS.rotation</code>：gcdBase=' + ((D.MECHANICS.rotation || {}).gcdBase) + 's', '施放时刻来自时间轴排布，不是固定循环']; },
+      steps: ['诊断台 → 时间轴：看施放时刻与空窗（含 2s 阈值提示）', '状态轴：看 cast 与 buff 区间', '游戏内：录屏 60s 数各技能施放次数，对照时间轴次数（随机触发除外）']
+    },
+    caps: {
+      lv: 'L1/L2 机制标量（truth/mechanics.json，出处见 01 机制全解与 claims）',
+      trace: function () { var caps = D.MECHANICS.caps || {}; return ['读取 <code>D.MECHANICS.caps</code>：' + Object.keys(caps).map(function (k) { return k + '=' + caps[k]; }).join('，')]; },
+      steps: ['验算台 → 关键上限：逐项对照', '配装页把对应词条堆过上限，看面板/引擎是否按上限夹取', '与 01 机制全解对应章节、truth/mechanics.json 对照']
+    },
+    dps: {
+      lv: '引擎周期模拟复算（确定性；非实测 DPS）',
+      trace: function (state, r) { var bd = (r && r.breakdown) || {}, ks = Object.keys(bd).filter(function (k) { return Number(bd[k]) > 0; }), ev = (r && r.events) || []; return ['读取 <code>r.total</code>=' + (r ? DL.fmtInt(r.total) : '—') + '、<code>r.dps</code>=' + (r ? DL.fmtInt(r.dps) : '—') + '，窗口 ' + state.scenario.duration + 's', '读取 <code>r.breakdown</code>（' + ks.length + ' 个技能有伤害）：前 3 为 ' + (ks.slice(0, 3).map(function (k) { return k + '=' + DL.fmtInt(bd[k]); }).join('，') || '—'), '读取 <code>r.events</code>：' + ev.length + ' 条事件；<code>r.timeline</code> ' + ((r && r.timeline && r.timeline.length) || 0) + ' 个逐秒点', '公式：DPS = total ÷ 时长；total = Σ 每次施放事件逐区期望；不是单发 × 次数']; },
+      steps: ['诊断台 → 总览：伤害构成、瓶颈卡、提升票', '时间轴：施放时刻与空窗；状态轴：增益覆盖', '游戏内：训练假人同装备打 60s，与模拟 DPS 抽检对照（样本少，允许浮动）']
+    },
+    version: {
+      lv: 'L0 官方公告 / 补丁日志转录（D.VERSION / D.PATCHES）',
+      trace: function () { var p0 = (D.PATCHES || [])[0] || {}; return ['读取 <code>D.VERSION</code>：game=' + esc((D.VERSION || {}).game || '—') + '，patch=' + esc((D.VERSION || {}).patch || '—'), '读取 <code>D.PATCHES[0]</code>（' + esc(p0.v || '') + '）：' + ((p0.items || []).length) + ' 条改动']; },
+      steps: ['验算台 → 数据更新日志（D.PATCHES 全量）', '与 01 机制全解对应章节和官方公告对照', '游戏内：按改动条目逐项试一次']
+    },
+    kill: {
+      lv: '引擎聚合字段 killEffect()（r.agg.manaOnKill / kills / killTime）+ 模拟复算；击杀回蓝数值来自技能/装备数据',
+      trace: function (state, r) { var agg = (r && r.agg) || {}; return ['读取 <code>r.agg.manaOnKill</code>=' + DL.fmtNum(agg.manaOnKill || 0, 1) + '、<code>r.kills</code>=' + ((r && r.kills) || 0) + '、<code>r.killTime</code>=' + (r && r.killTime != null ? DL.fmtSec(r.killTime) : 'null'), '读取 <code>r.manaGained</code>=' + (r ? DL.fmtInt(r.manaGained) : '—') + '、<code>r.manaSpent</code>=' + (r ? DL.fmtInt(r.manaSpent) : '—'), '触发条件：kills>0 才会调用 killEffect()；每次回复 manaOnKill，受法力上限截断']; },
+      steps: ['诊断台 → 总览 → 资源卡：看「击杀回蓝（killEffect）」行与法力曲线上的击杀时刻', '把敌方 HP 调低或拉长窗口，让 killTime 落入窗口后复问', '游戏内：清空蓝后击杀小怪，观察蓝量是否抬升（PVE 实测）']
+    },
+    mana: {
+      lv: '引擎周期模拟复算（法力消耗/回复/余量均为模拟值，非实机）',
+      trace: function (state, r) { return ['读取 <code>r.manaSpent</code>=' + (r ? DL.fmtInt(r.manaSpent) : '—') + '、<code>r.manaGained</code>=' + (r ? DL.fmtInt(r.manaGained) : '—') + '，窗口 ' + state.scenario.duration + 's', '读取 <code>r.avgMana</code>=' + DL.fmtPct((Number(r && r.avgMana) || 0) * 100, 1) + '（时间平均剩余法力 ÷ 法力上限）', '读取 <code>r.kills</code>=' + ((r && r.kills) || 0) + '、<code>r.buffUptime</code> 中法力相关来源；对比净额 = manaGained − manaSpent']; },
+      steps: ['诊断台 → 总览 → 资源卡：看平均剩余法力、蓝耗/回蓝、法力曲线', '时间轴：看空蓝导致的施放空窗', '游戏内：长战斗记录蓝条轨迹，与 avgMana 对照']
+    },
+    autobuff: {
+      lv: 'L2 反汇编（addBuff 只在 simulate 循环中调用）+ 引擎模拟字段 r.buffUptime',
+      trace: function (state, r) { var bu = (r && r.buffUptime) || {}, stl = (r && r.stateTimeline) || []; var nb = stl.filter(function (e) { return e.kind === 'buff'; }).length; return ['读取 <code>r.buffUptime</code>：' + Object.keys(bu).length + ' 个来源' + (Object.keys(bu).length ? '（' + Object.keys(bu).map(function (k) { return k + '=' + DL.fmtNum(bu[k], 2) + '×'; }).join('，') + '）' : ''), '读取 <code>r.stateTimeline</code>：buff 类事件 ' + nb + ' 条', '单发 <code>E.singleShot</code> 路径不调用 addBuff → 单发页的状态复选框是手动假设，不是循环增益']; },
+      steps: ['诊断台 → 单发验算：底部「自动循环中的增益」与状态复选框对照', '总览 → 增益覆盖 / 状态轴：看实际来源与覆盖', '游戏内：只放循环增益技能，观察增益是否只在自动施放后出现']
+    }
+  };
+  function verAskAnswer(state, qRaw) {
+    var q = String(qRaw == null ? '' : qRaw).trim();
+    if (!q) return '<div class="ask-empty">' + icon('search') + ' 输入一个问题，或点上方预设。回答只引用本页数据（D.MECHANICS / D.SKILL_GEOM / D.PATCHES / D.VERSION）与当前引擎结果（App.res），不猜测、不编造。</div>';
+    var res = App.res, r = res && res.r, low = q.toLowerCase();
+    var has = function (ws) { return ws.some(function (w) { return low.indexOf(w) >= 0; }); };
+    var mech = D.MECHANICS || {}, ver = D.VERSION || {}, patches = D.PATCHES || [], rot = mech.rotation || {}, caps = mech.caps || {};
+    var title = '', body = '', src = '', kind = 'version';
+    function fmtNum(v) { return DL.fmtNum(v, 2); }
+    if (has(['击杀', 'killeffect', 'killmana', 'kill'])) {
+      title = '击杀回蓝（killEffect）生效了吗'; kind = 'kill';
+      if (!r) body = '<p>当前还没有周期模拟结果，先等诊断台算完再问。</p>';
+      else {
+        var mk = Number(r.agg && r.agg.manaOnKill) || 0, kc = Number(r.kills) || 0;
+        body = '<p>本构筑击杀回蓝：<b>' + (mk > 0 ? '每次击杀 +' + DL.fmtNum(mk, 1) + ' 法力' : '无来源（0）') + '</b>；窗口内击杀 <b>' + kc + '</b> 次，首次击杀时刻 <b>' + (r.killTime != null ? DL.fmtSec(r.killTime) : '未击杀（killTime=null）') + '</b>。</p>';
+        if (mk <= 0) body += '<p><b>结论：未生效。</b><code>agg.manaOnKill=0</code>：这组配装没有任何击杀回蓝来源，即使有击杀也不回蓝；可在配装里检查击杀回蓝词缀/技能。</p>';
+        else if (!kc) body += '<p class="warn-text"><b>结论：未触发。</b>有击杀回蓝来源，但窗口内 <code>r.kills=0</code>（敌方 HP ' + DL.fmtInt(r.targetMax || state.scenario.enemyHp) + ' 未被击穿），<code>killEffect()</code> 从未被调用，<code>manaGained</code> 里不含击杀回蓝。</p><p>处理：把敌方 HP 调低、拉长窗口或提高 DPS，让 <code>killTime</code> 落入窗口后再问；总览瓶颈卡会给出「击杀回蓝（未生效）」票与 HP 减半按钮。</p>';
+        else body += '<p class="ok-text"><b>结论：已触发 ' + kc + ' 次。</b>理论回复 ' + DL.fmtInt(kc * mk) + ' 法力；实际计入 <code>manaGained</code> 的部分受法力上限截断（满蓝时溢出不计）。</p>';
+        body += '<p>当前资源：<code>manaSpent</code>=<b>' + DL.fmtInt(r.manaSpent) + '</b>，<code>manaGained</code>=<b>' + DL.fmtInt(r.manaGained) + '</b>（含自然回复 / 击中回蓝 / 击杀回蓝等全部来源），<code>avgMana</code>=<b>' + DL.fmtPct((Number(r.avgMana) || 0) * 100, 1) + '</b>。总览资源卡的「击杀回蓝（killEffect）」行与法力曲线上的击杀点一一对应。</p>';
+      }
+      src = '<code>engine/engine.js</code> killEffect() → <code>r.agg.manaOnKill</code> / <code>r.kills</code> / <code>r.killTime</code> / <code>r.manaGained</code>；诊断台总览「资源」卡与法力曲线';
+    } else if (has(['蓝够', '蓝量', '法力', '缺蓝', '回蓝', '蓝耗', 'mana'])) {
+      title = '蓝够不够：蓝耗 / 回蓝与法力余量'; kind = 'mana';
+      if (!r) body = '<p>当前还没有周期模拟结果，先等诊断台算完再问。</p>';
+      else {
+        var msp = Number(r.manaSpent) || 0, mgn = Number(r.manaGained) || 0, avgM = Number(r.avgMana) || 0, netM = mgn - msp;
+        body = '<p>窗口 <b>' + esc(state.scenario.duration) + 's</b>：蓝耗 <b>' + DL.fmtInt(msp) + '</b>，回蓝 <b>' + DL.fmtInt(mgn) + '</b> → ' + (netM >= 0 ? '<span class="ok-text">净盈余 +' + DL.fmtInt(netM) + '</span>' : '<span class="warn-text">净缺口 ' + DL.fmtInt(-netM) + '</span>') + '；平均剩余法力 <b>' + DL.fmtPct(avgM * 100, 1) + '</b>（时间平均，占法力上限比例）。</p>';
+        var verdictM = avgM < 0.15 ? '蓝量吃紧：长期低于 15%，空蓝会跳过技能并拉长施放空窗，可在总览瓶颈卡看是否有「法力」票。' : avgM > 0.85 ? '法力大量闲置：长期高于 85%，可考虑把回蓝 / 法力上限词缀换成伤害词缀。' : '余量适中：平均剩余在 15%–85% 区间。';
+        body += '<p><b>结论：</b>' + verdictM + (netM < 0 ? ' 窗口内蓝耗大于回蓝，缺口由初始法力垫付，长窗口会枯竭。' : ' 窗口内回蓝覆盖蓝耗。') + '</p>';
+        body += '<p>口径：<code>manaSpent</code> 为窗口内实际消耗，<code>manaGained</code> 为实际回复（受法力上限截断），<code>avgMana</code> 为时间平均剩余法力 ÷ 法力上限；三者都是模拟值，不是面板快照。到总览「资源」卡看法力曲线与击杀时刻，或在时间轴看空蓝导致的施放空窗。</p>';
+      }
+      src = '<code>engine/engine.js</code> 资源字段 <code>r.manaSpent</code> / <code>r.manaGained</code> / <code>r.avgMana</code> / <code>r.kills</code> / <code>r.killTime</code>；诊断台总览「资源」卡与 <code>manaCurveSvg</code> 法力曲线';
+    } else if (has(['自动循环', '自动施放', '循环增益', '循环里', '自动增益', '自动buff', '自动 buff', '哪些增益', '增益来源', 'buff 来源', 'buff来源', '哪些buff', '哪些 buff', '有哪些buff', '有哪些 buff', '手动假设', '假设状态'])) {
+      title = '自动循环里的增益 vs 手动假设的状态'; kind = 'autobuff';
+      if (!r) body = '<p>当前还没有周期模拟结果，先等诊断台算完再问。</p>';
+      else {
+        var buA = r.buffUptime || {}, ksA = Object.keys(buA), baA = r.buffAvg || {};
+        body = '<p><b>区分：</b><code>E.simulate</code> 的自动施放循环在事件时刻调用 <code>addBuff</code>，产生「自动循环增益」，只计入周期口径；<code>E.singleShot</code> 不跑循环、不调用 <code>addBuff</code>，单发页的状态复选框是「这一发命中瞬间的手动假设（0/1）」，不是循环 buff。两类不混算。</p>';
+        if (ksA.length) body += '<p>本窗口自动循环实际生效的增益（<code>r.buffUptime</code>，平均同时生效层数）：</p><ul>' + ksA.map(function (k) { var v = Number(buA[k]) || 0; return '<li><b>' + esc(friendly(state, k)) + '</b> <code>' + esc(k) + '</code>：<b>' + DL.fmtNum(v, 2) + '×</b>（等效 ' + DL.fmtPct(v * 100, 1) + '）' + (baA[k] != null ? '，buffAvg=' + DL.fmtNum(baA[k], 2) + '×' : '') + '</li>'; }).join('') + '</ul>';
+        else body += '<p>本窗口 <code>r.buffUptime</code> 为空：自动循环里没有实际生效的增益（可能未施放增益技能、被 GCD / 蓝耗 / 几何门控挡住，或增益未持续到窗口内）。</p>';
+        body += '<p>口径：单发页底部的「自动循环中的增益」读的是同一份 <code>r.buffUptime</code>（来自当前周期模拟），并显式标注「未计入本单发」；手动假设的状态只在单发页勾选后影响单发乘区。到总览「增益覆盖」或状态轴核对来源与区间。</p>';
+      }
+      src = '<code>engine/engine.js</code> addBuff() / buffUptime() / buffAvg()；<code>r.buffUptime</code> / <code>r.buffAvg</code> / <code>r.stateTimeline</code>；<code>E.singleShot</code> 不调用 addBuff';
+    } else if (has(['buffuptime', 'buffavg', '增益', '覆盖', '叠加', '层数', 'buff'])) {
+      title = 'buffUptime / 增益覆盖：为什么可以超过 100%'; kind = 'buff';
+      if (!r) body = '<p>当前还没有周期模拟结果，先等诊断台算完再问。</p>';
+      else {
+        var bu = r.buffUptime || {}, keys = Object.keys(bu);
+        if (!keys.length) body = '<p>当前窗口内没有产生任何增益（<code>buffUptime</code> 为空）。</p>';
+        else body = '<p>本窗口各来源：</p><ul>' + keys.map(function (k) {
+          var v = Number(bu[k]) || 0;
+          return '<li><b>' + esc(friendly(state, k)) + '</b> <code>' + esc(k) + '</code>：' + fmtNum(v) + '×（等效 ' + DL.fmtPct(v * 100, 1) + '）' + (v > 1.0005 ? ' — <span class="warn-text">&gt;100%，同源重叠施加叠加</span>' : '') + '</li>';
+        }).join('') + '</ul><p>口径：<code>buffUptime[src] = Σ(该源每个实例的生效段时长) ÷ 模拟窗口</code> = 平均同时生效实例数。同一来源的多次 / 重叠施加会累加，所以可大于 1（×N），不截断为 100%；<code>buffAvg</code> = Σ(加成值×生效时长) ÷ 窗口（平均覆盖加成，同样可 &gt;1）。</p>';
+      }
+      src = '<code>engine/engine.js:1510</code> addBuff / <code>2043</code> buffUptime / <code>2053</code> buffAvg；<code>r.buffUptime</code>、<code>r.buffAvg</code>、<code>r.stateTimeline</code>；01 机制口径与 <code>truth/mechanics.json</code>';
+    } else if (has(['单发', '单跳', 'singleshot', '这一发'])) {
+      title = '单发（singleShot）与周期（simulate）为什么不一样'; kind = 'single';
+      var ssg = App.single && App.single.result;
+      body = '<p>单发走 <code>E.singleShot</code>：只算「一次命中」的十区乘区链（基础 → … → 减伤），不跑时间轴，不含 GCD / 冷却 / 蓝耗 / 几何门控，也不含自动施放循环里产生的增益；当前单发假设下这一发期望 = <b>' + (ssg && ssg.hz ? DL.fmtWan(ssg.hz.total) : '尚未计算') + '</b>。</p>' +
+        '<p>周期走 <code>E.simulate</code>：按时间轴排布施放、引导、GCD / 施法锁 / 槽序 / 几何门控，并把循环增益计入；当前周期总伤 = <b>' + (r ? DL.fmtWan(r.total) : '尚未计算') + '</b>，DPS = <b>' + (r ? DL.fmtWan(r.dps) : '—') + '</b>。</p>' +
+        '<p>因此单发期望 × 施放次数 ≠ 周期总伤；两者不能相加或直接比较。要看循环增益清单，去诊断台「单发验算」页底部的「自动循环中的增益」。</p>';
+      src = '<code>engine/engine.js:2370</code> singleShot() / <code>1316</code> simulate()；<code>engine/engine.js:2043</code> buffUptime；诊断台单发页 singleInner()';
+    } else if (has(['距离', '命中', '射程', '门控', '未命中', 'notarget', '体型', '远', '需再近'])) {
+      title = '几何门控：施放未命中 / 需再近多少米'; kind = 'geom';
+      if (!res) body = '<p>当前还没有模拟结果（可能正在计算或输入有误）。</p>';
+      else if (!simGeomOn(res)) body = '<p>当前场景是<b>旧口径 · 不含距离与范围门控</b>（<code>cfg.sim.dist = null</code>，<code>r.sim.active = false</code>）：不应用 1.0.5 几何判定，也不产生 <code>noTarget</code> /「需再近」归因。到场景打开「距离与范围门控」并给出距离后再看真实结果。</p>';
+      else {
+        var noT = r.noTarget || {}, nkeys = Object.keys(noT).filter(function (k) { return noT[k] > 0; });
+        var sc = state.scenario, dist = Number(sc.dist) || 0;
+        var erG = sc.enemySize != null ? Number(sc.enemySize) : 0.5, prG = sc.playerSize != null ? Number(sc.playerSize) : 0.5;
+        var geoAll = D.SKILL_GEOM || {};
+        var rowsG = Object.keys(geoAll).map(function (id) {
+          var g = geoAll[id], lim = verifyGeomLimit(g, sc); if (!lim) return null;
+          var T = Number(g.targeting), over = dist > lim.maxD + 1e-9, hits = 1, hitsTxt = '命中 1 个';
+          if (T === 2) { hits = Math.floor(1.1 * ((+g.aoe || 0) + erG) + 1e-9); hitsTxt = '命中数 = floor(1.1×(AOE ' + DL.fmtNum(g.aoe || 0, 1) + ' + 敌r ' + DL.fmtNum(erG, 1) + ')) = ' + Math.max(0, hits) + ' 个' + (hits <= 0 ? '（0 → noTarget）' : ''); }
+          else if (T === 4) { hits = Math.floor(1.1 * ((+g.aoe || 0) + erG + prG) + 1e-9); hitsTxt = '命中数 = floor(1.1×(AOE ' + DL.fmtNum(g.aoe || 0, 1) + ' + 敌r ' + DL.fmtNum(erG, 1) + ' + 我r ' + DL.fmtNum(prG, 1) + ')) = ' + Math.max(0, hits) + ' 个' + (hits <= 0 ? '（0 → noTarget）' : ''); }
+          else if (T === 9) hitsTxt = '沿直线命中 1 个';
+          return { id: id, g: g, lim: lim, over: over, gap: Math.max(0, dist - lim.maxD), hits: hits, hitsTxt: hitsTxt, zero: hits <= 0 };
+        }).filter(Boolean);
+        var blockedG = rowsG.filter(function (x) { return x.over; });
+        var zeroG = rowsG.filter(function (x) { return !x.over && x.zero; });
+        body = '<p>当前启用距离门控：距离 <b>' + esc(DL.fmtDist(sc.dist)) + '</b>、敌 r <b>' + fmtNum(erG) + 'm</b>（假设）、我 r <b>' + fmtNum(prG) + 'm</b>（假设）。</p>';
+        if (blockedG.length) body += '<p data-geom-verdict="blocked"><b>结论：</b><span class="warn-text">未命中 / 超限 ' + blockedG.length + ' 个技能</span>：' + blockedG.map(function (x) { return esc(skillNameGlobal(x.id)) + ' 超出 ' + fmtNum(x.gap) + 'm' + (x.zero ? '，且命中数 0' : ''); }).join('、') + '。至少要拉近 <b>' + fmtNum(Math.min.apply(null, blockedG.map(function (x) { return x.gap; }))) + 'm</b>（按最近的一个超限技能计）才能让其进入施放范围；按当前距离，这些技能会记入 <code>noTarget</code>。</p>';
+        else if (zeroG.length) body += '<p data-geom-verdict="zero-hits"><b>结论：</b>所有受门控技能都在施放距离内，但 ' + zeroG.map(function (x) { return esc(skillNameGlobal(x.id)); }).join('、') + ' 的命中数为 0（AOE 过小）→ 仍记 <code>noTarget</code>，拉近距离无效，需提高 AOE 或体型。</p>';
+        else body += '<p data-geom-verdict="ok"><b>结论：</b><span class="ok-text">全部 ' + rowsG.length + ' 个受门控技能都在射程 / 范围上限内且命中数 ≥ 1</span>（当前 ' + fmtNum(dist) + 'm）。</p>';
+        if (nkeys.length) body += '<p>本次被拒绝的施放（记入 <code>noTarget</code>，不耗蓝、不进 CD/GCD、不产生事件）：</p><ul>' + nkeys.map(function (k) { var h = skillGeomHint(state, k, res); return '<li><b>' + esc(friendly(state, k)) + '</b> ' + noT[k] + ' 次' + (h ? ' — ' + esc(h) : '') + '</li>'; }).join('') + '</ul>';
+        else body += '<p>本次 <code>r.noTarget</code> 为 0：当前距离没有触发施放拒绝（范围型技能仍可能因 AOE 命中数减少，见下）。</p>';
+        body += '<p>逐技能上限（按当前体型）：</p><ul>' + rowsG.map(function (x) {
+          return '<li data-geom-skill="' + esc(x.id) + '" data-geom-over="' + (x.over ? '1' : '0') + '"><b>' + esc(skillNameGlobal(x.id)) + '</b> <code>' + esc(x.id) + '</code>（targeting ' + esc(x.g.targeting) + '）：上限 <b>' + fmtNum(x.lim.maxD) + 'm</b> = ' + esc(x.lim.formula) + '；当前 ' + fmtNum(dist) + 'm → ' + (x.over ? '<span class="warn-text">还差 <b>' + fmtNum(x.gap) + 'm</b>（至少再拉近 ' + fmtNum(x.gap) + 'm）</span>' : '在范围内（余量 ' + fmtNum(Math.max(0, x.lim.maxD - dist)) + 'm）') + '；' + esc(x.hitsTxt) + '</li>';
+        }).join('') + '</ul>';
+        body += '<p class="ask-note">范围型（targeting 2 / 4）的命中数 = floor(1.1 × (AOE + 敌r [+ 我r]))：由 <b>AOE 与体型</b>决定，与距离无关；距离只决定能否施放（上限行）。体型半径当前是 <b>假设值</b>（真源未读出，可在场景里改）。</p>';
+      }
+      src = '<code>engine/engine.js:1337–1373</code> geomTargets()；<code>D.SKILL_GEOM</code>；<code>engine/data.js:514</code> GENERATED:mechanics 由 <code>truth/mechanics.json</code> 投影';
+    } else if (has(['gcd', '冷却', '施法锁', '槽序', '节奏', '攻速', '普攻间隔'])) {
+      title = 'GCD、施法锁与槽序'; kind = 'rotation';
+      body = '<p><code>D.MECHANICS.rotation</code>：</p><ul>' +
+        '<li>GCD = <code>gcdBase × (1 − CDR)</code>；gcdBase = <b>' + fmtNum(rot.gcdBase != null ? rot.gcdBase : 0.75) + 's</b>，作用域 <code>' + esc(rot.gcdScope || '—') + '</code>（含普攻的四槽都受 GCD 约束）。</li>' +
+        '<li>基础普攻间隔 = <code>' + esc(rot.basicInterval || '1/aps') + '</code>；施法锁由 <code>IsStandingUponCasting</code> 写入 StandingTime：普攻取 StandingTime÷aps，引导技取引导时长，非普攻取 StandingTime。</li>' +
+        '<li>每个模拟步按槽序检查：特殊 2 先于 特殊 1（槽 3→2，一帧最多一个），随后强击（蓝耗 + GCD 限速，无假冷却），再普攻（独立计时器）。</li>' +
+        '<li>技能轴 / 状态轴上每个事件时刻都是引擎排布结果；节奏会随 CDR / 攻速 / 施法锁变化。</li></ul>';
+      src = '<code>D.MECHANICS.rotation</code>；<code>engine/engine.js:1316</code> simulate()（GCD / 施法锁 / 槽序排布）；技能轴 <code>r.events</code>；<code>r.stateTimeline</code>';
+    } else if (has(['上限', 'cap', '封顶', '暴击', '暴伤', '减伤', '护甲', '魔抗', '减抗', '冷却缩减'])) {
+      title = '关键上限与乘区口径'; kind = 'caps';
+      body = '<p><code>D.MECHANICS.caps</code> 当前值：</p><ul>' + Object.keys(caps).map(function (k) { var cm = CAP_META[k] || [k, '']; return '<li><b>' + esc(cm[0]) + '</b> <code>' + esc(k) + '</code>：<b>' + DL.fmtNum(caps[k], 1) + '</b>' + (cm[1] ? '（' + esc(cm[1]) + '）' : '') + '</li>'; }).join('') + '</ul><p>十区乘区顺序：<code>' + esc((mech.zones && mech.zones.order || []).join(' → ')) + '</code>；全伤 / 元素为同一加算池，条件伤、类型伤、对敌、减伤各自成区；暴击区在暴击假设下为 0/1 二值。</p>';
+      src = '<code>D.MECHANICS.caps</code> / <code>D.MECHANICS.zones</code>；<code>truth/mechanics.json</code> → <code>engine/data.js:514</code>；<code>engine/engine.js</code> hitZones()';
+    } else if (has(['dps', '伤害', '秒伤', '周期', '总伤', '输出', '怎么算'])) {
+      title = 'DPS 怎么算：周期口径'; kind = 'dps';
+      if (!r) body = '<p>当前还没有模拟结果（可能正在计算或输入有误）。先到诊断台确认方案可算，再问 DPS。</p>';
+      else {
+        body = '<p>当前周期 DPS = <b>' + DL.fmtWan(r.dps) + '</b>（精确 ' + DL.fmtInt(r.dps) + ' /s）；周期总伤 = <b>' + DL.fmtWan(r.total) + '</b>（' + DL.fmtInt(r.total) + '），窗口 ' + state.scenario.duration + 's。公式：<b>DPS = 周期总伤 ÷ 模拟时长</b>。</p>';
+        var bdD = r.breakdown || {}, ksD = Object.keys(bdD).filter(function (k) { return Number(bdD[k]) > 0; }).sort(function (a, b) { return bdD[b] - bdD[a]; });
+        var evD = r.events || [], castD = evD.filter(function (e) { return e.kind === 'basic' || e.kind === 'strong' || e.kind === 'special'; }).length, tickD = evD.filter(function (e) { return e.kind === 'channelTick'; }).length;
+        body += '<p><b>拆解：</b><code>r.events</code> 共 ' + evD.length + ' 条（直接施放 ' + castD + ' 次、引导跳伤 ' + tickD + ' 次、其余 ' + Math.max(0, evD.length - castD - tickD) + ' 条）。按技能归因前 3：' + (ksD.slice(0, 3).map(function (k) { return esc(friendly(state, k)) + ' <b>' + DL.fmtWan(bdD[k]) + '</b>（' + DL.fmtPct(r.total ? bdD[k] / r.total * 100 : 0, 1) + '）'; }).join('、') || '—') + (ksD.length > 3 ? '；完整 ' + ksD.length + ' 项见总览伤害构成' : '') + '。</p>';
+        if (r.kills) body += '<p>击杀：窗口内 ' + r.kills + ' 个，首次 ' + (r.killTime != null ? DL.fmtSec(r.killTime) : '—') + '；目标被击穿后计数重置。击杀回蓝是否生效另见「击杀回蓝」问题。</p>';
+        var botD = diagBottles(r, state, res);
+        if (botD.length) body += '<p><b>当前瓶颈（与总览瓶颈卡同源）：</b></p><ul>' + botD.slice(0, 4).map(function (b) { return '<li><b>' + esc(b.label) + '</b>：' + b.body + '</li>'; }).join('') + '</ul>';
+        else body += '<p>当前没有触发瓶颈阈值（射程 / 法力 / 击杀 / 节奏 / 叠层均未报警）：DPS 偏低主要来自面板数值与乘区，而不是循环被卡住。可到取舍台 / 分配台看边际提升。</p>';
+        body += '<p>周期总伤由每个施放事件的十区乘区期望累加；<code>timeline</code> 是逐秒期望伤害（柱状图），其均值与「总伤 ÷ 秒数」口径不同，不可混用。当前口径：' + (simGeomOn(res) ? '几何门控已启用（距离 ' + esc(DL.fmtDist(state.scenario.dist)) + '）' : '<span class="warn-text">旧口径 · 不含距离与范围门控</span>') + '。</p>';
+      }
+      src = '<code>engine/engine.js:1316</code> simulate() / <code>2040–2062</code> 返回字段；<code>r.total</code> / <code>r.dps</code> / <code>r.timeline</code> / <code>r.breakdown</code>；诊断台总览';
+    } else if (has(['版本', '改动', '更新', '新机制', '变化', 'patch', '机制'])) {
+      title = '当前版本与关键改动'; kind = 'version';
+      var p0 = patches[0] || {};
+      body = '<p>游戏版本 <b>' + esc(ver.game || '—') + '</b>（' + esc(ver.gameDate || '') + '），引擎补丁 <b>' + esc(ver.patch || '—') + '</b>，数据日期 ' + esc(ver.dataDate || '—') + '。</p>' +
+        '<p>当前版本 <b>' + esc(p0.v || '') + '</b> ' + esc(p0.d || '') + ' 的关键改动：</p><ul class="note-list">' + ((p0.items || []).length ? p0.items.map(function (it) { return '<li>' + esc(it) + '</li>'; }).join('') : '<li>D.PATCHES 首条没有 items。</li>') + '</ul>' +
+        '<p>完整更新日志见下方「数据更新日志」。</p>';
+      src = '<code>D.VERSION</code> / <code>D.PATCHES[0]</code>；<code>engine/data.js</code>；对应 01 机制全解与 <code>truth/mechanics.json</code>';
+    } else {
+      return '<div class="ver-ask-card ask-miss" data-ask-hit="none"><h4>' + icon('search') + ' 没有匹配到内置口径：' + esc(q) + '</h4><p>本模块只回答可由页面数据与当前引擎结果核实的问题，不猜测。可点上方预设，或用这些关键词提问：<b>DPS / 周期</b>、<b>距离 / 命中 / 门控</b>、<b>单发 / 周期</b>、<b>buffUptime / 覆盖 / 叠加</b>、<b>自动循环 buff / 手动假设</b>、<b>蓝够不够 / 法力 / 回蓝</b>、<b>击杀回蓝</b>、<b>GCD / 施法锁 / 槽序</b>、<b>上限 / 暴击 / 减伤</b>、<b>版本 / 改动</b>。</p><p class="ask-src"><b>真源入口：</b><code>项目手册/02-两个前端需求/02-两个前端需求-AI执行版.md</code> · <code>项目手册/01-游戏机制/</code> · <code>truth/mechanics.json</code> · <code>engine/engine.js</code></p></div>';
+    }
+    var meta = VER_META[kind] || { lv: '—', trace: null, steps: [] };
+    var traceLines = [];
+    try { traceLines = typeof meta.trace === 'function' ? (meta.trace(state, r, res) || []) : (meta.trace || []); } catch (e) { traceLines = ['（复算追踪生成失败：' + esc(String(e && e.message || e)) + '）']; }
+    var metaHtml = '<div class="ask-meta" data-lv="' + esc(kind) + '"><span class="ev-badge">' + icon('shield') + ' 证据等级：' + esc(meta.lv) + '</span></div>' +
+      '<details class="ask-trace" data-trace="1"><summary>' + icon('activity') + ' 复算追踪 · 读取的字段与关键推导</summary><ul>' + traceLines.map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul></details>' +
+      '<div class="ask-steps" data-steps="1"><h5>' + icon('check') + ' 实测 / 游戏内确认步骤</h5><ol>' + (meta.steps || []).map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ol></div>';
+    return '<div class="ver-ask-card" data-ask-hit="' + esc(kind) + '"><h4>' + icon('info') + ' ' + esc(title) + '</h4><div class="ask-q">问：' + esc(q) + '</div><div class="ask-body">' + body + '</div><p class="ask-src"><b>真源出处：</b>' + src + '</p>' + metaHtml + '</div>';
+  }
+  /* ---- 验算台：口径选择（单发 vs 周期，实时按所选口径看数） ---- */
+  function verCalResult(state) {
+    var res = App.res, r = res && res.r, mode = (App.ui && App.ui.verMode) === 'single' ? 'single' : 'cycle';
+    if (mode === 'single') {
+      App.ensureSingle(false);
+      var sg = App.single || {}, ss = sg.result;
+      if (!ss || sg.err) return '<p class="muted" data-cal-err="single">单发尚未算出：' + esc((sg.err && (sg.err.message || sg.err)) || '检查技能槽与等级后重试') + '</p>';
+      var hz = ss.hz || { total: 0, perHit: 0, hits: 0, parts: [] };
+      return '<div class="ver-cal-grid" data-mode="single">' +
+        '<div class="ver-cal-stat"><span>单发期望伤害</span><strong data-live="cal-single-total">' + DL.fmtWan(hz.total) + '</strong><em>' + DL.fmtInt(hz.total) + ' · 精确值</em></div>' +
+        '<div class="ver-cal-stat"><span>单次命中</span><strong>' + DL.fmtWan(hz.perHit) + '</strong><em>' + DL.fmtInt(hz.perHit) + '</em></div>' +
+        '<div class="ver-cal-stat"><span>命中次数</span><strong>' + (hz.hits || 0) + '</strong><em>伤害段 ' + ((hz.parts || []).length) + '</em></div>' +
+        '<div class="ver-cal-stat"><span>假设</span><strong>' + (sg.critHit ? '暴击' : '未暴击') + '</strong><em>按命中瞬间状态 0/1</em></div>' +
+        '</div><p class="ver-cal-note">单发口径：只对「这一发」按上方手动假设求值，<b>不含</b> GCD / 蓝耗 / 冷却 / 施法锁 / 几何门控 / 自动循环增益。与周期总伤、DPS 不可相加或互相换算。</p>';
+    }
+    if (!r) return '<p class="muted" data-cal-err="cycle">尚无周期结果（正在计算或输入有误）。</p>';
+    var evN = (r.events || []).length, dur = Math.max(1, Number(state.scenario.duration) || 1);
+    return '<div class="ver-cal-grid" data-mode="cycle">' +
+      '<div class="ver-cal-stat"><span>周期 DPS</span><strong data-live="cal-dps">' + DL.fmtWan(r.dps) + '</strong><em>' + DL.fmtInt(r.dps) + ' /s</em></div>' +
+      '<div class="ver-cal-stat"><span>周期总伤</span><strong>' + DL.fmtWan(r.total) + '</strong><em>' + DL.fmtInt(r.total) + '</em></div>' +
+      '<div class="ver-cal-stat"><span>窗口</span><strong>' + dur + 's</strong><em>events ' + evN + '</em></div>' +
+      '<div class="ver-cal-stat"><span>击杀 / 法力</span><strong>' + (r.kills || 0) + '</strong><em>avgMana ' + DL.fmtPct((Number(r.avgMana) || 0) * 100, 1) + '</em></div>' +
+      '</div><p class="ver-cal-note">周期口径：<code>E.simulate</code> 时间轴模拟，含 GCD / 冷却 / 蓝耗 / 施法锁 / 槽序 / 几何门控 / 自动循环 buff；<b>DPS = 总伤 ÷ 时长</b>。口径：' + (simGeomOn(res) ? '几何门控已启用（' + esc(DL.fmtDist(state.scenario.dist)) + '）' : '<span class="warn-text">旧口径 · 不含距离与范围门控</span>') + '。与单发值不可混算。</p>';
+  }
+  function verCaliberPanel(state) {
+    var mode = (App.ui && App.ui.verMode) === 'single' ? 'single' : 'cycle';
+    var sg = App.single || {};
+    if (mode === 'single') App.ensureSingle(false);
+    var pool = App.singleSkillPool(state.cls), groups = {};
+    pool.forEach(function (x) { (groups[x.group] = groups[x.group] || []).push(x.s); });
+    var skillOpts = Object.keys(groups).map(function (g) { return '<optgroup label="' + esc(g) + '">' + groups[g].map(function (sk) { return '<option value="' + esc(sk.id) + '"' + (sk.id === sg.skillId ? ' selected' : '') + '>' + esc(sk.name) + ' · ' + (sk.ele ? ui.eleName(sk.ele) : '无元素') + ' · ' + (sk.pct != null ? sk.pct + '%' : '功能技') + '</option>'; }).join('') + '</optgroup>'; }).join('');
+    var stateChecks = '<div class="single-states" role="group" aria-label="单发假设状态">' + E_STATE_KEYS().map(function (k) {
+      var on = !!(sg.states && sg.states[k]);
+      return '<label class="check-chip' + (on ? ' is-on' : '') + '"><input type="checkbox" data-single-state="' + esc(k) + '" data-fk="ver-state-' + esc(k) + '"' + (on ? ' checked' : '') + '><span>' + esc(stateLabel(k)) + '</span></label>';
+    }).join('') + '</div>';
+    var controls = mode === 'single' ? '<div class="ver-cal-ctl">' +
+      '<div class="single-row"><label class="single-label" for="ver-skill">技能</label><select id="ver-skill" data-single-skill data-fk="ver-skill">' + skillOpts + '</select></div>' +
+      '<div class="single-row"><label class="single-label" for="ver-cast">第几次施放 castIndex</label><input id="ver-cast" class="num" type="number" inputmode="numeric" min="0" max="999" step="1" value="' + (sg.castIndex || 0) + '" data-single-cast data-fk="ver-cast"></div>' +
+      '<div class="single-row single-row-top"><span class="single-label">暴击假设</span><div class="single-crit-inline" role="group" aria-label="暴击假设"><button type="button" class="crit-btn' + (!sg.critHit ? ' is-on' : '') + '" data-action="single-crit" data-v="0" data-fk="ver-crit-0" aria-pressed="' + (!sg.critHit) + '">未暴击</button><button type="button" class="crit-btn' + (sg.critHit ? ' is-on' : '') + '" data-action="single-crit" data-v="1" data-fk="ver-crit-1" aria-pressed="' + (!!sg.critHit) + '">暴击</button></div></div>' +
+      '<div class="single-row single-row-top"><span class="single-label">假设状态 <button type="button" class="linkbtn" data-action="single-states-reset" data-fk="ver-states-reset">按场景重置</button></span>' + stateChecks + '</div>' +
+      '<p class="single-hint">改技能 / 暴击 / 状态会同步到诊断台「单发验算」；状态是命中瞬间手动假设 0/1，不是覆盖率。</p></div>' : '';
+    return '<div class="ver-cal-panel" data-cal-mode="' + mode + '">' +
+      '<div class="ver-cal-tabs" role="tablist" aria-label="验算口径"><button type="button" class="ver-cal-tab' + (mode === 'cycle' ? ' is-on' : '') + '" data-action="ver-mode" data-mode="cycle" data-fk="ver-mode-cycle" role="tab" aria-selected="' + (mode === 'cycle') + '">' + icon('clock') + ' 周期口径 · 模拟循环</button><button type="button" class="ver-cal-tab' + (mode === 'single' ? ' is-on' : '') + '" data-action="ver-mode" data-mode="single" data-fk="ver-mode-single" role="tab" aria-selected="' + (mode === 'single') + '">' + icon('zap') + ' 单发口径 · 这一击</button><span class="ver-cal-hint">选口径看数，不混算</span></div>' +
+      controls + '<div data-live="ver-cal-result">' + verCalResult(state) + '</div></div>';
+  }
+  /* ---- 验算台：乘区链展开（当前配置技能）与同池加算边际 ---- */
+  function verChainSkills(state) {
+    var slots = [['basic', '普攻'], ['strong', '强力'], ['special1', '特殊1'], ['special2', '特殊2']], list = [];
+    slots.forEach(function (m) {
+      var id = (state.skills || {})[m[0]]; if (!id) return;
+      var s = M.skillDef(state.cls, id);
+      if (s) list.push({ id: id, slot: m[0], slotLabel: m[1], name: s.name || id, ele: s.ele, pct: s.pct });
+    });
+    return list;
+  }
+  function verChainSkill(state) {
+    var list = verChainSkills(state), want = App.ui && App.ui.verChainSkill;
+    for (var i = 0; i < list.length; i++) if (list[i].id === want) return list[i];
+    var order = ['strong', 'special1', 'basic', 'special2'];
+    for (var j = 0; j < order.length; j++) for (var k = 0; k < list.length; k++) if (list[k].slot === order[j]) return list[k];
+    return { id: '', slot: '', slotLabel: '', name: '未配置', ele: '' };
+  }
+  function verChainResult(state) {
+    var add = Number(App.ui && App.ui.verChainAdd); if (!isFinite(add) || add < 0) add = 10;
+    var sk = verChainSkill(state);
+    if (!sk.id) return '<p class="muted">当前配置没有装备技能，无法展开乘区链。</p>';
+    var ss;
+    try {
+      var cfg = M.buildCfg(state), sg = App.single || {};
+      var o = { states: DL.clone(sg.states || {}), castIndex: sg.castIndex || 0, triggers: DL.clone(sg.triggers || {}) };
+      if (sg.critHit === 0 || sg.critHit === 1) o.critHit = sg.critHit;
+      ss = E.singleShot(cfg, sk.id, o);
+    } catch (e) { return '<p class="muted">乘区链计算失败：' + esc(String((e && e.message) || e)) + '</p>'; }
+    var hz = ss && ss.hz;
+    if (!hz || !hz.parts || !hz.parts.length) return '<p class="muted">该技能在当前配置下不产生直接伤害段（功能技 / 0 倍率），无乘区链可展开。</p>';
+    var additive = ((D.MECHANICS.zones || {}).allDamage || 'additive') === 'additive';
+    var hits = Math.max(0, Number(hz.hits) || 0);
+    var partsHtml = '', curPer = 0, newPer = 0, elemBase = null, elemNew = null;
+    hz.parts.forEach(function (p, pi) {
+      var zones = p.zones || [];
+      var cum0 = zones[0] ? (Number(zones[0].mult) || 1) * (Number(zones[0].value) || 0) : 0;
+      var raw = cum0; for (var zi = 1; zi < zones.length; zi++) raw *= (Number(zones[zi].value) || 0);
+      var eIdx = -1; zones.forEach(function (z, i) { if (z.id === 'element') eIdx = i; });
+      var m1 = eIdx >= 0 ? (Number(zones[eIdx].value) || 1) : 1;
+      var m2 = additive ? m1 + add / 100 : m1;
+      var raw2 = raw / m1 * m2;
+      var v1 = Math.max(1, Math.trunc(raw)), v2 = Math.max(1, Math.trunc(raw2));
+      curPer += v1; newPer += v2;
+      if (elemBase == null && eIdx >= 0) { elemBase = m1; elemNew = m2; }
+      var rows = '', c = cum0;
+      zones.forEach(function (z, zi) {
+        if (zi > 0) c *= Number(z.value) || 0;
+        var isEl = z.id === 'element';
+        rows += '<li class="cz' + (isEl ? ' is-elem' : '') + (z.id === 'base' ? ' is-base' : '') + '" data-zone="' + esc(z.id) + '"><span class="cz-idx">' + (zi + 1) + '</span><span class="cz-name">' + esc(z.name) + '</span><span class="cz-note">' + esc(z.note || '') + '</span><span class="cz-mult">' + (z.id === 'base' ? '基础 ' + DL.fmtNum(z.value, 1) : '× ' + DL.fmtNum(z.mult, 4)) + '</span><span class="cz-cum">累计 <b>' + DL.fmtNum(c, 1) + '</b></span></li>';
+      });
+      partsHtml += '<div class="chain-part" data-part="' + pi + '"><div class="chain-part-head"><b>段落 ' + (pi + 1) + '</b>' + (p.ele ? ui.eleBadge(p.ele) : '') + ' <span>' + DL.fmtNum(p.pct, 2) + '% 倍率</span><span class="chain-part-val">引擎取整后 <b>' + DL.fmtInt(v1) + '</b>（' + DL.fmtWan(v1) + '）</span></div><ol class="chain-zones">' + rows + '</ol></div>';
+    });
+    var curTotalAll = curPer * hits, newTotalAll = newPer * hits;
+    var delta = newTotalAll - curTotalAll, deltaPct = curTotalAll > 0 ? delta / curTotalAll * 100 : 0;
+    var m = elemBase != null ? elemBase : 1, poolPct = Math.max(0, (m - 1) * 100);
+    var poolTxt = elemBase != null ? ('元素 + 全伤加算池当前合计约 <b>+' + DL.fmtNum(poolPct, 1) + '%</b>（由 element 区乘数 ' + DL.fmtNum(m, 4) + ' 反推）') : '该技能没有 element 乘区';
+    var marg = '<div class="chain-marg" data-chain-marg="' + add + '">' +
+      '<p><b>同池加算的边际：</b>给「全伤」加算池 +<b>' + add + '%</b> → 元素 + 全伤区 ' + (elemBase != null ? '× ' + DL.fmtNum(m, 4) + ' → × ' + DL.fmtNum(elemNew, 4) : '—') + '；本发单段（取整前）×' + DL.fmtNum(elemNew / m, 4) + '，引擎取整后总伤 <b>' + DL.fmtWan(curTotalAll) + ' → ' + DL.fmtWan(newTotalAll) + '</b>（Δ ' + (delta >= 0 ? '+' : '') + DL.fmtInt(delta) + '，' + (delta >= 0 ? '+' : '') + DL.fmtNum(deltaPct, 2) + '%）。</p>' +
+      '<p class="chain-dilute">' + icon('info') + ' <b>稀释：</b>' + poolTxt + '。同池边际 = X ÷ m = ' + add + '% ÷ ' + DL.fmtNum(m, 4) + ' = <b>' + DL.fmtNum(add / m, 2) + '%</b>；若它是独立乘区则为 <b>' + DL.fmtNum(add, 1) + '%</b>，稀释因子 <b>1/m = ' + DL.fmtNum(1 / m, 4) + '</b>。池子越大，同样 +' + add + '% 全伤的实际收益越低（加算不叠乘）。</p>' +
+      '<p class="chain-dilute">口径：单发 <code>E.singleShot</code> 的乘区链，不是周期 DPS；取整按引擎逐段 <code>max(1, trunc(raw))</code>，再乘命中次数 ' + hits + '。' + (additive ? '' : '当前 <code>zones.allDamage=' + esc((D.MECHANICS.zones || {}).allDamage) + '</code> 非加算，边际按元素区乘数同比近似，仅供参考。') + '</p></div>';
+    return '<div class="chain-wrap" data-chain-skill="' + esc(sk.id) + '" data-chain-add="' + add + '"><p class="chain-sub">当前技能 <b>' + esc(sk.name) + '</b> <code>' + esc(sk.id) + '</code> · 单发口径（暴击 / 状态取单发验算当前假设）· 命中 ' + hits + ' 次 · 当前值 <b>' + DL.fmtWan(curTotalAll) + '</b>（' + DL.fmtInt(curTotalAll) + '）</p>' + partsHtml + marg + '</div>';
+  }
+  function verChainPanel(state) {
+    var list = verChainSkills(state), sk = verChainSkill(state);
+    var open = !!(App.ui && App.ui.verChainOpen), add = Number(App.ui && App.ui.verChainAdd); if (!isFinite(add) || add < 0) add = 10;
+    var tabs = list.map(function (x) { return '<button type="button" class="chain-tab' + (x.id === sk.id ? ' is-on' : '') + '" data-action="ver-chain-skill" data-id="' + esc(x.id) + '" data-fk="ver-chain-' + esc(x.slot) + '" aria-pressed="' + (x.id === sk.id) + '">' + esc(x.name) + '<em>' + esc(x.slotLabel) + '</em></button>'; }).join('');
+    return '<div class="chain-panel">' +
+      '<div class="chain-tabs" role="group" aria-label="从当前配置选技能">' + (tabs || '<span class="muted">当前配置没有装备技能</span>') + '</div>' +
+      '<button type="button" class="btn btn-soft chain-toggle" data-action="ver-chain-toggle" data-fk="ver-chain-toggle" aria-expanded="' + open + '">' + icon('layers') + ' ' + (open ? '收起乘区链' : '展开当前技能乘区链') + '</button>' +
+      (open ? '<div class="chain-body" data-chain-open="1"><div class="chain-add"><label for="chain-add">同池增量：全伤 <b>+<span data-chain-add-val>' + add + '</span>%</b></label><input id="chain-add" type="range" min="0" max="100" step="5" value="' + add + '" data-chain-add aria-label="给全伤加算池增加的百分点"><span class="chain-add-hint">拖动看同池边际（加算会被已有池子稀释）</span></div><div data-live="ver-chain-result">' + verChainResult(state) + '</div></div>' : '') +
+      '</div>';
+  }
+  function verifyBody(state) {
     var mech = D.MECHANICS || {}, ver = D.VERSION || {}, zones = mech.zones || { order: [] }, caps = mech.caps || {}, rot = mech.rotation || {}, plev = mech.playerLevel || 70;
     var verCards = '<div class="ver-cards">' +
       '<div class="ver-card"><span>游戏版本</span><strong>' + esc(ver.game || '—') + '</strong><em>' + esc(ver.gameDate || '') + '</em></div>' +
@@ -1618,18 +2723,23 @@
       '<div class="ver-card"><span>数据日期</span><strong>' + esc(ver.dataDate || '—') + '</strong><em>基准等级 ' + esc(plev) + '</em></div>' +
       '<div class="ver-card ver-card-wide"><span>真源</span><strong>' + esc(ver.trueSource || '—') + '</strong><em>' + esc(ver.note || '') + '</em></div></div>';
 
+    /* 口径选择（单发 / 周期，实时看数） + 单跳 vs 周期 隔离 */
+    var calHead = '<section class="glass ver-block ver-cal-block"><div class="cmp-sec-head"><h2>' + icon('swap') + ' 单跳 vs 周期：口径选择与隔离</h2><span class="muted">先选口径，再看对应数值；两者不混算</span></div><div data-live="ver-cal-panel">' + verCaliberPanel(state) + '</div>';
+
     /* 单跳 vs 周期 隔离 */
     var iso = '<div class="ver-iso"><div class="iso-col iso-single"><h3>' + icon('spark') + ' 单跳 / 单发口径 <code>E.singleShot</code></h3><ul class="note-list">' +
       '<li>只算「一次命中」的乘区链：基础 → 技能倍率 → 主属性 → 元素+全伤 → 暴击区 → 条件伤 → 类型伤 → 专属 → 对敌 → 减伤。</li>' +
       '<li>不含 GCD、施法锁、蓝耗、冷却、几何门控与击杀；<code>critHit</code> 由调用方指定 0 / 1。</li>' +
+      '<li>不含自动施放循环里产生的增益：<code>addBuff</code> 只在 <code>E.simulate</code> 中发生，单发不跑循环、不施加 buff；要看循环增益去诊断台「单发验算」页底部的清单。</li>' +
       '<li>条件触发（如爆燃）单独返回在 <code>triggers</code> 中，<b>不并入</b>这一发合计；DoT / 光环也不并入。</li>' +
       '<li>用于诊断台「单发验算」页；逐区数值与合计可在该页核对。</li></ul></div>' +
       '<div class="iso-col iso-cycle"><h3>' + icon('activity') + ' 周期口径 <code>E.simulate</code></h3><ul class="note-list">' +
       '<li>在时间轴上按 GCD / 冷却 / 蓝耗 / 施法锁 / 槽序 / 几何门控排布施放与引导跳伤，再按每个事件的乘区累计。</li>' +
       '<li>DPS = 周期总伤 ÷ 模拟时长；每轮伤害（dmgPerCycle）= 一个循环的期望；二者不可互换。</li>' +
       '<li>几何门控未命中的施放记入 <code>noTarget</code>，不耗蓝 / 不进 CD / 不产生事件。</li>' +
-      '<li>增益覆盖 <code>buffUptime</code> 与加权均值 <code>buffAvg</code> 同由本口径产生；<code>vulnUptimeActual</code> 是模拟实测，仅供对照，不改伤害。</li></ul></div></div>' +
+      '<li>增益覆盖 <code>buffUptime</code> 与加权均值 <code>buffAvg</code> 同由本口径产生：前者是 Σ该源生效段时长 ÷ 窗口 = 平均同时生效实例数，可 &gt;1（×N）；后者是 Σ(加成值×生效时长) ÷ 窗口，也可 &gt;1。<code>vulnUptimeActual</code> 是模拟实测，仅供对照，不改伤害。</li></ul></div></div>' +
       '<p class="ver-iso-note">' + icon('alert') + ' <b>口径隔离：</b>单发验算的数值是「一次命中」的理论值，不能与周期总伤 / DPS 相加或直接比较；一个技能的单发期望 × 施放次数 ≠ 周期总伤害（还有暴击随机、覆盖、多段、触发、连击等）。</p>';
+    var calHtml = calHead + iso + '</section>';
 
     /* 十区乘区链 */
     var order = zones.order || [];
@@ -1647,10 +2757,10 @@
 
     /* 1.0.5 新机制 */
     var newMech = '<div class="newmech-grid">' +
-      '<div class="newmech"><h4>' + icon('target') + ' 几何门控（SKILL_GEOM）</h4><p>给定 <code>cfg.sim={dist, enemySize?, playerSize?}</code> 时，按指令级几何决定每次施放命中几个目标：</p><ul><li>索敌型（Targeting 0 / 5）：<code>d ≤ 1.1 × (Range + 敌r + 我r)</code> 才命中 1 个；</li><li>自身型（1）：固定 1 个，带 AoERadius 且 Affinity=Enemies 时结算 AoE；</li><li>默认敌 / 我半径各 0.5 m；<code>SKILL_GEOM</code> 当前 ' + Object.keys(D.SKILL_GEOM || {}).length + ' 条技能几何；</li><li>需要目标但射程 / 半径内无敌人 → 本次尝试失败：记 <code>noTarget</code>，<b>不耗蓝、不进 CD/GCD、不产生事件</b>。</li></ul></div>' +
+      '<div class="newmech"><h4>' + icon('target') + ' 几何门控（SKILL_GEOM）</h4><p>只有当 <code>cfg.sim.dist</code> 是数值（<code>sim.active</code>）时，才按指令级几何决定每次施放是否命中 / 命中几个目标；关闭或旧口径（<code>sim.dist = null</code>）不应用判定、不产生 <code>noTarget</code>。默认敌 / 我半径各 0.5 m（场景可改）：</p><ul><li>索敌型（Targeting 0 / 5）：<code>d ≤ 1.1 × (Range + 敌r)</code> 才命中 1 个，否则 <code>noTarget</code>；</li><li>范围型（2）：<code>d ≤ 1.1 × (Range + 敌r)</code> 才施放（否则 <code>noTarget</code>）；施放后命中数由 <code>1.1 × (AoE + 敌r)</code> 决定（0 则 <code>noTarget</code>）；</li><li>自身型（1）：固定 1 个，带 AoERadius 且 Affinity=Enemies 时结算 AoE；</li><li>目标型（3）/ 区域型（4）：<code>d ≤ 1.1 × (Range|AoE + 敌r + 我r)</code> 才命中，范围随体型缩放；</li><li>线形（9）：<code>d ≤ 1.1 × ((Range + 0.5) + 敌r)</code> 才命中；6 / 8 / 10 等不受距离门控；<code>SKILL_GEOM</code> 当前 ' + Object.keys(D.SKILL_GEOM || {}).length + ' 条技能几何；</li><li>需要目标但超出上限 → 本次尝试失败：记 <code>noTarget</code>，<b>不耗蓝、不进 CD/GCD、不产生事件</b>；诊断台给出「需再近 X m」。</li></ul><p class="newmech-src">真源：<code>engine/engine.js:1337–1373 geomTargets()</code> · <code>D.SKILL_GEOM</code> · <code>truth/mechanics.json</code></p></div>' +
       '<div class="newmech"><h4>' + icon('clock') + ' GCD 与施法锁</h4><p><code>D.MECHANICS.rotation</code>：</p><ul><li>GCD = <code>gcdBase × (1 − CDR)</code> = <b>' + DL.fmtNum(rot.gcdBase != null ? rot.gcdBase : 0.75, 2) + 's</b>；作用域 <code>' + esc(rot.gcdScope || '—') + '</code>（含普攻的四槽全部受 GCD 约束）；</li><li>基础普攻间隔 = <code>' + esc(rot.basicInterval || '1/aps') + '</code>；</li><li>施法锁：<code>IsStandingUponCasting</code> 时写入 StandingTime——普攻取 <code>StandingTime / aps</code>，引导技取引导时长，非普攻取 StandingTime；无几何数据才退回旧占位。</li></ul></div>' +
       '<div class="newmech"><h4>' + icon('layers') + ' 槽序与节奏</h4><p>每个模拟步按指令级槽序检查：</p><ul><li>特殊技能：<b>特殊 2 先于 特殊 1</b>（槽 3 → 2）；一帧最多施放一个，施放后 GCD 自然挡住后续槽；</li><li>随后强击（蓝耗 + GCD 限速，无假冷却），再普攻（独立计时器，不被 GCD / 施法锁阻挡）；</li><li>引导技能按 interval 排入跳伤（events.kind = <code>channelTick</code>，状态轴不画）。</li></ul></div>' +
-      '<div class="newmech"><h4>' + icon('activity') + ' 诊断字段（只由全量 simulate 产生）</h4><ul><li><code>events</code>：basic / strong / special / buff / channelTick，不含 noTarget 与防御技能；</li><li><code>stateTimeline</code>：cast / buff / buffEnd，按时刻记录；</li><li><code>buffUptime</code>：各 buff 来源实际覆盖 ÷ 窗口；<code>buffAvg</code>：按覆盖时长加权的加成均值；</li><li><code>avgMana</code>：时间平均剩余法力占比；<code>vulnUptimeModel</code> / <code>vulnUptimeActual</code>：假设 vs 实测；</li><li>以上字段 <code>lite</code> 模式不采集，控制贪心 / 边际算力。</li></ul></div>' +
+      '<div class="newmech"><h4>' + icon('activity') + ' 诊断字段（只由全量 simulate 产生）</h4><ul><li><code>events</code>：basic / strong / special / buff / channelTick，不含 noTarget 与防御技能；</li><li><code>stateTimeline</code>：cast / buff / buffEnd，按时刻记录；</li><li><code>buffUptime</code>：Σ该源生效段时长 ÷ 窗口 = 平均同时生效实例数，<b>可 &gt;100%</b>（同源重叠施加叠加，×N，不截断）；<code>buffAvg</code>：Σ(加成值×生效时长) ÷ 窗口，平均覆盖加成，同样可 &gt;1；</li><li><code>avgMana</code>：时间平均剩余法力占比；<code>vulnUptimeModel</code> / <code>vulnUptimeActual</code>：假设 vs 实测；</li><li>以上字段 <code>lite</code> 模式不采集，控制贪心 / 边际算力。</li></ul></div>' +
       '</div>';
 
     /* 几何表 */
@@ -1671,34 +2781,118 @@
     if (mech.paragon) extra.push(['巅峰 paragon', '<pre class="json-mini">' + esc(JSON.stringify(mech.paragon, null, 2)) + '</pre>']);
     var extraHtml = '<div class="ver-extra">' + extra.map(function (x) { return '<details class="ver-extra-item"><summary>' + esc(x[0]) + '</summary>' + x[1] + '</details>'; }).join('') + '</div>';
 
+    /* 数据流：真源 → 投影 → 数据层 → 计算层 → 三端 */
+    var chainSteps = [
+      ['真源', 'truth/mechanics.json', '机制标量唯一可编辑定义（caps / 状态 / 等级 / 周期 / 浮动 / 巅峰 / rotation / zones）'],
+      ['投影生成', 'tools/build-mechanics.mjs', '把 truth 投影进 engine/data.js 的 GENERATED:mechanics 块；产物不手改，verify:mechanics --check 守'],
+      ['数据层', 'engine/data.js · D.MECHANICS', 'GENERATED:mechanics → MECHANICS 引用 MV.*；语义字段与 D.SKILL_GEOM / D.PATCHES / D.VERSION 同文件'],
+      ['计算层', 'engine/engine.js', 'E.simulate / E.singleShot 只从 D.MECHANICS / D.SKILL_GEOM 取数，不解析 01 散文'],
+      ['网页端', 'web/ → dist/deskrawl-lab.html', '经 engine 拿数；本页只读 D.* 与 App.res（当前引擎结果）'],
+      ['桌面端', 'desktop/ → bridge.mjs', '同一份 engine 随包打进；只经 bridge 调 engine，不实现算法'],
+      ['AI skill', 'dist/skill/', 'build-skill 打包 engine + truth + knowledge；包内自洽，不依赖仓库 cwd'],
+      ['验收', 'flow verify / flow visual', 'verify:mechanics --check · verify:desktop-assets · verify:skill-package · check-docs']
+    ];
+    var chainHtml = '<ol class="ver-chain">' + chainSteps.map(function (s) {
+      return '<li><span class="chain-layer">' + esc(s[0]) + '</span><div class="chain-body"><code class="chain-file">' + esc(s[1]) + '</code><p>' + esc(s[2]) + '</p></div></li>';
+    }).join('') + '</ol>';
+
+    /* 当前版本关键改动（D.PATCHES 首条，直接展示） */
+    var p0 = (D.PATCHES || [])[0] || {};
+    var keyChanges = '<div class="ver-keychanges"><h3>' + icon('spark') + ' 当前版本 ' + esc(p0.v || '') + ' 的关键改动 <span class="muted">' + esc(p0.d || '') + '</span></h3><ul class="note-list">' + ((p0.items || []).length ? p0.items.map(function (it) { return '<li>' + esc(it) + '</li>'; }).join('') : '<li>D.PATCHES 首条没有 items。</li>') + '</ul><p class="card-note">' + icon('info') + ' 直接读自 <code>D.PATCHES[0]</code>；下方「数据更新日志」保留完整历史。</p></div>';
+
+    /* 直接提问：只答页面数据与真源可核实的内容 */
+    var askHtml = '<section class="ver-ask"><h3>' + icon('search') + ' 直接提问</h3><p class="card-note">回答只引用本页内嵌数据（D.MECHANICS / D.SKILL_GEOM / D.PATCHES / D.VERSION）与当前引擎结果（App.res），每条都附真源出处；不猜测、不编造。</p>' +
+      '<div class="ask-presets">' + VER_QA_PRESETS.map(function (q) { return '<button type="button" class="ask-chip" data-action="ver-ask" data-q="' + esc(q) + '">' + esc(q) + '</button>'; }).join('') + '</div>' +
+      '<div class="ask-form"><input type="text" class="ask-input" data-ask-input="1" placeholder="例如：为什么有施放没命中？ / buffUptime 为什么超过 100%？" aria-label="向验算台提问" autocomplete="off"><button type="button" class="btn btn-primary btn-sm" data-action="ver-ask-submit" data-fk="ver-ask-submit">' + icon('search') + ' 提问</button></div>' +
+      '<div data-live="ver-ask-answer" aria-live="polite">' + verAskAnswer(state, App.ui && App.ui.verAsk || '') + '</div></section>';
+    var askChainHtml = '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('swap') + ' 直接提问 ↔ 乘区链展开 <span class="muted">两个入口并排</span></h2><span class="muted">回答附证据等级 / 复算追踪 / 确认步骤；乘区链从当前配置选技能</span></div><div class="ver-pair"><div class="ver-pair-col ver-ask-col">' + askHtml + '</div><div class="ver-pair-col ver-chain-col"><h3>' + icon('layers') + ' 乘区链展开 <span class="muted">当前配置技能 · 逐区数值 · 同池稀释</span></h3><p class="card-note">对当前配置里已装备的技能展开单发乘区链：从基础到减伤逐区给出乘数与累计；再加一个可调的同池全伤增量，实时看加算边际（池子越大越稀释）。</p><div data-live="ver-chain-panel">' + verChainPanel(state) + '</div></div></div></section>';
+
     /* 更新日志 */
     var patches = D.PATCHES || [];
     var patchHtml = '<div class="ver-patches">' + patches.map(function (p, pi) {
-      return '<details class="ver-patch"' + (pi === 0 ? ' open' : '') + '><summary><b>' + esc(p.v || '') + '</b> <span class="muted">' + esc(p.d || '') + '</span></summary><ul class="note-list">' + (p.items || []).map(function (it) { return '<li>' + esc(it) + '</li>'; }).join('') + '</ul></details>';
+      return '<details class="ver-patch"><summary><b>' + esc(p.v || '') + '</b> <span class="muted">' + esc(p.d || '') + '</span></summary><ul class="note-list">' + (p.items || []).map(function (it) { return '<li>' + esc(it) + '</li>'; }).join('') + '</ul></details>';
     }).join('') + '</div>';
 
     return '<div class="ver-wrap">' +
-      '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('info') + ' 版本与真源</h2><span class="muted">只读自 D.VERSION</span></div>' + verCards + '</section>' +
-      '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('swap') + ' 单跳 vs 周期：口径隔离</h2><span class="muted">两种口径不混算</span></div>' + iso + '</section>' +
+      '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('info') + ' 版本与真源</h2><span class="muted">只读自 D.VERSION</span></div>' + verCards + keyChanges + '</section>' +
+      calHtml +
+      askChainHtml +
       '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('zap') + ' 十区乘区链 <span class="muted">zones.order ' + order.length + ' 项 · 按此顺序连乘</span></h2><span class="muted">只读自 D.MECHANICS.zones</span></div>' + zoneHtml + '<p class="card-note">' + icon('info') + ' 单发验算页的每一段即按此顺序展开，并逐行给出「本乘区 × 上一行累计 = 本行累计」；<code>crit</code> 区在暴击假设下为 0 / 1 二值。条件伤内部加算后再整体相乘（additive-then-multiply）；类型伤独立；对敌乘区相乘。护甲 / 魔抗的常数式见上表。</p></section>' +
       '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('shield') + ' 关键上限 <span class="muted">caps</span></h2><span class="muted">只读自 D.MECHANICS.caps</span></div>' + capHtml + '</section>' +
       '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('spark') + ' 本版新机制 <span class="muted">1.0.5 几何 / GCD / 施法锁 / 槽序 / 诊断字段</span></h2><span class="muted">几何读自 D.SKILL_GEOM · 节奏读自 rotation</span></div>' + newMech + geomHtml + '</section>' +
       '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('layers') + ' 其他机制读数 <span class="muted">D.MECHANICS 其余字段</span></h2><span class="muted">原样展示，便于对照</span></div>' + extraHtml + '</section>' +
+      '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('swap') + ' 数据流 <span class="muted">真源 → 投影 → 数据层 → 计算层 → 三端</span></h2><span class="muted">一条数据链，不双写</span></div>' + chainHtml + '</section>' +
       '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('list') + ' 数据更新日志 <span class="muted">D.PATCHES ' + patches.length + ' 条</span></h2><span class="muted">游戏版本变更记录</span></div>' + patchHtml + '</section>' +
-      '<p class="ver-foot">' + icon('info') + ' 本页只读数据层与常量，不发起计算、不修改任何方案；所有数字来自 <code>engine/data.js</code> 的 <code>D.MECHANICS</code> / <code>D.SKILL_GEOM</code> / <code>D.VERSION</code> / <code>D.PATCHES</code>。若与 01 机制全解不一致，以 truth 与门禁输出为准。</p>' +
+      '<p class="ver-foot">' + icon('info') + ' 本页只读数据层常量与当前引擎结果（<code>App.res</code>），不发起计算、不修改任何方案；直接提问只引用 <code>D.MECHANICS</code> / <code>D.SKILL_GEOM</code> / <code>D.VERSION</code> / <code>D.PATCHES</code> 与 <code>App.res</code>，并逐条给出真源出处。若与 01 机制全解不一致，以 truth 与门禁输出为准。</p>' +
       '</div>';
   }
   var viewVerify = (views.verify = {
     id: 'verify', label: '验算台', short: '验算台', icon: 'book', kicker: 'REFERENCE & AUDIT',
-    render: function () {
+    render: function (state) {
       return '<div class="view view-verify" data-view="verify">' +
-        pageHead('REFERENCE & AUDIT · 验算台', '验算台', '机制与公式口径：十区乘区链、上限、1.0.5 新机制（几何门控 / GCD 0.75 / 施法锁 / 槽序 / 诊断字段），并明确标注单跳与周期两种口径的隔离。', '<button type="button" class="btn btn-ghost" data-action="goto" data-href="#/diagnose/single" data-fk="ver-go-single">' + icon('spark') + ' 去单发验算核对 →</button>') +
-        '<div data-live="ver-body">' + verifyBody() + '</div></div>';
+        pageHead('REFERENCE & AUDIT · 验算台', '验算台', '机制与公式口径：当前版本关键改动、十区乘区链、上限、1.0.5 新机制（几何门控 / GCD 0.75 / 施法锁 / 槽序 / 诊断字段）、单跳 vs 周期的口径选择与隔离、直接提问（附证据等级 / 复算追踪 / 游戏内确认步骤）与乘区链展开（当前技能逐区数值 + 同池加算边际）、数据流。', '<button type="button" class="btn btn-ghost" data-action="goto" data-href="#/diagnose/single" data-fk="ver-go-single">' + icon('spark') + ' 去单发验算核对 →</button>') +
+        '<div data-live="ver-body">' + verifyBody(state || App.state) + '</div></div>';
     },
     mounted: function () { },
-    patch: function () { /* 静态页，不需要重算 */ }
+    patch: function (root, state) {
+      var st = state || App.state;
+      var box = root && root.querySelector('[data-live="ver-ask-answer"]');
+      if (box) box.innerHTML = verAskAnswer(state || App.state, App.ui && App.ui.verAsk || '');
+      var cal = root && root.querySelector('[data-live="ver-cal-panel"]'); if (cal) cal.innerHTML = verCaliberPanel(st);
+      var ch = root && root.querySelector('[data-live="ver-chain-panel"]'); if (ch) ch.innerHTML = verChainPanel(st);
+    },
+    actions: {
+      'ver-ask': function (el, state) {
+        App.ui = App.ui || {};
+        App.ui.verAsk = el.getAttribute('data-q') || '';
+        var view = document.querySelector('[data-view="verify"]');
+        if (!view) return true;
+        var box = view.querySelector('[data-live="ver-ask-answer"]'), inp = view.querySelector('[data-ask-input]');
+        if (inp) inp.value = App.ui.verAsk;
+        if (box) box.innerHTML = verAskAnswer(state || App.state, App.ui.verAsk);
+        return true;
+      },
+      'ver-ask-submit': function (el, state) {
+        var view = document.querySelector('[data-view="verify"]');
+        if (!view) return true;
+        var inp = view.querySelector('[data-ask-input]'), box = view.querySelector('[data-live="ver-ask-answer"]');
+        var q = inp ? String(inp.value || '').trim() : '';
+        if (!q) { DL.toast('先输入一个问题，或点上方预设问题', 'warn'); if (inp) inp.focus(); return true; }
+        App.ui = App.ui || {};
+        App.ui.verAsk = q;
+        if (box) box.innerHTML = verAskAnswer(state || App.state, q);
+        return true;
+      },
+      'ver-mode': function (el, state) {
+        App.ui = App.ui || {};
+        App.ui.verMode = el.getAttribute('data-mode') === 'single' ? 'single' : 'cycle';
+        var view = document.querySelector('[data-view="verify"]'), box = view && view.querySelector('[data-live="ver-cal-panel"]');
+        if (box) box.innerHTML = verCaliberPanel(state || App.state);
+        var b = view && view.querySelector('[data-fk="ver-mode-' + App.ui.verMode + '"]'); if (b && b.focus) b.focus();
+        return true;
+      },
+      'ver-chain-toggle': function (el, state) {
+        App.ui = App.ui || {};
+        App.ui.verChainOpen = !App.ui.verChainOpen;
+        var view = document.querySelector('[data-view="verify"]'), box = view && view.querySelector('[data-live="ver-chain-panel"]');
+        if (box) box.innerHTML = verChainPanel(state || App.state);
+        var b = view && view.querySelector('[data-fk="ver-chain-toggle"]'); if (b && b.focus) b.focus();
+        return true;
+      },
+      'ver-chain-skill': function (el, state) {
+        App.ui = App.ui || {};
+        App.ui.verChainSkill = el.getAttribute('data-id') || '';
+        var view = document.querySelector('[data-view="verify"]'), box = view && view.querySelector('[data-live="ver-chain-panel"]');
+        if (box) box.innerHTML = verChainPanel(state || App.state);
+        return true;
+      }
+    }
   });
 
+  views.verifyCalPanel = verCaliberPanel;
+  views.verifyCalResult = verCalResult;
+  views.verifyChainPanel = verChainPanel;
+  views.verifyChainResult = verChainResult;
   views.tabs = ['plan', 'diagnose', 'compare', 'allocate', 'optimize', 'verify'];
   views.order = views.tabs;
 })();

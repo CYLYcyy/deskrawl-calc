@@ -52,10 +52,22 @@
 - 02 r4：AI 执行版 §3 + 故事 1 新增「一键生成整套装备 / 双算防护」验收；人读版故事 1 同步补一条；维护台账追加。
 - 验收：`.audit/team/probe-gearreset-ui.mjs` 11/11 PASS（确认→取消不改状态、确认后 12 件/裸面板/DPS 474,896 = `Engine.simulate`、重生成不重复确认、清空→裸面板、恢复预设 A 回到 39,867,142、空白模板不弹确认）；`smoke-build.mjs` 13/13 PASS；`flow verify` 25/25；`flow visual` 254 通过 / 0 失败。
 
+### 0.7 故事 2–7 清单补齐 + 逐故事验收（r5 三线并行）
+
+- 诊断/验算（`.audit/team/REPORT-web-diag.md`）：场景条 `distGate` 旧口径开关、`enemySize`/`playerSize` 假设标签（默认 0.5；引擎 `sim` 已有，真源未读出）、周期脚注与旧口径提示、`manaTimeline` 法力曲线、四类瓶颈卡（射程/法力/强击节奏/增益覆盖）+ 提升票对照复跑 + 锁快照跨场景 Δ—、`buffUptime>1` 写「平均同时生效 ×N」、重跑忙态与旧结果降透明、零施放空态、验算台直接提问（预设/自定义/未匹配 + 证据等级 + trace）/ 单跳↔周期切换 / 怎么在游戏里确认 / 轴归因、390px 与非法输入错误态。探针 `probe-web-diag.mjs` 34/0。
+- 取舍/配点/最优（`.audit/team/REPORT-web-decide.md`）：新 `web/src/decide.js`（共享约束清单 + 持久化、可行性检查、场景快照/差异/对齐、周期边际、贪心预算）与 `views` compare/allocate/optimize 三段、`combo.js` 六块结果/逐件贡献前 10/复现/对比/场景快照/应用回写场景、`app.js` 钩子、`styles.css`；9 类候选、铆定→约束清单、四段结论、同场景徽标、门控归因、周期边际全量 `simulate`、本场景被门控、结构节点、贪心预算、约束拦截与拖拽。探针 `probe-web-decide.mjs` 38/0。
+- 桌面端故事 7 验收（`.audit/team/REPORT-desk-acceptance.md`）：真内存 cfg 夹具 β/α 导入、真存档导入、真宿主 no-process / wrong-arch（新增 32 位检测）/ fingerprint / not-loaded、非法存档、mock access-denied/校验失败/重算失败/节流/取消/二次成功、旧撤销点作废、自动保存/回滚。`native-bridge.js`：非槽 `skills` 保留当前技能栏与 `s_storm:36`、装备 13→「12 件主装备 + 1 仆从」、符文数量行、失败「哪一步」、`invalidateOldSolutions`；`MemoryReader.cs` 新增 `Is32BitGameProcess`。探针 `probe-desk-acceptance.mjs`：14 场景 / 103 断言全过（真 DeskrawlLab.exe + WebView2 159.0.4402.78）。
+- 字号门禁收口：三线新增 CSS 的 10/11.5/12/12.5/19px 与默认 `h3` 1.17em（16.38px）全部归到五档 11/13/14/26/27；`check-web` 91/0。
+- 根因兜底：`web/src/model.js` `stateFromCfg` 对数组 `cfg.skills`（`skillsSeen`）不再当槽对象写入。
+- 全量验证见 §0.5 同类命令。复跑探针前先 `node tools/build-standalone.mjs` 再 `desktop\build.cmd`，保证 dist 与 `bin\...\web` 同哈希（本轮已重建并重跑 `probe-desk-acceptance`）。
+
 ## 1. 关键未决（P0）
 
 - **技能轴：次数全等、时序未逐位吻合**（实测 119 强击 / 25 普攻@30.9s / 7 光环 / 0 新星；引擎 119/25/7/0 全等）。机制层解释对（GCD 0.75、castLock 0.5、普攻 0.883、强击 0.5s 连发饿死普攻）；剩余差异：首普攻 19.95 vs 30.86、前段蓝量早吃紧、70–77 s 长空档 → 回蓝参数（护肩触发链的 10%/0.2 s ICD 期望预算、击杀计数时机）待校准；不得引用为「逐位复现」。详见台账 §9.2(h) ⑤ 与 `.audit/team/REPORT-axis2.md`。
-- **真游戏运行中内存成功路径未实测**：`--fixture=save` / `--fixture-file` 覆盖成功链，`--fixture=memory` 在无游戏时正确返回 `no-process`；真运行中进程读取仍需实机跑一次。
+- **真游戏运行中内存成功路径未实测**：`--fixture=save` / `--fixture-file` 覆盖成功链，`--fixture=memory` 在无游戏时正确返回 `no-process`；真运行中进程读取仍需实机跑一次。本轮从主会话直启 Release exe `--fixture=memory` 仍 `no-process`（子进程 Toolhelp 只枚举 34–38 个、OpenProcess 对游戏拒绝访问；`.audit/team/probe-lead-real.json` 留证），CUA 启动未获授权（`APP_ACCESS_TIMED_OUT`，不再重试）→ 成功链由真内存 cfg 夹具（`.audit/wv/fixture-wrap.json`）+ mock + 静态只读审计覆盖。
+- **内存导入写回范围有限**：面板 `gear` / `skills` / `skillLevels` 写回，场景保留；`talents` / `legendaries` / `gems` / `gearBuild` / `runeSlots` / `minionId` 仍被清空/归零，12 件装备、仓库、属性池未进 state。完整修复需 `engine/bridge.mjs`（cfgFromMemory 返回 `skillsSeen` 数组而非槽对象；补读天赋/宝石/仓库）或 `web/src/model.js` 扩展。本轮对非槽 `skills` 做「保留当前技能栏」兜底。
+- **乘区归属**：取舍台未做逐乘区拆分表（需引擎暴露中间量），现以差异 chips + 逐技能构成差 + 门控归因 + 四段结论呈现。
+- **场景字段**：`distGate` 为新增场景字段，旧导出无该字段默认 true；`enemySize`/`playerSize` 为假设（真源未读出）默认 0.5。
 - **桌面端环境**：未装 WebView2 Runtime 的机器未实测（本机 159.0.4402.78）；首次 `dotnet restore` 需 NuGet；`OpenFileDialog` 未自动点选（其后链路由 `--fixture=save` 覆盖）。
 - 旧 `Views/*` 保留编译（被 `build-skill` 等工具与旧自检引用），不再被主窗口展示。
 - 机制未决：SizeRadius（Re/Rp）未测；视频2 距离 d（新星 0 次 vs 烈焰雷电 25 次 → 窗口 d∈(1.1(4.5+Re), 1.1(8+Re)] m）；视频2 静电来源；视频2 82–130M 段合计来源；灼烧跳字残差 r 0.83–1.21。
@@ -63,10 +75,11 @@
 
 ## 2. 下一步
 
-1. 用实测法力曲线继续校准击杀回蓝链（护肩触发频率 / 击杀计数时机 / 护腿 HoT 覆盖；`.audit/team/REPORT-axis2.md` §6）。
-2. 补测清单见台账 §7（SizeRadius、距离 d、静电来源、82–130M 段合计、灼烧残差等）。
-3. 实机跑一次桌面端「读取游戏构筑」全链（运行中游戏 → 成功导入 → DPS 新基线），并把结果写进台账。
-4. 补故事 7 原生药丸界面配图；补 `图/` 目录旧 `桌面-*` 图的归档说明（或移入 `图/历史/`）。
+1. 实机跑一次桌面端「读取游戏构筑」真实内存成功链（运行中游戏 → 成功导入 → DPS 新基线），并把结果写进台账（本轮受环境限制未测）。
+2. 补 `engine/bridge.mjs` / `model.js`：`cfgFromMemory` 的技能栏/天赋/宝石/符文/仓库字段与 state 对齐，让内存导入完整写回（当前只写回面板 gear/skills/skillLevels）。
+3. 用实测法力曲线继续校准击杀回蓝链（护肩触发频率 / 击杀计数时机 / 护腿 HoT 覆盖；`.audit/team/REPORT-axis2.md` §6）。
+4. 补测清单见台账 §7（SizeRadius、距离 d、静电来源、82–130M 段合计、灼烧残差等）。
+5. 补故事 7 原生药丸界面配图；补 `图/` 目录旧 `桌面-*` 图的归档说明（或移入 `图/历史/`）；可选：取舍台逐乘区拆分表（需引擎暴露中间量）。
 
 ## 3. 验证基线
 

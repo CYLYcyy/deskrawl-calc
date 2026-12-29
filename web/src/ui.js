@@ -207,10 +207,12 @@
     function rangeField(f) {
       var v = M.getScenarioValue(state, f.path);
       var id = 'scn-' + f.path;
-      return '<div class="scn-field">' +
-        '<div class="scn-label"><label for="' + id + '">' + esc(f.label) + '</label><span class="scn-val" data-scn-val="' + f.path + '">' + esc(v) + (f.unit ? ' ' + esc(f.unit) : '') + '</span></div>' +
-        '<div class="scn-ctl"><input type="range" id="' + id + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + esc(v) + '" data-scn="' + f.path + '" data-mirror="' + id + '-m" data-fk="' + id + '" aria-label="' + esc(f.label) + '滑块">' +
-        '<input class="num scn-num" type="number" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + esc(v) + '" data-scn="' + f.path + '" data-mirror="' + id + '-m" data-fk="' + id + '-m" aria-label="' + esc(f.label) + '">' +
+      var off = f.path === 'dist' && s.distGate === false;
+      var dis = off ? ' disabled' : '';
+      return '<div class="scn-field' + (off ? ' is-off' : '') + '"' + (off ? ' data-dist-off="1"' : '') + '>' +
+        '<div class="scn-label"><label for="' + id + '">' + esc(f.label) + '</label>' + (off ? '<span class="mini-tag">旧口径 · 未启用</span>' : '') + '<span class="scn-val" data-scn-val="' + f.path + '">' + esc(v) + (f.unit ? ' ' + esc(f.unit) : '') + '</span></div>' +
+        '<div class="scn-ctl"><input type="range" id="' + id + '" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + esc(v) + '" data-scn="' + f.path + '" data-mirror="' + id + '-m" data-fk="' + id + '" aria-label="' + esc(f.label) + '滑块"' + dis + '>' +
+        '<input class="num scn-num" type="number" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + esc(v) + '" data-scn="' + f.path + '" data-mirror="' + id + '-m" data-fk="' + id + '-m" aria-label="' + esc(f.label) + '"' + dis + '>' +
         (f.unit ? '<span class="scn-unit">' + esc(f.unit) + '</span>' : '') + '</div>' +
         '<p class="scn-hint">' + esc(f.hint || '') + '</p></div>';
     }
@@ -218,7 +220,7 @@
       var v = M.getScenarioValue(state, f.path);
       var id = 'scn-' + f.path;
       return '<div class="scn-field">' +
-        '<div class="scn-label"><label for="' + id + '">' + esc(f.label) + '</label></div>' +
+        '<div class="scn-label"><label for="' + id + '">' + esc(f.label) + '</label>' + ((f.path === 'enemySize' || f.path === 'playerSize') ? '<span class="mini-tag" title="体型半径：单位 m，用于 1.0.5 几何命中判定；属于待实测假设，不是真源读数">假设（真源未读出）</span>' : '') + '</div>' +
         '<div class="scn-ctl"><input class="num scn-num scn-num-wide" id="' + id + '" type="number" inputmode="decimal" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + esc(v) + '" data-scn="' + f.path + '" data-fk="' + id + '">' +
         (f.unit ? '<span class="scn-unit">' + esc(f.unit) + '</span>' : '') + '</div>' +
         '<p class="scn-hint">' + esc(f.hint || '') + '</p></div>';
@@ -241,11 +243,16 @@
         '</select></div><p class="scn-hint">' + esc(F.takenMode.hint) + '</p></div>' +
       '</div>' +
       '<div class="scn-toggle-row">' +
+        '<label class="switch"><input type="checkbox" data-scn="distGate" data-fk="scn-distGate"' + (s.distGate !== false ? ' checked' : '') + '><span class="switch-ui" aria-hidden="true"></span><span>距离与范围门控（几何）</span></label>' +
+        '<span class="scn-toggle-hint">开：按 1.0.5 几何判定命中，超射程记 noTarget；关：<b>旧口径 · 不含距离与范围门控</b>，锁定当前距离输入。</span>' +
+      '</div>' +
+      '<div class="scn-toggle-row">' +
         '<label class="switch"><input type="checkbox" data-scn="enemyElite" data-fk="scn-enemyElite"' + (s.enemyElite ? ' checked' : '') + '><span class="switch-ui" aria-hidden="true"></span><span>精英 / Boss</span></label>' +
         '<span class="scn-toggle-hint">影响「对精英」条件伤与传奇精英条件；不改变播放器等级。</span>' +
       '</div>' +
       '<details class="scn-adv"><summary>' + icon('chevron') + ' 更多场景参数（护甲 / 魔抗 / 暴伤减免 / 健康·受伤·减速·定身覆盖率）</summary>' +
         '<div class="scn-grid-3">' + [F.enemyArmor, F.enemyMr, F.critDR].map(numField).join('') + '</div>' +
+        '<div class="scn-grid-2">' + [F.enemySize, F.playerSize].map(numField).join('') + '</div>' +
         '<div class="scn-grid-2">' + [F.healthyUptime, F.injuredUptime, F.slowedUptime, F.immobilizedUptime].map(rangeField).join('') + '</div>' +
       '</details>' +
       '</div>';
@@ -275,6 +282,7 @@
     });
     var castSub = '强力 ' + strongCasts + ' · 普攻 ' + basicCasts + ' · 特殊 ' + specialCasts;
     var noT = Object.keys(r.noTarget || {}).reduce(function (n, k) { return n + (r.noTarget[k] || 0); }, 0);
+    var geomOn = !!(DL.App && DL.App.res && DL.App.res.cfg && DL.App.res.cfg.sim && DL.App.res.cfg.sim.active);
     var killTxt = r.killTime != null ? DL.fmtSec(r.killTime) : '未击杀';
     return '<div class="metrics-grid">' +
       ui.metric('周期总伤', DL.fmtWan(r.total), '<span title="精确值 ' + DL.fmtInt(r.total) + '">' + DL.fmtInt(r.total) + '</span>', { title: '整个模拟时长的期望总伤害' }) +
@@ -283,7 +291,7 @@
       ui.metric('施放次数', DL.fmtInt(totalCasts) + ' 次', castSub, { title: '模拟窗口内全部技能施放次数（含未命中）' }) +
       ui.metric('击杀时间', killTxt, r.kills ? ('击杀 ' + r.kills + ' 个') : (r.killTime == null ? '敌人 HP 未被击穿' : '击杀 1 个') , { title: '敌人 HP 被击穿所需时间；极高 HP 为木桩' }) +
       ui.metric('平均剩余法力', DL.fmtPct((r.avgMana || 0) * 100, 1), '蓝耗 ' + DL.fmtInt(r.manaSpent) + ' / 回蓝 ' + DL.fmtInt(r.manaGained), { title: '时间平均剩余法力占比；蓝耗与回蓝按模拟累计' }) +
-      '<div class="metric' + (noT ? ' metric-warn' : '') + '" title="几何门控导致未命中的施放次数（noTarget）"><span class="metric-label">未命中施放</span><strong class="metric-value">' + (noT ? DL.fmtInt(noT) + ' 次' : '0 次') + '</strong><span class="metric-sub">' + (noT ? Object.keys(r.noTarget).map(function (id) { return M.skillName(DL.App.state.cls, id) + ' ' + r.noTarget[id]; }).join(' · ') : '全部命中（当前距离与几何）') + '</span></div>' +
+      '<div class="metric' + (noT ? ' metric-warn' : '') + '" title="几何门控导致未命中的施放次数（noTarget）"><span class="metric-label">未命中施放</span><strong class="metric-value">' + (noT ? DL.fmtInt(noT) + ' 次' : (geomOn ? '0 次' : '未启用')) + '</strong><span class="metric-sub">' + (noT ? Object.keys(r.noTarget).map(function (id) { return M.skillName(DL.App.state.cls, id) + ' ' + r.noTarget[id]; }).join(' · ') : (geomOn ? '全部命中（当前距离与几何）' : '旧口径 · 不含距离与范围门控')) + '</span></div>' +
       '</div>';
   };
 
@@ -291,7 +299,9 @@
   ui.simSummary = function (r, cfg) {
     if (!r || !cfg) return '';
     var g = (r.sim && r.sim.geom) || r.sim || {};
-    return '<div class="sim-line"><span>' + icon('target') + ' 场景：' + DL.fmtDist(cfg.sim.dist) + ' · ' + cfg.enemy.count + ' 敌 · ' + (cfg.enemy.elite ? '精英' : '普通') + ' · HP ' + M.fmtHp(cfg.enemy.hp) + ' · 时长 ' + cfg.duration + 's · 易伤 ' + Math.round(cfg.vulnUptime * 100) + '%</span></div>';
+    var distTxt = (cfg.sim.dist == null) ? '旧口径 · 不含距离与范围门控' : DL.fmtDist(cfg.sim.dist);
+    var sz = cfg.sim || {};
+    return '<div class="sim-line"><span>' + icon('target') + ' 场景：' + distTxt + ' · ' + cfg.enemy.count + ' 敌 · ' + (cfg.enemy.elite ? '精英' : '普通') + ' · HP ' + M.fmtHp(cfg.enemy.hp) + ' · 时长 ' + cfg.duration + 's · 易伤 ' + Math.round((cfg.vulnUptime || 0) * 100) + '%' + (cfg.sim.dist == null ? '' : ' · 敌 r ' + DL.fmtNum(Number(sz.enemySize) || 0.5, 2) + 'm / 我 r ' + DL.fmtNum(Number(sz.playerSize) || 0.5, 2) + 'm（体型为假设）') + '</span></div>';
   };
 
   /* 顶部/页内锚点 chips */
