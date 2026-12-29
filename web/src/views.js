@@ -201,7 +201,8 @@
       '<div class="build-gen-copy"><h3>' + icon('shield') + ' 整套装备生成</h3>' +
       '<p>' + (gb
         ? '12 件装备已就绪。点左侧槽位逐件调整词条、稀有度、装等与传奇身份；重新生成会按口径刷新 12 件，并尽量保留适配的已选传奇。'
-        : '一键生成 12 个部位：武器 / 头盔 / 肩甲 / 胸甲 / 手套 / 腰带 / 护腿 / 靴子 / 项链 / 戒指 ① ② / 披风。词条池、数值与合法性全部来自引擎 AffixMath；披风不带词缀。') +
+        : '一键生成 12 个部位：武器 / 头盔 / 肩甲 / 胸甲 / 手套 / 腰带 / 护腿 / 靴子 / 项链 / 戒指 ① ② / 披风。词条池、数值与合法性全部来自引擎 AffixMath；披风不带词缀。' +
+          (!M.panelIsBare || M.panelIsBare(state.gear) ? '' : '<br><b class="warn-text">当前面板是含装备的总面板（如配置 A 实读值）：点生成会先弹确认，把面板重置为裸面板（基础值）再叠加 12 件词条，避免装备属性双算。想保留总面板请点「取消」，用「配置 A · 70 级燃爆法师（视频2）」可随时恢复。</b>')) +
       '</p></div>' +
       '<div class="build-gen-ctl">' +
         '<label class="build-field"><span>元素口径</span><select data-build-gen="element" data-fk="build-gen-element">' + elOpts + '</select></label>' +

@@ -507,22 +507,57 @@
     'build-generate': function () {
       var gen = views.plan.buildGen ? views.plan.buildGen(App.state) : null;
       if (!gen || !M.generateGearBuild) { DL.toast('装备生成模块未加载', 'bad'); return true; }
-      var gb = M.generateGearBuild(App.state, gen);
-      if (!gb || !gb.slots) { DL.toast('生成失败：当前职业或装备数据不完整', 'bad'); return true; }
-      if (!App.ui) App.ui = {};
-      App.ui.buildGen = { element: gen.element, primaryType: gen.primaryType, ilvl: gen.ilvl, rarity: gen.rarity, roll: gen.roll };
-      if (!App.ui.buildKey || !gb.slots.some(function (it) { return it.key === App.ui.buildKey; })) App.ui.buildKey = gb.slots[0].key;
-      App.touch();
-      refreshBuild();
-      DL.toast('已生成 12 件装备（装等 ' + gen.ilvl + '）', 'ok');
-      DL.announce('已生成整套 12 件装备');
+      var doGenerate = function () {
+        var gb = M.generateGearBuild(App.state, gen);
+        if (!gb || !gb.slots) { DL.toast('生成失败：当前职业或装备数据不完整', 'bad'); return; }
+        if (!App.ui) App.ui = {};
+        App.ui.buildGen = { element: gen.element, primaryType: gen.primaryType, ilvl: gen.ilvl, rarity: gen.rarity, roll: gen.roll };
+        if (!App.ui.buildKey || !gb.slots.some(function (it) { return it.key === App.ui.buildKey; })) App.ui.buildKey = gb.slots[0].key;
+        App.touch();
+        refreshBuild();
+        DL.toast('已生成 12 件装备（装等 ' + gen.ilvl + '）', 'ok');
+        DL.announce('已生成整套 12 件装备');
+      };
+      /* 面板是「含装备的总面板」（如配置 A 是视频 2 实机读数）时，12 件装备词条会叠加在这个面板上
+         → 装备属性被算两遍。生成前先让用户确认：面板重置为裸面板（基础值），再由词条重新累加。 */
+      if (!App.state.gearBuild && M.panelIsBare && !M.panelIsBare(App.state.gear)) {
+        var before = (App.res && App.res.r && isFinite(App.res.r.dps)) ? App.res.r.dps : 0;
+        var preview = '';
+        try {
+          if (window.Engine && window.Engine.simulate) {
+            var probe = JSON.parse(JSON.stringify(App.state));
+            probe.gear = M.bareGear();
+            probe.gearBuild = null;
+            var gbProbe = M.generateGearBuild(probe, gen);
+            if (gbProbe && gbProbe.slots) {
+              var after = Math.round(window.Engine.simulate(M.buildCfg(probe)).dps || 0);
+              preview = '<p class="build-reset-preview">按当前生成参数预览：DPS <b>' + DL.fmtWan(before) + '</b> → <b>' + DL.fmtWan(after) + '</b>（裸面板 + 新生成的 12 件装备）。这只是起点，之后可逐件改词条、宝石、符文、仆从和天赋把强度拉回来。</p>';
+            }
+          }
+        } catch (e) { preview = ''; }
+        DL.confirm({
+          title: '当前面板含装备，生成前先重置为裸面板',
+          html: true,
+          body: '<p>当前面板是<b>已含装备的总面板</b>（例如配置 A 是视频 2 实机读到的 70 级面板）。新生成的 12 件装备词条会在这个面板上再加算——直接生成会把装备属性<b>重复计算</b>，DPS 虚高。</p>' +
+            '<p>继续后会先把面板重置为<b>裸面板（基础值）</b>：主属性 0、暴击 5%、暴伤 150%、全伤 0、元素 / 类型 / 条件伤 0、武器白字走 DPS÷速度兜底、法力上限 0、回蓝 0；再由 12 件装备词条重新累加。生成的装备来自词条池模板，和配置 A 读到的真装备数值不同。</p>' +
+            preview +
+            '<p>想保留当前配置：点「取消」即可；「配置 A · 70 级燃爆法师（视频2）」按钮随时能回到读到的总面板，也可先到方案库「保存到方案库」存一份快照。</p>',
+          confirmText: '重置面板并生成', cancelText: '取消'
+        }).then(function (ok) {
+          if (!ok) return;
+          App.state.gear = M.bareGear();
+          doGenerate();
+        });
+        return true;
+      }
+      doGenerate();
       return true;
     },
     'build-clear': function () {
       if (!App.state.gearBuild) return true;
       DL.confirm({
         title: '清空整套装备',
-        body: '将移除当前的 12 件装备、全部已选传奇与已镶嵌宝石（符文 6 槽、仆从、天赋与技能不受影响）。当前方案已自动保存到本机，如需保留请先到方案库保存快照。',
+        body: '将移除当前的 12 件装备、全部已选传奇与已镶嵌宝石（符文 6 槽、仆从、天赋与技能不受影响）。清空后面板保持为「裸面板」基础值（不含装备的基础数值）；想回到配置 A 读到的总面板，可点「配置 A · 70 级燃爆法师（视频2）」。当前方案已自动保存到本机，如需保留请先到方案库保存快照。',
         confirmText: '清空装备', cancelText: '取消', danger: true
       }).then(function (ok) {
         if (!ok) return;

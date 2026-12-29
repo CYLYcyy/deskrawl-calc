@@ -772,6 +772,11 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 .sim-line b { color: var(--text-2); }
 
 /* 装备面板 */
+.gear-bare-note { display: flex; gap: 8px; align-items: flex-start; padding: 10px 13px; margin: 0 0 12px; border-radius: 12px; border: 1px solid rgba(214, 231, 180, 0.22); background: rgba(14, 20, 22, 0.36); font-size: 11px; line-height: 1.75; color: var(--text-3); }
+.gear-bare-note .ic { flex: none; width: 14px; height: 14px; margin-top: 2px; color: var(--primary); }
+.gear-bare-note b { color: var(--text); font-weight: 650; }
+.build-reset-preview { padding: 9px 11px; border-radius: 10px; background: rgba(14, 20, 22, 0.4); border: 1px solid var(--line); font-size: 11px; line-height: 1.75; color: var(--text-3); }
+.build-reset-preview b { color: var(--text); font-weight: 650; }
 .gear-groups { display: flex; flex-direction: column; gap: 12px; }
 .gear-group { padding: 15px 18px 16px; border-radius: var(--r-md); }
 .gg-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
@@ -9449,6 +9454,51 @@ else globalThis.RuneData = { SETS, RUNES, grantedLevels, runeEffects, applyRunes
       manaMax: 200, regen: 6, manaOnKill: 0, costRed: 0, cdr: 0
     };
   }
+  /* 裸面板（装备之外的基础值）：与引擎 BASE_GEAR 同口径。
+     面板为「含装备的总面板」（如配置 A 实读）时，生成 gearBuild 前要先重置成它，
+     否则面板 + 12 件词条会双算装备属性（旧 web 的 eqInit 同样先 basePanel()）。 */
+  function bareGear() {
+    var g = blankGear();
+    var b = (typeof window !== 'undefined' && window.Engine && window.Engine.BASE_GEAR) || null;
+    if (!b) return g;
+    ['weaponDamage', 'flat', 'dps', 'speed', 'as', 'main', 'cc', 'cd', 'all', 'dot', 'manaMax', 'regen', 'costRed', 'cdr'].forEach(function (k) {
+      if (b[k] !== undefined) g[k] = b[k];
+    });
+    ['eleBonus', 'typeBonus', 'vsBonus'].forEach(function (k) {
+      if (!b[k]) return;
+      Object.keys(g[k]).forEach(function (x) { if (typeof b[k][x] === 'number') g[k][x] = b[k][x]; });
+    });
+    /* 与 normalizeState 的字段夹取对齐，保证「刷新恢复」后状态不变：
+       - weaponDamage：引擎对 <=0 与 null 同走「DPS÷速度」兜底，存 0（面板字段 min=0，不会丢值）；
+       - manaMax：引擎下限 50、面板字段 min 50，存 50 而不是 0，否则刷新后被夹成 50 造成漂移。 */
+    g.weaponDamage = 0;
+    g.manaMax = Math.max(50, g.manaMax || 0);
+    return g;
+  }
+  function samePanel(a, b) {
+    if (!a || !b) return false;
+    var keys = ['weaponDamage', 'flat', 'dps', 'speed', 'as', 'main', 'cc', 'cd', 'all', 'dot', 'manaMax', 'regen', 'manaOnKill', 'costRed', 'cdr'];
+    for (var i = 0; i < keys.length; i++) {
+      if (Math.abs(Number(a[keys[i]] || 0) - Number(b[keys[i]] || 0)) > 1e-6) return false;
+    }
+    var maps = ['eleBonus', 'typeBonus', 'vsBonus'];
+    for (var m = 0; m < maps.length; m++) {
+      var ma = a[maps[m]] || {}, mb = b[maps[m]] || {};
+      var names = Object.keys(mb);
+      for (var n = 0; n < names.length; n++) {
+        if (Math.abs(Number(ma[names[n]] || 0) - Number(mb[names[n]] || 0)) > 1e-6) return false;
+      }
+    }
+    return true;
+  }
+  /* 面板是否「裸面板」（不含装备贡献）：与空白模板或引擎 BASE_GEAR 同值即视为裸面板。
+     返回 false 说明当前面板是含装备的总面板——生成 gearBuild 会双算，需先重置。 */
+  function panelIsBare(gear) {
+    if (!gear) return true;
+    if (samePanel(gear, blankGear())) return true;
+    if (typeof window !== 'undefined' && window.Engine && window.Engine.BASE_GEAR && samePanel(gear, bareGear())) return true;
+    return false;
+  }
 
   /* ============ 场景字段 ============ */
   var SCENARIO_FIELDS = [
@@ -10323,6 +10373,7 @@ else globalThis.RuneData = { SETS, RUNES, grantedLevels, runeEffects, applyRunes
     RARITY_KEYS: RARITY_KEYS, EQ_DEFS: EQ_DEFS, RUNE_SLOTS: RUNE_SLOTS, RUNE_MAX_LEVEL: RUNE_MAX_LEVEL,
     gearDef: gearDef, gearDefBySlot: gearDefBySlot, elementOf: elementOf,
     gearItem: gearItem, generateGearBuild: generateGearBuild, clearGearBuild: clearGearBuild,
+    bareGear: bareGear, panelIsBare: panelIsBare,
     attachLegs: attachLegs, syncLegendaries: syncLegendaries, gearIssues: gearIssues,
     setGearItem: setGearItem, setGearLeg: setGearLeg, setGearNone: setGearNone, setGearRarity: setGearRarity,
     setGearIlvl: setGearIlvl, setGearRoll: setGearRoll, rerollGearItem: rerollGearItem,
@@ -11441,7 +11492,11 @@ else globalThis.RuneData = { SETS, RUNES, grantedLevels, runeEffects, applyRunes
       '</label>';
   }
   ui.gearPanel = function (state) {
-    return '<div class="gear-groups">' + M.GEAR_GROUPS.map(function (g) {
+    var gb = state && state.gearBuild;
+    var bareNote = (gb && Array.isArray(gb.slots) && gb.slots.length)
+      ? '<div class="gear-bare-note" role="note">' + icon('info') + '<span><b>已启用「构筑装备」：下面填的是裸面板（不含 12 件装备的词条 / 宝石 / 符文 / 仆从）。</b>最终面板 = 裸面板 + 装备词条 + 宝石 + 符文 + 仆从，由引擎叠加，两边不会重复计算。要改总属性请到「构筑装备」页逐件改词条；要回到「总面板」模式，点「清空装备」。</span></div>'
+      : '';
+    return bareNote + '<div class="gear-groups">' + M.GEAR_GROUPS.map(function (g) {
       var fields = M.GEAR_FIELDS.filter(function (f) { return f.group === g.id; });
       return '<section class="glass gear-group" aria-labelledby="gg-' + g.id + '">' +
         '<header class="gg-head"><span class="gg-ic">' + icon(g.icon) + '</span><div><h3 id="gg-' + g.id + '">' + esc(g.title) + '</h3><p>' + esc(g.desc) + '</p></div><span class="gg-count">' + fields.length + ' 项</span></header>' +
@@ -11895,7 +11950,8 @@ else globalThis.RuneData = { SETS, RUNES, grantedLevels, runeEffects, applyRunes
       '<div class="build-gen-copy"><h3>' + icon('shield') + ' 整套装备生成</h3>' +
       '<p>' + (gb
         ? '12 件装备已就绪。点左侧槽位逐件调整词条、稀有度、装等与传奇身份；重新生成会按口径刷新 12 件，并尽量保留适配的已选传奇。'
-        : '一键生成 12 个部位：武器 / 头盔 / 肩甲 / 胸甲 / 手套 / 腰带 / 护腿 / 靴子 / 项链 / 戒指 ① ② / 披风。词条池、数值与合法性全部来自引擎 AffixMath；披风不带词缀。') +
+        : '一键生成 12 个部位：武器 / 头盔 / 肩甲 / 胸甲 / 手套 / 腰带 / 护腿 / 靴子 / 项链 / 戒指 ① ② / 披风。词条池、数值与合法性全部来自引擎 AffixMath；披风不带词缀。' +
+          (!M.panelIsBare || M.panelIsBare(state.gear) ? '' : '<br><b class="warn-text">当前面板是含装备的总面板（如配置 A 实读值）：点生成会先弹确认，把面板重置为裸面板（基础值）再叠加 12 件词条，避免装备属性双算。想保留总面板请点「取消」，用「配置 A · 70 级燃爆法师（视频2）」可随时恢复。</b>')) +
       '</p></div>' +
       '<div class="build-gen-ctl">' +
         '<label class="build-field"><span>元素口径</span><select data-build-gen="element" data-fk="build-gen-element">' + elOpts + '</select></label>' +
@@ -13907,22 +13963,57 @@ else globalThis.RuneData = { SETS, RUNES, grantedLevels, runeEffects, applyRunes
     'build-generate': function () {
       var gen = views.plan.buildGen ? views.plan.buildGen(App.state) : null;
       if (!gen || !M.generateGearBuild) { DL.toast('装备生成模块未加载', 'bad'); return true; }
-      var gb = M.generateGearBuild(App.state, gen);
-      if (!gb || !gb.slots) { DL.toast('生成失败：当前职业或装备数据不完整', 'bad'); return true; }
-      if (!App.ui) App.ui = {};
-      App.ui.buildGen = { element: gen.element, primaryType: gen.primaryType, ilvl: gen.ilvl, rarity: gen.rarity, roll: gen.roll };
-      if (!App.ui.buildKey || !gb.slots.some(function (it) { return it.key === App.ui.buildKey; })) App.ui.buildKey = gb.slots[0].key;
-      App.touch();
-      refreshBuild();
-      DL.toast('已生成 12 件装备（装等 ' + gen.ilvl + '）', 'ok');
-      DL.announce('已生成整套 12 件装备');
+      var doGenerate = function () {
+        var gb = M.generateGearBuild(App.state, gen);
+        if (!gb || !gb.slots) { DL.toast('生成失败：当前职业或装备数据不完整', 'bad'); return; }
+        if (!App.ui) App.ui = {};
+        App.ui.buildGen = { element: gen.element, primaryType: gen.primaryType, ilvl: gen.ilvl, rarity: gen.rarity, roll: gen.roll };
+        if (!App.ui.buildKey || !gb.slots.some(function (it) { return it.key === App.ui.buildKey; })) App.ui.buildKey = gb.slots[0].key;
+        App.touch();
+        refreshBuild();
+        DL.toast('已生成 12 件装备（装等 ' + gen.ilvl + '）', 'ok');
+        DL.announce('已生成整套 12 件装备');
+      };
+      /* 面板是「含装备的总面板」（如配置 A 是视频 2 实机读数）时，12 件装备词条会叠加在这个面板上
+         → 装备属性被算两遍。生成前先让用户确认：面板重置为裸面板（基础值），再由词条重新累加。 */
+      if (!App.state.gearBuild && M.panelIsBare && !M.panelIsBare(App.state.gear)) {
+        var before = (App.res && App.res.r && isFinite(App.res.r.dps)) ? App.res.r.dps : 0;
+        var preview = '';
+        try {
+          if (window.Engine && window.Engine.simulate) {
+            var probe = JSON.parse(JSON.stringify(App.state));
+            probe.gear = M.bareGear();
+            probe.gearBuild = null;
+            var gbProbe = M.generateGearBuild(probe, gen);
+            if (gbProbe && gbProbe.slots) {
+              var after = Math.round(window.Engine.simulate(M.buildCfg(probe)).dps || 0);
+              preview = '<p class="build-reset-preview">按当前生成参数预览：DPS <b>' + DL.fmtWan(before) + '</b> → <b>' + DL.fmtWan(after) + '</b>（裸面板 + 新生成的 12 件装备）。这只是起点，之后可逐件改词条、宝石、符文、仆从和天赋把强度拉回来。</p>';
+            }
+          }
+        } catch (e) { preview = ''; }
+        DL.confirm({
+          title: '当前面板含装备，生成前先重置为裸面板',
+          html: true,
+          body: '<p>当前面板是<b>已含装备的总面板</b>（例如配置 A 是视频 2 实机读到的 70 级面板）。新生成的 12 件装备词条会在这个面板上再加算——直接生成会把装备属性<b>重复计算</b>，DPS 虚高。</p>' +
+            '<p>继续后会先把面板重置为<b>裸面板（基础值）</b>：主属性 0、暴击 5%、暴伤 150%、全伤 0、元素 / 类型 / 条件伤 0、武器白字走 DPS÷速度兜底、法力上限 0、回蓝 0；再由 12 件装备词条重新累加。生成的装备来自词条池模板，和配置 A 读到的真装备数值不同。</p>' +
+            preview +
+            '<p>想保留当前配置：点「取消」即可；「配置 A · 70 级燃爆法师（视频2）」按钮随时能回到读到的总面板，也可先到方案库「保存到方案库」存一份快照。</p>',
+          confirmText: '重置面板并生成', cancelText: '取消'
+        }).then(function (ok) {
+          if (!ok) return;
+          App.state.gear = M.bareGear();
+          doGenerate();
+        });
+        return true;
+      }
+      doGenerate();
       return true;
     },
     'build-clear': function () {
       if (!App.state.gearBuild) return true;
       DL.confirm({
         title: '清空整套装备',
-        body: '将移除当前的 12 件装备、全部已选传奇与已镶嵌宝石（符文 6 槽、仆从、天赋与技能不受影响）。当前方案已自动保存到本机，如需保留请先到方案库保存快照。',
+        body: '将移除当前的 12 件装备、全部已选传奇与已镶嵌宝石（符文 6 槽、仆从、天赋与技能不受影响）。清空后面板保持为「裸面板」基础值（不含装备的基础数值）；想回到配置 A 读到的总面板，可点「配置 A · 70 级燃爆法师（视频2）」。当前方案已自动保存到本机，如需保留请先到方案库保存快照。',
         confirmText: '清空装备', cancelText: '取消', danger: true
       }).then(function (ok) {
         if (!ok) return;

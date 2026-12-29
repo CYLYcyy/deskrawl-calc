@@ -590,6 +590,51 @@
       manaMax: 200, regen: 6, manaOnKill: 0, costRed: 0, cdr: 0
     };
   }
+  /* 裸面板（装备之外的基础值）：与引擎 BASE_GEAR 同口径。
+     面板为「含装备的总面板」（如配置 A 实读）时，生成 gearBuild 前要先重置成它，
+     否则面板 + 12 件词条会双算装备属性（旧 web 的 eqInit 同样先 basePanel()）。 */
+  function bareGear() {
+    var g = blankGear();
+    var b = (typeof window !== 'undefined' && window.Engine && window.Engine.BASE_GEAR) || null;
+    if (!b) return g;
+    ['weaponDamage', 'flat', 'dps', 'speed', 'as', 'main', 'cc', 'cd', 'all', 'dot', 'manaMax', 'regen', 'costRed', 'cdr'].forEach(function (k) {
+      if (b[k] !== undefined) g[k] = b[k];
+    });
+    ['eleBonus', 'typeBonus', 'vsBonus'].forEach(function (k) {
+      if (!b[k]) return;
+      Object.keys(g[k]).forEach(function (x) { if (typeof b[k][x] === 'number') g[k][x] = b[k][x]; });
+    });
+    /* 与 normalizeState 的字段夹取对齐，保证「刷新恢复」后状态不变：
+       - weaponDamage：引擎对 <=0 与 null 同走「DPS÷速度」兜底，存 0（面板字段 min=0，不会丢值）；
+       - manaMax：引擎下限 50、面板字段 min 50，存 50 而不是 0，否则刷新后被夹成 50 造成漂移。 */
+    g.weaponDamage = 0;
+    g.manaMax = Math.max(50, g.manaMax || 0);
+    return g;
+  }
+  function samePanel(a, b) {
+    if (!a || !b) return false;
+    var keys = ['weaponDamage', 'flat', 'dps', 'speed', 'as', 'main', 'cc', 'cd', 'all', 'dot', 'manaMax', 'regen', 'manaOnKill', 'costRed', 'cdr'];
+    for (var i = 0; i < keys.length; i++) {
+      if (Math.abs(Number(a[keys[i]] || 0) - Number(b[keys[i]] || 0)) > 1e-6) return false;
+    }
+    var maps = ['eleBonus', 'typeBonus', 'vsBonus'];
+    for (var m = 0; m < maps.length; m++) {
+      var ma = a[maps[m]] || {}, mb = b[maps[m]] || {};
+      var names = Object.keys(mb);
+      for (var n = 0; n < names.length; n++) {
+        if (Math.abs(Number(ma[names[n]] || 0) - Number(mb[names[n]] || 0)) > 1e-6) return false;
+      }
+    }
+    return true;
+  }
+  /* 面板是否「裸面板」（不含装备贡献）：与空白模板或引擎 BASE_GEAR 同值即视为裸面板。
+     返回 false 说明当前面板是含装备的总面板——生成 gearBuild 会双算，需先重置。 */
+  function panelIsBare(gear) {
+    if (!gear) return true;
+    if (samePanel(gear, blankGear())) return true;
+    if (typeof window !== 'undefined' && window.Engine && window.Engine.BASE_GEAR && samePanel(gear, bareGear())) return true;
+    return false;
+  }
 
   /* ============ 场景字段 ============ */
   var SCENARIO_FIELDS = [
@@ -1464,6 +1509,7 @@
     RARITY_KEYS: RARITY_KEYS, EQ_DEFS: EQ_DEFS, RUNE_SLOTS: RUNE_SLOTS, RUNE_MAX_LEVEL: RUNE_MAX_LEVEL,
     gearDef: gearDef, gearDefBySlot: gearDefBySlot, elementOf: elementOf,
     gearItem: gearItem, generateGearBuild: generateGearBuild, clearGearBuild: clearGearBuild,
+    bareGear: bareGear, panelIsBare: panelIsBare,
     attachLegs: attachLegs, syncLegendaries: syncLegendaries, gearIssues: gearIssues,
     setGearItem: setGearItem, setGearLeg: setGearLeg, setGearNone: setGearNone, setGearRarity: setGearRarity,
     setGearIlvl: setGearIlvl, setGearRoll: setGearRoll, rerollGearItem: rerollGearItem,

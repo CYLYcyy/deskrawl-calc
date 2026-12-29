@@ -49,7 +49,11 @@
       '</label>';
   }
   ui.gearPanel = function (state) {
-    return '<div class="gear-groups">' + M.GEAR_GROUPS.map(function (g) {
+    var gb = state && state.gearBuild;
+    var bareNote = (gb && Array.isArray(gb.slots) && gb.slots.length)
+      ? '<div class="gear-bare-note" role="note">' + icon('info') + '<span><b>已启用「构筑装备」：下面填的是裸面板（不含 12 件装备的词条 / 宝石 / 符文 / 仆从）。</b>最终面板 = 裸面板 + 装备词条 + 宝石 + 符文 + 仆从，由引擎叠加，两边不会重复计算。要改总属性请到「构筑装备」页逐件改词条；要回到「总面板」模式，点「清空装备」。</span></div>'
+      : '';
+    return bareNote + '<div class="gear-groups">' + M.GEAR_GROUPS.map(function (g) {
       var fields = M.GEAR_FIELDS.filter(function (f) { return f.group === g.id; });
       return '<section class="glass gear-group" aria-labelledby="gg-' + g.id + '">' +
         '<header class="gg-head"><span class="gg-ic">' + icon(g.icon) + '</span><div><h3 id="gg-' + g.id + '">' + esc(g.title) + '</h3><p>' + esc(g.desc) + '</p></div><span class="gg-count">' + fields.length + ' 项</span></header>' +

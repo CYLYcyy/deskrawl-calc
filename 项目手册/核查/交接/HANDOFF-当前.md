@@ -13,7 +13,7 @@
 
 - 方案中心新增二级页签「面板与天赋 | 构筑装备」。构筑装备页：一键按当前职业/等级/稀有度生成 12 件（缺失槽位），单件编辑（稀有度、装等、掷骰、传奇、基础覆写、未穿戴、重掷）；每件 4 主 + 1 副词条增删改（走 `AffixMath` 词条池）；宝石 6 孔（6 家族 × 7 品级 = 42）；符文 6 槽（241 枚 / 20 套，套装高亮）；仆从与仆从装备（含主属性/羁绊/强化等级）。
 - `buildCfg` 映射 `gearBuild` / `gems` / `runes` / `equippedSets` / `minion*` → 引擎同一 `calc`；装备、宝石、符文、仆从任一改动实时改 DPS；`normalizeState` / `savePlan` / `loadPlan` / `export` / `import` / `diffStates` / `stateFromCfg` 全链路；编辑有撤销栈。
-- 验收：`.audit/team/smoke-build.mjs` 13/13（改词条 DPS 169,723,872→173,577,299；宝石+符文+仆从后 209,081,910）；`smoke-web.mjs` 18/18；`check-web` 91/0。
+- 验收：`.audit/team/smoke-build.mjs` 13/13（改词条 DPS 474,896→516,632；宝石+符文+仆从后 788,486）；`smoke-web.mjs` 18/18；`check-web` 91/0。
 
 ### 0.2 最优台全系统组合最优（`web/src/combo.js` + `views.optimize`）
 
@@ -42,6 +42,15 @@
 - `node tools/flow.mjs visual` 254 通过 / 0 失败（web 91 / wpf 154；约 3 分钟，需 Chrome + WebView2 Runtime）
 - `.audit/team/smoke-web.mjs` 18/18；`smoke-build.mjs` 13/13；`probe-web-opt-ui.mjs` 11/11
 - `desktop\build.cmd`、`desktop\publish.cmd` 成功；`--fixture=save` / `--fixture-file` 通过
+
+### 0.6 配装生成双算防护（后续补丁）
+
+- 根因：预设 A 的面板是「含装备的总面板」（主属性 802 / 暴击 51.5% / 暴伤 353%…，视频 2 实读），生成 12 件词条装备直接叠加在它上面 → 装备属性被算两遍（39,867,142 → 169,723,872）。引擎 `BASE_GEAR` 口径：主属性 0、暴击 5%、暴伤 150%、武器白字走 DPS÷速度兜底、`manaMax` 引擎下限 50。
+- `web/src/model.js`：新增 `bareGear()`（裸面板，对齐 `BASE_GEAR`，`weaponDamage: 0` 走兜底、`manaMax: 50` 对齐字段夹取，保证刷新恢复不漂移）、`panelIsBare()`、`samePanel()`。
+- `web/src/app.js`：`build-generate` 在「无 gearBuild 且面板非裸」时先弹确认（解释双算 + 预览前后周期 DPS 3986.7万→47.49万），确认后 `gear = bareGear()` 再生成；取消不改状态。`build-clear` 文案说明清空后保留裸面板。已有 gearBuild 时重新生成不确认。
+- `web/src/ui.js`：构筑态「面板与天赋」页顶部裸面板提示条；`web/src/views.js`：构筑页总面板警告；`web/styles.css` 两条样式。
+- 02 r4：AI 执行版 §3 + 故事 1 新增「一键生成整套装备 / 双算防护」验收；人读版故事 1 同步补一条；维护台账追加。
+- 验收：`.audit/team/probe-gearreset-ui.mjs` 11/11 PASS（确认→取消不改状态、确认后 12 件/裸面板/DPS 474,896 = `Engine.simulate`、重生成不重复确认、清空→裸面板、恢复预设 A 回到 39,867,142、空白模板不弹确认）；`smoke-build.mjs` 13/13 PASS；`flow verify` 25/25；`flow visual` 254 通过 / 0 失败。
 
 ## 1. 关键未决（P0）
 
