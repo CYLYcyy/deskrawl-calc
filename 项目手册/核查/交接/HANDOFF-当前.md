@@ -96,8 +96,9 @@
 
 - 引擎 `_singlePrepare` 接动态量 opts：`manaFill` 0–1（充能指环 → all += 50×fill）、`reckoningStacks` 0–50（魔翼之锤暴击叠层 ×1.0125^n）、`brittleStacks` + `brittleZone`（crit 暴击区 / taken 受伤区）、`aura` + `auraLevel`（烈焰光环）、`momentum`（T40 → 基础攻击 basic 池 +40%）、`potionBuff`（穿战饮腰带时 all +35%）；`singleShotStateCosts` 同步透传；`tools/invariants.mjs` 新增 16.11 段（175/175）。
 - web：单发验算页左侧「验算条件」新增「动态量」区（蓝量充盈 %、清算层数、脆裂层数 + 作用区、烈焰光环开关 + 等级、奥术动能、战饮，共 8 控件 + 恢复默认；默认蓝量 100% / 其余 0 关）；`App.single.dyn` 进入 `ensureSingle` 签名与 `opts`/costs；验算台单发口径复用同一 `singleDynHtml` + `singleDynOpts`。口径文案写明：这一发命中瞬间的具体值，引擎不推算层数、不乘覆盖率。
-- 验收：`node .audit/team/probe-single-dyn.mjs` 12/12（默认总伤 1678.0 万；蓝量 100→50 ×0.9487；清算 10 层 = ×1.0125^10；脆裂 10 层暴击区 ×1.0715、切受伤区 ×1.5；光环 L10 / L5；奥术动能普攻 ×1.400；战饮；混合动态量界面值 === `Engine.singleShot` 直算 163,851,609）；`flow build` 8/8、`flow verify` 25/25、`flow visual` 254/0。
-- 02 同步：AI 执行版故事 6 + 维护台账 r6；人读版补「单发动态量」段。
+- 验收：`node .audit/team/probe-single-dyn.mjs` 14/14（默认总伤 1678.0 万；蓝量 100→50 ×0.9487；清算 10 层 = ×1.0125^10；脆裂 10 层暴击区 ×1.0715、切受伤区 ×1.5；光环 L10 / L5；奥术动能普攻 ×1.400；战饮；混合动态量界面值 === `Engine.singleShot` 直算 163,851,609；静电 0→10 层 ×2、清空回缺省；只装备 `vessel`/`souldevour` 后真气 5 层平伤 +11、近敌 5 全伤 +15）；`flow build` 8/8、`flow verify` 25/25、`flow visual` 254/0。
+- 补全（同日）：动态量区 11 个控件 —— `stacks` 静电层数 0–10（空 = 缺省：有 `static` 天赋按 6 层上限参照、否则 0）、`chi` 真气层数 0–30（仅 `vessel` 无尽流之器：平伤 +2.2/层）、`near` 近敌数 0–10（仅 `souldevour` 噬魂肩甲：all +3%/敌）。`App.defaultSingleDyn` 默认 `stacks:null, chi:0, near:0`；`ensureSingle` 归一化（`stacks` 空串/NaN → null）；`onSingleDyn` 空串 → null；`singleDynOpts` 透传 `stacks/chi/near`。
+- 02 同步：AI 执行版故事 6 + 维护台账 r6/r7；人读版补「单发动态量」段并补三计数。
 
 ## 1. 关键未决（P0）
 

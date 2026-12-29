@@ -321,13 +321,15 @@
      brittleStacks 0–100（脆裂每层暴伤 +5%，作用区 crit/taken）；aura/auraLevel（烈焰光环）；
      momentum（奥术动能：放特殊技后基础攻击 +40%）；potionBuff（战饮：喝药后全伤 +35%）。 */
   App.defaultSingleDyn = function () {
-    return { manaFill: 1, reckoningStacks: 0, brittleStacks: 0, brittleZone: 'crit', aura: 0, auraLevel: 10, momentum: 0, potionBuff: 0 };
+    return { manaFill: 1, reckoningStacks: 0, brittleStacks: 0, brittleZone: 'crit', aura: 0, auraLevel: 10, momentum: 0, potionBuff: 0, stacks: null, chi: 0, near: 0 };
   };
   App.singleDynOpts = function (sg) {
     var d = (sg && sg.dyn) || App.defaultSingleDyn();
     return {
       manaFill: d.manaFill, reckoningStacks: d.reckoningStacks, brittleStacks: d.brittleStacks,
-      brittleZone: d.brittleZone, aura: d.aura, auraLevel: d.auraLevel, momentum: d.momentum, potionBuff: d.potionBuff
+      brittleZone: d.brittleZone, aura: d.aura, auraLevel: d.auraLevel, momentum: d.momentum, potionBuff: d.potionBuff,
+      stacks: (d.stacks == null || d.stacks === '') ? null : Number(d.stacks),
+      chi: Number(d.chi) || 0, near: Number(d.near) || 0
     };
   };
   App.ensureSingle = function (sync) {
@@ -353,6 +355,9 @@
     dyn.auraLevel = isFinite(Number(dyn.auraLevel)) ? Math.max(1, Math.min(10, Math.round(Number(dyn.auraLevel)))) : 10;
     dyn.momentum = dyn.momentum ? 1 : 0;
     dyn.potionBuff = dyn.potionBuff ? 1 : 0;
+    dyn.stacks = (dyn.stacks == null || dyn.stacks === '') ? null : (isFinite(Number(dyn.stacks)) ? Math.max(0, Math.min(10, Math.round(Number(dyn.stacks)))) : null);
+    dyn.chi = isFinite(Number(dyn.chi)) ? Math.max(0, Math.min(30, Math.round(Number(dyn.chi)))) : 0;
+    dyn.near = isFinite(Number(dyn.near)) ? Math.max(0, Math.min(10, Math.round(Number(dyn.near)))) : 0;
     var mySig = JSON.stringify([sig(state), sg.skillId, sg.critHit, sg.states, sg.triggers, sg.castIndex, dyn]);
     if (sg.sig === mySig && sg.result && !sync) return sg.result;
     sg.sig = mySig;

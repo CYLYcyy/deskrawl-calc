@@ -1027,10 +1027,13 @@
     if (el.type === 'checkbox') App.single.dyn[k] = el.checked ? 1 : 0;
     else if (el.tagName === 'SELECT') App.single.dyn[k] = el.value;
     else {
-      var n = Number(el.value);
-      if (!isFinite(n)) n = 0;
-      if (k === 'manaFill') n = Math.max(0, Math.min(100, n)) / 100;
-      App.single.dyn[k] = n;
+      if (k === 'stacks' && el.value === '') App.single.dyn[k] = null;
+      else {
+        var n = Number(el.value);
+        if (!isFinite(n)) n = 0;
+        if (k === 'manaFill') n = Math.max(0, Math.min(100, n)) / 100;
+        App.single.dyn[k] = n;
+      }
     }
     App.ensureSingle(true);
     if (App.route.view === 'diagnose') patchView('single', function (r) { views.diagnose.patch(r, App.state, 'single'); });

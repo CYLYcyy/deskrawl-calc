@@ -1166,8 +1166,11 @@
       '<label class="dyn-field"><span>光环等级</span>' + num('auraLevel', Number(d.auraLevel) || 10, 1, 10, 'ss-dyn-aura-lv') + '</label>' +
       '<label class="check-chip' + (d.momentum ? ' is-on' : '') + '"><input type="checkbox" data-single-dyn="momentum" data-fk="ss-dyn-mom"' + (d.momentum ? ' checked' : '') + '><span>奥术动能</span></label>' +
       '<label class="check-chip' + (d.potionBuff ? ' is-on' : '') + '"><input type="checkbox" data-single-dyn="potionBuff" data-fk="ss-dyn-draught"' + (d.potionBuff ? ' checked' : '') + '><span>战饮</span></label>' +
+      '<label class="dyn-field"><span>静电层数</span><input class="num" type="number" inputmode="numeric" min="0" max="10" step="1" value="' + (d.stacks == null ? '' : d.stacks) + '" placeholder="默认" data-single-dyn="stacks" data-fk="ss-dyn-stacks"></label>' +
+      '<label class="dyn-field"><span>真气层数</span>' + num('chi', Number(d.chi) || 0, 0, 30, 'ss-dyn-chi') + '</label>' +
+      '<label class="dyn-field"><span>近敌数</span>' + num('near', Number(d.near) || 0, 0, 10, 'ss-dyn-near') + '</label>' +
       '</div></div>' +
-      '<p class="single-hint single-ctl-note">' + icon('info') + ' <b>动态量</b>：只在该构筑 / 该状态存在的具体值，按这一发命中瞬间代入（引擎不推算层数、不乘覆盖率）。充能指环 = 蓝量充盈 → 全伤 +50%×充盈；魔翼之锤 = 暴击叠清算 ×1.0125^层（≤50）；脆裂 = 每层暴伤 +5%（或计入受伤区）；烈焰光环 = 暴伤 +50% + 10%×(等级−1)、暴击率 +10%；奥术动能 T40 = 放特殊技后基础攻击 +40%；战饮 = 喝药后全伤 +35%（需穿战饮腰带）。默认蓝量 100% 为上限参照，其余 0 / 关。</p>';
+      '<p class="single-hint single-ctl-note">' + icon('info') + ' <b>动态量</b>：只在该构筑 / 该状态存在的具体值，按这一发命中瞬间代入（引擎不推算层数、不乘覆盖率）。充能指环 = 蓝量充盈 → 全伤 +50%×充盈；魔翼之锤 = 暴击叠清算 ×1.0125^层（≤50）；脆裂 = 每层暴伤 +5%（或计入受伤区）；烈焰光环 = 暴伤 +50% + 10%×(等级−1)、暴击率 +10%；奥术动能 T40 = 放特殊技后基础攻击 +40%；战饮 = 喝药后全伤 +35%（需穿战饮腰带）；静电层数 = 每层 +10% 闪电受伤（≤10；不填 = 有静电天赋按 6 层上限参照，否则 0）；真气层数 = 无尽流之器每层 +2.2 平伤（≤30）；近敌数 = 噬魂肩甲半径 3 内每敌 +3% 全伤（≤10）。默认蓝量 100% 为上限参照，其余 0 / 关。</p>';
   }
   function singleInner(state) {
     var sg = App.single;
