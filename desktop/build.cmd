@@ -32,6 +32,30 @@ if errorlevel 1 (
     exit /b 2
 )
 
+rem 桌面端界面 = WPF 壳 + WebView2 载入 dist\deskrawl-lab.html（与 web 同一份单文件）。
+rem 仓库根 build.cmd 会先跑 flow build；单跑本脚本时若缺 dist，就尝试自己生成一次。
+echo [构建] 准备网页单文件 dist\deskrawl-lab.html
+if not exist "dist\deskrawl-lab.html" (
+    where node >nul 2>nul
+    if errorlevel 1 (
+        echo [失败] 缺 dist\deskrawl-lab.html，且本机没有 node，无法生成网页资源。
+        echo        先在仓库根运行：node tools\flow.mjs build
+        popd >nul
+        exit /b 1
+    )
+    node "tools\flow.mjs" build
+    if errorlevel 1 (
+        echo [失败] node tools\flow.mjs build 没有成功，桌面端缺网页资源。
+        popd >nul
+        exit /b 1
+    )
+)
+if not exist "dist\deskrawl-lab.html" (
+    echo [失败] 仍然没有 dist\deskrawl-lab.html，桌面端没有页面可载。
+    popd >nul
+    exit /b 1
+)
+
 echo [构建] 使用: %DOTNET%
 echo [构建] 配置: %CONFIG%
 "%DOTNET%" build "desktop\DeskrawlLab.sln" -c %CONFIG% -v q --nologo
@@ -52,7 +76,18 @@ if not exist "%EXE%" (
     exit /b 1
 )
 
+rem WebView2 壳只负责窗口，界面来自输出目录里的网页副本；缺了它运行期只会停在提示页。
+set "WEBCOPY=desktop\DeskrawlLab.App\bin\%CONFIG%\net8.0-windows\web\deskrawl-lab.html"
+if not exist "%WEBCOPY%" (
+    echo.
+    echo [失败] 构建返回成功，但输出目录缺网页资源: %WEBCOPY%
+    popd >nul
+    exit /b 1
+)
+
 echo.
 echo [完成] 产物: %EXE%
+echo [完成] 页面: %WEBCOPY%
+echo [提示] 运行需要 Microsoft Edge WebView2 Runtime（Win10/11 通常自带；缺失时程序会给出获取指引）。
 popd >nul
 exit /b 0

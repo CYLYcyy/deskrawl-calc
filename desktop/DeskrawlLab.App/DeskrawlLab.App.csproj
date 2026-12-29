@@ -17,6 +17,15 @@
     <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
   </PropertyGroup>
 
+  <!-- 同源前端：WebView2 承载与 web 完全相同的单文件（dist/deskrawl-lab.html 由 flow build 产出），
+       构建前必须已存在；build.cmd 在缺失时会先跑 flow build。输出到 web\ 随包。 -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <!-- ExcludeFromSingleFile：PublishSingleFile 默认会把 Content 一起压进 exe，发布目录就没有 web\ 了；
+         必须让它作为旁路文件拷到发布目录，WebView2 才找得到 https://deskrawl.app/deskrawl-lab.html 的本地文件。 -->
+    <Content Include="..\..\dist\deskrawl-lab.html" Link="web\deskrawl-lab.html" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
+
   <!-- 引擎随包：把 engine/ 的 JS 拷到输出目录 core\，桌面端只认这一份算法 -->
   <ItemGroup>
     <CoreScripts Include="..\..\engine\data.js;..\..\engine\affix.js;..\..\engine\runes.js;..\..\engine\minion-data.js;..\..\engine\engine.js;..\..\engine\bridge.mjs" />

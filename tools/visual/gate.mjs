@@ -2,19 +2,26 @@
 /* 视觉门禁（零依赖）：拍照 → 断言 → 与 02 设计稿并排比对。
  * 用法：
  *   node tools/visual/gate.mjs shoot-web [--tabs plan,diagnose/overview] [--width 1440 --height 900]
- *   node tools/visual/gate.mjs shoot-wpf [--pages 0,1]
+ *   node tools/visual/gate.mjs shoot-wpf [--routes plan,compare] [--no-build]
  *   node tools/visual/gate.mjs check-web [--tabs ...]
- *   node tools/visual/gate.mjs check-wpf [--pages ...]
- *   node tools/visual/gate.mjs compare --page plan --kind web
+ *   node tools/visual/gate.mjs check-wpf [--routes ...] [--no-build]
+ *   node tools/visual/gate.mjs compare --page plan --kind web|wpf
  *   node tools/visual/gate.mjs all
  * 产物写 .workbuddy/visual/（已 gitignore），不入库。
+ *
+ * 桌面端自 2026-12-29 起是「WPF 壳 + WebView2 承载 dist/deskrawl-lab.html」：
+ * 旧的原生 WPF 六页（--shot --page=N）已删除，桌面端按 web 的同一组 hash 路由逐页拍照，
+ * 由 WPF 进程的 --probe 输出断言（页面就绪 / DPS / 视图根 / 控制台错误 / 无横向溢出 /
+ * DeskrawlNative 存在 / 原生入口药丸存在），截图再走同一套像素检查，并在 all 下与 web 对拍 DPS。
+ * check/shoot-wpf 默认先跑 desktop/build.cmd（把最新 dist 拷进输出目录）；--no-build 可跳过，
+ * 但此时要求输出目录里的 web 副本与 dist 逐字节一致，否则直接判失败（防止拍到旧页面）。
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { spawn, execSync } from 'node:child_process';
+import { spawn, spawnSync, execSync } from 'node:child_process';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..', '..');
@@ -23,27 +30,32 @@ const FIG = path.join(ROOT, '项目手册', '02-两个前端需求', '图');
 const WEB_URL = 'file:///' + path.join(ROOT, 'dist', 'deskrawl-lab.html').split(path.sep).join('/');
 const CHROME = process.env.CHROME_PATH || 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe';
 const WPF_EXE = path.join(ROOT, 'desktop', 'DeskrawlLab.App', 'bin', 'Release', 'net8.0-windows', 'DeskrawlLab.exe');
+const WPF_OUT_WEB = path.join(path.dirname(WPF_EXE), 'web', 'deskrawl-lab.html');
+const DIST = path.join(ROOT, 'dist', 'deskrawl-lab.html');
+const WPF_W = 1440, WPF_H = 900;
 
 // 参考稿映射：路由 → 02 里的对应设计稿（参考用，可改）。
 // 2026-12-29：web 重构为六域 + 诊断台 4 子页（hash 路由），旧 tab 名全部失效，按新路由重挂。
 const WEB_ROUTES = ['plan', 'diagnose/overview', 'diagnose/timeline', 'diagnose/states', 'diagnose/single', 'compare', 'allocate', 'optimize', 'verify'];
 const slug = r => r.replace(/\//g, '-');
-const REF = {
-  web: {
-    plan: 'web-方案中心-逐板块',
-    'diagnose/overview': 'web-诊断台-总览',
-    'diagnose/timeline': 'web-伤害答疑-2',
-    'diagnose/states': 'web-伤害答疑-1',
-    'diagnose/single': 'web-伤害答疑-3',
-    compare: 'web-装备取舍-1',
-    allocate: 'web-天赋节点-1',
-    optimize: 'web-约束最优-1',
-    verify: 'web-伤害答疑-4',
-  },
-  // 桌面稿只有 输入当前属性 / 内存读取 / 装备取舍 / 约束最优 / 伤害答疑 / 诊断台 这六组，
-  // 符文与天赋两页没有对应稿，取语义最近的「输入当前属性」当参照，比对时看的是外壳与字级，不是同一个页面。
-  wpf: { 0: '桌面-诊断台-展开', 1: '桌面-伤害答疑-2', 2: '桌面-装备取舍-3', 3: '桌面-输入当前属性-1', 4: '桌面-输入当前属性-3', 5: '布局-全局骨架' },
+const WEB_REF = {
+  plan: 'web-方案中心-逐板块',
+  'diagnose/overview': 'web-诊断台-总览',
+  'diagnose/timeline': 'web-伤害答疑-2',
+  'diagnose/states': 'web-伤害答疑-1',
+  'diagnose/single': 'web-伤害答疑-3',
+  compare: 'web-装备取舍-1',
+  allocate: 'web-天赋节点-1',
+  optimize: 'web-约束最优-1',
+  verify: 'web-伤害答疑-4',
 };
+const REF = {
+  web: WEB_REF,
+  // 桌面端现在与 web 是同一页面（WPF 壳 + WebView2 承载 dist），参考稿直接沿用 web 的 02 设计稿。
+  // 旧「桌面-*」六页稿对应已删除的原生 WPF 六页，只在 02 图目录里留作历史，不再参与比对。
+  wpf: WEB_REF,
+};
+const WPF_ROUTES = WEB_ROUTES.slice();
 
 const argv = process.argv.slice(2);
 const cmd = argv[0] || 'all';
@@ -184,7 +196,9 @@ const WEB_PROBE = "(()=>{" +
   "if(hasText&&fs>=26){big++;bigList.push(((el.className||el.tagName)+'').slice(0,24)+':'+fs);}});" +
   "const view=document.querySelector('.view');" +
   "const overflow=[...document.querySelectorAll('body *')].filter(el=>{const b=el.getBoundingClientRect();return b.width&&b.right>vw+2&&getComputedStyle(el).position!=='fixed';}).length;" +
-  "return JSON.stringify({scrollW:document.documentElement.scrollWidth,scrollH:document.documentElement.scrollHeight,vw:vw,overflow:overflow,smallRatio:small/(vw*vh),big:big,bigList:bigList.slice(0,10),view:view?(' '+view.className).trim():'',primary:s.getPropertyValue('--primary').trim(),hero:!!document.querySelector('.hero-panel'),minFs:minFs,tiers:tiers});" +
+  "const nat=(typeof window.DeskrawlNative!=='undefined');" +
+  "const dps=(window.DL&&window.DL.App&&window.DL.App.res&&window.DL.App.res.r&&isFinite(Number(window.DL.App.res.r.dps)))?Number(window.DL.App.res.r.dps):null;" +
+  "return JSON.stringify({scrollW:document.documentElement.scrollWidth,scrollH:document.documentElement.scrollHeight,vw:vw,overflow:overflow,smallRatio:small/(vw*vh),big:big,bigList:bigList.slice(0,10),view:view?(' '+view.className).trim():'',primary:s.getPropertyValue('--primary').trim(),hero:!!document.querySelector('.hero-panel'),minFs:minFs,tiers:tiers,native:nat,dps:dps});" +
   "})()";
 
 async function webChecks(page, label, route) {
@@ -199,6 +213,13 @@ async function webChecks(page, label, route) {
   const tierKeys = Object.keys(d.tiers);
   assert(label + ' 字号只取五档 11/13/14/26/27', tierKeys.every(k => FIVE_TIERS.includes(k)) && d.minFs >= 11, 'min=' + d.minFs + ' tiers=' + tierKeys.join(','));
   assert(label + ' 主色 token = #D6E7B4', d.primary.toUpperCase() === '#D6E7B4', d.primary);
+  // 桌面独有能力只经宿主注入：纯浏览器打开时 window.DeskrawlNative 必须不存在（web/src/native-bridge.js 的守卫）。
+  assert(label + ' 非桌面环境不暴露原生桥', d.native === false, 'native=' + d.native);
+  assert(label + ' 引擎已出数（DPS > 0）', typeof d.dps === 'number' && d.dps > 0, 'dps=' + d.dps);
+  try {
+    fs.mkdirSync(OUT, { recursive: true });
+    fs.writeFileSync(path.join(OUT, 'web-' + slug(route) + '.probe.json'), JSON.stringify({ route, dps: d.dps, native: d.native, view: d.view, at: Date.now() }));
+  } catch (_) {}
 }
 
 /* ---------- 命令 ---------- */
@@ -229,22 +250,140 @@ async function shootWeb(tabs) {
   } finally { killChrome(chrome); }
 }
 
-async function shootWpf(pages) {
+/* ---------- WPF 壳 + WebView2（同一份 dist 页面，按 web 路由逐页） ---------- */
+function runWpf(args, timeoutMs) {
+  return new Promise(resolve => {
+    let child;
+    try { child = spawn(WPF_EXE, args, { cwd: ROOT, stdio: 'ignore', windowsHide: false }); }
+    catch (e) { resolve({ code: null, timedOut: false, error: e.message }); return; }
+    let done = false;
+    const timer = setTimeout(() => {
+      try { child.kill(); } catch (_) {}
+      finish({ code: null, timedOut: true, error: '超时 ' + timeoutMs + 'ms（窗口可能卡在启动/加载）' });
+    }, timeoutMs);
+    const finish = (r) => { if (done) return; done = true; clearTimeout(timer); resolve(r); };
+    child.on('error', e => finish({ code: null, timedOut: false, error: e.message }));
+    child.on('exit', code => finish({ code, timedOut: false }));
+  });
+}
+
+function runDesktopBuild() {
+  const cmdline = ['/d', '/c', 'desktop\\build.cmd'];
+  const r = spawnSync('cmd.exe', cmdline, { cwd: ROOT, encoding: 'utf8', timeout: 300000 });
+  if (r.error) return { ok: false, status: -1, output: String(r.error.message || r.error) };
+  return { ok: r.status === 0, status: r.status, output: ((r.stdout || '') + (r.stderr || '')).trim() };
+}
+
+let wpfPrepared = false;
+let wpfPrepOk = false;
+function prepareWpf() {
+  if (wpfPrepared) return wpfPrepOk;
+  wpfPrepared = true;
+  if (!fs.existsSync(DIST)) {
+    assert('[wpf] 桌面端产物就绪（exe + 最新 dist 副本）', false, '缺 dist/deskrawl-lab.html（先 node tools/flow.mjs build）');
+    return false;
+  }
+  const noBuild = argv.includes('--no-build');
+  if (!noBuild) {
+    console.log('WPF 构建：desktop/build.cmd（dotnet build + 把最新 dist 拷进输出目录）…');
+    const b = runDesktopBuild();
+    if (!b.ok) {
+      assert('[wpf] desktop/build.cmd 构建通过', false, b.output.split(/\r?\n/).filter(Boolean).slice(-4).join(' / ').slice(0, 400) || ('exit ' + b.status));
+      return false;
+    }
+    console.log('  ' + (b.output.split(/\r?\n/).filter(Boolean).slice(-1)[0] || 'build ok').slice(0, 160));
+  }
+  const sameWeb = () => {
+    try { return fs.existsSync(WPF_OUT_WEB) && Buffer.compare(fs.readFileSync(WPF_OUT_WEB), fs.readFileSync(DIST)) === 0; } catch (_) { return false; }
+  };
+  let same = fs.existsSync(WPF_EXE) && sameWeb();
+  if (!same && !noBuild && fs.existsSync(WPF_EXE)) {
+    // MSBuild 的 PreserveNewest 看时间戳：dist 刚重建（同一秒）时可能漏拷一次 —— 删掉副本再构建一次兜底。
+    try { fs.rmSync(WPF_OUT_WEB, { force: true }); } catch (_) {}
+    runDesktopBuild();
+    same = fs.existsSync(WPF_EXE) && sameWeb();
+  }
+  if (!fs.existsSync(WPF_EXE)) {
+    assert('[wpf] 桌面端产物就绪（exe + 最新 dist 副本）', false, '未找到 ' + path.relative(ROOT, WPF_EXE) + '（先 desktop\\build.cmd）');
+    return false;
+  }
+  assert('[wpf] 桌面端产物就绪（exe + 最新 dist 副本）', same,
+    same ? path.relative(ROOT, WPF_EXE) : '输出目录 web\\deskrawl-lab.html 与 dist 逐字节不一致（去掉 --no-build 重跑，或先 desktop\\build.cmd）');
+  wpfPrepOk = same;
+  return same;
+}
+
+function wpfChecks(route, res, probePath, shot, label, webProbe) {
+  let data = null;
+  try { data = JSON.parse(fs.readFileSync(probePath, 'utf8')); } catch (_) {}
+  assert(label + ' 进程退出码 0', res.code === 0, res.code === null ? ('超时/启动失败：' + (res.error || '?')) : ('exit=' + res.code));
+  if (!data) {
+    assert(label + ' 探针可读', false, '未生成 ' + path.relative(ROOT, probePath));
+    const okShot = fs.existsSync(shot) && fs.statSync(shot).size > 50000;
+    assert(label + ' 截图已生成（> 50KB）', okShot, okShot ? path.relative(ROOT, shot) + ' ' + fs.statSync(shot).size + 'B' : '缺截图');
+    if (okShot) pixelChecks(shot, label);
+    return;
+  }
+  const pg = data.page || {};
+  assert(label + ' 探针 ok / state=done / mode=webview2', data.ok === true && data.state === 'done' && data.mode === 'webview2',
+    'ok=' + data.ok + ' state=' + data.state + ' mode=' + data.mode + (data.error ? ' error=' + String(data.error).slice(0, 160) : ''));
+  assert(label + ' 页面与引擎就绪', pg.ready === true && pg.appReady === true && pg.bootFail === false && pg.hasState === true,
+    'ready=' + pg.ready + ' appReady=' + pg.appReady + ' bootFail=' + pg.bootFail + ' hasState=' + pg.hasState);
+  assert(label + ' 视图根匹配路由', String(pg.view || '') === route.split('/')[0], 'view=' + pg.view + ' want=' + route.split('/')[0]);
+  assert(label + ' 路由命中', pg.route === route, 'route=' + pg.route);
+  assert(label + ' 引擎已出数（DPS > 0）', typeof pg.dps === 'number' && isFinite(pg.dps) && pg.dps > 0, 'dps=' + pg.dps);
+  assert(label + ' 控制台无错误', Array.isArray(pg.errors) && pg.errors.length === 0 && !pg.err, (pg.errors || []).slice(0, 2).join(' / ') || pg.err || '');
+  assert(label + ' 原生桥已注入（DeskrawlNative）', pg.native === true && pg.hasNative === true, 'native=' + pg.native + ' hasNative=' + pg.hasNative);
+  assert(label + ' 原生入口药丸可见', pg.dock === true, 'dock=' + pg.dock);
+  assert(label + ' 无横向溢出', typeof pg.scrollW === 'number' && pg.vw > 0 && pg.scrollW <= pg.vw + 1, 'scrollW=' + pg.scrollW + ' vw=' + pg.vw);
+  assert(label + ' 标题正确', /Deskrawl/.test(String(pg.title || '')), 'title=' + pg.title);
+  assert(label + ' WebView2 运行时可用', /^\d+\.\d+/.test(String(data.webview || '')), 'webview=' + data.webview + ' udf=' + (data.udf || ''));
+  if (webProbe) {
+    const a = Number(webProbe.dps), b = Number(pg.dps);
+    assert(label + ' DPS 与 web 一致（同一引擎同一份页面）', isFinite(a) && isFinite(b) && Math.abs(a - b) <= Math.max(0.01, Math.abs(a) * 1e-9), 'web=' + a + ' wpf=' + b);
+  }
+  let okShot = fs.existsSync(shot) && fs.statSync(shot).size > 50000;
+  assert(label + ' 截图已生成（> 50KB）', okShot, okShot ? path.relative(ROOT, shot) + ' ' + fs.statSync(shot).size + 'B' : '缺截图');
+  if (okShot) {
+    const img = pixelChecks(shot, label);
+    assert(label + ' 截图尺寸为桌面窗口（>=1200x700，宽高比≈1.6）',
+      img.w >= 1200 && img.h >= 700 && Math.abs(img.w / img.h - WPF_W / WPF_H) < 0.15, img.w + 'x' + img.h);
+  }
+}
+
+async function shootWpf(routes) {
   fs.mkdirSync(OUT, { recursive: true });
-  if (!fs.existsSync(WPF_EXE)) { console.log('跳过 WPF：未找到 ' + WPF_EXE); return; }
-  for (const p of pages) {
-    const out = path.join(OUT, 'wpf-p' + p + '.png');
-    try { execSync('taskkill /F /IM DeskrawlLab.exe', { stdio: 'ignore' }); } catch (_) {}
-    try { execSync('"' + WPF_EXE + '" --shot="' + out + '" --page=' + p, { stdio: 'ignore', timeout: 60000 }); } catch (_) {}
-    await sleep(400);
-    if (!fs.existsSync(out)) { console.log('shot wpf/p' + p + ' 失败'); continue; }
-    console.log('shot wpf/p' + p);
-    if (cmd === 'check-wpf' || cmd === 'all') pixelChecks(out, '[wpf/p' + p + ']');
+  const check = cmd === 'check-wpf' || cmd === 'all';
+  if (!prepareWpf()) return;
+  for (const r of routes) {
+    const id = slug(r);
+    const shot = path.join(OUT, 'wpf-' + id + '.png');
+    const probePath = path.join(OUT, 'wpf-' + id + '.probe.json');
+    const udf = path.join(OUT, 'wpf-udf', id);
+    // 每次用干净的 WebView2 用户目录：localStorage 里没有上一次导入留下的方案，默认方案的 DPS 才可复现
+    try { fs.rmSync(udf, { recursive: true, force: true }); } catch (_) {}
+    try { fs.rmSync(shot, { force: true }); fs.rmSync(probePath, { force: true }); } catch (_) {}
+    const started = Date.now();
+    const res = await runWpf([
+      '--route=' + r, '--shot=' + shot, '--probe=' + probePath, '--udf=' + udf,
+      '--width=' + WPF_W, '--height=' + WPF_H, '--timeout=45000', '--settle=1400',
+    ], 90000);
+    const ms = Date.now() - started;
+    if (!check) {
+      if (fs.existsSync(shot)) console.log('shot wpf/' + r + '  ' + ms + 'ms  ' + (fs.existsSync(probePath) ? 'probe ok' : '无探针'));
+      else console.log('shot wpf/' + r + ' 失败  exit=' + res.code + (res.error ? ' ' + res.error : ''));
+      continue;
+    }
+    let webProbe = null;
+    if (cmd === 'all') {
+      try { webProbe = JSON.parse(fs.readFileSync(path.join(OUT, 'web-' + id + '.probe.json'), 'utf8')); } catch (_) {}
+    }
+    wpfChecks(r, res, probePath, shot, '[wpf/' + r + ']', webProbe);
   }
 }
 
 async function compare(pageId, kind) {
-  const shot = path.join(OUT, (kind === 'wpf' ? 'wpf-p' + pageId : slug(pageId)) + '.png');
+  const shot = path.join(OUT, (kind === 'wpf' ? 'wpf-' + slug(pageId) : slug(pageId)) + '.png');
   const refName = (REF[kind] || {})[pageId];
   const ref = refName ? path.join(FIG, refName + '.webp') : null;
   if (!fs.existsSync(shot)) { console.log('缺少截图：' + shot); return; }
@@ -281,15 +420,15 @@ async function compare(pageId, kind) {
 }
 
 const webTabs = list('tabs', WEB_ROUTES.join(','));
-const wpfPages = list('pages', '0,1,2,3,4,5');
+const wpfRoutes = list('routes', WPF_ROUTES.join(','));
 
 try {
   if (cmd === 'shoot-web' || cmd === 'check-web' || cmd === 'all') await shootWeb(webTabs);
-  if (cmd === 'shoot-wpf' || cmd === 'check-wpf' || cmd === 'all') await shootWpf(wpfPages);
+  if (cmd === 'shoot-wpf' || cmd === 'check-wpf' || cmd === 'all') await shootWpf(wpfRoutes);
   if (cmd === 'compare') await compare(opt('page', 'plan'), opt('kind', 'web'));
   if (cmd === 'all') {
     for (const t of webTabs) await compare(t, 'web');
-    for (const p of wpfPages) await compare(p, 'wpf');
+    for (const p of wpfRoutes) await compare(p, 'wpf');
   }
   if (results.length) {
     const bad = results.filter(r => !r.ok);

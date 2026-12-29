@@ -1,319 +1,899 @@
 using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Reflection;
 using System.Text.Json;
 using System.Threading.Tasks;
 using System.Windows;
-using System.Windows.Controls;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
 using DeskrawlLab.App.Services;
-using DeskrawlLab.App.Views;
+using Microsoft.Web.WebView2.Core;
 
 namespace DeskrawlLab.App;
 
+/// <summary>
+/// 桌面端外壳：WPF 窗口 + WebView2 承载与 web 完全相同的单文件页面（web\deskrawl-lab.html）。
+///
+/// 分工（见 desktop/ARCHITECTURE.md）：
+///   · 页面本身负责全部界面与计算（经 core\bridge.mjs → engine/），与网页端是同一份 dist；
+///   · 原生只做网页做不到的事：只读读取游戏内存（MemoryReader）、读取存档文件（SaveReader + 文件对话框）；
+///     这些能力只经 WebView2 的 WebMessage host bridge 暴露给 web/src/native-bridge.js，
+///     即 window.DeskrawlNative；引擎调用仍只走 bridge.mjs，本文件不实现任何算法。
+///
+/// 自动化参数（tools/visual/gate.mjs 使用；全部落文件，WinExe 无控制台）：
+///   --route=&lt;路径&gt;        打开指定前端路由（默认 plan；如 diagnose/overview）
+///   --shot=&lt;png&gt;         页面就绪后用 CoreWebView2.CapturePreviewAsync 截图
+///   --probe=&lt;json&gt;       写入探针报告（ok / dps / route / view / 页面错误 / fixture 结果 …）
+///   --fixture=memory|save 让宿主真的走一遍原生导入（内存只读 / 存档文件；save 需 --fixture-save=）
+///   --fixture-file=&lt;json&gt; 直接把夹具 cfg（或失败对象）经 host bridge 发给页面（不依赖游戏进程）
+///   --fixture-save=&lt;path&gt; 配合 --fixture=save，指定存档文件
+///   --width= --height= --timeout= --settle=
+/// 交互模式下这些参数都不给：窗口常驻，页面就绪后隐藏 Shell。
+/// </summary>
 public partial class MainWindow : Window
 {
-    private CoreClient? _core;
-    private LabSession? _session;
-    private SingleShotView? _single;
-    private AllSkillsView? _all;
-    private CompareView? _compare;
-    private GearView? _gear;
-    private RunesView? _runes;
-    private TalentView? _talent;
-    private AboutView? _about;
-    private bool _allWired;
-    private bool _viewsBuilt;
-    private bool _navWired;
-    private string? _startClass;
-    private string? _startSkill;
-    private int? _startView;
-    private int? _startCast;
-    private string? _payloadFile;
+    private const string VirtualHost = "deskrawl.app";
+    private const string VirtualPageUrl = "https://deskrawl.app/deskrawl-lab.html";
+    private const string ProductName = "Deskrawl 伤害实验室";
+
+    private readonly string? _shotPath;
+    private readonly string? _probePath;
+    private readonly string _route;
+    private readonly string? _fixtureKind;
+    private readonly string? _fixtureFile;
+    private readonly string? _fixtureSave;
+    private readonly int _width;
+    private readonly int _height;
+    private readonly int _timeoutMs;
+    private readonly int _settleMs;
+    private readonly string? _udfOverride;
+
+    private readonly DateTime _startedAt = DateTime.UtcNow;
+    private readonly List<string> _log = new();
+    private string? _tempLog = Path.Combine(Path.GetTempPath(), "deskrawl-webview.log");
+
+    private CoreWebView2? _core;
+    private string _webDir = "";
+    private string _distPath = "";
+    private string _webviewVersion = "";
+    private string _udf = "";
+    private string _state = "starting";
+    private string? _fatalError;
+    private string? _lastNavError;
+    private bool _started;
+    private bool _finished;
+    private DateTime _lastMemoryAt = DateTime.MinValue;
+
+    private bool IsAutomation => _shotPath != null || _probePath != null || HasFixture;
+    private bool HasFixture => _fixtureKind != null || _fixtureFile != null;
 
     public MainWindow()
     {
         InitializeComponent();
+        var args = Environment.GetCommandLineArgs().Skip(1).ToArray();
+        _shotPath = Arg(args, "shot");
+        _probePath = Arg(args, "probe");
+        _fixtureKind = Arg(args, "fixture")?.Trim().ToLowerInvariant();
+        _fixtureFile = Arg(args, "fixture-file");
+        _fixtureSave = Arg(args, "fixture-save");
+        _udfOverride = Arg(args, "udf");
+        _route = NormalizeRoute(Arg(args, "route"));
+        _width = ParseInt(Arg(args, "width"), 0);
+        _height = ParseInt(Arg(args, "height"), 0);
+        _timeoutMs = Math.Max(2000, ParseInt(Arg(args, "timeout"), 45000));
+        _settleMs = ParseInt(Arg(args, "settle"), _shotPath != null ? 1200 : 350);
+
+        if (IsAutomation)
+        {
+            Width = _width > 0 ? _width : 1440;
+            Height = _height > 0 ? _height : 900;
+            WindowStartupLocation = WindowStartupLocation.Manual;
+            Left = 30;
+            Top = 30;
+        }
+
         Loaded += OnLoaded;
-        Closed += (_, _) => _core?.Dispose();
-        SourceInitialized += (_, _) => DarkTitleBar.Apply(this);
+        Closed += (_, _) =>
+        {
+            try { Web.Dispose(); } catch { /* noop */ }
+        };
     }
+
+    /* ================= 生命周期 ================= */
 
     private async void OnLoaded(object sender, RoutedEventArgs e)
     {
-        if (!_navWired)
+        Loaded -= OnLoaded;
+        try { await RunAsync(); }
+        catch (Exception ex)
         {
-            _navWired = true;
-            NavSingle.Checked += (_, _) => ShowPage(0);
-            NavAll.Checked += (_, _) => ShowPage(1);
-            NavCompare.Checked += (_, _) => ShowPage(2);
-            NavGear.Checked += (_, _) => ShowPage(3);
-            NavRunes.Checked += (_, _) => ShowPage(4);
-            NavTalent.Checked += (_, _) => ShowPage(5);
-            NavAbout.Checked += (_, _) => ShowPage(6);
-        }
-        ParseStartArgs();
-
-        await TryStartAsync();
-
-        // --shot=<png> ：把窗口自己渲染成图片再退出。
-        // 为什么不用屏幕截图：这台机器上常有别的窗口盖在前面，CopyFromScreen 抓到的是别人的界面；
-        // RenderTargetBitmap 走的是 WPF 自己的渲染管线，窗口在后台也能拿到正确像素。
-        var shot = ArgValue("--shot=");
-        if (shot != null)
-        {
-            // 2026-12-29：首跑（尤其刚构建完）时窗口第一帧可能还没出像素，RenderTargetBitmap 会得到
-            // 一张全透明图（尺寸正常、日志正常）。改为重试到出像素为止（最多约 15 秒）。
-            var ok = false;
-            for (var attempt = 0; attempt < 30 && !ok; attempt++)
-            {
-                await Task.Delay(attempt == 0 ? 700 : 250);
-                try { ok = CaptureTo(shot); }
-                catch (Exception ex) { Console.Error.WriteLine(ex); }
-            }
-            Close();
+            Log("loaded", ex);
+            ShowShell("桌面端启动失败", "启动过程中出现未处理的异常：" + ex.Message, ex.ToString(), true, true);
+            await FinishAsync(false, "启动异常：" + ex.Message, 1);
         }
     }
 
-    /// <summary>启动参数（截图/自动化用）。正常启动不传这些参数，行为完全不变。</summary>
-    private void ParseStartArgs()
+    private async void OnRetryClick(object sender, RoutedEventArgs e)
     {
-        foreach (var a in Environment.GetCommandLineArgs())
+        if (_started) return;
+        ShowShell("正在重试…", "重新初始化桌面端页面。");
+        try { await RunAsync(); }
+        catch (Exception ex)
         {
-            if (a.StartsWith("--class=", StringComparison.OrdinalIgnoreCase))
+            Log("retry", ex);
+            ShowShell("重试失败", "重新启动页面时出错：" + ex.Message, ex.ToString(), true, true);
+        }
+    }
+
+    private void OnOpenWebClick(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            if (File.Exists(_distPath))
+                Process.Start(new ProcessStartInfo(_distPath) { UseShellExecute = true });
+        }
+        catch (Exception ex) { Log("open-web", ex); }
+    }
+
+    private async Task RunAsync()
+    {
+        if (_started) return;
+        _started = true;
+        try
+        {
+            _webDir = Path.Combine(AppContext.BaseDirectory, "web");
+            _distPath = Path.Combine(_webDir, "deskrawl-lab.html");
+
+            if (!File.Exists(_distPath))
             {
-                var k = a.Substring(8).Trim().ToLowerInvariant();
-                if (k.Length > 0) _startClass = k;
+                ShowShell("缺少网页资源",
+                    "找不到 \"web\\deskrawl-lab.html\"。桌面端与网页端共用同一份前端，构建前必须先产出它。",
+                    "请在仓库根目录运行 node tools/flow.mjs build（或直接运行根目录 build.cmd）后，再重新运行 desktop\\build.cmd。缺的文件：" + _distPath,
+                    true, false);
+                _state = "missing-web";
+                await FinishAsync(false, "缺少 web\\deskrawl-lab.html：" + _distPath, 1);
+                return;
             }
-            else if (a.StartsWith("--skill=", StringComparison.OrdinalIgnoreCase))
+
+            if (_core == null)
             {
-                var s = a.Substring(8).Trim();
-                if (s.Length > 0) _startSkill = s;
-            }
-            else if (a.StartsWith("--cast=", StringComparison.OrdinalIgnoreCase))
-            {
-                if (int.TryParse(a.Substring(7).Trim(), out var ci) && ci >= 1) _startCast = ci;
-            }
-            else if (a.StartsWith("--view=", StringComparison.OrdinalIgnoreCase))
-            {
-                _startView = a.Substring(7).Trim().ToLowerInvariant() switch
+                ShowShell("正在启动桌面端…", "正在初始化 WebView2 运行时与页面引擎。");
+                try
                 {
-                    "all" => 1, "compare" => 2, "gear" => 3, "runes" => 4, "talent" => 5, "about" => 6,
-                    _ => 0
-                };
+                    var udf = PickUserDataFolder(_udfOverride, IsAutomation);
+                    _udf = udf;
+                    _state = "creating-webview";
+                    var env = await CoreWebView2Environment.CreateAsync(null, udf);
+                    _webviewVersion = env.BrowserVersionString ?? "";
+                    await Web.EnsureCoreWebView2Async(env);
+                    _core = Web.CoreWebView2 ?? throw new InvalidOperationException("EnsureCoreWebView2Async 完成后 CoreWebView2 仍为空");
+                    ConfigureCore(_core);
+                    _core.SetVirtualHostNameToFolderMapping(VirtualHost, _webDir, CoreWebView2HostResourceAccessKind.Allow);
+                }
+                catch (WebView2RuntimeNotFoundException ex)
+                {
+                    Log("runtime", ex);
+                    ShowShell("缺少 WebView2 运行时",
+                        "桌面端用 Microsoft Edge WebView2 承载与网页端同一份界面，但本机没有安装 EdgeWebView2 Runtime。安装后点「重试」即可，无需重装桌面端。",
+                        "安装：https://developer.microsoft.com/microsoft-edge/webview2/ （或命令行 winget install Microsoft.EdgeWebView2Runtime）。详情：" + ex.Message,
+                        true, true);
+                    _state = "no-runtime";
+                    await FinishAsync(false, "WebView2 Runtime 未安装：" + ex.Message, 3);
+                    return;
+                }
+                catch (Exception ex)
+                {
+                    Log("webview-init", ex);
+                    ShowShell("WebView2 初始化失败",
+                        "无法创建桌面端的页面容器（WebView2）。可以重试；若仍失败，用默认浏览器打开网页版同样可用。",
+                        ex.GetType().Name + "：" + ex.Message,
+                        true, true);
+                    _state = "webview-failed";
+                    await FinishAsync(false, "WebView2 初始化失败：" + ex.Message, 3);
+                    return;
+                }
             }
-            else if (a.StartsWith("--payload-file=", StringComparison.OrdinalIgnoreCase))
+
+            _state = "navigating";
+            _fatalError = null;
+            _lastNavError = null;
+            _core!.Navigate(VirtualPageUrl + "#/" + _route);
+
+            /* 等页面启动（App.boot → 首算完成 → __DL_NATIVE_PROBE__.ready）。 */
+            JsonElement? probe = null;
+            var deadline = DateTime.UtcNow.AddMilliseconds(_timeoutMs);
+            while (DateTime.UtcNow < deadline)
             {
-                var f = a.Substring("--payload-file=".Length).Trim().Trim('"');
-                if (f.Length > 0) _payloadFile = f;
+                if (_fatalError != null) break;
+                await Task.Delay(140);
+                var p = await ReadProbeAsync();
+                if (p.HasValue)
+                {
+                    probe = p;
+                    if (IsPageReady(p.Value)) break;
+                }
             }
+
+            if (!probe.HasValue || !IsPageReady(probe.Value))
+            {
+                string detail;
+                var pe = probe.HasValue && probe.Value.TryGetProperty("probeError", out var perr) ? perr.ToString() : null;
+                if (!string.IsNullOrEmpty(_fatalError)) detail = _fatalError!;
+                else if (!string.IsNullOrEmpty(_lastNavError)) detail = _lastNavError!;
+                else if (!string.IsNullOrEmpty(pe)) detail = "页面探针异常：" + pe;
+                else if (probe.HasValue && probe.Value.TryGetProperty("errors", out var errArr) && errArr.ValueKind == JsonValueKind.Array && errArr.GetArrayLength() > 0)
+                    detail = "页面错误：" + string.Join(" | ", errArr.EnumerateArray().Select(x => x.ToString()));
+                else detail = "页面在 " + (_timeoutMs / 1000) + " 秒内没有完成启动（可能被脚本错误或引擎初始化阻塞）。";
+                if (probe.HasValue && probe.Value.TryGetProperty("err", out var appErr) && appErr.ValueKind == JsonValueKind.String && !string.IsNullOrEmpty(appErr.GetString()))
+                    detail += " App.err=" + appErr.GetString();
+                _state = "page-failed";
+                ShowShell("页面没有就绪", "WebView2 已承载页面，但页面没有在限定时间内完成启动。可以点「重试」重新加载；也可用默认浏览器打开网页版。", detail, true, true);
+                await FinishAsync(false, "page not ready: " + detail, 2, probe);
+                return;
+            }
+
+            /* 页面就绪：露出 WebView2。 */
+            ShowWeb();
+            await Task.Delay(Math.Max(120, _settleMs));
+
+            /* 自动化夹具：宿主经同一条 host bridge 把 cfg（或失败对象）交给页面 native-bridge。 */
+            if (HasFixture)
+            {
+                _state = "fixture";
+                try { await SendFixtureAsync(); }
+                catch (Exception ex)
+                {
+                    Log("fixture-send", ex);
+                    var f = ClassifyFailure(ex);
+                    await PostToPageAsync(new Dictionary<string, object?>
+                    {
+                        ["__hostEvent"] = "fixture",
+                        ["kind"] = _fixtureKind ?? "memory",
+                        ["ok"] = false,
+                        ["code"] = f.code,
+                        ["message"] = f.message,
+                        ["hint"] = f.hint,
+                    });
+                }
+                var fdeadline = DateTime.UtcNow.AddMilliseconds(Math.Max(20000, _timeoutMs));
+                while (DateTime.UtcNow < fdeadline)
+                {
+                    await Task.Delay(140);
+                    var p = await ReadProbeAsync();
+                    if (p.HasValue && p.Value.TryGetProperty("fixture", out var fx) && fx.ValueKind == JsonValueKind.Object)
+                    {
+                        probe = p;
+                        break;
+                    }
+                }
+                await Task.Delay(Math.Max(200, _settleMs));
+            }
+
+            if (!IsAutomation)
+            {
+                /* 交互模式：常驻。 */
+                _state = "ready";
+                return;
+            }
+
+            /* 截图（CoreWebView2.CapturePreviewAsync）。 */
+            string? shotError = null;
+            if (!string.IsNullOrEmpty(_shotPath))
+            {
+                _state = "capturing";
+                try { await CaptureAsync(_shotPath!); }
+                catch (Exception ex)
+                {
+                    shotError = ex.Message;
+                    Log("capture", ex);
+                }
+            }
+
+            /* 最后一次探针（截图后页面状态仍然有效）。 */
+            var finalProbe = await ReadProbeAsync() ?? probe;
+            bool pageOk = finalProbe.HasValue && IsPageReady(finalProbe.Value);
+            bool shotOk = string.IsNullOrEmpty(_shotPath) || ShotValid(_shotPath!);
+            bool fixtureOk = true;
+            string? fixtureError = null;
+            if (HasFixture)
+            {
+                fixtureOk = false;
+                if (finalProbe.HasValue && finalProbe.Value.TryGetProperty("fixture", out var fx) && fx.ValueKind == JsonValueKind.Object)
+                {
+                    fixtureOk = fx.TryGetProperty("ok", out var fo) && fo.ValueKind == JsonValueKind.True;
+                    if (!fixtureOk)
+                    {
+                        if (fx.TryGetProperty("error", out var ferr)) fixtureError = ferr.ToString();
+                        else if (fx.TryGetProperty("message", out var fmsg)) fixtureError = fmsg.ToString();
+                    }
+                }
+                else fixtureError = "页面没有回报夹具结果";
+            }
+            bool allOk = pageOk && shotOk && fixtureOk;
+            string? error = null;
+            if (!pageOk) error = "页面未就绪";
+            else if (!shotOk) error = "截图失败：" + (shotError ?? "文件无效");
+            else if (!fixtureOk) error = "夹具导入失败：" + (fixtureError ?? "未知");
+            _state = allOk ? "done" : "failed";
+            await FinishAsync(allOk, error, allOk ? 0 : 2, finalProbe);
+        }
+        catch (Exception ex)
+        {
+            Log("run", ex);
+            ShowShell("桌面端启动失败", "启动过程中出现异常：" + ex.Message, ex.ToString(), true, true);
+            await FinishAsync(false, "启动异常：" + ex.Message, 1);
+        }
+        finally
+        {
+            _started = false;
+        }
+    }
+
+    private void ConfigureCore(CoreWebView2 core)
+    {
+        var s = core.Settings;
+        s.IsStatusBarEnabled = false;
+        s.AreDefaultContextMenusEnabled = false;
+        s.AreDevToolsEnabled = true;
+        s.IsZoomControlEnabled = false;
+        s.IsBuiltInErrorPageEnabled = false;
+        s.IsWebMessageEnabled = true;
+        s.IsSwipeNavigationEnabled = false;
+        s.AreBrowserAcceleratorKeysEnabled = false;
+        core.WebMessageReceived += OnWebMessageReceived;
+        core.NavigationCompleted += OnNavigationCompleted;
+        core.ProcessFailed += OnProcessFailed;
+        core.NewWindowRequested += OnNewWindowRequested;
+    }
+
+    private void OnNavigationCompleted(object? sender, CoreWebView2NavigationCompletedEventArgs e)
+    {
+        if (!e.IsSuccess)
+        {
+            _lastNavError = "导航失败：" + e.WebErrorStatus + "（HTTP " + e.HttpStatusCode + "）";
+            Log("nav", new Exception(_lastNavError));
+        }
+    }
+
+    private void OnProcessFailed(object? sender, CoreWebView2ProcessFailedEventArgs e)
+    {
+        _fatalError = "WebView2 渲染进程异常退出（" + e.ProcessFailedKind + "）";
+        Log("process-failed", new Exception(_fatalError));
+    }
+
+    private void OnNewWindowRequested(object? sender, CoreWebView2NewWindowRequestedEventArgs e)
+    {
+        e.Handled = true;
+        try
+        {
+            if (Uri.TryCreate(e.Uri, UriKind.Absolute, out var uri) && (uri.Scheme == "http" || uri.Scheme == "https"))
+                Process.Start(new ProcessStartInfo(uri.AbsoluteUri) { UseShellExecute = true });
+        }
+        catch (Exception ex) { Log("new-window", ex); }
+    }
+
+    /* ================= 页面探针 / 截图 / 报告 ================= */
+
+    private async Task<JsonElement?> ReadProbeAsync()
+    {
+        try
+        {
+            if (_core == null) return null;
+            var raw = await Web.ExecuteScriptAsync(
+                "(function(){try{return window.__DL_NATIVE_PROBE__?window.__DL_NATIVE_PROBE__():null;}catch(e){return {probeError:String((e&&e.message)||e)};}})()");
+            if (string.IsNullOrWhiteSpace(raw) || raw == "null") return null;
+            var el = JsonSerializer.Deserialize<JsonElement>(raw);
+            return el.ValueKind == JsonValueKind.Object ? el : null;
+        }
+        catch (Exception ex)
+        {
+            Log("probe-read", ex);
+            return null;
+        }
+    }
+
+    private static bool IsPageReady(JsonElement probe)
+    {
+        return probe.TryGetProperty("ready", out var r) && r.ValueKind == JsonValueKind.True
+            && probe.TryGetProperty("dps", out var d) && d.ValueKind == JsonValueKind.Number && d.GetDouble() > 0;
+    }
+
+    private static bool ShotValid(string path)
+    {
+        try
+        {
+            var fi = new FileInfo(path);
+            if (!fi.Exists || fi.Length < 1000) return false;
+            using var fs = fi.OpenRead();
+            var sig = new byte[8];
+            if (fs.Read(sig, 0, 8) != 8) return false;
+            return sig[0] == 0x89 && sig[1] == 0x50 && sig[2] == 0x4E && sig[3] == 0x47; /* PNG */
+        }
+        catch { return false; }
+    }
+
+    /// <summary>CoreWebView2.CapturePreviewAsync：只截 WebView2 的合成结果（不含系统标题栏），PNG 落盘。</summary>
+    private async Task CaptureAsync(string path)
+    {
+        if (_core == null) throw new InvalidOperationException("WebView2 未初始化");
+        var full = Path.GetFullPath(path);
+        var dir = Path.GetDirectoryName(full);
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+        if (File.Exists(full)) File.Delete(full);
+
+        Exception? last = null;
+        for (int attempt = 1; attempt <= 3; attempt++)
+        {
+            try
+            {
+                await Task.Delay(120 * attempt);
+                await using (var fs = File.Create(full))
+                {
+                    await _core.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, fs);
+                    await fs.FlushAsync();
+                }
+                if (ShotValid(full)) return;
+                last = new InvalidOperationException("CapturePreviewAsync 输出的 PNG 无效（" + (File.Exists(full) ? new FileInfo(full).Length + "B" : "文件不存在") + "）");
+            }
+            catch (Exception ex) { last = ex; Log("capture-try" + attempt, ex); }
+            await Task.Delay(250);
+        }
+        throw new InvalidOperationException("CapturePreviewAsync 失败：" + (last?.Message ?? "未知"), last);
+    }
+
+    private async Task FinishAsync(bool ok, string? error, int exitCode, JsonElement? pageProbe = null)
+    {
+        if (_finished) return;
+        _finished = true;
+        long shotBytes = 0;
+        bool shotExists = false;
+        if (!string.IsNullOrEmpty(_shotPath))
+        {
+            try { var fi = new FileInfo(_shotPath!); shotExists = fi.Exists; shotBytes = fi.Exists ? fi.Length : 0; } catch { /* noop */ }
+        }
+        string[] logTail;
+        lock (_log) logTail = _log.Count > 80 ? _log.GetRange(_log.Count - 80, 80).ToArray() : _log.ToArray();
+        var report = new Dictionary<string, object?>
+        {
+            ["ok"] = ok,
+            ["host"] = "deskrawl-wpf",
+            ["mode"] = "webview2",
+            ["automation"] = IsAutomation,
+            ["state"] = _state,
+            ["error"] = error,
+            ["route"] = _route,
+            ["dist"] = _distPath,
+            ["webview"] = _webviewVersion,
+            ["udf"] = _udf,
+            ["shot"] = _shotPath,
+            ["shotExists"] = shotExists,
+            ["shotBytes"] = shotBytes,
+            ["elapsedMs"] = (int)(DateTime.UtcNow - _startedAt).TotalMilliseconds,
+            ["log"] = logTail,
+            ["page"] = pageProbe.HasValue ? (object)pageProbe.Value : null,
+        };
+        if (!string.IsNullOrEmpty(_probePath))
+        {
+            try
+            {
+                var full = Path.GetFullPath(_probePath!);
+                var dir = Path.GetDirectoryName(full);
+                if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+                var json = JsonSerializer.Serialize(report, new JsonSerializerOptions
+                {
+                    WriteIndented = true,
+                    Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+                });
+                await File.WriteAllTextAsync(full, json);
+            }
+            catch (Exception ex) { Log("probe-write", ex); }
+        }
+        if (IsAutomation)
+        {
+            await Task.Delay(80);
+            Application.Current.Shutdown(exitCode);
+        }
+    }
+
+    /* ================= 页面 → 宿主 的 host bridge（WebMessage） ================= */
+
+    private void OnWebMessageReceived(object? sender, CoreWebView2WebMessageReceivedEventArgs e)
+    {
+        JsonElement root;
+        try
+        {
+            using var doc = JsonDocument.Parse(e.WebMessageAsJson);
+            root = doc.RootElement.Clone();
+        }
+        catch (Exception ex) { Log("msg-parse", ex); return; }
+
+        var cmd = root.TryGetProperty("cmd", out var c) && c.ValueKind == JsonValueKind.String ? c.GetString() ?? "" : "";
+        var id = root.TryGetProperty("id", out var i) ? (i.ValueKind == JsonValueKind.String ? i.GetString() ?? "" : i.GetRawText()) : "";
+        if (cmd.Length == 0) return;
+        _ = Task.Run(async () =>
+        {
+            try { await HandleCommandAsync(id, cmd, root); }
+            catch (Exception ex)
+            {
+                Log("cmd " + cmd, ex);
+                var f = ClassifyFailure(ex);
+                await ReplyAsync(new { id, ok = false, code = f.code, message = f.message, hint = f.hint });
+            }
+        });
+    }
+
+    private async Task HandleCommandAsync(string id, string cmd, JsonElement root)
+    {
+        switch (cmd)
+        {
+            case "status":
+                await ReplyAsync(new
+                {
+                    id, ok = true, host = "deskrawl-wpf", hostVersion = "1.2.0", webview = _webviewVersion,
+                    memoryImport = true, saveImport = true, route = _route,
+                    dist = _distPath, runtime = "net8.0-windows",
+                });
+                return;
+
+            case "memoryStatus":
+            {
+                var probe = await Task.Run(MemoryReader.Probe);
+                await ReplyAsync(new
+                {
+                    id, ok = probe.Ok, code = probe.Code, pid = probe.Pid,
+                    message = probe.Message, hint = probe.Hint, note = probe.Note,
+                });
+                return;
+            }
+
+            case "importMemory":
+                await ImportMemoryAsync(id);
+                return;
+
+            case "importSave":
+                await ImportSaveAsync(id);
+                return;
+
+            default:
+                await ReplyAsync(new { id, ok = false, code = "unknown-command", message = "桌面端不认识这个请求：" + cmd });
+                return;
+        }
+    }
+
+    private Task ReplyAsync(object payload)
+    {
+        var json = JsonSerializer.Serialize(payload, new JsonSerializerOptions
+        {
+            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        });
+        return PostJsonToPageAsync(json);
+    }
+
+    private Task PostToPageAsync(object payload)
+    {
+        var json = JsonSerializer.Serialize(payload, new JsonSerializerOptions
+        {
+            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+        });
+        return PostJsonToPageAsync(json);
+    }
+
+    private Task PostJsonToPageAsync(string json)
+    {
+        return Dispatcher.InvokeAsync(() =>
+        {
+            try { _core?.PostWebMessageAsJson(json); }
+            catch (Exception ex) { Log("post-page", ex); }
+        }).Task;
+    }
+
+    /* ================= 原生导入 ================= */
+
+    private async Task<(JsonElement cfg, object meta)> LoadMemoryCfgAsync()
+    {
+        return await Task.Run(() =>
+        {
+            var snap = MemoryReader.Read();                       // 只读：TryFindProcess → 指纹 → 双读一致
+            using var client = CoreClient.Create();
+            client.StartAsync().GetAwaiter().GetResult();
+            var cfg = client.CallAsync("cfgFromMemory", new { memory = snap.Payload }).GetAwaiter().GetResult();
+            object meta = new { source = "memory" };
+            return (cfg, meta);
+        });
+    }
+
+    private async Task ImportMemoryAsync(string id)
+    {
+        /* 节流：连点不重复读；桌面端不做任何后台轮询。前置检查（memoryStatus）不消耗节流窗口。 */
+        var now = DateTime.UtcNow;
+        if ((now - _lastMemoryAt).TotalMilliseconds < 1000)
+        {
+            await ReplyAsync(new
+            {
+                id, ok = false, code = "throttled",
+                message = "操作太快了：请 1 秒后再试（桌面端不会在后台轮询游戏）。",
+                hint = HintFor("throttled"),
+            });
+            return;
+        }
+        _lastMemoryAt = now;
+        try
+        {
+            var (cfg, meta) = await LoadMemoryCfgAsync();
+            await ReplyAsync(new { id, ok = true, cfg, meta });
+        }
+        catch (Exception ex)
+        {
+            Log("importMemory", ex);
+            var f = ClassifyFailure(ex);
+            await ReplyAsync(new { id, ok = false, code = f.code, message = f.message, hint = f.hint });
+        }
+    }
+
+    private async Task ImportSaveAsync(string id)
+    {
+        string path;
+        try
+        {
+            var dlg = new Microsoft.Win32.OpenFileDialog
+            {
+                Title = "选择 Deskrawl 存档文件",
+                Filter = "Deskrawl 存档 (*.json)|*.json|所有文件 (*.*)|*.*",
+                CheckFileExists = true,
+                Multiselect = false,
+            };
+            try
+            {
+                var found = SaveReader.FindSaveFile();
+                if (!string.IsNullOrEmpty(found)) dlg.InitialDirectory = Path.GetDirectoryName(found);
+            }
+            catch { /* 找不到默认目录就让对话框自己决定 */ }
+            if (dlg.ShowDialog(this) != true)
+            {
+                await ReplyAsync(new { id, ok = false, code = "cancelled", message = "已取消选择存档文件" });
+                return;
+            }
+            path = dlg.FileName;
+        }
+        catch (Exception ex)
+        {
+            Log("save-dialog", ex);
+            await ReplyAsync(new { id, ok = false, code = "dialog-failed", message = "打不开文件选择对话框：" + ex.Message, hint = "也可以关闭本面板，在页面里手动输入构筑。" });
+            return;
+        }
+
+        try
+        {
+            var (cfg, meta) = await LoadSaveCfgAsync(path);
+            await ReplyAsync(new { id, ok = true, cfg, meta });
+        }
+        catch (Exception ex)
+        {
+            Log("importSave", ex);
+            var f = ClassifyFailure(ex);
+            await ReplyAsync(new { id, ok = false, code = f.code, message = f.message, hint = f.hint });
+        }
+    }
+
+    private static async Task<(JsonElement cfg, object meta)> LoadSaveCfgAsync(string path)
+    {
+        return await Task.Run(() =>
+        {
+            using var doc = SaveReader.LoadDecrypted(path);
+            var slots = SaveReader.ListSlots(doc);
+            int idx = slots.Count > 0 ? slots[0].Index : 0;
+            var data = SaveReader.DataOf(doc, idx);
+            using var client = CoreClient.Create();
+            client.StartAsync().GetAwaiter().GetResult();
+            var cfg = client.CallAsync("cfgFromSave", new { save = data }).GetAwaiter().GetResult();
+            object meta = new
+            {
+                source = "save",
+                slotIndex = idx,
+                slotCount = slots.Count,
+                file = Path.GetFileName(path),
+            };
+            return (cfg, meta);
+        });
+    }
+
+    /* ================= 自动化夹具 ================= */
+
+    private async Task SendFixtureAsync()
+    {
+        if (!string.IsNullOrEmpty(_fixtureFile)) { await SendFixtureFileAsync(_fixtureFile!); return; }
+        if (string.Equals(_fixtureKind, "save", StringComparison.OrdinalIgnoreCase)) { await SendSaveFixtureAsync(); return; }
+        await SendMemoryFixtureAsync();
+    }
+
+    private async Task SendFixtureFileAsync(string file)
+    {
+        var text = await File.ReadAllTextAsync(file);
+        using var doc = JsonDocument.Parse(text);
+        var root = doc.RootElement.Clone();
+        var msg = new Dictionary<string, object?>();
+        foreach (var p in root.EnumerateObject()) msg[p.Name] = p.Value;
+        msg["__hostEvent"] = "fixture";
+        if (!msg.ContainsKey("kind") || msg["kind"] == null) msg["kind"] = "memory";
+        if (!msg.ContainsKey("ok") || msg["ok"] == null) msg["ok"] = true;
+        await PostToPageAsync(msg);
+    }
+
+    private async Task SendMemoryFixtureAsync()
+    {
+        try
+        {
+            var (cfg, meta) = await LoadMemoryCfgAsync();
+            await PostToPageAsync(new Dictionary<string, object?>
+            {
+                ["__hostEvent"] = "fixture", ["kind"] = "memory", ["ok"] = true, ["cfg"] = cfg, ["meta"] = meta,
+            });
+        }
+        catch (Exception ex)
+        {
+            Log("fixture-memory", ex);
+            var f = ClassifyFailure(ex);
+            await PostToPageAsync(new Dictionary<string, object?>
+            {
+                ["__hostEvent"] = "fixture", ["kind"] = "memory", ["ok"] = false,
+                ["code"] = f.code, ["message"] = f.message, ["hint"] = f.hint,
+            });
+        }
+    }
+
+    private async Task SendSaveFixtureAsync()
+    {
+        try
+        {
+            if (string.IsNullOrEmpty(_fixtureSave))
+                throw new InvalidOperationException("--fixture=save 需要同时给 --fixture-save=<存档文件路径>");
+            var (cfg, meta) = await LoadSaveCfgAsync(_fixtureSave!);
+            await PostToPageAsync(new Dictionary<string, object?>
+            {
+                ["__hostEvent"] = "fixture", ["kind"] = "save", ["ok"] = true, ["cfg"] = cfg, ["meta"] = meta,
+            });
+        }
+        catch (Exception ex)
+        {
+            Log("fixture-save", ex);
+            var f = ClassifyFailure(ex);
+            await PostToPageAsync(new Dictionary<string, object?>
+            {
+                ["__hostEvent"] = "fixture", ["kind"] = "save", ["ok"] = false,
+                ["code"] = f.code, ["message"] = f.message, ["hint"] = f.hint,
+            });
+        }
+    }
+
+    /* ================= 失败分类 / Shell / 辅助 ================= */
+
+    private static (string code, string message, string hint) ClassifyFailure(Exception ex)
+    {
+        var e = ex;
+        while ((e is AggregateException || e is TargetInvocationException) && e.InnerException != null) e = e.InnerException;
+        var msg = string.IsNullOrWhiteSpace(e.Message) ? e.GetType().Name : e.Message;
+        string code;
+        if (msg.Contains("没找到正在运行")) code = "no-process";
+        else if (msg.Contains("打不开 Deskrawl 进程")) code = "access-denied";
+        else if (msg.Contains("游戏版本不匹配")) code = "fingerprint";
+        else if (msg.Contains("值域校验失败") || msg.Contains("重试后仍不一致") || msg.Contains("没有可读的存档槽")) code = "verify-failed";
+        else if (msg.Contains("为空") || msg.Contains("还没加载") || msg.Contains("尚未") || msg.Contains("还没")) code = "not-loaded";
+        else if (msg.Contains("32 位")) code = "wrong-arch";
+        else if (msg.Contains("桥") || msg.Contains("bridge") || msg.Contains("node") || msg.Contains("引擎") || msg.Contains("core")) code = "engine-failed";
+        else if (msg.Contains("存档")) code = "save-failed";
+        else code = "read-failed";
+        return (code, msg, HintFor(code));
+    }
+
+    private static string HintFor(string code) => code switch
+    {
+        "no-process" => "请先启动 Deskrawl 游戏并进入角色界面，再回来重试；也可以点「读取存档文件…」，或关闭本面板后在页面里手动输入构筑。",
+        "access-denied" => "游戏和桌面端请在同一用户会话下运行；如果游戏以管理员身份启动，桌面端也要以管理员身份启动。",
+        "fingerprint" => "游戏可能已更新，内存偏移与当前桌面端不匹配。请更新桌面端，或改用「读取存档文件…」/ 手动输入。",
+        "verify-failed" => "请回到角色界面、等游戏稳定（不要在加载/切图/结算中）后再点一次；也可以读取存档文件。",
+        "not-loaded" => "请让游戏停留在角色界面（不要停在登录/加载/结算），然后再试一次。",
+        "wrong-arch" => "请使用 64 位桌面端读取 64 位游戏进程。",
+        "engine-failed" => "引擎计算没有完成；可以重试，或关闭面板后在页面里手动核对。",
+        "throttled" => "桌面端不会在后台轮询：请等 1 秒后再点一次。",
+        _ => "可以重试；若仍失败，请改用手动输入或读取存档文件。",
+    };
+
+    private void ShowShell(string title, string body, string? detail = null, bool showRetry = false, bool showBrowser = false)
+    {
+        try
+        {
+            ShellTitle.Text = title;
+            ShellBody.Text = body;
+            var hasDetail = !string.IsNullOrWhiteSpace(detail);
+            ShellDetailBox.Visibility = hasDetail ? Visibility.Visible : Visibility.Collapsed;
+            ShellDetail.Text = hasDetail ? detail : "";
+            RetryButton.Visibility = (!IsAutomation && showRetry) ? Visibility.Visible : Visibility.Collapsed;
+            OpenWebButton.Visibility = (!IsAutomation && showBrowser) ? Visibility.Visible : Visibility.Collapsed;
+            Shell.Visibility = Visibility.Visible;
+        }
+        catch (Exception ex) { Log("shell", ex); }
+    }
+
+    private void ShowWeb()
+    {
+        Shell.Visibility = Visibility.Collapsed;
+        Web.Visibility = Visibility.Visible;
+        try { Web.Focus(); } catch { /* noop */ }
+    }
+
+    private void Log(string tag, Exception? ex = null)
+    {
+        var line = DateTime.Now.ToString("HH:mm:ss.fff") + " [" + tag + "] " + (ex == null ? "" : ex.GetType().Name + ": " + ex.Message + (ex.StackTrace == null ? "" : " | " + ex.StackTrace.Replace("\r", " ").Replace("\n", " ")));
+        lock (_log)
+        {
+            _log.Add(line);
+            if (_log.Count > 400) _log.RemoveAt(0);
+        }
+        try
+        {
+            if (_tempLog != null) File.AppendAllText(_tempLog, line + Environment.NewLine);
+        }
+        catch
+        {
+            /* 临时目录不可写时退到程序目录（再不行就只保留 probe.log） */
+            try
+            {
+                var fallback = Path.Combine(AppContext.BaseDirectory, "deskrawl-webview.log");
+                if (_tempLog != fallback) { _tempLog = fallback; File.AppendAllText(fallback, line + Environment.NewLine); }
+            }
+            catch { _tempLog = null; }
         }
     }
 
     /// <summary>
-    /// 启动引擎（可按「重试」重复调用）。失败时把原因、排查方向和重试按钮留在 Splash 上，
-    /// 不静默卡住：人是能看见并恢复的，窗口不会变成一块写着「引擎启动失败」的死屏。
+    /// WebView2 用户数据目录：优先 %LOCALAPPDATA%\DeskrawlLab，其次 %TEMP%，最后程序目录（只读安装/受限环境兜底）。
+    /// 自动化用独立子目录，避免与正在运行的交互式窗口争用同一 UserDataFolder。
     /// </summary>
-    private async Task<bool> TryStartAsync()
+    private static string PickUserDataFolder(string? overridePath, bool auto)
     {
-        Splash.Visibility = Visibility.Visible;
-        SplashMsg.Text = "";
-        SplashHint.Visibility = Visibility.Collapsed;
-        SplashRetry.Visibility = Visibility.Collapsed;
-        StatusText.Text = "引擎加载中…";
-        try
+        var suffix = auto ? "WebView2-auto" : "WebView2";
+        var candidates = new List<string>();
+        if (!string.IsNullOrWhiteSpace(overridePath)) candidates.Add(Path.GetFullPath(overridePath!));
+        else
         {
-            _core?.Dispose();
-            _core = CoreClient.Create();
-            _core.Log += msg => Dispatcher.Invoke(() => StatusText.Text = msg);
-            await _core.StartAsync();
-            _session = new LabSession(_core);
-            if (_startClass != null) _session.ClassKey = _startClass;
-            _session.SourceChanged += () => Dispatcher.Invoke(UpdateDockInfo);
-            await _session.LoadMetaAsync();
-
-            var v = _session.Meta.Version;
-            VerText.Text = $"游戏 {v?.Game} · 数据 {v?.DataDate}";
-            Title = $"Deskrawl 伤害实验室 — 游戏 {v?.Game}";
-            StatusText.Text = $"引擎 {_core.EngineVersion} 就绪";
-            UpdateDockInfo();
-            await BuildViewsAsync();
-            return true;
+            var local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+            if (!string.IsNullOrEmpty(local)) candidates.Add(Path.Combine(local, "DeskrawlLab", suffix));
+            candidates.Add(Path.Combine(Path.GetTempPath(), "DeskrawlLab", suffix));
+            candidates.Add(Path.Combine(AppContext.BaseDirectory, "webview-data", suffix));
         }
-        catch (Exception ex)
+        Exception? last = null;
+        foreach (var c in candidates)
         {
-            Console.Error.WriteLine(ex);
-            SplashMsg.Text = ex.Message;
-            SplashHint.Text =
-                "可以这样排查：\n" +
-                "1. 这台机器 PATH 上要有 Node（命令行敲 node -v 能出版本号）；\n" +
-                "2. 程序所在目录旁要有 core\\bridge.mjs（重新构建会一起拷过去）；\n" +
-                "3. 改好后再点下面的「重试启动」，不用关掉窗口重开。";
-            SplashHint.Visibility = Visibility.Visible;
-            SplashRetry.Visibility = Visibility.Visible;
-            StatusText.Text = "引擎启动失败";
-            return false;
-        }
-    }
-
-    private async Task BuildViewsAsync()
-    {
-        if (_session == null) return;
-        if (!_viewsBuilt)
-        {
-            _single = new SingleShotView(_session);
-            _all = new AllSkillsView(_session);
-            _compare = new CompareView(_session);
-            _gear = new GearView(_session);
-            _runes = new RunesView(_session);
-            _talent = new TalentView(_session);
-            _about = new AboutView(_session);
-
-            // --payload-file=<json>（截图与自动化用）：启动时直接把一份活内存快照灌进会话，
-            // 走与「从游戏读取」完全相同的 ImportFromMemoryAsync 路径。文件顶层若是 {memory:{...}} 取内层。
-            if (!string.IsNullOrEmpty(_payloadFile) && System.IO.File.Exists(_payloadFile))
+            try
             {
-                using var doc = JsonDocument.Parse(System.IO.File.ReadAllText(_payloadFile));
-                var root = doc.RootElement.Clone();
-                var mem = root.ValueKind == JsonValueKind.Object && root.TryGetProperty("memory", out var mm)
-                    ? mm.Clone() : root;
-                await _session.ImportFromMemoryAsync(mem);
+                Directory.CreateDirectory(c);
+                var probe = Path.Combine(c, ".write-probe");
+                File.WriteAllText(probe, "ok");
+                File.Delete(probe);
+                return c;
             }
-            _viewsBuilt = true;
+            catch (Exception ex) { last = ex; }
         }
-        Splash.Visibility = Visibility.Collapsed;
-        ShowPage(_startView ?? StartPage());
-        if (_startSkill != null) _single?.SelectSkill(_startSkill);
-        if (_startCast != null) _single?.SetCastIndex(_startCast.Value);
+        throw new InvalidOperationException(
+            "无法创建 WebView2 用户数据目录（已尝试：" + string.Join("；", candidates) + "）：" + (last?.Message ?? "未知错误"), last);
     }
 
-    private void UpdateDockInfo()
+    private static string? Arg(string[] args, string name)
     {
-        if (_session == null) return;
-        DockBuild.Text = _session.BuildSource;
-    }
-
-    private async void SplashRetry_Click(object sender, RoutedEventArgs e)
-    {
-        SplashMsg.Text = "正在重试…";
-        await TryStartAsync();
-    }
-
-    private bool CaptureTo(string path)
-    {
-        // 先强制走一遍布局：窗口刚 Loaded 时 ActualWidth 可能还是 0，直接量会截出一张 1x1 的图。
-        UpdateLayout();
-        Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Loaded);
-        var root = Content as Visual ?? this;
-        var fw = (FrameworkElement)root;
-        var w = (int)Math.Ceiling(fw.ActualWidth <= 0 ? ActualWidth : fw.ActualWidth);
-        var h = (int)Math.Ceiling(fw.ActualHeight <= 0 ? ActualHeight : fw.ActualHeight);
-        try
-        {
-            System.IO.File.AppendAllText(path + ".size.txt",
-                $"content={fw.ActualWidth}x{fw.ActualHeight} window={ActualWidth}x{ActualHeight} state={WindowState} host={(Host.Content as FrameworkElement)?.GetType().Name}\n");
-        }
-        catch { /* 诊断写不进去不影响截图 */ }
-        var rtb = new RenderTargetBitmap(Math.Max(1, w), Math.Max(1, h), 96, 96, PixelFormats.Pbgra32);
-        rtb.Render(root);
-        var ok = false;
-        // 先看中心像素透明不透明；全透明就改走 VisualBrush 重画一遍兜底（离屏渲染路径不同），
-        // 仍全透明则由调用方再等一会重试。
-        try
-        {
-            var probe = new byte[4];
-            rtb.CopyPixels(new Int32Rect(w / 2, h / 2, 1, 1), probe, 4, 0);
-            if (probe[3] == 0)
-            {
-                var dv = new DrawingVisual();
-                using (var dc = dv.RenderOpen())
-                {
-                    var vb = new VisualBrush(fw) { Stretch = Stretch.None, AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top };
-                    dc.DrawRectangle(vb, null, new Rect(0, 0, w, h));
-                }
-                var rtb2 = new RenderTargetBitmap(Math.Max(1, w), Math.Max(1, h), 96, 96, PixelFormats.Pbgra32);
-                rtb2.Render(dv);
-                rtb = rtb2;
-                rtb.CopyPixels(new Int32Rect(w / 2, h / 2, 1, 1), probe, 4, 0);
-            }
-            ok = probe[3] != 0;
-        }
-        catch { /* 兜底失败就沿用第一次的结果 */ }
-        var enc = new PngBitmapEncoder();
-        enc.Frames.Add(BitmapFrame.Create(rtb));
-        var dir = System.IO.Path.GetDirectoryName(path);
-        if (!string.IsNullOrEmpty(dir)) System.IO.Directory.CreateDirectory(dir);
-        using var fs = System.IO.File.Create(path);
-        enc.Save(fs);
-        return ok;
-    }
-
-    private static string? ArgValue(string prefix)
-    {
-        foreach (var a in Environment.GetCommandLineArgs())
-            if (a.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-                return a.Substring(prefix.Length);
+        var prefix = "--" + name + "=";
+        foreach (var a in args)
+            if (a.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return a.Substring(prefix.Length);
         return null;
     }
 
-    private void ShowPage(int i)
-    {
-        if (!_viewsBuilt) return;
-        Host.Content = i switch
-        {
-            1 => _all,
-            2 => _compare,
-            3 => _gear,
-            4 => _runes,
-            5 => _talent,
-            6 => _about,
-            _ => _single
-        };
-        // 双击「全技能单发」某一行 → 跳到单跳页并把那个技能选上
-        if (_all != null && _single != null && !_allWired)
-        {
-            _allWired = true;
-            _all.SkillActivated += id =>
-            {
-                ShowPage(0);
-                _single!.SelectSkill(id);
-            };
-        }
-        if (i == 1) NavAll.IsChecked = true;
-        else if (i == 2) NavCompare.IsChecked = true;
-        else if (i == 3) NavGear.IsChecked = true;
-        else if (i == 4) NavRunes.IsChecked = true;
-        else if (i == 5) NavTalent.IsChecked = true;
-        else if (i == 6) NavAbout.IsChecked = true;
-        else NavSingle.IsChecked = true;
-        if (i == 4) _ = _runes?.LoadAsync();
+    private static int ParseInt(string? s, int fallback)
+        => int.TryParse(s, out var v) && v >= 0 ? v : fallback;
 
-        // 顶栏能力域跟着内容走：诊断台 = 伤害计算/全技能单发/关于与证据，
-        // 取舍台 = 装备对比，配点台 = 装备/符文/天赋
-        if (i >= 3 && i <= 5) TopAlloc.IsChecked = true;
-        else if (i == 2) TopTrade.IsChecked = true;
-        else TopDiag.IsChecked = true;
-    }
-
-    /// <summary>顶栏能力域：点一下落到该域的第一个页面（域之间平级，没有先后）。</summary>
-    private void TopDomain_Click(object sender, RoutedEventArgs e)
+    private static string NormalizeRoute(string? route)
     {
-        if (sender is RadioButton rb)
-        {
-            if ((rb.Tag as string) == "配点台") { ShowPage(3); return; }
-            if ((rb.Tag as string) == "取舍台") { ShowPage(2); return; }
-        }
-        ShowPage(0);
-    }
-
-    /// <summary>支持 --page=N 指定首屏（截图与自动化验证用）</summary>
-    private static int StartPage()
-    {
-        foreach (var a in Environment.GetCommandLineArgs())
-        {
-            if (a.StartsWith("--page=", StringComparison.OrdinalIgnoreCase)
-                && int.TryParse(a.Substring(7), out var n) && n >= 0 && n <= 6)
-                return n;
-        }
-        return 0;
+        var r = (route ?? "").Trim().TrimStart('#').TrimStart('/');
+        if (r.Length == 0) return "plan";
+        return r;
     }
 }

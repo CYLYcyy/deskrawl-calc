@@ -445,7 +445,7 @@
       }).then(function (ok) {
         if (!ok) return;
         var next;
-        try { next = M.normalizeState(DL.clone(rec.state)); }
+        try { next = M.loadPlan(id) || M.normalizeState(DL.clone(rec.state)); }
         catch (e) { DL.toast('方案数据异常，无法读取：' + ((e && e.message) || e), 'bad'); return; }
         if (!App.ui) App.ui = {};
         App.ui.scrollTo = 'library';
@@ -497,12 +497,145 @@
       });
       return true;
     },
+    /* ---- 方案中心 · 二级页 / 构筑装备 ---- */
+    'plan-tab': function (el) {
+      if (!App.ui) App.ui = {};
+      App.ui.planTab = el.getAttribute('data-tab') === 'build' ? 'build' : 'panel';
+      renderRoute({ keepScroll: false });
+      return true;
+    },
+    'build-generate': function () {
+      var gen = views.plan.buildGen ? views.plan.buildGen(App.state) : null;
+      if (!gen || !M.generateGearBuild) { DL.toast('装备生成模块未加载', 'bad'); return true; }
+      var gb = M.generateGearBuild(App.state, gen);
+      if (!gb || !gb.slots) { DL.toast('生成失败：当前职业或装备数据不完整', 'bad'); return true; }
+      if (!App.ui) App.ui = {};
+      App.ui.buildGen = { element: gen.element, primaryType: gen.primaryType, ilvl: gen.ilvl, rarity: gen.rarity, roll: gen.roll };
+      if (!App.ui.buildKey || !gb.slots.some(function (it) { return it.key === App.ui.buildKey; })) App.ui.buildKey = gb.slots[0].key;
+      App.touch();
+      refreshBuild();
+      DL.toast('已生成 12 件装备（装等 ' + gen.ilvl + '）', 'ok');
+      DL.announce('已生成整套 12 件装备');
+      return true;
+    },
+    'build-clear': function () {
+      if (!App.state.gearBuild) return true;
+      DL.confirm({
+        title: '清空整套装备',
+        body: '将移除当前的 12 件装备、全部已选传奇与已镶嵌宝石（符文 6 槽、仆从、天赋与技能不受影响）。当前方案已自动保存到本机，如需保留请先到方案库保存快照。',
+        confirmText: '清空装备', cancelText: '取消', danger: true
+      }).then(function (ok) {
+        if (!ok) return;
+        try { M.clearGearBuild(App.state); } catch (e) { DL.toast('清空失败：' + ((e && e.message) || e), 'bad'); return; }
+        App.state.gems = {};
+        if (!App.ui) App.ui = {};
+        App.ui.buildGen = null;
+        App.ui.buildKey = '';
+        App.touch();
+        refreshBuild();
+        DL.toast('已清空整套装备、传奇与宝石', 'ok');
+      });
+      return true;
+    },
+    'build-select': function (el) {
+      if (!App.ui) App.ui = {};
+      App.ui.buildKey = el.getAttribute('data-key') || '';
+      refreshBuild();
+      return true;
+    },
+    'build-reroll-item': function (el) {
+      var key = el.getAttribute('data-key');
+      var item = M.gearItem(App.state, key);
+      if (!item) return true;
+      var ok = M.rerollGearItem(App.state, key);
+      if (!ok) { DL.toast('这件装备当前无法重掷词条', 'warn'); refreshBuild(); return true; }
+      App.touch();
+      refreshBuild();
+      DL.toast('已重掷「' + ((M.gearDef(key) || {}).name || key) + '」的词条', 'ok');
+      return true;
+    },
+    'build-toggle-none': function (el) {
+      var key = el.getAttribute('data-key');
+      var item = M.gearItem(App.state, key);
+      if (!item) return true;
+      var ok = M.setGearNone(App.state, key, !item.none);
+      if (!ok) { DL.toast('切换穿戴状态失败', 'warn'); refreshBuild(); return true; }
+      App.touch();
+      refreshBuild();
+      DL.toast((!item.none ? '已重新穿戴' : '已标记未穿戴') + '「' + ((M.gearDef(key) || {}).name || key) + '」', 'ok');
+      return true;
+    },
+    'build-affix-remove': function (el) {
+      var key = el.getAttribute('data-key'), kind = el.getAttribute('data-kind'), idx = Number(el.getAttribute('data-idx'));
+      var ok = M.removeAffix(App.state, key, kind, idx);
+      if (!ok) { DL.toast('移除词条失败', 'warn'); refreshBuild(); return true; }
+      App.touch();
+      refreshBuild();
+      return true;
+    },
+    'build-affix-add': function (el) {
+      var key = el.getAttribute('data-key'), kind = el.getAttribute('data-kind');
+      var sel = root.querySelector('[data-build-add="' + kind + '"][data-key="' + cssEsc(key) + '"]');
+      var stat = sel ? sel.value : '';
+      if (!stat) { DL.toast('请先在下拉框选择要添加的词条', 'info'); return true; }
+      var ok = M.addAffix(App.state, key, kind, stat);
+      if (!ok) { DL.toast('该词条不可用于此部位、已存在，或词条数已满', 'warn'); refreshBuild(); return true; }
+      App.touch();
+      refreshBuild();
+      return true;
+    },
+    'minion-gear-gen': function () {
+      if (!M.generateMinionGear) { DL.toast('仆从模块未加载', 'bad'); return true; }
+      var mg = M.generateMinionGear(App.state, {});
+      if (!mg) { DL.toast('生成仆从装备失败：请先选择仆从', 'warn'); refreshBuild(); return true; }
+      App.touch();
+      refreshBuild();
+      DL.toast('已生成仆从装备', 'ok');
+      return true;
+    },
+    'minion-gear-clear': function () {
+      if (!App.state.minionGearBuild) return true;
+      M.clearMinionGear(App.state);
+      App.touch();
+      refreshBuild();
+      DL.toast('已移除仆从装备', 'ok');
+      return true;
+    },
+    'minion-gear-reroll': function () {
+      var mg = M.setMinionGear(App.state, { reroll: true });
+      if (!mg) { DL.toast('当前没有可重掷的仆从装备', 'warn'); refreshBuild(); return true; }
+      App.touch();
+      refreshBuild();
+      DL.toast('已重掷仆从装备词条', 'ok');
+      return true;
+    },
+    'minion-affix-add': function () {
+      var sel = root.querySelector('[data-minion-add]');
+      var stat = sel ? sel.value : '';
+      if (!stat) { DL.toast('请先在下拉框选择要添加的词条', 'info'); return true; }
+      var ok = M.addMinionAffix(App.state, stat);
+      if (!ok) { DL.toast('该词条已存在，或仆从装备词条数已满', 'warn'); refreshBuild(); return true; }
+      App.touch();
+      refreshBuild();
+      return true;
+    },
+    'minion-affix-remove': function (el) {
+      var idx = Number(el.getAttribute('data-idx'));
+      var ok = M.removeMinionAffix(App.state, idx);
+      if (!ok) { DL.toast('移除仆从装备词条失败', 'warn'); refreshBuild(); return true; }
+      App.touch();
+      refreshBuild();
+      return true;
+    },
     'legend-clear': function () {
       if (!App.state.legendaries.length) { DL.toast('当前没有已选传奇', 'info'); return true; }
       var n = App.state.legendaries.length;
       App.state.legendaries = [];
+      if (App.state.gearBuild && Array.isArray(App.state.gearBuild.slots)) {
+        App.state.gearBuild.slots.forEach(function (it) { if (it) it.leg = ''; });
+      }
       App.touch();
-      patchView('legends', function (r) { views.plan.patch(r, App.state, 'legends'); });
+      patchView('legends', function (r) { views.plan.patch(r, App.state, 'legends'); refreshBuild(); });
       DL.toast('已清空 ' + n + ' 件已选传奇', 'ok');
       return true;
     },
@@ -677,6 +810,17 @@
   function onChange(e) {
     var el = e.target;
     if (!el || !el.getAttribute) return;
+    if (el.matches('[data-combo-sys]')) { if (window.DLCombo) window.DLCombo.onToggle(el); return; }
+    if (el.matches('[data-combo-rounds]')) { if (window.DLCombo) window.DLCombo.onRounds(el); return; }
+    if (el.matches('[data-build-gen]')) { onBuildGen(el); return; }
+    if (el.matches('[data-build-field]')) { onBuildField(el); return; }
+    if (el.matches('[data-build-base]')) { onBuildBase(el); return; }
+    if (el.matches('[data-build-affix]')) { onBuildAffix(el); return; }
+    if (el.matches('[data-build-leg]')) { onBuildLeg(el); return; }
+    if (el.matches('[data-gem-fam]') || el.matches('[data-gem-lv]')) { onGemChange(el); return; }
+    if (el.matches('[data-rune-slot]') || el.matches('[data-rune-level]')) { onRuneChange(el); return; }
+    if (el.matches('[data-minion-field]')) { onMinionField(el); return; }
+    if (el.matches('[data-minion-affix]')) { onMinionAffix(el); return; }
     if (el.matches('[data-gear]')) { onGear(el, true); return; }
     if (el.matches('select[data-scn]') || el.matches('input[data-scn]')) { onScn(el, true); return; }
     if (el.matches('input[data-skill-lv]')) { onSkillLv(el, true); return; }
@@ -748,6 +892,134 @@
     App.single.states[k] = el.checked ? 1 : 0;
     App.ensureSingle(true);
     if (App.route.view === 'diagnose') patchView('single', function (r) { views.diagnose.patch(r, App.state, 'single'); });
+  }
+
+  /* ================= 方案中心 · 构筑装备 ================= */
+  function refreshBuild() {
+    if (App.route.view !== 'plan') return;
+    patchView('build', function (r) { views.plan.patch(r, App.state, 'build'); });
+  }
+  function onBuildGen(el) {
+    if (!App.ui) App.ui = {};
+    var g = App.ui.buildGen || (App.ui.buildGen = {});
+    var k = el.getAttribute('data-build-gen');
+    if (k === 'ilvl') {
+      var n = Number(el.value);
+      g.ilvl = Number.isFinite(n) && el.value !== '' ? Math.min(2000, Math.max(1, Math.round(n))) : 700;
+    } else if (k === 'roll') {
+      var r = Number(el.value);
+      g.roll = Number.isFinite(r) && el.value !== '' ? Math.min(5, Math.max(0.1, r)) : 1;
+    } else g[k] = el.value;
+  }
+  function onBuildField(el) {
+    var key = el.getAttribute('data-key');
+    var field = el.getAttribute('data-build-field');
+    if (!key || !field) return;
+    var ok = true;
+    if (field === 'rarity') {
+      if (M.RARITY_KEYS.indexOf(el.value) < 0) ok = false;
+      else {
+        var it = M.setGearRarity(App.state, key, el.value);
+        if (!it) { ok = false; DL.toast('切换稀有度失败：该部位无法按此稀有度重建', 'warn'); }
+        else if (it.rarity !== el.value) { ok = false; DL.toast('该稀有度不可用，已保留原稀有度', 'warn'); }
+      }
+    } else if (field === 'ilvl') {
+      var raw = el.value === '' ? NaN : Number(el.value);
+      if (!Number.isFinite(raw)) { ok = false; DL.toast('装等需为 1–2000 的整数', 'warn'); }
+      else { if (!M.setGearIlvl(App.state, key, raw)) { ok = false; DL.toast('设置装等失败', 'warn'); } }
+    } else if (field === 'roll') {
+      var r = el.value === '' ? NaN : Number(el.value);
+      if (!Number.isFinite(r)) { ok = false; DL.toast('掷骰系数需为 0.1–5', 'warn'); }
+      else { if (!M.setGearRoll(App.state, key, r)) { ok = false; DL.toast('设置掷骰系数失败', 'warn'); } }
+    } else return;
+    if (ok) App.touch();
+    refreshBuild();
+  }
+  function onBuildBase(el) {
+    var key = el.getAttribute('data-key'), field = el.getAttribute('data-build-base');
+    if (!key || !field) return;
+    var ok = M.setGearBase(App.state, key, field, el.value);
+    if (!ok) { DL.toast('设置基础值覆写失败', 'warn'); refreshBuild(); return; }
+    App.touch();
+    refreshBuild();
+  }
+  function onBuildAffix(el) {
+    var key = el.getAttribute('data-key'), kind = el.getAttribute('data-build-affix'), idx = Number(el.getAttribute('data-idx'));
+    var stat = el.value;
+    var ok = stat === '' ? M.removeAffix(App.state, key, kind, idx) : M.setAffix(App.state, key, kind, idx, stat);
+    if (!ok) DL.toast('该词条不可用于此部位、已存在，或删除失败', 'warn');
+    if (ok) App.touch();
+    refreshBuild();
+  }
+  function onBuildLeg(el) {
+    var key = el.getAttribute('data-key'), leg = el.value || '';
+    var ok = M.setGearLeg(App.state, key, leg);
+    if (!ok) DL.toast('该传奇身份与当前部位 / 职业 / 稀有度不适配', 'warn');
+    if (ok) App.touch();
+    refreshBuild();
+  }
+  function onGemChange(el) {
+    var row = el.closest('.gem-sock');
+    if (!row) return;
+    var slot = row.getAttribute('data-gem-slot'), idx = Number(row.getAttribute('data-gem-idx'));
+    var famEl = row.querySelector('[data-gem-fam]'), lvEl = row.querySelector('[data-gem-lv]');
+    var fam = famEl ? famEl.value : '';
+    var lv = lvEl ? Number(lvEl.value) || 1 : 1;
+    var ok = M.setGem(App.state, slot, idx, fam, lv);
+    if (!ok) DL.toast('宝石镶嵌失败：该孔位或宝石家族不可用', 'warn');
+    App.touch();
+    refreshBuild();
+  }
+  function onRuneChange(el) {
+    var row = el.closest('.rune-row');
+    if (!row) return;
+    var isSlot = el.hasAttribute('data-rune-slot');
+    var idx = Number(isSlot ? el.getAttribute('data-rune-slot') : el.getAttribute('data-rune-level'));
+    var idEl = row.querySelector('[data-rune-slot]'), lvEl = row.querySelector('[data-rune-level]');
+    var id = idEl ? idEl.value : '';
+    var lv = lvEl ? Number(lvEl.value) || 1 : 1;
+    var ok = M.setRuneSlot(App.state, idx, id, lv);
+    if (!ok) DL.toast(id ? '该符文不可用，或已镶在其它槽位' : '清空符文槽失败', 'warn');
+    App.touch();
+    refreshBuild();
+  }
+  function onMinionField(el) {
+    var f = el.getAttribute('data-minion-field');
+    var st = App.state, ok = true;
+    if (f === 'id') {
+      if (!M.setMinionId(st, el.value || '')) { ok = false; DL.toast('该仆从不可用', 'warn'); }
+      else if (!el.value) { /* 清空仆从保留等级与装备设置，回选时继续沿用 */ }
+    } else if (f === 'level') {
+      ok = M.setMinionLevel(st, el.value) !== false;
+    } else if (f === 'reins') {
+      ok = M.setMinionReins(st, !!el.checked) !== false;
+    } else if (f === 'synergy') {
+      var v = el.value || '';
+      if (!v) ok = M.setMinionSynergy(st, '') !== false;
+      else { var p = v.split('|'); ok = M.setMinionSynergy(st, p[0], Number(p[1])) !== false; }
+      if (!ok) DL.toast('该协同被动不可用', 'warn');
+    } else if (f === 'gear-rarity') {
+      ok = M.setMinionGear(st, { rarity: el.value }) !== null;
+      if (!ok) DL.toast('切换仆从装备稀有度失败', 'warn');
+    } else if (f === 'gear-ilvl') {
+      var n = el.value === '' ? NaN : Number(el.value);
+      ok = Number.isFinite(n) && M.setMinionGear(st, { ilvl: n }) !== null;
+      if (!ok) DL.toast('仆从装备装等需为 1–2000 的整数', 'warn');
+    } else if (f === 'gear-roll') {
+      var r = el.value === '' ? NaN : Number(el.value);
+      ok = Number.isFinite(r) && M.setMinionGear(st, { roll: r }) !== null;
+      if (!ok) DL.toast('仆从装备掷骰系数需为 0.1–5', 'warn');
+    } else return;
+    if (ok) App.touch();
+    refreshBuild();
+  }
+  function onMinionAffix(el) {
+    var idx = Number(el.getAttribute('data-minion-affix'));
+    var val = el.value;
+    var ok = val === '' ? M.removeMinionAffix(App.state, idx) : M.setMinionAffix(App.state, idx, val);
+    if (!ok) DL.toast('该词条不可用于仆从装备或已存在', 'warn');
+    if (ok) App.touch();
+    refreshBuild();
   }
 
   /* ================= 启动 ================= */

@@ -6,13 +6,16 @@
  * 结果桌面端永远是实色底。这是「规范写了、门禁没守」的典型缺口：素材在仓库里存在、
  * XAML 也编译得过，但没人检查「引用了的素材是否随包」。
  *
- * 查四件事：
+ * 查五件事：
  *   1) csproj 的 <Resource>/<None> 随包清单里每个文件真实存在（路径写错 = 装完白屏/无图）；
  *   2) 每个 .xaml 里的 {StaticResource}/{DynamicResource} 都能在 App.xaml 或同文件里找到 x:Key 定义
  *      （WPF 缺 key 不报编译错，运行期才炸，和 12-11 的 Background=UnsetValue 崩溃同源）；
  *   3) 海报确实被用起来：App.xaml 有 PosterBrush、MainWindow 引用了它、ImageSource 指向的
  *      正是 csproj 打包的那份文件（且不是占位小图）；
- *   4) web 与桌面端引用同一份素材路径（设计语言里「同一份文件」是硬要求）。
+ *   4) web 与桌面端引用同一份素材路径（设计语言里「同一份文件」是硬要求）；
+ *   5) 桌面壳 = WPF + WebView2，承载与网页端同一份 dist/deskrawl-lab.html：包引用、随包/复制、
+ *      XAML 控件、宿主桥（虚拟主机/WebMessage/CapturePreview）、native-bridge 接线与 dist 内联。
+ *      （2026-12-29 起旧 WPF 六页退役：桌面端不再自带一套界面，能力与网页端同一份源码产出。）
  *
  * 零依赖，只读。退出码 1 = 有缺口。
  */
@@ -139,7 +142,68 @@ if (fs.existsSync(DIST)) {
   else if (m[1].length < 40000) fail('dist 内联的海报 base64 只有 ' + m[1].length + ' 字符，疑似占位图');
 }
 
-/* ---------- 5. 构建按钮（.cmd）真的能跑 ---------- */
+/* ---------- 5. 桌面壳 = WPF + WebView2，承载同一份 web 前端 ---------- */
+// 2026-12-29 架构迁移：旧 WPF 六页退役，桌面端改为「WPF 壳 + WebView2 承载 dist/deskrawl-lab.html」。
+// 这一组断言守的是「同一份界面」真的接上了：页面随包/复制 → XAML 有 WebView2 控件 →
+// 宿主桥（虚拟主机 + WebMessage + CapturePreview）在位 → 页面侧 native-bridge 被 index 引用并内联进 dist。
+const csprojWv = csproj.match(/<PackageReference\s+Include="Microsoft\.Web\.WebView2"\s+Version="([^"]+)"/);
+if (!csprojWv) fail('csproj 缺 Microsoft.Web.WebView2 包引用（桌面壳用 WebView2 承载 web 前端，旧 WPF 六页已退役）');
+const distEntry = packaged.find((p) => /(^|[\\/])dist[\\/]deskrawl-lab\.html$/.test(p.include) && p.kind === 'Content');
+if (!distEntry) {
+  fail('csproj 没有把 dist/deskrawl-lab.html 作为 <Content> 随包（桌面端界面就是它，缺了启动只能停在壳层）');
+} else {
+  const linkNorm = distEntry.link.replace(/\\/g, '/').replace(/^\/+/, '');
+  if (linkNorm !== 'web/deskrawl-lab.html') {
+    fail('dist/deskrawl-lab.html 的 Link 应为 web\\deskrawl-lab.html（MainWindow 从输出目录 web\\ 找页面），现在是 ' + distEntry.link);
+  }
+  const tag = csproj.match(/<Content[^>]*dist[\\/]deskrawl-lab\.html[^>]*>/);
+  if (tag && (!/CopyToOutputDirectory="(PreserveNewest|Always)"/.test(tag[0]) || !/CopyToPublishDirectory="(PreserveNewest|Always)"/.test(tag[0]))) {
+    fail('csproj 的 dist/deskrawl-lab.html <Content> 缺 CopyToOutputDirectory / CopyToPublishDirectory（构建或发布后输出目录会没有页面）');
+  }
+  if (tag && !/ExcludeFromSingleFile="true"/.test(tag[0])) {
+    fail('csproj 的 dist/deskrawl-lab.html <Content> 缺 ExcludeFromSingleFile="true"（PublishSingleFile 会把页面压进 exe，发布目录就没有 web\\deskrawl-lab.html，publish.cmd 第 4 步会失败）');
+  }
+}
+if (!/xmlns:wv2="clr-namespace:Microsoft\.Web\.WebView2\.Wpf[;"]/.test(mainXaml) || !/<wv2:WebView2\b/.test(mainXaml)) {
+  fail('MainWindow.xaml 没有 WebView2 控件（xmlns:wv2 + <wv2:WebView2>）—— 桌面壳没把页面承载起来');
+}
+const mainCsAll = read(path.join(APP, 'MainWindow.xaml.cs'));
+const HOST_MARKERS = [
+  ['CoreWebView2Environment.CreateAsync', 'CoreWebView2Environment.CreateAsync（创建 WebView2 环境）'],
+  ['SetVirtualHostNameToFolderMapping', 'SetVirtualHostNameToFolderMapping（把输出目录 web\\ 映射为页面虚拟主机）'],
+  ['PostWebMessageAsJson', 'PostWebMessageAsJson（宿主 → 页面消息通道）'],
+  ['CapturePreviewAsync', 'CapturePreviewAsync（--shot 截图）'],
+  ['Arg(args, "route")', '--route 路由参数'],
+  ['Arg(args, "shot")', '--shot 截图参数'],
+  ['Arg(args, "probe")', '--probe 探针参数'],
+  ['"deskrawl-lab.html"', '输出目录 deskrawl-lab.html 页面定位'],
+];
+for (const [needle, label] of HOST_MARKERS) if (!mainCsAll.includes(needle)) fail('MainWindow.xaml.cs 缺 ' + label + '（WebView2 壳/宿主桥接线不完整）');
+// 页面侧原生桥：只在 WebView2 宿主里挂 window.DeskrawlNative；普通浏览器下为 undefined（网页端不受影响）。
+const bridgeAbs = path.join(ROOT, 'web', 'src', 'native-bridge.js');
+if (!fs.existsSync(bridgeAbs)) {
+  fail('缺 web/src/native-bridge.js（桌面端原生导入的页面侧桥：只读内存 / 存档读取）');
+} else {
+  const bridge = read(bridgeAbs);
+  for (const [needle, label] of [
+    ['window.chrome', 'window.chrome.webview 宿主探测（非桌面环境不挂桥）'],
+    ['window.DeskrawlNative', 'window.DeskrawlNative 暴露'],
+    ['__DL_NATIVE_PROBE__', '__DL_NATIVE_PROBE__ 门禁探针'],
+    ['stateFromCfg', '导入后经 stateFromCfg 写回同一状态模型'],
+  ]) if (!bridge.includes(needle)) fail('native-bridge.js 缺 ' + label);
+}
+const appTagPos = webIndex.indexOf('<script src="./src/app.js"></script>');
+const bridgeTagPos = webIndex.search(/<script\s+src="\.\/src\/native-bridge\.js"\s*><\/script>/);
+if (bridgeTagPos < 0) fail('web/index.html 没有引入 ./src/native-bridge.js');
+else if (appTagPos >= 0 && bridgeTagPos < appTagPos) fail('web/index.html 的 native-bridge.js 应在 app.js 之后引入（等 App 先就绪）');
+if (fs.existsSync(DIST)) {
+  const dist = read(DIST);
+  if (!/data-src="\.\/src\/native-bridge\.js"/.test(dist) || !dist.includes('window.DeskrawlNative') || !dist.includes('__DL_NATIVE_PROBE__')) {
+    fail('dist/deskrawl-lab.html 没有内联 native-bridge.js（桌面端加载的页面没有原生导入入口；跑 flow build）');
+  }
+}
+
+/* ---------- 6. 构建按钮（.cmd）真的能跑 ---------- */
 // 事故（2026-12-13）：仓库从 src\Desktop 搬到 desktop\ 后，desktop\build.cmd 里还写着
 // src\Desktop\DeskrawlLab.sln，一点就 MSB1009「项目文件不存在」——按钮在那儿，但早就坏了。
 // 第二个坑：.cmd 必须是 CRLF；LF-only 的批处理在 goto/循环里会错位，报「'SK' 不是内部或外部命令」。
@@ -171,4 +235,5 @@ if (problems.length) {
   process.exit(1);
 }
 console.log('OK: 海报随包、' + keys.size + ' 个资源 key 全部可解析、MainWindow 背景层已接上（' +
-  xamls.length + ' 个 xaml，' + refs.size + ' 个引用）、' + CMDS.length + ' 个 .cmd 构建入口路径与换行正确');
+  xamls.length + ' 个 xaml，' + refs.size + ' 个引用）、WebView2 壳与 native-bridge 接线完整（第 ' +
+  csprojWv[1] + ' 包、dist 已内联桥）、' + CMDS.length + ' 个 .cmd 构建入口路径与换行正确');

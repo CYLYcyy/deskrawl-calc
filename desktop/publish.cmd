@@ -32,6 +32,8 @@ echo    [warn] node.exe not found on this machine; target needs Node installed
 echo === 4/4 verify ===
 if not exist "%OUT%\core\bridge.mjs" (echo [FAIL] core\bridge.mjs missing & goto fail)
 if not exist "%OUT%\DeskrawlLab.exe" (echo [FAIL] DeskrawlLab.exe missing & goto fail)
+rem WebView2 壳的界面是 web\deskrawl-lab.html（与 web 同一份单文件），缺了它安装包点开只剩报错页
+if not exist "%OUT%\web\deskrawl-lab.html" (echo [FAIL] web\deskrawl-lab.html missing & goto fail)
 
 echo.
 echo Output: %OUT%

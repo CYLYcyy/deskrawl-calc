@@ -165,6 +165,71 @@ public sealed class MemoryReader : IDisposable
 
     public static MemoryMap LoadMap() => MemoryMap.Load();
 
+    /// <summary>
+    /// 导入前置检查：只做「找到进程 → 打开进程 → 找到 GameAssembly.dll → 比对 SHA-256/大小」，
+    /// 不读角色内存、不写游戏、不在后台轮询。失败分类给宿主与页面用于展示出路。
+    /// </summary>
+    public static MemoryProbe Probe()
+    {
+        MemoryMap map;
+        try { map = MemoryMap.Load(); }
+        catch (Exception ex) { return new MemoryProbe(false, "map-missing", 0, "读不到内存映射表（truth/memory-map.json）：" + ex.Message); }
+        if (!TryFindProcess(out var pid, out var msg))
+            return new MemoryProbe(false, "no-process", 0, msg);
+        Process proc;
+        try { proc = Process.GetProcessById(pid); }
+        catch (ArgumentException) { return new MemoryProbe(false, "no-process", 0, "没找到正在运行的 Deskrawl 游戏进程（进程已退出）"); }
+        using (proc)
+        {
+            string asmPath = "";
+            try
+            {
+                foreach (ProcessModule mod in proc.Modules)
+                {
+                    if (string.Equals(mod.ModuleName, "GameAssembly.dll", StringComparison.OrdinalIgnoreCase))
+                    { asmPath = mod.FileName ?? ""; break; }
+                }
+            }
+            catch (Win32Exception ex)
+            {
+                var code = ex.NativeErrorCode == 5 ? "access-denied" : (ex.NativeErrorCode == 87 || ex.NativeErrorCode == 299 ? "not-loaded" : "access-denied");
+                return new MemoryProbe(false, code, pid,
+                    "打不开 Deskrawl 进程（权限不足）。请把游戏和桌面端都放在同一用户会话下运行，或游戏以管理员身份启动时同样以管理员启动桌面端");
+            }
+            catch (InvalidOperationException)
+            {
+                return new MemoryProbe(false, "no-process", pid, "没找到正在运行的 Deskrawl 游戏进程（进程已退出）");
+            }
+            if (string.IsNullOrEmpty(asmPath))
+            {
+                string? exeDir = null;
+                try { exeDir = Path.GetDirectoryName(proc.MainModule?.FileName ?? ""); } catch { /* noop */ }
+                if (!string.IsNullOrEmpty(exeDir))
+                {
+                    var guess = Path.Combine(exeDir, "GameAssembly.dll");
+                    if (File.Exists(guess)) asmPath = guess;
+                }
+            }
+            if (string.IsNullOrEmpty(asmPath) || !File.Exists(asmPath))
+                return new MemoryProbe(false, "not-loaded", pid,
+                    "游戏进程已找到，但还没加载 GameAssembly.dll（游戏还在启动 / 加载？）。请进入角色界面后再试。",
+                    "请让游戏停留在角色界面，等它加载完成后再点「重试检查」。");
+            string sha;
+            long size;
+            try { sha = Sha256OfFile(asmPath); size = new FileInfo(asmPath).Length; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                return new MemoryProbe(false, "access-denied", pid, "打不开 Deskrawl 进程（权限不足 / 文件被占用）：" + ex.Message);
+            }
+            if (!map.AssemblySha256.Equals(sha, StringComparison.OrdinalIgnoreCase) || size != map.AssemblySize)
+                return new MemoryProbe(false, "fingerprint", pid,
+                    "游戏版本不匹配：GameAssembly.dll 的 SHA-256/大小与 truth/memory-map.json 记录的构建不一致（游戏更新过？）。内存偏移可能已变，已中止读取。期望 " +
+                    map.AssemblySha256[..16] + "…/" + map.AssemblySize + "B，实际 " + sha[..16] + "…/" + size + "B",
+                    "游戏更新后内存偏移可能已变化。请更新桌面端的内存映射，或改用「读取存档文件…」/ 手动输入。");
+            return new MemoryProbe(true, "", pid, "", null, "GameAssembly.dll " + sha[..16] + "…/" + size + "B");
+        }
+    }
+
     private Snapshot ReadInternal()
     {
         if (!TryFindProcess(out _pid, out var msg)) throw new InvalidOperationException(msg);
@@ -1100,6 +1165,9 @@ public sealed class MemoryReader : IDisposable
         public ulong Rva { get; set; }
         public int StaticOffset { get; set; }
     }
+
+    /// <summary>导入前置检查结果：Code ∈ no-process / access-denied / not-loaded / fingerprint / map-missing。</summary>
+    public sealed record MemoryProbe(bool Ok, string Code, int Pid, string Message, string? Hint = null, string? Note = null);
 
     public sealed class MemoryMap
     {

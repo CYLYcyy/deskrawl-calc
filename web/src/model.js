@@ -14,6 +14,521 @@
   var MAX_SKILL_LEVEL = 36;
   var MIN_SKILL_LEVEL = 1;
 
+  /* ============ 装备构筑（12 件） / 宝石 / 符文 / 仆从 ============ */
+  var ELEMENT_KEYS = ['physical', 'fire', 'cold', 'lightning', 'poison', 'arcane'];
+  var ELEMENT_LABELS = { physical: '物理', fire: '火焰', cold: '冰霜', lightning: '闪电', poison: '毒素', arcane: '奥术' };
+  var TYPE_KEYS = ['basic', 'strong', 'special'];
+  var TYPE_LABELS = { basic: '普攻', strong: '强力', special: '特殊' };
+  var RARITY_KEYS = ['legendary', 'ancient', 'blackMist', 'divine', 'ancientDivine'];
+  var CLASS_ELEMENT = { warrior: 'physical', sorcerer: 'fire', hunter: 'poison', monk: 'physical' };
+  var CLASS_BIT = { warrior: 1, sorcerer: 2, hunter: 4, monk: 8 };
+  var MAIN_STAT_BY_CLASS = { warrior: 0, sorcerer: 2, hunter: 1, monk: 1 };
+  var ELE_STAT = { physical: 23, fire: 24, cold: 25, lightning: 26, poison: 27, arcane: 28 };
+  var EQ_DEFS = ((window.AffixMath && window.AffixMath.SLOT_ORDER_FULL) || [
+    { key: 'weapon', slot: 1, name: '武器' }, { key: 'helm', slot: 2, name: '头盔' },
+    { key: 'shoulder', slot: 10, name: '肩甲' }, { key: 'chest', slot: 3, name: '胸甲' },
+    { key: 'gloves', slot: 9, name: '手套' }, { key: 'belt', slot: 6, name: '腰带' },
+    { key: 'pants', slot: 4, name: '护腿' }, { key: 'boots', slot: 5, name: '靴子' },
+    { key: 'neck', slot: 8, name: '项链' }, { key: 'ring1', slot: 7, name: '戒指 ①' },
+    { key: 'ring2', slot: 7, name: '戒指 ②' }, { key: 'back', slot: 11, name: '披风' }
+  ]).map(function (d) { return { key: d.key, slot: d.slot, name: d.name }; });
+  var MIN_AFFIX = 4, MAX_SECONDARY = 1;
+  var RUNE_SLOTS = 6;
+  var RUNE_MAX_LEVEL = 6;
+
+  function elementOf(cls) { return CLASS_ELEMENT[cls] || 'physical'; }
+  function gearDef(key) {
+    for (var i = 0; i < EQ_DEFS.length; i++) if (EQ_DEFS[i].key === key) return EQ_DEFS[i];
+    return null;
+  }
+  function gearDefBySlot(slot) {
+    for (var i = 0; i < EQ_DEFS.length; i++) if (EQ_DEFS[i].slot === +slot) return EQ_DEFS[i];
+    return null;
+  }
+  function baseSlotName(name) { return String(name || '').replace(/\s*[①②]/g, ''); }
+  function clampInt(v, min, max, def) {
+    var n = Number(v);
+    if (v === null || v === '' || v === undefined || !Number.isFinite(n)) return def;
+    return Math.min(max, Math.max(min, Math.round(n)));
+  }
+  function clampNum(v, min, max, def) {
+    var n = Number(v);
+    if (v === null || v === '' || v === undefined || !Number.isFinite(n)) return def;
+    return Math.min(max, Math.max(min, n));
+  }
+  function affixStat(v) {
+    var n = Number(v);
+    if (!Number.isFinite(n)) return null;
+    n = Math.round(n);
+    var AFm = window.AffixMath;
+    if (AFm && AFm.PER_LEVEL && AFm.PER_LEVEL[n] == null) return null;
+    return n;
+  }
+  function cleanAffixList(list, cap) {
+    var out = [];
+    (list || []).forEach(function (v) {
+      var st = affixStat(v);
+      if (st == null || out.indexOf(st) >= 0) return;
+      if (out.length < cap) out.push(st);
+    });
+    return out;
+  }
+  function minionGearInfo(rarity) {
+    var AFm = window.AffixMath;
+    var table = (AFm && AFm.MINION_GEAR && AFm.MINION_GEAR.rarities) || { rare: 2, legendary: 3, ancient: 3 };
+    var rar = table[rarity] ? rarity : 'legendary';
+    var e = table[rar];
+    var cap = typeof e === 'number' ? e : ((e && e.affixes) || 3);
+    return { rarity: rar, cap: cap };
+  }
+  function cleanMinionAffixes(list, cap) {
+    var AFm = window.AffixMath;
+    var pool = (AFm && AFm.MINION_POOL) || [];
+    var out = [];
+    (list || []).forEach(function (v) {
+      var n = Math.round(Number(v));
+      if (!Number.isFinite(n) || pool.indexOf(n) < 0 || out.indexOf(n) >= 0) return;
+      if (out.length < cap) out.push(n);
+    });
+    return out;
+  }
+  function defaultMinionAffixes(cls, element, rarity) {
+    var AFm = window.AffixMath;
+    var info = minionGearInfo(rarity);
+    var pool = (AFm && AFm.MINION_POOL) || [];
+    var prefer = [MAIN_STAT_BY_CLASS[cls], ELE_STAT[element || elementOf(cls)], 5, 4, 65, 6, 3];
+    var out = [];
+    prefer.forEach(function (st) {
+      if (out.length < info.cap && st != null && pool.indexOf(st) >= 0 && out.indexOf(st) < 0) out.push(st);
+    });
+    pool.forEach(function (st) { if (out.length < info.cap && out.indexOf(st) < 0) out.push(st); });
+    return out;
+  }
+  function minionDefaults(cls, element) {
+    var rar = (element === 'fire' || element === 'arcane') ? 'legendary' : 'legendary';
+    return { rarity: rar, affixes: defaultMinionAffixes(cls, element, rar) };
+  }
+  function legendFitsItem(L, item, cls) {
+    if (!L || !item) return false;
+    if (baseSlotName(gearDefBySlot(item.slot) ? gearDefBySlot(item.slot).name : '') !== L.slot) return false;
+    if (!(!L.cls || !L.cls.length || L.cls.indexOf(cls) >= 0)) return false;
+    if (item.slot === 11) return false;
+    if (item.rarity === 'divine' || item.rarity === 'ancientDivine') return false;
+    return true;
+  }
+  function makeFullGear(cls, element, type, ilvl, rarity, roll) {
+    var AFm = window.AffixMath;
+    if (!AFm || typeof AFm.buildFullGear !== 'function') return null;
+    try {
+      var res = AFm.buildFullGear(ilvl, rarity, cls, element, type, roll);
+      return res && res.gearBuild ? res.gearBuild : null;
+    } catch (e) { return null; }
+  }
+  function gearValue(stat, rarity, ilvl, roll) {
+    var AFm = window.AffixMath;
+    if (!AFm || typeof AFm.affixValue !== 'function') return 0;
+    var rar = (rarity === 'divine' || rarity === 'ancientDivine') ? 'legendary' : rarity;
+    try { return AFm.affixValue(ilvl, rar, stat, roll); } catch (e) { return 0; }
+  }
+  function legendarySlotsFor(id) {
+    var L = legendaryById(id);
+    if (!L) return [];
+    return EQ_DEFS.filter(function (d) { return baseSlotName(d.name) === L.slot; });
+  }
+  /* 把一串传奇重新穿回对应部位（与旧 web attachLegs 同口径）；返回实际写入数 */
+  function attachLegs(gb, ids) {
+    if (!gb || !Array.isArray(gb.slots)) return 0;
+    var cls = gb.classKey || 'sorcerer', used = {}, n = 0;
+    (ids || []).forEach(function (id) {
+      var L = legendaryById(id);
+      if (!L) return;
+      var cap = L.slot === '戒指' ? 2 : 1;
+      if ((used[L.slot] || 0) >= cap) return;
+      var cands = EQ_DEFS.filter(function (d) { return baseSlotName(d.name) === L.slot; });
+      var hit = cands.map(function (d) { return gb.slots.filter(function (s) { return s && s.key === d.key; })[0]; })
+        .filter(function (s) { return s && !s.leg && s.slot !== 11 && s.rarity !== 'divine' && s.rarity !== 'ancientDivine'; })[0];
+      if (!hit) return;
+      hit.leg = L.id; used[L.slot] = (used[L.slot] || 0) + 1; n++;
+    });
+    return n;
+  }
+  function assignLegendToBuild(gb, id, cls) {
+    var L = legendaryById(id);
+    if (!L || !gb || !Array.isArray(gb.slots)) return false;
+    cls = cls || gb.classKey || 'sorcerer';
+    if (L.cls && L.cls.length && L.cls.indexOf(cls) < 0) return false;
+    var cands = legendarySlotsFor(id).map(function (d) { return gb.slots.filter(function (s) { return s && s.key === d.key; })[0]; }).filter(Boolean);
+    if (cands.some(function (s) { return s.leg === id; })) return true;
+    var cap = L.slot === '戒指' ? 2 : 1;
+    var used = cands.filter(function (s) { return !!s.leg; });
+    if (used.length >= cap) {
+      var rep = used.filter(function (s) { return s.rarity !== 'divine' && s.rarity !== 'ancientDivine' && s.slot !== 11; })[0];
+      if (!rep) return false;
+      rep.leg = '';
+    }
+    attachLegs(gb, [id]);
+    return cands.some(function (s) { return s.leg === id; });
+  }
+  function deriveLegs(gb, cls) {
+    if (!gb || !Array.isArray(gb.slots)) return [];
+    cls = cls || gb.classKey || 'sorcerer';
+    if (window.Engine && typeof window.Engine.deriveLegendaries === 'function') {
+      try { return window.Engine.deriveLegendaries(gb, cls) || []; } catch (e) { /* fall through */ }
+    }
+    var out = [], used = {};
+    gb.slots.forEach(function (s) {
+      if (!s || !s.leg || s.none) return;
+      var L = legendaryById(s.leg);
+      if (!L || !legendFitsItem(L, s, cls)) return;
+      if ((s.main || []).length + (s.secondary || []).length === 0) return;
+      var cap = L.slot === '戒指' ? 2 : 1;
+      if ((used[L.slot] || 0) >= cap || out.indexOf(L.id) >= 0) return;
+      used[L.slot] = (used[L.slot] || 0) + 1; out.push(L.id);
+    });
+    return out;
+  }
+  function syncLegendaries(state) {
+    if (!state) return [];
+    if (state.gearBuild) state.legendaries = deriveLegs(state.gearBuild, state.cls);
+    return state.legendaries || [];
+  }
+  function sanitizeGearBuild(raw, cls, element, primaryType) {
+    if (!raw || typeof raw !== 'object' || !Array.isArray(raw.slots) || !raw.slots.length) return null;
+    var baseRar = RARITY_KEYS.indexOf(raw.rarity) >= 0 ? raw.rarity : 'legendary';
+    var baseIlvl = clampInt(raw.ilvl, 1, 2000, 700);
+    var baseRoll = clampNum(raw.roll, 0.1, 5, 1);
+    var slots = [], seen = {};
+    raw.slots.forEach(function (s) {
+      if (!s || typeof s !== 'object') return;
+      var def = s.key ? gearDef(s.key) : null;
+      if (!def && s.slot != null) def = gearDefBySlot(s.slot);
+      if (!def) return;
+      if (seen[def.key]) return;
+      seen[def.key] = 1;
+      var rar = RARITY_KEYS.indexOf(s.rarity) >= 0 ? s.rarity : baseRar;
+      var it = {
+        key: def.key, slot: def.slot, rarity: rar,
+        ilvl: clampInt(s.ilvl, 1, 2000, baseIlvl),
+        roll: clampNum(s.roll, 0.1, 5, baseRoll),
+        main: cleanAffixList(s.main, MIN_AFFIX), secondary: cleanAffixList(s.secondary, MAX_SECONDARY),
+        none: !!s.none
+      };
+      if (rar === 'divine' || rar === 'ancientDivine') {
+        if (typeof s.divineId === 'string' && s.divineId) it.divineId = s.divineId;
+        it.main = cleanAffixList(s.main, MIN_AFFIX); it.secondary = [];
+      } else if (typeof s.divineId === 'string' && s.divineId) {
+        it.divineId = s.divineId;
+      }
+      if (typeof s.leg === 'string' && s.leg) {
+        var L = legendaryById(s.leg);
+        if (legendFitsItem(L, it, cls)) it.leg = s.leg;
+      }
+      if (s.base && typeof s.base === 'object') {
+        if (def.slot === 1) {
+          var bd = {}, dmg = Number(s.base.damage), spd = Number(s.base.speed);
+          if (Number.isFinite(dmg) && dmg > 0) bd.damage = Math.min(1e7, dmg);
+          if (Number.isFinite(spd) && spd > 0) bd.speed = Math.min(10, spd);
+          if (bd.damage != null || bd.speed != null) it.base = bd;
+        } else {
+          var ar = Number(s.base.armor);
+          if (Number.isFinite(ar) && ar > 0) it.base = { armor: Math.min(1e7, ar) };
+        }
+      }
+      slots.push(it);
+    });
+    if (!slots.length) return null;
+    return {
+      name: typeof raw.name === 'string' ? raw.name.slice(0, 80) : ('装备构筑 · ' + (D.CLASSES[cls] ? D.CLASSES[cls].name : cls)),
+      ilvl: baseIlvl, rarity: baseRar, roll: baseRoll,
+      classKey: cls, element: ELEMENT_KEYS.indexOf(element) >= 0 ? element : elementOf(cls),
+      primaryType: TYPE_KEYS.indexOf(primaryType) >= 0 ? primaryType : 'strong',
+      slots: slots
+    };
+  }
+  function sanitizeGems(raw) {
+    var G = D.GEMS || {}, out = {};
+    if (!raw || typeof raw !== 'object') return out;
+    Object.keys(G.SLOT_CAP || {}).forEach(function (slotKey) {
+      var cap = G.SLOT_CAP[slotKey] || 0;
+      if (!cap || !Array.isArray(raw[slotKey])) return;
+      var clean = [];
+      raw[slotKey].forEach(function (g) {
+        if (clean.length >= cap || !g || !G.FAMILIES || !G.FAMILIES[g.fam]) return;
+        clean.push({ fam: g.fam, lv: clampInt(g.lv, 1, (G.GRADES || []).length || 7, 1) });
+      });
+      if (clean.length) out[slotKey] = clean;
+    });
+    return out;
+  }
+  function setGem(state, slot, index, fam, lv) {
+    var G = D.GEMS || {};
+    slot = String(slot);
+    var cap = (G.SLOT_CAP || {})[slot] || 0;
+    if (!cap) return false;
+    if (!state.gems || typeof state.gems !== 'object') state.gems = {};
+    var arr = Array.isArray(state.gems[slot]) ? state.gems[slot].slice() : [];
+    index = Math.max(0, Math.min(cap - 1, Math.round(Number(index) || 0)));
+    if (!fam) {
+      arr.splice(index, 1);
+    } else {
+      if (!G.FAMILIES || !G.FAMILIES[fam]) return false;
+      var g = { fam: fam, lv: clampInt(lv, 1, (G.GRADES || []).length || 7, 1) };
+      if (index < arr.length) arr[index] = g; else arr.push(g);
+    }
+    arr = arr.filter(Boolean).slice(0, cap);
+    if (arr.length) state.gems[slot] = arr; else delete state.gems[slot];
+    return true;
+  }
+  function gemFamilyName(fam) {
+    var G = D.GEMS || {};
+    return (G.FAMILIES && G.FAMILIES[fam] && G.FAMILIES[fam].name) || fam || '—';
+  }
+  function gemGradeLabel(lv) {
+    var G = D.GEMS || {}, g = (G.GRADES || [])[(+lv || 1) - 1];
+    return g ? (g.prefix || ('' + g.lv)) : ('Lv' + lv);
+  }
+  function gemEffectText(slot, fam, lv) {
+    var G = D.GEMS || {}, f = G.FAMILIES && G.FAMILIES[fam];
+    if (!f) return '';
+    var type = (G.SLOT_TYPE || {})[slot], idx = Math.min((G.GRADES || []).length, Math.max(1, +lv || 1)) - 1;
+    if (type === 'weapon') return (ELEMENT_LABELS[f.element] || f.element) + '伤害 +' + DL.fmtNum((G.GRADES[idx] || {}).weapon * 100 || 0, 1) + '%';
+    if (type === 'armor' && f.armor) return (f.armor.name || '') + ' +' + DL.fmtNum((f.armor.values || [])[idx] * (f.armor.isPct ? 100 : 1) || 0, 1) + (f.armor.isPct ? '%' : '');
+    if (type === 'accessory' && f.accessory) return (f.accessory.name || '') + ' +' + DL.fmtNum((f.accessory.values || [])[idx] * 100 || 0, 1) + '%';
+    return '';
+  }
+  function runeData() { return window.RuneData || null; }
+  function runeById(id) {
+    var R = runeData();
+    if (!R || !R.RUNES) return null;
+    for (var i = 0; i < R.RUNES.length; i++) if (R.RUNES[i].id === id) return R.RUNES[i];
+    return null;
+  }
+  function classRunes(cls) {
+    var R = runeData();
+    if (!R || !R.RUNES) return [];
+    var bit = CLASS_BIT[cls] || 0;
+    return R.RUNES.filter(function (r) { return r.cls === bit || r.cls === 15; });
+  }
+  function runeClassAllowed(rune, cls) {
+    if (!rune) return false;
+    var bit = CLASS_BIT[cls] || 0;
+    return rune.cls === bit || rune.cls === 15;
+  }
+  function sanitizeRuneSlots(raw, cls) {
+    var out = [];
+    for (var i = 0; i < RUNE_SLOTS; i++) {
+      var s = Array.isArray(raw) ? raw[i] : null;
+      if (!s || typeof s !== 'object' || !s.id) { out.push(null); continue; }
+      var r = runeById(s.id);
+      if (!r || !runeClassAllowed(r, cls)) { out.push(null); continue; }
+      if (out.some(function (x) { return x && x.id === s.id; })) { out.push(null); continue; }
+      out.push({ id: s.id, level: clampInt(s.level, 1, RUNE_MAX_LEVEL, 1) });
+    }
+    return out;
+  }
+  function setRuneSlot(state, index, id, level) {
+    index = Math.round(Number(index));
+    if (!(index >= 0 && index < RUNE_SLOTS)) return false;
+    if (!Array.isArray(state.runeSlots)) state.runeSlots = [null, null, null, null, null, null];
+    while (state.runeSlots.length < RUNE_SLOTS) state.runeSlots.push(null);
+    if (!id) {
+      state.runeSlots[index] = null;
+    } else {
+      var r = runeById(id);
+      if (!r || !runeClassAllowed(r, state.cls)) return false;
+      for (var i = 0; i < state.runeSlots.length; i++) {
+        if (i !== index && state.runeSlots[i] && state.runeSlots[i].id === id) return false;
+      }
+      state.runeSlots[index] = { id: id, level: clampInt(level, 1, RUNE_MAX_LEVEL, 1) };
+    }
+    state.equippedSets = setsFromRunes(state.runeSlots);
+    return true;
+  }
+  function runeList(state) {
+    var out = [];
+    (state && state.runeSlots || []).forEach(function (s) {
+      if (s && s.id && runeById(s.id)) out.push({ id: s.id, level: clampInt(s.level, 1, RUNE_MAX_LEVEL, 1) });
+    });
+    return out;
+  }
+  function setsFromRunes(slots) {
+    var R = runeData(), out = [], by = {};
+    if (!R || !R.SETS) return out;
+    (slots || []).forEach(function (s) {
+      if (!s || !s.id) return;
+      var r = runeById(s.id);
+      if (!r || !r.setId) return;
+      if (by[r.setId] == null) { by[r.setId] = out.length; out.push({ setId: r.setId, count: 0 }); }
+      out[by[r.setId]].count++;
+    });
+    return out;
+  }
+  function runeSetName(setId) {
+    var R = runeData();
+    var list = (R && R.SETS) || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === setId || list[i].setId === setId) return list[i].name || setId;
+    return setId;
+  }
+  function runeTypeLabel(type) {
+    return ({ set: '套装符文', grand: '传奇符文', gold: '稀有符文', blue: '普通符文' })[type] || type || '符文';
+  }
+  function minionById(id) {
+    var list = D.MINIONS || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function synergyOptions() {
+    var MD = window.MinionData;
+    return (MD && Array.isArray(MD.PASSIVES)) ? MD.PASSIVES : [];
+  }
+  function sanitizeMinionSynergy(raw) {
+    if (!raw || typeof raw !== 'object' || !raw.slave) return null;
+    var stat = Number(raw.stat), hit = null;
+    synergyOptions().forEach(function (p) { if (!hit && p.slave === raw.slave && Number(p.stat) === stat) hit = p; });
+    if (!hit) return null;
+    return { slave: raw.slave, stat: stat };
+  }
+  function setMinionId(state, id) {
+    id = id || '';
+    if (id && !minionById(id)) return false;
+    if ((state.minionId || '') !== id) {
+      state.minionId = id;
+      state.minionSynergy = null;
+    }
+    return true;
+  }
+  function setMinionLevel(state, lv) { state.minionLevel = clampInt(lv, 1, 10, 10); return true; }
+  function setMinionReins(state, on) { state.minionReins = !!on; return true; }
+  function setMinionSynergy(state, slave, stat) {
+    if (!slave) { state.minionSynergy = null; return true; }
+    var n = sanitizeMinionSynergy({ slave: slave, stat: stat });
+    if (!n) return false;
+    state.minionSynergy = n; return true;
+  }
+  function sanitizeMinionGear(raw, cls, element) {
+    if (!raw || typeof raw !== 'object') return null;
+    var sl = Array.isArray(raw.slots) ? raw.slots[0] : raw;
+    if (!sl || typeof sl !== 'object') return null;
+    var info = minionGearInfo(raw.rarity || sl.rarity);
+    var ilvl = clampInt(sl.ilvl != null ? sl.ilvl : raw.ilvl, 1, 2000, 700);
+    var roll = clampNum(sl.roll != null ? sl.roll : raw.roll, 0.1, 5, 1);
+    var affixes = cleanMinionAffixes(sl.affixes || sl.main || raw.affixes, info.cap);
+    if (!affixes.length) affixes = defaultMinionAffixes(cls, element, info.rarity);
+    return {
+      name: typeof raw.name === 'string' ? raw.name.slice(0, 80) : '仆从装备',
+      minion: true, classKey: cls, ilvl: ilvl, rarity: info.rarity, roll: roll,
+      slots: [{ minion: true, rarity: info.rarity, ilvl: ilvl, roll: roll, affixes: affixes }]
+    };
+  }
+  function generateMinionGear(state, opts) {
+    opts = opts || {};
+    var info = minionGearInfo(opts.rarity || (state.minionGearBuild && state.minionGearBuild.rarity));
+    var ilvl = clampInt(opts.ilvl != null ? opts.ilvl : (state.minionGearBuild && state.minionGearBuild.ilvl), 1, 2000, 700);
+    var roll = clampNum(opts.roll != null ? opts.roll : (state.minionGearBuild && state.minionGearBuild.roll), 0.1, 5, 1);
+    var affixes = Array.isArray(opts.affixes) ? cleanMinionAffixes(opts.affixes, info.cap) : defaultMinionAffixes(state.cls, state.element || elementOf(state.cls), info.rarity);
+    if (!affixes.length) affixes = defaultMinionAffixes(state.cls, state.element || elementOf(state.cls), info.rarity);
+    state.minionGearBuild = {
+      name: '仆从装备', minion: true, classKey: state.cls, ilvl: ilvl, rarity: info.rarity, roll: roll,
+      slots: [{ minion: true, rarity: info.rarity, ilvl: ilvl, roll: roll, affixes: affixes }]
+    };
+    return state.minionGearBuild;
+  }
+  function clearMinionGear(state) { state.minionGearBuild = null; return true; }
+  function setMinionGear(state, patch) {
+    patch = patch || {};
+    var g = state.minionGearBuild;
+    if (!g || !Array.isArray(g.slots) || !g.slots[0]) return null;
+    var it = g.slots[0];
+    if (patch.rarity != null) {
+      var info = minionGearInfo(patch.rarity);
+      it.rarity = info.rarity; g.rarity = info.rarity;
+      it.affixes = (it.affixes || []).slice(0, info.cap);
+      if (!it.affixes.length) it.affixes = defaultMinionAffixes(state.cls, state.element || elementOf(state.cls), info.rarity);
+    }
+    if (patch.ilvl != null) { it.ilvl = clampInt(patch.ilvl, 1, 2000, 700); g.ilvl = it.ilvl; }
+    if (patch.roll != null) { it.roll = clampNum(patch.roll, 0.1, 5, 1); g.roll = it.roll; }
+    if (Array.isArray(patch.affixes)) it.affixes = cleanMinionAffixes(patch.affixes, minionGearInfo(it.rarity).cap);
+    if (patch.reroll) it.affixes = defaultMinionAffixes(state.cls, state.element || elementOf(state.cls), it.rarity);
+    return g;
+  }
+  function setMinionAffix(state, index, stat) {
+    var g = state.minionGearBuild;
+    if (!g || !g.slots || !g.slots[0]) return false;
+    var it = g.slots[0], cap = minionGearInfo(it.rarity).cap;
+    var arr = (it.affixes || []).slice();
+    index = Math.round(Number(index));
+    if (!(index >= 0 && index < arr.length)) return false;
+    if (stat === '' || stat == null) { arr.splice(index, 1); }
+    else {
+      var st = Math.round(Number(stat)), AFm = window.AffixMath;
+      if (!Number.isFinite(st) || !AFm || (AFm.MINION_POOL || []).indexOf(st) < 0) return false;
+      for (var i = 0; i < arr.length; i++) if (i !== index && arr[i] === st) return false;
+      arr[index] = st;
+    }
+    it.affixes = cleanMinionAffixes(arr, cap); return true;
+  }
+  function addMinionAffix(state, stat) {
+    var g = state.minionGearBuild;
+    if (!g || !g.slots || !g.slots[0]) return false;
+    var it = g.slots[0], cap = minionGearInfo(it.rarity).cap;
+    var arr = (it.affixes || []).slice();
+    var st = Math.round(Number(stat)), AFm = window.AffixMath;
+    if (arr.length >= cap || !Number.isFinite(st) || !AFm || (AFm.MINION_POOL || []).indexOf(st) < 0 || arr.indexOf(st) >= 0) return false;
+    arr.push(st); it.affixes = arr; return true;
+  }
+  function removeMinionAffix(state, index) {
+    var g = state.minionGearBuild;
+    if (!g || !g.slots || !g.slots[0]) return false;
+    var arr = (g.slots[0].affixes || []).slice();
+    index = Math.round(Number(index));
+    if (!(index >= 0 && index < arr.length)) return false;
+    arr.splice(index, 1); g.slots[0].affixes = arr; return true;
+  }
+  function gearIssues(state) {
+    if (!state || !state.gearBuild || !window.Engine || typeof window.Engine.gearIssues !== 'function') return [];
+    try { return window.Engine.gearIssues(state.gearBuild, state.cls) || []; } catch (e) { return []; }
+  }
+  function gearPools(cls, key) {
+    var out = { main: [], secondary: [] };
+    var AFm = window.AffixMath, def = gearDef(key);
+    if (!def || !AFm || !AFm.SLOT_POOLS) return out;
+    var pool = AFm.SLOT_POOLS[def.slot];
+    if (!pool) return out;
+    var cbit = CLASS_BIT[cls] || 0, ex = AFm.CLASS_EXCLUDE || {};
+    out.main = pool.filter(function (st) { return !(cbit && ex[st] && (ex[st] & cbit)); });
+    out.secondary = (pool.secondary || []).slice();
+    return out;
+  }
+  function gearPoolsDetail(cls, key) {
+    var AFm = window.AffixMath, def = gearDef(key), out = { main: [], secondary: [] };
+    if (!def || !AFm || !AFm.SLOT_POOLS_DETAIL) return out;
+    var d = AFm.SLOT_POOLS_DETAIL[def.slot];
+    if (!d) return out;
+    var cbit = CLASS_BIT[cls] || 0, ex = AFm.CLASS_EXCLUDE || {};
+    function row(st) {
+      var r = d[st] || {};
+      return { stat: st, name: gearAffixName(st), pct: isPctStat(st), value: gearValue(st, 'legendary', 700, 1) };
+    }
+    (d.main || []).forEach(function (st) { if (!(cbit && ex[st] && (ex[st] & cbit))) out.main.push(row(st)); });
+    (d.secondary || []).forEach(function (st) { out.secondary.push(row(st)); });
+    return out;
+  }
+  function gearAffixName(stat) {
+    var AFm = window.AffixMath;
+    return (AFm && AFm.STAT_NAMES && AFm.STAT_NAMES[stat]) || ('词条 ' + stat);
+  }
+  function isPctStat(stat) {
+    var AFm = window.AffixMath;
+    return !!(AFm && AFm.PERCENT_STATS && AFm.PERCENT_STATS.has && AFm.PERCENT_STATS.has(+stat));
+  }
+  function formatAffixValue(stat, val) {
+    if (!Number.isFinite(val)) return '—';
+    var pct = isPctStat(stat);
+    var abs = Math.abs(val);
+    var txt = abs >= 100 ? String(Math.round(abs)) : abs.toFixed(abs >= 10 ? 1 : 2).replace(/\.?0+$/, '');
+    return '+' + txt + (pct ? '%' : '');
+  }
+
   /* ============ 面板字段（全属性） ============ */
   var GEAR_GROUPS = [
     { id: 'attack', title: '攻击与武器', icon: 'sword', desc: '武器伤害、平伤、攻速、主属性、暴击与全伤' },
@@ -134,6 +649,9 @@
     var c = D.CLASSES[cls];
     var s = {
       v: 2, name: '空白模板 · ' + c.name, cls: cls, gear: blankGear(),
+      element: elementOf(cls), primaryType: 'strong',
+      gearBuild: null, gems: {}, runeSlots: [null, null, null, null, null, null], equippedSets: [],
+      minionId: '', minionLevel: 10, minionReins: false, minionSynergy: null, minionGearBuild: null,
       skills: {
         basic: c.basics[0] ? c.basics[0].id : '',
         strong: c.strongs[0] ? c.strongs[0].id : '',
@@ -188,6 +706,13 @@
     state.skillLevels = {};
     ['basic', 'strong', 'special1', 'special2'].forEach(function (k) { if (state.skills[k]) state.skillLevels[state.skills[k]] = 10; });
     state.gear.main = 0;
+    state.element = elementOf(cls);
+    state.primaryType = 'strong';
+    state.gearBuild = null;
+    state.gems = {};
+    state.runeSlots = [null, null, null, null, null, null];
+    state.equippedSets = [];
+    state.minionSynergy = null;
     state.name = '自定义方案 · ' + c.name;
     return state;
   }
@@ -307,6 +832,15 @@
   function toggleLegendary(state, id, on) {
     var i = state.legendaries.indexOf(id);
     if (on === undefined) on = i < 0;
+    if (state.gearBuild && Array.isArray(state.gearBuild.slots)) {
+      if (on) {
+        if (!assignLegendToBuild(state.gearBuild, id, state.cls)) return false;
+      } else {
+        state.gearBuild.slots.forEach(function (s) { if (s && s.leg === id) s.leg = ''; });
+      }
+      syncLegendaries(state);
+      return on;
+    }
     if (on && i < 0) state.legendaries.push(id);
     else if (!on && i >= 0) state.legendaries.splice(i, 1);
     return on;
@@ -388,6 +922,28 @@
       duration: Math.max(10, Math.round(numOr(sc.duration, 60))),
       sim: { dist: Math.max(0, numOr(sc.dist, 8)), enemySize: 0.5, playerSize: 0.5 }
     };
+    /* 装备构筑：12 件可编辑装备；有 gearBuild 时面板为角色裸面板，装备词条由引擎叠加 */
+    if (state.gearBuild && Array.isArray(state.gearBuild.slots) && state.gearBuild.slots.length) {
+      cfg.gearBuild = clone(state.gearBuild);
+      cfg.element = ELEMENT_KEYS.indexOf(state.element) >= 0 ? state.element : elementOf(state.cls);
+      cfg.primaryType = TYPE_KEYS.indexOf(state.primaryType) >= 0 ? state.primaryType : 'strong';
+      if (ELEMENT_KEYS.indexOf(state.gearBuild.element) >= 0) cfg.element = state.gearBuild.element;
+      if (TYPE_KEYS.indexOf(state.gearBuild.primaryType) >= 0) cfg.primaryType = state.gearBuild.primaryType;
+    }
+    var gems = sanitizeGems(state.gems);
+    if (Object.keys(gems).length) cfg.gems = gems;
+    var runes = runeList(state);
+    if (runes.length) {
+      cfg.runes = runes;
+      cfg.equippedSets = clone(setsFromRunes(state.runeSlots));
+    }
+    if (state.minionId && minionById(state.minionId)) {
+      cfg.minionId = state.minionId;
+      cfg.minionLevel = clampInt(state.minionLevel, 1, 10, 10);
+      cfg.minionReins = !!state.minionReins;
+      if (state.minionSynergy && state.minionSynergy.slave) cfg.minionSynergy = clone(state.minionSynergy);
+      if (state.minionGearBuild) cfg.minionGearBuild = clone(state.minionGearBuild);
+    }
     return cfg;
   }
 
@@ -409,6 +965,10 @@
   /* ============ 差异清单（取舍台 A/B 说明） ============ */
   function diffStates(a, b) {
     var out = [];
+    /* 归一化后再比对：置入新字段（gearBuild.element/primaryType、runeSlots 等）时键序可能不同，
+       直接 JSON.stringify 会把「同一状态」误报为有改动；normalizeState 产出稳定字段序。 */
+    a = normalizeState(a);
+    b = normalizeState(b);
     if (a.cls !== b.cls) out.push({ kind: 'class', text: '职业：' + D.CLASSES[a.cls].name + ' → ' + D.CLASSES[b.cls].name });
     GEAR_FIELDS.forEach(function (f) {
       var va = readPath(a.gear, f.path), vb = readPath(b.gear, f.path);
@@ -443,6 +1003,37 @@
       var va = readPath(a.scenario, f.path), vb = readPath(b.scenario, f.path);
       if (String(va) !== String(vb)) out.push({ kind: 'scenario', text: '场景「' + f.label + '」：' + formatScenarioValue(f, va) + ' → ' + formatScenarioValue(f, vb), path: f.path });
     });
+    if (JSON.stringify(a.gearBuild || null) !== JSON.stringify(b.gearBuild || null)) {
+      if (!a.gearBuild || !b.gearBuild) out.push({ kind: 'build', text: (a.gearBuild ? '清除' : '生成') + '装备构筑（' + EQ_DEFS.length + ' 件）' });
+      else {
+        var changed = [];
+        EQ_DEFS.forEach(function (d) {
+          var ia = (a.gearBuild.slots || []).filter(function (s) { return s && s.key === d.key; })[0];
+          var ib = (b.gearBuild.slots || []).filter(function (s) { return s && s.key === d.key; })[0];
+          if (JSON.stringify(ia || null) !== JSON.stringify(ib || null)) changed.push(d.name);
+        });
+        out.push({ kind: 'build', text: '装备构筑：' + (changed.length ? changed.join('、') + ' 有改动' : '词条 / 参数已变化') });
+      }
+    }
+    if (JSON.stringify(a.gems || {}) !== JSON.stringify(b.gems || {})) out.push({ kind: 'gem', text: '宝石配置已变化' });
+    if (JSON.stringify(a.runeSlots || []) !== JSON.stringify(b.runeSlots || [])) {
+      var rl = [];
+      for (var ri = 0; ri < RUNE_SLOTS; ri++) {
+        var ra = (a.runeSlots || [])[ri], rb = (b.runeSlots || [])[ri];
+        if (JSON.stringify(ra || null) !== JSON.stringify(rb || null)) {
+          var rna = ra && ra.id ? ((runeById(ra.id) || {}).name || ra.id) : '空';
+          var rnb = rb && rb.id ? ((runeById(rb.id) || {}).name || rb.id) : '空';
+          rl.push('符文 ' + (ri + 1) + '：' + rna + ' → ' + rnb);
+        }
+      }
+      out.push({ kind: 'rune', text: rl.length ? rl.join('；') : '符文配置已变化' });
+    }
+    if ((a.minionId || '') !== (b.minionId || '')) {
+      var ma = minionById(a.minionId), mb = minionById(b.minionId);
+      out.push({ kind: 'minion', text: '仆从：' + (ma ? ma.name : '无') + ' → ' + (mb ? mb.name : '无') });
+    } else if (a.minionId && JSON.stringify([a.minionLevel, a.minionReins, a.minionSynergy, a.minionGearBuild]) !== JSON.stringify([b.minionLevel, b.minionReins, b.minionSynergy, b.minionGearBuild])) {
+      out.push({ kind: 'minion', text: '仆从配置已变化' });
+    }
     return out;
   }
   function formatScenarioValue(f, v) {
@@ -501,6 +1092,23 @@
     if (Array.isArray(raw.legendaries)) raw.legendaries.forEach(function (id) {
       if (typeof id === 'string' && valid[id] && out.legendaries.indexOf(id) < 0) out.legendaries.push(id);
     });
+    /* 装备构筑 / 宝石 / 符文 / 仆从 */
+    out.element = ELEMENT_KEYS.indexOf(raw.element) >= 0 ? raw.element : elementOf(cls);
+    out.primaryType = TYPE_KEYS.indexOf(raw.primaryType) >= 0 ? raw.primaryType : 'strong';
+    out.gearBuild = sanitizeGearBuild(raw.gearBuild, cls, out.element, out.primaryType);
+    if (out.gearBuild) {
+      out.element = out.gearBuild.element;
+      out.primaryType = out.gearBuild.primaryType;
+      out.legendaries = deriveLegs(out.gearBuild, cls);
+    }
+    out.gems = sanitizeGems(raw.gems);
+    out.runeSlots = sanitizeRuneSlots(raw.runeSlots, cls);
+    out.equippedSets = setsFromRunes(out.runeSlots);
+    out.minionId = (raw.minionId && minionById(raw.minionId)) ? raw.minionId : '';
+    out.minionLevel = clampInt(raw.minionLevel, 1, 10, out.minionLevel);
+    out.minionReins = raw.minionReins !== undefined ? !!raw.minionReins : out.minionReins;
+    out.minionSynergy = out.minionId ? sanitizeMinionSynergy(raw.minionSynergy) : null;
+    out.minionGearBuild = out.minionId ? sanitizeMinionGear(raw.minionGearBuild, cls, out.element) : null;
     /* scenario */
     out.scenario = defaultScenario();
     SCENARIO_FIELDS.forEach(function (f) {
@@ -542,6 +1150,12 @@
     if (hit) DL.store.set(STORE_SAVES, arr);
     return hit;
   }
+  /* 方案库读取统一入口：取快照 → normalizeState（旧存档缺 gearBuild/gems/runeSlots/minion 字段时自动兜底） */
+  function loadPlan(id) {
+    var rec = listPlans().filter(function (r) { return r.id === id; })[0];
+    if (!rec || !rec.state) return null;
+    return normalizeState(clone(rec.state));
+  }
   function deletePlan(id) {
     var arr = listPlans().filter(function (r) { return r.id !== id; });
     DL.store.set(STORE_SAVES, arr);
@@ -560,6 +1174,233 @@
   }
 
   /* ============ 对外 ============ */
+  function gearItem(state, key) {
+    var gb = state && state.gearBuild;
+    if (!gb || !Array.isArray(gb.slots)) return null;
+    for (var i = 0; i < gb.slots.length; i++) if (gb.slots[i] && gb.slots[i].key === key) return gb.slots[i];
+    return null;
+  }
+  function generateGearBuild(state, opts) {
+    opts = opts || {};
+    if (!state || !state.cls) return null;
+    var cls = state.cls;
+    var element = ELEMENT_KEYS.indexOf(opts.element) >= 0 ? opts.element : (ELEMENT_KEYS.indexOf(state.element) >= 0 ? state.element : elementOf(cls));
+    var type = TYPE_KEYS.indexOf(opts.primaryType) >= 0 ? opts.primaryType : (TYPE_KEYS.indexOf(state.primaryType) >= 0 ? state.primaryType : 'strong');
+    var ilvl = clampInt(opts.ilvl, 1, 2000, 700);
+    var rarity = RARITY_KEYS.indexOf(opts.rarity) >= 0 ? opts.rarity : 'legendary';
+    var roll = clampNum(opts.roll, 0.1, 5, 1);
+    var gb = makeFullGear(cls, element, type, ilvl, rarity, roll);
+    if (!gb) return null;
+    gb.name = '整套装备 · ' + ((D.CLASSES[cls] || {}).name || cls);
+    gb.classKey = cls; gb.element = element; gb.primaryType = type; gb.ilvl = ilvl; gb.rarity = rarity; gb.roll = roll;
+    gb.slots.forEach(function (it) { it.ilvl = ilvl; it.none = false; });
+    attachLegs(gb, opts.legs != null ? opts.legs : (state.legendaries || []));
+    state.gearBuild = gb;
+    state.element = element;
+    state.primaryType = type;
+    syncLegendaries(state);
+    return gb;
+  }
+  function clearGearBuild(state) {
+    state.gearBuild = null;
+    state.legendaries = [];
+    state.equippedSets = state.equippedSets || [];
+    return state;
+  }
+  function applyItemLeg(state, item, legId) {
+    var gb = state.gearBuild;
+    if (!gb || !item) return false;
+    legId = legId || '';
+    if (legId) {
+      var L = legendaryById(legId);
+      if (!L || !legendFitsItem(L, item, state.cls)) return false;
+      gb.slots.forEach(function (s) { if (s && s !== item && s.leg === legId) s.leg = ''; });
+      item.leg = legId;
+    } else {
+      item.leg = '';
+    }
+    syncLegendaries(state);
+    return true;
+  }
+  function setGearLeg(state, key, legId) {
+    var item = gearItem(state, key);
+    if (!item) return false;
+    return applyItemLeg(state, item, legId || '');
+  }
+  function setGearNone(state, key, on) {
+    var item = gearItem(state, key);
+    if (!item) return null;
+    item.none = !!on;
+    syncLegendaries(state);
+    return item;
+  }
+  function rebuildGearItem(state, item, next) {
+    var gb = state.gearBuild;
+    if (!gb || !item) return false;
+    var cls = state.cls;
+    var element = ELEMENT_KEYS.indexOf(gb.element) >= 0 ? gb.element : elementOf(cls);
+    var type = TYPE_KEYS.indexOf(gb.primaryType) >= 0 ? gb.primaryType : 'strong';
+    var fresh = makeFullGear(cls, element, type, next.ilvl, next.rarity, next.roll);
+    var fs = fresh && fresh.slots.filter(function (s) { return s.key === item.key; })[0];
+    if (!fs) return false;
+    item.rarity = next.rarity;
+    item.ilvl = next.ilvl;
+    item.roll = fs.roll != null ? fs.roll : next.roll;
+    item.main = (fs.main || []).slice();
+    item.secondary = (fs.secondary || []).slice();
+    if (fs.divineId) item.divineId = fs.divineId; else delete item.divineId;
+    if (next.rarity === 'divine' || next.rarity === 'ancientDivine' || item.slot === 11) item.leg = '';
+    return true;
+  }
+  function applyItemBase(item, base) {
+    var out = {};
+    if (base && typeof base === 'object') {
+      if (item.slot === 1) {
+        var d = Number(base.damage), sp = Number(base.speed);
+        if (base.damage !== '' && base.damage != null && Number.isFinite(d) && d > 0) out.damage = Math.min(1e7, d);
+        if (base.speed !== '' && base.speed != null && Number.isFinite(sp) && sp > 0) out.speed = Math.min(10, sp);
+      } else {
+        var a = Number(base.armor);
+        if (base.armor !== '' && base.armor != null && Number.isFinite(a) && a > 0) out.armor = Math.min(1e7, a);
+      }
+    }
+    if (out.damage != null || out.speed != null || out.armor != null) item.base = out;
+    else delete item.base;
+    return item;
+  }
+  function setGearItem(state, key, patch) {
+    patch = patch || {};
+    var gb = state && state.gearBuild;
+    if (!gb || !Array.isArray(gb.slots)) return null;
+    var item = gearItem(state, key);
+    if (!item) return null;
+    var curIlvl = item.ilvl != null ? item.ilvl : (gb.ilvl != null ? gb.ilvl : 700);
+    var curRoll = item.roll != null ? item.roll : (gb.roll != null ? gb.roll : 1);
+    var rarity = RARITY_KEYS.indexOf(patch.rarity) >= 0 ? patch.rarity : item.rarity;
+    var ilvl = patch.ilvl != null ? clampInt(patch.ilvl, 1, 2000, curIlvl) : curIlvl;
+    var roll = patch.roll != null ? clampNum(patch.roll, 0.1, 5, curRoll) : curRoll;
+    var needRebuild = rarity !== item.rarity || ilvl !== curIlvl || roll !== curRoll || !!patch.reroll;
+    if (needRebuild) {
+      if (!rebuildGearItem(state, item, { rarity: rarity, ilvl: ilvl, roll: roll })) return null;
+    }
+    if (Array.isArray(patch.main)) item.main = cleanAffixList(patch.main, MIN_AFFIX);
+    if (Array.isArray(patch.secondary)) item.secondary = cleanAffixList(patch.secondary, MAX_SECONDARY);
+    if (patch.none !== undefined) item.none = !!patch.none;
+    if (patch.base !== undefined) applyItemBase(item, patch.base);
+    if (patch.leg !== undefined) {
+      if (patch.leg === '' || patch.leg == null) item.leg = '';
+      else if (!applyItemLeg(state, item, patch.leg)) return null;
+    }
+    syncLegendaries(state);
+    return item;
+  }
+  function setGearRarity(state, key, rarity) { return setGearItem(state, key, { rarity: rarity }); }
+  function setGearIlvl(state, key, ilvl) { return setGearItem(state, key, { ilvl: ilvl }); }
+  function setGearRoll(state, key, roll) { return setGearItem(state, key, { roll: roll }); }
+  function rerollGearItem(state, key) { return setGearItem(state, key, { reroll: true }); }
+  function setAffix(state, key, kind, index, stat) {
+    var item = gearItem(state, key);
+    if (!item) return false;
+    kind = kind === 'secondary' ? 'secondary' : 'main';
+    var arr = kind === 'main' ? item.main : item.secondary;
+    if (!Array.isArray(arr)) return false;
+    index = Math.round(Number(index));
+    if (!(index >= 0 && index < arr.length)) return false;
+    if (stat === '' || stat == null) {
+      arr.splice(index, 1);
+      syncLegendaries(state);
+      return true;
+    }
+    var st = affixStat(stat);
+    if (st == null) return false;
+    var pools = gearPools(state.cls, key), allow = kind === 'main' ? pools.main : pools.secondary;
+    if (allow.indexOf(st) < 0) return false;
+    for (var i = 0; i < arr.length; i++) if (i !== index && arr[i] === st) return false;
+    arr[index] = st;
+    syncLegendaries(state);
+    return true;
+  }
+  function addAffix(state, key, kind, stat) {
+    var item = gearItem(state, key);
+    if (!item) return false;
+    kind = kind === 'secondary' ? 'secondary' : 'main';
+    var arr = kind === 'main' ? item.main : item.secondary;
+    if (!Array.isArray(arr)) return false;
+    if (item.rarity === 'divine' || item.rarity === 'ancientDivine') return false;
+    var cap = kind === 'main' ? MIN_AFFIX : MAX_SECONDARY;
+    if (arr.length >= cap) return false;
+    var st = affixStat(stat);
+    if (st == null || arr.indexOf(st) >= 0) return false;
+    var pools = gearPools(state.cls, key), allow = kind === 'main' ? pools.main : pools.secondary;
+    if (allow.indexOf(st) < 0) return false;
+    arr.push(st);
+    syncLegendaries(state);
+    return true;
+  }
+  function removeAffix(state, key, kind, index) {
+    var item = gearItem(state, key);
+    if (!item) return false;
+    var arr = kind === 'secondary' ? item.secondary : item.main;
+    if (!Array.isArray(arr)) return false;
+    index = Math.round(Number(index));
+    if (!(index >= 0 && index < arr.length)) return false;
+    arr.splice(index, 1);
+    syncLegendaries(state);
+    return true;
+  }
+  function setGearBase(state, key, field, value) {
+    var item = gearItem(state, key);
+    if (!item) return false;
+    var base = clone(item.base || {});
+    if (value === '' || value == null) delete base[field];
+    else {
+      var n = Number(value);
+      if (!Number.isFinite(n) || n <= 0) delete base[field]; else base[field] = n;
+    }
+    if (item.slot === 1) {
+      if (base.damage != null && base.speed == null) { /* 只覆盖伤害时保留速度空 */ }
+    } else {
+      base = base.armor != null ? { armor: base.armor } : {};
+    }
+    applyItemBase(item, base);
+    return true;
+  }
+  function minionGearItem(state) {
+    var g = state && state.minionGearBuild;
+    return g && Array.isArray(g.slots) ? g.slots[0] : null;
+  }
+  /* 把外部引擎 cfg（bridge 内存 / 存档导入）写回方案：只替换角色数据，场景口径保留 prev */
+  function stateFromCfg(cfg, prevState) {
+    var prev = prevState && typeof prevState === 'object' ? prevState : null;
+    if (!cfg || typeof cfg !== 'object') return prev ? normalizeState(clone(prev)) : blankTemplate('sorcerer');
+    var raw = prev ? clone(prev) : blankTemplate(cfg.classKey || 'sorcerer');
+    if (CLASS_KEYS.indexOf(cfg.classKey) >= 0) raw.cls = cfg.classKey;
+    if (cfg.gear && typeof cfg.gear === 'object') raw.gear = clone(cfg.gear);
+    if (cfg.skills && typeof cfg.skills === 'object') raw.skills = clone(cfg.skills);
+    if (cfg.skillLevels && typeof cfg.skillLevels === 'object') raw.skillLevels = clone(cfg.skillLevels);
+    if (cfg.talents && typeof cfg.talents === 'object') raw.talents = clone(cfg.talents);
+    if (Array.isArray(cfg.legendaries)) raw.legendaries = clone(cfg.legendaries);
+    else if (!cfg.gearBuild) raw.legendaries = [];
+    raw.gearBuild = cfg.gearBuild ? clone(cfg.gearBuild) : null;
+    if (cfg.gearBuild) {
+      raw.element = cfg.element || cfg.gearBuild.element || elementOf(raw.cls);
+      raw.primaryType = cfg.primaryType || cfg.gearBuild.primaryType || 'strong';
+    }
+    raw.gems = cfg.gems ? clone(cfg.gems) : {};
+    var slots = [null, null, null, null, null, null];
+    if (Array.isArray(cfg.runes)) cfg.runes.forEach(function (r, i) { if (i < RUNE_SLOTS && r && r.id) slots[i] = { id: r.id, level: r.level }; });
+    raw.runeSlots = slots;
+    raw.equippedSets = setsFromRunes(slots);
+    raw.minionId = cfg.minionId || '';
+    raw.minionLevel = cfg.minionLevel != null ? cfg.minionLevel : (raw.minionLevel != null ? raw.minionLevel : 10);
+    raw.minionReins = cfg.minionReins != null ? !!cfg.minionReins : !!raw.minionReins;
+    raw.minionSynergy = cfg.minionSynergy ? clone(cfg.minionSynergy) : null;
+    raw.minionGearBuild = cfg.minionGearBuild ? clone(cfg.minionGearBuild) : null;
+    if (prev && prev.scenario) raw.scenario = clone(prev.scenario);
+    if (prev && prev.name) raw.name = prev.name;
+    return normalizeState(raw);
+  }
+
   DL.model = {
     CLASS_KEYS: CLASS_KEYS,
     TALENT_CAP: TALENT_CAP,
@@ -568,6 +1409,8 @@
     MIN_SKILL_LEVEL: MIN_SKILL_LEVEL,
     GEAR_GROUPS: GEAR_GROUPS,
     GEAR_FIELDS: GEAR_FIELDS,
+    MIN_AFFIX: MIN_AFFIX,
+    MAX_SECONDARY: MAX_SECONDARY,
     GEAR_FIELD_BY_PATH: GEAR_FIELD_BY_PATH,
     SCENARIO_FIELDS: SCENARIO_FIELDS,
     SCENARIO_FIELD_BY_PATH: SCENARIO_FIELD_BY_PATH,
@@ -611,9 +1454,30 @@
     loadCurrent: loadCurrent,
     listPlans: listPlans,
     savePlan: savePlan,
+    loadPlan: loadPlan,
     overwritePlan: overwritePlan,
     deletePlan: deletePlan,
     exportPayload: exportPayload,
-    importPayload: importPayload
+    importPayload: importPayload,
+    /* 装备构筑 / 宝石 / 符文 / 仆从 */
+    ELEMENT_KEYS: ELEMENT_KEYS, ELEMENT_LABELS: ELEMENT_LABELS, TYPE_KEYS: TYPE_KEYS, TYPE_LABELS: TYPE_LABELS,
+    RARITY_KEYS: RARITY_KEYS, EQ_DEFS: EQ_DEFS, RUNE_SLOTS: RUNE_SLOTS, RUNE_MAX_LEVEL: RUNE_MAX_LEVEL,
+    gearDef: gearDef, gearDefBySlot: gearDefBySlot, elementOf: elementOf,
+    gearItem: gearItem, generateGearBuild: generateGearBuild, clearGearBuild: clearGearBuild,
+    attachLegs: attachLegs, syncLegendaries: syncLegendaries, gearIssues: gearIssues,
+    setGearItem: setGearItem, setGearLeg: setGearLeg, setGearNone: setGearNone, setGearRarity: setGearRarity,
+    setGearIlvl: setGearIlvl, setGearRoll: setGearRoll, rerollGearItem: rerollGearItem,
+    setAffix: setAffix, addAffix: addAffix, removeAffix: removeAffix, setGearBase: setGearBase,
+    gearPools: gearPools, gearPoolsDetail: gearPoolsDetail, gearAffixName: gearAffixName, isPctStat: isPctStat,
+    gearValue: gearValue, formatAffixValue: formatAffixValue,
+    sanitizeGems: sanitizeGems, setGem: setGem, gemFamilyName: gemFamilyName, gemGradeLabel: gemGradeLabel, gemEffectText: gemEffectText,
+    runeData: runeData, runeById: runeById, classRunes: classRunes, runeList: runeList, setsFromRunes: setsFromRunes,
+    runeSetName: runeSetName, runeTypeLabel: runeTypeLabel, sanitizeRuneSlots: sanitizeRuneSlots, setRuneSlot: setRuneSlot,
+    minionById: minionById, synergyOptions: synergyOptions, sanitizeMinionSynergy: sanitizeMinionSynergy,
+    setMinionId: setMinionId, setMinionLevel: setMinionLevel, setMinionReins: setMinionReins, setMinionSynergy: setMinionSynergy,
+    sanitizeMinionGear: sanitizeMinionGear, generateMinionGear: generateMinionGear, clearMinionGear: clearMinionGear,
+    setMinionGear: setMinionGear, setMinionAffix: setMinionAffix, addMinionAffix: addMinionAffix, removeMinionAffix: removeMinionAffix,
+    minionGearItem: minionGearItem, minionGearInfo: minionGearInfo, defaultMinionAffixes: defaultMinionAffixes,
+    stateFromCfg: stateFromCfg
   };
 })();

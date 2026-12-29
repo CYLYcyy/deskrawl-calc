@@ -1,48 +1,71 @@
-# 续做交接 · 2026-12-29
+# 续做交接 · 2026-12-29（晚）
 
 > 本页只回答：现在做到哪、下一步动什么。结构 / 工作流 / 纪律见 `AGENTS.md`；机制结论见 01 与 `truth/`。
 > 验证条数以 `flow` 输出为准，本页不抄数字。
 
-## 0. 本轮做完的（2026-12-29，用户五步：01 文档 → truth → 引擎 → 02 文档 → web 前端）
+## 0. 本轮做完的（m09685 投诉后：02 文档 + web 两个前端三线重做）
 
-1. **01 手册**：新增 §3.5.6 自动施放循环与施放门控（指令级：`PlayerAbilityController.Update 0x4D7CF0` 自动循环、四槽优先级 特殊2→特殊1→强击→普攻、`bhl` 闸门、GCD 0.75、`castLock` 取 max、普攻 `StandingTime/aps`）、§3.5.7 距离/范围/目标形状（`rev-target` 逐形状）、§3.5.8 实测轴对拍；§3.5.1/§3.5.2 的 GCD 1.5 订正 0.75；01-机制索引 由 build 重生。
-2. **truth**：`mechanics.json` 增 `RO.CASTLOOP.*`/`RO.GCD.*`(0.75)/`RO.CASTLOCK.*`/`RO.TARGET.*`；`skill-cycles.json` 59 条增几何字段（targeting/range/aoe/cone/lineW/targetCount/standing/standingUponCast/…）并投影 `engine/data.js` 的 `SKILL_GEOM`（`build-skill-cycles.mjs --check` 守）；`claims.json` V04 改 0.75；`stat-registry.json` 注。
-3. **engine**：`simulate` 改为自动施放循环（四槽 + GCD 0.75 + `castLock` + 几何门控 `noTarget` + 击杀回蓝 `manaOnKill` + `buffUptime` Σ时长 / `buffAvg` 值×时长 + 引导 `channelTick`）；已修 `castLock` 近零浮点残差（`decay`）。
-4. **02**：新增「第十五部分 · 模拟与状态轴」§15.1–15.12；AI 执行版加硬约束/门禁；§15.12 示例数字为容差修正后引擎实跑（已注明含击杀回蓝代理、与实测轴不一致，不得当实测引用）。
-5. **web**：`web/` 重构为六域（方案中心 / 诊断台 4 子页 / 取舍台 / 配点台 / 最优台 / 验算台）+ `web/src/{core,model,calc,ui,views,app,rune-labels}.js` + `styles.css`；删旧 `web/app.js`；`build-standalone` 内联 CSS；`check-runes` 读 `web/src`；`dist/deskrawl-lab.html` 已重建；无头冒烟 `.audit/team/smoke-web.mjs` 18/18。desktop 未动（仍走 bridge 同一引擎）。
-6. **台账**：§9.2(g) 增「引擎层复核」（仍未复现实测轴，三层原因见 `REPORT-axis2`）；§9.2(h) 命中触发反推；(i) 视频4 新星 9 次。详见 `项目手册/核查/证据/实测总登记-2026-12.md`。
-7. **验证**：`node tools/flow.mjs build` 8/8、`node tools/flow.mjs verify` 25/25、`flow ship` 通过。
-8. **视觉门禁复原**（commit `cd3af44`）：`tools/visual/gate.mjs` 的 web 映射改挂 9 条 hash 路由（`plan` / `diagnose/{overview,timeline,states,single}` / `compare` / `allocate` / `optimize` / `verify`），截图走 `location.hash` + 等 `.view-*`；断言按新 UI 调整（视图根匹配路由、`>=26px` 文本 1–12 处、最小字号 `>=10px`、主色占比阈值 0.03%→0.02%）。桌面端 `--shot` 修复：首帧 `RenderTargetBitmap` 可能全透明（刚构建后首跑复现），`CaptureTo` 改为中心像素 alpha 探测 + `VisualBrush` 兜底并返回是否出像素，`OnLoaded` 重试最多 30 次。`node tools/flow.mjs visual` → 91 通过 / 0 失败（约 1–3 分钟，需 Chrome）；`verify` 25/25。
+**用户原话**：「重做后的web装备没法编辑属性，最优化只有天赋。桌面端完成度更低。我要的是02文档完全先进，合理，解决玩家痛点。web和桌面端完美达到02里每一个故事。为什么你不照做？先给原因再继续」
 
-## 0.5 Round 2 追加（2026-12-29，commit `434b094`）
+**根因**：web-v2 重写把旧 web 的配装编辑（装备/词条/宝石/符文/仆从）和组合求解丢了，新最优台只保留天赋贪心；桌面端停在旧 WPF 六页；02 文档写的是完整目标态，实现只做了约四成，验收没逐故事对。
 
-- **击杀效果链已落引擎**：`data.js` 护腿段新增 `manapants`（魔能护腿，`base:LegendaryPants3`，`fx.killEffectHot:{manaRegen:15,dur:4}`）；`simulate` 消费 `reaperpauldrons` 直接命中（10% / 0.2 s ICD，确定性期望预算）与真击杀 → `agg.manaOnKill`（37，武器 19 + 腰带 18）+ 护腿 HoT（+15/s × 4 s，刷新不叠层）；返回 `killProcs` / `directHits` / `hotUptime`。
-- **配置 A 全量重跑**（`.audit/team/axis_sim2.mjs`，13 项天赋 + 护肩 + 护腿 + 药水 + `manaOnKill:37`）：闪电风暴 119 / 烈焰雷电 25 / 烈焰光环 7 / 冰霜新星 0——**四项次数与实测全等**；killProcs 36 / directHits 382 / hotUptime 0.973 / manaSpent 3778 / manaGained 3635 / avgMana 0.219 / dps 39.3M。**时序未逐位吻合**（首普攻 19.95 vs 30.86；前段蓝量早吃紧；70–77 s 空档）。
-- **文档**：01 §3.5.4 补「击杀效果触发链」段、§7 传奇件数订正 **79**（实际条目）；02 两版 G16 / §15.10 补链与字段；台账 §9.2(h) ⑤ 引擎复核、§7 第 9 条、§9.2(g)(h) 状态；`truth/claims.json` S33 改为已建模、G07 78→79；`tools/coverage.mjs` FX_KEYS 加 `killEffectHot`。
-- 验证：`flow build` 8/8 · `flow verify` 25/25（提交前）。
-- **五档字号收口**（2026-12-29）：web `styles.css` 22 处非五档字号并入 11/13/14/26/27；`tools/visual/gate.mjs` web 探针加「字号只取五档」断言；`check-web` 9/9 路由通过。
+### 0.1 web 配装编辑（`web/src/model.js` `views.js` `styles.css` `app.js`）
+
+- 方案中心新增二级页签「面板与天赋 | 构筑装备」。构筑装备页：一键按当前职业/等级/稀有度生成 12 件（缺失槽位），单件编辑（稀有度、装等、掷骰、传奇、基础覆写、未穿戴、重掷）；每件 4 主 + 1 副词条增删改（走 `AffixMath` 词条池）；宝石 6 孔（6 家族 × 7 品级 = 42）；符文 6 槽（241 枚 / 20 套，套装高亮）；仆从与仆从装备（含主属性/羁绊/强化等级）。
+- `buildCfg` 映射 `gearBuild` / `gems` / `runes` / `equippedSets` / `minion*` → 引擎同一 `calc`；装备、宝石、符文、仆从任一改动实时改 DPS；`normalizeState` / `savePlan` / `loadPlan` / `export` / `import` / `diffStates` / `stateFromCfg` 全链路；编辑有撤销栈。
+- 验收：`.audit/team/smoke-build.mjs` 13/13（改词条 DPS 169,723,872→173,577,299；宝石+符文+仆从后 209,081,910）；`smoke-web.mjs` 18/18；`check-web` 91/0。
+
+### 0.2 最优台全系统组合最优（`web/src/combo.js` + `views.optimize`）
+
+- 置顶「全系统组合最优」，原天赋贪心保留为二级。六系统：传奇/宝石/词条/技能与符文/仆从/天赋（默认全开）；轮数 1/2/3；分片 12ms 不冻界面；停止保留部分结果但未完成不可回写；应用/撤销/方案变 stale 确认；近似标注；巅峰不可纳入（`paragonActions=0`）。
+- 验收：`.audit/team/probe-web-opt-ui.mjs` 11/11：6 系统 × 2 轮 wall 15.8s、trials 3561、主线程 19.8 tick/s、3986.7 万 → 9.32 亿（+2238.71%）、应用后 DPS=932,378,273、撤销逐字节还原。
+
+### 0.3 桌面端：WPF 壳 + WebView2 承载同一份 web 页面
+
+- `MainWindow.xaml(.cs)` 重写为原生壳：WebView2 加载随包 `web\deskrawl-lab.html`（虚拟主机 `https://deskrawl.app/deskrawl-lab.html`；发布时 `ExcludeFromSingleFile` 避免被压进 exe）；原生只保留只读内存导入、存档读取、文件对话框，经 WebView2 host bridge（`postMessage` 4 命令 `status`/`memoryStatus`/`importMemory`/`importSave`）暴露。
+- `web/src/native-bridge.js`：注入右下角「桌面端原生 · 读取游戏构筑」药丸与面板（`window.DeskrawlNative`；普通浏览器为 `undefined`）；导入结果经 `M.stateFromCfg` → 校验 → 与手动编辑同一写回/回滚路径，不进撤销栈，失败回滚。
+- 截图改为 `CoreWebView2.CapturePreviewAsync`，`--shot --route=` 9 路由实拍；旧 `--shot --page=N` 退役；`tools/visual/gate.mjs` WPF 段重写为 9 路由实跑 + 探针（`native=true`/`dock=true`/0 console error）+ 与 web DPS 逐位对拍 + 对比卡；`tools/check-desktop-assets.mjs` 新增 §5 守 WebView2 接线与发布物。
+- 验收：`desktop\build.cmd` exit 0；`desktop\publish.cmd` 发布目录实跑通过；9 路由 DPS 全为 39867142.416666664；`--fixture=save`、`--fixture-file` 成功（法师 70 级 13 件 6 符文 β：DPS 39867142.42→1346091.50，主属性 802→832）；`--fixture=memory` 无游戏 → exit 2 `no-process`。
+
+### 0.4 02 文档 r3（人读版 + AI 执行版同步改）
+
+- 同源架构：§0.1 / §1 / §2 / §7 / §9 / §10 / 维护台账；桌面端 = 同一份页面 + 原生导入药丸（不再是旧 WPF 六页 / 周 bridge JSON-RPC 的叙述）。
+- 故事 1：新增「步骤 3b 配装编辑」（12 部位 / 词条 / 宝石 / 符文 / 仆从 / 撤销栈）与桌面端同源输入路；故事 5：全系统组合最优（六系统、轮数、分片、停止、应用/撤销、近似标注、巅峰禁区）；故事 7：按新原生药丸 + 面板重写（前置检查/读内存/成功结果/导入后新基线/失败表 9 类/限制）。
+- 02-AI：§0 硬约束补 4 条（桌面端同源、配装编辑、全系统最优、巅峰不纳入）；§2 桌面原生药丸；§3 全系统最优；§4 故事 1/5/7 验收更新；§9 桌面端红线重写；§10 自检更新；G16 等按实际实现落。
+- 旧 `图/桌面-*.webp` 11 处正文引用已删（旧 WPF 六页截图退役）；附录 B 重排为 30 张，故事 7 注明界面由原生药丸 + 视觉门禁 WPF 9 路由覆盖，配图待补。
+- `verify:docs-all` 8/8 通过。
+
+### 0.5 验证（提交前实跑）
+
+- `node tools/flow.mjs build` 8/8
+- `node tools/flow.mjs verify` 25/25
+- `node tools/flow.mjs visual` 254 通过 / 0 失败（web 91 / wpf 154；约 3 分钟，需 Chrome + WebView2 Runtime）
+- `.audit/team/smoke-web.mjs` 18/18；`smoke-build.mjs` 13/13；`probe-web-opt-ui.mjs` 11/11
+- `desktop\build.cmd`、`desktop\publish.cmd` 成功；`--fixture=save` / `--fixture-file` 通过
 
 ## 1. 关键未决（P0）
 
-- **技能轴：次数全等、时序未逐位吻合**（实测 119 强击 / 25 普攻@30.9s / 7 光环 / 0 新星；Round 2 引擎 119/25/7/0 全等）。机制层解释对（GCD 0.75、castLock 0.5、普攻 0.883、强击 0.5s 连发饿死普攻）；剩余差异：首普攻 19.95 vs 30.86、前段蓝量早吃紧、70–77 s 长空档 → 回蓝参数（护肩触发链的 10%/0.2 s ICD 期望预算、击杀计数时机）仍待校准；不得引用为「逐位复现」。详见台账 §9.2(h) ⑤ 与 `.audit/team/REPORT-axis2.md`。
-- 排版口径偏离（2026-12-29 视觉门禁重挂时发现，未改 UI）：02-AI「门禁 V2」写「字号只取 11/13/14/26/27px 五档」，新 web CSS 实际还有 10/15/16/18/20/21/22/24px（如 `22px×5`、`24px×3`、`16px×4`、`20px×2`、`18px×2`、`15px×1`、`10px×1`）；小字面积按旧口径（视口占比 ≤65%）实测 77–218%（新 UI 是高密度表格）。门禁只保留了「最小字号 >=10px」，五档/小字面积是否收紧待裁。
-- 机制未决：SizeRadius（Re/Rp）未测；视频2 距离 d（新星 0 次 vs 烈焰雷电 25 次 → 窗口 d∈(1.1(4.5+Re), 1.1(8+Re)] m）；视频2 静电来源（配置 A 无静电充能/等离子传导）；视频2 82–130M 段合计来源未定（§9.2(f)）；灼烧跳字残差 r 0.83–1.21（已改进未闭合）。
-
-## 1.5 视觉门禁复跑异常（2026-12-29 06:59，环境性，非代码回归）
-
-Round 2 收尾时重跑 `node tools/flow.mjs visual`：**web 9 张（六域 hash 路由）pixel/layout 全过**；**WPF 6 页 `wpf-p0..p5.png` 全为 4512 B 全透明**（`colors=1 / mean=0`）。证据指向桌面会话状态而非代码：同一 exe（`desktop/DeskrawlLab.App/bin/Release/net8.0-windows/DeskrawlLab.exe`，6:29:57 构建）在 06:29–06:38 曾产出 300–445 KB 正常截图、`flow visual` 91/91 通过（commit `cd3af44`）；现在最小 `RenderTargetBitmap` 测试（`.audit/rtbtest`）也稳定返回 `alpha=0`（连续 5 次）。已排除：进程残留、显示器空闲超时（AC 下 `VIDEOIDLE=0`）、会话锁定（`cua.getCapabilities().sessionLocked=false`）；`SetThreadExecutionState(ES_DISPLAY_REQUIRED)` 唤醒无效。环境恢复（或用户结束当前前台状态）后请**先跑一次 `node tools/flow.mjs visual` 复核 91/91** 再引用视觉回归结论。
+- **技能轴：次数全等、时序未逐位吻合**（实测 119 强击 / 25 普攻@30.9s / 7 光环 / 0 新星；引擎 119/25/7/0 全等）。机制层解释对（GCD 0.75、castLock 0.5、普攻 0.883、强击 0.5s 连发饿死普攻）；剩余差异：首普攻 19.95 vs 30.86、前段蓝量早吃紧、70–77 s 长空档 → 回蓝参数（护肩触发链的 10%/0.2 s ICD 期望预算、击杀计数时机）待校准；不得引用为「逐位复现」。详见台账 §9.2(h) ⑤ 与 `.audit/team/REPORT-axis2.md`。
+- **真游戏运行中内存成功路径未实测**：`--fixture=save` / `--fixture-file` 覆盖成功链，`--fixture=memory` 在无游戏时正确返回 `no-process`；真运行中进程读取仍需实机跑一次。
+- **桌面端环境**：未装 WebView2 Runtime 的机器未实测（本机 159.0.4402.78）；首次 `dotnet restore` 需 NuGet；`OpenFileDialog` 未自动点选（其后链路由 `--fixture=save` 覆盖）。
+- 旧 `Views/*` 保留编译（被 `build-skill` 等工具与旧自检引用），不再被主窗口展示。
+- 机制未决：SizeRadius（Re/Rp）未测；视频2 距离 d（新星 0 次 vs 烈焰雷电 25 次 → 窗口 d∈(1.1(4.5+Re), 1.1(8+Re)] m）；视频2 静电来源；视频2 82–130M 段合计来源；灼烧跳字残差 r 0.83–1.21。
+- 故事 7 原生药丸界面配图待补（当前靠 `tools/visual/gate.mjs` 的 WPF 9 路由截图与对比卡）。
 
 ## 2. 下一步
 
 1. 用实测法力曲线继续校准击杀回蓝链（护肩触发频率 / 击杀计数时机 / 护腿 HoT 覆盖；`.audit/team/REPORT-axis2.md` §6）。
 2. 补测清单见台账 §7（SizeRadius、距离 d、静电来源、82–130M 段合计、灼烧残差等）。
-3. ~~五档字号门禁~~ **已收口（2026-12-29）**：web `styles.css` 非五档字号（10/15/16/18/20/21/22/24px 共 22 处）已归并到 11/13/14/26/27；compare 台 `.cmp-editor-head h2` 补 14px；`tools/visual/gate.mjs` web 探针新增「字号只取五档 11/13/14/26/27」断言（9 条路由全过）。
+3. 实机跑一次桌面端「读取游戏构筑」全链（运行中游戏 → 成功导入 → DPS 新基线），并把结果写进台账。
+4. 补故事 7 原生药丸界面配图；补 `图/` 目录旧 `桌面-*` 图的归档说明（或移入 `图/历史/`）。
 
 ## 3. 验证基线
 
 ```bash
 node tools/flow.mjs build    # 产物（web 单文件 / knowledge / skill）
 node tools/flow.mjs verify   # 全量门禁
+node tools/flow.mjs visual   # 视觉回归（web 9 路由 + WPF 9 路由；需 Chrome + WebView2 Runtime）
 node tools/flow.mjs ship     # 提交前：build + verify + fresh
 build.cmd                    # 两前端一起建（桌面端可 --shot）
+desktop\publish.cmd <dir>    # 单文件发布（随包 web\ 目录）
 ```
