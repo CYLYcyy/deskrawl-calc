@@ -1086,7 +1086,9 @@ window.Engine = (function () {
     // 触发类伤害（爆燃）带 critRef=来源技能：暴击按来源技能的上下文结算
     // （实测 2026-12-30：爆燃暴击吃 cdLightning 96 + cdAbility[s_storm] 150 + 光环 buffCd，与主命中同源）。
     const cAb = ab.critRef || ab;
-    const cEle = ab.critRef ? (ab.critRef.ele || ele) : ele;
+    // 多段技能的暴击口径按技能主元素结算（critRef 优先）：实测烈焰雷电火焰段暴击
+    // 也吃「闪电暴伤」（vn_return 同一乘子 5.622），旧实现按段元素取 cd 会漏掉闪电暴伤。
+    const cEle = ab.critRef ? (ab.critRef.ele || ele) : (ab.ele || ele);
     const cc = critChance(agg, cAb, cEle, ctx);
     const cd = critDamage(agg, cAb, cEle, ctx);
     const bcrit = brittleCritMult(ctx);
@@ -1232,18 +1234,29 @@ window.Engine = (function () {
   }
 
   function dotTick(agg, dot, ctx) {
-    // B2: DoT 倍率随来源技能等级成长（无 src 时按 10 级，与旧版一致）
-    /* 池化（Bleeding Pooling）：多次命中的伤害已并进 pool，按池内总量算每跳 */
-    const pct = dot.pool > 0 ? dot.pool : pctAtLevel(dot, agg._cfg, dot.src || dot.id);
-    const wd = wdOf(agg);
-    const dps = wd * (pct / 100) / Math.max(0.1, dot.dur);
-    let d = dps * (1 + attrOf(agg) / 100);
-    /* 真源（docs/04 §6.2.7 DamageOverTimeBehavior.TickDamage）：
-         tick = base × ( Final(DamageOverTime=62) + 元素乘区 )
-       62 与元素乘区是 **addsd 同池加算**，不是相乘；且 62 不进直击链路、
-       技能类型乘区 33/34/61 也不参与 DoT（tick 的 vtable+0x228 是条件池）。
-       必须同池加算；写成 (1+元素/100) × (1+dot/100) 相乘会双倍计算。 */
-    d *= 1 + ((agg[dot.ele] || 0) + agg.all + (agg.dot || 0)) / 100;
+    let d;
+    const obsBase = Number(dot.tickBase);
+    const obsRate = Math.max(0.05, Number(dot.tickRate) || 0.5);
+    if (isFinite(obsBase) && obsBase > 0) {
+      /* 观测模式（probe 实测对拍）：tickBase 是状态快照里游戏已烘焙好的每跳基数
+         （含武器白字/主属性/元素/基础倍率与施加时的 tick_scale）；不重算理论 pct。
+         dotTick 统一返回每秒速率，所以这里换算成 tickBase / 每跳间隔。
+         常规 simulate 不传 tickBase，仍走下面的理论公式。 */
+      d = obsBase / obsRate;
+    } else {
+      // B2: DoT 倍率随来源技能等级成长（无 src 时按 10 级，与旧版一致）
+      /* 池化（Bleeding Pooling）：多次命中的伤害已并进 pool，按池内总量算每跳 */
+      const pct = dot.pool > 0 ? dot.pool : pctAtLevel(dot, agg._cfg, dot.src || dot.id);
+      const wd = wdOf(agg);
+      const dps = wd * (pct / 100) / Math.max(0.1, dot.dur);
+      d = dps * (1 + attrOf(agg) / 100);
+      /* 真源（docs/04 §6.2.7 DamageOverTimeBehavior.TickDamage）：
+           tick = base × ( Final(DamageOverTime=62) + 元素乘区 )
+         62 与元素乘区是 **addsd 同池加算**，不是相乘；且 62 不进直击链路、
+         技能类型乘区 33/34/61 也不参与 DoT（tick 的 vtable+0x228 是条件池）。
+         必须同池加算；写成 (1+元素/100) × (1+dot/100) 相乘会双倍计算。 */
+      d *= 1 + ((agg[dot.ele] || 0) + agg.all + (agg.dot || 0)) / 100;
+    }
     /* 暴击：真源 CanCrit 逐状态判定（Bleeding/Burn/HunterPoison 全为 false，
        只有 CrowAttack 等少数为 true）。既不一律暴击（会把不暴击的 DoT 高估），
        也不一律不暴击。 */
@@ -2292,6 +2305,12 @@ window.Engine = (function () {
        1) 概率在单跳里取 0/1，由用户在界面上确认，绝不乘覆盖率；
        2) 触发产生的是「这一发之外的额外伤害」，与技能自带 DoT 分开报，不并入 hz.total；
        3) 只有真的穿了那件装备、且技能对得上，才出现在候选里（否则不显示，避免噪音）。 */
+  const detonateAbility = prep => {
+    const src = (prep && prep.ab) || null;
+    const a = { id: 't_detonate', name: '爆燃', ele: 'fire', pct: 900, tags: [] };
+    if (src) { a.type = src.type; a.critRef = src; }
+    return a;
+  };
   const TRIGGERS = {
     // 真源：AbilityData 的 WarriorFlameStrikeGroundFire（pathid 5263）→ SpawnGroundZoneEffect
     //   TriggerCount 3 / TriggerInterval 1 / Lifetime 3 → OnHitEffects 指向 DamageEffect
@@ -2319,12 +2338,9 @@ window.Engine = (function () {
       needs: 'status', status: 'burning', chance: 0.35,
       why: '技能命中处于灼烧状态的敌人时 35% 引发烈焰爆炸：半径 2.5 内 900% 武器伤害（火，可暴击）',
       dur: 0, ticks: 1, ele: 'fire',
-      total: (hz, prep) => {
-        const src = prep.ab || null;
-        const a = { id: 't_detonate', name: '爆燃', ele: 'fire', pct: 900, tags: [] };
-        if (src) { a.type = src.type; a.critRef = src; }
-        return hitZones(prep.agg, a, prep.ctx).perHit;
-      }
+      total: (hz, prep) => hitZones(prep.agg, detonateAbility(prep), prep.ctx).perHit,
+      /* 单发详情要展示这一发的乘区链：与 total 走同一次 hitZones，只多取自己的 zones。 */
+      zones: (hz, prep) => hitZones(prep.agg, detonateAbility(prep), prep.ctx).zones
     }
   };
 
@@ -2410,13 +2426,17 @@ window.Engine = (function () {
         condReason = condOk ? '' : '目标没有「' + (t.status === 'burning' ? '灼烧' : t.status) + '」状态，触发不了';
       }
       const fired = want[id] === 1 && condOk;
-      out.push({
+      const row = {
         id: id, name: t.name, why: t.why, kind: t.kind || 'legendary',
         active: fired,
         reason: fired ? '' : (condReason || '你还没确认这一次触发了'),
         dur: t.dur, ticks: t.ticks, ele: t.ele,
-      total: fired ? t.total(hz, Object.assign({}, prep, { ab: ab })) : 0
-      });
+        total: fired ? t.total(hz, Object.assign({}, prep, { ab: ab })) : 0
+      };
+      if (fired && typeof t.zones === 'function') {
+        try { row.zones = t.zones(hz, Object.assign({}, prep, { ab: ab })); } catch (_) { /* 分项只用于展示，失败不影响数值 */ }
+      }
+      out.push(row);
     }
     // 结构型天赋（多打一次/按状态引爆/受击反击）与装备触发同一条通道，界面不需要区分来源
     return out.concat(_structTriggers(ab, hz, prep, opts));

@@ -9,7 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
-import { ABILITY_MAP } from './ability-map.mjs';
+import { ABILITY_MAP } from '../engine/ability-map.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
@@ -25,7 +25,7 @@ const D = ctx.window.DESKRAWL_DATA;
 const truth = JSON.parse(fs.readFileSync(TRUTH, 'utf8'));
 const bySo = new Map(truth.map((r) => [r.so, r]));
 
-/* 对应表在 tools/ability-map.mjs（与 check-ability-parts 共用）。 */
+/* 对应表在 engine/ability-map.mjs（与 engine/probe.mjs、check-ability-parts 共用）。 */
 const MAP = ABILITY_MAP;
 
 /* 已知的结构差异：不是「谁抄错了」，而是两边记的东西不一样。

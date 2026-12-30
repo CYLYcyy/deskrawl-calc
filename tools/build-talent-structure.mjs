@@ -16,7 +16,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ABILITY_MAP } from './ability-map.mjs';
+import { ABILITY_MAP } from '../engine/ability-map.mjs';
 import { WIRED, MANUAL, UNMODELED } from './talent-map.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -70,7 +70,7 @@ function build(flag, meta) {
     const skills = [];
     for (const e of effs) {
       const s = ABILITY_MAP[e.ability];
-      if (!s) throw new Error(meta.so + ' 的触发源能力 ' + e.ability + ' 不在 tools/ability-map.mjs');
+    if (!s) throw new Error(meta.so + ' 的触发源能力 ' + e.ability + ' 不在 engine/ability-map.mjs');
       if (skills.indexOf(s) < 0) skills.push(s);
     }
     out.chance = num(effs[0].chance);
@@ -78,7 +78,7 @@ function build(flag, meta) {
     const trig = effs[0].triggeredAbility;
     if (!trig) throw new Error(meta.so + ' 缺 triggeredAbility');
     out.triggerSkill = ABILITY_MAP[trig];
-    if (!out.triggerSkill) throw new Error(meta.so + ' 的触发结果能力 ' + trig + ' 不在 tools/ability-map.mjs');
+    if (!out.triggerSkill) throw new Error(meta.so + ' 的触发结果能力 ' + trig + ' 不在 engine/ability-map.mjs');
   } else if (meta.kind === 'hitsTaken') {
     out.hitInterval = effs[0].hitInterval;
     out.parts = (effs[0].parts || []).map(normPart);

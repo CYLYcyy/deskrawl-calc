@@ -402,7 +402,7 @@
       "status": "aligned",
       "probe": {
         "expr": "D.CLASSES.sorcerer.strongs.find(x => x.id === 's_storm').pct",
-        "expect": 217
+        "expect": 217.5
       },
       "site": "engine/data.js CLASSES.sorcerer.strongs s_storm.pct",
       "l1": "computed"
@@ -1636,9 +1636,9 @@
       "impact": "奥数动能窗内基础攻击 ×(1+40/100)=×1.4，仅作用于普通槽（烈焰雷电/电击）；`s_storm`、灼烧、爆燃都不受影响。",
       "site": "truth/talents.json sorcerer + engine/engine.js momentum（simulate 的 agg.flags.arcane_momentum 分支） + engine/data.js momentum（so: SorcererTalent40）",
       "l1": "computed",
-      "l1Note": "引擎已接：`simulate` 在 `agg.flags.arcane_momentum` 激活时于特殊技后 5s 给 `basic` 类型池 +40（与 Stat33 同池加算，非独立乘区）；`singleShot` 显式传 `momentum:1` 才加，天赋本身不自动触发单跳。reconcile 实跑内联 probe（dps 456.4→476.233，单跳恒 257）。",
+      "l1Note": "引擎已接：`simulate` 在 `agg.flags.arcane_momentum` 激活时于特殊技后 5s 给 `basic` 类型池 +40（与 Stat33 同池加算，非独立乘区）；`singleShot` 显式传 `momentum:1` 才加，天赋本身不自动触发单跳。reconcile 实跑内联 probe（dps 456.9→476.733，单跳恒 257）。",
       "probe": {
-        "expr": "(()=>{const mk=(t)=>({classKey:'sorcerer',element:'lightning',primaryType:'basic',level:70,gear:Object.assign({},E.BASE_GEAR),gearBuild:null,legendaries:[],runes:[],runeSlots:[null,null,null,null,null,null],equippedSets:[],gems:[],minionId:null,skills:{basic:'s_electro',strong:'s_storm',special1:'s_nova',special2:'s_arc'},talents:t,skillLevels:{},enemy:{count:1,armor:0,mr:0},takenMode:'multiplicative',states:{}});const a=E.simulate(mk({}),{duration:60}).dps,b=E.simulate(mk({momentum:1}),{duration:60}).dps;const s0=E.singleShot(mk({momentum:1}),'s_electro',{states:{}}).hz.total,s1=E.singleShot(mk({momentum:1}),'s_electro',{states:{},momentum:1}).hz.total;return Math.abs(a-456.4)<1e-9&&Math.abs(b-476.23333333333335)<1e-9&&s0===257&&s1===359;})()",
+        "expr": "(()=>{const mk=(t)=>({classKey:'sorcerer',element:'lightning',primaryType:'basic',level:70,gear:Object.assign({},E.BASE_GEAR),gearBuild:null,legendaries:[],runes:[],runeSlots:[null,null,null,null,null,null],equippedSets:[],gems:[],minionId:null,skills:{basic:'s_electro',strong:'s_storm',special1:'s_nova',special2:'s_arc'},talents:t,skillLevels:{},enemy:{count:1,armor:0,mr:0},takenMode:'multiplicative',states:{}});const a=E.simulate(mk({}),{duration:60}).dps,b=E.simulate(mk({momentum:1}),{duration:60}).dps;const s0=E.singleShot(mk({momentum:1}),'s_electro',{states:{}}).hz.total,s1=E.singleShot(mk({momentum:1}),'s_electro',{states:{},momentum:1}).hz.total;return Math.abs(a-456.9)<1e-9&&Math.abs(b-476.73333333333335)<1e-9&&s0===257&&s1===359;})()",
         "expect": true
       }
     },
@@ -1673,7 +1673,7 @@
       },
       "probe": {
         "expr": "(()=>{const mk=()=>({classKey:'sorcerer',element:'lightning',primaryType:'intelligence',gear:Object.assign({},E.BASE_GEAR,{weaponDamage:473,flat:108,main:802,cc:51.5,cd:353,all:0,eleBonus:{fire:200,lightning:157.3},vsBonus:{healthy:0,injured:0,elite:0,vulnerable:0},typeBonus:{strong:0}}),legendaries:['ancientdivinemace2'],runes:[],gems:[],skills:{},talents:{},enemy:{elite:false},skillLevels:{s_storm:22},equippedSets:[],takenMode:'multiplicative'});const st={vulnerable:0,elite:0,immobilized:0,slowed:0,healthy:0,injured:0,bleeding:0,poisoned:0,burning:0,distant:0};const t=n=>Math.round(E.singleShot(mk(),'s_storm',{states:st,critHit:0,stacks:0,reckoningStacks:n}).hz.total);return [t(0),t(40),t(50)].join('/');})()",
-        "expect": "124188/174738/187377",
+        "expect": "124389/175023/187683",
         "tol": 0
       },
       "l1": "computed"

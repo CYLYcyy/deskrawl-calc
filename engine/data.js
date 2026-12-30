@@ -156,7 +156,7 @@ window.DESKRAWL_DATA = (function () {
     strongs: [
       { id: 's_breath', name: '烈焰吐息', ele: 'fire', pct: 234, perLevel: 6.0, mana: 65, cd: 1.5, dot: { pct: 240, dur: 4, ele: 'fire', canCrit: false, st: 'burn', so: 'Burn 66328' }, tags: ['aoe'], text: '直线火焰并点燃（真源 Burn：0.3 倍/跳、TickRate 0.5、4 秒共 8 跳 = 240%，不暴击）。' },
       { id: 's_icemeteor', name: '冰陨石', ele: 'cold', pct: 83, perLevel: 2.0, mana: 80, cd: 4, channel: { dur: 3, interval: 0.5 }, tags: ['aoe', 'field'], text: '留下 3 秒冰霜领域，每 0.5 秒一跳。' },
-      { id: 's_storm', name: '闪电风暴', ele: 'lightning', pct: 217, perLevel: 7.5, hits: 3, spread: true, mana: 50, tags: ['aoe'], text: '随机打击 3 个敌人。3 下随机分布：对单集中 3 下，对多分散到不同目标，总伤害不随目标数放大（用户 2026-11-30 实测裁定）。' },
+      { id: 's_storm', name: '闪电风暴', ele: 'lightning', pct: 217.5, perLevel: 7.5, hits: 3, spread: true, mana: 50, tags: ['aoe'], text: '随机打击 3 个敌人。3 下随机分布：对单集中 3 下，对多分散到不同目标，总伤害不随目标数放大（用户 2026-11-30 实测裁定）。' },
       { id: 's_frostbeam', name: '冰霜光束', ele: 'cold', pct: 78, perLevel: 2.0, mana: 45, cd: 3.3, channel: { dur: 3, interval: 0.5 }, tags: ['aoe', 'channel'], text: '引导 3 秒，每 0.5 秒一跳。' }
     ],
     specials: [
@@ -218,7 +218,7 @@ window.DESKRAWL_DATA = (function () {
     strongs: [
       { id: 'm_judgment', name: '圣裁之击', ele: 'lightning', pct: 508, perLevel: 12.0, splash: { ele: 'lightning', pct: 136, perLevel: 4 }, mana: 45, tags: ['single'], text: '主目标 508%，周围敌人另吃 136%（MonkHeavyAttack1：400+12/级；粒子段 100+4/级）。周围伤害只打周围、主目标不吃。' },
       { id: 'm_lunge', name: '穿刺突进', ele: 'physical', pct: 234, perLevel: 6.0, mana: 32, tags: ['aoe'], text: '直线穿透。' },
-      { id: 'm_staff', name: '旋风棍式', ele: 'physical', pct: 92, perLevel: 2.5, hits: 2, mana: 75, cd: 1, tags: ['aoe'], text: '两道龙卷，各 95%。' },
+      { id: 'm_staff', name: '旋风棍式', ele: 'physical', pct: 92.5, perLevel: 2.5, hits: 2, mana: 75, cd: 1, tags: ['aoe'], text: '两道龙卷，各 95%。' },
       { id: 'm_palms', name: '双金掌', ele: 'physical', pct: 223, perLevel: 7.0, mana: 40, cd: 1, tags: ['aoe'], text: '双掌穿透并击退。' }
     ],
     specials: [

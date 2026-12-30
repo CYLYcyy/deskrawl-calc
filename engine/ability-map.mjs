@@ -1,5 +1,7 @@
 // SO 能力名 → data.js 技能 id 的唯一对应表。
-// 只写确认过的对应关系；新增技能时先在这里登记，ability-pct 与 check-ability-parts 都读它。
+// 放在 engine/ 是因为 engine/probe.mjs（按运行时来源名定位到引擎技能）和 tools/ 下的
+// ability-pct / check-ability-parts / build-skill-cycles / build-talent-structure 都读它；
+// 只写确认过的对应关系，新增技能时先在这里登记。
 export const ABILITY_MAP = {
   WarriorBasicAttack: 'w_val', WarriorBasicAttack2: 'w_cleave', WarriorBasicAttack3: 'w_blood',
   WarriorBasicAttack4: 'w_steady', WarriorHeavyAttack1: 'w_flame', WarriorHeavyAttack2: 'w_half',

@@ -22,7 +22,6 @@ const rel = (p) => path.relative(ROOT, p).split(path.sep).join("/");
 // 手动工具：不对应自动化阶段，但必须有理由（写在这里等于承认它靠人跑）
 const MANUAL = {
   "tools/baseline.mjs": "DPS 前后对比，diff 需人工判读，故不进 verify（用法写在脚本头部）",
-  "tools/ability-map.mjs": "纯数据映射（AbilityData 的 SO 名 → engine/data.js 的技能 id），被 ability-pct / check-ability-parts 共用，没有自己的阶段",
   "tools/talent-map.mjs": "纯数据映射（TalentData 的 SO 名 → engine flag）＋未接清单，被 build/check-talent-structure 共用，没有自己的阶段",
   "tools/bake-poster-blur.py": "设计资产烘焙工具：改海报时才手工重跑，产物 assets/poster-rooftop-blur.jpg 入库（不是每次构建都重生成）",
   "tools/cross_validate.py": "双引擎交叉校验：需外部 Deskrawl-Reverse 的 deskrawl_calc 作者引擎（设 REVERSE_TOOLS 或放同级仓库），进不了 CI",

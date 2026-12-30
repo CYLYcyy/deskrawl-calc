@@ -35,7 +35,7 @@ const RD = ctx.window.RuneData;
 if (!RD || !Array.isArray(RD.RUNES)) fail("engine/runes.js 没有导出 RUNES");
 if (typeof RD.runeEffects !== "function") fail("engine/runes.js 没有导出 runeEffects（展示项的唯一实现）");
 
-// ── 1b) 每枚符文的 so→id 必须等于 tools/ability-map.mjs 的统一映射 ─────────
+// ── 1b) 每枚符文的 so→id 必须等于 engine/ability-map.mjs 的统一映射 ─────────
 // 历史上 h_flare（照明弹）与 h_arctrap（奥术陷阱）在 5 枚符文中互换，旧门禁只核
 // 数值对账、不核技能身份，静默通过。这里钉死 SO 真源 id 与引擎技能 id 的对应。
 const mapBad = [];

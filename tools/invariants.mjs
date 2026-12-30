@@ -1415,20 +1415,20 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   const noSet = E.singleShot(baseS(), 's_storm', { states: offSt, critHit: 0, stacks: 0 });
   const withSet = E.singleShot(setS(), 's_storm', { states: offSt, critHit: 0, stacks: 0 });
   const p0 = noSet.hz.parts[0], p1 = withSet.hz.parts[0];
-  ok('唤雷者 6 件（闪电球）：不带＝1 段（307%），6 件＝主击 1 段 + 3 个 50% 闪电球段（球独立跳字）',
+  ok('唤雷者 6 件（闪电球）：不带＝1 段（307.5%），6 件＝主击 1 段 + 3 个 50% 闪电球段（球独立跳字）',
     noSet.hz.parts.length === 1 && withSet.hz.parts.length === 4
-    && Math.abs(p1.pct - 307) < 1e-9 && withSet.hz.hits === 3
+    && Math.abs(p1.pct - 307.5) < 1e-9 && withSet.hz.hits === 3
     && withSet.hz.parts.slice(1).every(p => p.ball === true && p.pct === 50 && p.ele === 'lightning'),
     'parts ' + noSet.hz.parts.length + '→' + withSet.hz.parts.length + '；主 ' + p1.pct + '% + 球 ' + withSet.hz.parts.slice(1).map(p => p.pct + '%').join('+'));
-  ok('唤雷者 6 件（闪电球）：球/主单段 ≈ 50/307（0.1629），吃同一套乘区（含强击 152% 类型伤）',
-    Math.abs(withSet.hz.parts[1].value / p1.value - 50 / 307) <= 0.002,
+  ok('唤雷者 6 件（闪电球）：球/主单段 ≈ 50/307.5（0.1626），吃同一套乘区（含强击 152% 类型伤）',
+    Math.abs(withSet.hz.parts[1].value / p1.value - 50 / 307.5) <= 0.002,
     '球 ' + Math.round(withSet.hz.parts[1].value) + ' / 主 ' + Math.round(p1.value) + ' = ' + (withSet.hz.parts[1].value / p1.value).toFixed(4));
   const withSetC = E.singleShot(setS(), 's_storm', { states: offSt, critHit: 1, stacks: 0 });
   const set2 = E.singleShot(Object.assign(baseS(), { equippedSets: [{ setId: 'SorcererSetRune3', count: 2 }] }), 's_storm', { states: offSt, critHit: 0, stacks: 0 });
-  ok('唤雷者 6 件（闪电球）：相对 2 件（同为 +50% 闪电伤）单发总伤 ×(307+150)/307 = ×1.4886；球与主击同吃暴击倍率',
-    Math.abs(withSet.hz.total / set2.hz.total - (307 + 150) / 307) <= 0.002
+  ok('唤雷者 6 件（闪电球）：相对 2 件（同为 +50% 闪电伤）单发总伤 ×(307.5+150)/307.5 = ×1.4878；球与主击同吃暴击倍率',
+    Math.abs(withSet.hz.total / set2.hz.total - (307.5 + 150) / 307.5) <= 0.002
     && Math.abs(withSetC.hz.total / withSet.hz.total - withSetC.hz.parts[1].value / withSet.hz.parts[1].value) <= 0.002,
-    '总伤比 ' + (withSet.hz.total / set2.hz.total).toFixed(4) + '（期望 ' + ((307 + 150) / 307).toFixed(4) + '）；暴击比 ' + (withSetC.hz.total / withSet.hz.total).toFixed(3));
+    '总伤比 ' + (withSet.hz.total / set2.hz.total).toFixed(4) + '（期望 ' + ((307.5 + 150) / 307.5).toFixed(4) + '）；暴击比 ' + (withSetC.hz.total / withSet.hz.total).toFixed(3));
   const otherSkill = E.singleShot(setS(), 's_nova', { states: offSt, critHit: 0 });
   ok('唤雷者 6 件（闪电球）：只作用于闪电风暴，其它技能不会多段',
     otherSkill.hz.parts.length === 1,
