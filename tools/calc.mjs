@@ -14,7 +14,7 @@
  *   node tools/calc.mjs --item '{"ilvl":700,"rarity":"divine","divineId":"TheGrandmother","slots":[]}'
  *   node tools/calc.mjs --class warrior --skill-level w_val:20
  *   node tools/calc.mjs --class warrior --runes RareRune_WarriorBasicAttack:6
- *   node tools/calc.mjs --class sorcerer --taken-mode multiply
+ *   node tools/calc.mjs --class sorcerer --taken-mode additive
  *   node tools/calc.mjs --class sorcerer --element lightning --gems '{"1":[{"fam":"topaz","lv":7}]}'
  */
 import fs from 'node:fs';
@@ -55,7 +55,7 @@ if (has('help') || argv.length === 0) {
 --item       JSON 覆盖 gearBuild（ilvl/rarity/slots/roll/divineId/blackMist/ancient）
 --skill-level 技能id:N[,技能id:N]                按 Base+N×PerLevel 缩放倍率（10 级基准，可 50+）
 --runes      符文id:等级[,符文id:等级]           241 符文属性 + 技能等级授予
---taken-mode multiply|additive                   静电×易伤口径（默认 additive；multiply 为敏感性对照）
+--taken-mode multiply|additive                   静电×易伤口径（默认 multiply＝相乘；additive 为同池加算敏感性对照）
 --enemy      mob|elite|boss|world|rift           默认 boss
 --diff       1|3.5|6                             默认 6（地狱）
 --duration   秒                                  默认 60
@@ -402,7 +402,8 @@ if (arg('hit')) {
     const instantLabel = !hitCoverage && (statesConfirmed || critHit != null) ? '单跳伤害' : '单跳期望';
     console.log(`\n  ${instantLabel} ${fmt(z.total)}　（约 ×${(z.total / agg.weaponDamage).toFixed(1)} 武器伤害）`);
   }
-  if (c.takenMode === 'multiplicative') console.log('  口径：静电 × 易伤【相乘】（敏感性对照，非系统默认）');
+  if (c.takenMode === 'multiplicative') console.log('  口径：静电 × 易伤【相乘】（系统默认；additive 为同池加算敏感性对照）');
+  else if (c.takenMode === 'additive') console.log('  口径：静电 × 易伤【同池加算】（敏感性对照；系统默认相乘）');
   console.log('');
   process.exit(0);
 }
@@ -461,7 +462,8 @@ if (runes) {
   }));
   console.log(`\n符文：${runes.length} 条` + (grants.length ? ` · 技能等级授予：${grants.map(([id, lv]) => `${id}=${lv}`).join(', ')}` : ''));
 }
-if (takenMode === 'multiplicative') console.log('\n口径：静电 × 易伤【相乘】（敏感性对照；系统默认加算）');
+if (takenMode === 'multiplicative') console.log('\n口径：静电 × 易伤【相乘】（系统默认；additive 为同池加算敏感性对照）');
+else if (takenMode === 'additive') console.log('\n口径：静电 × 易伤【同池加算】（敏感性对照；系统默认相乘）');
 
 console.log(`\n${D.CLASSES[classKey].name} · ${out.element} · ${out.type} · ${enemyPreset.name} 地狱\n`);
 console.log(`  秒伤        ${fmt(r.dps)}   (×${Math.round(out.dpsPct/100)} 武器伤害/秒)`);

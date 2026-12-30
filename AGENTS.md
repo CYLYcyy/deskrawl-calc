@@ -12,7 +12,7 @@
 | 机制挖掘 / 校正 | `Deskrawl-Reverse` 的证据 | `truth/*.json` + 01 | 实测与反汇编结论**只能**落成 `claims.json` 的 evidence 或 `unresolved.json` 条目 | `flow ingest` → `flow verify` |
 | 引擎与门禁改动 | `engine/` `tools/` | 确定性数字 | 机制标量只改 `truth/mechanics.json` 后 `flow build`（data.js 投影块勿手改）；其余新事实先进 `truth/` | `flow verify` |
 | 网页前端 | `web/` | `dist/deskrawl-lab.html` | 只经 `engine/` 拿数，不解析 01 散文 | `flow build`（+ `flow visual`） |
-| 桌面端 | `desktop/` | WPF 安装包 | 只经 `bridge.mjs` 调 engine；素材与 web 同一份、随包打进程序集 | `build.cmd`（根目录）· `desktop\build.cmd` · `--shot` · `flow verify`（`verify:desktop-assets` 守素材接线与构建脚本） |
+| 桌面端 | `desktop/` | WPF 壳 + WebView2 承载同源网页 | 页面与 web 是同一份 `dist/deskrawl-lab.html`；原生只读采集经 `bridge.mjs` 出 cfg，C# 与 bridge 都不实现算法 | `build.cmd`（根目录）· `desktop\build.cmd` · `--shot` · `flow verify`（`verify:desktop-assets` 守素材接线与构建脚本） |
 | 02 需求写作 | 02 两份 | 需求与分镜 | **手艺活，不门禁化**（见 §6） | 人工评审 |
 | 回答玩家 / 分发 | `SKILL.md` | `dist/skill/` | 包内必须自洽（不依赖仓库 cwd） | `flow build`（生成时真跑 calc/invariants）· `verify:skill-package` |
 
@@ -52,11 +52,11 @@ L0  truth/ + 01 机制全解        ← 认知账本：已知（值+证据等级
 02  前端需求（人读 + AI 执行）   ← 对上游是产物，对下游是源
         │ 落地
         ▼
-L1  engine/ + tools/             ← data.js（表数据）· engine.js · affix · runes · minion-data · bridge
+L1  engine/ + tools/             ← data.js（表数据）· engine.js · affix · runes · minion-data · solver/combo-solver · store · bridge（桌面 cfg 桥接）
         │
         ▼
 L2  web/ → dist/deskrawl-lab.html 单文件
-    desktop/ → WPF，经 bridge.mjs
+    desktop/ → WPF 壳 + WebView2（同源单文件），原生采集经 bridge.mjs 出 cfg
     dist/skill/ → SKILL.md + tools + engine + truth + knowledge
 ```
 
@@ -68,7 +68,8 @@ L2  web/ → dist/deskrawl-lab.html 单文件
 从 `truth/mechanics.json` **投影生成**到 `engine/data.js` 的 `GENERATED:mechanics` 块，
 `MECHANICS` 引用 `MV.*`，语义字段仍手写。`verify:mechanics --check` 守住"产物不得手改"，
 `check-docs` 退回只守手册层。**唯一可编辑定义 = truth，data.js 是产物。** data.js 的技能倍率/
-传奇/仆从等表数据仍是手写（非标量双写），由各自门禁对拍 SO 真源。
+传奇/仆从等表数据仍是手写（非标量双写），由各自门禁对拍 SO 真源：它们没有同构、可机械投影的真源，
+强行生成会丢人工语义（见 `项目手册/核查/决策/表数据生成化边界.md`）。
 
 **② skill 定位（已收口）。** 曾经的缺陷是：源 `SKILL.md` 带着仓库维护段（`build-kb` / `build-standalone`）
 被原样打进产物，装到别人机器上必断。现在 `tools/build-skill.mjs` 会把该段换成**只依赖包内路径的命令**（条数看生成器输出），
@@ -111,7 +112,7 @@ L2  web/ → dist/deskrawl-lab.html 单文件
 ## 7. 工作流命令（唯一入口）
 
 两个**前端**的构建按钮：仓库根目录 `build.cmd`（双击或命令行）。它跑 `flow build`（网页单文件 + knowledge）
-再调 `desktop\build.cmd`（WPF）；缺 .NET 8 SDK 的机器只跳过桌面端并以 0 退出。
+再调 `desktop\build.cmd`（WPF 壳 + WebView2）；缺 .NET 8 SDK 的机器只跳过桌面端并以 0 退出。
 `desktop\*.cmd` 必须保持 CRLF（`cmd.exe` 按字节偏移跳转，LF-only 会在 goto 里错位——`verify:desktop-assets` 守这条）。
 
 ```bash
@@ -137,7 +138,7 @@ CI 已统一走 `flow fresh`，不再用 `git status --porcelain` 兜底。
 - 提交：`type(scope): 描述`（中文，写清改了什么 / 为什么 / 怎么验）；做完一小块就提交；**默认不 push**，等明确指令。
 - 禁手改生成物：`knowledge/`、`dist/`、`VERIFICATION.md`、`COVERAGE.md` 只由 `flow build` 产出。
 - 同一信息不得有两个可写入口。改数据模型，不加同步代码。
-- 桌面端：`bridge.mjs` 与 C# 不实现算法；WPF 改动以「能编译 + 能截图 + 与 `calc` 对得上」为准，缺一即未完成。
+- 桌面端：`bridge.mjs` 与 C# 不实现算法；桌面壳改动以「能编译 + 能截图 + 算数与 web / `calc` 对得上」为准，缺一即未完成。
 - 不确定不写成结论：要么给出真源路径（truth/ 条目或 RVA），要么标红进 `truth/unresolved.json`。
 - **文档只写两类数字**：① 带真源出处的机制结论（`×2.5`、`399.87`、cap `85%`…它们是事实本身）；② 指向真源的指针（路径 / 章节 / 工具名 / "看输出"）。**禁止第三类——关于"当前有多少"的过程元数字**（门禁条数、命令条数、测试项数、dps 基线、耗时、标量项数）：它们一写就过期，要写就写"去哪查"。**永不过期靠写作纪律，不靠事后门禁**——门禁守结果，文档是过程，拿门禁守门禁永远追不完。
 - 临时探针 / 日志 / 截图放 `.audit/`（gitignore），不进产品目录。
@@ -162,5 +163,5 @@ CI 已统一走 `flow fresh`，不再用 `git status --porcelain` 兜底。
 | 子目录 | 职责 / 什么时候读 |
 |---|---|
 | `证据/` | 数值与机制的**第一手出处**（反汇编、实测锚点 A01、角色实读、存档原始数据、Lv70 复核）。质疑"这数怎么来的"时读；`check-ai-doc` 递归读它做数值溯源 |
-| `决策/` | **当初为什么这么定**（不拆仓、全解扩集精度、L0 方案与结构审计、双定义消除、L0 基线审计）。争议"为什么这样设计"时读；多数自标历史快照，结论以 01/truth 为准 |
+| `决策/` | **当初为什么这么定**（不拆仓、表数据生成化边界、内存读取与玻璃砖选型）。争议"为什么这样设计"时读；结论以 01/truth 与落地代码为准 |
 | `交接/` | `HANDOFF-当前.md`：开工时读"做到哪、下一步"；旧 HANDOFF 已删，历史在 `git log` |

@@ -63,9 +63,10 @@ for (const area of Object.keys(doc.meta.byArea || {})) {
 // 01 §14.5 只许给摘要
 const md = fs.readFileSync(DOC_PATH, 'utf8');
 const start = md.indexOf('## 14.5');
-const end = md.indexOf('## 维护台账', start);
 if (start < 0) fail('01 里找不到 §14.5');
-if (end < 0) fail('01 里找不到 §14.5 的结束边界（## 维护台账）');
+// §14.5 是 01 的最后一节：以「下一个二级标题」或文件末尾为结束边界（不依赖已被删除的维护台账）。
+const next = md.indexOf('\n## ', start + 1);
+const end = next < 0 ? md.length : next;
 const sec = md.slice(start, end);
 if (!sec.includes('truth/unresolved.json')) fail('§14.5 必须指向 truth/unresolved.json');
 // 逐条表格行（| U11 | / | ~U11~ | / | G-06 |）出现即视为复制真源

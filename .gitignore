@@ -30,6 +30,13 @@ src/Desktop/**/obj/
 # 生成物出库：self-contained skill 包由 tools/build-skill.mjs 生成，禁止入库
 dist/skill/
 
+# 桌面发布物（desktop/publish.cmd 默认输出到 dist/）；dist 只保留网页单文件产物
+dist/*
+!dist/deskrawl-lab.html
+
 # 临时探针 / 反汇编中间产物 / 一次性审计脚本（见 AGENTS.md §8）
 .audit/
 tools/methods_index.json
+
+# 证据录屏已外置到 C:\Code\deskrawl-evidence-videos\；不再随仓库分发（历史保留 Git LFS 指针）
+/*.mp4

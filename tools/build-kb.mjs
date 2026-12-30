@@ -152,24 +152,6 @@ ${rows}
         body += `| ${a.name} | ${ELE[a.ele] || '—'} | ${a.pct ? a.pct + '%' + hits : '—'} | ${a.mana || 0} | ${a.cd || '—'} | ${(a.text || '').replace(/\|/g, '/')} |\n`;
       }
     }
-    if (c.sets) {
-      body += `\n### 符文套装\n\n`;
-      // 旧值黑名单：防止已弃用套装值从 data.js 回流到生成知识库（P0-3 回归防线）
-      // 按「套装名 → 该套装专属弃用值」精确匹配，避免误伤其他套装的合法同名数值
-      // （如冰封弹幕对减速 +65% 是正确值，只有地狱契约对燃烧 +65% 才是弃用值）
-      const DEPRECATED_BY_SET = {
-        '风暴召唤者': [/75%\s*[×x]\s*3/],
-        '地狱契约': [/\+65%/]
-      };
-      for (const s of c.sets) {
-        const bad = (DEPRECATED_BY_SET[s.name] || []).find(re => re.test(s.text));
-        if (bad) {
-          console.error(`[KB-黑名单] 套装「${s.name}」含已弃用值，命中 ${bad}：${s.text}`);
-          process.exit(1);
-        }
-        body += `- **${s.name}**：${s.text}\n`;
-      }
-    }
   }
   files.push(w('03-classes.md', body));
 }

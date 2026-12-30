@@ -2,7 +2,7 @@
 
 Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）的伤害实验室：回答"这一发打多少、为什么伤害低、装备/词条/天赋/宝石/仆从/符文/巅峰怎么取舍、全局怎么最优、铆定约束下怎么最优"。
 
-一套引擎（`engine.js`），两个前端：浏览器单文件页（`dist/deskrawl-lab.html`）与 Windows 桌面端（WPF，`desktop/`）。三者共用同一份数值与算法，保证同一个数。
+一套引擎层（`engine/`：伤害/词条/符文/配装求解/桥接），三个消费者：浏览器单文件页（`dist/deskrawl-lab.html`）、Windows 桌面端（`desktop/`，WPF 壳 + WebView2 承载同一份网页）与可安装的 AI skill（`dist/skill/`）。三者共用同一份数值与算法，保证同一个数。
 
 <!-- 数值版本：游戏 1.2.0（Steam 展示号，对应内部补丁 1.0.5 / SO dump buildid 27046220） -->
 
@@ -25,24 +25,25 @@ Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）的伤害实验室：回答"�
 ```text
 .
 ├── truth/                     结构化游戏机制真源（唯一可改的事实层）
-│   ├── mechanics.json         机制标量真源索引（check-docs 门禁基准）
+│   ├── mechanics.json         机制标量入口（check-docs 门禁基准）
 │   ├── claims.json            对账台账：每条结论 + 证据等级 + 落点
-│   ├── ability-pct/bosses/enemies.json + WIRING-GAPS.md
-│   └── baseline-*.json        DPS 回归基线
+│   ├── unresolved.json        未决项（已知边界）
+│   └── …                      地图/掉落/成长/敌人/技能周期/状态/基线等真源见目录
 ├── engine/                    计算核心（运行时 JS，同目录按 window 全局加载）
 │   ├── data.js / affix.js / runes.js / minion-data.js   ← 数值数据层
-│   ├── engine.js / solver.js / combo-solver.js / *-worker.js  ← 算法（机制变了才改）
+│   ├── engine.js / solver.js / combo-solver.js          ← 伤害与配装算法（机制变了才改）
 │   ├── store.js               配置存档：schema 校验 / 导入导出 / 分享链接
-│   └── bridge.mjs             桌面端 JSON-RPC 薄桥（禁止写计算）
+│   └── bridge.mjs             桌面端只读采集桥：存档/内存 → cfg（不实现算法）
 ├── web/                       浏览器前端源码
-│   ├── index.html / styles.css / src/{core,model,calc,ui,views,app,rune-labels}.js
+│   ├── index.html / styles.css / src/…（结构见目录）
 ├── knowledge/                 生成物，禁止手改（由 truth + engine 生成）
 │   ├── 01-…11-*.md / kb.json / kb-data.js
 ├── tools/                     全部生成 / 校验 / 视觉门禁脚本
 │   ├── calc / invariants / reconcile / anchor-e2e / check-docs / build-kb / build-standalone …
 │   └── visual/gate.mjs
 ├── dist/deskrawl-lab.html     单文件网页产物（由脚本生成，禁止手改）
-├── desktop/                   WPF 桌面端（C# / .NET 8，Windows）
+├── dist/skill/                对外 skill 包（由 build-skill.mjs 生成）
+├── desktop/                   WPF 壳 + WebView2，承载同一份网页产物（C# / .NET 8，Windows）
 │   ├── ARCHITECTURE.md        架构与桥协议
 │   └── README.md              构建与运行说明
 ├── 项目手册/                  机制全解、前端需求、核查与实测记录（+ 图）
@@ -69,7 +70,7 @@ node tools/calc.mjs --check
 
 ```bat
 build.cmd        # = node tools/flow.mjs build（网页单文件 + knowledge）+ desktop\build.cmd（WPF）
-                 # 缺 .NET 8 SDK 的机器只跳过桌面端；桌面端细节见 desktop/README.md
+                 # 桌面端 = WPF 壳 + WebView2；缺 .NET 8 SDK 的机器只跳过桌面端；细节见 desktop/README.md
 ```
 
 非 Windows 环境无法本地编译 WPF/截图，须如实标注未验收。

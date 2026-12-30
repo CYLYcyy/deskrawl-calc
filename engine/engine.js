@@ -60,13 +60,13 @@ window.Engine = (function () {
   /* ---------------- A1：装备台账 → 传奇身份（全站唯一派生点） ----------------
      传奇身份只存在于 gearBuild.slots[].leg（AGENTS.md 禁区 4），legendaries 是它的只读投影。
      web（app.js / store.js）、求解器（combo-solver.js）、CLI（tools/calc.mjs）必须调这里；
-     四份旧实现（eqLegIdsFromBuild / legsFromGearBuild / legsOfBuild / calc 内联 map）已改为薄委托。
-     判定顺序（四份旧实现合一，每条都能追到原实现）：
-       1) 卸下件（none / unequipped）不提供传奇特效 —— app.js 旧 614、store.js 旧 165、solver 旧 82；
+     本函数是这条派生的唯一实现，不得各写一份。
+     判定顺序（四条同时为真才承认该传奇生效）：
+       1) 卸下件（none / unequipped）不提供传奇特效；
        2) 部位以数字 sl.slot 为准（与 affix.js 的 SLOT_POOLS、engine 的宝石 worn 判定同源），
           部位名只从 AffixMath.SLOT_ORDER_FULL 取，不另存第二份表；
-       3) 职业限定不符 / 同 id 重复 / 同部位超上限（戒指 2，其它 1）不认 —— store.js 旧 168-172；
-       4) 身份在、但主副随机词条都空 ⇒ 这件传奇不生效（旧四份都没有这条，原因见 gearIssues）。
+       3) 职业限定不符 / 同 id 重复 / 同部位超上限（戒指 2，其它 1）不认；
+       4) 身份在、但主副随机词条都空 ⇒ 这件传奇不生效（原因见 gearIssues）。
      纯函数：不写回入参、不读 cfg。 */
 
   /* 单件传奇身份的结构校验：只认 legendaries 真源、职业、部位；跨件的重复/上限在 deriveLegendaries 里。 */
@@ -388,8 +388,9 @@ window.Engine = (function () {
   }
 
   /* B3: 符文 +技能等级（金/大金）写入 cfg.skillLevels。
-     TODO: 配置形状以 runes.js 定稿为准；当前兼容 runeLevelGrants:[{abilityId,runeLevel}]
-     与 runeLevels:{ abilityId: runeLevel } 两种写法。 */
+     兼容形状（与 runes.js 的 grantedLevels 对齐）：优先 runeLevelGrants:[{abilityId, runeLevel}]；
+     未给时兼容 runeLevels:{ abilityId: runeLevel }（每个键值展开成一条 grant）。
+     等级增量取 grantedLevels(runeLevel, baseLevels) 的返回值：数字或 {abilityId: 增量} 对象都接。 */
   function applyRuneSkillLevels(cfg, RD) {
     if (!RD || typeof RD.grantedLevels !== 'function') return;
     let grants = cfg.runeLevelGrants;
@@ -454,8 +455,8 @@ window.Engine = (function () {
     s.aoe += (s.flags.aoe_rank || 0) * 10;
 
     // 符文套装只走真源路径：cfg.equippedSets 由逐槽符文统计得出，每件符文自身属性
-    // 由 applyRunes 注入。旧简化模式（cfg.setId + cfg.setCount 套 data.js 的 c.sets）
-    // 已移除——它只套 2/4/6 件效果、丢弃每件符文自带属性，会系统性低估套装构筑。
+    // 由 applyRunes 注入。不要用 cfg.setId/setCount 去套 CLASSES 的套装表（该表已移除）：
+    // 那只会套 2/4/6 件效果、丢弃每件符文自带属性，系统性低估套装构筑。
 
     // B3: 符文模块（runes.js）注入。cfg 无符文字段或模块缺席时完全跳过
     const RD = getRuneData();
@@ -465,8 +466,8 @@ window.Engine = (function () {
         // 符文套装：cfg.equippedSets = [{ setId, count }]，SETS[].bonus[2|4|6] 为 mods 结构。
         // 触发语义 = 累积：装 n 件则所有 t<=n 的档位都生效（符文页 UI 明确写的
         // `[2,4,6].filter(t => n >= t)`「触发 2/4 件」，引擎必须兑现同一个承诺）。
-        // 旧实现只取 bonus[count] 精确匹配：装 4 件时 2 件的 +50% 物理伤凭空消失
-        // （storm's eye 4 件档只有 flag、没有 dmg，physical 从 50 掉到 30），属于数值倒退。
+        // 不可只取 bonus[count] 精确匹配：装 4 件时 2 件的 +50% 物理伤会消失
+        // （storm's eye 4 件档只有 flag、没有 dmg，physical 会从 50 掉到 30）。
         for (const eq of (cfg.equippedSets || [])) {
           const rs = (RD.SETS || []).find(x => x.id === eq.setId);
           if (!rs || !rs.bonus) continue;
@@ -630,16 +631,16 @@ window.Engine = (function () {
     }
     if (s.flags.flame_ground) s.ability['w_flame'] = (s.ability['w_flame'] || 0) + 90;
     if (s.flags.forge) { s.strong += 75; s.costRed += 20; }
-    /* 注意：这里绝不能写回 cfg（旧版 cfg._vulnBonus += 0.35 会污染调用方的 cfg：
-       同一个 cfg 被反复 simulate 时累加，求解器/批量试算就会越算越高）。
+    /* 不变量：这里绝不能写回 cfg（例如把 _vulnBonus += 0.35 写回入参）：
+       同一个 cfg 被反复 simulate 时会累加污染，求解器/批量试算越算越高。
        simulate 必须是纯函数式只读入参。 */
     if (s.flags.arcane_exposure) { s.vs.vulnerable += 150; s.vulnBonus = (s.vulnBonus || 0) + 0.35; }
     if (s.flags.shatter) { s.cc += 50 * (cfg._freezeUptime || 0.2); s.cd += 250 * (cfg._freezeUptime || 0.2); }
     if (s.flags.mirror_steps) s.physical += 60 * (cfg._dodgeUptime || 0.15);
     if (s.flags.ghost_chain) s.basic += 33;
     /* 风暴导体/双重射击是**结构型**天赋（多触发一次、多施放一次），不是数值加成：
-       旧实现把风暴导体写成 s_storm 技能专属 +50、双重射击写成普通伤 +35，等于凭空加点。
-       现在由 data.js 的 GENERATED:talent-structure 块（truth/talent-structure.json 投影）驱动，
+       不要为它们写技能专属或普通伤数值（等于凭空加点）。它们由 data.js 的
+       GENERATED:talent-structure 块（truth/talent-structure.json 投影）驱动，
        在 _singleTriggers 里作为「这一次触发了什么」的候选出现。 */
     if (s.flags.gathered_force) s.strong += 80;
     if (s.flags.chi_expenditure) s.strong += 45;
@@ -663,7 +664,7 @@ window.Engine = (function () {
     //   真源实证（2026-10-16 dump，见 BASEDAMAGE_RESEARCH.md）：玩家四职业 49/49 段伤害效果
     //   BaseDamage 全为 0（仅 3 个敌人技能非零 50/1/500）；官方工具链亦把 base 置 0 防止与
     //   武器白字双计——白字走 F20 WeaponDamage、是乘倍率的，切勿塞进 baseDamage。
-    //   故玩家侧固定项为 0，口径上记 s.baseDamage=0，不参与计算；数值零差异，TODO 关闭。
+    //   故玩家侧固定项为 0，口径上记 s.baseDamage=0，不参与计算（数值零差异）。
     //   若将来版本出现非零 BaseDamage，在攻击伤害合成处加 `baseDamage + 倍率×(F20+F3)` 即可。
     s.baseDamage = 0;
     /* 武器伤害（stat20）三态语义：
@@ -715,8 +716,8 @@ window.Engine = (function () {
     const fx = L.fx || {};
     if (!fx || !Object.keys(fx).length) return;
     /* 条件不满足 → 整条条件收益归零（不是按覆盖率折算，是直接失效）。
-       判定放在最前面：旧版是「先加后减」，且只减了 stat/dmg/ele 三个通道，
-       type/vs/dot/ability 都不会被退掉，等于条件形同虚设。
+       判定必须放在最前面、整条跳过（不能「先加后减」且只退 stat/dmg/ele：
+       type/vs/dot/ability 也必须一起不生效）。
        单跳（cfg._instant）不吃覆盖率：这一发「该触发就算触发」，up 恒为 1，
        否则 fx.uptime 会把平均值混进「这一发」，违反红线一。 */
     const up = legendCondMiss(fx.cond, cfg, s) ? 0
@@ -742,8 +743,8 @@ window.Engine = (function () {
       s.enemyDmg = { normal: fx.enemyDmg.normal * up, elite: fx.enemyDmg.elite * up };
     }
     /* 棱彩之心（pathid 65648）：最高元素伤 ×1.25 已体现在面板 / 读数池里（bridge.mjs gearFromRawModel 按
-       Player.boh 把 ×1.25 乘进 eleBonus，例如 157.3% → 196.625%）。2026-12-30 用户核定：计算时直接吃面板值，
-       引擎不再二次相乘 → 这里不再写 s.eleMultPct（旧实现会让 eleMultOf 再乘一次，属双算）。 */
+       Player.boh 把 ×1.25 乘进 eleBonus，例如 157.3% → 196.625%）。引擎只吃面板值、不再二次相乘：
+       data.js 该件已无 fx（覆盖度口径归「文案级·已接（面板侧）」），eleMultOf 只读 agg 的元素伤与全伤。 */
     if (fx.type) for (const k in fx.type) add(k, fx.type[k] * up);
     if (fx.vs) for (const k in fx.vs) s.vs[k] += fx.vs[k] * up;
     if (fx.dot) add('dot', fx.dot * up);
@@ -761,7 +762,7 @@ window.Engine = (function () {
     if (fx.ccVs) s.ccVs[fx.ccVs.states.join('+')] = { states: fx.ccVs.states.slice(), value: fx.ccVs.value };
     if (fx.ability) for (const k in fx.ability) s.ability[k] = (s.ability[k] || 0) + fx.ability[k];
     /* 荆棘增伤要写到 agg.thornsPct——DoT 结算读的是 agg.thornsPct（engine.js 的 thorns 分支），
-       写进 flags 等于把这条特效丢进黑洞（旧版 500% / 100% 两件传奇因此完全没生效）。 */
+       写进 flags 不会进入伤害链（thornsPct 只由 aggregate/simulate 读取）。 */
     if (fx.thornsPct) s.thornsPct = (s.thornsPct || 0) + fx.thornsPct;
     if (fx.thornsFromArmor) s.thornsFromArmor += fx.thornsFromArmor;
     if (fx.hpPct) s.hpPct += fx.hpPct;
@@ -775,10 +776,10 @@ window.Engine = (function () {
     if (fx.multiTarget) for (const k in fx.multiTarget) s.multiTarget[k] = Math.max(s.multiTarget[k] || 1, fx.multiTarget[k]);
     if (fx.manaFree) for (const k in fx.manaFree) s.manaFree[k] = 1 - (1 - (s.manaFree[k] || 0)) * (1 - fx.manaFree[k]);
     if (fx.perSummon) for (const k in fx.perSummon) s.perSummon[k] = (s.perSummon[k] || 0) + fx.perSummon[k];
-    // 清算锤：暴击触发的武器伤害层。层数由用户录入 cfg.reckoningStacks（默认0），
+    // 远古·魔翼之锤：暴击触发的武器伤害层。层数由用户录入 cfg.reckoningStacks（默认0），
     // 不自动按暴击频率推算。2026-12-30 读数实测：bpz = per×层数（加性，B 基 1.52 → 每层 +0.0125），
-    // bpy = 1 + 类型伤 + bpz，说明它只加在武器白字上、不进类型伤加算池 —— 线性 1+per×stacks。旧实现
-    // 按 (1+per)^stacks 连乘会把 44 层的比例算成 1.73 倍（实测 1.46）。平伤不吃（见 wdOf）。
+    // bpy = 1 + 类型伤 + bpz，说明它只加在武器白字上、不进类型伤加算池 —— 线性 1+per×stacks
+    //（不可按 (1+per)^stacks 连乘：44 层会算成 1.73 倍，实测 1.46）。平伤不吃（见 wdOf）。
     // 2026-12-30 对账：bpz 另有一路法力项（充能指环，见 applyLegendary 的 fx.bpzMana）——
     // 两者都在 bpy 括号里与类型伤加算；本条只讲层数项。
     if (fx.weaponDamageMult) {
@@ -997,8 +998,8 @@ window.Engine = (function () {
   }
 
   /* 段数解析（纯函数，不修改源数据）：显式 hits 优先；引导技能按 dur/interval 推导。
-     旧实现在 findAb 里写回 a.hits 并置 _prep，导致未走 findAb 的调用（如 --hit 冷启动）
-     读到 hits=1，同一技能在 simulate 预热后读到 6，差 6~8 倍。此处统一为按需推导。 */
+     不变量：不得把 hits/_prep 写回技能对象（否则未走预处理的调用，如 --hit 冷启动，
+     与 simulate 预热后读到的段数不一致，差 6~8 倍）。此处统一为按需推导。 */
   function resolveHits(ab) {
     if (!ab) return 1;
     if (ab.hits != null) return Math.max(1, ab.hits);
@@ -1241,11 +1242,11 @@ window.Engine = (function () {
          tick = base × ( Final(DamageOverTime=62) + 元素乘区 )
        62 与元素乘区是 **addsd 同池加算**，不是相乘；且 62 不进直击链路、
        技能类型乘区 33/34/61 也不参与 DoT（tick 的 vtable+0x228 是条件池）。
-       旧实现写成 (1+元素/100) × (1+dot/100) 相乘，会把两池叠成两倍。 */
+       必须同池加算；写成 (1+元素/100) × (1+dot/100) 相乘会双倍计算。 */
     d *= 1 + ((agg[dot.ele] || 0) + agg.all + (agg.dot || 0)) / 100;
     /* 暴击：真源 CanCrit 逐状态判定（Bleeding/Burn/HunterPoison 全为 false，
-       只有 CrowAttack 等少数为 true）。旧实现一律不暴击，属漏接；
-       但也不能一律暴击——那会把不暴击的 DoT 高估。 */
+       只有 CrowAttack 等少数为 true）。既不一律暴击（会把不暴击的 DoT 高估），
+       也不一律不暴击。 */
     if (dot.canCrit) {
       const st = stateOf(ctx);
       const cc = Math.min(MED.caps.cc, agg.cc + (agg.ccEle[dot.ele] || 0));
@@ -2156,7 +2157,7 @@ window.Engine = (function () {
     const fillIn = dynNum('manaFill', 0, 1);
     if (fillIn != null) sc.manaFill = fillIn;      // 充能指环：bpz += 50% × fill，进 bpy 类型伤括号（aggregate 读取）
     const reckIn = dynNum('reckoningStacks', 0, 50);
-    if (reckIn != null) sc.reckoningStacks = reckIn;  // 魔翼之锤：暴击叠层 ×1.0125^n（aggregate 读取，上限 50）
+    if (reckIn != null) sc.reckoningStacks = reckIn;  // 远古·魔翼之锤：暴击叠层按 per×层数 线性加性进武器伤害层（aggregate 读取，上限 50；见 applyLegendary.fx.weaponDamageMult）
     const brittleIn = dynNum('brittleStacks', 0, MED.status.brittle.max);
     if (brittleIn != null) sc.brittleStacks = brittleIn;  // 脆裂：每层暴伤 +5%（或受伤区，看 brittleZone）
     if (o.brittleZone === 'crit' || o.brittleZone === 'taken') sc.brittleZone = o.brittleZone;

@@ -45,7 +45,7 @@ const DOMAINS = [
   { name: '仆从', sections: ['§11'], truth: [], areas: [] },
   { name: '敌人、关卡与档位', sections: ['§12', '§12.5'], truth: ['truth/enemies.json', 'truth/bosses.json', 'truth/maps.json'], areas: ['敌人', '秘境'] },
   { name: '经济与掉落', sections: ['§8.5', '§12.5'], truth: ['truth/progression.json', 'truth/loot.json'], areas: ['掉落'] },
-  { name: '版本与证据等级', sections: ['§13'], truth: ['truth/baseline-1.1.11a.json', 'truth/baseline-before.json'], areas: [] },
+  { name: '版本与证据等级', sections: ['§13'], truth: ['truth/baseline-before.json'], areas: [] },
 ];
 
 const gradeCount = {};
@@ -92,12 +92,14 @@ for (const k of Object.keys(gradeCount).sort((a, b) => gradeCount[b] - gradeCoun
 P('');
 P('对拍状态：claims 共 ' + claims.length + ' 条，其中 aligned ' + aligned + ' 条。');
 P('');
-P('## 4. 最近关闭');
-P('');
-P('| 编号 | 结论 | 日期 |');
-P('|---|---|---|');
-for (const r of unresolved.recentlyClosed) P('| ' + r.id + ' | ' + esc(r.oneLine) + ' | ' + r.closedAt + ' |');
-P('');
+if (unresolved.recentlyClosed.length) {
+  P('## 4. 最近关闭');
+  P('');
+  P('| 编号 | 结论 | 日期 |');
+  P('|---|---|---|');
+  for (const r of unresolved.recentlyClosed) P('| ' + r.id + ' | ' + esc(r.oneLine) + ' | ' + r.closedAt + ' |');
+  P('');
+}
 const out = lines.join('\n');
 
 if (process.argv.includes('--check')) {

@@ -10,9 +10,9 @@
      affixValue 返回「游戏显示单位」——百分比类词条 ×100（如暴伤 67.2 而非 0.672），
      与本地 data.js AFFIXES.v / engine.js GEAR_PRESETS 的口径一致。满掷 roll=1.15，中值 roll=1.0。
    TODO(D)：PotionCharges(38) 在腰带主池但 AffixRollTable 无系数；
-   TODO(D)：5 件 Divine（Grandmother's Bow / Violet Skybow / Dreadwing / Soulrender /
-            Schrodinger's Ring / Ring of Momentum）只有属性名无数值，value=null，待游戏内实测。
-   TODO(待裁决)：Ancient Divine 仅被动增强、基础词条与 Divine 相同（官方 1.1.11 原文），逐件增强幅度未汇总。
+   TODO(D)：6 件 Divine（GrandmothersBow / VioletSkybow / Dreadwing / Soulrender /
+            SchrodingersRing / RingOfMomentum）只有属性名无数值，value=null，待游戏内实测（禁止公式外推）。
+   TODO(待裁决)：Ancient Divine 仅被动增强、基础词条与 Divine 相同（官方 1.1.11 原文）；逐件增强幅度尚未汇总，不按 Divine 数值外推。
    兼容：浏览器 window.AffixMath / Node vm globalThis.AffixMath。
    ========================================================================== */
 
@@ -364,8 +364,8 @@ function buildGear(cfg) {
         break;
       case 62: out.dot += v; break;
       /* 35 击杀回蓝 / 36 生命回复 是生存与资源词条，**不是**每秒法力回复：
-         旧实现把它们加进 regen，会让「生命回复」变成回蓝、凭空多放技能。
-         11 击中回血 / 12 击杀回血 更不是平伤，旧实现加进 flat 直接虚增武器伤害。
+         不得加进 regen（否则「生命回复」会变成回蓝、凭空多放技能）。
+         11 击中回血 / 12 击杀回血 更不是平伤，不得加进 flat（否则虚增武器伤害）。
          这些一律只进 other（展示层），不参与 DPS。 */
       case 11: out.other['击中回血'] = (out.other['击中回血'] || 0) + v; break;
       case 12: out.other['击杀回血'] = (out.other['击杀回血'] || 0) + v; break;

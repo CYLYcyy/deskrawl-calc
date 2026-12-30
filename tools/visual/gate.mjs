@@ -52,7 +52,7 @@ const WEB_REF = {
 const REF = {
   web: WEB_REF,
   // 桌面端现在与 web 是同一页面（WPF 壳 + WebView2 承载 dist），参考稿直接沿用 web 的 02 设计稿。
-  // 旧「桌面-*」六页稿对应已删除的原生 WPF 六页，只在 02 图目录里留作历史，不再参与比对。
+  // 旧「桌面-*」六页稿对应已删除的原生 WPF 六页，稿图也已退役删除（历史见 git log），不再参与比对。
   wpf: WEB_REF,
 };
 const WPF_ROUTES = WEB_ROUTES.slice();

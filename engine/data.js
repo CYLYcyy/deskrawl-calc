@@ -137,12 +137,6 @@ window.DESKRAWL_DATA = (function () {
       { id: 'w_thorn', name: '铁荆棘', perLevel: 10, cd: 25, thorns: { mult: 1.0, dur: 8, interval: 1 }, tags: ['aoe'], text: '8 秒内每秒对周围造成 100% 荆棘值的物理伤害。' },
       { id: 'w_molten', name: '熔火之力', perLevel: 3, cd: 10, buff: { strong: 55, costRed: 50, manaRestore: 50, dur: 11 }, tags: ['warcry'], text: '回复 50% 法力，11 秒内强力攻击 +55% 且耗蓝 -50%。' }
     ],
-    sets: [
-      { id: 'w_eye', name: '风暴之眼', b: { 2: { dmg: { physical: 50 } }, 4: { flag: 'whirl_fast' }, 6: { flag: 'whirl_cast' } }, text: '2: 物理 +50%; 4: 旋风斩快 25%、持续 +3 秒; 6: 旋转中可放特殊技' },
-      { id: 'w_harvest', name: '收获之月', b: { 2: { dmg: { strong: 50 } }, 4: { flag: 'crescent' } }, text: '2: 强力攻击 +50%; 4: 半月斩命中叠暴击/回蓝' },
-      { id: 'w_weight', name: '群山之重', b: { 2: { dmg: { special: 100 } } }, text: '2: 特殊技能伤害 +100%' },
-      { id: 'w_atheron', name: '阿瑟隆之盾', b: { 2: { stat: { cc: 10 } } }, text: '2: 暴击率 +10%' }
-    ]
   };
 
   /* ---------------------------------------------------------------- 法师 */
@@ -173,11 +167,6 @@ window.DESKRAWL_DATA = (function () {
   { id: 's_aura', name: '烈焰光环', perLevel: 10, cd: 21, buff: { cc: 10, cdBase: 50, cdPerLevel: 10, dur: 5 }, tags: ['buff'], text: '5 秒内暴击率 +10%、暴伤 +50%+10%×(等级−1)（10 级 +140%）；真源 truth/flame-aura.json。' },
       { id: 's_cloud', name: '雷云', ele: 'lightning', pct: 68, perLevel: 2.0, hits: 8, cd: 24, tags: ['aoe', 'field'], text: '4 秒内 8 道闪电。' }
     ],
-    sets: [
-      { id: 's_storm', name: '风暴召唤者', b: { 2: { dmg: { lightning: 50 } }, 4: { flag: 'storm_splash' }, 6: { flag: 'storm_ball' } }, text: '2: 闪电 +50%; 4: 风暴溅射; 6: 每次命中生成闪电球(50%×3)' },
-      { id: 's_infernal', name: '地狱契约', b: { 2: { vs: { burning: 90 } } }, text: '2: 对燃烧目标 +90%' },
-      { id: 's_frozen', name: '冰封弹幕', b: { 2: { vs: { slowed: 65 } }, 4: { stat: { as: 60 } } }, text: '2: 对减速目标 +65%; 4: 攻速 +60%' }
-    ]
   };
 
   /* ---------------------------------------------------------------- 猎人 */
@@ -206,11 +195,6 @@ window.DESKRAWL_DATA = (function () {
       { id: 'h_phantom', name: '幻影形态', perLevel: 0, cd: 24, buff: { as: 50, dur: 6 }, tags: ['buff'] },
       { id: 'h_arctrap', name: '奥术陷阱', ele: 'arcane', pct: 535, perLevel: 15.0, cd: 30, tags: ['aoe', 'trap'] }
     ],
-    sets: [
-      { id: 'h_deadeye', name: '神射手之决', b: { 2: { dmg: { physical: 50 } }, 6: { flag: 'rapid_double' } }, text: '2: 物理 +50%; 6: 快速射击 +30% 速度且伤害翻倍' },
-      { id: 'h_venom', name: '毒牙', b: { 2: { vs: { poisoned: 70 } } }, text: '2: 对中毒目标 +70%' },
-      { id: 'h_trapper', name: '陷阱客遗产', b: { 2: { dmg: { special: 60 }, ability: { h_trap: 60, h_arctrap: 60 } } }, text: '2: 陷阱直伤 +60%' }
-    ]
   };
 
   /* ---------------------------------------------------------------- 武僧 */
@@ -245,11 +229,6 @@ window.DESKRAWL_DATA = (function () {
       { id: 'm_wind', name: '踏风', perLevel: 0, cd: 16, buff: { dodge: 30, dur: 5 }, tags: ['def'] },
       { id: 'm_thunder', name: '神圣雷霆', ele: 'lightning', pct: 370, perLevel: 10.0, cd: 18, tags: ['aoe'] }
     ],
-    sets: [
-      { id: 'm_hundred', name: '百手', b: { 2: { dmg: { basic: 100 } }, 4: { flag: 'fist_phys' }, 6: { flag: 'fist_palms' } }, text: '2: 基础攻击 +100%; 4: 怒拳每层 +3% 物理; 6: 25% 概率免费金掌' },
-      { id: 'm_wheel', name: '九重天轮', b: { 2: { dmg: { special: 100 } }, 4: { flag: 'orb_extra' } }, text: '2: 特殊技能 +100%; 4: 法球 +1' },
-      { id: 'm_serpent', name: '蛇信', b: { 2: { dmg: { strong: 50 } } }, text: '2: 强力攻击 +50%' }
-    ]
   };
 
   /* ---------------------------------------------------------------- 天赋
@@ -901,8 +880,7 @@ window.DESKRAWL_DATA = (function () {
     /* ---- 1.0.4 新增传奇（真源 pathid 实证；机制依赖覆盖率/敌人数，暂不折算固定 fx） ---- */
     { id: 'prismheart', name: '棱彩之心', slot: '项链', lvl: 60, conf: 'modeled', base: 'LegendaryNeck8',
       text: '1.0.4 真源：HighestElementalDamageBonus BonusIncrease=0.25——玩家最高元素伤害加成 +25 个百分点。',
-      fx: { eleMult: 0.25 },
-      note: 'pathid 64193 / effect 65648（EquipmentEffect_HighestElementalDamageBonus BonusIncrease=0.25，拥有者 ItemData 65758 LegendaryNeck8 棱彩之心，文案「你最高的元素伤害加成提高{bonus}」）。语义 = 对同组最高的那项元素伤 ×(1+0.25)，不是加点：面板 157.3% → 196.6% 即 ×1.25。引擎记 eleMultPct，由 eleMultOf 判定当前最大元素后乘，再与全伤加算（boh 只乘同组最大值）' },
+      note: 'pathid 64193 / effect 65648（EquipmentEffect_HighestElementalDamageBonus BonusIncrease=0.25，拥有者 ItemData 65758 LegendaryNeck8 棱彩之心，文案「你最高的元素伤害加成提高{bonus}」）。语义 = 对同组最高的那项元素伤 ×(1+0.25)：面板 157.3% → 196.6% 即 ×1.25。×1.25 已由面板/读数池施加（bridge.mjs gearFromRawModel 按 Player.boh 乘进 eleBonus）；引擎只吃面板值、不再二次相乘（claims S17/S19；断言见 tools/invariants.mjs 第 26 组）' },
     { id: 'finalverdict', name: '终斩印戒', slot: '戒指', lvl: 50, cls: ['warrior'], conf: 'modeled',
       text: '真源：AbilityStatusDamage DamageBonus=2.5——裂血连击（WarriorHeavyAttack4）打已带 Bleeding 的目标，该段伤害 ×3.5。',
       fx: { abVs: { w_rend: { status: 'bleeding', bonus: 2.5 } } },
@@ -1022,7 +1000,7 @@ window.DESKRAWL_DATA = (function () {
         injured: '没有残血阶段',
         vuln: '易伤要预铺，秒杀只吃到一次窗口，按 1/3 估'
       },
-      note: '刷小怪口径。击杀短于易伤持续时间（4s）时，覆盖率由“是否先手上易伤”决定，不由持续时间决定。'
+      note: '刷小怪口径。击杀短于易伤持续时间（3s）时，覆盖率由“是否先手上易伤”决定，不由持续时间决定。'
     },
     {
       id: 'elite', name: '精英怪', tag: '持续 · 5–10 秒',
@@ -1033,7 +1011,7 @@ window.DESKRAWL_DATA = (function () {
         distant: '精英会快速贴近，只有开场几秒算远处 → 5%；近战 0',
         healthy: '血量够厚、DPS 平稳，前 30% 血约占总时长 1/4，取 20%',
         injured: '后 30% 血同理，取 25%',
-        vuln: '4 秒易伤对上 6~8 秒击杀，可控覆盖约 1/3',
+        vuln: '3 秒易伤对上 5~10 秒击杀，可控覆盖约 1/3',
         slow: '减速技能有 CD，非全程；定身对精英多数抵抗，记 0'
       },
       note: '精英默认带 ×3 生命 / ×1.5 伤害；若要按噩梦难度算，把难度切到噩梦。'
@@ -1088,15 +1066,15 @@ window.DESKRAWL_DATA = (function () {
     { id: 'boss', name: '区域首领 (L70)', hp: 2399220, elite: true, count: 1,
       note: '远古橡木树精 BigTreant：Enemy.json pathid 67521 BaseMaxHealth=6000（SO 直出），× Lv70 系数 399.87 = 2,399,220。' +
         '链路：MapData CorruptForest7 → BossEncounter.EnemyPrefab(pathID 21936) → sharedassets0.assets 的 GameObject → 组件里的 Enemy 对象。' +
-        '旧值 2,400,000 是按「base 5700」反推的推断值。证据等级：逆向 SO 直出' },
+        '证据等级：逆向 SO 直出' },
     { id: 'world', name: '世界首领 · 南瓜王', hp: 29990250, elite: true, count: 1,
       note: '1.1.0 世界首领（普通难度）。= 150,000 × 399.87（Lv70 系数）× 0.5。' +
         '基数 150,000 是 SO 直出（Enemy.json pid67518 南瓜王 / pid67472 利维坦，靠 Abilities 反查 AbilityData 名字指认）。' +
-        '旧值 9,000,000 把秘境的 40,000 基数当成了世界首领基数，低估 3.73×。证据等级：基数与难度系数均逆向 SO 直出（claims E06）' },
+        '证据等级：基数与难度系数均逆向 SO 直出（claims E06）' },
     { id: 'world_leviathan', name: '世界首领 · 深渊利维坦', hp: 32989275, elite: true, count: 1,
       note: '1.2.0 赛季 3 世界首领（普通难度）。= 150,000 × 399.87 × 0.55（MapData 难度系数 0.55/3.3/22，' +
         '对南瓜王 0.5/3.0/20 恒为 ×1.1）。基数 150,000 是 SO 直出（Enemy.json pid67472，技能 ' +
-        'WorldBossLeviathanShield / TeethSpikes 反查确认身份）。旧值 9,900,000 同样用错了基数，低估 3.73×。' +
+        'WorldBossLeviathanShield / TeethSpikes 反查确认身份）。' +
         '证据等级：基数与难度系数均逆向 SO 直出（claims E06）' },
     { id: 'rift', name: '秘境首领 (高层)', hp: 15994800, elite: true, count: 1,
       note: '= 40,000 × 399.87（Lv70 系数 = 1.12²⁹×1.08²⁰×1.06²⁰）≈ 16.0M；秘境出生时该值会被 MythicBossBaseHP 5000 覆盖，此处仅为无 run plan 兜底（G-08）' }
@@ -1151,7 +1129,7 @@ window.DESKRAWL_DATA = (function () {
       '新英雄图「塔赞荒漠」（精英 L70 波次 + 沙暴鹰后与恐惧沙曼提科拉 2 BOSS），取代王者之林',
       '魔方新增附魔（48 小时长时增益，占战斗/辅助药水位）：狩猎 +70% 精英与 BOSS 伤害、威能 +80% 强力攻击伤害、猛击 +35% 攻速、洞察 +40% 经验、财富 +50% 金币、发现 +50% 物品掉落',
       '魔方新配方：3 件远古神圣合成 1 件远古神圣；符文套装转化 9→6 件；转化金币 10 万→8 万 / 20 万→15 万 / 50 万→45 万',
-      '神器：火山口印戒（烈焰斩暴击 +200% 伤害）、烬心束带（触发率 50%→60%，地面燃烧 2s→3s，每秒 75% 触发暴击伤害而非 300% 武器伤害）、碎霜护手（冰霜新星叠碎霜，目标受冰霜伤 +25%/3s）、雷印手套（神圣法球暴击必挂易伤）、神射肩甲（多重射击中轴线 +60%）',
+      '神器：火山口印戒（烈焰斩暴击 +200% 伤害）、烬心束带（触发率 60%、地面燃烧 3 秒、每秒 75% 该次暴击伤害）、碎霜护手（冰霜新星叠碎霜，目标受冰霜伤 +25%/3s）、雷印手套（神圣法球暴击必挂易伤）、神射肩甲（多重射击中轴线 +60%）',
       '战士：火山之怒 2 件强力攻击 +100%→+50%；4 件灼烧目标 +100%→+250% 更多伤害；6 件怒气护盾暴伤 +50%→+250%；山岳之重 4 件裂地击 CD -0.8s→-1s；6 件碎骨暴伤 +250%→+350%；熔岩之力强力加成改独立乘区（+25%，每级 +4.67%）',
       '猎人：星界箭袋 6 件每第 3 次多重射击发射星界箭矢（暴击伤害 3 倍→4 倍）；毒伤重复施加改取最强一次',
       '法师：冰陨浩劫 6 件冰陨石 2 倍→2.5 倍伤害；秘法冰霜新星施加碎霜',

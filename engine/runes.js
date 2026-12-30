@@ -8,7 +8,7 @@
      - tools/deskrawl_calc/gamedata.py（rune_modifiers / runeset_modifiers，LeveledFloat unwrap）
    属性口径：所有 stat 数值已转「游戏显示单位」（百分比类 ×100）；
      1 级 = base，N 级 = base + (N-1)×per（SO LeveledFloat 线性）。
-   TODO(D)：符文 2-5 级游戏内实测缺失，按 SO 线性公式外推（社区亦标注待确认）。
+   TODO(D)：符文 2-5 级游戏内实测缺失，按 SO LeveledFloat 线性公式外推（社区亦标注待确认）；属于外推假设，不是实测值。
    1.0.4 变更：套装由 13 → 20 套，新增 HunterSetRune4 放血者之誓 / HunterSetRune5 星界箭袋 /
      MonkSetRune4 天穹汇聚 / MonkSetRune5 玉脉 / SorcererSetRune4 冰陨浩劫 /
      SorcererSetRune5 绝对零度 / WarriorSetRune5 火山之怒。
@@ -23,7 +23,7 @@
    三处版本冲突按 1.0.4 新 SO 重新裁决（新 SO 均与 AFK Meta 一致）：
      炼狱盟约 2 件 = +90%（旧 SO +65%）；唤雷者 6 件 = 50%×3（旧 SO 75%×3）；
      蛇信 6 件 = CD -0.5 秒（旧 SO -1 秒）。
-   TODO(机制)：溅射 / 额外投射物 / 免费施放 / 眩晕等无明确可加算数值的效果只记 flag + text，不伪造乘区。
+   TODO(机制)：溅射 / 额外投射物 / 免费施放 / 眩晕等无明确可加算数值的效果只记 flag + text、不伪造乘区，待机制数值明确后再接线。
    兼容：浏览器 window.RuneData / Node vm globalThis.RuneData。
    ========================================================================== */
 
@@ -688,7 +688,8 @@ function applyRunes(cfg, s) {
 }
 
 /* 便捷：直接按 cfg.equippedSets=[{setId,count}] 套用套装数值部分（机制 flag 由引擎处理）。
-   注意：engine.js aggregate 已自行调用 applySetBonus，重复调用会双计；此处仅供独立 vm 验证使用。 */
+   注意：生产路径是 engine.js aggregate 内的 applySetBonus（套装结算的唯一实现）；本函数只给独立 vm 验证用，
+   且两处字段集不同（此处无 abVs 等），不要互相调用或合并；在引擎内重复调用会双计。 */
 function applyRuneSets(cfg, s) {
   if (!cfg || !s || !Array.isArray(cfg.equippedSets)) return s;
   const addTo = (obj, key, v) => { obj[key] = (obj[key] || 0) + v; };

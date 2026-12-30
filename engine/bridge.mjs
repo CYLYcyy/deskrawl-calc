@@ -612,10 +612,9 @@ const METHODS = {
     const rows = picks.map(pk => {
       const a = mk([{ id: pk.id, level: pk.level }]);
       const stats = {};
-      /* 引擎「实际算到了什么」：取并集而不是交集。旧实现要求 baseline 里也有这个键，
-         于是 maxHealth/armor/magicResist 这类「零构筑里根本不存在」的键被整体丢弃；
-         vs.* 是对象、被 typeof 判断挡掉，导致对减速/对易伤类符文一行都不显示。
-         两者叠加的后果：241 枚符文里有 112 枚少报、37 枚空白（桌面符文页只剩技能等级一条）。 */
+      /* 引擎「实际算到了什么」：取并集而不是交集。要求 baseline 里也有这个键，会丢弃
+         maxHealth/armor/magicResist 这类「零构筑里根本不存在」的键；vs.* 是对象、
+         会被 typeof 判断挡掉，导致对减速/对易伤类符文不显示。 */
       const seen = {};
       for (const k of Object.keys(a).concat(Object.keys(zero))) {
         if (k === 'vs' || seen[k]) continue;
@@ -815,7 +814,7 @@ const METHODS = {
 
     /* 符文：ItemName 就是 runes.js 的 id（LegendaryRune_Xxx），等级在物品条目里。
        注意等级字段是 SavedRegistryEntry.RuneLevel（+0x3C，1..6），不是 UpgradeLevel（装备强化用，符文恒 0）。
-       旧实现只读 UpgradeLevel 导致所有符文等级恒为 1（技能等级授予少算、属性按 1 级算）。 */
+       不可读 UpgradeLevel：否则符文等级恒为 1（技能等级授予少算、属性按 1 级算）。 */
     const runes = [];
     (save.RuneSlots || []).forEach(rs => {
       if (!rs || !rs.ItemName) return;

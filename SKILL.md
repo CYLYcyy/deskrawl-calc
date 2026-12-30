@@ -14,9 +14,9 @@ agent_created: true
 
 | 层 | 目录 / 文件 | 规则 |
 | --- | --- | --- |
-| 机制真源 | `truth/mechanics.json`（机制标量索引）、`truth/claims.json`（对账台账 + 证据等级）、`truth/ability-pct/bosses/enemies.json`、`truth/WIRING-GAPS.md` | 唯一可改的事实层；回答「这条可信到什么程度」先读 `truth/claims.json` |
+| 机制真源 | `truth/mechanics.json`（机制标量入口）、`truth/claims.json`（对账台账 + 证据等级）、`truth/unresolved.json`（未决项）、`truth/WIRING-GAPS.md`；地图/掉落/成长/敌人/技能周期/状态等真源见 `truth/` 目录 | 唯一可改的事实层；回答「这条可信到什么程度」先读 `truth/claims.json`，问「还有什么不知道」读 `truth/unresolved.json` |
 | 数值数据 | `engine/data.js`（VERSION/MECHANICS/技能/天赋/传奇/仆从/敌人）、`engine/affix.js`（装备数值）、`engine/runes.js`（符文/套装）、`engine/minion-data.js`（仆从技能库） | 表数据（技能/传奇/仆从等）改这里并对拍 SO 真源；**机制标量**（caps/状态/等级/周期/浮动/巅峰）的唯一定义是 `truth/mechanics.json`，data.js 的 `GENERATED:mechanics` 块是其投影产物、勿手改（仓库内由 `flow build` 重灌） |
-| 算法 | `engine/engine.js`、`engine/solver.js`、`engine/combo-solver.js`、`engine/bridge.mjs` | 机制变化才改，改动前后跑回归 |
+| 算法 | `engine/engine.js`、`engine/solver.js`、`engine/combo-solver.js`、`engine/store.js` | 机制变化才改，改动前后跑回归；`engine/bridge.mjs` 是桌面端只读采集桥（存档/内存 → cfg），不实现算法 |
 | 生成物 | `knowledge/*.md`、`knowledge/kb.json`、`knowledge/kb-data.js`、`dist/deskrawl-lab.html` | 由真源生成，**禁止手改** |
 | 产品文档 | `README.md` | 面向使用者，不是给 AI 的规则 |
 
@@ -25,7 +25,7 @@ agent_created: true
 ## 二、采信度与回答纪律
 
 1. **采信度**：官方 > 游戏本体逆向（SO 直出）> 社区数据库 > 推断 > 查不到（不编造）。冲突时取高者，并明确告诉用户"取了谁、弃了谁、依据是什么"。
-2. **已证伪值禁止写回**：静电 5%/6.6%（每层 10% 为真源）、闪电风暴 225%、仆从被动不成长、`30%+4%/级` 仆从伤害、旧 199 符文/13 套/64 传奇。
+2. **只给当前口径**：已证伪或被推翻的写法不再作为答案，一律以 01/`truth/` 当前值为准（历史在 git log，不维护旧值清单）。
 3. **未明项给选项卡**：先说当前口径与证据等级，再给"系统默认 / 另一口径 / 我实测过"三选一与可行实测步骤；用户一手实测覆盖系统默认。不静默采用默认值。
 4. **过时即删除**：不留兼容分支、不写"旧值仍可选"。
 
@@ -61,15 +61,13 @@ agent_created: true
 
 ### 已定论（不再作为未决项讨论）
 
-**静电 × 易伤 = 相乘**：两者分属 `DamageAmplificationBehavior` 与 `VulnerableBehavior` 两种不同 Behavior，各自独立成区。用户 2026-11-21 木桩实测裁决同结论（旧仓库 `references/game-mechanics.md`），官方文档写 `1.3×2.0` 亦同。引擎默认即此，`--taken-mode additive` 仅作敏感性对照。
+**静电 × 易伤 = 相乘**：两者分属 `DamageAmplificationBehavior` 与 `VulnerableBehavior` 两种不同 Behavior，各自独立成区。引擎默认即此，`--taken-mode additive` 仅作敏感性对照。
 
-**静电每层 10%、层内线性加算**：`AmplificationPercent=0.10`、`MaxStacks=10`、只加闪电。层内是 `1 + 0.10×层数`（不是 `1.1^层数`）；跨通道与易伤相乘。用户 2026-12-02 确认采信真源，旧 5% / 6.6% 推断已废弃，不再保留讨论。
+**静电每层 10%、层内线性加算**：`AmplificationPercent=0.10`、`MaxStacks=10`、只加闪电。层内是 `1 + 0.10×层数`（不是 `1.1^层数`）；跨通道与易伤相乘。
 
 **面板「暴击伤害 150%」是裸加成，不是总倍率**：裸角色面板 150% 就是状态值 5 的 1.5，语义是「额外 +150%」，暴击倍率 = `1 + cd/100` = **×2.5**，期望 = `1 + 暴率 × cd/100 × (1 − 目标暴伤减免)`。`agg.cd` 存面板裸值（`BASE_GEAR.cd = 150`）。
 
-证据有两路，互相独立且结论一致：① **2026-12-11 复测**——33 级、只带怒拳 7 级（98%）、打训练假人，非暴击 77–93、暴击 191–232，比值 **2.49**，且两端都落在 ×U(0.9,1.1) 的上下界内；② **反汇编 7 条独立链**——stat5 取 `boh` 聚合终值（`0x1D8` 虚槽）、构造器播种 f32 1.5 无归一、`c$vq` 全段无 sub、`c$vn` 在 `0x4A033E` `addsd 1.0` 后才乘。
-
-2026-12-02 那次「面板 150% → 打 1.5 倍」是**误判**，据此把正确的 `1 + cd/100` 改成了 `1 + (cd−100)/100`（默认构筑周期 dps 因此从 183541 错降到 150371），现已撤销。实现点：`engine.js` 的 `critTotal` / `critExpected`。
+证据两路独立且结论一致：33 级怒拳 7 级实测（非暴击 77–93、暴击 191–232，比值 **2.49**，落在 ×U(0.9,1.1) 内）；反汇编链（stat5 取 `boh` 聚合终值、构造器播种 f32 1.5、`c$vn` 在 `addsd 1.0` 后才乘）。详见 `truth/claims.json` 与 `01-游戏机制.md §3`。实现点：`engine.js` 的 `critTotal` / `critExpected`。
 
 ### 武器面板 DPS / 速度与白字（2026-12-11 定论）
 
@@ -100,7 +98,7 @@ agent_created: true
 - **回归纪律**：改引擎前后跑 `node tools/baseline.mjs --compare truth/baseline-before.json`，逐项确认 diff 均在预期内。
 - **符文套装无简化模式**（用户 2026-11-30 拍板："每个符文都有属性的"）：符文套装效果**只能**由逐槽符文统计得出——每枚符文的自身属性（str/dex/cd/元素伤/技能等级授予）由 `applyRunes` 注入，同套装件数触发 2/4/6 件效果。**禁止**用"选套装 + 件数"直接套效果的旧简化模式（`data.js` 的 `c.sets` / `cfg.setId`+`cfg.setCount`），它丢弃每件符文属性、系统性低估套装构筑。引擎已删除该分支，`cfg()` 的 `setId/setCount` 恒不进入计算；它们只作为旧存档字段由 `store.js` 的 `legacySetToRuneSlots()` 自动迁移为真源符文槽。前端只有「符文六槽」一个入口。新增/调整示例构筑或最优解模板时，套装一律写 `Store.legacySetToRuneSlots(旧套装名, 件数)` 得到的真源符文 id，不得再填 setId/setCount。
 - **装备按 12 件逐件台账，面板是加算不是覆盖**（用户 2026-11-30 拍板）：`cfg.gear` 只表示**装备之外**的面板（基础暴伤 150%、暴击率 5% + 天赋/符文/增益），`cfg.gearBuild` 才是 12 件装备；`affix.buildGear` 先注入面板再叠加逐件词条，**禁止**把游戏内面板总值直接填进 `cfg.gear` 再叠装备（会重复计算）。元素伤/类型伤/条件伤必须走 `eleBonus/typeBonus/vsBonus` 三张映射，禁止退回单一下拉框或互斥语义。
-  - 稀有度词条数只有**传奇 4 主 + 1 副**与**神圣固定词条表**有真源；远古传奇/黑雾按传奇基底 + 满掷 1.15。普通/优秀/稀有（玩家俗称白/蓝/金装）的词条数**尚无真源，界面禁用、禁止猜数**，补齐前不得参与计算。
+  - 稀有度词条数只有**传奇 4+1 条随机词缀（4 主 + 1 副）**与**神圣固定词条表**有真源；远古传奇/黑雾按传奇基底 + 满掷 1.15。普通/优秀/稀有（玩家俗称白/蓝/金装）的词条数**尚无真源，界面禁用、禁止猜数**，补齐前不得参与计算。
   - 部位顺序与词条池以 `affix.js` 的 `SLOT_ORDER_FULL` / `SLOT_POOLS` 为准；神器级固定表单件可覆盖公式（`DIVINE_FIXED`），但只有该部位存在固定表时才能选神圣。
   - 戒指两枚共用 affix slot 7 但必须是两个独立 `key`（`ring1`/`ring2`），披风 slot 11 无词条纯外观；仆从装备只在仆从页配置。
   - 装备对比必须"在当前 12 件上只替换一件"，禁止用它整build替换后与当前构筑比较（会把差异放大成整套换装）。
