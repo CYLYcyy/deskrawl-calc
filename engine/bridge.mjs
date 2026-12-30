@@ -894,18 +894,24 @@ const METHODS = {
     base[5] = Number(bases.critDamage) || 0;
     base[22] = Number(bases.dodgeChance) || 0;
     base[7] = Number(bases.maxHealth) || 0;
+    /* 法力上限的基值（bases.maxMana=100）：池里只有装备/天赋/巅峰的加项，不补这条
+      会少 100 点法力（08:54 读数：B 档 220 = 100 基值 + 20 天赋 + 100 巅峰；A 档 200）。 */
+    base[14] = Number(bases.maxMana) || 0;
 
     /* 属性转换（01 §2.3.2）：SourceStat 面板值 × Fraction 加到 TargetStat 的平坦层。
        真源表由 truth/memory-map.json 提供（C# 侧嵌入程序集后原样传进来）。
        条件型转换（RequiredStatus 非空）活读判断不了是否生效，跳过并留痕。 */
+    /* 活读成功时以 live 为准——「0 天赋」也是合法状态：liveTalents=[] 时若回退到
+       save.AllocatedTalents（游戏落盘前的旧分配），会把旧天赋的转换/条件加成算进来
+       （08:54 A 档 0 天赋：存档仍留着爆燃树，reservoir 8 点的 0.4×法力→智力会多算 40）。 */
     const talentPts = {};
-    if (liveTalents.length) {
+    if (liveTalents.length || live) {
       liveTalents.forEach(t => { if (t && t.name) talentPts[t.name] = Number(t.points) || 0; });
     } else {
       (save.AllocatedTalents || []).forEach(t => { if (t && t.TalentName) talentPts[t.TalentName] = Number(t.Points) || 0; });
     }
     const equippedSet = {};
-    if (useLiveEq) liveEq.forEach(e => { if (e && e.name) equippedSet[e.name] = true; });
+    if (useLiveEq || live) liveEq.forEach(e => { if (e && e.name) equippedSet[e.name] = true; });
     else (save.EquipmentSlots || []).forEach(s => { if (s && s.ItemName) equippedSet[s.ItemName] = true; });
     const convs = m.conversions || {};
     /* 棱彩之心（Player.poh，01 §2.3.4）：只乘「五种非物理元素里最高的一项」，物理不参与。

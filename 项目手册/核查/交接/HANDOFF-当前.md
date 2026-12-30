@@ -122,6 +122,16 @@
 - 未决：U18（唤雷者 4 件套溅射）；4/5 件配置未实测；在场读数全是 6 件。
 - **对账（m15658「回头对账」）**：充能指环从全伤池改 `Player.bpz` 法力项（`bpz += 0.5×clamp(法力/最大法力)`，进 `bpy = 1 + 类型伤 + bpz` 括号，与强击 152% 同池加算；旧「`all += 50×fill`」作废）——`engine/data.js` charged `fx {bpzMana:50, manaFill:true}`；`engine.js` `applyLegendary` 记 `s.bpzMana`、`zoneSet` 的 type 区 `(1+((类型伤||0)+(bpzMana||0))/100)×aoe`、`aggregate` 的 `cfg.manaFill` 缺省（单跳 1 / 周期 0.7）；`invariants` 动态量测试改断 type 区（fill 0/0.5/1 → +0/+0.25/+0.50）、第 32 组改 type 2.82/2.32/2.57 + element 2.573；`truth/claims.json` S29 重写（探针 `2.82/2.32/2.57/2.573`）、S31/S33/S34 同步、`truth/unresolved.json` U17 改写；01 §14.5（U17 段 + 两版 r53 行）、02 两版动态量文案（story 6）、实测总登记（顶部 12-30 横幅 + §四/§六/§9 共 9 处）、`tools/coverage.mjs` FX_KEYS、`web/src/calc.js`/`views.js` 文案。`node tools/reconcile.mjs` → 98/98、探针 90 通过/0 不符。
 
+### 0.15 08:54 读数收口：bridge 两处修（法力上限基值、0 天赋回退）+ 引擎 vs 读数 Q≈1.00（2026-12-30，会话 main）
+
+- 用户「引擎改对」→ `.audit/team/nat-engine.mjs`：`bridge.cfgFromMemory(manifest.build)` → `Engine.singleShot` 逐事件对比 08:54 两档（A `20261230T005322881Z` 全装 0 天赋；B `20261230T005441804Z` 全装+爆燃树 70 点）；状态取伤害事件前快照（aura/belt/momentum/burn）。
+- 修 `engine/bridge.mjs` 两处：
+  1. `gearFromRawModel` 补 `base[14] = bases.maxMana`（100）——池里只有加项，缺基值 → 修前 A/B `gear.manaMax` 只有 120/100、`gear.main` 少 40（reservoir 的 0.4×maxMana 只按 120 算 48）；修后 200/220、699.15/837.15（与读数闭合的 int 一致）。
+  2. `cfgFromMemory` 的 talentPts/equippedSet 回退：`if (liveTalents.length)` → `if (liveTalents.length || live)`——「0 天赋」是合法读数，旧逻辑回退到 `save.AllocatedTalents`（旧爆燃树 70 点）→ A 档多算 reservoir 转换（gear.main 739.15 错）。
+- 修后对拍（`node .audit/team/nat-engine.mjs`）：A 档 Q 中位 大雷暴 1.012 / 大雷白 0.996 / 小球暴 1.002 / 小球白 0.989；B 档 1.001 / 1.005 / 1.002 / 0.993 / 1.000 / 1.002（含爆燃暴/白）——p10/p90 ≈ 0.92/1.08，与 U(0.9,1.1) 理论分位一致。暴击率：光环开 193/311=62.1%（=51.485+10）、关 202/416=48.6%（=51.485，z≈−1.2）。
+- 注：A 档（0 天赋）31 条火直击 = 烈焰光环（`source-6`，0.23–1.89M），不是爆燃；B 档火直击 618 条走爆燃（中位 80M）。
+- 验证：`flow build` 8/8（重建 dist/skill，否则 parity 报 bridge 旧）、`flow verify` 25/25、`flow visual` 见 §3。
+
 ## 1. 关键未决（P0）
 
 - **技能轴：次数全等、时序未逐位吻合**（实测 119 强击 / 25 普攻@30.9s / 7 光环 / 0 新星；引擎 119/25/7/0 全等）。机制层解释对（GCD 0.75、castLock 0.5、普攻 0.883、强击 0.5s 连发饿死普攻）；剩余差异：首普攻 19.95 vs 30.86、前段蓝量早吃紧、70–77 s 长空档 → 回蓝参数（护肩触发链的 10%/0.2 s ICD 期望预算、击杀计数时机）待校准；不得引用为「逐位复现」。详见台账 §9.2(h) ⑤ 与 `.audit/team/REPORT-axis2.md`。
