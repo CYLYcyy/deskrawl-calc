@@ -55,7 +55,6 @@ desktop/
    │  ├─ LabSession.cs           # 自检用会话状态（App.xaml.cs --save-test/--mem-test）
    │  └─ BuildStore.cs           # 自检用构筑存取
    ├─ Models/                    # 自检用 DTO
-   ├─ DarkTitleBar.cs            # 深色标题栏
 web/
 ├─ src/native-bridge.js         # 页面侧原生桥（仅 WebView2 环境生效；web/index.html 末尾引入）
 └─ index.html / src/* / styles.css  # 与网页端同一份前端

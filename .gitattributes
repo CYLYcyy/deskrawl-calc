@@ -17,4 +17,3 @@
 *.dll binary
 *.exe binary
 *.pdb binary
-*.mp4 filter=lfs diff=lfs merge=lfs -text
