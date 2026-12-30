@@ -1,0 +1,14 @@
+{
+  "name": "deskrawl-kernel",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Deskrawl 伤害计算层的确定性 1:1 重实现内核",
+  "scripts": {
+    "test": "node --test tests/",
+    "replay:wl": "node tools/replay-wl.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
