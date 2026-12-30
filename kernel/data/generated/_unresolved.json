@@ -1,0 +1,2229 @@
+{
+  "_schema": "deskrawl-kernel/abilities-unresolved@1",
+  "_generator": {
+    "tool": "tools/gen-data.mjs",
+    "version": 1
+  },
+  "_source": {
+    "file": "AbilityData.json",
+    "sha256": "f6c69dd704f73aa0513766b680b56a571720ccc7e45a1f948ef74d98d75b5271",
+    "bytes": 842840,
+    "records": 140
+  },
+  "counts": {
+    "unresolved_managed_refs": 0,
+    "unknown_effect_types": 0,
+    "malformed_fields": 0,
+    "unresolved_asset_refs": 314,
+    "total": 314
+  },
+  "unresolved_managed_refs": [],
+  "unknown_effect_types": [],
+  "malformed_fields": [],
+  "unresolved_asset_refs": [
+    {
+      "ability_pathid": 5169,
+      "ability_name": "FireElementalMeteor",
+      "context": "Effects[0].aoe_prefab",
+      "fileID": 2,
+      "pathID": 12449
+    },
+    {
+      "ability_pathid": 5169,
+      "ability_name": "FireElementalMeteor",
+      "context": "Effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 2,
+      "pathID": 11986
+    },
+    {
+      "ability_pathid": 5169,
+      "ability_name": "FireElementalMeteor",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 2,
+      "pathID": 66328
+    },
+    {
+      "ability_pathid": 5170,
+      "ability_name": "FireElementalPyroblast",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 2,
+      "pathID": 5199
+    },
+    {
+      "ability_pathid": 5170,
+      "ability_name": "FireElementalPyroblast",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 2,
+      "pathID": 23620
+    },
+    {
+      "ability_pathid": 5170,
+      "ability_name": "FireElementalPyroblast",
+      "context": "Effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 2,
+      "pathID": 11986
+    },
+    {
+      "ability_pathid": 5170,
+      "ability_name": "FireElementalPyroblast",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 1741
+    },
+    {
+      "ability_pathid": 5262,
+      "ability_name": "DivineSword1_SoulImpact",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 2,
+      "pathID": 66349
+    },
+    {
+      "ability_pathid": 5262,
+      "ability_name": "DivineSword1_SoulImpact",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 1742
+    },
+    {
+      "ability_pathid": 5263,
+      "ability_name": "WarriorFlameStrikeGroundFire",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 2,
+      "pathID": 11986
+    },
+    {
+      "ability_pathid": 5263,
+      "ability_name": "WarriorFlameStrikeGroundFire",
+      "context": "Effects[0].zone_prefab",
+      "fileID": 0,
+      "pathID": 1593
+    },
+    {
+      "ability_pathid": 5693,
+      "ability_name": "HunterSetRune3_VenomBurst",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 2,
+      "pathID": 5157
+    },
+    {
+      "ability_pathid": 5693,
+      "ability_name": "HunterSetRune3_VenomBurst",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 2,
+      "pathID": 21440
+    },
+    {
+      "ability_pathid": 5693,
+      "ability_name": "HunterSetRune3_VenomBurst",
+      "context": "Effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 2,
+      "pathID": 5142
+    },
+    {
+      "ability_pathid": 5693,
+      "ability_name": "HunterSetRune3_VenomBurst",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 2,
+      "pathID": 66367
+    },
+    {
+      "ability_pathid": 5693,
+      "ability_name": "HunterSetRune3_VenomBurst",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 1740
+    },
+    {
+      "ability_pathid": 5826,
+      "ability_name": "SlaveDragonBreathe",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 2,
+      "pathID": 11986
+    },
+    {
+      "ability_pathid": 65582,
+      "ability_name": "AirWarlordDamageUp",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66351
+    },
+    {
+      "ability_pathid": 65583,
+      "ability_name": "BeachCrabBossRevive",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 10521
+    },
+    {
+      "ability_pathid": 65584,
+      "ability_name": "BeachSerpentSpit",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5032
+    },
+    {
+      "ability_pathid": 65584,
+      "ability_name": "BeachSerpentSpit",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 25454
+    },
+    {
+      "ability_pathid": 65584,
+      "ability_name": "BeachSerpentSpit",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12432
+    },
+    {
+      "ability_pathid": 65586,
+      "ability_name": "BeachTurtleBossSpit",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 25454
+    },
+    {
+      "ability_pathid": 65586,
+      "ability_name": "BeachTurtleBossSpit",
+      "context": "Effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66330
+    },
+    {
+      "ability_pathid": 65587,
+      "ability_name": "DefiledKeepDragonSpew",
+      "context": "Effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5168
+    },
+    {
+      "ability_pathid": 65587,
+      "ability_name": "DefiledKeepDragonSpew",
+      "context": "Effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 16857
+    },
+    {
+      "ability_pathid": 65587,
+      "ability_name": "DefiledKeepDragonSpew",
+      "context": "Effects[0].zone_prefab",
+      "fileID": 0,
+      "pathID": 27446
+    },
+    {
+      "ability_pathid": 65588,
+      "ability_name": "DefiledKeepDragonUndying",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66353
+    },
+    {
+      "ability_pathid": 65589,
+      "ability_name": "DefiledKeepDragonUndyingMythic",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66354
+    },
+    {
+      "ability_pathid": 65591,
+      "ability_name": "DefiledKeepReaperStorm",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5108
+    },
+    {
+      "ability_pathid": 65591,
+      "ability_name": "DefiledKeepReaperStorm",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 20502
+    },
+    {
+      "ability_pathid": 65592,
+      "ability_name": "DefiledKeepScarabBurst",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 17487
+    },
+    {
+      "ability_pathid": 65592,
+      "ability_name": "DefiledKeepScarabBurst",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66357
+    },
+    {
+      "ability_pathid": 65593,
+      "ability_name": "DefiledKeepSuccubusHeal",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5139
+    },
+    {
+      "ability_pathid": 65593,
+      "ability_name": "DefiledKeepSuccubusHeal",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6230
+    },
+    {
+      "ability_pathid": 65594,
+      "ability_name": "DefiledKeepSuccubusHealMythic",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5139
+    },
+    {
+      "ability_pathid": 65594,
+      "ability_name": "DefiledKeepSuccubusHealMythic",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6230
+    },
+    {
+      "ability_pathid": 65595,
+      "ability_name": "DefiledKeepSuccubusSpear",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5124
+    },
+    {
+      "ability_pathid": 65595,
+      "ability_name": "DefiledKeepSuccubusSpear",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 26170
+    },
+    {
+      "ability_pathid": 65596,
+      "ability_name": "ElfMageFireBall",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5124
+    },
+    {
+      "ability_pathid": 65596,
+      "ability_name": "ElfMageFireBall",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12445
+    },
+    {
+      "ability_pathid": 65598,
+      "ability_name": "EnemyBasicAttackFrost",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5058
+    },
+    {
+      "ability_pathid": 65598,
+      "ability_name": "EnemyBasicAttackFrost",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 25454
+    },
+    {
+      "ability_pathid": 65599,
+      "ability_name": "EnemyBasicAttackLongerRangeFIre",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 23619
+    },
+    {
+      "ability_pathid": 65600,
+      "ability_name": "EnemyBigHeal",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5139
+    },
+    {
+      "ability_pathid": 65600,
+      "ability_name": "EnemyBigHeal",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6230
+    },
+    {
+      "ability_pathid": 65601,
+      "ability_name": "EnemyBigHealMythic",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5139
+    },
+    {
+      "ability_pathid": 65601,
+      "ability_name": "EnemyBigHealMythic",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6230
+    },
+    {
+      "ability_pathid": 65602,
+      "ability_name": "EnemyDragonBreathe",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 11986
+    },
+    {
+      "ability_pathid": 65603,
+      "ability_name": "EnemyHowl",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66385
+    },
+    {
+      "ability_pathid": 65604,
+      "ability_name": "EnemyShootArrow",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5158
+    },
+    {
+      "ability_pathid": 65604,
+      "ability_name": "EnemyShootArrow",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12447
+    },
+    {
+      "ability_pathid": 65605,
+      "ability_name": "FaeDragonArcaneBall",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5163
+    },
+    {
+      "ability_pathid": 65605,
+      "ability_name": "FaeDragonArcaneBall",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 11987
+    },
+    {
+      "ability_pathid": 65605,
+      "ability_name": "FaeDragonArcaneBall",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12436
+    },
+    {
+      "ability_pathid": 65606,
+      "ability_name": "FireElementalFireball",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5124
+    },
+    {
+      "ability_pathid": 65606,
+      "ability_name": "FireElementalFireball",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 11986
+    },
+    {
+      "ability_pathid": 65606,
+      "ability_name": "FireElementalFireball",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12445
+    },
+    {
+      "ability_pathid": 65607,
+      "ability_name": "HarpyWindSpell",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5190
+    },
+    {
+      "ability_pathid": 65607,
+      "ability_name": "HarpyWindSpell",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66358
+    },
+    {
+      "ability_pathid": 65607,
+      "ability_name": "HarpyWindSpell",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12455
+    },
+    {
+      "ability_pathid": 65608,
+      "ability_name": "HobgoblinBloodFrenzy",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66355
+    },
+    {
+      "ability_pathid": 65609,
+      "ability_name": "ImpFireball",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5124
+    },
+    {
+      "ability_pathid": 65609,
+      "ability_name": "ImpFireball",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 11986
+    },
+    {
+      "ability_pathid": 65609,
+      "ability_name": "ImpFireball",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12445
+    },
+    {
+      "ability_pathid": 65610,
+      "ability_name": "ManticoraPoisonSting",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5012
+    },
+    {
+      "ability_pathid": 65610,
+      "ability_name": "ManticoraPoisonSting",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6235
+    },
+    {
+      "ability_pathid": 65610,
+      "ability_name": "ManticoraPoisonSting",
+      "context": "Effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66357
+    },
+    {
+      "ability_pathid": 65611,
+      "ability_name": "RaptorBleedAttack",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5100
+    },
+    {
+      "ability_pathid": 65611,
+      "ability_name": "RaptorBleedAttack",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6240
+    },
+    {
+      "ability_pathid": 65611,
+      "ability_name": "RaptorBleedAttack",
+      "context": "Effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66352
+    },
+    {
+      "ability_pathid": 65612,
+      "ability_name": "RedForestDragonBasicAttack",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5210
+    },
+    {
+      "ability_pathid": 65612,
+      "ability_name": "RedForestDragonBasicAttack",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6241
+    },
+    {
+      "ability_pathid": 65612,
+      "ability_name": "RedForestDragonBasicAttack",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12437
+    },
+    {
+      "ability_pathid": 65614,
+      "ability_name": "RedForestDragonEarthAbility",
+      "context": "Effects[0].aoe_prefab",
+      "fileID": 0,
+      "pathID": 17406
+    },
+    {
+      "ability_pathid": 65614,
+      "ability_name": "RedForestDragonEarthAbility",
+      "context": "Effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5210
+    },
+    {
+      "ability_pathid": 65614,
+      "ability_name": "RedForestDragonEarthAbility",
+      "context": "Effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6240
+    },
+    {
+      "ability_pathid": 65614,
+      "ability_name": "RedForestDragonEarthAbility",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66400
+    },
+    {
+      "ability_pathid": 65615,
+      "ability_name": "RedForestGiantBoulderThrow",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5066
+    },
+    {
+      "ability_pathid": 65615,
+      "ability_name": "RedForestGiantBoulderThrow",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6241
+    },
+    {
+      "ability_pathid": 65615,
+      "ability_name": "RedForestGiantBoulderThrow",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 15610
+    },
+    {
+      "ability_pathid": 65616,
+      "ability_name": "SeparmatBleedAttack",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5100
+    },
+    {
+      "ability_pathid": 65616,
+      "ability_name": "SeparmatBleedAttack",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 22773
+    },
+    {
+      "ability_pathid": 65616,
+      "ability_name": "SeparmatBleedAttack",
+      "context": "Effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66352
+    },
+    {
+      "ability_pathid": 65617,
+      "ability_name": "SnowhillFrostDragonIcebolt",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5071
+    },
+    {
+      "ability_pathid": 65617,
+      "ability_name": "SnowhillFrostDragonIcebolt",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 25454
+    },
+    {
+      "ability_pathid": 65617,
+      "ability_name": "SnowhillFrostDragonIcebolt",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66330
+    },
+    {
+      "ability_pathid": 65617,
+      "ability_name": "SnowhillFrostDragonIcebolt",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12429
+    },
+    {
+      "ability_pathid": 65618,
+      "ability_name": "SnowhillFrostDragonMelee",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 13687
+    },
+    {
+      "ability_pathid": 65619,
+      "ability_name": "SnowhillIceHoundCharge",
+      "context": "Effects[0].trigger_effect_at_end[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5069
+    },
+    {
+      "ability_pathid": 65619,
+      "ability_name": "SnowhillIceHoundCharge",
+      "context": "Effects[0].trigger_effect_at_end[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 19439
+    },
+    {
+      "ability_pathid": 65620,
+      "ability_name": "SnowhillIceHoundLightningAttk",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 19439
+    },
+    {
+      "ability_pathid": 65620,
+      "ability_name": "SnowhillIceHoundLightningAttk",
+      "context": "Effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66389
+    },
+    {
+      "ability_pathid": 65621,
+      "ability_name": "SnowhillRockElementalLightingAttk",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 16187
+    },
+    {
+      "ability_pathid": 65622,
+      "ability_name": "SnowhillWhelpSpit",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 25454
+    },
+    {
+      "ability_pathid": 65623,
+      "ability_name": "SpiderPoisonSpit",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5142
+    },
+    {
+      "ability_pathid": 65623,
+      "ability_name": "SpiderPoisonSpit",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 17487
+    },
+    {
+      "ability_pathid": 65623,
+      "ability_name": "SpiderPoisonSpit",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12452
+    },
+    {
+      "ability_pathid": 65624,
+      "ability_name": "VolcanoDemonLordFireLaser",
+      "context": "Effects[0].beam_prefab",
+      "fileID": 0,
+      "pathID": 17115
+    },
+    {
+      "ability_pathid": 65624,
+      "ability_name": "VolcanoDemonLordFireLaser",
+      "context": "Effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5004
+    },
+    {
+      "ability_pathid": 65624,
+      "ability_name": "VolcanoDemonLordFireLaser",
+      "context": "Effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6238
+    },
+    {
+      "ability_pathid": 65624,
+      "ability_name": "VolcanoDemonLordFireLaser",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66328
+    },
+    {
+      "ability_pathid": 65625,
+      "ability_name": "VolcanoDemonLordFlyingLaser",
+      "context": "Effects[0].beam_prefab",
+      "fileID": 0,
+      "pathID": 17115
+    },
+    {
+      "ability_pathid": 65625,
+      "ability_name": "VolcanoDemonLordFlyingLaser",
+      "context": "Effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5004
+    },
+    {
+      "ability_pathid": 65625,
+      "ability_name": "VolcanoDemonLordFlyingLaser",
+      "context": "Effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6238
+    },
+    {
+      "ability_pathid": 65625,
+      "ability_name": "VolcanoDemonLordFlyingLaser",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66328
+    },
+    {
+      "ability_pathid": 65627,
+      "ability_name": "VolcanoDragonFireball",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5124
+    },
+    {
+      "ability_pathid": 65627,
+      "ability_name": "VolcanoDragonFireball",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 11986
+    },
+    {
+      "ability_pathid": 65627,
+      "ability_name": "VolcanoDragonFireball",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12450
+    },
+    {
+      "ability_pathid": 65628,
+      "ability_name": "VolcanoDragonMeteor",
+      "context": "Effects[0].aoe_prefab",
+      "fileID": 0,
+      "pathID": 12449
+    },
+    {
+      "ability_pathid": 65628,
+      "ability_name": "VolcanoDragonMeteor",
+      "context": "Effects[1].zone_prefab",
+      "fileID": 0,
+      "pathID": 18227
+    },
+    {
+      "ability_pathid": 65629,
+      "ability_name": "WaspPoisonSpit",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5124
+    },
+    {
+      "ability_pathid": 65629,
+      "ability_name": "WaspPoisonSpit",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 17487
+    },
+    {
+      "ability_pathid": 65629,
+      "ability_name": "WaspPoisonSpit",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66357
+    },
+    {
+      "ability_pathid": 65629,
+      "ability_name": "WaspPoisonSpit",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12456
+    },
+    {
+      "ability_pathid": 65630,
+      "ability_name": "WerewolfBasicAttackH",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 16857
+    },
+    {
+      "ability_pathid": 65631,
+      "ability_name": "WerewolfHowlH",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66386
+    },
+    {
+      "ability_pathid": 65632,
+      "ability_name": "WorldBossLeviathanRoar",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66411
+    },
+    {
+      "ability_pathid": 65633,
+      "ability_name": "WorldBossLeviathanShield",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66412
+    },
+    {
+      "ability_pathid": 65634,
+      "ability_name": "WorldBossLeviathanShield2",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66413
+    },
+    {
+      "ability_pathid": 65635,
+      "ability_name": "WorldBossLeviathanTeethSpikes",
+      "context": "Effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5051
+    },
+    {
+      "ability_pathid": 65635,
+      "ability_name": "WorldBossLeviathanTeethSpikes",
+      "context": "Effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6241
+    },
+    {
+      "ability_pathid": 65635,
+      "ability_name": "WorldBossLeviathanTeethSpikes",
+      "context": "Effects[0].on_hit_effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5095
+    },
+    {
+      "ability_pathid": 65635,
+      "ability_name": "WorldBossLeviathanTeethSpikes",
+      "context": "Effects[0].on_hit_effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 25454
+    },
+    {
+      "ability_pathid": 65635,
+      "ability_name": "WorldBossLeviathanTeethSpikes",
+      "context": "Effects[0].on_hit_effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12430
+    },
+    {
+      "ability_pathid": 65636,
+      "ability_name": "WorldBossLeviathanTeethSpikesBleed",
+      "context": "Effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5051
+    },
+    {
+      "ability_pathid": 65636,
+      "ability_name": "WorldBossLeviathanTeethSpikesBleed",
+      "context": "Effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6241
+    },
+    {
+      "ability_pathid": 65636,
+      "ability_name": "WorldBossLeviathanTeethSpikesBleed",
+      "context": "Effects[0].on_hit_effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5095
+    },
+    {
+      "ability_pathid": 65636,
+      "ability_name": "WorldBossLeviathanTeethSpikesBleed",
+      "context": "Effects[0].on_hit_effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 25454
+    },
+    {
+      "ability_pathid": 65636,
+      "ability_name": "WorldBossLeviathanTeethSpikesBleed",
+      "context": "Effects[0].on_hit_effects[0].on_hit_effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66352
+    },
+    {
+      "ability_pathid": 65636,
+      "ability_name": "WorldBossLeviathanTeethSpikesBleed",
+      "context": "Effects[0].on_hit_effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12430
+    },
+    {
+      "ability_pathid": 65637,
+      "ability_name": "WorldBossPumpkinSelfBuff",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66415
+    },
+    {
+      "ability_pathid": 65638,
+      "ability_name": "WorldBossPumpkinStun",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66417
+    },
+    {
+      "ability_pathid": 65639,
+      "ability_name": "WorldBossPumpkinThrow",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5116
+    },
+    {
+      "ability_pathid": 65639,
+      "ability_name": "WorldBossPumpkinThrow",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6241
+    },
+    {
+      "ability_pathid": 65639,
+      "ability_name": "WorldBossPumpkinThrow",
+      "context": "Effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 23620
+    },
+    {
+      "ability_pathid": 65639,
+      "ability_name": "WorldBossPumpkinThrow",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66416
+    },
+    {
+      "ability_pathid": 65639,
+      "ability_name": "WorldBossPumpkinThrow",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 15609
+    },
+    {
+      "ability_pathid": 65658,
+      "ability_name": "HunterBasicAttack1",
+      "context": "Effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5142
+    },
+    {
+      "ability_pathid": 65658,
+      "ability_name": "HunterBasicAttack1",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66367
+    },
+    {
+      "ability_pathid": 65658,
+      "ability_name": "HunterBasicAttack1",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12434
+    },
+    {
+      "ability_pathid": 65659,
+      "ability_name": "HunterBasicAttack2",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5115
+    },
+    {
+      "ability_pathid": 65659,
+      "ability_name": "HunterBasicAttack2",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 12826
+    },
+    {
+      "ability_pathid": 65659,
+      "ability_name": "HunterBasicAttack2",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12448
+    },
+    {
+      "ability_pathid": 65660,
+      "ability_name": "HunterBasicAttack3",
+      "context": "Effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5054
+    },
+    {
+      "ability_pathid": 65660,
+      "ability_name": "HunterBasicAttack3",
+      "context": "Effects[0].on_hit_effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12453
+    },
+    {
+      "ability_pathid": 65661,
+      "ability_name": "HunterBasicAttack4",
+      "context": "Effects[0].on_hit_effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5047
+    },
+    {
+      "ability_pathid": 65661,
+      "ability_name": "HunterBasicAttack4",
+      "context": "Effects[0].on_hit_effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 26426
+    },
+    {
+      "ability_pathid": 65661,
+      "ability_name": "HunterBasicAttack4",
+      "context": "Effects[0].on_hit_effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12441
+    },
+    {
+      "ability_pathid": 65662,
+      "ability_name": "HunterHeavyAttack1",
+      "context": "Effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5123
+    },
+    {
+      "ability_pathid": 65662,
+      "ability_name": "HunterHeavyAttack1",
+      "context": "Effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6241
+    },
+    {
+      "ability_pathid": 65662,
+      "ability_name": "HunterHeavyAttack1",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12433
+    },
+    {
+      "ability_pathid": 65663,
+      "ability_name": "HunterHeavyAttack2",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 16857
+    },
+    {
+      "ability_pathid": 65664,
+      "ability_name": "HunterHeavyAttack3",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5047
+    },
+    {
+      "ability_pathid": 65664,
+      "ability_name": "HunterHeavyAttack3",
+      "context": "Effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6241
+    },
+    {
+      "ability_pathid": 65664,
+      "ability_name": "HunterHeavyAttack3",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12438
+    },
+    {
+      "ability_pathid": 65665,
+      "ability_name": "HunterHeavyAttack4",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5035
+    },
+    {
+      "ability_pathid": 65665,
+      "ability_name": "HunterHeavyAttack4",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 21440
+    },
+    {
+      "ability_pathid": 65665,
+      "ability_name": "HunterHeavyAttack4",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66367
+    },
+    {
+      "ability_pathid": 65665,
+      "ability_name": "HunterHeavyAttack4",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12431
+    },
+    {
+      "ability_pathid": 65666,
+      "ability_name": "HunterSpecial1",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 4992
+    },
+    {
+      "ability_pathid": 65666,
+      "ability_name": "HunterSpecial1",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 24277
+    },
+    {
+      "ability_pathid": 65666,
+      "ability_name": "HunterSpecial1",
+      "context": "Effects[0].on_hit_effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66367
+    },
+    {
+      "ability_pathid": 65666,
+      "ability_name": "HunterSpecial1",
+      "context": "Effects[0].on_hit_effects[1].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 17487
+    },
+    {
+      "ability_pathid": 65666,
+      "ability_name": "HunterSpecial1",
+      "context": "Effects[0].zone_prefab",
+      "fileID": 0,
+      "pathID": 27027
+    },
+    {
+      "ability_pathid": 65667,
+      "ability_name": "HunterSpecial2",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66374
+    },
+    {
+      "ability_pathid": 65667,
+      "ability_name": "HunterSpecial2",
+      "context": "Effects[2].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 10972
+    },
+    {
+      "ability_pathid": 65668,
+      "ability_name": "HunterSpecial3",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5023
+    },
+    {
+      "ability_pathid": 65668,
+      "ability_name": "HunterSpecial3",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 21293
+    },
+    {
+      "ability_pathid": 65668,
+      "ability_name": "HunterSpecial3",
+      "context": "Effects[0].on_hit_effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66325
+    },
+    {
+      "ability_pathid": 65668,
+      "ability_name": "HunterSpecial3",
+      "context": "Effects[0].on_hit_effects[1].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 25454
+    },
+    {
+      "ability_pathid": 65668,
+      "ability_name": "HunterSpecial3",
+      "context": "Effects[0].on_hit_effects[2].status_effect",
+      "fileID": 0,
+      "pathID": 66350
+    },
+    {
+      "ability_pathid": 65668,
+      "ability_name": "HunterSpecial3",
+      "context": "Effects[0].zone_prefab",
+      "fileID": 0,
+      "pathID": 27026
+    },
+    {
+      "ability_pathid": 65669,
+      "ability_name": "HunterSpecial4",
+      "context": "Effects[0].aoe_prefab",
+      "fileID": 0,
+      "pathID": 25450
+    },
+    {
+      "ability_pathid": 65669,
+      "ability_name": "HunterSpecial4",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5110
+    },
+    {
+      "ability_pathid": 65669,
+      "ability_name": "HunterSpecial4",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 16857
+    },
+    {
+      "ability_pathid": 65670,
+      "ability_name": "HunterSpecial5",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66368
+    },
+    {
+      "ability_pathid": 65671,
+      "ability_name": "HunterSpecial6",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5172
+    },
+    {
+      "ability_pathid": 65671,
+      "ability_name": "HunterSpecial6",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 7771
+    },
+    {
+      "ability_pathid": 65671,
+      "ability_name": "HunterSpecial6",
+      "context": "Effects[0].on_hit_effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66400
+    },
+    {
+      "ability_pathid": 65671,
+      "ability_name": "HunterSpecial6",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66350
+    },
+    {
+      "ability_pathid": 65671,
+      "ability_name": "HunterSpecial6",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12442
+    },
+    {
+      "ability_pathid": 65672,
+      "ability_name": "MonkBasicAttack1",
+      "context": "Effects[0].triggered_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5194
+    },
+    {
+      "ability_pathid": 65672,
+      "ability_name": "MonkBasicAttack1",
+      "context": "Effects[0].triggered_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 13132
+    },
+    {
+      "ability_pathid": 65672,
+      "ability_name": "MonkBasicAttack1",
+      "context": "Effects[1].impact_sfx",
+      "fileID": 0,
+      "pathID": 5191
+    },
+    {
+      "ability_pathid": 65673,
+      "ability_name": "MonkBasicAttack2",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5199
+    },
+    {
+      "ability_pathid": 65673,
+      "ability_name": "MonkBasicAttack2",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 19804
+    },
+    {
+      "ability_pathid": 65673,
+      "ability_name": "MonkBasicAttack2",
+      "context": "Effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66371
+    },
+    {
+      "ability_pathid": 65674,
+      "ability_name": "MonkBasicAttack3",
+      "context": "Effects[0].triggered_effects[0].aoe_prefab",
+      "fileID": 0,
+      "pathID": 21734
+    },
+    {
+      "ability_pathid": 65674,
+      "ability_name": "MonkBasicAttack3",
+      "context": "Effects[0].triggered_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 4980
+    },
+    {
+      "ability_pathid": 65674,
+      "ability_name": "MonkBasicAttack3",
+      "context": "Effects[0].triggered_effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 13132
+    },
+    {
+      "ability_pathid": 65674,
+      "ability_name": "MonkBasicAttack3",
+      "context": "Effects[1].impact_sfx",
+      "fileID": 0,
+      "pathID": 5101
+    },
+    {
+      "ability_pathid": 65675,
+      "ability_name": "MonkBasicAttack4",
+      "context": "Effects[0].triggered_effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5209
+    },
+    {
+      "ability_pathid": 65675,
+      "ability_name": "MonkBasicAttack4",
+      "context": "Effects[0].triggered_effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 19804
+    },
+    {
+      "ability_pathid": 65675,
+      "ability_name": "MonkBasicAttack4",
+      "context": "Effects[0].triggered_effects[0].on_hit_effects[1].impact_sfx",
+      "fileID": 0,
+      "pathID": 5167
+    },
+    {
+      "ability_pathid": 65675,
+      "ability_name": "MonkBasicAttack4",
+      "context": "Effects[0].triggered_effects[0].on_hit_effects[1].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 10973
+    },
+    {
+      "ability_pathid": 65675,
+      "ability_name": "MonkBasicAttack4",
+      "context": "Effects[0].triggered_effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12446
+    },
+    {
+      "ability_pathid": 65675,
+      "ability_name": "MonkBasicAttack4",
+      "context": "Effects[1].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5209
+    },
+    {
+      "ability_pathid": 65675,
+      "ability_name": "MonkBasicAttack4",
+      "context": "Effects[1].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 19804
+    },
+    {
+      "ability_pathid": 65675,
+      "ability_name": "MonkBasicAttack4",
+      "context": "Effects[1].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12446
+    },
+    {
+      "ability_pathid": 65676,
+      "ability_name": "MonkHeavyAttack1",
+      "context": "Effects[0].aoe_prefab",
+      "fileID": 0,
+      "pathID": 26386
+    },
+    {
+      "ability_pathid": 65676,
+      "ability_name": "MonkHeavyAttack1",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5094
+    },
+    {
+      "ability_pathid": 65676,
+      "ability_name": "MonkHeavyAttack1",
+      "context": "Effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 13132
+    },
+    {
+      "ability_pathid": 65676,
+      "ability_name": "MonkHeavyAttack1",
+      "context": "Effects[1].impact_sfx",
+      "fileID": 0,
+      "pathID": 5041
+    },
+    {
+      "ability_pathid": 65676,
+      "ability_name": "MonkHeavyAttack1",
+      "context": "Effects[1].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 19178
+    },
+    {
+      "ability_pathid": 65677,
+      "ability_name": "MonkHeavyAttack2",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5037
+    },
+    {
+      "ability_pathid": 65678,
+      "ability_name": "MonkHeavyAttack3",
+      "context": "Effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5200
+    },
+    {
+      "ability_pathid": 65678,
+      "ability_name": "MonkHeavyAttack3",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12444
+    },
+    {
+      "ability_pathid": 65679,
+      "ability_name": "MonkHeavyAttack4",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 23982
+    },
+    {
+      "ability_pathid": 65680,
+      "ability_name": "MonkSpecial1",
+      "context": "Effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5092
+    },
+    {
+      "ability_pathid": 65680,
+      "ability_name": "MonkSpecial1",
+      "context": "Effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 10972
+    },
+    {
+      "ability_pathid": 65680,
+      "ability_name": "MonkSpecial1",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12440
+    },
+    {
+      "ability_pathid": 65681,
+      "ability_name": "MonkSpecial2",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66372
+    },
+    {
+      "ability_pathid": 65682,
+      "ability_name": "MonkSpecial3",
+      "context": "Effects[0].trigger_effect_at_end[0].status_effect",
+      "fileID": 0,
+      "pathID": 66389
+    },
+    {
+      "ability_pathid": 65682,
+      "ability_name": "MonkSpecial3",
+      "context": "Effects[0].trigger_effect_at_end[1].impact_sfx",
+      "fileID": 0,
+      "pathID": 5206
+    },
+    {
+      "ability_pathid": 65682,
+      "ability_name": "MonkSpecial3",
+      "context": "Effects[0].trigger_effect_at_end[1].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 23564
+    },
+    {
+      "ability_pathid": 65683,
+      "ability_name": "MonkSpecial4",
+      "context": "Effects[0].body_material_override",
+      "fileID": 0,
+      "pathID": 44
+    },
+    {
+      "ability_pathid": 65683,
+      "ability_name": "MonkSpecial4",
+      "context": "Effects[0].prefab",
+      "fileID": 0,
+      "pathID": 16135
+    },
+    {
+      "ability_pathid": 65683,
+      "ability_name": "MonkSpecial4",
+      "context": "Effects[0].spawn_despawn_vfx_prefab",
+      "fileID": 0,
+      "pathID": 25888
+    },
+    {
+      "ability_pathid": 65684,
+      "ability_name": "MonkSpecial5",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66373
+    },
+    {
+      "ability_pathid": 65685,
+      "ability_name": "MonkSpecial6",
+      "context": "Effects[0].aoe_prefab",
+      "fileID": 0,
+      "pathID": 26387
+    },
+    {
+      "ability_pathid": 65685,
+      "ability_name": "MonkSpecial6",
+      "context": "Effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 4982
+    },
+    {
+      "ability_pathid": 65685,
+      "ability_name": "MonkSpecial6",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66349
+    },
+    {
+      "ability_pathid": 65686,
+      "ability_name": "SorcererBasicAttack1",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5189
+    },
+    {
+      "ability_pathid": 65686,
+      "ability_name": "SorcererBasicAttack1",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 23619
+    },
+    {
+      "ability_pathid": 65686,
+      "ability_name": "SorcererBasicAttack1",
+      "context": "Effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 11986
+    },
+    {
+      "ability_pathid": 65686,
+      "ability_name": "SorcererBasicAttack1",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12435
+    },
+    {
+      "ability_pathid": 65687,
+      "ability_name": "SorcererBasicAttack2",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5062
+    },
+    {
+      "ability_pathid": 65687,
+      "ability_name": "SorcererBasicAttack2",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 25454
+    },
+    {
+      "ability_pathid": 65687,
+      "ability_name": "SorcererBasicAttack2",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12454
+    },
+    {
+      "ability_pathid": 65688,
+      "ability_name": "SorcererBasicAttack3",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 19440
+    },
+    {
+      "ability_pathid": 65689,
+      "ability_name": "SorcererBasicAttack4",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 24514
+    },
+    {
+      "ability_pathid": 65690,
+      "ability_name": "SorcererSpecial1",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5068
+    },
+    {
+      "ability_pathid": 65690,
+      "ability_name": "SorcererSpecial1",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 25454
+    },
+    {
+      "ability_pathid": 65690,
+      "ability_name": "SorcererSpecial1",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66366
+    },
+    {
+      "ability_pathid": 65691,
+      "ability_name": "SorcererSpecial2",
+      "context": "Effects[0].abilities[0]",
+      "fileID": 0,
+      "pathID": 65606
+    },
+    {
+      "ability_pathid": 65691,
+      "ability_name": "SorcererSpecial2",
+      "context": "Effects[0].prefab",
+      "fileID": 0,
+      "pathID": 16134
+    },
+    {
+      "ability_pathid": 65691,
+      "ability_name": "SorcererSpecial2",
+      "context": "Effects[0].spawn_despawn_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6556
+    },
+    {
+      "ability_pathid": 65692,
+      "ability_name": "SorcererSpecial3",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66369
+    },
+    {
+      "ability_pathid": 65693,
+      "ability_name": "SorcererSpecial4",
+      "context": "Effects[0].aoe_prefab",
+      "fileID": 0,
+      "pathID": 12449
+    },
+    {
+      "ability_pathid": 65693,
+      "ability_name": "SorcererSpecial4",
+      "context": "Effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 11986
+    },
+    {
+      "ability_pathid": 65693,
+      "ability_name": "SorcererSpecial4",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66328
+    },
+    {
+      "ability_pathid": 65694,
+      "ability_name": "SorcererSpecial5",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66370
+    },
+    {
+      "ability_pathid": 65695,
+      "ability_name": "SorcererSpecial6",
+      "context": "Effects[0].on_hit_effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66374
+    },
+    {
+      "ability_pathid": 65695,
+      "ability_name": "SorcererSpecial6",
+      "context": "Effects[0].on_hit_effects[1].impact_sfx",
+      "fileID": 0,
+      "pathID": 5092
+    },
+    {
+      "ability_pathid": 65695,
+      "ability_name": "SorcererSpecial6",
+      "context": "Effects[0].on_hit_effects[1].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 19440
+    },
+    {
+      "ability_pathid": 65695,
+      "ability_name": "SorcererSpecial6",
+      "context": "Effects[0].zone_prefab",
+      "fileID": 0,
+      "pathID": 27029
+    },
+    {
+      "ability_pathid": 65696,
+      "ability_name": "SorcererStrongAttack1",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 11986
+    },
+    {
+      "ability_pathid": 65696,
+      "ability_name": "SorcererStrongAttack1",
+      "context": "Effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66328
+    },
+    {
+      "ability_pathid": 65697,
+      "ability_name": "SorcererStrongAttack2",
+      "context": "Effects[0].aoe_prefab",
+      "fileID": 0,
+      "pathID": 12443
+    },
+    {
+      "ability_pathid": 65697,
+      "ability_name": "SorcererStrongAttack2",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5096
+    },
+    {
+      "ability_pathid": 65697,
+      "ability_name": "SorcererStrongAttack2",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66330
+    },
+    {
+      "ability_pathid": 65698,
+      "ability_name": "SorcererStrongAttack3",
+      "context": "Effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5121
+    },
+    {
+      "ability_pathid": 65698,
+      "ability_name": "SorcererStrongAttack3",
+      "context": "Effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 24513
+    },
+    {
+      "ability_pathid": 65699,
+      "ability_name": "SorcererStrongAttack4",
+      "context": "Effects[0].beam_prefab",
+      "fileID": 0,
+      "pathID": 27028
+    },
+    {
+      "ability_pathid": 65699,
+      "ability_name": "SorcererStrongAttack4",
+      "context": "Effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 25454
+    },
+    {
+      "ability_pathid": 65700,
+      "ability_name": "WarriorBasicAttack",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5142
+    },
+    {
+      "ability_pathid": 65700,
+      "ability_name": "WarriorBasicAttack",
+      "context": "Effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66400
+    },
+    {
+      "ability_pathid": 65701,
+      "ability_name": "WarriorBasicAttack2",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5142
+    },
+    {
+      "ability_pathid": 65702,
+      "ability_name": "WarriorBasicAttack3",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5165
+    },
+    {
+      "ability_pathid": 65702,
+      "ability_name": "WarriorBasicAttack3",
+      "context": "Effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66326
+    },
+    {
+      "ability_pathid": 65703,
+      "ability_name": "WarriorBasicAttack4",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5178
+    },
+    {
+      "ability_pathid": 65703,
+      "ability_name": "WarriorBasicAttack4",
+      "context": "Effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66402
+    },
+    {
+      "ability_pathid": 65704,
+      "ability_name": "WarriorFlameStrikeSplash",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 11986
+    },
+    {
+      "ability_pathid": 65705,
+      "ability_name": "WarriorHeavyAttack1",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5192
+    },
+    {
+      "ability_pathid": 65706,
+      "ability_name": "WarriorHeavyAttack2",
+      "context": "Effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5097
+    },
+    {
+      "ability_pathid": 65706,
+      "ability_name": "WarriorHeavyAttack2",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12439
+    },
+    {
+      "ability_pathid": 65707,
+      "ability_name": "WarriorHeavyAttack3",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5195
+    },
+    {
+      "ability_pathid": 65708,
+      "ability_name": "WarriorHeavyAttack4",
+      "context": "Effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5082
+    },
+    {
+      "ability_pathid": 65708,
+      "ability_name": "WarriorHeavyAttack4",
+      "context": "Effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6226
+    },
+    {
+      "ability_pathid": 65708,
+      "ability_name": "WarriorHeavyAttack4",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66326
+    },
+    {
+      "ability_pathid": 65709,
+      "ability_name": "WarriorRageShield",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66375
+    },
+    {
+      "ability_pathid": 65710,
+      "ability_name": "WarriorRageShout",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66409
+    },
+    {
+      "ability_pathid": 65711,
+      "ability_name": "WarriorSpecial3",
+      "context": "Effects[0].on_hit_effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66400
+    },
+    {
+      "ability_pathid": 65711,
+      "ability_name": "WarriorSpecial3",
+      "context": "Effects[0].on_hit_effects[2].impact_sfx",
+      "fileID": 0,
+      "pathID": 5049
+    },
+    {
+      "ability_pathid": 65711,
+      "ability_name": "WarriorSpecial3",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12428
+    },
+    {
+      "ability_pathid": 65712,
+      "ability_name": "WarriorSpecial4",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66389
+    },
+    {
+      "ability_pathid": 65712,
+      "ability_name": "WarriorSpecial4",
+      "context": "Effects[1].impact_sfx",
+      "fileID": 0,
+      "pathID": 5109
+    },
+    {
+      "ability_pathid": 65713,
+      "ability_name": "WarriorSpecial5",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66406
+    },
+    {
+      "ability_pathid": 65714,
+      "ability_name": "WarriorSpecial6",
+      "context": "Effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66408
+    },
+    {
+      "ability_pathid": 66240,
+      "ability_name": "BeachTurtleSlaveSpit",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66330
+    },
+    {
+      "ability_pathid": 66241,
+      "ability_name": "SlaveAirWarlordBuff",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66377
+    },
+    {
+      "ability_pathid": 66242,
+      "ability_name": "SlaveBigTreantHeal",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5167
+    },
+    {
+      "ability_pathid": 66242,
+      "ability_name": "SlaveBigTreantHeal",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6230
+    },
+    {
+      "ability_pathid": 66243,
+      "ability_name": "SlaveCinderLordWrath",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66378
+    },
+    {
+      "ability_pathid": 66244,
+      "ability_name": "SlaveCrimsonValeSpikes",
+      "context": "Effects[0].aoe_prefab",
+      "fileID": 0,
+      "pathID": 17406
+    },
+    {
+      "ability_pathid": 66244,
+      "ability_name": "SlaveCrimsonValeSpikes",
+      "context": "Effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5210
+    },
+    {
+      "ability_pathid": 66244,
+      "ability_name": "SlaveCrimsonValeSpikes",
+      "context": "Effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6240
+    },
+    {
+      "ability_pathid": 66244,
+      "ability_name": "SlaveCrimsonValeSpikes",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66400
+    },
+    {
+      "ability_pathid": 66245,
+      "ability_name": "SlaveEmberfangBreath",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5124
+    },
+    {
+      "ability_pathid": 66245,
+      "ability_name": "SlaveEmberfangBreath",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 11986
+    },
+    {
+      "ability_pathid": 66245,
+      "ability_name": "SlaveEmberfangBreath",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66328
+    },
+    {
+      "ability_pathid": 66245,
+      "ability_name": "SlaveEmberfangBreath",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12450
+    },
+    {
+      "ability_pathid": 66246,
+      "ability_name": "SlaveFrostDragonIceShard",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5062
+    },
+    {
+      "ability_pathid": 66246,
+      "ability_name": "SlaveFrostDragonIceShard",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 25454
+    },
+    {
+      "ability_pathid": 66246,
+      "ability_name": "SlaveFrostDragonIceShard",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66366
+    },
+    {
+      "ability_pathid": 66246,
+      "ability_name": "SlaveFrostDragonIceShard",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12429
+    },
+    {
+      "ability_pathid": 66247,
+      "ability_name": "SlaveGoblinGiantSmash",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 17407
+    },
+    {
+      "ability_pathid": 66247,
+      "ability_name": "SlaveGoblinGiantSmash",
+      "context": "Effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66374
+    },
+    {
+      "ability_pathid": 66248,
+      "ability_name": "SlaveHarpyWind",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 26432
+    },
+    {
+      "ability_pathid": 66248,
+      "ability_name": "SlaveHarpyWind",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66379
+    },
+    {
+      "ability_pathid": 66249,
+      "ability_name": "SlaveIceHoundCapacitorShell",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66380
+    },
+    {
+      "ability_pathid": 66250,
+      "ability_name": "SlaveLeviathanAbyssalShield",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66381
+    },
+    {
+      "ability_pathid": 66251,
+      "ability_name": "SlaveManticoraSting",
+      "context": "Effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5124
+    },
+    {
+      "ability_pathid": 66251,
+      "ability_name": "SlaveManticoraSting",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 17487
+    },
+    {
+      "ability_pathid": 66251,
+      "ability_name": "SlaveManticoraSting",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66382
+    },
+    {
+      "ability_pathid": 66251,
+      "ability_name": "SlaveManticoraSting",
+      "context": "Effects[0].projectile_prefab",
+      "fileID": 0,
+      "pathID": 12456
+    },
+    {
+      "ability_pathid": 66252,
+      "ability_name": "SlavePumpkinHarvestFury",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66383
+    },
+    {
+      "ability_pathid": 66253,
+      "ability_name": "SlaveReaperSoulArc",
+      "context": "Effects[0].on_hit_effects[0].impact_sfx",
+      "fileID": 0,
+      "pathID": 5041
+    },
+    {
+      "ability_pathid": 66253,
+      "ability_name": "SlaveReaperSoulArc",
+      "context": "Effects[0].on_hit_effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 24513
+    },
+    {
+      "ability_pathid": 66253,
+      "ability_name": "SlaveReaperSoulArc",
+      "context": "Effects[0].on_hit_effects[1].status_effect",
+      "fileID": 0,
+      "pathID": 66388
+    },
+    {
+      "ability_pathid": 66254,
+      "ability_name": "SlaveSpiderQueenMana",
+      "context": "Effects[0].impact_vfx_prefab",
+      "fileID": 0,
+      "pathID": 10974
+    },
+    {
+      "ability_pathid": 66255,
+      "ability_name": "SlaveWaterDragonManaSurge",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66384
+    },
+    {
+      "ability_pathid": 66256,
+      "ability_name": "SlaveWerewolfHowl",
+      "context": "Effects[0].status_effect",
+      "fileID": 0,
+      "pathID": 66385
+    }
+  ],
+  "notes": [
+    "unresolved_asset_refs：abilities.json 里保留的资产引用 {fileID, pathID}，本切片只加载 AbilityData，未解析其目标表/资源（VFX/SFX/Prefab/StatusEffect 等）；不属于伤害数值。",
+    "unresolved_managed_refs：Effect 的 __managed_ref_hash__ 在所属 AbilityData._managedRefs.__items__ 中未命中或成环；命中时为展开，不为 0 表示数据缺口。",
+    "unknown_effect_types：__type__ 不在 dump.cs 已核对的 15 种 AbilityEffect 子类内；未知类型仍按通用字段映射展开并保留在 abilities.json，不丢弃。",
+    "malformed_fields：DamageEffect 必填字段缺失/类型不符或 ObscuredFloat 缺少 value；当前 AbilityData.json 应为 0。"
+  ]
+}
