@@ -10,7 +10,7 @@
  * 守三件事（都是可执行断言，不是文案）：
  *  1. 每枚符文「声明的效果」必须一条不少地出现在 runeDelta 的 effects 里，键与数值都要对上；
  *  2. 数值口径只有一个实现：engine/runes.js 的 runeEffects（= applyRunes 的 base+(lv-1)*per）；
- *  3. 每个属性键都要有中文标签（网页 RUNE_STAT_LABEL/RUNE_VS_LABEL、桌面 StatNames），
+ *  3. 每个属性键都要有中文标签（网页 RUNE_STAT_LABEL/RUNE_VS_LABEL），
  *     不许把机器键（stat22、vs.xxx）甩到用户脸上。
  */
 import fs from "node:fs";
@@ -94,16 +94,13 @@ const web = fs.readdirSync(path.join(ROOT, "web", "src"))
   .filter((f) => f.endsWith(".js"))
   .map((f) => read("web/src/" + f))
   .join("\n");
-const desk = read("desktop/DeskrawlLab.App/Views/RunesView.xaml.cs");
 const missingLabel = [];
 const seen = new Set();
 for (const r of RD.RUNES) for (const k of Object.keys(r.stat || {})) seen.add(k);
 for (const k of seen) {
   const bare = k.indexOf("vs.") === 0 ? k.slice(3) : k;
   const inWeb = web.indexOf("'" + k + "'") >= 0 || web.indexOf('"' + k + '"') >= 0 || web.indexOf(bare + ":") >= 0 || web.indexOf(bare + "'") >= 0;
-  const inDesk = desk.indexOf('["' + k + '"]') >= 0 || desk.indexOf('"' + k + '"') >= 0;
   if (!inWeb) missingLabel.push("web/src 缺 " + k);
-  if (!inDesk) missingLabel.push("RunesView.xaml.cs 缺 " + k);
 }
 if (missingLabel.length) fail("属性键没有中文标签，界面会把机器键甩给用户：\n  " + missingLabel.join("\n  "));
 

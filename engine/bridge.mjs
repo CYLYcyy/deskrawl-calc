@@ -584,7 +584,7 @@ const METHODS = {
   },
 
   /* 符文「这一枚到底给了什么」：不写任何公式，靠引擎自己算两遍再相减。
-     桌面端原来在 RunesView 里重算 base+(lv-1)*per，是真源漂移，这里把它收回引擎。 */
+     历史：旧桌面端 RunesView 曾在 UI 里重算 base+(lv-1)*per 造成漂移，已删除；现在网页端与桌面端页面共用这份实现。 */
   runeDelta(p) {
     const o = p || {};
     const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
@@ -657,7 +657,7 @@ const METHODS = {
     const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
     const tiers = ((D.CLASSES[classKey] || {}).talents || []).map(t => ({
       level: t.at, nodes: (t.items || []).map(n => ({
-        /* so = TalentData._name：内存导入的 talentList 用它作 key，TalentView 靠这个字段把 SO 名翻成节点 id */
+        /* so = TalentData._name：内存导入的 talentList 用它作 key，页面导入与自检靠这个字段把 SO 名翻成节点 id */
         id: n.id, so: n.so || null, name: n.name, max: n.max, text: n.text, mods: n.mods || {}
       }))
     }));
@@ -1003,7 +1003,7 @@ const METHODS = {
       if (!name) return;
       const r = runeById[name];
       /* 名字归一：读活内存来的可能是符文 id，也可能只是物品名（_itemNames 的字符串）。
-         RunesView 只按 RUNES 的 id 认槽位；runeById 已按 id 和 name 双查，能对上就落 canonical id，
+         页面只按 RUNES 的 id 认槽位；runeById 已按 id 和 name 双查，能对上就落 canonical id，
          对不上保留原串不猜（真源认不出就让它显空，不伪造）。 */
       runeDisplay.push({ id: (r && r.id) || name, level: lvl });
       if (!r) return;

@@ -8,7 +8,7 @@
  * 这条门禁同时钉三层：
  *   ① engine.js  triggerChains 的联立期望（不摊覆盖率进单跳，周期口径才并入平均增益）
  *   ② bridge.mjs  calc 透传 triggerRates 并原样带出 triggerChains 与 warnings
- *   ③ 桌面端 CalcExtraKeys 含 triggerRates、CalcResultDto 含 TriggerChains、单跳页显示 warnings
+ *   ③ 桌面端 CalcExtraKeys 含 triggerRates、CalcResultDto 含 TriggerChains（同源 WebView2 页面，warnings 由 bridge 带出）
  */
 import fs from 'node:fs';
 import vm from 'node:vm';
@@ -62,12 +62,10 @@ if (Math.abs(withRates.triggerChains.buff.uptime - eng.buff.uptime) > 1e-9) fail
 const withoutRates = ask(base);
 if (!withoutRates.triggerChains || withoutRates.triggerChains.warnings.length < 3) fail('bridge 缺省输入时未带出联动 warnings（静默按 0 是假绿）');
 
-/* ③ 桌面端接线 */
+/* ③ 桌面端接线（--save-test / --mem-test 自检链经 LabSession 调桥） */
 const session = read('desktop/DeskrawlLab.App/Services/LabSession.cs');
 if (!/CalcExtraKeys[^\n]*"triggerRates"/.test(session)) fail('桌面端 CalcExtraKeys 白名单缺 triggerRates');
 const dto = read('desktop/DeskrawlLab.App/Models/Dto.cs');
 if (!/class TriggerChainDto/.test(dto) || !/TriggerChainDto\? TriggerChains/.test(dto)) fail('桌面端 CalcResultDto 缺 TriggerChains');
-const view = read('desktop/DeskrawlLab.App/Views/SingleShotView.xaml.cs');
-if (!/chainWarnings/.test(view)) fail('桌面端单跳页未显示联动链 warnings');
 
-console.log('OK: 三件联动装备全链路一致（引擎 triggerChains ↔ bridge triggerRates ↔ 桌面端白名单/展示）');
+console.log('OK: 三件联动装备全链路一致（引擎 triggerChains ↔ bridge triggerRates ↔ 桌面端白名单/字段）');

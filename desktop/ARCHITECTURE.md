@@ -29,11 +29,10 @@
 
 **架构迁移（2026-12-29）**：旧版是「左侧导航 + 右侧内容宿主」的原生 WPF 六页（单跳计算 /
 全技能单发 / 装备 / 符文 / 天赋 / 关于，各自调 bridge 的 `calc` / `allSkills`），
-与网页端是两套实现，能力长期落后。现在：`MainWindow` = WebView2 填满 + 过渡 Shell；
-旧 `Views/*` 不再被 `MainWindow` 装载。旧件未删的原因：`Services/LabSession.cs`、`BuildStore.cs`、
-`Models/*` 仍被 `App.xaml.cs` 的 `--save-test` / `--mem-test` 自检使用；`Views/RunesView.xaml.cs`、
-`Views/SingleShotView.xaml.cs` 的文案表仍被 `tools/check-runes.mjs`、`tools/check-trigger-chains.mjs`
-读取。要清理这些旧件，须同时迁移上述引用。
+与网页端是两套实现，能力长期落后。现在：`MainWindow` = WebView2 填满 + 过渡 Shell。
+旧 WPF `Views/*` 与只为它们存在的 `Res.cs`、旧对话框样式已删除（相关门禁改守同源壳与自检链）；
+`Services/LabSession.cs`、`BuildStore.cs`、`Models/*` 仍被 `App.xaml.cs` 的 `--save-test` / `--mem-test`
+自检链使用，保留随工程编译。要清理它们，须同时迁移 `App.xaml.cs` 的自检。
 
 ## 二、目录与随包
 
@@ -53,11 +52,10 @@ desktop/
    │  ├─ CoreClient.cs           # node 子进程 + JSON-RPC 客户端（引擎唯一 IO 层）
    │  ├─ MemoryReader.cs         # 只读内存：进程定位/指纹校验/双读一致/壳·词条·属性池解析 + Probe
    │  ├─ SaveReader.cs           # 存档定位、解密解压、解析
-   │  ├─ LabSession.cs           # 旧页/自检用的会话状态（App.xaml.cs --save-test/--mem-test）
-   │  └─ BuildStore.cs           # 旧页/自检用的构筑存取
-   ├─ Models/                    # 旧页/自检用的 DTO
-   ├─ Views/                     # 旧 WPF 页（不再装载；两处文案表仍被 tools 检查）
-   ├─ Res.cs / DarkTitleBar.cs   # 资源助手 / 深色标题栏
+   │  ├─ LabSession.cs           # 自检用会话状态（App.xaml.cs --save-test/--mem-test）
+   │  └─ BuildStore.cs           # 自检用构筑存取
+   ├─ Models/                    # 自检用 DTO
+   ├─ DarkTitleBar.cs            # 深色标题栏
 web/
 ├─ src/native-bridge.js         # 页面侧原生桥（仅 WebView2 环境生效；web/index.html 末尾引入）
 └─ index.html / src/* / styles.css  # 与网页端同一份前端
@@ -236,8 +234,8 @@ node 顺序：`<core 目录>\node.exe` → `<exe 目录>\core\node.exe` → PATH
 - **存档读取**：`--fixture=save` 用真实解密存档 `.workbuddy\save.json` 走通「文件对话框路径以外的全链路」
   （`SaveReader.LoadDecrypted → cfgFromSave → stateFromCfg → 重算`，DPS 134.6 万 → 7.3 万）；
   系统文件对话框本身是 WPF 标准 `OpenFileDialog`，自动化不点它。
-- **旧件**：`Views/*`、`LabSession.cs`、`BuildStore.cs`、`Models/*` 仍随工程编译（原因见 §一）；
-  旧 dialog 样式与 `App.xaml` 中为其保留的 key 未清理（`check-desktop-assets` 仍要求 xaml 引用的 key 可解析）。
+- **旧件**：`Views/*` 与 `Res.cs` 已删除；`LabSession.cs`、`BuildStore.cs`、`Models/*` 仅被 `App.xaml.cs`
+  自检链使用，仍随工程编译（原因见 §一）。`App.xaml` 已裁剪到壳与启动过渡层实际用到的资源。
 - **发布**：`publish.cmd` 已通过隔离目录发布验证单文件产物含 `web\deskrawl-lab.html`（`ExcludeFromSingleFile`），
   并从发布目录启动拷出的 `.audit\wv\publish\DeskrawlLab.exe` 实跑通过（`--route=diagnose/overview`，DPS
   39867142.42、无控制台错误、原生桥注入）。本机受控会话里 `%TEMP%` 不可写，需设

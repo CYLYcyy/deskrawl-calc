@@ -17,7 +17,7 @@
 - **乘区归属**：取舍台未做逐乘区拆分表（需引擎暴露中间量），现以差异 chips + 逐技能构成差 + 门控归因呈现。
 - **场景字段**：`distGate` 为新增场景字段，旧导出无该字段默认 true；`enemySize` / `playerSize` 是假设（真源未读出）默认 0.5。
 - **桌面端环境**：未装 WebView2 Runtime 的机器未实测；首次 `dotnet restore` 需 NuGet；`OpenFileDialog` 未自动点选（其后链路由 `--fixture=save` 覆盖）。
-- **旧 WPF `Views/*`**：已不被主窗口展示但仍保留编译（`RunesView` / `SingleShotView` 被 `check-runes` / `check-trigger-chains` 引用）；其余页面待在有 .NET 8 SDK 的机器上编译验证后删除（本轮环境无 dotnet）。
+- **旧 WPF 已清完**：`Views/*`（22 文件）与 `Res.cs` 已删除，`check-runes` / `check-trigger-chains` / `build-skill` 对旧视图的引用已撤销，M01/S26 口径改为同源壳；`App.xaml` 裁到壳与过渡层资源；`LabSession.cs` / `BuildStore.cs` / `Models/*` 保留供 `App.xaml.cs` 自检链使用。本机 SDK 在用户级 `%LOCALAPPDATA%\dotnet\`（8.0.428），桌面端编译与 `--shot` 已跑通。
 - **机制未决/边界**：`U18` 唤雷者 4 件套溅射未建模（影响 4/5 件配置；现有读数归档都是 6 件）；SizeRadius（Re/Rp）未测；视频 2 距离 d 窗口 `d∈(1.1(4.5+Re), 1.1(8+Re)]` m；视频 2 静电来源；视频 2 82–130M 段合计来源；灼烧跳字残差 r 0.83–1.21。
 - **故事 7 原生药丸界面配图待补**（当前靠 `tools/visual/gate.mjs` 的 WPF 路由截图与对比卡）。
 

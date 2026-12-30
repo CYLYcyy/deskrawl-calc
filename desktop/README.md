@@ -110,8 +110,7 @@ node tools\flow.mjs visual                               :: web + wpf 全量，�
 | `DeskrawlLab.App/Services/MemoryReader.cs` | 只读游戏内存（指纹校验、双读一致、属性池解析） |
 | `DeskrawlLab.App/Services/SaveReader.cs` | 存档定位、解密解压、解析 |
 | `DeskrawlLab.App/Services/CoreClient.cs` | 引擎桥客户端：起 node 子进程，一行一条 JSON 收发（原生导入映射与自检） |
-| `DeskrawlLab.App/Services/LabSession.cs`、`BuildStore.cs`、`Models/` | 旧页 / `App.xaml.cs` 自检用（`--save-test` / `--mem-test`） |
-| `DeskrawlLab.App/Views/` | 旧 WPF 六页（不再被 MainWindow 装载；两处文案表仍被 tools 检查引用） |
+| `DeskrawlLab.App/Services/LabSession.cs`、`BuildStore.cs`、`Models/` | `App.xaml.cs` 自检链用（`--save-test` / `--mem-test`），仍随工程编译 |
 | `web/src/native-bridge.js` | 页面侧原生桥：只在 WebView2 里挂 `window.DeskrawlNative`，普通浏览器下无影响 |
 | `DeskrawlLab.App/bin/`、`obj/` | 构建产物，已被 gitignore |
 

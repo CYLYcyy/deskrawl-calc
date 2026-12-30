@@ -262,7 +262,7 @@ public sealed class LabSession
             equips = eq.GetArrayLength();
 
         // 活内存导入：符文属性已经聚合进 7 个池，再传 runes 会被引擎重复叠加 →
-        // 计算态 Extras["runes"] 必须为空，展示态单独放 importRunes（RunesView 优先读它）。
+        // 计算态 Extras["runes"] 必须为空，展示态单独放 importRunes（导入结果展示与自检优先读它）。
         var isLiveMode = el.TryGetProperty("liveState", out var liveStateEl) && liveStateEl.ValueKind == System.Text.Json.JsonValueKind.Object;
         if (isLiveMode && el.TryGetProperty("skillLevelsBase", out var baseSl) && baseSl.ValueKind == System.Text.Json.JsonValueKind.Object)
         {

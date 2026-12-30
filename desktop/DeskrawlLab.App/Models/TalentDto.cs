@@ -31,7 +31,7 @@ public sealed class TalentNodeDto
     public string Id { get; set; } = "";
     /// <summary>
     /// SO 天赋名（TalentData._name，如 HunterTalent18）。内存导入写进会话的配点以它为 key；
-    /// 本页/引擎用短 Id，TalentView 靠这个字段把 SO 名翻成节点 Id。
+    /// 页面/引擎用短 Id；导入与自检链靠这个字段把 SO 名翻成节点 Id。
     /// </summary>
     public string So { get; set; } = "";
     public string Name { get; set; } = "";

@@ -16,8 +16,6 @@
  *   reconcile.mjs 还会读 项目手册/01 两份 md 做登记校验、写 VERIFICATION.md：
  *     实测发现这两份 md 缺失时 LEDGERS=[] 导致所有 unaligned 条目被判 noLedger → 非零退出。
  *     故一并打包这两份 md（放在与仓库相同的 项目手册/01-游戏机制/ 相对位置）。
- *   实测还发现 claims.json 的 M01 条目 site 指向 desktop/…/RunesView.xaml.cs 的 StatLine 符号，
- *     缺该文件会让 reconcile 判 badSite 非零退出；一并打包这一个 C# 文件（仅为满足落点审计）。
  *   reconcile 写 VERIFICATION.md 到包根，是 self-contained 包内的本地产物，无跨仓副作用。
  *   不带：check-docs.mjs（强依赖 项目手册/01 全文）、build-standalone.mjs（依赖 web/）、
  *         visual/gate.mjs（依赖 Chrome/设计图/dist）、build-kb.mjs（生成器，knowledge/ 已随包发布）。
@@ -54,8 +52,6 @@ const FILES = [
   // reconcile.mjs 的登记校验依赖这两份 01 手册；缺失会 noLedger 非零退出
   ['项目手册/01-游戏机制/01-游戏机制.md', '项目手册/01-游戏机制/01-游戏机制.md'],
   ['项目手册/01-游戏机制/01-游戏机制-AI执行版.md', '项目手册/01-游戏机制/01-游戏机制-AI执行版.md'],
-  // reconcile 的 M01 落点审计指向该 C# 文件的 StatLine 符号，缺它判 badSite 非零退出
-  ['desktop/DeskrawlLab.App/Views/RunesView.xaml.cs', 'desktop/DeskrawlLab.App/Views/RunesView.xaml.cs'],
 ];
 
 const manifest = []; // 包内相对路径清单

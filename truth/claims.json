@@ -600,15 +600,15 @@
       "id": "M01",
       "area": "桌面端",
       "claim": "执行层的数字必须来自引擎，UI 不许有公式",
-      "ours": "单跳/全技能/装备/天赋/符文都走 bridge → engine；符文页原来在 UI 里重算 base+per 与技能等级，已改为读 bridge 的 runeDelta（引擎算两遍相减），公式已从 C# 删除",
+      "ours": "桌面端 = WPF 壳 + WebView2 承载与 web 同一份单文件页面；页面只经 engine/bridge 拿数，原生侧（MemoryReader / SaveReader / CoreClient）只做只读采集与转发，不实现公式；自检链（--save-test / --mem-test）经 LabSession 调 bridge",
       "truth": "项目手册 02 桌面端工程约束",
       "grade": "推断",
       "status": "aligned",
-      "note": "闭环证据：desktop/DeskrawlLab.App/Views/RunesView.xaml.cs 的 StatLine 只做排版，数值来自 RuneDeltaDto；`TalentView` 的边际收益同样是「改一点再算一次」的差值，不是公式。",
-      "site": "desktop/DeskrawlLab.App/Views/RunesView.xaml.cs StatLine（已改为读引擎）",
+      "note": "闭环证据：MainWindow.xaml.cs 只创建 WebView2 与环境、经 host bridge 暴露原生能力；web/src/native-bridge.js 用 stateFromCfg 把内存/存档导入写回页面状态，随后走与网页端同一引擎重算。旧 WPF 六页与 Res.cs 已删除。",
+      "site": "desktop/DeskrawlLab.App/MainWindow.xaml.cs CoreWebView2Environment + web/src/native-bridge.js stateFromCfg",
       "l1": "structural",
-      "l1Note": "架构断言：桌面端只经 bridge 调引擎，由 CI 的 WPF 接线静态校验守，本身不产生数字",
-      "coveredBy": "verify:parity（tools/check-parity.mjs：三端拷贝与源逐字节一致，UI 侧不许出现公式实现）"
+      "l1Note": "架构断言：桌面端页面与网页端是同一份 dist 单文件，数值只由 engine 得出；由 verify:parity（tools/check-parity.mjs）与 verify:desktop-assets（tools/check-desktop-assets.mjs：WebView2 壳 + 同源单文件 + native-bridge 接线）守，本身不产生数字",
+      "coveredBy": "verify:parity（tools/check-parity.mjs：三端拷贝与源逐字节一致，UI 侧不许出现公式实现）+ verify:desktop-assets（tools/check-desktop-assets.mjs：WebView2 壳 + 同源单文件 + native-bridge 接线）"
     },
     {
       "id": "M02",
@@ -1516,8 +1516,8 @@
     {
       "id": "S26",
       "area": "传奇联动",
-      "claim": "战饮腰带/炼血者之履/收割者护肩三件联立触发链已贯通引擎↔桥↔桌面端，缺省按 0 计并留 warnings，不暗摊覆盖率",
-      "ours": "engine.js triggerChains 从数据层 fx 读概率/冷却/增益，按显式触发速率推导自动喝药与战饮 uptime；单跳(_instant)不吃平均增益，周期口径才并入 s.all；bridge.mjs buildCfg 透传 triggerRates 并从 calc 带出 triggerChains+warnings；桌面端 CalcExtraKeys 白名单含 triggerRates、CalcResultDto 含 TriggerChains、单跳页显示 warnings",
+      "claim": "战饮腰带/炼血者之履/收割者护肩三件联立触发链已落引擎（triggerChains）并经 bridge 透传 triggerRates、带出 warnings，缺省按 0 计，不暗摊覆盖率",
+      "ours": "engine.js triggerChains 从数据层 fx 读概率/冷却/增益，按显式触发速率推导自动喝药与战饮 uptime；单跳(_instant)不吃平均增益，周期口径才并入 s.all；bridge.mjs buildCfg 透传 triggerRates 并从 calc 带出 triggerChains+warnings；桌面端 CalcExtraKeys 白名单含 triggerRates、CalcResultDto 含 TriggerChains（--save-test / --mem-test 自检链）；同源网页/桌面页面暂不展示 warnings",
       "truth": "ItemData LegendaryBelt3(5284)→5194 TriggerEffectsOnPotionUse、LegendaryBoots4(5301)→5199 PotionDrops(Chance=0.1,Cooldown=1)、LegendaryShoulder3(65775)→5174 TriggerKillEffectsOnHit(Chance=0.1,Cooldown=0.2)；StatusEffectData LegendaryBelt3(5842) Stat65 +35% Type0 6秒",
       "grade": "逆向SO",
       "status": "aligned",
