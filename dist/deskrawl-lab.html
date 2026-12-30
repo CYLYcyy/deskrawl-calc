@@ -4363,10 +4363,9 @@ window.Engine = (function () {
       const isElite = !!(cfg.enemy && cfg.enemy.elite);
       add('all', (isElite ? fx.enemyDmg.elite : fx.enemyDmg.normal) * up);
     }
-    // 棱彩之心（pathid 65648）：把「同组里最高的那项元素伤害加成」乘 (1+bonus)，不是加 buff×100 个点。
-    // 面板实证 157.3% → 196.6% 即 ×1.25；机制侧 Player.boh 只对同组最大值施加（poh 0x334，cdz 0x788C00 +0.25）。
-    // 这里只记乘子，具体乘给哪一项由 eleMultOf 按「当前 agg 的最大元素」判定。
-    if (fx.eleMult) s.eleMultPct = (s.eleMultPct || 0) + fx.eleMult * up * 100;
+    /* 棱彩之心（pathid 65648）：最高元素伤 ×1.25 已体现在面板 / 读数池里（bridge.mjs gearFromRawModel 按
+       Player.boh 把 ×1.25 乘进 eleBonus，例如 157.3% → 196.625%）。2026-12-30 用户核定：计算时直接吃面板值，
+       引擎不再二次相乘 → 这里不再写 s.eleMultPct（旧实现会让 eleMultOf 再乘一次，属双算）。 */
     if (fx.type) for (const k in fx.type) add(k, fx.type[k] * up);
     if (fx.vs) for (const k in fx.vs) s.vs[k] += fx.vs[k] * up;
     if (fx.dot) add('dot', fx.dot * up);
@@ -4701,8 +4700,12 @@ window.Engine = (function () {
   /* 单元素部分的乘区集合 */
   function zoneSet(agg, ab, ctx, ele, pct, critHit, seqMult) {
     const s = stateOf(ctx);
-    const cc = critChance(agg, ab, ele, ctx);
-    const cd = critDamage(agg, ab, ele, ctx);
+    // 触发类伤害（爆燃）带 critRef=来源技能：暴击按来源技能的上下文结算
+    // （实测 2026-12-30：爆燃暴击吃 cdLightning 96 + cdAbility[s_storm] 150 + 光环 buffCd，与主命中同源）。
+    const cAb = ab.critRef || ab;
+    const cEle = ab.critRef ? (ab.critRef.ele || ele) : ele;
+    const cc = critChance(agg, cAb, cEle, ctx);
+    const cd = critDamage(agg, cAb, cEle, ctx);
     const bcrit = brittleCritMult(ctx);
     // 单跳且用户确认了这一发是否暴击 → 按 0/1 结算（脆裂只放大暴击那一下）。
     // 未确认暴击或周期口径 → 用暴击期望，两者绝不混用。
@@ -4732,7 +4735,7 @@ window.Engine = (function () {
         { id: 'base', name: '基础武器伤害', mult: agg.weaponDamageMult || 1, value: wdOf(agg), note: '武器伤害 + 平伤' + (agg._reckoning ? ' ×清算' + Math.pow(1 + agg._reckoning.per, agg._reckoning.stacks).toFixed(2) : '') },
         { id: 'ability', name: '技能倍率', mult: pct / 100, value: pct / 100, note: (ab.name || '') + ' ' + pct + '%' },
         { id: 'attr', name: '主属性', mult: attr, value: attr, note: '1 + 主属性/100' },
-        { id: 'element', name: '元素 + 全伤', mult: eleM, value: eleM, note: agg.eleMultPct ? '最高元素加成 ×(1+' + agg.eleMultPct + '%)（仅当本技能元素即组内最大）后再 1 + 元素伤% + 全伤%' : '加算：1 + 元素伤% + 全伤%' },
+        { id: 'element', name: '元素 + 全伤', mult: eleM, value: eleM, note: '加算：1 + 元素伤% + 全伤%（棱彩之心 ×1.25 已含在面板元素伤里）' },
         { id: 'crit', name: critName, mult: crit, value: crit, note: s.mode === 'instant' && ch != null
           ? (ch === 1 ? '命中瞬间暴击：1 + 暴伤×(1−暴伤减免)' : '命中瞬间未暴击：不乘暴击区')
           : '1 + 暴率×暴伤×(1−暴伤减免)｜' + cc.toFixed(1) + '% / ' + cd.toFixed(0) + '%'
@@ -4872,19 +4875,11 @@ window.Engine = (function () {
   /* 元素 × 全伤：默认加算；数据层可切到独立乘区。
      唯一例外是「最高元素加成」类乘子（棱彩之心）：真源 boh 把 ×(1+bonus) 只施加到同组最高的那项，
      所以先把该元素的池值乘掉，再与全伤按同一规则结算。 */
-  const ELE_KEYS = Object.keys(D.ELEMENTS || { physical: 1, fire: 1, cold: 1, lightning: 1, poison: 1, arcane: 1 });
-  /* 「组内最大」只扫六种元素伤里的非物理五种——2026-12-13 实机三组对照（U16）：
-     棱彩之心在手、物理 25% 是唯一伤害类型时面板物理仍是 25%（若计入应为 31.25%），
-     攻击力 3113 而非计入后的 3184。所以物理永远不被 poh 乘。 */
-  const ELE_MULT_KEYS = ELE_KEYS.filter((k) => k !== 'physical');
+  /* 2026-12-30：棱彩之心 ×1.25 已在面板 / 读数池（见 applyLegendary 的说明）。引擎只吃面板值：
+     agg[ele] 就是面板上的元素伤，不再有「组内最高元素再 ×1.25」的乘子。
+     组内边界（物理不参与）由面板值本身体现（面板证据 2026-12-13：物理 25% 不变成 31.25%）。 */
   function eleMultOf(agg, ele) {
-    let ev = agg[ele] || 0;
-    const bonus = agg.eleMultPct || 0;
-    if (bonus) {
-      let best = null, bestV = -Infinity;
-      for (const k of ELE_MULT_KEYS) { const v = agg[k] || 0; if (v > bestV) { bestV = v; best = k; } }
-      if (best === ele && ele !== 'physical') ev = ev * (1 + bonus / 100);
-    }
+    const ev = agg[ele] || 0;
     return MED.zones.allDamage === 'separate'
       ? (1 + ev / 100) * (1 + agg.all / 100)
       : 1 + (ev + agg.all) / 100;
@@ -5920,14 +5915,21 @@ window.Engine = (function () {
        类名/内部名 "Burning Enemy Kill Explode" 是历史命名)，RequiredVictimStatus 66328 Burn，
        Chance 0.35，Radius 2.5，TriggeredEffects 一个 DamageEffect：
        AttackScaling 9.0 + 0.1/级、DamageType 1 火、CanCrit true、IsDirect true。
-       触发伤害是独立实例：不吃技能专属/类型/条件乘子，暴击按期望（几率本身不折算）。 */
+       触发伤害是独立实例：不吃技能专属/条件乘子，暴击按期望（几率本身不折算）。
+       2026-12-30 读数额外实测：爆燃吃「强击」类型伤（×2.52），且暴击与主命中同源
+       （吃 cdLightning 96 + cdAbility[源技能] 150 + 光环暴伤）→ 用源技能 type 与 critRef。 */
     detonate: {
       kind: 'talent', flag: 'detonate',
       name: '爆燃 · 烈焰爆炸',
       needs: 'status', status: 'burning', chance: 0.35,
       why: '技能命中处于灼烧状态的敌人时 35% 引发烈焰爆炸：半径 2.5 内 900% 武器伤害（火，可暴击）',
       dur: 0, ticks: 1, ele: 'fire',
-      total: (hz, prep) => hitZones(prep.agg, { id: 't_detonate', name: '爆燃', ele: 'fire', pct: 900, tags: [] }, prep.ctx).perHit
+      total: (hz, prep) => {
+        const src = prep.ab || null;
+        const a = { id: 't_detonate', name: '爆燃', ele: 'fire', pct: 900, tags: [] };
+        if (src) { a.type = src.type; a.critRef = src; }
+        return hitZones(prep.agg, a, prep.ctx).perHit;
+      }
     }
   };
 
@@ -6018,7 +6020,7 @@ window.Engine = (function () {
         active: fired,
         reason: fired ? '' : (condReason || '你还没确认这一次触发了'),
         dur: t.dur, ticks: t.ticks, ele: t.ele,
-        total: fired ? t.total(hz, prep) : 0
+      total: fired ? t.total(hz, Object.assign({}, prep, { ab: ab })) : 0
       });
     }
     // 结构型天赋（多打一次/按状态引爆/受击反击）与装备触发同一条通道，界面不需要区分来源
@@ -20148,10 +20150,9 @@ window.Engine = (function () {
       const isElite = !!(cfg.enemy && cfg.enemy.elite);
       add('all', (isElite ? fx.enemyDmg.elite : fx.enemyDmg.normal) * up);
     }
-    // 棱彩之心（pathid 65648）：把「同组里最高的那项元素伤害加成」乘 (1+bonus)，不是加 buff×100 个点。
-    // 面板实证 157.3% → 196.6% 即 ×1.25；机制侧 Player.boh 只对同组最大值施加（poh 0x334，cdz 0x788C00 +0.25）。
-    // 这里只记乘子，具体乘给哪一项由 eleMultOf 按「当前 agg 的最大元素」判定。
-    if (fx.eleMult) s.eleMultPct = (s.eleMultPct || 0) + fx.eleMult * up * 100;
+    /* 棱彩之心（pathid 65648）：最高元素伤 ×1.25 已体现在面板 / 读数池里（bridge.mjs gearFromRawModel 按
+       Player.boh 把 ×1.25 乘进 eleBonus，例如 157.3% → 196.625%）。2026-12-30 用户核定：计算时直接吃面板值，
+       引擎不再二次相乘 → 这里不再写 s.eleMultPct（旧实现会让 eleMultOf 再乘一次，属双算）。 */
     if (fx.type) for (const k in fx.type) add(k, fx.type[k] * up);
     if (fx.vs) for (const k in fx.vs) s.vs[k] += fx.vs[k] * up;
     if (fx.dot) add('dot', fx.dot * up);
@@ -20486,8 +20487,12 @@ window.Engine = (function () {
   /* 单元素部分的乘区集合 */
   function zoneSet(agg, ab, ctx, ele, pct, critHit, seqMult) {
     const s = stateOf(ctx);
-    const cc = critChance(agg, ab, ele, ctx);
-    const cd = critDamage(agg, ab, ele, ctx);
+    // 触发类伤害（爆燃）带 critRef=来源技能：暴击按来源技能的上下文结算
+    // （实测 2026-12-30：爆燃暴击吃 cdLightning 96 + cdAbility[s_storm] 150 + 光环 buffCd，与主命中同源）。
+    const cAb = ab.critRef || ab;
+    const cEle = ab.critRef ? (ab.critRef.ele || ele) : ele;
+    const cc = critChance(agg, cAb, cEle, ctx);
+    const cd = critDamage(agg, cAb, cEle, ctx);
     const bcrit = brittleCritMult(ctx);
     // 单跳且用户确认了这一发是否暴击 → 按 0/1 结算（脆裂只放大暴击那一下）。
     // 未确认暴击或周期口径 → 用暴击期望，两者绝不混用。
@@ -20517,7 +20522,7 @@ window.Engine = (function () {
         { id: 'base', name: '基础武器伤害', mult: agg.weaponDamageMult || 1, value: wdOf(agg), note: '武器伤害 + 平伤' + (agg._reckoning ? ' ×清算' + Math.pow(1 + agg._reckoning.per, agg._reckoning.stacks).toFixed(2) : '') },
         { id: 'ability', name: '技能倍率', mult: pct / 100, value: pct / 100, note: (ab.name || '') + ' ' + pct + '%' },
         { id: 'attr', name: '主属性', mult: attr, value: attr, note: '1 + 主属性/100' },
-        { id: 'element', name: '元素 + 全伤', mult: eleM, value: eleM, note: agg.eleMultPct ? '最高元素加成 ×(1+' + agg.eleMultPct + '%)（仅当本技能元素即组内最大）后再 1 + 元素伤% + 全伤%' : '加算：1 + 元素伤% + 全伤%' },
+        { id: 'element', name: '元素 + 全伤', mult: eleM, value: eleM, note: '加算：1 + 元素伤% + 全伤%（棱彩之心 ×1.25 已含在面板元素伤里）' },
         { id: 'crit', name: critName, mult: crit, value: crit, note: s.mode === 'instant' && ch != null
           ? (ch === 1 ? '命中瞬间暴击：1 + 暴伤×(1−暴伤减免)' : '命中瞬间未暴击：不乘暴击区')
           : '1 + 暴率×暴伤×(1−暴伤减免)｜' + cc.toFixed(1) + '% / ' + cd.toFixed(0) + '%'
@@ -20657,19 +20662,11 @@ window.Engine = (function () {
   /* 元素 × 全伤：默认加算；数据层可切到独立乘区。
      唯一例外是「最高元素加成」类乘子（棱彩之心）：真源 boh 把 ×(1+bonus) 只施加到同组最高的那项，
      所以先把该元素的池值乘掉，再与全伤按同一规则结算。 */
-  const ELE_KEYS = Object.keys(D.ELEMENTS || { physical: 1, fire: 1, cold: 1, lightning: 1, poison: 1, arcane: 1 });
-  /* 「组内最大」只扫六种元素伤里的非物理五种——2026-12-13 实机三组对照（U16）：
-     棱彩之心在手、物理 25% 是唯一伤害类型时面板物理仍是 25%（若计入应为 31.25%），
-     攻击力 3113 而非计入后的 3184。所以物理永远不被 poh 乘。 */
-  const ELE_MULT_KEYS = ELE_KEYS.filter((k) => k !== 'physical');
+  /* 2026-12-30：棱彩之心 ×1.25 已在面板 / 读数池（见 applyLegendary 的说明）。引擎只吃面板值：
+     agg[ele] 就是面板上的元素伤，不再有「组内最高元素再 ×1.25」的乘子。
+     组内边界（物理不参与）由面板值本身体现（面板证据 2026-12-13：物理 25% 不变成 31.25%）。 */
   function eleMultOf(agg, ele) {
-    let ev = agg[ele] || 0;
-    const bonus = agg.eleMultPct || 0;
-    if (bonus) {
-      let best = null, bestV = -Infinity;
-      for (const k of ELE_MULT_KEYS) { const v = agg[k] || 0; if (v > bestV) { bestV = v; best = k; } }
-      if (best === ele && ele !== 'physical') ev = ev * (1 + bonus / 100);
-    }
+    const ev = agg[ele] || 0;
     return MED.zones.allDamage === 'separate'
       ? (1 + ev / 100) * (1 + agg.all / 100)
       : 1 + (ev + agg.all) / 100;
@@ -21705,14 +21702,21 @@ window.Engine = (function () {
        类名/内部名 "Burning Enemy Kill Explode" 是历史命名)，RequiredVictimStatus 66328 Burn，
        Chance 0.35，Radius 2.5，TriggeredEffects 一个 DamageEffect：
        AttackScaling 9.0 + 0.1/级、DamageType 1 火、CanCrit true、IsDirect true。
-       触发伤害是独立实例：不吃技能专属/类型/条件乘子，暴击按期望（几率本身不折算）。 */
+       触发伤害是独立实例：不吃技能专属/条件乘子，暴击按期望（几率本身不折算）。
+       2026-12-30 读数额外实测：爆燃吃「强击」类型伤（×2.52），且暴击与主命中同源
+       （吃 cdLightning 96 + cdAbility[源技能] 150 + 光环暴伤）→ 用源技能 type 与 critRef。 */
     detonate: {
       kind: 'talent', flag: 'detonate',
       name: '爆燃 · 烈焰爆炸',
       needs: 'status', status: 'burning', chance: 0.35,
       why: '技能命中处于灼烧状态的敌人时 35% 引发烈焰爆炸：半径 2.5 内 900% 武器伤害（火，可暴击）',
       dur: 0, ticks: 1, ele: 'fire',
-      total: (hz, prep) => hitZones(prep.agg, { id: 't_detonate', name: '爆燃', ele: 'fire', pct: 900, tags: [] }, prep.ctx).perHit
+      total: (hz, prep) => {
+        const src = prep.ab || null;
+        const a = { id: 't_detonate', name: '爆燃', ele: 'fire', pct: 900, tags: [] };
+        if (src) { a.type = src.type; a.critRef = src; }
+        return hitZones(prep.agg, a, prep.ctx).perHit;
+      }
     }
   };
 
@@ -21803,7 +21807,7 @@ window.Engine = (function () {
         active: fired,
         reason: fired ? '' : (condReason || '你还没确认这一次触发了'),
         dur: t.dur, ticks: t.ticks, ele: t.ele,
-        total: fired ? t.total(hz, prep) : 0
+      total: fired ? t.total(hz, Object.assign({}, prep, { ab: ab })) : 0
       });
     }
     // 结构型天赋（多打一次/按状态引爆/受击反击）与装备触发同一条通道，界面不需要区分来源

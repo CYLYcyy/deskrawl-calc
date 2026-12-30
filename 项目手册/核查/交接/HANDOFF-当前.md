@@ -100,6 +100,16 @@
 - 补全（同日）：动态量区 11 个控件 —— `stacks` 静电层数 0–10（空 = 缺省：有 `static` 天赋按 6 层上限参照、否则 0）、`chi` 真气层数 0–30（仅 `vessel` 无尽流之器：平伤 +2.2/层）、`near` 近敌数 0–10（仅 `souldevour` 噬魂肩甲：all +3%/敌）。`App.defaultSingleDyn` 默认 `stacks:null, chi:0, near:0`；`ensureSingle` 归一化（`stacks` 空串/NaN → null）；`onSingleDyn` 空串 → null；`singleDynOpts` 透传 `stacks/chi/near`。
 - 02 同步：AI 执行版故事 6 + 维护台账 r6/r7；人读版补「单发动态量」段并补三计数。
 
+### 0.13 全装读数追平：修棱彩之心二次乘 + 爆燃暴击/类型伤同源（2026-12-30，会话 main）
+
+- 读数复核（新全装归档 `000547012Z`）：单发基准与实测差 ~1.37×（大雷/小球/爆燃同形）→ 两处引擎与真源不一致：
+  1. **棱彩之心 ×1.25 已写进面板/读数池**（`gear.eleBonus.lightning` 259.125 = (167.3+40)×1.25；用户裁定「加成直接塞面板，计算时无需再乘」），引擎旧实现又在 `eleMultOf` 里乘一次（元素区 6.105 应为 5.458）→ 移除 `fx.eleMult → eleMultPct` 施加（`S17` 改为「乘子已在面板，不再另乘」；`S19` site 同步）。
+  2. **爆燃（`t_detonate`）吃源技能 type 伤**（强击 `typeBonus.strong` 2.52）**且暴击与主命中同源**（cdLightning 等）→ `hitZones` 增 `critRef` 参数、`_singleTriggers` 传 `ab` 给 `TRIGGERS.detonate`。读数核对：爆燃白与主命中 Q 相同（1.61 vs 1.627→修后 1.80 vs 1.82），爆燃暴击旧 Q 1.82 独立于主命中 1.63 的偏差消失，修后同 Q。
+- 影响：全装读数 Q 从 1.63–1.67 → 1.82–1.87（仍差 ~1.8×，见 §1）；CONFIG_A 默认周期 DPS / 单发期望等既有引擎输出随之下移（元素区 −11.9%）。
+- 修改文件：`engine/engine.js`（`applyLegendary` 不再施加 `fx.eleMult`；`eleMultOf` 只做加算；`zoneSet` 加 `critRef`；`detonate` 加 `type`；`_singleTriggers` 传 `ab`）、`tools/invariants.mjs` 第 26 组重写、`truth/claims.json` S17/S19、01 人读版 §2.3.4 + AI 执行版 C65 + 两版台账 r52。
+- 验证：`flow build` 8/8、`flow verify` 25/25（invariants 176/176）。
+- 待办：「只有武器」归档用户已删（回收站无：`$I0ZF8NU`/`$IKA841S` 是两份 12 件全装），等重录只留 `AncientDivineMace2` + 爆燃树；§0.9/§1 中旧双算下的数字（如 39,867,142 DPS、smoke-build 的 474,896 等）需在下次 build/gate 后重取。
+
 ## 1. 关键未决（P0）
 
 - **技能轴：次数全等、时序未逐位吻合**（实测 119 强击 / 25 普攻@30.9s / 7 光环 / 0 新星；引擎 119/25/7/0 全等）。机制层解释对（GCD 0.75、castLock 0.5、普攻 0.883、强击 0.5s 连发饿死普攻）；剩余差异：首普攻 19.95 vs 30.86、前段蓝量早吃紧、70–77 s 长空档 → 回蓝参数（护肩触发链的 10%/0.2 s ICD 期望预算、击杀计数时机）待校准；不得引用为「逐位复现」。详见台账 §9.2(h) ⑤ 与 `.audit/team/REPORT-axis2.md`。

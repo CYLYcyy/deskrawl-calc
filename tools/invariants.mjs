@@ -1058,10 +1058,13 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   ok('条件伤池：40 与精英伤同池加算（+500% 与 +50% → ×6.5，不是 ×9）', Math.abs(sum - 6.5) < 1e-9, 'vs = ' + sum);
 }
 
-/* ---------- 26. 最高元素加成（U15）：棱彩之心把组内最大元素 ×(1+0.25)，不是 +25 点 ----------
+/* ---------- 26. 最高元素加成（U15；2026-12-30 口径修正）：棱彩之心 ×1.25 已含在面板里，引擎不再二次乘 ----------
    真源：Player.boh 只对组内最大元素施加 poh(Character+0x334)，写入点 cdz 0x788C00 += 0.25；
    全库唯一来源 EquipmentEffects.json index 149 pathid 65648 LegendaryNeck8_Elemental = 0.25
-   → ItemData 65758 LegendaryNeck8「棱彩之心」。面板实证 157.3% → 196.6%（×1.25，不是 182.3%）。 */
+   → ItemData 65758 LegendaryNeck8「棱彩之心」。面板实证 157.3% → 196.6%（×1.25，不是 182.3%）。
+   2026-12-30 读数额外核实：bridge.mjs gearFromRawModel 已按 Player.boh 把 ×1.25 乘进 eleBonus
+   （读数 259.125 = (167.3+40)×1.25）；故引擎只吃面板值，不再有 eleMultPct 二次乘。
+   组内边界（物理不参与）由面板值本身证明：物理 25% 不变成 31.25%。 */
 {
   const shot = (bonus, ele, legs) => {
     const cfg = Object.assign(base(), {
@@ -1073,17 +1076,21 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
     const s = E.singleShot(cfg, 's_electro');
     return s.hz.zones.find((z) => z.id === 'element').mult;
   };
-  const plain = shot({ lightning: 157.3 }, 'lightning', []);
-  const prism = shot({ lightning: 157.3 }, 'lightning', ['prismheart']);
+  const panel = shot({ lightning: 196.625 }, 'lightning', ['prismheart']);
+  const panelNoLeg = shot({ lightning: 196.625 }, 'lightning', []);
+  ok('棱彩之心：×1.25 已在面板值里，引擎直接吃面板（196.625% → 2.96625），带不带都不再乘',
+    Math.abs(panel - (1 + 196.625 / 100)) < 1e-9 && Math.abs(panel - panelNoLeg) < 1e-9,
+    `带棱彩 ${panel.toFixed(5)} vs 不带 ${panelNoLeg.toFixed(5)}`);
+  const raw157 = shot({ lightning: 157.3 }, 'lightning', ['prismheart']);
+  ok('棱彩之心：输入未含 ×1.25 的 157.3% 时引擎不会自己再乘（结果 2.573，不是 2.96625）',
+    Math.abs(raw157 - 2.573) < 1e-9, `157.3% + 棱彩之心 → ${raw157.toFixed(4)}`);
   const nonMax = shot({ lightning: 157.3, fire: 300 }, 'lightning', ['prismheart']);
-  ok('棱彩之心：最高元素 ×1.25（196.6% 而不是 +25 点后的 182.3%）',
-    Math.abs(prism - (1 + 196.625 / 100)) < 1e-9, `有棱彩 ${prism.toFixed(4)} vs 无 ${plain.toFixed(4)}`);
-  ok('棱彩之心：只乘组内最大元素，技能元素不是最大时不生效',
-    Math.abs(nonMax - plain) < 1e-9, `火 300% 时闪电 ${nonMax.toFixed(4)} vs 无棱彩 ${plain.toFixed(4)}`);
+  ok('棱彩之心：组内最大不影响引擎（面板值直接用），火 300% 时闪电仍是 2.573',
+    Math.abs(nonMax - 2.573) < 1e-9, `火 300% 时闪电 ${nonMax.toFixed(4)}`);
 
   /* U16（2026-12-13 实机）：物理不进「组内最大」的候选。三张 Lv70 面板里，
      棱彩之心在手 + 物理 25% 唯一伤害类型 → 物理仍 25%（计入则 31.25%，攻击力 3113 而非 3184）；
-     换一颗冰霜宝石后才出现 25% → 31.3%。这里用武僧物理普攻复现同一判定。 */
+     换一颗冰霜宝石后才出现 25% → 31.3%。现在组内边界只体现在面板值上：面板给什么就吃什么。 */
   const physShot = (legs) => {
     const cfg = Object.assign(base(), {
       classKey: 'monk', element: 'physical', legendaries: legs,
@@ -1096,21 +1103,22 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   };
   const physPlain = physShot([]);
   const physPrism = physShot(['prismheart']);
-  ok('棱彩之心：物理不参与「组内最大」（物理 500% 时不被 ×1.25）',
-    Math.abs(physPrism - physPlain) < 1e-9, `有棱彩 ${physPrism.toFixed(4)} vs 无 ${physPlain.toFixed(4)}`);
-  const coldTie = (legs) => {
+  ok('棱彩之心：物理不参与（面板物理 500% → ×6，带不带棱彩之心一样）',
+    Math.abs(physPrism - physPlain) < 1e-9 && Math.abs(physPlain - 6) < 1e-9,
+    `有棱彩 ${physPrism.toFixed(4)} vs 无 ${physPlain.toFixed(4)}`);
+  const coldShot = (coldBonus, legs) => {
     const cfg = Object.assign(base(), {
       classKey: 'sorcerer', element: 'cold', legendaries: legs,
       skills: { basic: 's_frostbeam', strong: D.CLASSES.sorcerer.strongs[0].id, special1: D.CLASSES.sorcerer.specials[0].id, special2: D.CLASSES.sorcerer.specials[1].id },
-      gear: Object.assign({}, E.BASE_GEAR, { eleBonus: { physical: 25, cold: 25 } }), gearBuild: null,
+      gear: Object.assign({}, E.BASE_GEAR, { eleBonus: { physical: 25, cold: coldBonus } }), gearBuild: null,
       talents: {}, runes: []
     });
     const s = E.singleShot(cfg, 's_frostbeam');
     return s.hz.zones.find((z) => z.id === 'element').mult;
   };
-  ok('棱彩之心：物理与元素并列时乘的仍是元素（物理25+冰霜25 → 冰霜 31.25 而非物理占位）',
-    Math.abs(coldTie(['prismheart']) - (1 + 31.25 / 100)) < 1e-9,
-    `有棱彩 ${coldTie(['prismheart']).toFixed(4)} vs 无 ${coldTie([]).toFixed(4)}`);
+  ok('棱彩之心：组内最大由面板值体现（面板冰霜 31.25% → 1.3125；面板 25% → 1.25，引擎不再自己乘）',
+    Math.abs(coldShot(31.25, ['prismheart']) - 1.3125) < 1e-9 && Math.abs(coldShot(25, ['prismheart']) - 1.25) < 1e-9,
+    `面板 31.25% → ${coldShot(31.25, ['prismheart']).toFixed(4)}；面板 25% → ${coldShot(25, ['prismheart']).toFixed(4)}`);
 }
 
 
