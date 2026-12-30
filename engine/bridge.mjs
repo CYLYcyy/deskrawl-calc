@@ -197,11 +197,11 @@ function sanitizeGearBuild(raw) {
 }
 
 /* ── 活内存原始模型：面板池 + 装备词条 → 引擎 gear ─────────────────────────
-   内存导入与换装对比共用这一个出口。必须与 cfgFromMemory 的历史口径逐字一致：
+   内存导入的唯一出口。必须与 cfgFromMemory 的历史口径逐字一致：
    - 词条强化：v × (1 + 0.05 × 命中次数)，2L 次从 idx0 顺序推进、n 条绕回（逆向 item_draft.py）
    - 宝石：武器槽按元素 stat、护甲槽按 armor.stat、饰品槽按 accessory.stat，全部落 flat 池（type 0）
    - 属性转换：天赋转换先算、装备转换后算，各自按当前 valFinal 顺序叠加
-   任何一条改动都会让「导入后的面板」与「对比页的候选面板」不再同源。 */
+   任何一条改动都会让「导入后的面板」失真。 */
 const GEM_ELEMENT_STAT = { physical: 23, fire: 24, cold: 25, lightning: 26, poison: 27, arcane: 28 };
 const GEM_ARMOR_STAT = { str: 0, dex: 1, int: 2, cdr: 13, hpPct: 42, thorns: 39 };
 const GEM_ACCESSORY_STAT = { physicalDR: 51, fireDR: 52, coldDR: 53, lightningDR: 54, poisonDR: 49, arcaneDR: 55 };
@@ -266,8 +266,7 @@ function itemRawStats(item) {
   return out;
 }
 
-/** 由 raw 模型（base/flat/pct + 转换规则 + 已穿装备名集合）重算完整 gear。
-    与 cfgFromMemory 里原来的内联逻辑逐字等价，抽出来给换装对比复用。 */
+/** 由 raw 模型（base/flat/pct + 转换规则 + 已穿装备名集合）重算完整 gear。 */
 function gearFromRawModel(model, warnings) {
   const warn = Array.isArray(warnings) ? warnings : [];
   const base = (model && model.base) || {};
@@ -326,7 +325,7 @@ function gearFromRawModel(model, warnings) {
   return gear;
 }
 
-/** 组装一份完整的 cfg（与 web 页 cfg() 同构；差别只在没接 minion/gems 编辑） */
+/** 从所选符文统计已激活的套装件数（setId → count）。 */
 function equippedSetsFromRunes(runes) {
   const RD = sandbox.window.RuneData;
   const out = [];
@@ -362,13 +361,14 @@ function runeStateOffset(classKey, element, primaryType, oldRunes, newRunes) {
   return out;
 }
 
+/** 组装一份完整的 cfg（与 web 页 cfg() 同构；差别只在没接 minion/gems 编辑）。 */
 function buildCfg(p) {
   const o = p || {};
   const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
   const element = (D.ELEMENTS && D.ELEMENTS[o.element]) ? o.element : DEFAULT_ELEMENT[classKey];
   const primaryType = o.primaryType || PRIMARY[classKey];
   const ilvl = Math.max(1, Math.min(1000, Number(o.ilvl) || 700));
-  /* 装备来源：客户端带着自己编辑过的 gearBuild 就用它（装备页就是从这里落地的），
+  /* 装备来源：调用方带着自己编辑过的 gearBuild 就用它，
      没有就按「装分 + 稀有度」生成一套传奇怪，保证任何调用方都能算。 */
   warnUnknownRarity(o.rarity);
   const given = sanitizeGearBuild(o.gearBuild);
@@ -377,7 +377,7 @@ function buildCfg(p) {
   const panel = (o.gearPanel && typeof o.gearPanel === 'object') ? o.gearPanel : null;
   const built = panel ? { gearBuild: null }
     : (given ? { gearBuild: given } : AF.buildFullGear(ilvl, o.rarity || 'legendary', classKey, element, primaryType, 1));
-  /* 宝石：装备页把宝石存在 slots[].gems（每孔一个），引擎只认 cfg.gems 这个平铺表。
+  /* 宝石：调用方把宝石存在 slots[].gems（每孔一个），引擎只认 cfg.gems 这个平铺表。
      显式 o.gems 优先（调用方按槽位指定时以它为准），没被覆盖的槽位才用台账里的。
      这里不替引擎删「未穿槽位」——engine.js gemsToMods 的 worn 判定是唯一出口。 */
   const gems = {};
@@ -419,8 +419,8 @@ function buildCfg(p) {
     brittleStacks: Number(o.brittleStacks) || 0,
     brittleZone: o.brittleZone || 'crit',
     reckoningStacks: Number(o.reckoningStacks) || 0,
-    /* 2026-12-25 实测补入的动态量（S27–S31）：全部是 cfg 级字段，calc / allSkills / 单跳 /
-       对比件都从同一份 cfg 读，不各自算。缺省值 = 旧行为（不生效/上限参照），不破坏既有调用。 */
+    /* 2026-12-25 实测补入的动态量（S27–S31）：全部是 cfg 级字段，calc / calibrate
+       都从同一份 cfg 读，不各自算。缺省值 = 旧行为（不生效/上限参照），不破坏既有调用。 */
     manaFill: o.manaFill != null ? Math.max(0, Math.min(1, Number(o.manaFill))) : undefined,
     aura: o.aura === true || o.aura === 1,
     auraLevel: o.auraLevel != null ? Number(o.auraLevel) : undefined,
@@ -489,102 +489,7 @@ const METHODS = {
     };
   },
 
-  skills(p) {
-    const classKey = (p && p.classKey) || 'warrior';
-    return E.skillList(classKey);
-  },
-
-  /* ── 装备编辑 ─────────────────────────────────────────────────────────────
-     装备页需要的是「这一件允许出现哪些词条」这件事实，不是数值：数值由
-     affix.affixValue 按装分/稀有度/掷骰算，所以这里只给池子和数量上限。
-     传奇身份（slots[].leg）与神圣固定词条（divineId）都在 buildGear 里消费，此处一并列出。 */
-  gearPlan() {
-    const statName = id => AF.STAT_NAMES[id] || ('stat' + id);
-    const pairs = arr => (arr || []).map(id => ({ id: Number(id), name: statName(id) }));
-    const slots = AF.SLOT_ORDER_FULL.map(({ key, slot, name }) => ({
-      key, slot, name,
-      base: (AF.BASE_SLOTS[slot] || []).map(k => ({ key: k, label: AF.BASE_LABEL[k] || k })),
-      main: pairs((AF.SLOT_POOLS[slot] || []).length ? AF.SLOT_POOLS[slot] : []),
-      secondary: pairs((AF.SLOT_POOLS[slot] || {}).secondary || []),
-      divine: Object.keys(AF.DIVINE_FIXED)
-        .filter(id => AF.DIVINE_FIXED[id].slot === String(name).replace(/\s*[①②]/g, ''))
-        .map(id => ({
-          id,
-          name: AF.DIVINE_FIXED[id].name,
-          stats: Object.keys(AF.DIVINE_FIXED[id].stats).map(st => ({
-            id: Number(st), name: statName(st), value: AF.DIVINE_FIXED[id].stats[st]
-          }))
-        }))
-    }));
-    return {
-      slots,
-      statNames: AF.STAT_NAMES,
-      rarityModel: Object.keys(AF.RARITY_MODEL).map(r => ({
-        key: r, name: AF.RARITY_MODEL[r].name, main: AF.RARITY_MODEL[r].main || 0,
-        secondary: AF.RARITY_MODEL[r].secondary || 0, fixed: !!AF.RARITY_MODEL[r].fixed
-      })),
-      classExclude: AF.CLASS_EXCLUDE
-    };
-  },
-
-  /** 按「装分 + 稀有度 + 职业」生成一套 12 件，作为装备页的起点 */
-  defaultGear(p) {
-    const o = p || {};
-    const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
-    const element = (D.ELEMENTS && D.ELEMENTS[o.element]) ? o.element : DEFAULT_ELEMENT[classKey];
-    const primaryType = o.primaryType || PRIMARY[classKey];
-    warnUnknownRarity(o.rarity);
-    const built = AF.buildFullGear(
-      Math.max(1, Math.min(1000, Number(o.ilvl) || 700)),
-      o.rarity || 'legendary', classKey, element, primaryType, 1
-    );
-    return { gearBuild: built.gearBuild, parts: built.parts };
-  },
-
-  /* 只读：当前这套台账里「传奇身份没生效」的部位。判定只有 engine.js 的 gearIssues 一处，
-     这里不写任何规则、不自己拼 code，只把引擎返回的数组原样带出去（key/code/leg）。
-     入参：{ gearBuild, classKey }；gearBuild 缺省 = 空表（页面还没读到装备时不算错）。 */
-  gearIssues(p) {
-    const o = p || {};
-    if (!o.gearBuild || typeof o.gearBuild !== 'object') return { issues: [] };
-    const gb = sanitizeGearBuild(o.gearBuild);
-    if (!gb) throw new Error('gearIssues: gearBuild 需要 12 个槽位（每槽 key/slot），当前结构不合法');
-    const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
-    return { issues: E.gearIssues(gb, classKey) };
-  },
-
-  /* ── 符文 / 天赋 ─────────────────────────────────────────────────────────
-     符文套装只能由六槽逐件统计触发（禁区 3），所以这里只给「有哪些符文、每一级给什么」，
-     套装档位由引擎按槽位算，界面不许自己套 setId+setCount。 */
-  runePlan(p) {
-    const o = p || {};
-    const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
-    const bit = AF.CLASS_BITS[classKey] || 0;
-    const R = sandbox.window.RuneData || { RUNES: [], SETS: [] };
-    const skillName = {};
-    try { E.skillList(classKey).forEach(sk => { skillName[sk.id] = sk.name; }); } catch (e) { /* 无技能表就只显示 id */ }
-    const runes = (R.RUNES || [])
-      .filter(r => !r.cls || !bit || (r.cls & bit))
-      .map(r => ({
-        id: r.id, name: r.name, type: r.type, rarity: r.rarity,
-        setId: r.setId || null,
-        levelBase: r.levelBase || 0, levelGrow: r.levelGrow || 0,
-        stat: r.stat || {},
-        ability: (r.ability || []).map(a => ({
-          id: a.id, name: skillName[a.id] || a.id, levels: a.levels || 0, everyN: a.everyN || 0
-        }))
-      }));
-    const sets = (R.SETS || [])
-      .filter(s => !s.cls || !bit || (s.cls & bit))
-      .map(s => ({
-        id: s.id, name: s.name,
-        tiers: [2, 4, 6].filter(t => s.bonus && s.bonus[t]).map(t => ({ count: t, text: s.bonus[t].text || '' , bonus: s.bonus[t] }))
-      }));
-    return { runes, sets };
-  },
-
-  /* 符文「这一枚到底给了什么」：不写任何公式，靠引擎自己算两遍再相减。
-     历史：旧桌面端 RunesView 曾在 UI 里重算 base+(lv-1)*per 造成漂移，已删除；现在网页端与桌面端页面共用这份实现。 */
+  /* 符文「这一枚到底给了什么」：不写任何公式，靠引擎自己算两遍再相减。 */
   runeDelta(p) {
     const o = p || {};
     const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
@@ -650,18 +555,6 @@ const METHODS = {
       return { id: pk.id, level: pk.level, stats, ability, effects };
     });
     return { level, rows };
-  },
-
-  talentPlan(p) {
-    const o = p || {};
-    const classKey = D.CLASSES[o.classKey] ? o.classKey : 'warrior';
-    const tiers = ((D.CLASSES[classKey] || {}).talents || []).map(t => ({
-      level: t.at, nodes: (t.items || []).map(n => ({
-        /* so = TalentData._name：内存导入的 talentList 用它作 key，页面导入与自检靠这个字段把 SO 名翻成节点 id */
-        id: n.id, so: n.so || null, name: n.name, max: n.max, text: n.text, mods: n.mods || {}
-      }))
-    }));
-    return { tiers };
   },
 
   /* ── 从存档导入角色 ────────────────────────────────────────────────────────
@@ -916,7 +809,7 @@ const METHODS = {
     /* 棱彩之心（Player.poh，01 §2.3.4）：只乘「五种非物理元素里最高的一项」，物理不参与。
        这个倍率不在池里（走 Final 出口 Player.boh），所以在这里补上；不传 legendaries 防双计。 */
     const poh = Number(m.pohEleBonus != null ? m.pohEleBonus : m.highestEleBonus) || 0;
-    /* 原始模型随导入结果一起返回：桌面端换装对比据此把旧件词条从池里减掉、把候选件加上，
+    /* 原始模型：gearFromRawModel 据此从池与词条重算完整 gear，
        而不是拿显示用的 gear 字段做二次换算。 */
     const rawModel = {
       mainStatId, base, flat, pct, convRules: convs, talentPts, equippedSet,
@@ -1111,7 +1004,7 @@ const METHODS = {
         || (live && live.heroData && Array.isArray(live.heroData.abilities) ? live.heroData.abilities : []),
       heroData: (live && live.heroData) || null
     };
-    // 只读活内存的完整配置：装备/背包/仓库/符文/天赋/巅峰/技能，供前端展示与候选对比。
+    // 只读活内存的完整配置：装备/背包/仓库/符文/天赋/巅峰/技能，供前端展示。
     const pick = (r, keys) => { const o = {}; keys.forEach(k => { if (r && r[k] !== undefined) o[k] = r[k]; }); return o; };
     const talentList = liveTalents.map(t => ({
       name: t.name || '', label: TALENT_LABELS[t.name] || t.name || '', points: Number(t.points) || 0
@@ -1130,159 +1023,12 @@ const METHODS = {
       inventory, storage,
       talents: {},
       talentList, paragon: paragonList,
-      /* 活内存原始模型：供 compareGear 在换装时把旧件从池里减去、把候选件加上后重算面板。 */
-      liveState: rawModel,
       appliedUpgrades, upgradeMax: UPG_MAX,
       importInfo,
       warnings,
       note: '角色数值直接取自游戏活进程的 7 个属性池（含属性转换），不是从存档词条重算；'
         + '装备/背包/仓库/符文/天赋/巅峰/技能读自活单例（不依赖存档落盘）。'
         + '不再叠加 gearBuild / 天赋 / 符文属性 / 巅峰（它们的效果已在池里），符文仅补技能等级授予。'
-    };
-  },
-
-  /** 单件装备展示：把原始词条按强化公式折算、加上已镶宝石贡献，返回带中文名与显示单位的行。
-      只用于桌面端/对比页展示，不参与计算（计算走 itemRawStats / cfgFromMemory）。 */
-  describeItem(p) {
-    const item = (p && p.item && typeof p.item === 'object') ? p.item : (p || {});
-    const statName = st => AF.STAT_NAMES[st] || (st === 21 ? '武器速度' : ('属性' + st));
-    const pctSet = AF.PERCENT_STATS;
-    const fmt = (st, v) => {
-      const num = Number(v) || 0;
-      if (pctSet && typeof pctSet.has === 'function' && pctSet.has(st)) return (num * 100).toFixed(1) + '%';
-      return String(Math.round(num * 1000) / 1000);
-    };
-    const FAMILY_CN = { diamond: '钻石', ruby: '红宝石', sapphire: '蓝宝石', topaz: '黄玉', emerald: '翡翠', amethyst: '紫水晶' };
-    const gemLabel = key => {
-      const mm = /^Gem([A-Za-z]+)(\d+)$/.exec(String(key));
-      if (!mm) return String(key);
-      const cn = FAMILY_CN[mm[1].toLowerCase()] || mm[1];
-      return cn + ' ' + mm[2] + ' 级';
-    };
-    const mods = applyUpgradeToMods(item.modifiers, item.upgradeLevel);
-    const modifiers = mods.map((m, i) => ({
-      stat: m.stat, type: m.type, value: m.value,
-      baseValue: (Number(item.modifiers && item.modifiers[i] && item.modifiers[i].value) || 0),
-      label: statName(m.stat), display: fmt(m.stat, m.value)
-    }));
-    const gemIds = Array.isArray(item.socketedGemBaseIds) ? item.socketedGemBaseIds
-      : (Array.isArray(item.socketed_gems) ? item.socketed_gems : []);
-    const gemLines = gemRawEntries(item).map(e => ({
-      gem: e.gem, label: gemLabel(e.gem), stat: e.stat, statLabel: statName(e.stat),
-      value: e.value, display: fmt(e.stat, e.value)
-    }));
-    const RAR = { '0': '普通', '1': '优秀', '2': '稀有', '3': '传奇', '4': '神圣',
-      Common: '普通', Uncommon: '优秀', Rare: '稀有', Legendary: '传奇', Divine: '神圣' };
-    const rawR = item.rarityId != null ? String(item.rarityId) : String(item.rarity != null ? item.rarity : '');
-    let rarityLabel = RAR[rawR] || (item.rarityName && !/^\d+$/.test(String(item.rarityName)) ? (RAR[item.rarityName] || String(item.rarityName)) : '');
-    if (item.ancient) rarityLabel = '远古' + (rarityLabel || '');
-    if (item.blackMist) rarityLabel = '黑雾' + (rarityLabel || '');
-    return {
-      name: String(item.name || ''), uid: String(item.uid || ''), where: item.where || '',
-      slotName: String(item.equipSlotName || item.slotName || item.slotId || ''),
-      itemLevel: item.ilvl != null ? Number(item.ilvl) : null,
-      rarityLabel, upgradeLevel: Number(item.upgradeLevel) || 0,
-      ancient: !!item.ancient, blackMist: !!item.blackMist,
-      sockets: Number(item.socketCount != null ? item.socketCount : (item.socket != null ? item.socket : gemIds.length)) || 0,
-      gems: gemIds.map(g => ({ key: String(g), label: gemLabel(g) })),
-      modifiers, gemLines
-    };
-  },
-
-  /** 换装对比：用活内存原始池重算「当前件 vs 背包/仓库候选」，再按同一技能口径各算一发。
-      入参 = 会话 ToParams() + { slotId（如 'Weapon'）, candidate（importInventory/Storage 里的一件） }。
-      只读：不改会话配置；候选件支持强化等级与已镶宝石（与内存导入同一套 itemRawStats）。 */
-  compareGear(p) {
-    const o = p || {};
-    const ls = o.liveState;
-    if (!ls || typeof ls !== 'object') throw new Error('compareGear 需要 liveState：先从游戏活内存导入一次角色');
-    const slotId = String(o.slotId || '');
-    const cand = (o.candidate && typeof o.candidate === 'object') ? o.candidate : null;
-    if (!slotId) throw new Error('compareGear 需要 slotId（要替换的槽位）');
-    if (!cand) throw new Error('compareGear 需要 candidate（背包/仓库里的一件装备）');
-    const equipped = Array.isArray(o.importEquipped) ? o.importEquipped
-      : (Array.isArray(o.equipped) ? o.equipped : []);
-    const cur = (o.equippedUid ? equipped.find(e => e && e.uid === o.equippedUid) : null)
-      || equipped.find(e => e && (e.slotId === slotId || e.equipSlotName === slotId)) || null;
-    if (!cur) throw new Error('当前构筑里没有槽位 ' + slotId + ' 的装备，无法对比');
-
-    const curRaw = itemRawStats(cur);
-    const candRaw = itemRawStats(cand);
-    const flatCand = Object.assign({}, ls.flat);
-    for (const k in curRaw) flatCand[k] = (flatCand[k] || 0) - curRaw[k];
-    for (const k in candRaw) flatCand[k] = (flatCand[k] || 0) + candRaw[k];
-    const setCand = Object.assign({}, ls.equippedSet || {});
-    const curName = cur.name || '';
-    if (curName && !equipped.some(e => e !== cur && e && e.name === curName)) delete setCand[curName];
-    if (cand.name) setCand[cand.name] = true;
-
-    const mkModel = (flat, equippedSet) => ({
-      mainStatId: ls.mainStatId, base: ls.base, flat, pct: ls.pct, convRules: ls.convRules,
-      talentPts: ls.talentPts, equippedSet, poh: ls.poh, pohDisabled: ls.pohDisabled, lifeOnHit: ls.lifeOnHit
-    });
-    const warnCur = [], warnCand = [];
-    const gearCur = gearFromRawModel(mkModel(ls.flat, Object.assign({}, ls.equippedSet || {})), warnCur);
-    const gearCand = gearFromRawModel(mkModel(flatCand, setCand), warnCand);
-
-    /* 用活内存面板重建的 cfg：池里已经包含天赋/符文/巅峰等全部效果，所以强制清空这些二次入口。 */
-    const baseOpts = Object.assign({}, o, { runes: [], talents: {}, gearBuild: null });
-    delete baseOpts.candidate; delete baseOpts.slotId; delete baseOpts.liveState;
-    const classKey = D.CLASSES[baseOpts.classKey] ? baseOpts.classKey : 'warrior';
-    baseOpts.classKey = classKey;
-    const list = E.skillList(classKey);
-    const skillId = baseOpts.skillId && list.some(x => x.id === baseOpts.skillId) ? baseOpts.skillId : (list[0] && list[0].id);
-    if (!skillId) throw new Error('该职业没有可用技能');
-    const common = {
-      states: baseOpts.states || undefined,
-      stacks: (baseOpts.stacks == null || baseOpts.stacks === '') ? undefined : Number(baseOpts.stacks),
-      chi: (baseOpts.chi == null || baseOpts.chi === '') ? undefined : Number(baseOpts.chi),
-      near: (baseOpts.near == null || baseOpts.near === '') ? undefined : Number(baseOpts.near),
-      castIndex: (baseOpts.castIndex == null || baseOpts.castIndex === '') ? undefined : Number(baseOpts.castIndex),
-      triggers: (baseOpts.triggers && typeof baseOpts.triggers === 'object') ? baseOpts.triggers : undefined,
-      critParts: Array.isArray(baseOpts.critParts) ? baseOpts.critParts : undefined
-    };
-    const shotOf = gear => {
-      const cfg = buildCfg(Object.assign({}, baseOpts, { gearPanel: gear }));
-      const w = E.singleShot(cfg, skillId, Object.assign({}, common, { critHit: 0 }));
-      const c = E.singleShot(cfg, skillId, Object.assign({}, common, { critHit: 1 }));
-      const e = E.singleShot(cfg, skillId, common);
-      const ele = (e.ab && e.ab.ele) || cfg.element;
-      return {
-        white: w.hz.total, crit: c.hz.total, expected: e.hz.total,
-        weaponDamage: e.agg.weaponDamage, cc: e.agg.cc, cd: e.agg.cd,
-        primary: e.agg[(D.CLASSES[cfg.classKey] || {}).stat] || 0,
-        attackSpeed: e.agg.as, allDmg: e.agg.all, eleDmg: e.agg[ele] || 0,
-        // 生命/护甲/魔抗是面板字段，不在 agg 里（agg 的 armor/mr 是敌人减伤上下文）
-        maxHealth: gear.maxHealth || 0, armor: gear.armor || 0, mr: gear.mr || 0
-      };
-    };
-    const shotCur = shotOf(gearCur);
-    const shotCand = shotOf(gearCand);
-    const diff = (a, b) => {
-      const out = {};
-      for (const k of ['white', 'crit', 'expected', 'weaponDamage', 'cc', 'cd', 'primary', 'attackSpeed', 'allDmg', 'eleDmg', 'maxHealth', 'armor', 'mr'])
-        out[k] = (Number(b[k]) || 0) - (Number(a[k]) || 0);
-      return out;
-    };
-    const pct = (a, b) => {
-      const f = (x, y) => x ? (y / x - 1) * 100 : 0;
-      return { white: f(a.white, b.white), crit: f(a.crit, b.crit), expected: f(a.expected, b.expected) };
-    };
-    const sk = list.find(x => x.id === skillId) || {};
-    const rd = v => Math.round(v);
-    return {
-      slotId,
-      skill: { id: skillId, name: sk.name, group: sk.groupLabel, ele: sk.ele },
-      current: { name: cur.name || '', gear: gearCur, shot: shotCur },
-      candidate: { name: cand.name || '', uid: cand.uid || '', gear: gearCand, shot: shotCand },
-      delta: diff(shotCur, shotCand),
-      deltaPct: pct(shotCur, shotCand),
-      rounded: {
-        current: { white: rd(shotCur.white), crit: rd(shotCur.crit), expected: rd(shotCur.expected) },
-        candidate: { white: rd(shotCand.white), crit: rd(shotCand.crit), expected: rd(shotCand.expected) },
-        delta: { white: rd(shotCand.white - shotCur.white), crit: rd(shotCand.crit - shotCur.crit), expected: rd(shotCand.expected - shotCur.expected) }
-      },
-      warnings: Array.from(new Set(warnCur.concat(warnCand)))
     };
   },
 
@@ -1396,56 +1142,6 @@ const METHODS = {
     };
   },
 
-  /** 全技能单发一览：同一套状态口径跑遍本职业全部技能（只做一次 aggregate） */
-  allSkills(p) {
-    const o = p || {};
-    const cfg = buildCfg(o);
-    const r = E.singleShotAll(cfg, {
-      states: o.states || undefined,
-      critHit: (o.critHit === 0 || o.critHit === 1) ? o.critHit : undefined,
-      stacks: (o.stacks == null || o.stacks === '') ? undefined : Number(o.stacks)
-    });
-    return {
-      rows: r.rows,
-      weaponDamage: r.weaponDamage,
-      untouched: r.untouched,
-      stacks: r.stacks,
-      statesOn: r.statesOn
-    };
-  },
-
-  /** 只读：单跳「这一位值多少」。算数唯一实现是 Engine.singleShotStateCosts，这里只搬参数。
-      两种入参：{ cfg, skillId, opts? } —— 直接把网页同一个 cfg 对象喂给引擎（B3 对拍用）；
-      或者桌面端那套扁平参数（buildCfg 组装 + 平铺 states/critHit/stacks/chi/near）。
-      结果原样返回（ok/costs/base），不加工、不缓存：缓存是 UI 事务。 */
-  singleShotStateCosts(p) {
-    const o = p || {};
-    const cfg = (o.cfg && typeof o.cfg === 'object') ? o.cfg : buildCfg(o);
-    const cls = (cfg && cfg.classKey) || o.classKey || 'warrior';
-    const skills = E.skillList(cls);
-    const skillId = (o.skillId == null || o.skillId === '') ? (skills[0] && skills[0].id) : o.skillId;
-    /* 给了技能就必须真的属于当前职业：静默换成第一个会「选了 A 却看到 B 的代价」，
-       桌面端切职业时缓存里的旧 id 正好会踩到这一脚。 */
-    if (o.skillId != null && o.skillId !== '' && !skills.some(s => s.id === o.skillId)) {
-      const dead = {};
-      for (const k of E.STATE_KEYS) dead[k] = { pct: null, before: null, after: null, on: true };
-      return {
-        ok: false, reason: 'no-skill', skillId: String(o.skillId), states: {}, base: null, costs: dead,
-        message: '这个技能不属于当前职业（' + cls + '），先重选一个技能再看这一发的代价'
-      };
-    }
-    if (!skillId) throw new Error('该职业没有可用技能');
-    const src = (o.opts && typeof o.opts === 'object') ? o.opts : o;
-    return E.singleShotStateCosts(cfg, skillId, {
-      states: src.states || undefined,
-      critHit: (src.critHit === 0 || src.critHit === 1) ? src.critHit : undefined,
-      stacks: (src.stacks == null || src.stacks === '') ? undefined : Number(src.stacks),
-      chi: (src.chi == null || src.chi === '') ? undefined : Number(src.chi),
-      near: (src.near == null || src.near === '') ? undefined : Number(src.near)
-    });
-  },
-
-  ping() { return { pong: Date.now() }; }
 };
 
 const rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });

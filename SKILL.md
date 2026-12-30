@@ -16,7 +16,7 @@ agent_created: true
 | --- | --- | --- |
 | 机制真源 | `truth/mechanics.json`（机制标量入口）、`truth/claims.json`（对账台账 + 证据等级）、`truth/unresolved.json`（未决项）、`truth/WIRING-GAPS.md`；地图/掉落/成长/敌人/技能周期/状态等真源见 `truth/` 目录 | 唯一可改的事实层；回答「这条可信到什么程度」先读 `truth/claims.json`，问「还有什么不知道」读 `truth/unresolved.json` |
 | 数值数据 | `engine/data.js`（VERSION/MECHANICS/技能/天赋/传奇/仆从/敌人）、`engine/affix.js`（装备数值）、`engine/runes.js`（符文/套装）、`engine/minion-data.js`（仆从技能库） | 表数据（技能/传奇/仆从等）改这里并对拍 SO 真源；**机制标量**（caps/状态/等级/周期/浮动/巅峰）的唯一定义是 `truth/mechanics.json`，data.js 的 `GENERATED:mechanics` 块是其投影产物、勿手改（仓库内由 `flow build` 重灌） |
-| 算法 | `engine/engine.js`、`engine/solver.js`、`engine/combo-solver.js`、`engine/store.js` | 机制变化才改，改动前后跑回归；`engine/bridge.mjs` 是 Node 侧桥：calc/allSkills 等 JSON-RPC 入口 + 桌面端只读采集（存档/内存 → cfg），不实现算法 |
+| 算法 | `engine/engine.js`、`engine/solver.js`、`engine/combo-solver.js`、`engine/store.js` | 机制变化才改，改动前后跑回归；`engine/bridge.mjs` 是 Node 侧桥：calc/calibrate 等 JSON-RPC 入口 + 桌面端只读采集（存档/内存 → cfg），不实现算法 |
 | 生成物 | `knowledge/*.md`、`knowledge/kb.json`、`knowledge/kb-data.js`、`dist/deskrawl-lab.html` | 由真源生成，**禁止手改** |
 | 产品文档 | `README.md` | 面向使用者，不是给 AI 的规则 |
 

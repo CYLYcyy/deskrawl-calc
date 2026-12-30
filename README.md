@@ -33,7 +33,7 @@ Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）的伤害实验室：回答"�
 │   ├── data.js / affix.js / runes.js / minion-data.js   ← 数值数据层
 │   ├── engine.js / solver.js / combo-solver.js          ← 伤害与配装算法（机制变了才改）
 │   ├── store.js               配置存档：schema 校验 / 导入导出 / 分享链接
-│   └── bridge.mjs             Node 侧桥：calc/allSkills 等 JSON-RPC + 存档/内存 → cfg（不含算法）
+│   └── bridge.mjs             Node 侧桥：calc/calibrate 等 JSON-RPC + 存档/内存 → cfg（不含算法）
 ├── web/                       浏览器前端源码
 │   ├── index.html / styles.css / src/…（结构见目录）
 ├── knowledge/                 生成物，禁止手改（由 truth + engine 生成）

@@ -28,11 +28,12 @@
 随后 `App.touch() / App.flush()` 走同一引擎重算与自动保存。C# 不算伤害、不维护数值表。
 
 **架构迁移（2026-12-29）**：旧版是「左侧导航 + 右侧内容宿主」的原生 WPF 六页（单跳计算 /
-全技能单发 / 装备 / 符文 / 天赋 / 关于，各自调 bridge 的 `calc` / `allSkills`），
-与网页端是两套实现，能力长期落后。现在：`MainWindow` = WebView2 填满 + 过渡 Shell。
-旧 WPF `Views/*` 与只为它们存在的 `Res.cs`、旧对话框样式已删除（相关门禁改守同源壳与自检链）；
-`Services/LabSession.cs`、`BuildStore.cs`、`Models/*` 仍被 `App.xaml.cs` 的 `--save-test` / `--mem-test`
-自检链使用，保留随工程编译。要清理它们，须同时迁移 `App.xaml.cs` 的自检。
+全技能单发 / 装备 / 符文 / 天赋 / 关于），与网页端是两套实现，能力长期落后。现在：
+`MainWindow` = WebView2 填满 + 过渡 Shell。旧 WPF `Views/*`、只为它们存在的 `Res.cs`、旧对话框样式
+及旧页面专用的 bridge RPC 已一并删除（相关门禁改守同源壳与自检链）；`bridge.mjs` 只保留计算 CLI 与原生导入用的
+`calc` / `calibrate` / `cfgFromMemory` / `cfgFromSave` / `meta`。`Services/LabSession.cs`、`BuildStore.cs`、
+`Models/*` 仍被 `App.xaml.cs` 的 `--save-test` / `--mem-test` 自检链使用，保留随工程编译。
+要清理它们，须同时迁移 `App.xaml.cs` 的自检。
 
 ## 二、目录与随包
 
@@ -203,7 +204,7 @@ node 顺序：`<core 目录>\node.exe` → `<exe 目录>\core\node.exe` → PATH
    原生导入链路必须有夹具（`--fixture=...` 或 `--fixture-file`）可离线验收。
 
 **新增/修改桥方法**（`engine/bridge.mjs`）：照旧只做「组装 cfg → 调引擎 → 扁平 JSON」，
-不改 C# 算法；页面侧直接调用即可（桌面端与网页端同一条调用路径）。
+不改 C# 算法；它服务于 CLI 验算与原生导入，页面侧算数直接走页面内 `engine/`，不经过 Node 桥。
 
 ## 六、常见故障对照
 
@@ -234,7 +235,8 @@ node 顺序：`<core 目录>\node.exe` → `<exe 目录>\core\node.exe` → PATH
   （`SaveReader.LoadDecrypted → cfgFromSave → stateFromCfg → 重算`，DPS 134.6 万 → 7.3 万）；
   系统文件对话框本身是 WPF 标准 `OpenFileDialog`，自动化不点它。
 - **旧件**：`Views/*` 与 `Res.cs` 已删除；`LabSession.cs`、`BuildStore.cs`、`Models/*` 仅被 `App.xaml.cs`
-  自检链使用，仍随工程编译（原因见 §一）。`App.xaml` 已裁剪到壳与启动过渡层实际用到的资源。
+  自检链使用，仍随工程编译（原因见 §一）；其中历史页面遗留的死成员与 RPC 已随本轮清理删除。
+  `App.xaml` 已裁剪到壳与启动过渡层实际用到的资源。
 - **发布**：`publish.cmd` 已通过隔离目录发布验证单文件产物含 `web\deskrawl-lab.html`（`ExcludeFromSingleFile`），
   并从发布目录启动拷出的 exe（本地临时发布目录 `.audit\wv\publish\`，不入库）实跑通过（`--route=diagnose/overview`，DPS
   39867142.42、无控制台错误、原生桥注入）。本机受控会话里 `%TEMP%` 不可写，需设
