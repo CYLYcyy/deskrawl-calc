@@ -124,7 +124,7 @@
     var opts = M.CLASS_KEYS.map(function (k) { return '<option value="' + esc(k) + '"' + (k === state.cls ? ' selected' : '') + '>' + esc(D.CLASSES[k].name) + ' · ' + esc(D.CLASSES[k].tagline || '') + '</option>'; }).join('');
     return '<div class="glass scheme-bar" role="region" aria-label="方案与预设">' +
       '<div class="scheme-preset"><span class="scheme-ic">' + icon('save') + '</span>' +
-        '<button type="button" class="btn btn-primary" data-action="preset-a" data-fk="preset-a" title="载入视频 2 的 70 级燃爆法师：70 点天赋 + 传奇装备 + 面板 + 场景">' + icon('star') + ' 配置 A · 70 级燃爆法师（视频2）</button>' +
+        '<button type="button" class="btn btn-primary" data-action="preset-a" data-fk="preset-a" title="载入 70 级燃爆法师示例：70 点天赋 + 传奇装备 + 面板 + 场景">' + icon('star') + ' 配置 A · 70 级燃爆法师</button>' +
         '<button type="button" class="btn btn-ghost" data-action="plan-new" data-fk="plan-new">' + icon('plus') + ' 空白模板</button></div>' +
       '<div class="scheme-fields">' +
         '<label class="scheme-field scheme-cls"><span>职业</span><select data-plan-cls data-fk="plan-cls" aria-label="职业">' + opts + '</select></label>' +
@@ -202,7 +202,7 @@
       '<p>' + (gb
         ? '12 件装备已就绪。点左侧槽位逐件调整词条、稀有度、装等与传奇身份；重新生成会按口径刷新 12 件，并尽量保留适配的已选传奇。'
         : '一键生成 12 个部位：武器 / 头盔 / 肩甲 / 胸甲 / 手套 / 腰带 / 护腿 / 靴子 / 项链 / 戒指 ① ② / 披风。词条池、数值与合法性全部来自引擎 AffixMath；披风不带词缀。' +
-          (!M.panelIsBare || M.panelIsBare(state.gear) ? '' : '<br><b class="warn-text">当前面板是含装备的总面板（如配置 A 实读值）：点生成会先弹确认，把面板重置为裸面板（基础值）再叠加 12 件词条，避免装备属性双算。想保留总面板请点「取消」，用「配置 A · 70 级燃爆法师（视频2）」可随时恢复。</b>')) +
+          (!M.panelIsBare || M.panelIsBare(state.gear) ? '' : '<br><b class="warn-text">当前面板是含装备的总面板（如配置 A 的内置总面板）：点生成会先弹确认，把面板重置为裸面板（基础值）再叠加 12 件词条，避免装备属性双算。想保留总面板请点「取消」，用「配置 A · 70 级燃爆法师」可随时恢复。</b>')) +
       '</p></div>' +
       '<div class="build-gen-ctl">' +
         '<label class="build-field"><span>元素口径</span><select data-build-gen="element" data-fk="build-gen-element">' + elOpts + '</select></label>' +
@@ -2456,7 +2456,7 @@
     rotation: {
       lv: 'L2 反汇编（GCD / 施法锁 / 槽序）+ 引擎时间轴模拟',
       trace: function (state, r) { var ev = (r && r.events) || [], c = {}; ev.forEach(function (e) { c[e.kind] = (c[e.kind] || 0) + 1; }); return ['读取 <code>r.events</code>：' + ev.length + ' 条（' + Object.keys(c).map(function (k) { return k + '=' + c[k]; }).join('，') + '）', '读取 <code>D.MECHANICS.rotation</code>：gcdBase=' + ((D.MECHANICS.rotation || {}).gcdBase) + 's', '施放时刻来自时间轴排布，不是固定循环']; },
-      steps: ['诊断台 → 时间轴：看施放时刻与空窗（含 2s 阈值提示）', '状态轴：看 cast 与 buff 区间', '游戏内：录屏 60s 数各技能施放次数，对照时间轴次数（随机触发除外）']
+      steps: ['诊断台 → 时间轴：看施放时刻与空窗（含 2s 阈值提示）', '状态轴：看 cast 与 buff 区间', '游戏内：用实测插件采集 60s 各技能施放次数，对照时间轴次数（随机触发除外）']
     },
     caps: {
       lv: 'L1/L2 机制标量（truth/mechanics.json，出处见 01 机制全解与 claims）',

@@ -902,15 +902,15 @@ window.DESKRAWL_DATA = (function () {
       fx: { weaponDamageMult: { perStack: 0.0125, maxStacks: 50 } },
       note: '真源 pathid 5110 → AncientReckoning(5757) Stat20 Type:2 Value=0.0125。层数由 reckoningStacks 录入，0 层时无效果。2026-12-30 读数实测：bpz = 0.0125×层数 加性、只乘武器白字（bpy = 1 + 类型伤 + bpz），不是 (1+value)^层' },
 
-    /* ---- 2026-12-25 实测补入：配置 A 全装备法师（实测总登记 §9.2 / §10.1） ---- */
+    /* ---- 配置 A 全装备法师的补入传奇 ---- */
     { id: 'ancientdivinehelm3', name: '铁面暴君之盔', slot: '头盔', lvl: 70, conf: 'modeled', base: 'AncientDivineHelm3',
       text: '伤害额外提高 30%，对精英和首领提高至 60%（S27 修订）：独立乘区 ×1.3 / ×1.6（精英/首领），乘在条件伤区末尾；面板 80.5 全伤是普通词条，专属词条不在面板。',
       fx: { enemyDmg: { normal: 30, elite: 60 } },
-      note: 'S27 修订（2026-12-30 读数实测 005322881Z/005441804Z native-operands）：pb = (cb + 0.96·燃烧) × 1.6（精英）；视频2 旧拟合把 +60 塞进全伤加算只是近似（80.5 → 140.5 是巧合的等效）。SO ItemData AncientDivineHelm3（EquipSlot 2）。单跳口径档位由 states.elite 决定，周期口径由 cfg.enemy.elite 决定' },
+      note: 'S27 修订（2026-12-30 读数实测 005322881Z/005441804Z native-operands）：pb = (cb + 0.96·燃烧) × 1.6（精英）；+60 是独立乘区，不塞进全伤加算池。SO ItemData AncientDivineHelm3（EquipSlot 2）。单跳口径档位由 states.elite 决定，周期口径由 cfg.enemy.elite 决定' },
     { id: 'schrodinger', name: '薛定谔之戒', slot: '戒指', lvl: 70, conf: 'modeled', base: 'AncientDivineRing2',
       text: '对健康目标 +50%、对受伤目标 +50%（已含在面板 对健康 409.7 / 对受伤 429.7 里）；攻击始终同时视为健康与受伤目标（S30）：healthy 与 injured 两个条件永远同时命中，两份词条一起进 vs 加算。',
       fx: { dualHealthyInjured: true },
-      note: 'S30 实测：视频2 面板 对健康 409.7 / 对受伤 429.7；逐跳拟合中 healthy 与 injured 必须同时为 1 才合上（对健康+对受伤两份 100% 条件伤同时生效）。SO ItemData AncientDivineRing2。引擎置 flags.dualHealthyInjured，vs 与条件词条均按双计；+50/+50 词条值已读进面板，这里不再加一次（避免双计）' },
+      note: 'S30：面板 对健康 409.7 / 对受伤 429.7；healthy 与 injured 同时为 1（对健康+对受伤两份 100% 条件伤同时生效）。SO ItemData AncientDivineRing2。引擎置 flags.dualHealthyInjured，vs 与条件词条均按双计；+50/+50 词条值已读进面板，这里不再加一次（避免双计）' },
 
     /* ---- 1.2.0（内部 1.0.5）新增传奇：赛季 3 / 深渊利维坦掉落 ----
        来源：官方 2026-12-01 公告。特效文本按公告原文落库；

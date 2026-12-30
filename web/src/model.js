@@ -591,7 +591,7 @@
     };
   }
   /* 裸面板（装备之外的基础值）：与引擎 BASE_GEAR 同口径。
-     面板为「含装备的总面板」（如配置 A 实读）时，生成 gearBuild 前要先重置成它，
+     面板为「含装备的总面板」（如配置 A 内置总面板）时，生成 gearBuild 前要先重置成它，
      否则面板 + 12 件词条会双算装备属性（旧 web 的 eqInit 同样先 basePanel()）。 */
   function bareGear() {
     var g = blankGear();
@@ -668,10 +668,10 @@
     };
   }
 
-  /* ============ 配置 A · 70 级燃爆法师（视频2） ============ */
+  /* ============ 配置 A · 70 级燃爆法师（内置示例） ============ */
   var CONFIG_A = {
     v: 2,
-    name: '配置A · 70级燃爆法师（视频2）',
+    name: '配置A · 70级燃爆法师',
     cls: 'sorcerer',
     gear: {
       weaponDamage: 473, flat: 108, dps: 200, speed: 0.88, as: 28.7, main: 802, cc: 51.5, cd: 353, all: 80.5, dot: 0,
@@ -897,7 +897,7 @@
   }
   var CONF_META = {
     modeled: { label: '已建模', cls: 'ok', title: '效果已折算进引擎模拟' },
-    official: { label: '官方口径', cls: 'accent', title: '按官方描述口径折算，未做逐帧实测' },
+    official: { label: '官方口径', cls: 'accent', title: '按官方描述口径折算，未做实机校准' },
     none: { label: '未建模', cls: 'muted', title: '引擎未建模该效果，仅展示文案' },
     mechanism: { label: '机制', cls: 'warn', title: '机制型效果：依赖触发条件，未折算进 DPS' }
   };

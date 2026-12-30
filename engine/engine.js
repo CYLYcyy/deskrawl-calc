@@ -1578,7 +1578,7 @@ window.Engine = (function () {
         for (const k in opts.overrides) { restore[k] = c2._state[k]; c2._state[k] = opts.overrides[k]; }
       }
       // 奥数动能（SorcererTalent40）：放特殊技后 5s 内基础攻击 +40% —— 加算进 basic 类型池
-      // （与 Stat33 同池相加，不是独立乘区；视频2 蓝球窗证据见总登记 §9.2(d)）。
+      // （与 Stat33 同池相加，不是独立乘区）。
       const bdM = buffSum('basicDmg');
       const agUse = (bdM && ab.type === 'basic') ? Object.assign({}, agg, { basic: (agg.basic || 0) + bdM }) : agg;
       let d;
@@ -1918,7 +1918,7 @@ window.Engine = (function () {
       st.dots = st.dots.filter(d => d.until > st.t || (!d.done && d.thorns));
 
       // 冷却（近零归零：0.5−10×0.05=1.7e−17>0 会让闸门多等一帧 → 强击 0.55s 而非 0.5s；
-      // 逆向 bhl 判 >0，1e−9 内视同 0，见 REPORT-axis2 R1）
+      // 逆向 bhl 判 >0，1e−9 内视同 0）
       const decay = (x) => { const v = x - dt; return v <= 1e-9 ? 0 : v; };
       for (const k in st.cd) st.cd[k] = Math.max(0, decay(st.cd[k]));
       st.strongCd = Math.max(0, decay(st.strongCd));
