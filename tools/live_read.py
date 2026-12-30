@@ -2,7 +2,7 @@
 """只读内存探针（L0 证据工具）：定位 GameManager 单例 -> PlayerCombatController -> Player，
 解码 7 个 StatType 聚合字典 + 关键 Character 字段。严格只读，不写游戏内存。
 
-用法：<python> tools/live-read.py
+用法：<python> tools/live_read.py
 依赖：C:\\Code\\Deskrawl-Reverse\\tools\\scripts\\mem_probe.py（只读 WinAPI）+ 该仓 data/schema/script.json。
 首次运行会在本目录生成 methods_index.json（已 gitignore），构建类->方法索引约 10s。"""
 import ctypes, json, os, struct, sys, time

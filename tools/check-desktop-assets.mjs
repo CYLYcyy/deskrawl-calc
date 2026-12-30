@@ -6,7 +6,7 @@
  * 结果桌面端永远是实色底。这是「规范写了、门禁没守」的典型缺口：素材在仓库里存在、
  * XAML 也编译得过，但没人检查「引用了的素材是否随包」。
  *
- * 查五件事：
+ * 查六件事：
  *   1) csproj 的 <Resource>/<None> 随包清单里每个文件真实存在（路径写错 = 装完白屏/无图）；
  *   2) 每个 .xaml 里的 {StaticResource}/{DynamicResource} 都能在 App.xaml 或同文件里找到 x:Key 定义
  *      （WPF 缺 key 不报编译错，运行期才炸，和 12-11 的 Background=UnsetValue 崩溃同源）；
@@ -16,6 +16,8 @@
  *   5) 桌面壳 = WPF + WebView2，承载与网页端同一份 dist/deskrawl-lab.html：包引用、随包/复制、
  *      XAML 控件、宿主桥（虚拟主机/WebMessage/CapturePreview）、native-bridge 接线与 dist 内联。
  *      （2026-12-29 起旧 WPF 六页退役：桌面端不再自带一套界面，能力与网页端同一份源码产出。）
+ *   6) 构建入口（.cmd）换行/旧路径，以及桌面工程接线（sln 引用、net8.0-windows、CoreScripts
+ *      随包路径真实存在且拷到 core\）——不跑 dotnet build，CI 与本地跑同一段断言。
  *
  * 零依赖，只读。退出码 1 = 有缺口。
  */
@@ -45,7 +47,7 @@ for (const m of csproj.matchAll(/<(Resource|None|Content)\s+([^>]*?)\/?>/g)) {
   const attrs = m[2];
   const inc = (attrs.match(/Include="([^"]+)"/) || [])[1];
   if (!inc) continue;
-  // CoreScripts 这种间接清单由 check-parity 守，这里只看直接写路径的条目
+  // CoreScripts 这种间接清单由本文件第 7 节与 check-parity 守，这里只看直接写路径的条目
   const link = (attrs.match(/Link="([^"]+)"/) || [])[1] || null;
   for (const one of inc.split(';').map((s) => s.trim()).filter(Boolean)) {
     if (/[*?%]/.test(one)) continue; // 通配条目跳过
@@ -223,9 +225,34 @@ for (const c of CMDS) {
   if (/src[\\/]Desktop/i.test(code)) fail(c + ' 里还写着 src/Desktop（仓库已搬到 desktop/）');
   for (const m of code.matchAll(/([A-Za-z0-9_.\\/-]+\.(?:sln|csproj))/g)) {
     const p = m[1].replace(/[\\/]+/g, '/');
-    if (!/^(desktop|src)\.?\//.test(p) && !/^\.\//.test(p)) continue;
+    if (!/^desktop\//.test(p) && !/^\.\//.test(p)) continue;
     if (!fs.existsSync(path.join(ROOT, p))) fail(c + ' 指向不存在的工程文件: ' + m[1]);
   }
+}
+
+/* ---------- 7. 桌面工程接线（不跑 dotnet build 的静态校验） ---------- */
+// 旧 Electron 壳的「开发路径 ≠ 打包路径」事故换了载体仍然存在：CoreClient 只认 core\bridge.mjs，
+// 而「引擎随包」靠 csproj 的 CoreScripts 相对路径 + LinkBase=core。路径写错时本地可能能跑、
+// 装完的 exe 直接没有引擎。这段断言原先只存在于 CI 的内联脚本，本地 verify 覆盖不到；
+// 现在收进本门禁，CI 只跑 flow verify。
+const SLN = path.join(ROOT, 'desktop', 'DeskrawlLab.sln');
+if (!fs.existsSync(SLN)) fail('缺 desktop/DeskrawlLab.sln');
+else if (!read(SLN).includes('DeskrawlLab.App\\DeskrawlLab.App.csproj')) fail('sln 未引用 App csproj（入口路径写错）');
+if (!/<UseWPF>\s*true\s*<\/UseWPF>/i.test(csproj)) fail('csproj 未启用 <UseWPF>true</UseWPF>');
+if (!/<TargetFramework>\s*net8\.0-windows\s*<\/TargetFramework>/i.test(csproj)) fail('csproj TargetFramework 必须是 net8.0-windows');
+const coreMatch = csproj.match(/<CoreScripts\s+Include="([^"]+)"/);
+if (!coreMatch) fail('csproj 缺少 CoreScripts 引擎文件清单（CoreClient 只找 core\\bridge.mjs）');
+else {
+  const coreNames = [];
+  for (const relPath of coreMatch[1].split(';').map((s) => s.trim()).filter(Boolean)) {
+    const abs = path.resolve(APP, relPath.replace(/\\/g, '/'));
+    if (!fs.existsSync(abs)) { fail('CoreScripts 引擎随包路径不存在: ' + relPath); continue; }
+    coreNames.push(path.basename(abs));
+  }
+  if (!coreNames.includes('bridge.mjs')) fail('CoreScripts 必须含 bridge.mjs（CoreClient 只找 core\\bridge.mjs）');
+}
+if (!/<None\s+Include="@\(CoreScripts\)"[^>]*CopyToOutputDirectory="PreserveNewest"[^>]*LinkBase="core"/.test(csproj)) {
+  fail('csproj 缺 None Include="@(CoreScripts)" ... CopyToOutputDirectory="PreserveNewest" LinkBase="core"（引擎不会拷到 core\\）');
 }
 
 /* ---------- 输出 ---------- */
@@ -236,4 +263,4 @@ if (problems.length) {
 }
 console.log('OK: 海报随包、' + keys.size + ' 个资源 key 全部可解析、MainWindow 背景层已接上（' +
   xamls.length + ' 个 xaml，' + refs.size + ' 个引用）、WebView2 壳与 native-bridge 接线完整（第 ' +
-  csprojWv[1] + ' 包、dist 已内联桥）、' + CMDS.length + ' 个 .cmd 构建入口路径与换行正确');
+  csprojWv[1] + ' 包、dist 已内联桥）、' + CMDS.length + ' 个 .cmd 构建入口路径与换行正确、sln/csproj 接线与 CoreScripts 随包路径有效');

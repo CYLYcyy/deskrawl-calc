@@ -24,28 +24,11 @@ jobs:
         with:
           node-version: '20'
 
-      # 全部步骤统一在仓库根执行。旧 CI 给构建/自检设了 working-directory:
-      # 旧 lab 目录，恰好掩盖了 SKILL.md 里子目录视角的裸命令——
-      # CI 绿不等于 Skill 被加载后可用（见 POSTMORTEM-skill-path.md）。
+      # 仓库根是维护入口（tools/、web/、01/02）。skill 对外交付物是 dist/skill/ 包，
+      # 包内命令由 tools/build-skill.mjs 生成时在包根真跑，不依赖仓库 cwd。
       - name: Rebuild generated artifacts
         # 生成物只有一条路径：tools/flow.mjs build（knowledge/ + dist/ 单文件 + skill 包）。
         run: node tools/flow.mjs build
-
-      - name: Generated single-file HTML is self-contained
-        # 单文件分发的立项目的就是消除 <script src> 相对路径加载失败导致 app 不初始化。
-        # 断言「index.html 里每个外部脚本都被内联」，而不是只检查能重建。
-        run: |
-          if grep -q '<script src=' dist/deskrawl-lab.html; then
-            echo "ERROR: 单文件仍含外部脚本引用"
-            exit 1
-          fi
-          expected=$(grep -o '<script src=' web/index.html | wc -l)
-          actual=$(grep -o 'data-src=' dist/deskrawl-lab.html | wc -l)
-          if [ "$actual" -ne "$expected" ] || [ "$expected" -lt 1 ]; then
-            echo "ERROR: 内联脚本数 $actual ≠ index.html 引用数 $expected"
-            exit 1
-          fi
-          echo "OK: $actual 个脚本全部内联，无外部依赖"
 
       - name: Generated knowledge base has no unresolved values
         # d18833d 曾因 build-kb 读取已删除字段，把 undefined 写进知识库与 kb.json。
@@ -62,49 +45,13 @@ jobs:
 
       - name: All frontend, tool and desktop-bridge scripts parse cleanly
         # 前端逻辑改动占提交历史大半，此前没有任何语法门禁。
-        # 旧 Electron 壳（desktop/，12 个文件）已整目录删除，桌面端改为 desktop/ 的 C#/WPF，
-        # 那里没有 JS 可校验；桌面端唯一的 JS 落点是引擎桥 engine/bridge.mjs，
-        # 所以把语法门禁的「桌面」覆盖面挪到这里（bridge.mjs 是 WPF 进程拉起的唯一入口）。
+        # 桌面端是 desktop/ 的 C#/WPF（无 JS 可校验），桌面端唯一的 JS 落点 engine/bridge.mjs
+        # 由本循环覆盖（WPF 进程拉起的唯一入口）。
         run: |
           for f in engine/*.js engine/*.mjs knowledge/*.js tools/*.mjs tools/visual/*.mjs; do
             node --check "$f" || { echo "ERROR: 语法错误 $f"; exit 1; }
           done
           echo "OK: 全部脚本语法通过"
-
-      - name: Desktop app wiring is valid (no .NET build)
-        # 旧 Electron 壳的「开发路径 ≠ 打包路径」事故（extraResources 写错 → 打包出的 exe 白屏）
-        # 换了载体但仍然存在：WPF 端 CoreClient 只认 core\bridge.mjs（打包形态）或向上找到
-        # engine\bridge.mjs（开发形态），而「引擎随包」靠 csproj 的 CoreScripts
-        # 相对路径 + LinkBase=core 拷过去。路径写错时本地能跑、装完的 exe 直接没有引擎。
-        # 这里只做零依赖静态校验（文件结构 / sln 引用 / 每个随包文件真实存在 / 拷到 core\），
-        # 不跑 dotnet build：CI 保持 ubuntu + 10 分钟预算，C# 编译留给本地与发布流程。
-        run: |
-          node -e '
-            const fs = require("node:fs"), path = require("node:path");
-            const base = path.join(process.cwd(), "desktop");
-            const app = path.join(base, "DeskrawlLab.App");
-            const slnPath = path.join(base, "DeskrawlLab.sln");
-            const csprojPath = path.join(app, "DeskrawlLab.App.csproj");
-            for (const f of [slnPath, csprojPath]) {
-              if (!fs.existsSync(f)) throw new Error("缺少 " + f);
-            }
-            const csproj = fs.readFileSync(csprojPath, "utf8");
-            if (!/<UseWPF>\s*true\s*<\/UseWPF>/i.test(csproj)) throw new Error("csproj 未启用 <UseWPF>true</UseWPF>");
-            if (!/<TargetFramework>\s*net8\.0-windows\s*<\/TargetFramework>/i.test(csproj)) throw new Error("TargetFramework 必须是 net8.0-windows");
-            const sln = fs.readFileSync(slnPath, "utf8");
-            if (!sln.includes("DeskrawlLab.App\\DeskrawlLab.App.csproj")) throw new Error("sln 未引用 App csproj（入口路径写错）");
-            const m = csproj.match(/<CoreScripts\s+Include="([^"]+)"/);
-            if (!m) throw new Error("csproj 缺少 CoreScripts 引擎文件清单");
-            const names = [];
-            for (const rel of m[1].split(";").map((s) => s.trim()).filter(Boolean)) {
-              const p = path.resolve(app, rel.replace(/\\/g, "/"));
-              if (!fs.existsSync(p)) throw new Error("引擎随包路径不存在: " + rel);
-              names.push(path.basename(p));
-            }
-            if (!names.includes("bridge.mjs")) throw new Error("CoreScripts 必须含 bridge.mjs（CoreClient 只找 core\\bridge.mjs）");
-            if (!/<None\s+Include="@\(CoreScripts\)"[^>]*CopyToOutputDirectory="PreserveNewest"[^>]*LinkBase="core"/.test(csproj)) throw new Error("引擎文件未拷到 core\\（与 CoreClient 的查找路径不一致）");
-            console.log("OK: WPF 桌面端结构、sln 引用与 " + names.length + " 个引擎随包路径有效");
-          '
 
       - name: 跨层门禁（flow verify：数量以输出为准，本地同一条命令）
         # 顺序、跳过与失败即停都在 tools/flow.mjs 里；逐项门禁以 flow 的 STEPS 为准，
@@ -112,18 +59,18 @@ jobs:
         # 本地与 CI 跑同一个入口，不再两处各自维护清单（这是过去文档漂移的同款病因）。
         run: node tools/flow.mjs verify
 
-      - name: Skill entrypoints work from repo root (loaded-skill cwd)
-        # POSTMORTEM 防回归规则要求：--check + 一次秒伤 + 一次单跳，
-        # 全部直接在 skill 根目录（= 仓库根）执行，不先 cd。
+      - name: Skill entrypoints work from package root (loaded-skill cwd)
+        # 对外交付的是 dist/skill/ 包：在包根直接跑 --check + 一次秒伤 + 一次单跳，
+        # 不依赖仓库 cwd（包内命令由 build-skill.mjs 生成）。
         run: |
+          cd dist/skill/deskrawl-damage-analyst
           node tools/calc.mjs --check
           node tools/calc.mjs --class monk --json >/dev/null
           node tools/calc.mjs --class warrior --hit w_flame --states vuln,elite --crit no --json >/dev/null
 
       - name: Root-facing docs use repo-root-relative tool paths
-        # SKILL.md:86 曾漏改 baseline 命令，让这条断言 exit 1（52ab7b0）。
-        # SKILL.md 与项目手册（01 / 02 / 核查）同样以仓库根为 cwd，一并纳入；README / 生成的
-        # knowledge 是子目录视角，合法，不扫。
+        # SKILL.md 源与项目手册（01 / 02 / 核查）以仓库根为 cwd，裸命令必须带 tools/ 前缀；
+        # README / 生成的 knowledge 是子目录视角，合法，不扫。
         run: |
           if grep -rnE '(node|python3) (agent/|build-standalone|solver)' SKILL.md 项目手册; then
             echo "ERROR: 根视角文档含子目录裸命令；应统一带 tools/ 前缀"

@@ -8,11 +8,11 @@ Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）的伤害实验室：回答"�
 
 ## 先读这个
 
-**动手前先读 [`AGENTS.md`](<AGENTS.md>)。** 它是全仓唯一的入口文档：这是干什么的、我该走哪条工作流、哪层依赖哪层、什么不该存在、命令怎么跑。系统会自动把它注入 AI 的上下文（所以它是"机器保证会被读到"的那一份）。任务相关的规格再按下面找：
+**动手前先读 [`AGENTS.md`](<AGENTS.md>)。** 它是全仓唯一的结构性文档（结构/工作流入口）：这是干什么的、我该走哪条工作流、哪层依赖哪层、什么不该存在、命令怎么跑。系统会自动把它注入 AI 的上下文（所以它是"机器保证会被读到"的那一份）。任务相关的规格再按下面找：
 
 | 文件 | 管什么 |
 |---|---|
-| `AGENTS.md` | 结构、工作流、作业纪律（唯一入口文档） |
+| `AGENTS.md` | 结构、工作流、作业纪律（唯一的结构性文档，系统自动注入） |
 | `项目手册/01-游戏机制/` | 全部游戏机制、数值口径、证据等级、已知与未知边界——"游戏理解" |
 | `项目手册/02-两个前端需求/` | web 与桌面端逐功能逐流程的目标态需求、用户故事、效果分镜图 |
 | `truth/` | 事实定义：数值的唯一定义处 |
@@ -29,11 +29,11 @@ Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）的伤害实验室：回答"�
 │   ├── claims.json            对账台账：每条结论 + 证据等级 + 落点
 │   ├── unresolved.json        未决项（已知边界）
 │   └── …                      地图/掉落/成长/敌人/技能周期/状态/基线等真源见目录
-├── engine/                    计算核心（运行时 JS，同目录按 window 全局加载）
+├── engine/                    计算核心（浏览器侧按 window 全局加载；`bridge.mjs` 为 Node ESM JSON-RPC 入口）
 │   ├── data.js / affix.js / runes.js / minion-data.js   ← 数值数据层
 │   ├── engine.js / solver.js / combo-solver.js          ← 伤害与配装算法（机制变了才改）
 │   ├── store.js               配置存档：schema 校验 / 导入导出 / 分享链接
-│   └── bridge.mjs             桌面端只读采集桥：存档/内存 → cfg（不实现算法）
+│   └── bridge.mjs             Node 侧桥：calc/allSkills 等 JSON-RPC + 存档/内存 → cfg（不含算法）
 ├── web/                       浏览器前端源码
 │   ├── index.html / styles.css / src/…（结构见目录）
 ├── knowledge/                 生成物，禁止手改（由 truth + engine 生成）

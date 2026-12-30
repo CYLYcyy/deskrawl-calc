@@ -221,23 +221,23 @@ node 顺序：`<core 目录>\node.exe` → `<exe 目录>\core\node.exe` → PATH
 | `--probe` 没生成 / gate 超时 | 页面卡启动或壳层弹错 | 看 exe 目录 `deskrawl-webview.log`（或在 `--udf` 下的日志）；用 `--route=plan` 单路由排查 |
 | exe 能运行但不能构建 | 只有运行时、没装 SDK | 装 .NET 8 SDK，或用 `%LOCALAPPDATA%\dotnet\dotnet.exe` |
 
-## 七、已知遗留（截至 2026-12-29）
+## 七、已知遗留（截至 2026-12-30）
 
 - **真游戏内存读取**：`--fixture=memory` 只验到「无游戏进程 → `no-process`」这一条真路径
   （`MemoryReader.TryFindProcess` 的 Toolhelp 枚举确实跑了：34 个进程里只命中自己，`firstErr=0`；
   错误经 `ClassifyFailure` 文案/提示落到页面）；真进程成功路径的最后一跳
   （`MemoryReader.Read()` 成功 + `cfgFromMemory` 全字段）在本机当前会话没有运行中的游戏，未实测。
-  已有的成功链路证据是 `--fixture-file` 把真实内存 cfg（`.audit/desk-probe-cfg-mem.json` 的 `result`，
+  已有的成功链路证据是 `--fixture-file` 把真实内存 cfg（本地临时探针 `.audit/desk-probe-cfg-mem.json` 的 `result`，探针不入库；
   包成 `{kind:"memory", ok:true, cfg, meta}`）经 host bridge 发给页面：`stateFromCfg → 引擎重算 → 面板展示`
   全通（DPS 39867142.42 → 1346091.50、主属性 802→832、法师 70 级 13 件 6 符文、β 逐件读取）。
   需要真游戏时按 `--fixture=memory` 同路径复验。
-- **存档读取**：`--fixture=save` 用真实解密存档 `.workbuddy\save.json` 走通「文件对话框路径以外的全链路」
+- **存档读取**：`--fixture=save` 用真实解密存档（本地临时文件 `save.json`，不入库，原放旧 `.workbuddy\`）走通「文件对话框路径以外的全链路」
   （`SaveReader.LoadDecrypted → cfgFromSave → stateFromCfg → 重算`，DPS 134.6 万 → 7.3 万）；
   系统文件对话框本身是 WPF 标准 `OpenFileDialog`，自动化不点它。
 - **旧件**：`Views/*` 与 `Res.cs` 已删除；`LabSession.cs`、`BuildStore.cs`、`Models/*` 仅被 `App.xaml.cs`
   自检链使用，仍随工程编译（原因见 §一）。`App.xaml` 已裁剪到壳与启动过渡层实际用到的资源。
 - **发布**：`publish.cmd` 已通过隔离目录发布验证单文件产物含 `web\deskrawl-lab.html`（`ExcludeFromSingleFile`），
-  并从发布目录启动拷出的 `.audit\wv\publish\DeskrawlLab.exe` 实跑通过（`--route=diagnose/overview`，DPS
+  并从发布目录启动拷出的 exe（本地临时发布目录 `.audit\wv\publish\`，不入库）实跑通过（`--route=diagnose/overview`，DPS
   39867142.42、无控制台错误、原生桥注入）。本机受控会话里 `%TEMP%` 不可写，需设
   `DOTNET_BUNDLE_EXTRACT_BASE_DIR` 指向可写目录才能解包自带运行时；普通用户机不需要。
   默认输出目录仍是 `dist\`（旧约定），发布前确认不会覆盖仓库 `dist` 生成物。

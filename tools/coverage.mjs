@@ -125,7 +125,7 @@ out.runes = {
   withAbility: runeRows.filter(r => r.hasAbility).length,
   neither: runeRows.filter(r => !r.hasStat && !r.hasAbility).map(r => r.id),
   sets: sets.length,
-  setTiers: sets.map(s => ({ id: s.id, name: s.name, tiers: (s.bonus || []).length })),
+  setTiers: sets.map(s => ({ id: s.id, name: s.name, tiers: Object.keys(s.bonus || {}).length })),
 };
 
 /* ---------- 天赋 ---------- */

@@ -18,6 +18,7 @@ import path from "node:path";
 import vm from "node:vm";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { SO_TO_ID } from "./build-skill-cycles.mjs";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const fail = (m) => { console.error("FAIL: " + m); process.exit(1); };
@@ -33,6 +34,19 @@ for (const f of ["data.js", "affix.js", "runes.js", "minion-data.js", "engine.js
 const RD = ctx.window.RuneData;
 if (!RD || !Array.isArray(RD.RUNES)) fail("engine/runes.js 没有导出 RUNES");
 if (typeof RD.runeEffects !== "function") fail("engine/runes.js 没有导出 runeEffects（展示项的唯一实现）");
+
+// ── 1b) 每枚符文的 so→id 必须等于 tools/ability-map.mjs 的统一映射 ─────────
+// 历史上 h_flare（照明弹）与 h_arctrap（奥术陷阱）在 5 枚符文中互换，旧门禁只核
+// 数值对账、不核技能身份，静默通过。这里钉死 SO 真源 id 与引擎技能 id 的对应。
+const mapBad = [];
+for (const r of RD.RUNES) {
+  for (const a of (r.ability || [])) {
+    if (!a || !a.so || !a.id) continue;
+    const want = SO_TO_ID[a.so];
+    if (want !== a.id) mapBad.push(r.id + "：so=" + a.so + " 应映射为 " + (want || "（未登记）") + "，却声明 id=" + a.id);
+  }
+}
+if (mapBad.length) fail("符文技能映射与 SO→技能统一表不符（" + mapBad.length + " 处）：\n  " + mapBad.slice(0, 20).join("\n  "));
 
 const declared = (r) => {
   const out = [];

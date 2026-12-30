@@ -11,10 +11,17 @@
 """
 import json, os, subprocess, sys, glob
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+if hasattr(sys.stdout, 'reconfigure'):
+    sys.stdout.reconfigure(encoding='utf-8')
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REVERSE_TOOLS = os.environ.get('REVERSE_TOOLS') or ''
 if not REVERSE_TOOLS:
-    cands = glob.glob('/root/.codebuddy/artifact/*/Deskrawl-Reverse/tools')
+    cands = [
+        os.path.join(os.path.dirname(ROOT), 'Deskrawl-Reverse', 'tools'),
+        r'C:\Code\Deskrawl-Reverse\tools',
+    ] + glob.glob('/root/.codebuddy/artifact/*/Deskrawl-Reverse/tools')
+    cands = [c for c in cands if os.path.isdir(os.path.join(c, 'deskrawl_calc'))]
     REVERSE_TOOLS = cands[0] if cands else ''
 
 # 对齐输入（双方完全一致）
@@ -61,9 +68,10 @@ const ch={elite:true,armor:IN.armor,mr:0,enemyLevel:IN.lvl,critDR:0,healthyUptim
   slowedUptime:1,immobilizedUptime:1,distant:1,count:1,vulnUptime:1,takenMode:'additive',electroStacks:0,brittleStacks:0,brittleZone:'crit'};
 const ab={id:'t',name:'t',ele:'fire',pct:IN.scaling*100,type:'strong',tags:[]};
 const z=E.hitZones(agg,ab,ch);
-const pick=n=>{const x=z.zones.find(q=>q.name===n);return x?+x.mult.toFixed(6):null;};
-console.log(JSON.stringify({elementAll:pick('元素 + 全伤'),mainStat:pick('主属性'),
-  critChance:+(agg.cc/100).toFixed(6),condPool:pick('条件伤'),vulnerable:pick('目标受伤增加')}));
+const zones=(z.parts&&z.parts.length?z.parts[0].zones:z.zones)||[];
+const pick=id=>{const x=zones.find(q=>q.id===id);return x?+x.mult.toFixed(6):null;};
+console.log(JSON.stringify({elementAll:pick('element'),mainStat:pick('attr'),
+  critChance:+(agg.cc/100).toFixed(6),condPool:pick('vs'),vulnerable:pick('taken')}));
 '''
 ENGINE = os.path.join(ROOT, 'engine')
 tmp = os.path.join(ROOT, '_crossval_tmp.mjs')

@@ -9,32 +9,22 @@
  * `node tools/flow.mjs verify --only=verify:<id>`（step 定义未删，只是打了
  * group 标记，默认 verify 跳过）。
  *
- * 收录（与 flow.mjs 中 group:'docs' 的 8 条一一对应）：
- *   verify:docs        check-docs.mjs
- *   verify:handbook    check-handbook.mjs
- *   verify:ai-doc      check-ai-doc.mjs
- *   verify:l0-index    build-l0-index.mjs --check
- *   verify:unresolved  check-unresolved.mjs
- *   verify:claims-l1   check-claims-l1.mjs
- *   verify:coverage    coverage.mjs --check
- *   verify:reconcile   reconcile.mjs（写 VERIFICATION.md）
+ * 收录不手抄：直接取 tools/flow-steps.mjs 中 group:'docs' 的 verify 步骤，
+ * 所以 flow 新增/删除文档层门禁时，这个聚合入口自动跟着变，不会静默漏跑。
  */
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { STEPS } from './flow-steps.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-const CHECKS = [
-  { id: 'docs', cmd: ['node', 'tools/check-docs.mjs'] },
-  { id: 'handbook', cmd: ['node', 'tools/check-handbook.mjs'] },
-  { id: 'ai-doc', cmd: ['node', 'tools/check-ai-doc.mjs'] },
-  { id: 'l0-index', cmd: ['node', 'tools/build-l0-index.mjs', '--check'] },
-  { id: 'unresolved', cmd: ['node', 'tools/check-unresolved.mjs'] },
-  { id: 'claims-l1', cmd: ['node', 'tools/check-claims-l1.mjs'] },
-  { id: 'coverage', cmd: ['node', 'tools/coverage.mjs', '--check'] },
-  { id: 'reconcile', cmd: ['node', 'tools/reconcile.mjs', '--write'] },
-];
+const CHECKS = STEPS.filter((s) => s.stage === 'verify' && s.group === 'docs')
+  .map((s) => ({ id: s.id.replace(/^verify:/, ''), cmd: s.cmd }));
+if (!CHECKS.length) {
+  console.error('FAIL: flow-steps.mjs 里没有 group:docs 的 verify 步骤');
+  process.exit(1);
+}
 
 let passed = 0;
 for (const c of CHECKS) {

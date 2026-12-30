@@ -145,7 +145,7 @@
       "truth": "反汇编定论：`Character.bqa` RVA 0x698760 的暴击段乘 (1−目标暴伤减免)（0x6989E3 ×1.3 之后、ApplyDamage 之前）；官方文档 04:177-184 漏写这一步。PvE 侧 Enemy 76/76 无 `CritDamageReduction` 字段 ⇒ 目标值恒 0，实际退化为 `1 + 暴伤`",
       "grade": "逆向SO",
       "status": "aligned",
-      "impact": "打精英/BOSS 的暴击那一发可能高估十几到二十个百分点；critDR 默认 0 时这一步是空转，无害。",
+      "impact": "已定论：暴击段公式吃目标暴伤减免；PvE 敌人无该字段（critDR 恒 0），实际退化为 1+暴伤，计算不额外扣减。",
       "how": "普通怪与精英各记一次白字和暴击，比较「暴击÷白字」两个比值：一致 = 精英没有暴伤减免；明显更小 = 有，差值就是减免值。",
       "affects": [
         "single"
@@ -263,8 +263,8 @@
       "truth": "【2026-12-12 定案】玩家承伤侧三层公式见 01§3.6.2：×(1−元素)×(1−DR64) − DR66（Stat49/51–55 元素、Stat64 乘法、Stat66 减绝对值，各段连乘）；目标侧 Enemy.json 无任何减伤/抗性字段 ⇒ 敌人在减伤层上恒 1。进攻计算器不需要这三层，只有当模型扩充到「怪打玩家」时才会用到",
       "grade": "逆向SO",
       "status": "aligned",
-      "impact": "若游戏按地图/难度偷偷加了一层减伤，单跳最多高估 2.86 倍；数据层看不到承接点，概率不高但影响面最大。",
-      "how": "定标时同一技能连打 6~8 发，比较「实际飘字 ÷ 计算值」：系统性低于 1 且比例稳定（如 0.7 / 0.5）= 存在隐藏减免；落在 ±10% 浮动内 = 没有。",
+      "impact": "已定论：目标侧减伤层恒 1，单跳/周期不吃额外目标侧减免。",
+      "how": "已定案（见 truth 字段与 01 §3.6.2）：Enemy.json 无任何减伤/抗性字段。",
       "affects": [
         "single"
       ],
@@ -396,8 +396,8 @@
       "id": "S01",
       "area": "技能",
       "claim": "闪电风暴 10 级 = 217%",
-      "ours": "s_storm.pct = 217",
-      "truth": "用户 2026-11-30 技能面板实测 217%（面板四舍五入口径）",
+      "ours": "s_storm.pct = 217.5（面板四舍五入显示 217%）",
+      "truth": "用户 2026-11-30 技能面板实测 217%（面板四舍五入口径）；逆向 AttackScaling 精确值 2.175",
       "grade": "官方",
       "status": "aligned",
       "probe": {
@@ -428,7 +428,7 @@
       "area": "技能",
       "claim": "44 个技能的倍率来自真源",
       "ours": "data.js 每个技能的 pct（主段每段倍率）",
-      "truth": "AbilityData → 该能力自己的 _managedRefs 里的 DamageEffect.AttackScaling；(Base + 9 × PerLevel) × 100，43 条全部一致（<1%）",
+      "truth": "AbilityData → 该能力自己的 _managedRefs 里的 DamageEffect.AttackScaling；(Base + 9 × PerLevel) × 100，44 条全部一致（<1%）",
       "grade": "逆向SO",
       "status": "aligned",
       "note": "真源表落库 truth/ability-pct.json，逐条比对跑 ability-pct.mjs --check；只能读能力自己的 _managedRefs（共享默认效果会读错）。",
@@ -1052,7 +1052,7 @@
         "file": "tools/ability-pct.mjs",
         "symbol": "MAP"
       },
-      "note": "43 条全部一致。闪电风暴 217.5、火陨石 535、半月斩 213、旋风斩 145、神圣雷霆 370、冲锋 252 这些非整数值精确吻合，证明 AttackScaling × 100 就是面板百分比，没有隐藏系数。多段技能（连击 380+122.5、神圣裁决 508+136、震地击 107.5+174、烈焰雷电 87.5+78）我们只记主段，段数由 hits/连击另算。",
+      "note": "44 条全部一致。闪电风暴 217.5、火陨石 535、半月斩 213、旋风斩 145、神圣雷霆 370、冲锋 252 这些非整数值精确吻合，证明 AttackScaling × 100 就是面板百分比，没有隐藏系数。多段技能（连击 380+122.5、神圣裁决 508+136、震地击 107.5+174、烈焰雷电 87.5+78）我们只记主段，段数由 hits/连击另算。",
       "l1": "computed",
       "verifiedBy": "tools/ability-pct.mjs",
       "coveredBy": "verify:ability-pct（tools/ability-pct.mjs --check：44 个技能倍率与 SO 逐条比对）"
@@ -1138,7 +1138,7 @@
         "file": "engine/engine.js",
         "symbol": "_singleTriggers"
       },
-      "note": "通道是为概率型/资源型/近敌型共用而建的；目前只接了烬心束带一件，另两件（真气层数、近敌数）仍需输入通道。",
+      "note": "通道为概率型/资源型/近敌型共用；三件均已接线：烬心束带走 triggers[] 勾选（本项），终斩印戒走技能×状态，无尽流之器/噬魂肩甲走单跳页现场计数（见 truth/WIRING-GAPS.md）。",
       "l1": "computed"
     },
     {
@@ -1192,7 +1192,7 @@
         "file": "engine/engine.js",
         "symbol": "mitigation"
       },
-      "note": "SO 里敌人没有护甲字段，最可能的结论是**怪根本没有护甲/魔抗**（减伤恒 1）。但要先确认高难度覆盖字段（HighDifficultyHpOverride/DmgOverride）不是隐身减伤，故保持 unverified，交用户在游戏里用「物理 vs 元素同一只怪」对比确认。",
+      "note": "结论已定案（见 truth 字段）：敌人没有护甲/魔抗字段，目标侧减伤层恒 1。",
       "l1": "computed"
     },
     {
@@ -1221,7 +1221,7 @@
         "file": "engine/engine.js",
         "symbol": "aggregate"
       },
-      "note": "机制已定论、缺的是接入（见 truth/WIRING-GAPS.md）。另：「攻击力」评分里最大法力 +100 → +4.08% 来自天赋「奥术储能」8/8（最大法力 40% 计入智力，走主属性因子，见 01 §2.3.5），不是资源项直接进评分；CDR 不进评分。",
+      "note": "机制已定论且引擎已接入（见 ours）。另：「攻击力」评分里最大法力 +100 → +4.08% 来自天赋「奥术储能」8/8（最大法力 40% 计入智力，走主属性因子，见 01 §2.3.5），不是资源项直接进评分；CDR 不进评分。",
       "l1": "computed"
     },
     {

@@ -50,6 +50,8 @@ if (!fs.existsSync(DIST)) {
   if (inlined.size !== srcRefs.length) {
     fail('dist 内联脚本 ' + inlined.size + ' 个，index.html 引用 ' + srcRefs.length + ' 个');
   }
+  // 单文件分发的立项目的就是消除 <script src> 相对路径加载失败导致 app 不初始化。
+  if (/<script\s+src=["']/.test(dist)) fail('dist 单文件仍含外部 <script src> 引用（内联不完整）');
 
   // Worker 依赖：build-standalone.mjs 的 WORKER_DEPS 数组
   const bs = read(path.join(ROOT, 'tools', 'build-standalone.mjs'));

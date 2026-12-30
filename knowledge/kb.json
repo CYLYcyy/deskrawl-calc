@@ -294,7 +294,7 @@
      "grade": "逆向SO",
      "status": "aligned",
      "site": "engine/engine.js hitZones() 的 crit 段（只乘 1-critDR）",
-     "impact": "打精英/BOSS 的暴击那一发可能高估十几到二十个百分点；critDR 默认 0 时这一步是空转，无害。",
+     "impact": "已定论：暴击段公式吃目标暴伤减免；PvE 敌人无该字段（critDR 恒 0），实际退化为 1+暴伤，计算不额外扣减。",
      "how": "普通怪与精英各记一次白字和暴击，比较「暴击÷白字」两个比值：一致 = 精英没有暴伤减免；明显更小 = 有，差值就是减免值。",
      "affects": [
       "single"
@@ -404,8 +404,8 @@
      "grade": "逆向SO",
      "status": "aligned",
      "site": "engine/engine.js mitigation()（只做护甲/魔抗，三层减伤未建模）",
-     "impact": "若游戏按地图/难度偷偷加了一层减伤，单跳最多高估 2.86 倍；数据层看不到承接点，概率不高但影响面最大。",
-     "how": "定标时同一技能连打 6~8 发，比较「实际飘字 ÷ 计算值」：系统性低于 1 且比例稳定（如 0.7 / 0.5）= 存在隐藏减免；落在 ±10% 浮动内 = 没有。",
+     "impact": "已定论：目标侧减伤层恒 1，单跳/周期不吃额外目标侧减免。",
+     "how": "已定案（见 truth 字段与 01 §3.6.2）：Enemy.json 无任何减伤/抗性字段。",
      "affects": [
       "single"
      ],
@@ -513,8 +513,8 @@
      "id": "S01",
      "area": "技能",
      "claim": "闪电风暴 10 级 = 217%",
-     "ours": "s_storm.pct = 217",
-     "truth": "用户 2026-11-30 技能面板实测 217%（面板四舍五入口径）",
+     "ours": "s_storm.pct = 217.5（面板四舍五入显示 217%）",
+     "truth": "用户 2026-11-30 技能面板实测 217%（面板四舍五入口径）；逆向 AttackScaling 精确值 2.175",
      "grade": "官方",
      "status": "aligned",
      "site": "engine/data.js CLASSES.sorcerer.strongs s_storm.pct",
@@ -544,7 +544,7 @@
      "area": "技能",
      "claim": "44 个技能的倍率来自真源",
      "ours": "data.js 每个技能的 pct（主段每段倍率）",
-     "truth": "AbilityData → 该能力自己的 _managedRefs 里的 DamageEffect.AttackScaling；(Base + 9 × PerLevel) × 100，43 条全部一致（<1%）",
+     "truth": "AbilityData → 该能力自己的 _managedRefs 里的 DamageEffect.AttackScaling；(Base + 9 × PerLevel) × 100，44 条全部一致（<1%）",
      "grade": "逆向SO",
      "status": "aligned",
      "site": {

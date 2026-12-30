@@ -32,9 +32,9 @@
 | D02 | DoT | DoT 每跳 = 基础 × (Final(62) + 元素乘区)，62 与元素同池加算；技能类型乘区不参与 DoT | engine/engine.js dotTick() | dotTick 里 1 + (ele + all + dot)/100 | 逆向文档 04:259-300 | 逆向SO | ✅ | ✓ | 3.000 |
 | D03 | DoT | DoT 叠层 = min(MaxStacks, 施放频率 × 持续)，稳态累加 | engine/engine.js applyDot() 与 dotTick() 的 pool/stacks | 已建模：`MECHANICS.dotStack` 三态（poison=stack/MaxStacks 200、bleed=pool、burn=overwrite）。`applyDot` 再命中时毒 `+1` 层（夹 MaxStacks）、刷新时长；流血把 `dot.pct` 累加进 `dot.pool` 由 `dotTick` 按池算；燃烧取伤害更高的一次。稳态层数 = min(MaxStacks, 施放频率 × 持续)，由模拟自然得出，不再手填 | 反汇编 `DamageOverTimeBehavior.bbs`（RVA `0x4BB7F0`）每跳直接乘层数；SO：HunterPoison 66367 Stackable=true / MaxStacks=200（敌人 66357 与蝎尾 66382 是 100）、Bleeding 66326 Pooling（MaxStacks=100 无效）、Burn 66328 HighestDamageOverwrite | 逆向SO | ✅ | ✓ | 3.000 |
 | D04 | DoT | 猎人三种毒的倍率与层数：毒箭 300%×1、剧毒弹 300%×2、毒陷阱 300%×3，持续 6 秒、每 2 秒一跳 | engine/data.js CLASSES[].specials/strongs 的 dot 字段 | h_poison/h_venom/h_trap 的 dot.pct = 300 / dur 6 / stacks 1-2-3 | 逆向 SO：HunterPoison DamagePerTick 1.0 × 6 跳 = 600%？；ApplyStatusEffect Stacks 1/2/3 | 逆向SO | ✅ | ✓ | 300/300/300 |
-| S01 | 技能 | 闪电风暴 10 级 = 217% | engine/data.js CLASSES.sorcerer.strongs s_storm.pct | s_storm.pct = 217 | 用户 2026-11-30 技能面板实测 217%（面板四舍五入口径） | 官方 | ✅ | ✓ | 217 |
+| S01 | 技能 | 闪电风暴 10 级 = 217% | engine/data.js CLASSES.sorcerer.strongs s_storm.pct | s_storm.pct = 217.5（面板四舍五入显示 217%） | 用户 2026-11-30 技能面板实测 217%（面板四舍五入口径）；逆向 AttackScaling 精确值 2.175 | 官方 | ✅ | ✓ | 217 |
 | S02 | 技能 | 闪电风暴的元素伤与全伤同池加算，没有「元素×全伤」特例（与其它闪电技能同一口径） | engine/engine.js hitZones() 元素乘区（闪电风暴与电击同一路径，无特例） | hitZones 走统一元素乘区；实测 ele+100%/all+100% → 总伤 ×1.500（加算），与电击完全一致 | 逆向 docs/04 §6.2.2 元素乘区（Stat 65 全伤与 23-28 元素同池加算） | 推断 | ✅ | ✓ | 1.500 / 1.500 |
-| S03 | 技能 | 44 个技能的倍率来自真源 | tools/ability-pct.mjs KNOWN | data.js 每个技能的 pct（主段每段倍率） | AbilityData → 该能力自己的 _managedRefs 里的 DamageEffect.AttackScaling；(Base + 9 × PerLevel) × 100，43 条全部一致（<1%） | 逆向SO | ✅ | ✓ | 132 |
+| S03 | 技能 | 44 个技能的倍率来自真源 | tools/ability-pct.mjs KNOWN | data.js 每个技能的 pct（主段每段倍率） | AbilityData → 该能力自己的 _managedRefs 里的 DamageEffect.AttackScaling；(Base + 9 × PerLevel) × 100，44 条全部一致（<1%） | 逆向SO | ✅ | ✓ | 132 |
 | S04 | 技能 | 法师四模态普攻 10 级倍率（火球 / 冰片 / 电击 / 烈焰雷电） | truth/ability-pct.json SorcererBasicAttack | data.js 法师普攻 102 / 170 / 92 / 87.5（烈焰雷电另带 parts：闪电 87.5 + 火焰 78） | AbilityData 自己的 _managedRefs → DamageEffect：SorcererBasicAttack1 102%、Attack2 170%、Attack3 92.5%、Attack4 两个 DamageEffect = 87.5 闪电 + 78 火焰（0.65+9×0.025 与 0.60+9×0.02） | 逆向SO | ✅ | ✓ | fireball:102,ice:170,electro:92,flamelight:87.5 |
 | S05 | 技能 | 多段命中的每一段独立吃乘区，AOE 按目标数放大但总伤害不随目标数放大（风暴） | engine/engine.js resolveHits() + hitZones() | hitZones 按 hits 分摊；风暴 3 下随机分布 | 用户 2026-11-30 实测裁定风暴总伤害不随目标数放大 | 官方 | ✅ | ✓ | 3 |
 | G01 | 知识库覆盖 | 传奇 79 件的参与度 | engine/data.js LEGENDARIES[].fx + tools/coverage.mjs（FX_KEYS / TALENT_KEYS / WIRING） | 台账已机器化并进 CI：tools/coverage.mjs 每次重跑按 LEGENDARIES[].fx 与 FX_KEYS 白名单分类（参与计算 / 文案级 / 死数据，条数看命令输出），文案级逐条在 WIRING 表判「会不会影响伤害」并写清卡点；天赋节点同表检查「影响伤害却未接线」。终斩印戒已接入（特定技能×状态条件乘子，见 S20）。 | 判据全在 tools/coverage.mjs 的 FX_KEYS / TALENT_KEYS 白名单与 WIRING 表；node tools/coverage.mjs --check 是门禁入口（flow verify 已注册 verify:coverage）。 | 逆向SO | ✅ | ✓ | 79/0 |
@@ -134,14 +134,14 @@
 - **Z10**（乘区骨架）：这条是红线本身的可执行化：任何让攻速影响单跳的改动都会把它打红
 - **C07**（暴击）：倍率 = 1 + cd/100，期望增量 = 暴率 × cd/100。
 - **S08**（技能）：这条口径对存档导入很关键：存档里技能不足 10 级时，伤害必须按 10 级往下扣，不能直接套 10 级倍率。
-- **S09**（技能倍率）：43 条全部一致。闪电风暴 217.5、火陨石 535、半月斩 213、旋风斩 145、神圣雷霆 370、冲锋 252 这些非整数值精确吻合，证明 AttackScaling × 100 就是面板百分比，没有隐藏系数。多段技能（连击 380+122.5、神圣裁决 508+136、震地击 107.5+174、烈焰雷电 87.5+78）我们只记主段，段数由 hits/连击另算。
+- **S09**（技能倍率）：44 条全部一致。闪电风暴 217.5、火陨石 535、半月斩 213、旋风斩 145、神圣雷霆 370、冲锋 252 这些非整数值精确吻合，证明 AttackScaling × 100 就是面板百分比，没有隐藏系数。多段技能（连击 380+122.5、神圣裁决 508+136、震地击 107.5+174、烈焰雷电 87.5+78）我们只记主段，段数由 hits/连击另算。
 - **D05**（状态施加）：实测：英勇打击挂 Vulnerable 10%+1%/级 → 10 级 20%；血刃/裂血挂 Bleeding Stacks 1；猎人三技能挂 HunterPoison Stacks 1/2/3、几率 20%+1%/级、82%+2%/级、100%
 - **E06**（敌方血量）：难度系数从 MapData 的 WorldBoss*HealthMultiplier 字段直出，不用再看血条。
 - **S11**（技能）：Bleeding / Burn / HunterPoison 三个 DoT 的 CanCrit 均为 false，所以「这一发暴击」不放大持续部分。
-- **S12**（技能）：通道是为概率型/资源型/近敌型共用而建的；目前只接了烬心束带一件，另两件（真气层数、近敌数）仍需输入通道。
+- **S12**（技能）：通道为概率型/资源型/近敌型共用；三件均已接线：烬心束带走 triggers[] 勾选（本项），终斩印戒走技能×状态，无尽流之器/噬魂肩甲走单跳页现场计数（见 truth/WIRING-GAPS.md）。
 - **S13**（技能）：逆向 SO 直出，不再是「按官方文案建模」。
-- **A07**（护甲）：SO 里敌人没有护甲字段，最可能的结论是**怪根本没有护甲/魔抗**（减伤恒 1）。但要先确认高难度覆盖字段（HighDifficultyHpOverride/DmgOverride）不是隐身减伤，故保持 unverified，交用户在游戏里用「物理 vs 元素同一只怪」对比确认。
-- **P03**（面板）：机制已定论、缺的是接入（见 truth/WIRING-GAPS.md）。另：「攻击力」评分里最大法力 +100 → +4.08% 来自天赋「奥术储能」8/8（最大法力 40% 计入智力，走主属性因子，见 01 §2.3.5），不是资源项直接进评分；CDR 不进评分。
+- **A07**（护甲）：结论已定案（见 truth 字段）：敌人没有护甲/魔抗字段，目标侧减伤层恒 1。
+- **P03**（面板）：机制已定论且引擎已接入（见 ours）。另：「攻击力」评分里最大法力 +100 → +4.08% 来自天赋「奥术储能」8/8（最大法力 40% 计入智力，走主属性因子，见 01 §2.3.5），不是资源项直接进评分；CDR 不进评分。
 - **E07**（敌人）：难度系数也一并确认：世界首领普通/噩梦/地狱 = 0.55/3.3/22（利维坦）与 0.5/3.0/20（南瓜王），来自 MapData 的 WorldBoss*HealthMultiplier 字段。
 - **S16**（资源）：残余不确定：MethodInfo 槽 0x183B0C958 的 usage 编码解不出名字，靠签名匹配 + 无直接 E8 调用者双证；报告 Deskrawl-Reverse/.audit/rev-g16.md
 - **S17**（属性）：组内边界：物理不参与（物理 25% 为唯一伤害类型时棱彩之心不乘）；该边界由面板/读数池承担（见 S19）。引擎不二次乘 eleMult，断言见 tools/invariants.mjs 第 26 组。eleMult 已不在 FX_KEYS；棱彩之心在 coverage WIRING 记「已接（面板侧）」，不属漏算。

@@ -12,7 +12,7 @@ export const ABILITY_MAP = {
   HunterBasicAttack1: 'h_poison', HunterBasicAttack2: 'h_bomb', HunterBasicAttack3: 'h_knife',
   HunterBasicAttack4: 'h_twin', HunterHeavyAttack1: 'h_steady', HunterHeavyAttack2: 'h_multi',
   HunterHeavyAttack3: 'h_rapid', HunterHeavyAttack4: 'h_venom', HunterSpecial1: 'h_trap',
-  HunterSpecial2: 'h_shock', HunterSpecial4: 'h_arrowstorm',
+  HunterSpecial2: 'h_shock', HunterSpecial3: 'h_arctrap', HunterSpecial4: 'h_arrowstorm',
   MonkBasicAttack1: 'm_three', MonkBasicAttack2: 'm_fist', MonkBasicAttack3: 'm_seismic',
   MonkBasicAttack4: 'm_chi', MonkHeavyAttack1: 'm_judgment', MonkHeavyAttack2: 'm_lunge',
   MonkHeavyAttack3: 'm_staff', MonkHeavyAttack4: 'm_palms', MonkSpecial1: 'm_orbs',

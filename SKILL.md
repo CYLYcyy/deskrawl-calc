@@ -8,7 +8,7 @@ agent_created: true
 
 这个技能是**算数字 + 裁来源 + 给实测步骤**，不是查资料。每个结论都要能落到"哪个乘区、当前多少、所以收益多少"，并说明证据等级。
 
-> **源 / 产物分工**：本文件是**仓库内的认知协议（源）**——命令按仓库根相对路径写好（`tools/`、`engine/`、`truth/`），只在仓库内维护，不承诺脱离仓库独立运行。对外分发由 `node tools/build-skill.mjs` 从本源生成一份 self-contained skill 包（落 `dist/skill/deskrawl-damage-analyst/`），包内原样保留 `SKILL.md` + `tools/` + `engine/` + `truth/` + `knowledge/` 的相对目录结构、安装即用。**改口径只改源（本文件）后重跑生成脚本，不要手改产物副本**；这与 `dist/deskrawl-lab.html` 由 `build-standalone.mjs` 生成是同一条"生成物出库"原则。
+> **源 / 产物分工**：本文件是**仓库内的认知协议（源）**——命令按仓库根相对路径写好（`tools/`、`engine/`、`truth/`），只在仓库内维护，不承诺脱离仓库独立运行。对外分发由 `node tools/build-skill.mjs` 从本源生成一份 self-contained skill 包（落 `dist/skill/deskrawl-damage-analyst/`），包内保留 `SKILL.md` + `tools/` + `engine/` + `truth/` + `knowledge/` 的相对目录结构，并附带 `项目手册/01-游戏机制/` 两版（`reconcile` 的登记校验依赖它们）；SKILL 的仓库维护段与头部命令在生成时改写为包内路径，安装即用。**改口径只改源（本文件）后重跑生成脚本，不要手改产物副本**；这与 `dist/deskrawl-lab.html` 由 `build-standalone.mjs` 生成是同一条"生成物出库"原则。
 
 ## 一、数据分层（唯一真源）
 
@@ -16,7 +16,7 @@ agent_created: true
 | --- | --- | --- |
 | 机制真源 | `truth/mechanics.json`（机制标量入口）、`truth/claims.json`（对账台账 + 证据等级）、`truth/unresolved.json`（未决项）、`truth/WIRING-GAPS.md`；地图/掉落/成长/敌人/技能周期/状态等真源见 `truth/` 目录 | 唯一可改的事实层；回答「这条可信到什么程度」先读 `truth/claims.json`，问「还有什么不知道」读 `truth/unresolved.json` |
 | 数值数据 | `engine/data.js`（VERSION/MECHANICS/技能/天赋/传奇/仆从/敌人）、`engine/affix.js`（装备数值）、`engine/runes.js`（符文/套装）、`engine/minion-data.js`（仆从技能库） | 表数据（技能/传奇/仆从等）改这里并对拍 SO 真源；**机制标量**（caps/状态/等级/周期/浮动/巅峰）的唯一定义是 `truth/mechanics.json`，data.js 的 `GENERATED:mechanics` 块是其投影产物、勿手改（仓库内由 `flow build` 重灌） |
-| 算法 | `engine/engine.js`、`engine/solver.js`、`engine/combo-solver.js`、`engine/store.js` | 机制变化才改，改动前后跑回归；`engine/bridge.mjs` 是桌面端只读采集桥（存档/内存 → cfg），不实现算法 |
+| 算法 | `engine/engine.js`、`engine/solver.js`、`engine/combo-solver.js`、`engine/store.js` | 机制变化才改，改动前后跑回归；`engine/bridge.mjs` 是 Node 侧桥：calc/allSkills 等 JSON-RPC 入口 + 桌面端只读采集（存档/内存 → cfg），不实现算法 |
 | 生成物 | `knowledge/*.md`、`knowledge/kb.json`、`knowledge/kb-data.js`、`dist/deskrawl-lab.html` | 由真源生成，**禁止手改** |
 | 产品文档 | `README.md` | 面向使用者，不是给 AI 的规则 |
 
@@ -81,10 +81,10 @@ agent_created: true
 | 口径 | 用在哪 | 状态处理 | 用户确认 |
 | --- | --- | --- | --- |
 | 单跳伤害 | "这一发/这一段打多少" | **禁止乘任何覆盖率**。所有对敌状态（易伤/健康/受伤/减速/定身/远距/精英）、所有状态层数（静电/脆裂）、暴击与否，一律取命中瞬间 0/1，且**必须由用户逐个确认** | 必须主动提问确认；不得静默用默认全开 |
-| 周期期望 / 秒伤 | "这套构筑打这个场景平均每秒多少" | 基于对敌模型，所有状态按实际情况与游戏机制取**简化覆盖率**（易伤/健康/受伤/减速/定身/远距/静电层数/脆裂层数…全部同样处理），不是只处理易伤 | 覆盖率由用户可见、可改 |
+| 周期期望 / 秒伤 | "这套构筑打这个场景平均每秒多少" | 基于对敌模型与场景，周期覆盖率由 `simulate`/`stateTimeline` 自动逐帧判定（易伤/健康/受伤/减速/定身/远距/静电层数/脆裂层数…全部同样处理），不是只处理易伤 | 自动判定，界面只读展示口径与场景摘要；不再手填覆盖率 |
 
 - 单跳口径：`--hit` 走 `makeStateView(..., {mode:'instant'})`；不带 `--states` 时按全开上限参照并显式告警。**回答前必须向用户逐项确认状态与暴击判定**，未确认不得直接给数（完整流程见本节末）。
-- 周期口径：`simulate` 用 `cfg.*Uptime` / `enemy.*Uptime`；这些字段必须在前端**状态区**与**覆盖率区**分开显眼展示、均可修改。`simulate` 返回 `vulnUptimeActual`（技能轴实际打出的易伤时间占比）与 `vulnUptimeModel`（模型假设值）供校准；`vulnUptimeActual` **仅供诊断，不参与伤害计算**，周期侧易伤恒取模型值。
+- 周期口径：`simulate` 按场景与对敌假设逐帧推进，覆盖率由 `simulate`/`stateTimeline` 自动判定；前端只读展示口径与场景摘要，不再手填覆盖率（旧导出里的 `*Uptime` 字段只作兼容输入）。`simulate` 返回 `vulnUptimeActual`（技能轴实际打出的易伤时间占比）与 `vulnUptimeModel`（模型假设值）供校准；`vulnUptimeActual` **仅供诊断，不参与伤害计算**，周期侧易伤恒取模型值。
 - 不说"45% 易伤覆盖 = 这发吃 45% 易伤"，也不说"这发暴击所以秒伤翻倍"。
 - **措辞随口径走**：已逐项确认的瞬时值叫「这一发 / 单跳伤害」、暴击乘区叫「这一发暴击 / 这一发未暴击」；未确认（全开上限参照）或周期口径才叫「暴击期望 / 单跳期望」。禁止用一个"期望"标签描述已经按 0/1 结算的乘区——那会让用户误以为又乘了覆盖率。
 - **分段伤害**：多段技能各段独立跳字，元素乘区按各段自身元素分开算；`hitZones.parts[].zones` 逐段完整乘区链，`--hit` 文本面板逐段打印。**禁止把同目标双元素与周围溅射混为一个字段**：`extraElement`=同目标副元素（无条件生效、各元素独立乘区），`splash`=周围溅射（主目标不吃）。
@@ -92,7 +92,7 @@ agent_created: true
   - **易伤**：施法瞬间快照一次、整次施法所有跳共享该值（用户拍板「整次施法判定一次」，不是逐跳）。
   - **静电**：闪电且点出静电充能时，层数按跳序号 `min(max, 起始层+i)` 独立递增（用户拍板「叠静电独立」）；当前 4 个引导技能均物理/冰霜，此机制对现有 DPS 基线零影响。
   - **暴击**：周期期望模型下「每跳独立判暴击」的期望＝逐跳都乘暴击期望，数学等价且可复现，不引入随机数；单跳口径的 0/1 由 `--crit` 用户确认，两口径绝不混用。逐跳独立判定的实现点为 `doHit` 的 `opts.overrides`（可临时覆盖静电层数/暴击判定），结算后还原，不污染后续跳。
-  - **回归证据**：改动前后 `baseline.mjs --compare` diffs=0（DPS/伤害构成/单跳/多目标全不变），`--check` PASS 183541。这是纯技能轴精度提升，不改变任何总量口径。
+  - **回归证据**：改动前后 `baseline.mjs --compare` diffs=0（DPS/伤害构成/单跳/多目标全不变），`--check` 输出 PASS（数值看输出）。这是纯技能轴精度提升，不改变任何总量口径。
 - **多目标与多段**：`spread:true`=分布型（闪电风暴 3 下随机分布，对单集中 3 下、对多分散到不同目标，总伤害不随目标数放大）；默认=每目标型（AOE 每目标各吃满 hits）。禁止把"多目标"存成 `hits` 造成双计数。飞刀连击/奥术箭雨是否属分布型**待实测**，暂保持默认。
 - **状态唯一来源**：`engine.js` 的 `makeStateView(raw, {mode})` 生成 `ctx._state`，`stateWeight` / `critChance` / `critDamage` / `takenMultiplier` / `vsMultiplier` 全部只读它，不再散读 `cfg.*Uptime`。`instant`=用户逐项确认的 0/1（含 `critHit` 暴击判定），`coverage`=对敌模型简化覆盖率。外部调用旧格式 ctx 会懒构造 coverage 视图兜底。
 - **回归纪律**：改引擎前后跑 `node tools/baseline.mjs --compare truth/baseline-before.json`，逐项确认 diff 均在预期内。
@@ -119,11 +119,11 @@ agent_created: true
 3. **校验**：JSON 的 `statesConfirmed` 必须为 `true`，`statesOn` / `critHit` 与用户答复一致。若为 `false`（未带 `--states`），工具输出会写「⚠ 未逐项确认状态——按全开上限参照」——**此时不得把数值当成实战单跳回答**。
 4. **回答**：先复述确认结果（如「按你确认：易伤✓、精英✓、其余✗、这发暴击」），再给数值与逐段乘区。
 
-周期 DPS 不走此流程：它按对敌模型的简化覆盖率直接算，但必须在回答里写明用了哪些覆盖率假设。`--hit-coverage` 是敏感性对照，**不是单跳口径**；禁止拿场景覆盖率代入 `--hit`。
+周期 DPS 不走此流程：覆盖率由 `simulate`/`stateTimeline` 自动逐帧判定，但必须在回答里写明所用的对敌模型与场景假设。`--hit-coverage` 是敏感性对照，**不是单跳口径**；禁止拿场景覆盖率代入 `--hit`。
 
 ## 五、算数优先用工具
 
-在**仓库根**执行（工具在 `tools/`、数据在 `engine/`、真源在 `truth/`，命令已按仓库根相对路径写好）：
+在**仓库根**（安装后的 skill 包内为包根）执行（工具在 `tools/`、数据在 `engine/`、真源在 `truth/`，命令已按相对路径写好）：
 
 ```bash
 node tools/calc.mjs --class sorcerer --element lightning --enemy boss --diff 6   # 秒伤+伤害构成
@@ -151,10 +151,10 @@ python3 tools/cross_validate.py                                                 
 改任何真源或前端代码后，按顺序：
 
 ```bash
-# 从仓库根目录执行：命令已按仓库根相对路径写好（tools/），无需 cd
+# 从仓库根目录（安装后的 skill 包内为包根）执行：命令已按相对路径写好（tools/）
 node tools/flow.mjs build       # 重建 knowledge/ 与 dist/ 单文件（漏掉 → 网页与玩家拿到旧数据）
 node tools/calc.mjs --check     # 自洽校验
 node tools/flow.mjs ship        # 生成物与 HEAD 逐字节比对（替代 git diff --exit-code）
 ```
 
-高风险改动（`engine.js` 的 `simulate`/`aggregate`、`rankAffixes` 与 `gearBuild` 的交互、`findAb` 的全局副作用、求解器评分口径）前后必须做 DPS 与循环回归比对。变更历史由 git commit 承载，不维护 CHANGELOG。
+高风险改动（`engine.js` 的 `simulate`/`aggregate`、`rankAffixes` 与 `gearBuild` 的交互、引导技能 `resolveHits` 的逐跳时序、求解器评分口径）前后必须做 DPS 与循环回归比对。变更历史由 git commit 承载，不维护 CHANGELOG。

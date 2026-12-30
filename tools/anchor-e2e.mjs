@@ -102,6 +102,7 @@ for (const a of ANCHORS) {
 
 if (asJson) {
   console.log(JSON.stringify(results, null, 2));
+  if (results.some(x => !x.ok)) process.exit(1);
 } else {
   const pct = x => (x * 100).toFixed(1) + '%';
   for (const r of results) {

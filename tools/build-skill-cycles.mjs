@@ -37,15 +37,16 @@ const DATA_PATH = path.join(ROOT, 'engine', 'data.js');
 
 // ---------------------------------------------------------------------------
 // SO 技能名 → data.js 技能 id 的完整对应（56 条职业技能）。
-// ABILITY_MAP 是唯一登记处；这里只补 2026-12-29 之前漏登记的 13 条（待 lead 合入
-// tools/ability-map.mjs 后可删）。映射依据：职业/槽位/LevelRequirement/中文名/冷却。
+// ABILITY_MAP 是唯一登记处；这里只补它的 12 个非伤害/无真源表条目（无 pct，不在
+// ability-pct 对照范围内，待后续收编）；HunterSpecial3 已并入 ABILITY_MAP。
+// 映射依据：职业/槽位/LevelRequirement/中文名/冷却。
 // 3 条派生技能（WarriorFlameStrikeGroundFire / WarriorFlameStrikeSplash /
 // HunterSetRune3_VenomBurst）在 data.js 没有独立技能 id，不映射。
 // ---------------------------------------------------------------------------
 export const EXTRA_MAP = {
   WarriorRageShout: 'w_shout', WarriorRageShield: 'w_shield', WarriorSpecial5: 'w_thorn', WarriorSpecial6: 'w_molten',
   SorcererSpecial2: 's_elemental', SorcererSpecial3: 's_iceblock', SorcererSpecial5: 's_aura',
-  HunterSpecial3: 'h_arctrap', HunterSpecial5: 'h_phantom', HunterSpecial6: 'h_flare',
+  HunterSpecial5: 'h_phantom', HunterSpecial6: 'h_flare',
   MonkSpecial2: 'm_stream', MonkSpecial4: 'm_twin', MonkSpecial5: 'm_wind',
 };
 export const SO_TO_ID = { ...ABILITY_MAP, ...EXTRA_MAP };

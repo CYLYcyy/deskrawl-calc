@@ -61,26 +61,26 @@ Deskrawl 1.2.0 / 内部补丁 1.0.5 / buildid 27046220
 
 | 套装 | 档位数 |
 | --- | --- |
-| 设阱者的传承 | undefined |
-| 神射手的决心 | undefined |
-| 毒牙 | undefined |
-| 放血者之誓 | undefined |
-| 星界箭袋 | undefined |
-| 百手 | undefined |
-| 九天轮 | undefined |
-| 蛇信 | undefined |
-| 天穹汇聚 | undefined |
-| 玉脉 | undefined |
-| 炼狱盟约 | undefined |
-| 冰封弹幕 | undefined |
-| 唤雷者 | undefined |
-| 冰陨浩劫 | undefined |
-| 绝对零度 | undefined |
-| 阿瑟隆的坚盾 | undefined |
-| 风暴之眼 | undefined |
-| 山岳之重 | undefined |
-| 秋收之月 | undefined |
-| 火山之怒 | undefined |
+| 设阱者的传承 | 3 |
+| 神射手的决心 | 3 |
+| 毒牙 | 3 |
+| 放血者之誓 | 3 |
+| 星界箭袋 | 3 |
+| 百手 | 3 |
+| 九天轮 | 3 |
+| 蛇信 | 3 |
+| 天穹汇聚 | 3 |
+| 玉脉 | 3 |
+| 炼狱盟约 | 3 |
+| 冰封弹幕 | 3 |
+| 唤雷者 | 3 |
+| 冰陨浩劫 | 3 |
+| 绝对零度 | 3 |
+| 阿瑟隆的坚盾 | 3 |
+| 风暴之眼 | 3 |
+| 山岳之重 | 3 |
+| 秋收之月 | 3 |
+| 火山之怒 | 3 |
 
 ## 天赋
 
