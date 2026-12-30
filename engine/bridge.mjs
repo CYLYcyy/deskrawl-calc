@@ -815,6 +815,38 @@ const METHODS = {
       mainStatId, base, flat, pct, convRules: convs, talentPts, equippedSet,
       poh, pohDisabled: !!m.pohDisabled, lifeOnHit: Number(bases.lifeOnHit) || 0
     };
+    /* 桌面端对活内存导入的装备调强化等级：装备与已镶宝石都是 raw 池的加项，
+       所以只需用同一份 upgrade 公式求新、旧 raw 的差，再从聚合池里加/减回来。
+       原始 payload 不改；同一份 edits 重放结果确定，不会累加漂移。 */
+    const UPG_MAX = Number(E.MAX_UPGRADE) || 13;
+    const upgradeEdits = (p && p.gearUpgradeEdits && typeof p.gearUpgradeEdits === 'object')
+      ? p.gearUpgradeEdits : {};
+    const appliedUpgrades = {};
+    if (useLiveEq) {
+      for (const e of liveEq) {
+        if (!e || !e.generated) continue;
+        const key = String(e.uid || '');
+        if (!key || !Object.prototype.hasOwnProperty.call(upgradeEdits, key)) continue;
+        const want = Math.max(0, Math.min(UPG_MAX, Math.trunc(Number(upgradeEdits[key]) || 0)));
+        const g = e.generated;
+        if (g.upgradeLevel == null) {
+          warnings.push('装备「' + (e.name || key) + '」没有强化等级字段，已忽略这次调整');
+          continue;
+        }
+        const oldLv = Math.max(0, Math.trunc(Number(g.upgradeLevel) || 0));
+        if (want === oldLv) continue;
+        const before = itemRawStats({ ...g, upgradeLevel: oldLv });
+        const after = itemRawStats({ ...g, upgradeLevel: want });
+        const stats = new Set([...Object.keys(before), ...Object.keys(after)]);
+        for (const st of stats) {
+          const d = Number(after[st] || 0) - Number(before[st] || 0);
+          if (!isFinite(d) || !d) continue;
+          flat[st] = Number(flat[st] || 0) + d;
+          if (!isFinite(flat[st])) flat[st] = 0;
+        }
+        appliedUpgrades[key] = want;
+      }
+    }
     const gear = gearFromRawModel(rawModel, warnings);
 
     /* 技能等级 + 面版展示：沿用 cfgFromSave 的存档翻译（技能名 ↔ 计算器技能 id） */
@@ -926,6 +958,7 @@ const METHODS = {
         const g = (e && e.generated) || null;
         const slotId = e.slotName || slotNameByType[Number(e.equipSlotType) || 0] || '';
         const leg = legByBase[e && e.name] || null;
+        const editedLv = appliedUpgrades[String(e.uid || '')];
         equipped.push({
           slotId, name: e.name || '', slot: slotNum[slotId] || Number(e.equipSlotType) || 0,
           legendId: leg ? leg.id : null, legendName: leg ? leg.name : '', legendText: leg ? leg.text : '',
@@ -938,7 +971,8 @@ const METHODS = {
           modifiers: (g && Array.isArray(g.modifiers) ? g.modifiers : []).map(m => ({
             stat: Number(m && m.stat) || 0, type: Number(m && m.type) || 0, value: Number(m && m.value) || 0
           })),
-          upgradeLevel: g ? g.upgradeLevel : null,
+          upgradeLevel: g ? (editedLv != null ? editedLv : g.upgradeLevel) : null,
+          baseUpgradeLevel: g ? g.upgradeLevel : null, upgradeMax: UPG_MAX,
           runeLevel: g ? g.runeLevel : null,
           socketedGemBaseIds: (g && g.socketedGemBaseIds) || []
         });
@@ -989,6 +1023,7 @@ const METHODS = {
       inventory, storage,
       talents: {},
       talentList, paragon: paragonList,
+      appliedUpgrades, upgradeMax: UPG_MAX,
       importInfo,
       warnings,
       note: '角色数值直接取自游戏活进程的 7 个属性池（含属性转换），不是从存档词条重算；'
