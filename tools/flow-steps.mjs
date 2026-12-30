@@ -62,6 +62,8 @@ export const STEPS = [
     why: '不变量（写了但没人读的字段、模型契约）' },
   { id: 'verify:brittle', stage: 'verify', cmd: ['node', 'tools/test-brittle.mjs'],
     why: '裁决过的乘区结构' },
+  { id: 'verify:probe-compare', stage: 'verify', cmd: ['node', 'tools/check-hit-compare.mjs'],
+    why: '单发数值对拍：直伤随机带、DoT 无随机带、整数取整边界与不可对拍分支由引擎判定' },
   { id: 'verify:stat-registry', stage: 'verify', cmd: ['node', 'tools/check-stat-registry.mjs'],
     why: 'StatType 67 项齐备（0–66）+ 01 §2.1 只给链路摘要（属性全表的机器定义在 truth/）' },
   { id: 'verify:docs', stage: 'verify', group: 'docs', cmd: ['node', 'tools/check-docs.mjs'],

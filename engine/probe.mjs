@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ABILITY_MAP } from './ability-map.mjs';
+import { compareHit } from './hit-compare.mjs';
 
 const ELEMENT_LABEL = {
   physical: '物理', fire: '火焰', cold: '冰霜', lightning: '雷电', poison: '毒素', arcane: '奥术'
@@ -896,6 +897,7 @@ function makeHit(dir, eventRef, index, context) {
   return {
     schema: 'deskrawl-probe/engine-hit/0.1',
     source: 'engine',
+    comparison: compareHit({ D: ctx.D, actual: { amount: e.amount, isDot: e.is_dot === true }, reference }),
     actual: {
       eventRef: String(e.seq != null ? e.seq : e.call_id),
       amount: e.amount, amountText: String(e.amount),
