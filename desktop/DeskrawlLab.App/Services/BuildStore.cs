@@ -33,6 +33,8 @@ public sealed class BuildStore
         public int? CritHit { get; set; }
         public double? Stacks { get; set; }
         public int BrittleStacks { get; set; }
+        public string BuffCombat { get; set; } = "";
+        public string BuffUtil { get; set; } = "";
 
         // 各页面自己的片段。用可空 + 具体类型，读回来能直接塞回 LabSession.Extras。
         public GearBuildDto? GearBuild { get; set; }
@@ -42,7 +44,9 @@ public sealed class BuildStore
         public JsonElement? Talents { get; set; }
         /// <summary>池是游戏最终值（内存导入）：载回后不得再叠 runes/talents。</summary>
         public bool PoolsFinal { get; set; }
-        // 导入展示数据：保存后仍能查看背包/仓库等，不把原始池摊成公式装备。
+        // 活内存快照与导入展示：保存后仍能重开强化换算、背包/仓库等，不把原始池摊成公式装备。
+        public JsonElement? ImportPayload { get; set; }
+        public Dictionary<string, int>? GearUpgradeEdits { get; set; }
         public JsonElement? ImportEquipped { get; set; }
         public JsonElement? ImportInventory { get; set; }
         public JsonElement? ImportStorage { get; set; }
@@ -50,6 +54,7 @@ public sealed class BuildStore
         public JsonElement? ImportTalents { get; set; }
         public JsonElement? ImportParagon { get; set; }
         public JsonElement? ImportInfo { get; set; }
+        public JsonElement? LiveState { get; set; }
 
         /// <summary>存档里没填的字段名，供界面提示「这份存档缺什么」。</summary>
         [JsonIgnore] public List<string> Missing = new();
@@ -172,6 +177,8 @@ public sealed class BuildStore
             CritHit = s.CritHit,
             Stacks = s.Stacks,
             BrittleStacks = s.BrittleStacks,
+            BuffCombat = s.BuffCombat,
+            BuffUtil = s.BuffUtil,
         };
 
         if (s.Extras.TryGetValue("gearBuild", out var gb) && gb is GearBuildDto build)
@@ -179,6 +186,7 @@ public sealed class BuildStore
         if (s.Extras.TryGetValue("poolsFinal", out var pf) && pf is bool pfb) snap.PoolsFinal = pfb;
         if (s.Extras.TryGetValue("gearPanel", out var gp) && gp is JsonElement panel)
             snap.GearPanel = panel.Clone();
+        snap.ImportPayload = ExtraJson(s, "importPayload");
         snap.ImportEquipped = ExtraJson(s, "importEquipped");
         snap.ImportInventory = ExtraJson(s, "importInventory");
         snap.ImportStorage = ExtraJson(s, "importStorage");
@@ -192,6 +200,9 @@ public sealed class BuildStore
         snap.ImportTalents = ExtraJson(s, "importTalents");
         snap.ImportParagon = ExtraJson(s, "importParagon");
         snap.ImportInfo = ExtraJson(s, "importInfo");
+        snap.LiveState = ExtraJson(s, "liveState");
+        if (s.Extras.TryGetValue("gearUpgradeEdits", out var gu) && gu is Dictionary<string, int> up)
+            snap.GearUpgradeEdits = new Dictionary<string, int>(up);
         // 符文有两代写法：早期导入存的是 Dictionary 列表，符文页存的是 RunePickDto。两种都收，别丢数据。
         if (s.Extras.TryGetValue("runes", out var rn))
         {
@@ -217,6 +228,8 @@ public sealed class BuildStore
     /// <summary>快照 → 当前会话。不碰 Core：调用方负责加载职业的技能列表并重算。</summary>
     public static void Apply(Snapshot snap, LabSession s)
     {
+        var clsChanged = !string.Equals(s.ClassKey, snap.ClassKey, StringComparison.Ordinal);
+
         s.ClassKey = snap.ClassKey;
         s.Element = snap.Element;
         s.PrimaryType = snap.PrimaryType;
@@ -228,6 +241,8 @@ public sealed class BuildStore
         s.CritHit = snap.CritHit;
         s.Stacks = snap.Stacks;
         s.BrittleStacks = snap.BrittleStacks;
+        s.BuffCombat = snap.BuffCombat;
+        s.BuffUtil = snap.BuffUtil;
 
         // 先清干净再装，避免「载入的存档没有天赋」时还留着上一份的天赋。
         s.Extras.Remove("gearBuild");
@@ -243,6 +258,7 @@ public sealed class BuildStore
         if (snap.Runes is { Count: > 0 }) s.Extras["runes"] = snap.Runes;
         if (snap.SkillLevels is { Count: > 0 }) s.Extras["skillLevels"] = snap.SkillLevels;
         if (snap.Talents is JsonElement talents) s.Extras["talents"] = talents.Clone();
+        RestoreExtra(s, "importPayload", snap.ImportPayload);
         RestoreExtra(s, "importEquipped", snap.ImportEquipped);
         RestoreExtra(s, "importInventory", snap.ImportInventory);
         RestoreExtra(s, "importStorage", snap.ImportStorage);
@@ -256,11 +272,17 @@ public sealed class BuildStore
         RestoreExtra(s, "importTalents", snap.ImportTalents);
         RestoreExtra(s, "importParagon", snap.ImportParagon);
         RestoreExtra(s, "importInfo", snap.ImportInfo);
+        RestoreExtra(s, "liveState", snap.LiveState);
+        s.Extras.Remove("gearUpgradeEdits");
+        if (snap.GearUpgradeEdits is { Count: > 0 })
+            s.Extras["gearUpgradeEdits"] = new Dictionary<string, int>(snap.GearUpgradeEdits);
 
         snap.Missing = new List<string>();
         if (snap.GearBuild == null && snap.GearPanel == null) snap.Missing.Add("装备");
         if (snap.Runes == null || snap.Runes.Count == 0) snap.Missing.Add("符文");
 
+        _ = clsChanged;
+        s.Notify();
     }
 
     private static T DeepClone<T>(T value) =>

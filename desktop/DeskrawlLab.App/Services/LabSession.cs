@@ -19,8 +19,17 @@ public sealed class LabSession
     public string EnemyId { get; set; } = "boss";
     public Dictionary<string, bool> States { get; } = new();
     public int? CritHit { get; set; }
+    /// <summary>多实例技能的逐段暴击：技能 id → 每段 -1 跟随全局 / 1 暴击 / 0 未暴击。
+    /// 与 web 的 state.partCrit 同形；空数组等于「整发同判」。</summary>
+    public Dictionary<string, int[]> PartCrit { get; } = new();
+    /// <summary>施放次序型技能的「第几次施放」（1 基，缺省 1 = 普通形态）。引擎按 cycle.every 判定是否换成强化形态。</summary>
+    public int CastIndex { get; set; } = 1;
     public double? Stacks { get; set; }
     public int BrittleStacks { get; set; }
+    /// <summary>「这一次触发了什么」：传奇 id → 0/1。概率型增益必须由用户确认，绝不乘覆盖率。</summary>
+    public Dictionary<string, int> Triggers { get; } = new();
+    public string BuffCombat { get; set; } = "";
+    public string BuffUtil { get; set; } = "";
 
     /// <summary>
     /// 各页面自己拥有的构筑片段（装备 12 件 / 六个符文 / 天赋点）。
@@ -28,6 +37,29 @@ public sealed class LabSession
     /// 装备页改了武器、单跳页必须立刻用新武器算。页面只写自己那一格，互不覆盖。
     /// </summary>
     public Dictionary<string, object?> Extras { get; } = new();
+
+    /// <summary>当前这份构筑从哪来（常驻条显示用）：合成怪默认 / 游戏内存 / 存档导入 / 某份构筑。</summary>
+    public string BuildSource { get; private set; } = "合成怪（默认）";
+    public event System.Action? SourceChanged;
+
+    public void SetBuildSource(string text)
+    {
+        if (string.IsNullOrWhiteSpace(text) || text == BuildSource) return;
+        BuildSource = text;
+        SourceChanged?.Invoke();
+    }
+
+    public void SetExtra(string key, object? value)
+    {
+        if (value == null) Extras.Remove(key); else Extras[key] = value;
+        // 面板通道（存档导入的实测面板）与装备页（公式生成的 gearBuild）互斥：
+        // 桥里 gearPanel 优先，所以用户一动装备页就必须把导入面板清掉，
+        // 否则他会「改了装备但数字不变」，看起来像 bug。
+        if (key == "gearBuild" && value != null) Extras.Remove("gearPanel");
+        Notify();
+    }
+
+    public event System.Action? ConfigChanged;
 
     public LabSession(CoreClient core) { Core = core; }
 
@@ -44,7 +76,10 @@ public sealed class LabSession
         }
         States.Clear();
         foreach (var k in Meta.StateKeys) States[k] = true;   // 缺省全开 = 上限参照
+        Notify();
     }
+
+    public void Notify() => ConfigChanged?.Invoke();
 
     /// <summary>Extras 里属于「计算输入」的白名单（展示数据不在其列，永远不进 calc 参数）。</summary>
     private static readonly string[] CalcExtraKeys = { "gearBuild", "gearPanel", "runes", "skillLevels", "talents", "importedRunesBase", "triggerRates" };
@@ -68,7 +103,9 @@ public sealed class LabSession
             ["states"] = States.ToDictionary(k => k.Key, v => v.Value ? 1 : 0),
             ["critHit"] = CritHit,
             ["stacks"] = Stacks,
-            ["brittleStacks"] = BrittleStacks
+            ["brittleStacks"] = BrittleStacks,
+            ["triggers"] = Triggers.Count == 0 ? null : Triggers.ToDictionary(k => k.Key, v => (object)v.Value),
+            ["buffs"] = new { combat = BuffCombat, util = BuffUtil }
         };
         var poolsFinal = Extras.TryGetValue("poolsFinal", out var pf) && pf is true;
         foreach (var key in CalcExtraKeys)
@@ -84,6 +121,9 @@ public sealed class LabSession
     {
         var p = ToParams();
         p["skillId"] = skillId;
+        if (CastIndex > 1) p["castIndex"] = CastIndex;
+        if (PartCrit.TryGetValue(skillId, out var pc) && pc != null && pc.Length > 0)
+            p["critParts"] = pc.Select(v => (object)v).ToArray();
         return p;
     }
 
@@ -92,6 +132,18 @@ public sealed class LabSession
         var p = ToSkillParams(skillId);
         var el = await Core.CallAsync("calc", p);
         return Json.To<CalcResultDto>(el) ?? new CalcResultDto();
+    }
+
+    public async Task<AllSkillsResultDto> AllSkillsAsync()
+    {
+        var el = await Core.CallAsync("allSkills", ToParams());
+        return Json.To<AllSkillsResultDto>(el) ?? new AllSkillsResultDto();
+    }
+
+    public async Task<List<SkillDto>> SkillsAsync(string classKey)
+    {
+        var el = await Core.CallAsync("skills", new { classKey });
+        return Json.To<List<SkillDto>>(el) ?? new List<SkillDto>();
     }
 
     /// <summary>
@@ -121,8 +173,47 @@ public sealed class LabSession
     /// payload 是 MemoryReader 组好的快照（bases / 7 池 / 转换表 / 活内存 SaveData 同形对象）。
     /// 数值一个都不在 C# 算：面板重建在 bridge，这里只负责「调用 + 套回会话」。
     /// </summary>
-    public Task<ImportSummary?> ImportFromMemoryAsync(object memoryPayload) =>
-        ImportCoreAsync("cfgFromMemory", new Dictionary<string, object?> { ["memory"] = memoryPayload });
+    public async Task<ImportSummary?> ImportFromMemoryAsync(object memoryPayload)
+    {
+        var result = await ImportCoreAsync("cfgFromMemory", new Dictionary<string, object?> { ["memory"] = memoryPayload });
+        if (result != null)
+        {
+            // 只留原始只读快照与用户调过的强化等级；每次重算都由 bridge 从原始池重放，不在 C# 算数值。
+            Extras["importPayload"] = memoryPayload;
+            Extras["gearUpgradeEdits"] = new Dictionary<string, int>();
+        }
+        return result;
+    }
+
+    /// <summary>活内存导入后的装备强化等级：写回原始快照的派生配置，引擎重算 gear，不碰游戏内存。</summary>
+    public async Task<bool> SetImportedUpgradeAsync(string uid, int level)
+    {
+        if (string.IsNullOrEmpty(uid) || !Extras.TryGetValue("importPayload", out var payload) || payload == null) return false;
+        var edits = Extras.TryGetValue("gearUpgradeEdits", out var e) && e is Dictionary<string, int> old
+            ? new Dictionary<string, int>(old) : new Dictionary<string, int>();
+        edits[uid] = level;
+        var el = await Core.CallAsync("cfgFromMemory", new Dictionary<string, object?>
+        {
+            ["memory"] = payload,
+            ["gearUpgradeEdits"] = edits
+        });
+        if (el.ValueKind != System.Text.Json.JsonValueKind.Object) return false;
+        if (el.TryGetProperty("gear", out var gear) && gear.ValueKind == System.Text.Json.JsonValueKind.Object)
+            Extras["gearPanel"] = gear.Clone();
+        if (el.TryGetProperty("equipped", out var eq) && eq.ValueKind == System.Text.Json.JsonValueKind.Array)
+            Extras["importEquipped"] = eq.Clone();
+        if (el.TryGetProperty("liveState", out var ls) && ls.ValueKind == System.Text.Json.JsonValueKind.Object)
+            Extras["liveState"] = ls.Clone();
+        if (el.TryGetProperty("warnings", out var ws) && ws.ValueKind == System.Text.Json.JsonValueKind.Array)
+            ImportWarnings = ws.EnumerateArray().Where(x => x.ValueKind == System.Text.Json.JsonValueKind.String)
+                .Select(x => x.GetString() ?? "").ToList();
+        Extras["gearUpgradeEdits"] = edits;
+        Notify();
+        return true;
+    }
+
+    public IReadOnlyList<string> ImportWarnings { get; private set; } = Array.Empty<string>();
+    public int UpgradeMax { get; private set; } = 13;
 
     private async Task<ImportSummary?> ImportCoreAsync(string method, Dictionary<string, object?> args)
     {
@@ -135,6 +226,9 @@ public sealed class LabSession
         int Int(string name) =>
             el.TryGetProperty(name, out var v) && v.ValueKind == System.Text.Json.JsonValueKind.Number
                 ? v.GetInt32() : 0;
+        if (Int("upgradeMax") > 0) UpgradeMax = Int("upgradeMax");
+        ImportWarnings = Array.Empty<string>();
+
         var classKey = Str("classKey");
         if (!string.IsNullOrEmpty(classKey) && Meta.Classes.Any(c => c.Key == classKey)) ClassKey = classKey;
         var element = Str("element");
@@ -169,7 +263,7 @@ public sealed class LabSession
 
         // 活内存导入：符文属性已经聚合进 7 个池，再传 runes 会被引擎重复叠加 →
         // 计算态 Extras["runes"] 必须为空，展示态单独放 importRunes（导入结果展示与自检优先读它）。
-        var isLiveMode = method == "cfgFromMemory";
+        var isLiveMode = el.TryGetProperty("liveState", out var liveStateEl) && liveStateEl.ValueKind == System.Text.Json.JsonValueKind.Object;
         if (isLiveMode && el.TryGetProperty("skillLevelsBase", out var baseSl) && baseSl.ValueKind == System.Text.Json.JsonValueKind.Object)
         {
             skillLevels.Clear();
@@ -217,10 +311,12 @@ public sealed class LabSession
             // 活内存天赋只作展示（SO 名 + 中文名 + 点数）：数值已在池里，绝不写进计算态 Extras["talents"]。
             Extras["importTalents"] = liveTalentList;
             Extras.Remove("talents");
+            Extras["liveState"] = liveStateEl.Clone();
         }
         else
         {
             Extras.Remove("importTalents");
+            Extras.Remove("liveState");
             if (talentMap.Count > 0) Extras["talents"] = talentMap; else if (!Extras.ContainsKey("talents")) Extras.Remove("talents");
         }
         if (el.TryGetProperty("paragon", out var pgEl) && pgEl.ValueKind == System.Text.Json.JsonValueKind.Array)
@@ -266,6 +362,9 @@ public sealed class LabSession
 
         var hero = Str("hero");
         var level = Int("level");
+        SetBuildSource((hero.Length > 0 ? hero : "角色") + (level > 0 ? " Lv" + level : "") +
+                       (method == "cfgFromMemory" ? " · 游戏内存" : " · 存档导入"));
+        Notify();
         return new ImportSummary(ClassKey, hero, level, Element,
             runeCount, skillLevels.Count, equips, warnings, invCount, stoCount, mode, snapTime);
     }

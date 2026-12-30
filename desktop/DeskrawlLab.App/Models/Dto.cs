@@ -202,3 +202,33 @@ public sealed class DotDto
     public bool CanCrit { get; set; }
     public double Stacks { get; set; }
 }
+
+public sealed class SkillRowDto
+{
+    public string Id { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string Group { get; set; } = "";
+    public string? Type { get; set; }
+    public string? Ele { get; set; }
+    public double Mana { get; set; }
+    public double Cd { get; set; }
+    public double Total { get; set; }
+    public int Hits { get; set; }
+    public double PerHit { get; set; }
+    public double Pct { get; set; }
+    public string GroupLabel => Group switch
+    {
+        "basics" => "普通攻击",
+        "strongs" => "强力攻击",
+        "specials" => "特殊技能",
+        _ => Group
+    };
+}
+
+public sealed class AllSkillsResultDto
+{
+    public List<SkillRowDto> Rows { get; set; } = new();
+    public double WeaponDamage { get; set; }
+    public bool Untouched { get; set; }
+    public double Stacks { get; set; }
+}
