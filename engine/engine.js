@@ -171,8 +171,9 @@ window.Engine = (function () {
     vs: { healthy: 0, injured: 0, slowed: 0, immobilized: 0, elite: 0, bleeding: 0, poisoned: 0, burning: 0, distant: 0, vulnerable: 0 },
     cdr: 0, costRed: 0, costAdd: 0, manaMax: 0, manaRegen: 0, genFlat: 0, genPct: 0,
     flatDmg: 0, thorns: 0, dodge: 0,
-    // 武器伤害乘算层（1.0.4 真源 PercentMult/Type:2）：清算锤暴击叠层 ×(1+per)^stacks，默认 1=不生效
-    weaponDamageMult: 1,
+  // 武器伤害层（1.0.4 真源 PercentMult/Type:2 标的是「武器伤害 +per/层」）：清算锤暴击叠层，
+  // 2026-12-30 读数实测（005322881Z/005441804Z）为线性加算 wd×(1+per×stacks)，平伤不乘。默认 1=不生效
+  weaponDamageMult: 1,
     ccBasic: 0, ccLightning: 0, ccPhysical: 0,
     cdBasic: 0, cdStrong: 0, cdLightning: 0, cdPhysical: 0,
     // 元素/类型条件暴击（奥术之刃护胫这类"某系技能暴伤"必须走这里，
@@ -722,17 +723,23 @@ window.Engine = (function () {
       : (cfg._instant ? 1 : (fx.uptime != null ? fx.uptime : 1));
     const add = (k, v) => { s[k] = (s[k] || 0) + v; };
     if (fx.stat) for (const k in fx.stat) add(k, fx.stat[k] * up);
-    /* 充能指环（S29）：全伤 +50% 随法力充盈度线性生效（进 s.all 加算池，不是独立乘区）。
-       单跳口径缺省取 1（上限参照），周期口径缺省 0.7；调用方可用 cfg.manaFill（0–1）显式指定。 */
-    const fill = fx.manaFill
-      ? Math.max(0, Math.min(1, cfg.manaFill != null ? Number(cfg.manaFill) : (cfg._instant ? 1 : 0.7)))
-      : 1;
-    if (fx.dmg) for (const k in fx.dmg) add(k, fx.dmg[k] * up * fill);
-    /* 铁面暴君之盔（S27）：伤害额外提高 30%，对精英和首领提高至 60% —— 进全伤加算池。
-       单跳口径由 states.elite 决定档位（_singlePrepare 已把 sc.enemy.elite 对齐成 0/1）。 */
+  /* 充能指环（S29 → 2026-12-30 读数修订）：技能伤害随当前法力最多 +50%。
+     落点是 Player.bpz 的法力项：bpz += 0.5 × clamp(当前法力/最大法力)，进 bpy = 1 + 类型伤 + bpz
+     的括号（与强击 152% 同池加算），不进全伤池 all。12-30 读数 vm（元素+全伤）不随法力变、
+     bpy − bpz 恒为 1 + 类型伤，直接证明它不在 all 池。
+     单跳口径缺省取 1（上限参照），周期口径缺省 0.7；调用方可用 cfg.manaFill（0–1）显式指定。 */
+  const fill = fx.manaFill
+    ? Math.max(0, Math.min(1, cfg.manaFill != null ? Number(cfg.manaFill) : (cfg._instant ? 1 : 0.7)))
+    : 1;
+  if (fx.bpzMana) s.bpzMana = (s.bpzMana || 0) + fx.bpzMana * up * fill;
+  if (fx.dmg) for (const k in fx.dmg) add(k, fx.dmg[k] * up * fill);
+    /* 铁面暴君之盔（S27）：伤害额外提高 30%，对精英和首领提高至 60%。
+       2026-12-30 读数实测（005322881Z/005441804Z 的 native-operands）：pb = (cb + 0.96·燃烧) × 1.6（精英），
+       面板 80.5 全伤是普通词条、专属词条不在面板 → 它是独立的 ×1.6 / ×1.3 乘项，**不是**全伤加算。
+       挂在 vsMultiplier 末尾（对整段条件伤区再乘）；档位读 state.elite（单跳由 states.elite 决定，
+       周期由 cfg.enemy.elite 决定）。 */
     if (fx.enemyDmg) {
-      const isElite = !!(cfg.enemy && cfg.enemy.elite);
-      add('all', (isElite ? fx.enemyDmg.elite : fx.enemyDmg.normal) * up);
+      s.enemyDmg = { normal: fx.enemyDmg.normal * up, elite: fx.enemyDmg.elite * up };
     }
     /* 棱彩之心（pathid 65648）：最高元素伤 ×1.25 已体现在面板 / 读数池里（bridge.mjs gearFromRawModel 按
        Player.boh 把 ×1.25 乘进 eleBonus，例如 157.3% → 196.625%）。2026-12-30 用户核定：计算时直接吃面板值，
@@ -768,14 +775,18 @@ window.Engine = (function () {
     if (fx.multiTarget) for (const k in fx.multiTarget) s.multiTarget[k] = Math.max(s.multiTarget[k] || 1, fx.multiTarget[k]);
     if (fx.manaFree) for (const k in fx.manaFree) s.manaFree[k] = 1 - (1 - (s.manaFree[k] || 0)) * (1 - fx.manaFree[k]);
     if (fx.perSummon) for (const k in fx.perSummon) s.perSummon[k] = (s.perSummon[k] || 0) + fx.perSummon[k];
-    // 清算锤：暴击触发的武器伤害乘算层。层数由用户录入 cfg.reckoningStacks（默认0），
-    // 不自动按暴击频率推算（真源工具链亦未建模，避免脑补稳态层数）。(1+per)^层数 连乘。
+    // 清算锤：暴击触发的武器伤害层。层数由用户录入 cfg.reckoningStacks（默认0），
+    // 不自动按暴击频率推算。2026-12-30 读数实测：bpz = per×层数（加性，B 基 1.52 → 每层 +0.0125），
+    // bpy = 1 + 类型伤 + bpz，说明它只加在武器白字上、不进类型伤加算池 —— 线性 1+per×stacks。旧实现
+    // 按 (1+per)^stacks 连乘会把 44 层的比例算成 1.73 倍（实测 1.46）。平伤不吃（见 wdOf）。
+    // 2026-12-30 对账：bpz 另有一路法力项（充能指环，见 applyLegendary 的 fx.bpzMana）——
+    // 两者都在 bpy 括号里与类型伤加算；本条只讲层数项。
     if (fx.weaponDamageMult) {
       const w = fx.weaponDamageMult;
       const per = w.perStack || 0;
       const rawStacks = cfg.reckoningStacks != null ? cfg.reckoningStacks : 0;
       const stacks = Math.max(0, Math.min(w.maxStacks || 50, rawStacks));
-      s.weaponDamageMult = (s.weaponDamageMult || 1) * Math.pow(1 + per, stacks);
+      s.weaponDamageMult = (s.weaponDamageMult || 1) + per * stacks;
       s._reckoning = { per, stacks, max: w.maxStacks || 50 };
     }
   }
@@ -1094,7 +1105,8 @@ window.Engine = (function () {
     const eleM = eleMultOf(agg, ele);
     const vs = vsMultiplier(agg, ctx);
     const aoe = 1 + ((ab.tags || []).includes('aoe') ? (agg.aoe || 0) / 100 : 0);
-    const type = (1 + (agg[ab.type] || 0) / 100) * aoe;
+  /* bpy = 1 + 类型伤 + bpz（充能指环法力项，S29 修订）：bpz 与类型伤同括号加算，不是独立乘区。 */
+  const type = (1 + ((agg[ab.type] || 0) + (agg.bpzMana || 0)) / 100) * aoe;
     const abm = 1 + (agg.ability[ab.id] || 0) / 100;
     const abCond = abilityStatusMult(agg, ab, ctx);
     const taken = takenMultiplier(agg, ele, ctx);
@@ -1103,7 +1115,7 @@ window.Engine = (function () {
     return {
       cc, cd, crit, attr, ele: eleM, vs, type, ab: abm, abCond, aoe: 1, taken, mit, seq,
       list: [
-        { id: 'base', name: '基础武器伤害', mult: agg.weaponDamageMult || 1, value: wdOf(agg), note: '武器伤害 + 平伤' + (agg._reckoning ? ' ×清算' + Math.pow(1 + agg._reckoning.per, agg._reckoning.stacks).toFixed(2) : '') },
+        { id: 'base', name: '基础武器伤害', mult: agg.weaponDamageMult || 1, value: wdOf(agg), note: '武器伤害 ×(1 + 清算加算)' + (agg._reckoning ? '（' + agg._reckoning.stacks + ' 层 ×' + (agg._reckoning.per * 100).toFixed(2) + '% = +' + (agg._reckoning.per * agg._reckoning.stacks * 100).toFixed(2) + '%）' : '') + ' + 平伤（平伤不吃清算）' },
         { id: 'ability', name: '技能倍率', mult: pct / 100, value: pct / 100, note: (ab.name || '') + ' ' + pct + '%' },
         { id: 'attr', name: '主属性', mult: attr, value: attr, note: '1 + 主属性/100' },
         { id: 'element', name: '元素 + 全伤', mult: eleM, value: eleM, note: '加算：1 + 元素伤% + 全伤%（棱彩之心 ×1.25 已含在面板元素伤里）' },
@@ -1112,7 +1124,7 @@ window.Engine = (function () {
           : '1 + 暴率×暴伤×(1−暴伤减免)｜' + cc.toFixed(1) + '% / ' + cd.toFixed(0) + '%'
             + ((s.brittleStacks || 0) && (s.brittleZone || 'crit') === 'crit' ? '（暴伤含脆裂 +' + (MED.status.brittle.perStackCD * s.brittleStacks).toFixed(0) + '%）' : '') },
         { id: 'vs', name: '条件伤', mult: vs, value: vs, note: '对精英/健康/减速等，内部加算' },
-        { id: 'type', name: '类型伤', mult: type, value: type, note: '普通/强力/特殊' },
+    { id: 'type', name: '类型伤', mult: type, value: type, note: '普通/强力/特殊 + 充能指环法力项（bpz，同池加算）' },
         { id: 'abilityMod', name: '技能专属加成', mult: abm, value: abm, note: '只作用于该技能' },
         ...(seq !== 1 ? [{ id: 'talentSeq', name: '天赋施放次序', mult: seq, value: seq, note: '每第 N 次施放那一发（CastSequenceDamage）' }] : []),
         ...(abCond !== 1 ? [{ id: 'abilityCond', name: '技能×状态条件伤', mult: abCond, value: abCond, note: (ab.name || '') + ' 打带「' + agg.abVs[ab.id].map((e) => e.status).join('/') + '」的目标' }] : []),
@@ -1183,6 +1195,13 @@ window.Engine = (function () {
     const critParts = Array.isArray(ctx.critParts) ? ctx.critParts : null;
     const seqMult = talentSeqMult(agg, ab, castIndex);
     const wd = wdOf(agg);
+    /* 唤雷者（SorcererSetRune3）6 件：每次雷击生成一个闪电球，脉冲 3 次、每次 50% 武器伤害（闪电）。
+       2026-12-30 读数实测（005322881Z：球 826 / 主击 273；005441804Z：球 1408 / 主击 477 → 每主击 3 球）：
+       球/主 input 比 = 0.163 = 50/307，吃同样的 bpy（强击 +1.52 与 bpz）与暴击；倍率固定 50% 不随等级成长。
+       球是独立跳字段（各吃暴击期望），这里作为独立段追加；4 件「风暴溅射」倍率未实测 → 未建模。 */
+    if (ab.id === 's_storm' && agg.flags && agg.flags.set_set_lightning_ball_pulse50x3) {
+      for (let k = 0; k < 3; k++) parts.push({ ele: 'lightning', pct: 50, ball: true });
+    }
     let per = 0;
     let perRaw = 0;   // 截断前的乘区乘积和：给自洽性门禁做「乘区 = 总量」的精确对拍
     let zones = null;
@@ -1199,7 +1218,7 @@ window.Engine = (function () {
       const v = raw > 0 ? Math.max(1, Math.trunc(raw)) : 0;
       if (!zones) zones = z.list;
       // 每段独立跳字、独立元素乘区：把该段的完整乘区链随段返回，供 UI/CLI 逐段展示
-      partInfo.push({ ele: p.ele, pct: p.pct, value: v, crit: pc === undefined ? null : pc, zones: z.list });
+      partInfo.push({ ele: p.ele, pct: p.pct, value: v, crit: pc === undefined ? null : pc, zones: z.list, ...(p.ball ? { ball: true } : {}) });
       per += v;
       perRaw += raw;
     }
@@ -1264,9 +1283,10 @@ window.Engine = (function () {
     return agg.str + agg.dex + agg.int;
   }
 
-  /* 武器伤害基项：白字(stat20) + 平伤，再乘武器伤害乘算层（清算锤 PercentMult）。
-     所有伤害来源（直击/DoT/触发/地狱风暴）统一走这里，保证口径一致。 */
-  function wdOf(agg) { return (agg.weaponDamage + agg.flatDmg) * (agg.weaponDamageMult || 1); }
+  /* 武器伤害基项：白字(stat20)×(1+清算线性层) + 平伤（平伤不吃清算）。
+     2026-12-30 读数实测：清算层只放大武器白字，平伤保持原值 —— 旧实现把平伤一起乘 (1+per)^层
+     会让 44 层时多算 ~29%。所有伤害来源（直击/DoT/触发/地狱风暴）统一走这里，保证口径一致。 */
+  function wdOf(agg) { return agg.weaponDamage * (agg.weaponDamageMult || 1) + agg.flatDmg; }
 
   /* 仆从自身技能的元素：取被动里第一个具体元素，否则物理 */
   function guessEle(min) {
@@ -1304,6 +1324,9 @@ window.Engine = (function () {
     m += (v.slowed || 0) / 100 * s.slowed;
     m += (v.immobilized || 0) / 100 * s.immobilized;
     if (s.distant) m += (v.distant || 0) / 100 * s.distant;
+    /* 铁面暴君之盔（S27 修订）：独立乘在条件伤区末尾 ×1.6（精英/首领）或 ×1.3（普通）。
+       实测 pb = (cb + 0.96·燃烧) × 1.6；面板 80.5 全伤是普通词条，专属不在面板。 */
+    if (agg.enemyDmg) m *= 1 + (s.elite ? agg.enemyDmg.elite : agg.enemyDmg.normal) / 100;
     return m;
   }
 
@@ -2131,7 +2154,7 @@ window.Engine = (function () {
     if (rawIn != null) sc.electroStacks = rawIn;   // 必须在 aggregate 之前，与 web 页一致
     const raw = rawIn;                             // 缺省由下面的 static 规则给 6/0（上限参照）
     const fillIn = dynNum('manaFill', 0, 1);
-    if (fillIn != null) sc.manaFill = fillIn;      // 充能指环：all += 50% × fill（aggregate 读取）
+    if (fillIn != null) sc.manaFill = fillIn;      // 充能指环：bpz += 50% × fill，进 bpy 类型伤括号（aggregate 读取）
     const reckIn = dynNum('reckoningStacks', 0, 50);
     if (reckIn != null) sc.reckoningStacks = reckIn;  // 魔翼之锤：暴击叠层 ×1.0125^n（aggregate 读取，上限 50）
     const brittleIn = dynNum('brittleStacks', 0, MED.status.brittle.max);

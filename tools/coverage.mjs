@@ -34,9 +34,10 @@ const FX_KEYS = new Set([
   'cdAbility', 'abVs', 'cdVs', 'ccVs', 'ability', 'thornsPct', 'thornsFromArmor', 'hpPct',
   'takenDR', 'physDRFromDodge', 'manaRegen', 'manaOnPotion', 'basicExtra', 'proc',
   'procDps', 'multiTarget', 'manaFree', 'perSummon', 'weaponDamageMult',
-  // 2026-12-25 落引擎：铁面暴君之盔 enemyDmg（按精英/普通进 all 加算池）、
-  // 薛定谔之戒 dualHealthyInjured（healthy+injured 双计）、充能指环 manaFill（all+=50×充盈度）
-  'enemyDmg', 'dualHealthyInjured', 'manaFill',
+  // 铁面暴君之盔 enemyDmg（2026-12-30 读数修订：精英 ×1.6 / 普通 ×1.3，独立乘在条件伤区末尾）、
+  // 薛定谔之戒 dualHealthyInjured（healthy+injured 双计）、
+  // 充能指环 bpzMana + manaFill（bpz += 50×充盈度，进 bpy 类型伤括号，S29 修订）
+  'enemyDmg', 'dualHealthyInjured', 'manaFill', 'bpzMana',
   // 联动触发器：engine.js triggerChains 从这些字段读取概率/冷却/增益
   'potionDamageBuff', 'potionDropOnKill', 'killEffectsOnHit',
   // 2026-12-29 Round 2 落引擎：魔能护腿 manapants 的击杀效果 HoT（simulate 读 fx.killEffectHot）
@@ -366,4 +367,3 @@ line('');
 line('== 其它 ==');
 line(`  药水/附魔 ${out.consumables.total} 条（进计算 ${out.consumables.withStats}，仅展示 ${out.consumables.displayOnly.length}）`);
 line(`  仆从 ${out.minions.total} 只；敌人档位 ${out.enemies.enemies}、具体战斗 ${out.enemies.encounters}`);
-

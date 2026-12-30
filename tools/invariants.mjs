@@ -708,33 +708,37 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
       const z = list.find(x => x.id === id);
       return z ? z.mult : NaN;
     };
-    // 蓝量充盈：充能指环 all += 50% × fill（0–1）
+    // 蓝量充盈：充能指环 bpz += 50% × fill（0–1），与类型伤同括号（bpy），不是全伤池（S29 修订）
     {
       const c = Object.assign(base(), { legendaries: ['charged'] });
       const f0 = E.singleShot(c, sid, { critHit: 0, manaFill: 0 });
       const f5 = E.singleShot(c, sid, { critHit: 0, manaFill: 0.5 });
       const f1 = E.singleShot(c, sid, { critHit: 0, manaFill: 1 });
-      ok('单发动态输入·蓝量：充能指环 fill 0 < 0.5 < 1，element 乘区线性 +50×fill',
+      ok('单发动态输入·蓝量：充能指环 fill 0 < 0.5 < 1，type 乘区线性 +50×fill（element 不变）',
         f0.hz.total < f5.hz.total && f5.hz.total < f1.hz.total
-        && Math.abs(zoneOf(f5, 'element') - (zoneOf(f0, 'element') + 0.25)) <= 1e-9
-        && Math.abs(zoneOf(f1, 'element') - (zoneOf(f0, 'element') + 0.50)) <= 1e-9,
-        `fill 0→0.5→1：element ${zoneOf(f0, 'element').toFixed(2)} → ${zoneOf(f5, 'element').toFixed(2)} → ${zoneOf(f1, 'element').toFixed(2)}`);
+        && Math.abs(zoneOf(f5, 'type') - (zoneOf(f0, 'type') + 0.25)) <= 1e-9
+        && Math.abs(zoneOf(f1, 'type') - (zoneOf(f0, 'type') + 0.50)) <= 1e-9
+        && Math.abs(zoneOf(f1, 'element') - zoneOf(f0, 'element')) <= 1e-9,
+        `fill 0→0.5→1：type ${zoneOf(f0, 'type').toFixed(2)} → ${zoneOf(f5, 'type').toFixed(2)} → ${zoneOf(f1, 'type').toFixed(2)}；element ${zoneOf(f0, 'element').toFixed(3)} → ${zoneOf(f1, 'element').toFixed(3)}`);
       const nc = E.singleShot(base(), sid, { critHit: 0, manaFill: 0.3 });
       const nd = E.singleShot(base(), sid, { critHit: 0 });
       ok('单发动态输入·蓝量：没戴充能指环时 manaFill 不改变结果', Math.abs(nc.hz.total - nd.hz.total) <= 1e-9);
     }
-    // 清算层数：魔翼之锤（远古 1.0125/层，上限 50）
+    // 清算层数：远古·魔翼之锤（每层 +1.25% 武器白字，线性加算、平伤不乘；上限 50；2026-12-30 读数实测）
     {
       const c = Object.assign(base(), { legendaries: ['ancientdivinemace2'] });
       const r0 = E.singleShot(c, sid, { critHit: 0, reckoningStacks: 0 });
       const r10 = E.singleShot(c, sid, { critHit: 0, reckoningStacks: 10 });
       const r50 = E.singleShot(c, sid, { critHit: 0, reckoningStacks: 50 });
       const r99 = E.singleShot(c, sid, { critHit: 0, reckoningStacks: 99 });
-      ok('单发动态输入·清算：0 < 10 < 50 层，10 层原始值 == 1.0125^10；>50 按 50 钳制',
+      const w = r0.agg.weaponDamage, f = r0.agg.flatDmg;
+      const expN = (n) => (w * (1 + 0.0125 * n) + f) / (w + f);
+      ok('单发动态输入·清算：0 < 10 < 50 层，10 层原始值 == (白字×1.125 + 平伤)/(白字 + 平伤)；>50 按 50 钳制',
         r0.hz.total < r10.hz.total && r10.hz.total < r50.hz.total
-        && relErr(r10.hz.rawTotal / r0.hz.rawTotal, Math.pow(1.0125, 10)) <= 1e-9
+        && relErr(r10.hz.rawTotal / r0.hz.rawTotal, expN(10)) <= 1e-9
+        && relErr(r50.hz.rawTotal / r0.hz.rawTotal, expN(50)) <= 1e-9
         && Math.abs(r99.hz.total - r50.hz.total) <= 1e-9,
-        `×${(r10.hz.rawTotal / r0.hz.rawTotal).toFixed(4)} vs 1.0125^10=${Math.pow(1.0125, 10).toFixed(4)}；99 层同 50 层`);
+        `×${(r10.hz.rawTotal / r0.hz.rawTotal).toFixed(4)} vs 线性 ${expN(10).toFixed(4)}（白字 ${w} 平伤 ${f}）；99 层同 50 层`);
     }
     // 脆裂层数：每层暴伤 +5%
     {
@@ -1326,24 +1330,34 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   const zOf = (r, id) => (r.hz.zones || []).find((z) => z.id === id) || {};
   const el = (extra, states) => zOf(E.singleShot(mk(extra), 's_storm', { states: st(states), critHit: 1 }), 'element').mult;
 
-  // S27 铁面暴君之盔：all += 60（精英）/ +30（普通），进全伤加算池
+  // S27 铁面暴君之盔（2026-12-30 读数额外实测修订）：独立 ×1.6（精英）/ ×1.3（普通）乘在条件伤区末尾；
+  // 面板 80.5 全伤是普通词条，专属词条不在面板 → 不再写进全伤池
   const el0 = el({});
-  ok('铁面暴君之盔（S27）：精英 +60% 进全伤加算池（1 + 电 157.3% + 60% = 3.173）',
-    Math.abs(el({ legendaries: ['ancientdivinehelm3'] }) - 3.173) < 1e-9 && Math.abs(el0 - 2.573) < 1e-9,
-    '无头盔 ' + el0.toFixed(3) + ' → 穿头盔 ' + el({ legendaries: ['ancientdivinehelm3'] }).toFixed(3));
-  ok('铁面暴君之盔（S27）：非精英档只 +30%（过精英态切档，不是一律 +60）',
-    Math.abs(el({ legendaries: ['ancientdivinehelm3'] }, { elite: 0 }) - 2.873) < 1e-9,
-    '非精英 element ' + el({ legendaries: ['ancientdivinehelm3'] }, { elite: 0 }).toFixed(3));
+  const vsOf = (extra, states) => zOf(E.singleShot(mk(extra), 's_storm', { states: st(states), critHit: 1 }), 'vs').mult;
+  ok('铁面暴君之盔（S27 修订）：精英把条件伤区 ×1.6（11.564 → 18.5024），独立乘区',
+    Math.abs(vsOf({}) - 11.564) < 1e-9 && Math.abs(vsOf({ legendaries: ['ancientdivinehelm3'] }) - 18.5024) < 1e-9,
+    '无条件伤 ' + vsOf({}).toFixed(4) + ' → 戴盔 ' + vsOf({ legendaries: ['ancientdivinehelm3'] }).toFixed(4));
+  ok('铁面暴君之盔（S27 修订）：普通档 ×1.3（9.394 → 12.2122），不是一律 ×1.6',
+    Math.abs(vsOf({ legendaries: ['ancientdivinehelm3'] }, { elite: 0 }) - 12.2122) < 1e-9,
+    '非精英 vs ' + vsOf({ legendaries: ['ancientdivinehelm3'] }, { elite: 0 }).toFixed(4));
+  ok('铁面暴君之盔（S27 修订）：全伤池不再 +60（element 戴盔仍 2.573，与不戴相同）',
+    Math.abs(el({ legendaries: ['ancientdivinehelm3'] }) - 2.573) < 1e-9 && Math.abs(el0 - 2.573) < 1e-9,
+    '无 ' + el0.toFixed(3) + ' → 有 ' + el({ legendaries: ['ancientdivinehelm3'] }).toFixed(3));
 
-  // S29 充能指环：all += 50 × manaFill（0–1），不是独立乘区
-  ok('充能指环（S29）：满蓝 all += 50（1 + 157.3% + 50% = 3.073），零蓝不加',
-    Math.abs(el({ legendaries: ['charged'], manaFill: 1 }) - 3.073) < 1e-9 &&
-    Math.abs(el({ legendaries: ['charged'], manaFill: 0 }) - 2.573) < 1e-9,
-    'fill1 element ' + el({ legendaries: ['charged'], manaFill: 1 }).toFixed(3) +
-    ' / fill0 ' + el({ legendaries: ['charged'], manaFill: 0 }).toFixed(3));
-  ok('充能指环（S29）：法力充盈度线性（fill 0.5 → all +25 → 2.823）',
-    Math.abs(el({ legendaries: ['charged'], manaFill: 0.5 }) - 2.823) < 1e-9,
-    'fill0.5 element ' + el({ legendaries: ['charged'], manaFill: 0.5 }).toFixed(3));
+  // S29 充能指环（2026-12-30 读数修订）：bpz += 50 × manaFill（0–1），进 bpy = 1 + 类型伤 + bpz 括号；
+  // 不是 all 池（12-30 读数：vm（元素+全伤）不随法力变，bpy−bpz 恒=1+类型伤）
+  const ty = (extra, states) => zOf(E.singleShot(mk(extra), 's_storm', { states: st(states), critHit: 1 }), 'type').mult;
+  ok('充能指环（S29 修订）：满蓝 bpz +50 落 type 括号（1 + 132% + 50% = 2.82），零蓝不加（2.32）',
+    Math.abs(ty({ legendaries: ['charged'], manaFill: 1 }) - 2.82) < 1e-9 &&
+    Math.abs(ty({ legendaries: ['charged'], manaFill: 0 }) - 2.32) < 1e-9,
+    'fill1 type ' + ty({ legendaries: ['charged'], manaFill: 1 }).toFixed(3) +
+    ' / fill0 ' + ty({ legendaries: ['charged'], manaFill: 0 }).toFixed(3));
+  ok('充能指环（S29 修订）：法力充盈度线性（fill 0.5 → bpz +25 → type 2.57）',
+    Math.abs(ty({ legendaries: ['charged'], manaFill: 0.5 }) - 2.57) < 1e-9,
+    'fill0.5 type ' + ty({ legendaries: ['charged'], manaFill: 0.5 }).toFixed(3));
+  ok('充能指环（S29 修订）：不进全伤池 —— element 乘区与不戴时相同（2.573）',
+    Math.abs(el({ legendaries: ['charged'], manaFill: 1 }) - el({})) < 1e-9,
+    '有 ' + el({ legendaries: ['charged'], manaFill: 1 }).toFixed(3) + ' / 无 ' + el({}).toFixed(3));
 
   // S28 烈焰光环：暴击率 +10、暴伤 +50% + 10%×(等级−1)，进暴击相关 base 层（crit 区）
   const crit = (extra) => zOf(E.singleShot(mk(extra), 's_storm', { states: st(), critHit: 1 }), 'crit').mult;
@@ -1380,6 +1394,47 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   const tk = zOf(E.singleShot(mk({}), 's_storm', { states: st(), critHit: 1, stacks: 4 }), 'taken').mult;
   ok('静电通道：4 层 → taken ×1.4（与易伤相乘；vulnerable=0 时只吃静电）',
     Math.abs(tk - 1.4) < 1e-9, 'taken ' + tk.toFixed(3));
+}
+
+/* 第 33 组：2026-12-30 读数实测三项修订 —— ① 铁面暴君之盔独立 ×1.6/×1.3（见第 32 组）② 清算线性加算
+   （第 16.11 组）③ 唤雷者 6 件「闪电球」：每次雷击 3 脉冲 × 50% 武器伤害（闪电）。 */
+{
+  const baseS = () => ({
+    classKey: 'sorcerer', element: 'lightning', primaryType: 'intelligence',
+    gear: Object.assign({}, E.BASE_GEAR, {
+      weaponDamage: 473, flat: 108, main: 802, cc: 51.5, cd: 353, all: 0,
+      eleBonus: { fire: 200, lightning: 157.3 },
+      vsBonus: { healthy: 0, injured: 0, elite: 0, vulnerable: 0 },
+      typeBonus: { strong: 132 }
+    }),
+    legendaries: [], runes: [], gems: [], skills: {}, talents: {}, enemy: { elite: false },
+    skillLevels: { s_storm: 22 }, equippedSets: [], takenMode: 'multiplicative'
+  });
+  const offSt = { vulnerable: 0, elite: 0, immobilized: 0, slowed: 0, healthy: 0, injured: 0, bleeding: 0, poisoned: 0, burning: 0, distant: 0 };
+  const setS = () => Object.assign(baseS(), { equippedSets: [{ setId: 'SorcererSetRune3', count: 6 }] });
+  const noSet = E.singleShot(baseS(), 's_storm', { states: offSt, critHit: 0, stacks: 0 });
+  const withSet = E.singleShot(setS(), 's_storm', { states: offSt, critHit: 0, stacks: 0 });
+  const p0 = noSet.hz.parts[0], p1 = withSet.hz.parts[0];
+  ok('唤雷者 6 件（闪电球）：不带＝1 段（307%），6 件＝主击 1 段 + 3 个 50% 闪电球段（球独立跳字）',
+    noSet.hz.parts.length === 1 && withSet.hz.parts.length === 4
+    && Math.abs(p1.pct - 307) < 1e-9 && withSet.hz.hits === 3
+    && withSet.hz.parts.slice(1).every(p => p.ball === true && p.pct === 50 && p.ele === 'lightning'),
+    'parts ' + noSet.hz.parts.length + '→' + withSet.hz.parts.length + '；主 ' + p1.pct + '% + 球 ' + withSet.hz.parts.slice(1).map(p => p.pct + '%').join('+'));
+  ok('唤雷者 6 件（闪电球）：球/主单段 ≈ 50/307（0.1629），吃同一套乘区（含强击 152% 类型伤）',
+    Math.abs(withSet.hz.parts[1].value / p1.value - 50 / 307) <= 0.002,
+    '球 ' + Math.round(withSet.hz.parts[1].value) + ' / 主 ' + Math.round(p1.value) + ' = ' + (withSet.hz.parts[1].value / p1.value).toFixed(4));
+  const withSetC = E.singleShot(setS(), 's_storm', { states: offSt, critHit: 1, stacks: 0 });
+  const set2 = E.singleShot(Object.assign(baseS(), { equippedSets: [{ setId: 'SorcererSetRune3', count: 2 }] }), 's_storm', { states: offSt, critHit: 0, stacks: 0 });
+  ok('唤雷者 6 件（闪电球）：相对 2 件（同为 +50% 闪电伤）单发总伤 ×(307+150)/307 = ×1.4886；球与主击同吃暴击倍率',
+    Math.abs(withSet.hz.total / set2.hz.total - (307 + 150) / 307) <= 0.002
+    && Math.abs(withSetC.hz.total / withSet.hz.total - withSetC.hz.parts[1].value / withSet.hz.parts[1].value) <= 0.002,
+    '总伤比 ' + (withSet.hz.total / set2.hz.total).toFixed(4) + '（期望 ' + ((307 + 150) / 307).toFixed(4) + '）；暴击比 ' + (withSetC.hz.total / withSet.hz.total).toFixed(3));
+  const otherSkill = E.singleShot(setS(), 's_nova', { states: offSt, critHit: 0 });
+  ok('唤雷者 6 件（闪电球）：只作用于闪电风暴，其它技能不会多段',
+    otherSkill.hz.parts.length === 1,
+    's_nova parts ' + otherSkill.hz.parts.length);
+  ok('唤雷者 2 件（+50% 闪电伤）不产生闪电球段', set2.hz.parts.length === 1,
+    'parts ' + set2.hz.parts.length);
 }
 
 /* ---------- 输出 ---------- */

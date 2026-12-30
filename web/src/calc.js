@@ -317,7 +317,7 @@
   };
   /* 单发「动态量」（用户 2026-12-30 口径）：这一发命中瞬间的具体值，由用户直接填。
      不是覆盖率、不由引擎推算；只在该构筑/该状态存在时才有意义。
-     manaFill 0–1（充能指环按蓝量充盈折算全伤）；reckoningStacks 0–50（魔翼之锤暴击叠层）；
+  manaFill 0–1（充能指环按蓝量充盈折算 bpz，进 bpy 类型伤括号）；reckoningStacks 0–50（魔翼之锤暴击叠层）；
      brittleStacks 0–100（脆裂每层暴伤 +5%，作用区 crit/taken）；aura/auraLevel（烈焰光环）；
      momentum（奥术动能：放特殊技后基础攻击 +40%）；potionBuff（战饮：喝药后全伤 +35%）。 */
   App.defaultSingleDyn = function () {
