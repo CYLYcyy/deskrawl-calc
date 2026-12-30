@@ -176,6 +176,7 @@ function replayOne(env, group, event) {
     damageType: wlRec.damage_type,
     sourceHitFraction: f32(wlRec.source_hit_fraction),
     suppressTargetHitVFX: !!wlRec.suppress_vfx,
+    moveStutter: f32(wlRec.move_stutter ?? 0),
   };
   const ctx = {
     mst,

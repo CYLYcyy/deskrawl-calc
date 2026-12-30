@@ -4,11 +4,12 @@ import { f32, roundHalfEven, truncTowardZero } from '../math.js';
 export const DAMAGE_TYPE_PHYSICAL = 0;
 
 /**
- * DamageEffect.wl @0x4a57b0 —— 首发伤害 + 玩家荆棘反伤第二发。
+ * DamageEffect.wl @0x4a57b0 —— 首发伤害 + 玩家荆棘反伤第二发 + bqa 后同步调用点。
  *
  * 这是 wl 函数体的 1:1 结构镜像：跨函数操作数通过 `rt`（runtime）回调取得，
  * 本模块只负责游戏里写死的控制流、算术顺序、float/double 落点与取整语义。
- * 依据：DeskrawlProbe `docs/research/FORWARD-DAMAGE.md` §15.1（首发）、§15.4（第二发）。
+ * 依据：docs/specs/damage-effect-wl.md（按 `wl.asm` 指令顺序；FORWARD-DAMAGE §15.1 首发、
+ * §15.4 第二发；冲突处按规格 §7 的校正）。
  *
  * @param {object} req
  * @param {object} req.effect  DamageEffect 静态配置
@@ -19,6 +20,7 @@ export const DAMAGE_TYPE_PHYSICAL = 0;
  * @param {number} req.effect.damageType         Eff.DamageType（枚举整数）
  * @param {number} req.effect.sourceHitFraction  Eff.SourceHitFraction（float）
  * @param {boolean} req.effect.suppressTargetHitVFX  Eff.SuppressTargetHitVFX
+ * @param {number} [req.effect.moveStutter]     Eff.MoveStutter（float，>0 时调 target.bqf）
  * @param {object} req.ctx     AbilityContext（函数内称 c）
  * @param {number} req.ctx.mst   c+0xA0（float）
  * @param {number} req.ctx.msq   c+0x8C（float）
@@ -53,6 +55,17 @@ export const DAMAGE_TYPE_PHYSICAL = 0;
  *   randomValue() -> number        Random.value（[0,1)）
  *   playerThornsCritEnabled(target) -> boolean   byte[target+0x5AC] != 0
  *   hitLevel(c) -> number          等级(+0x20).ljx()
+ *
+ * 可选钩子（规格 §2.6 的 bqa 后同步调用点；对拍时归档无对应记录，不提供即为 no-op）：
+ *   targetRemovedFlag(target) -> boolean         bqa 后 byte[target+0x128] != 0（死亡/移除标记）
+ *   isEnemy(target) -> boolean                   target is Enemy
+ *   deathCallback(ctx, target)                   死亡/移除事件派发（[singleton+0xB8]+0x168）
+ *   va(ctx, target, isDirect, damage)            c.va：命中后事件派发；crit && success && caster 有效
+ *   bqf(target, moveStutter)                     MoveStutter > 0 时的目标僵直
+ *   wp(ctx, target)                              AbilityEffect.wp：命中 VFX
+ *   gdu(player)                                  Player.gdu：施放者收尾
+ *   ged(player, enemy, ability)                  Player.ged：击杀触发
+ *   ve(ctx, enemy)                               c.ve：概率处决（内部可调 Enemy.cwf）
  */
 export function wl(req, rt) {
   const { effect: eff, ctx, caster } = req;
@@ -61,15 +74,18 @@ export function wl(req, rt) {
 
   const casterValid = caster != null && rt.isCharacterValid(caster);
   const ability = ctx.ability ?? null;
+  const abilityValid = ability != null && rt.isAbilityValid(ability);
 
-  // 首发基数：仅 caster（c.msg）有效时计算。
-  // base = c.mst + Eff.AttackScaling.bah(c.vh())（float 加法）
-  // baseLong = trunc(caster.bov(Eff.BaseDamage, base) * c.vm(Eff.DamageType))
+  // 首发基数前置：c.vh() 与 AttackScaling.bah(level) 在施法者有效性检查之前调用
+  // （0x4a58dd / 0x4a58eb），即使 c.msg 无效也会发生，但结果不参与后续。
+  const scalingLevel = rt.vh(ctx);
+  const scaled = f32(eff.attackScaling.bah(scalingLevel));
+  // caster 无效时 baseLong 保持 E.BaseDamage 初值（0x4a58c3），不调用 bov/vm。
   let base = 0;
-  let baseLong = 0;
+  let baseLong = eff.baseDamage;
   if (casterValid) {
-    const level = rt.vh(ctx);
-    base = f32(ctx.mst + f32(eff.attackScaling.bah(level)));
+    // base = c.mst + scaled（addss，f32）；baseLong = trunc(caster.bov(...) * c.vm(...))
+    base = f32(ctx.mst + scaled);
     baseLong = truncTowardZero(rt.bov(caster, eff.baseDamage, base) * rt.vm(ctx, eff.damageType));
   }
 
@@ -80,23 +96,37 @@ export function wl(req, rt) {
     let crit;
 
     if (eff.sourceHitFraction <= 0) {
-      // 普通路径：vn → 随机浮动 → bpv → bpy → gcr → msq → (IsDirect) parent.msv*c.vf() → Math.Round
+      // 常规分支（0x4a5bd2–0x4a5e54）：
+      // vn → *double(Random.Range(0.9f,1.1f)) → bpv → bpy → gcr → msq → (IsDirect) msqv*vf → Math.Round
       const vn = rt.vn(ctx, baseLong, target, eff.canCrit, eff.isDirect);
       let dmg = vn.value;
       crit = vn.crit;
       // Unity Random.Range(float, float)：两个边界本身按 float 传入。
       dmg *= rt.randomRange(f32(0.9), f32(1.1));
-      if (casterValid && ability != null && rt.isAbilityValid(ability)) {
+      // bpv 门控：caster 有效 && c.msa 有效（0x4a5c97–0x4a5cc0）。
+      if (casterValid && abilityValid) {
         dmg *= rt.bpv(caster, target, ability, eff.damageType);
+      }
+      // bpy 门控：仅 c.msa 有效（0x4a5d6b–0x4a5d96）；c.msg 为 null 时在调用前 NRE（0x4a66be）。
+      if (abilityValid) {
+        if (caster == null) {
+          throw new TypeError('wl: caster.bpy() called with c.msg == null（NullReferenceException 0x4a66be）');
+        }
         dmg *= rt.bpy(caster, ability);
       }
-      if (eff.isDirect && casterValid && caster.isPlayer) {
+      // gcr 门控：E.IsDirect && c.msg != null && c.msg is Player（只做类型检查，不检查 [+0x10]，0x4a5dc4–0x4a5e02）。
+      if (eff.isDirect && caster != null && caster.isPlayer === true) {
         dmg *= rt.gcr(caster, ctx, target);
       }
       dmg *= ctx.msq;
       if (eff.isDirect) {
-        // parent.msv * c.vf() 是两个 float 相乘，结果按 float 参与 double 乘法。
-        dmg *= f32(ctx.parent.msv * rt.vf(ctx));
+        // parent = ctx.msb.Cast（+0x18）；为 null 直接 NRE（0x4a66c9）。
+        // parent.msv * c.vf() 是两个 float 相乘（mulss），结果按 float 参与 double 乘法。
+        const parent = ctx.parent;
+        if (parent == null) {
+          throw new TypeError('wl: parent (ctx.msb.Cast) == null（NullReferenceException 0x4a66c9）');
+        }
+        dmg *= f32(parent.msv * rt.vf(ctx));
       }
       rounded = roundHalfEven(dmg);
     } else {
@@ -123,9 +153,24 @@ export function wl(req, rt) {
     hit.success = success;
     hits.push(hit);
 
+    // ---- bqa 之后（规格 §2.6，严格顺序）----
+    // 1) msj 去重标记：仅 success && IsDirect（0x4a5fab–0x4a5fe3）。
     if (success && eff.isDirect) rt.msjAddIfNotPresent(ctx, target);
 
-    // ---- 第二发：玩家荆棘反伤（§15.4）----
+    // 2) 死亡/移除回调：入口跳过 [+0x128]!=0，只有 bqa 同步改写该字节才可达（0x4a5fe8–0x4a61b1）。
+    if (rt.targetRemovedFlag?.(target) === true && rt.isEnemy?.(target) === true &&
+        abilityValid && casterValid && caster.isPlayer === true) {
+      rt.deathCallback?.(ctx, target);
+    }
+
+    // c.vi()：c.msg is Player 且有效。
+    const player = casterValid && caster.isPlayer === true ? caster : null;
+
+    // 3) c.va：crit && success && caster 有效（不要求 IsDirect）；参数带 IsDirect 与 bqa 同一个 long；
+    //    返回 void，不改 wl 数值（0x4a61b7–0x4a6274）。
+    if (crit && success && casterValid) rt.va?.(ctx, target, eff.isDirect, rounded);
+
+    // 4) 第二发：玩家荆棘反伤（§2.7，0x4a6279–0x4a64e5）。
     if (success && eff.isDirect && target.isPlayer) {
       const enemy = rt.vj(ctx);
       if (enemy != null && rt.isTargetValid(enemy)) {
@@ -155,6 +200,17 @@ export function wl(req, rt) {
           thorns.push(hit2);
         }
       }
+    }
+
+    // 5) 收尾副作用（0x4a64ea 起；不依赖 success / IsDirect）。
+    if (eff.moveStutter > 0) rt.bqf?.(target, eff.moveStutter);
+    rt.wp?.(ctx, target);
+    if (player != null) rt.gdu?.(player);
+
+    // 6) 击杀/处决触发（0x4a65ce–0x4a666f）：success && IsDirect && c.vi() 有效 && target is Enemy。
+    if (success && eff.isDirect && player != null && rt.isEnemy?.(target) === true) {
+      rt.ged?.(player, target, ability);
+      rt.ve?.(ctx, target);
     }
   }
 

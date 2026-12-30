@@ -155,18 +155,103 @@ test('wl：IsDirect=false 时不乘 msv/vf、不触发荆棘；bqa 失败不 msj
   assert.equal(rt2.calls.filter((c) => c[0] === 'msj').length, 0);
 });
 
-test('wl：非 Player 目标不触发荆棘；无 caster 时不计算 bov/vm', () => {
+test('wl：非 Player 目标不触发荆棘', () => {
   const { req, target } = makeReq();
   target.isPlayer = false;
   const rt = makeRt();
   const out = wl(req, rt);
   assert.equal(out.thorns.length, 0);
   assert.equal(out.hits.length, 1);
+});
 
+test('wl：无 caster 时仍前置 vh/bah，不计算 bov/vm，baseLong 取 E.BaseDamage；bpy 前 NRE', () => {
   const r2 = makeReq();
   r2.req.caster = null;
-  const rt2 = makeRt();
+  r2.req.ctx.ability = null; // c.msa 无效 → 不走 bpy，避免 c.msg==null 的 NRE
+  const order = [];
+  r2.req.effect.attackScaling = { bah: (level) => { order.push('bah'); return level * 2; } };
+  const rt2 = makeRt({
+    vh: () => { order.push('vh'); return 50; },
+    bov: () => { order.push('bov'); return 0; },
+    vm: () => { order.push('vm'); return 1; },
+  });
   const out2 = wl(r2.req, rt2);
-  assert.equal(out2.baseLong, 0);
-  assert.equal(rt2.calls.filter((c) => c[0] === 'vn' && c[2] === 0).length, 1);
+  assert.deepEqual(order, ['vh', 'bah']);
+  assert.equal(out2.baseLong, 100); // E.BaseDamage 初值
+  const vn = rt2.calls.find((c) => c[0] === 'vn');
+  assert.equal(vn[2], 100);
+  // 首发 bpv 被跳过（仅荆棘第二发的 Player.bpv 记录存在）
+  assert.equal(rt2.calls.filter((c) => c[0] === 'bpv' && c[1] === 'p1').length, 0);
+  // damage = 100*10 * 1 * (无 bpv/bpy/gcr) * msq(1) * (msv*vf)=1 → 1000；荆棘仍走 150
+  assert.equal(out2.hits[0].damage, 1000);
+  assert.equal(out2.thorns[0].damage, 150);
+
+  // caster=null 且 c.msa 有效 → 调用 caster.bpy 前 NRE（0x4a66be）
+  const { req: req2 } = makeReq();
+  req2.caster = null;
+  assert.throws(() => wl(req2, makeRt()), /NullReferenceException 0x4a66be/);
+});
+
+test('wl：bqa 后同步副作用严格按 msj → 死亡回调 → va → bqf/wp/gdu → ged/ve 顺序', () => {
+  const { req, target } = makeReq();
+  target.isPlayer = false;
+  req.effect.moveStutter = 2;
+  const rt = makeRt({
+    isEnemy: (t) => t.id === 't1',
+    targetRemovedFlag: () => true,
+    deathCallback: (ctx, t) => rt.calls.push(['death', t.id]),
+    va: (ctx, t, isDirect, dmg) => rt.calls.push(['va', t.id, isDirect, dmg]),
+    bqf: (t, v) => rt.calls.push(['bqf', t.id, v]),
+    wp: (ctx, t) => rt.calls.push(['wp', t.id]),
+    gdu: (p) => rt.calls.push(['gdu', p.id]),
+    ged: (p, e, ab) => rt.calls.push(['ged', p.id, e.id, ab?.id ?? null]),
+    ve: (ctx, e) => rt.calls.push(['ve', e.id]),
+  });
+  const out = wl(req, rt);
+  assert.equal(out.hits[0].damage, 37800);
+  const names = ['msj', 'death', 'va', 'bqf', 'wp', 'gdu', 'ged', 've'];
+  assert.deepEqual(rt.calls.filter((c) => names.includes(c[0])), [
+    ['msj', 't1'],
+    ['death', 't1'],
+    ['va', 't1', true, 37800],
+    ['bqf', 't1', 2],
+    ['wp', 't1'],
+    ['gdu', 'p1'],
+    ['ged', 'p1', 't1', 'ab'],
+    ['ve', 't1'],
+  ]);
+});
+
+test('wl：va 需 crit&&success；ged/ve 仅在直击成功且目标为 Enemy；收尾副作用不依赖 success', () => {
+  // bqa 失败：msj/va/ged/ve 都不调，但 bqf/wp/gdu 照常
+  const { req, target } = makeReq();
+  target.isPlayer = false;
+  req.effect.moveStutter = 1;
+  const calls = [];
+  const rt = makeRt({
+    bqa: () => false,
+    isEnemy: () => true,
+    va: () => calls.push('va'),
+    bqf: () => calls.push('bqf'),
+    wp: () => calls.push('wp'),
+    gdu: () => calls.push('gdu'),
+    ged: () => calls.push('ged'),
+    ve: () => calls.push('ve'),
+  });
+  wl(req, rt);
+  assert.deepEqual(calls, ['bqf', 'wp', 'gdu']);
+
+  // 非暴击成功：不调 va（但成功直击仍触发 ged/ve）
+  const calls2 = [];
+  const rt2 = makeRt({
+    vn: (ctx, baseLong) => ({ value: baseLong * 10, crit: false }),
+    isEnemy: () => true,
+    va: () => calls2.push('va'),
+    wp: () => calls2.push('wp'),
+    gdu: () => calls2.push('gdu'),
+    ged: () => calls2.push('ged'),
+    ve: () => calls2.push('ve'),
+  });
+  wl(makeReq().req, rt2);
+  assert.deepEqual(calls2, ['wp', 'gdu', 'ged', 've']);
 });
