@@ -7,7 +7,7 @@
 >
 > **迁移形态**：内核与数据层成熟后**迁入 `deskrawl-calc` 仓，替代其计算引擎**（calc 侧保留界面 / 配装求解 / 知识库 / 交付形态）。`deskrawl-calc` 现有 `engine/` 是**推测成果**（文档、社区数据与实测拟合的手工乘区），只作语义对照，不是真源、不作验收基准；本仓的唯一真源是反汇编、SO 生成物与探针归档，冲突时以它们为准。
 
-> **版本口径（2026-12-31）**：游戏已从 1.0.5（`a70ffe4a…`）更新到 `ac597e35…`。三份规格与 `01/02/03` 已按新构建重锚（函数名/新 RVA 见 [`docs/recon/rebuild-wl.md`](docs/recon/rebuild-wl.md)、[`rebuild-bqa.md`](docs/recon/rebuild-bqa.md)；语义变化 0）；`kernel/src` 的 `children.js` 已按新构建符号/偏移/RVA 全量重锚（task-22，22 导出均为新构建名，旧名仅注释历史对照），`bqa.js` 于 2026-12-31 新建落地且已改用 `children.js` 的 `bau`（无过渡别名 `baf`）；`wl.js` 已按新构建符号/RVA 对齐（task-28 / f7a936c），导出名 `wl` 与 `rt` 键名沿用旧名（`rebuild-wl §4.5`：协议名不随函数改名），`math.js` 无符号变化。新版 Probe 已重锚落地：新构建归档 `20261231T032021032Z_Sorcerer-70` 已落盘，`wl` 对拍 31 组 / 41 轮全部通过（`observations` 41 行，见 [`docs/recon/newbuild-readout-validation.md`](docs/recon/newbuild-readout-validation.md)；U-038 已闭合）；新机制（Mastery/DivineRing4/Hydra/DOT）尚无实机样本，对应 U-035/U-036/U-037/U-022 保持 open。受击链 `bqa.js` 已由 `tools/replay-bqa.mjs` 串联回放（**33 通过/8 未决/0 失败**，目标属性中性假设、非精确数值）；归档覆盖矩阵与样本缺口见 [`docs/recon/readout-coverage.md`](docs/recon/readout-coverage.md)；数据层二期 17 产物已落盘（[`docs/data/README.md`](docs/data/README.md) §11）。
+> **版本口径（2026-12-31）**：游戏已从 1.0.5（`a70ffe4a…`）更新到 `ac597e35…`。三份规格与 `01/02/03` 已按新构建重锚（函数名/新 RVA 见 [`docs/recon/rebuild-wl.md`](docs/recon/rebuild-wl.md)、[`rebuild-bqa.md`](docs/recon/rebuild-bqa.md)；语义变化 0）；`kernel/src` 的 `children.js` 已按新构建符号/偏移/RVA 全量重锚（task-22，22 导出均为新构建名，旧名仅注释历史对照），`bqa.js` 于 2026-12-31 新建落地且已改用 `children.js` 的 `bau`（无过渡别名 `baf`）；`wl.js` 已按新构建符号/RVA 对齐（task-28 / f7a936c），导出名 `wl` 与 `rt` 键名沿用旧名（`rebuild-wl §4.5`：协议名不随函数改名），`math.js` 无符号变化。新版 Probe 已重锚落地：新构建归档 `20261231T032021032Z_Sorcerer-70` 已落盘，`wl` 对拍 31 组 / 41 轮全部通过（`observations` 41 行，见 [`docs/recon/newbuild-readout-validation.md`](docs/recon/newbuild-readout-validation.md)；U-038 已闭合）；新版本机制已由 task-23 规格 [`docs/specs/new-mechanics.md`](docs/specs/new-mechanics.md)（`new-mechanics-spec §x`）闭合到函数级：Mastery 注入链、DivineRing4 因子、Hydra DOT 主链、`ConditionalDamage.Multiplicative`、五项新效果类；U-040 公式闭合、U-041 部分闭合、U-035/U-036/U-037 半闭合，均尚无实机样本，保持 open；样本请求见 [`docs/requests/new-mechanics-samples.md`](docs/requests/new-mechanics-samples.md)。受击链 `bqa.js` 已由 `tools/replay-bqa.mjs` 串联回放（**33 通过/8 未决/0 失败**，目标属性中性假设、非精确数值）；归档覆盖矩阵与样本缺口见 [`docs/recon/readout-coverage.md`](docs/recon/readout-coverage.md)；数据层二期 17 产物已落盘（[`docs/data/README.md`](docs/data/README.md) §11）。
 
 ## 当前状态
 
@@ -31,7 +31,7 @@
 
 **新版本影响评估（2026-12-31 重导）**
 
-- [`docs/recon/new-mechanics-impact.md`](docs/recon/new-mechanics-impact.md)：新版本对伤害/受击/属性账本的影响——`Mastery` 精通（`GameConfig.Mastery` 16 小 + 7 大，注入点未定，U-035）、`EquipmentEffect_DivineRing4`（ControlledBonus/SlowedBonus 条件增伤，U-036）、Hydra 状态组（`SlaveHydraMireMiasma`/`WorldBossHydraDialogue`/`WorldBossHydraVenom`，U-037）、`ConditionalDamage.Multiplicative`（U-040）、新效果类（`AbilityModifier` Tag=14 等，U-041）、新常量簇/旧 RVA 清理（U-039，已闭合）。`docs/02` 已登记 D-29…D-32。
+- [`docs/recon/new-mechanics-impact.md`](docs/recon/new-mechanics-impact.md)：新版本对伤害/受击/属性账本的影响——`Mastery` 精通（`GameConfig.Mastery` 16 小 + 7 大；task-23 规格闭合注入链 `Player.gbo→ii.eme→Player.gbp→pvy(+0x290)`、`Player.fzq/bow` 读取，不进 Character 七字典；U-035 半闭合）、`EquipmentEffect_DivineRing4`（ControlledBonus/SlowedBonus 写 `pxa(+0x34C)/pxb(+0x350)`；`Player.bqk` 尾段 `factor*(xmm7*(1+pxa+pxb))`；U-036 半闭合）、Hydra 状态组（`SlaveHydraMireMiasma`/`WorldBossHydraDialogue`/`WorldBossHydraVenom`；DOT 主链 `bcf/bcg/bck/bcj`，U-037 半闭合/U-022 部分闭合）、`ConditionalDamage.Multiplicative`（`Player.bqk` 的 `pxl` 循环：乘算项进 `xmm9`、加算项进 `xmm7`，末尾一次乘；U-040 公式闭合）、新效果类（`AbilityModifier` Tag=14、`DamagePerActiveSummon`、`AbilityCenterDamage`、`AbilityEffectOverride`、`AlwaysHealthConditionalDamage`；U-041 部分闭合）、新常量簇/旧 RVA 清理（U-039，已闭合）。`docs/02` 已登记 D-29…D-32 并按规格拆出 D-33…D-37（task-33 回填）。
 
 **对拍与探针**
 
@@ -42,19 +42,20 @@
 - `docs/requests/probe-readout-v2.md`：Probe readout v2 补记请求（P0/P1 与归档侧最后一跳），已提，未部署。
 - [`docs/recon/observation-capability.md`](docs/recon/observation-capability.md)：新版本 Probe 的 `ObservationRecorder/observations` 观测能力评估（与旧 `NativeOperandTrace` 的关系、可覆盖字段、缺口）。
 - [`docs/requests/probe-newbuild-reanchor.md`](docs/requests/probe-newbuild-reanchor.md)：新构建下 Probe 0.1.0 `NOT READY` 的根因（HP 字段名 `<nei>/<nej>/<nel>`→`<nku>/<nkv>/<nkx>` 偏移不变、9 个 native observation 钩子 not found、memory-map 绑旧 SHA）与重锚请求（新 RVA/字段名清单见 §4）——**已落地**（2026-12-31 新档，见上）。
+- [`docs/requests/new-mechanics-samples.md`](docs/requests/new-mechanics-samples.md)：新机制实机样本请求（Mastery / DivineRing4 / Hydra·DOT / 新效果类；字段与路径见 §2–§7；对应 U-035…U-037/U-040/U-041 的运行时残余）。
 
 **未闭合面（详见 [`docs/03-unresolved.md`](docs/03-unresolved.md)；open 39 / closed 11，编号 U-001…U-050）**
 
 - 新构建收尾：**U-043** 新构建未映射/仅调用点映射项（旧 `bpz` 槽、`boa/bnz`、`bkn`、`bow【推】`、`Math.Round`、`Character.bpu` 基类、`Enemy.cxa` 口径等）；U-039（`children.js`/`wl.js`/`bqa.js` 符号与 RVA 重锚）已闭合，`rt` 键/导出名沿用旧名为协议约定；U-038（新构建实机归档/observations）已闭合，残余见 `newbuild-readout-validation §5`。
-- 新版本机制：**U-035** Mastery 注入点、**U-036** DivineRing4 公式/触发、**U-037** Hydra 状态组、**U-040** `ConditionalDamage.Multiplicative`、**U-041** 新效果类（上述新机制在新构建归档中均无样本，实机数值仍待补采）；**U-044** Monk 归档 38/38 自校验失配。
-- 数值来源：`Player.bqk` 覆写与 `pbpv` 固定 `f32(1.6)` 乘数（U-004）、`ggb/bqo/gha` 表项与写入者（U-009）、属性合成/虚属性与 Mastery 注入（U-030/U-035）、暴击链 `ghu/bqh/bcv/ggg` 与 aura 组 1 ULP（U-006/U-007/U-008/U-028/U-033）。
-- 状态层：`blv/blu/bma/bla` 逐行为覆写与标志字节（U-012/U-021）；受击链 `bqa.js` 已实现并接 `rt.blv/blu/bma` 回调，状态层本体待实现；Hydra 状态组（U-037）。
+- 新版本机制（规格已落、样本待采）：**U-035** Mastery 注入链（`Player.gbo→ii.eme→Player.gbp` 写 `pvy`；`Player.fzq/bow` 读取；残余 `elz/elk`、逐 Stat 顺序、样本）、**U-036** DivineRing4（`cer` 写 `pxa/pxb`，`Player.bqk` 尾段因子；残余 `pwy/pwz` 调用者、时序、样本）、**U-037** Hydra 状态组（Miasma `bcw` + DOT `bcf/bcg/bck/bcj`；残余 helper、样本）、**U-040** `ConditionalDamage.Multiplicative` 公式闭合（乘算项进 `xmm9`、加算项进 `xmm7`，末尾一次乘；残余 `+0x588`/`pxg`、样本）、**U-041** 新效果类部分闭合（AbilityModifier `cer/gga/ggb`+`ggb(23)` 进 `c.wc`、DamagePerActiveSummon `pxd`、AbilityCenterDamage `pxh/ggv`、AlwaysHealthConditionalDamage `+0x15C`；残余 6/8/13/1、AbilityEffectOverride 消费端、helper `0x4ecfe0`）；**U-044** Monk 归档 38/38 自校验失配。均见 `docs/03` §D2。
+- 数值来源：`Player.bqk` 覆写残余与 `pbpv` 固定 `f32(1.6)` 乘数（U-004，task-23 已闭合 `pxl` 乘/加语义与 `pwy/pwz/pxa/pxb`）、`ggb/bqo/gha` 表项（U-009，写入者 `gga` 已闭合）、属性合成/虚属性（U-030）、暴击链 `ghu/bqh/bcv/ggg` 与 aura 组 1 ULP（U-006/U-007/U-008/U-028/U-033）、`ggv/pxh`（U-010 半闭合）。
+- 状态层：`blv/blu/bma/bla` 逐行为覆写与标志字节（U-012/U-021）；受击链 `bqa.js` 已实现并接 `rt.blv/blu/bma` 回调，状态层本体待实现；Hydra 状态组（U-037 半闭合：DOT 主链已读、行为/层数/难度残余）。
 - 受击链：`bqa.js` 已实现（13 导出、50 单测；规格闭合项 U-003/U-015/U-016/U-020 在 closed 段）；未闭合依赖经 `rt` 回调：状态层（U-012/U-021）、属性（U-030）、事件/表现（`ep.ocl/ocm/ocq/oct`、`git` 等）；第二发残余 `Player.bqk` 表语义（U-004）；`Player.bqq` 回调注册者与 `+0x128` 其他写入点（U-021/U-023）；`c.vp/c.vt` 函数体与 `Enemy.cxa` 门禁（U-018/U-019）。
 - 暴击后额外 `bpl(0.3)`（B2）与 `Z/Y` 对：不在 `wl` 闭式，候选 `c.vp`→`ep.ocj`（旧 `c.va`→`eo.nvt`），订阅者未定位（U-034/D-28）。
 - 运行时截获：`parent.msv/vf`、`Random.value/Range`、`bpr/bli`、`gby` 等（U-024/U-027）；受击链 `bqa.js` 已串入 `replay-bqa.mjs`（33 通过 / 8 未决 / 0 失败，33 条均为致死命中，目标属性与闪避掷骰未归档，非精确数值，U-032 残余）；`observations` 41 行仅命中级（binding direct 34/unknown 7、attributes 0/41，`readout-coverage §6`）；SHF>0 无样本（U-017，新档 SHF 全 0）；DOT tick/引爆（U-022，新档 DOT=0）；数据层残余（U-025/U-026/U-031/U-044）。
 - 数据层二期（U-045…U-050）：归档缺 active override/owner 字面记录（U-045，owner 由套装+来源+scaling 重建）；134/137 条等级基准未验（U-046；3 已验）；27 条非 Ability 来源 `DamageEffect` 未接入 `wl_replay`（U-047）；`references` 2 条未解析（U-048：`rune_sets/5773 WarriorSetRune3→5775`、`items/5343 LegendaryChestArmor1→5233`）；枚举缺口 9 条/`StatType` 70 vs 67（U-049）；`Enemy` 80/`SlaveData` 70 未接入伤害路径（U-050）。
 
-> 遗留文档口径：`docs/03-unresolved.md` §F 末尾列有当前 11 条遗留矛盾（含 `character-bqa §10` 的 U-014 引用、`wl-children §9` 旧 U 编号、`Character.bqp` 基类新址两 spec 口径不一（`rebuild-wl` vs `rebuild-bqa §11`）、`Enemy.cwf→cxa` 两 spec 口径不一、`native-operands` 325 vs 350 以覆盖审计实测 350 为准等）；以 03 为准。
+> 遗留文档口径：`docs/03-unresolved.md` §F 末尾列有当前 12 条遗留矛盾（含 `character-bqa §10` 的 U-014 引用、`wl-children §9` 旧 U 编号、`Character.bqp` 基类新址两 spec 口径不一（`rebuild-wl` vs `rebuild-bqa §11`）、`Enemy.cwf→cxa` 两 spec 口径不一、`native-operands` 325 vs 350 以覆盖审计实测 350 为准等；新增 ⑫ `new-mechanics`（影响评估）与 `new-mechanics-spec`（task-23 规格）别名区分）；以 03 为准。
 
 ## 目录指引
 
@@ -74,6 +75,8 @@
 | `docs/specs/damage-effect-wl.md` | `wl` 规格（已重锚新构建；反汇编依据、操作数、边界） |
 | `docs/specs/wl-children.md` | wl 首发子函数规格（已重锚新构建；含 §9 校正与未决） |
 | `docs/specs/character-bqa.md` | `Character/Player/Enemy.bqa` 受击链规格与关闭度（已重锚新构建） |
+| `docs/specs/new-mechanics.md` | 新构建机制规格（Mastery 注入、DivineRing4、Hydra DOT、`ConditionalDamage.Multiplicative`、五项新效果类；落区 `docs/02` D-29…D-37，task-23） |
+| `docs/requests/new-mechanics-samples.md` | 新机制实机样本请求（Mastery / DivineRing4 / Hydra·DOT / 新效果类；U-035…U-037/U-040/U-041 运行时残余） |
 | `docs/recon/trace-findings.md` | 归档对拍分析（`wl` 全量不变量与边界证据） |
 | `docs/recon/child-findings.md` | 归档对子函数层的复核与探针缺口 |
 | `docs/recon/new-mechanics-impact.md` | 2026-12-31 新版影响评估（Mastery/DivineRing4/Hydra/新常量/新 SO） |
@@ -87,8 +90,8 @@
 | `docs/requests/probe-newbuild-reanchor.md` | 新构建 Probe 重锚请求（新 RVA/字段名已补） |
 | `docs/data/README.md` | SO 表 / readout 归档 / manifest 数据层指针与未决（已同步新 SO 统计；§9 能力切片、§10 扩表 9 表、§11 数据二期：17 产物、137 条 `DamageEffect` 索引、套装链、references/enums/enemies/slaves） |
 | `docs/01-函数清单.md` | 反汇编函数 → 内核落点（新名/新 RVA、状态、证据；旧名括注） |
-| `docs/02-落区登记表.md` | 机制/效果 → 落点 → 数据来源 → 状态（D-nn / E-nn；含新版本 D-29…D-32） |
-| `docs/03-unresolved.md` | 未决台账（U-nnn，编号稳定；含已闭合 E 段；U-001…U-050；open 39 / closed 11） |
+| `docs/02-落区登记表.md` | 机制/效果 → 落点 → 数据来源 → 状态（D-nn / E-nn；含新版本 D-29…D-37 与未来落点 `new-mechanics.js`） |
+| `docs/03-unresolved.md` | 未决台账（U-nnn，编号稳定；含已闭合 E 段；U-001…U-050；open 39 / closed 11；新机制 U-035…U-037/U-040/U-041 规格闭合度与残余） |
 
 ## 快速开始
 
