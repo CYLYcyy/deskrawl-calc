@@ -4,6 +4,8 @@
 > 日期：2026-12-31
 > 对象：DeskrawlProbe 仓（只读引用，本仓不改）
 > 关联：`docs/recon/rebuild-wl.md`、`docs/recon/rebuild-bqa.md`（新旧 RVA/名映射，kernel 侧并行产出）、`docs/requests/probe-readout-v2.md`、`docs/recon/observation-capability.md`
+>
+> **状态（2026-12-31 11:45）**：请求已落地——新版 Probe 重锚部署并产出新构建归档 `20261231T032021032Z_Sorcerer-70`（`probe.log` 03:19:09Z `hooks=9` / `plugin loaded`；assembly SHA `AC597E35…` 与当前一致），验收记录见 `docs/recon/newbuild-readout-validation.md`；U-038 已闭合。本文保留为重锚请求与字段清单记录。
 
 ## 1. 结论（先说结果）
 

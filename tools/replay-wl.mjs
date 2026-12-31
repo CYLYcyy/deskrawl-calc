@@ -8,6 +8,13 @@
 // 唯一无法从记录直接观测的量是 Unity Random.Range(0.9f,1.1f) 的本轮抽样值，
 // 因此由 amount 反推隐含随机系数，并独立校验它落在 [0.9f,1.1f] 内。
 //
+// 配对规则（新构建归档起，一个 wl 调用可命中多个目标）：
+//   · native 记录按 wl_seq 分组，一个组 = 一次 wl 调用；
+//   · 组内每个 vn_return 轮次对应一个目标、一条非 DOT damage 事件；
+//   · 组间、轮次按出现顺序与事件顺序一一对齐，每轮独立校验目标指针、
+//     算子入参、隐含随机系数与最终 amount/crit/damageType。
+//   旧归档（一 wl 一事件）同样满足该规则（组内 1 轮）。
+//
 // 用法：
 //   node tools/replay-wl.mjs                     # 默认扫描 readout 根目录下所有含算子记录的归档
 //   node tools/replay-wl.mjs --archive <名称|目录>  # 指定单个归档（可重复）
@@ -30,7 +37,7 @@ function usage() {
     '选项:',
     '  --root <目录>        readout 根目录（默认: 游戏 BepInEx/config/DeskrawlProbe）',
     '  --archive <名称|目录> 指定归档；可重复。缺省时扫描根目录下所有含 native-operands.jsonl 的归档',
-    '  --limit <N>         每个归档最多回放 N 条 wl（默认全部）',
+    '  --limit <N>         每个归档最多回放 N 个 wl 组（默认全部）',
     '  --verbose           打印前若干条样例明细',
     '  --json              输出 JSON 报告',
     '  -h, --help          显示本帮助',
@@ -111,8 +118,10 @@ function loadArchive(dir) {
     groups.get(o.wl_seq).push(o);
   }
   for (const g of groups.values()) g.sort((a, b) => a.seq - b.seq);
-  const seqs = [...groups.keys()].sort((a, b) => a - b);
-  return { dir, name: path.basename(dir), ops, events, manifest, level, roles, groups, seqs, outside };
+  // 组按首条记录的 seq 排序（不假设 wl_seq 严格递增）。
+  const seqs = [...groups.keys()].sort((a, b) => groups.get(a)[0].seq - groups.get(b)[0].seq);
+  const rounds = seqs.reduce((n, s) => n + groups.get(s).filter((o) => o.kind === 'vn_return').length, 0);
+  return { dir, name: path.basename(dir), ops, events, manifest, level, roles, groups, seqs, rounds, outside };
 }
 
 class CheckFailure extends Error {}
@@ -125,19 +134,34 @@ const F32_09 = f32(0.9);
 const F32_11 = f32(1.1);
 
 /**
- * 回放一个 wl 组。
- * @returns {{ok:boolean, failures:string[], hit:object|null, r:number|null, stats:object}}
+ * 回放一个 wl 组：一次 wl 调用可循环多个目标，组内每个 vn_return 轮次 = 一次命中 = 一条事件。
+ * @returns {{ok:boolean, failures:string[], hits:object[], rs:number[], stats:object}}
  */
-function replayOne(env, group, event) {
+function replayOne(env, group, events) {
   const failures = [];
   const stats = {
-    base: true, vmType: true, vnInput: true, vnFlags: true, bpv: true, bpy: true,
-    gcrCall: true, gcrValue: true, rInRange: true, amount: true, crit: true,
-    damageType: true, leftoverBov: 0, leftoverBpy: 0, bpyCalls: 0, bovCalls: 0, gcrCalls: 0,
+    rounds: 0,
+    baseOk: 0, baseTotal: 0,
+    vmTypeOk: 0, vmTypeTotal: 0,
+    vnInputOk: 0, vnInputTotal: 0,
+    vnFlagsOk: 0, vnFlagsTotal: 0,
+    bpvOk: 0, bpvTotal: 0,
+    bpyOk: 0, bpyTotal: 0,
+    gcrCallOk: 0, gcrCallTotal: 0,
+    gcrValueOk: 0, gcrValueTotal: 0,
+    rInRange: 0, rTotal: 0,
+    amountOk: 0, amountTotal: 0,
+    critOk: 0, critTotal: 0,
+    dtOk: 0, dtTotal: 0,
+    bqaOk: 0,
+    leftoverBov: 0, leftoverBpy: 0, leftoverBpv: 0, leftoverGcr: 0, leftoverVn: 0,
+    bpyCalls: 0, bovCalls: 0, gcrCalls: 0,
   };
+  const fail = (msg) => failures.push(msg);
+
   const wlEnter = group[0];
   if (!wlEnter || wlEnter.kind !== 'wl_enter') {
-    return { ok: false, failures: [`组首不是 wl_enter（实际 ${wlEnter?.kind}）`], hit: null, r: null, stats };
+    return { ok: false, failures: [`组首不是 wl_enter（实际 ${wlEnter?.kind}）`], hits: [], rs: [], stats };
   }
 
   const recs = (kind) => group.filter((o) => o.kind === kind);
@@ -145,23 +169,31 @@ function replayOne(env, group, event) {
   const vms = recs('vm_return');
   const vns = recs('vn_return');
   const pbpvs = recs('player_bpv_return');
-  const cbpvs = recs('character_bpv_return');
   const bpys = recs('bpy_return');
   const gcrs = recs('gcr_return');
+  const rounds = vns.length;
+  stats.rounds = rounds;
+  if (rounds === 0) {
+    return { ok: false, failures: ['组内没有 vn_return 记录（无法确定命中轮次）'], hits: [], rs: [], stats };
+  }
+  if (events.length !== rounds) {
+    return { ok: false, failures: [`vn 轮数=${rounds} 与对齐到的伤害事件数=${events.length} 不相等`], hits: [], rs: [], stats };
+  }
 
-  // 主持人（caster）按事件侧角色图判定是否为 Player；Player.bpv 记录存在也应一致。
-  const attackerIsPlayer = env.roles[event.attacker_id] === 'active_player';
-  const targetIsPlayer = env.roles[event.target_id] === 'active_player';
-  assert(pbpvs.length > 0, '缺少 player_bpv_return 记录');
-  assert(attackerIsPlayer === true, `归档事件 attacker=${event.attacker_id} 角色为 ${env.roles[event.attacker_id]}，不是 active_player`);
-
-  // ---- 由 wl_enter 还原 effect / ctx / caster / targets ----
+  // 主持人（caster）按事件侧角色图判定是否为 Player。
+  const attackerId = events[0].attacker_id;
+  const attackerIsPlayer = env.roles[attackerId] === 'active_player';
+  assert(attackerIsPlayer === true, `归档事件 attacker=${attackerId} 角色为 ${env.roles[attackerId]}，不是 active_player（当前回放仅覆盖玩家出手）`);
+  for (let i = 0; i < rounds; i++) {
+    assert(events[i].attacker_id === attackerId, `第 ${i + 1} 轮事件 attacker=${events[i].attacker_id} 与组内首轮 ${attackerId} 不一致`);
+  }
   const wlRec = wlEnter;
-  const caster = wlRec.caster_ptr && wlRec.caster_ptr !== '0'
-    ? { id: wlRec.caster_ptr, isPlayer: attackerIsPlayer }
-    : null;
+  const caster = wlRec.caster_ptr && wlRec.caster_ptr !== '0' ? { id: wlRec.caster_ptr, isPlayer: attackerIsPlayer } : null;
   const ability = wlRec.ability_ptr && wlRec.ability_ptr !== '0' ? { id: wlRec.ability_ptr } : null;
-  const target = { id: wlRec.primary_target_ptr, isPlayer: targetIsPlayer };
+  const targets = vns.map((v, i) => ({
+    id: v.target_ptr,
+    isPlayer: env.roles[events[i].target_id] === 'active_player',
+  }));
   const mst = f32(wlRec.mst);
   const msq = f32(wlRec.msq);
   const msv = f32(wlRec.msv);
@@ -170,7 +202,7 @@ function replayOne(env, group, event) {
     baseDamage: wlRec.base_damage,
     // 记录里只有 wl 传给 bov 的「base = mst + AttackScaling.bah(level)」结果（bov.scaling，float）。
     // 这里据此回推 bah(level)，再由内核自己算 base；bov 回调处校验两者一致。
-    attackScaling: { bah: () => f32(f32(bovs[0].scaling) - mst) },
+    attackScaling: { bah: () => f32(f32(bovs[0]?.scaling ?? 0) - mst) },
     canCrit: !!wlRec.can_crit,
     isDirect: !!wlRec.is_direct,
     damageType: wlRec.damage_type,
@@ -179,112 +211,134 @@ function replayOne(env, group, event) {
     moveStutter: f32(wlRec.move_stutter ?? 0),
   };
   const ctx = {
-    mst,
-    msq,
-    msr,
-    msv,
-    targets: [target],
+    mst, msq, msr, msv,
+    targets,
     ability,
     parent: { msv }, // 归档未记录 parent(+0x18)+0xA8；用 wl_enter 的 msv 代理（见 README 已知边界）
   };
 
-  // 记录游标：wl 按调用顺序消耗同 kind 的记录；剩余记录说明该 kind 有 wl 之外的调用者。
-  const used = { bov: 0, bpy: 0, gcr: 0, vh: 0, vf: 0, bpv: 0 };
-  const take = (arr, name) => {
-    used[name]++;
-    assert(used[name] <= arr.length, `${name} 调用次数超过记录数（第 ${used[name]} 次，记录 ${arr.length} 条）`);
-    return arr[used[name] - 1];
+  // ---- 隐含随机系数（每轮一个）：r_i = amount_i / (vn.result * player_bpv * bpy * gcr * msq * fwk) ----
+  // 仅用作校验与喂给 randomRange；它不是记录值，落点见模块头注释。
+  // gcr 门控（E.IsDirect && caster is Player）与 wl 一致；无 gcr 记录时按 1 计。
+  const gcrExpected = eff.isDirect && attackerIsPlayer === true;
+  const fwk = f32(msv * 1);
+  const rs = [];
+  for (let i = 0; i < rounds; i++) {
+    const vn = vns[i];
+    const pbpv = pbpvs[i];
+    const bpy = bpys[i];
+    const gcr = gcrExpected ? gcrs[i] : undefined;
+    if (!pbpv || !bpy || (gcrExpected && !gcr)) { rs.push(NaN); continue; }
+    const P = vn.result * pbpv.result * bpy.result * (gcr ? gcr.result : 1) * msq * fwk;
+    rs.push(events[i].amount / P);
+  }
+
+  // 记录游标：wl 按调用顺序消耗同 kind 的记录。
+  const used = { bov: 0, vm: 0, vn: 0, bpv: 0, bpy: 0, gcr: 0, vh: 0, vf: 0, random: 0 };
+  const next = (arr, key, name) => {
+    const i = used[key];
+    used[key] = i + 1;
+    assert(i < arr.length, `${name} 调用次数超过记录数（第 ${i + 1} 次，记录 ${arr.length} 条）`);
+    return arr[i];
   };
 
-  const firstBov = bovs[0];
-  assert(firstBov != null, '缺少 bov_return 记录');
-  const firstVm = vms[0];
-  assert(firstVm != null, '缺少 vm_return 记录');
-  const firstVn = vns[0];
-  assert(firstVn != null, '缺少 vn_return 记录');
-  const firstPbpv = pbpvs[0];
-  const firstBpy = bpys[0];
-  assert(firstBpy != null, '缺少 bpy_return 记录');
-  const firstGcr = gcrs[0] ?? null;
-
-  // 隐含随机系数：r = amount / (vn.result * player_bpv * bpy * gcr * msq * (parent.msv*vf))
-  // 仅用作校验与喂给 randomRange；它不是记录值，落点见模块头注释。
-  const fwk = f32(msv * 1);
-  const P = firstVn.result * firstPbpv.result * firstBpy.result * (firstGcr ? firstGcr.result : 1) * msq * fwk;
-  const r = event.amount / P;
-
-  let bqaHit = null;
-  let bqaResult = event.returned !== false;
-
+  const bqaHits = [];
+  let roundIdx = 0;
   const rt = {
     isCharacterValid: (c) => c != null,
     isTargetValid: (t) => t != null,
     vh: () => { used.vh++; return env.level ?? 1; },
     bov: (c, baseDamage, base) => {
-      const rec = take(bovs, 'bov');
+      const rec = next(bovs, 'bov', 'bov');
       stats.bovCalls++;
-      if (base !== f32(rec.scaling)) {
-        stats.base = false;
-        failures.push(`bov base 不一致: kernel=${base}, 记录=${f32(rec.scaling)}`);
-      }
-      if (baseDamage !== rec.base_damage) failures.push(`bov baseDamage 不一致: kernel=${baseDamage}, 记录=${rec.base_damage}`);
+      stats.baseTotal++;
+      let ok = true;
+      if (base !== f32(rec.scaling)) { ok = false; fail(`bov base 不一致: kernel=${base}, 记录=${f32(rec.scaling)}`); }
+      if (baseDamage !== rec.base_damage) { ok = false; fail(`bov baseDamage 不一致: kernel=${baseDamage}, 记录=${rec.base_damage}`); }
+      if (ok) stats.baseOk++;
       return rec.result;
     },
     vm: (c, damageType) => {
-      stats.vmType = stats.vmType && damageType === firstVm.damage_type && damageType === wlRec.damage_type;
-      if (damageType !== firstVm.damage_type) failures.push(`vm damageType 不一致: kernel=${damageType}, 记录=${firstVm.damage_type}`);
-      return firstVm.result;
+      const rec = next(vms, 'vm', 'vm');
+      stats.vmTypeTotal++;
+      const ok = damageType === rec.damage_type && damageType === wlRec.damage_type;
+      if (!ok) fail(`vm damageType 不一致: kernel=${damageType}, 记录=${rec.damage_type}`);
+      else stats.vmTypeOk++;
+      return rec.result;
     },
     vn: (c, baseLong, t, canCrit, isDirect) => {
-      if (baseLong !== firstVn.input) {
-        stats.vnInput = false;
-        failures.push(`vn.input 不一致: kernel trunc(bov*vm)=${baseLong}, 记录=${firstVn.input}`);
-      }
-      if (!!canCrit !== !!firstVn.can_crit || !!isDirect !== !!firstVn.is_direct) {
-        stats.vnFlags = false;
-        failures.push(`vn 标志不一致: kernel canCrit=${!!canCrit} isDirect=${!!isDirect}, 记录 canCrit=${!!firstVn.can_crit} isDirect=${!!firstVn.is_direct}`);
-      }
-      return { value: firstVn.result, crit: !!firstVn.crit };
+      const i = used.vn;
+      const rec = next(vns, 'vn', 'vn');
+      stats.vnInputTotal++;
+      stats.vnFlagsTotal++;
+      let okIn = true;
+      if (baseLong !== rec.input) { okIn = false; fail(`第 ${i + 1} 轮 vn.input 不一致: kernel trunc(bov*vm)=${baseLong}, 记录=${rec.input}`); }
+      else stats.vnInputOk++;
+      let okFl = true;
+      if (!!canCrit !== !!rec.can_crit || !!isDirect !== !!rec.is_direct) {
+        okFl = false;
+        fail(`第 ${i + 1} 轮 vn 标志不一致: kernel canCrit=${!!canCrit} isDirect=${!!isDirect}, 记录 canCrit=${!!rec.can_crit} isDirect=${!!rec.is_direct}`);
+      } else stats.vnFlagsOk++;
+      if (t.id !== rec.target_ptr) fail(`第 ${i + 1} 轮 vn 目标不一致: kernel=${t.id}, 记录=${rec.target_ptr}`);
+      return { value: rec.result, crit: !!rec.crit };
     },
     randomRange: (lo, hi) => {
+      const i = used.random;
+      used.random++;
       assert(lo === F32_09 && hi === F32_11, `randomRange 边界不是 0.9f/1.1f: ${lo}, ${hi}`);
-      if (!(r >= lo && r <= hi)) {
-        stats.rInRange = false;
-        failures.push(`隐含随机系数越界: r=${r} 不在 [${lo}, ${hi}]`);
+      stats.rTotal++;
+      const r = rs[i];
+      if (r == null || Number.isNaN(r)) {
+        fail(`第 ${i + 1} 轮缺少可反推 r 的记录（player_bpv/bpy/gcr 记录不足）`);
+        return 1;
       }
+      if (!(r >= lo && r <= hi)) {
+        fail(`第 ${i + 1} 轮隐含随机系数越界: r=${r} 不在 [${lo}, ${hi}]`);
+      } else stats.rInRange++;
       return r;
     },
     isAbilityValid: (a) => a != null,
     bpv: (c, t, ab, damageType) => {
-      const rec = take(pbpvs, 'bpv');
+      const i = used.bpv;
+      const rec = next(pbpvs, 'bpv', 'player_bpv');
+      stats.bpvTotal++;
       const ok = c.id === rec.caster_ptr && t.id === rec.target_ptr && ab?.id === rec.ability_ptr &&
-        damageType === rec.damage_type && ab?.id === firstPbpv.ability_ptr;
-      stats.bpv = stats.bpv && ok;
-      if (!ok) failures.push(`bpv 参数不一致: kernel caster=${c.id} target=${t.id} ability=${ab?.id} type=${damageType}, 记录 caster=${rec.caster_ptr} target=${rec.target_ptr} ability=${rec.ability_ptr} type=${rec.damage_type}`);
+        damageType === rec.damage_type && ab?.id === pbpvs[0].ability_ptr;
+      if (!ok) fail(`第 ${i + 1} 轮 player_bpv 参数不一致: kernel caster=${c.id} target=${t.id} ability=${ab?.id} type=${damageType}, 记录 caster=${rec.caster_ptr} target=${rec.target_ptr} ability=${rec.ability_ptr} type=${rec.damage_type}`);
+      else stats.bpvOk++;
       return rec.result;
     },
     bpy: (c, ab) => {
-      const rec = take(bpys, 'bpy');
+      const i = used.bpy;
+      const rec = next(bpys, 'bpy', 'bpy');
       stats.bpyCalls++;
+      stats.bpyTotal++;
       const ok = ab?.id === rec.ability_ptr;
-      stats.bpy = stats.bpy && ok;
-      if (!ok) failures.push(`bpy 参数不一致: kernel ability=${ab?.id}, 记录=${rec.ability_ptr}`);
+      if (!ok) fail(`第 ${i + 1} 轮 bpy 参数不一致: kernel ability=${ab?.id}, 记录=${rec.ability_ptr}`);
+      else stats.bpyOk++;
       return rec.result;
     },
     gcr: (c, cx, t) => {
-      const rec = gcrs[used.gcr];
+      const i = used.gcr;
+      const rec = gcrs[i];
       stats.gcrCalls++;
-      assert(rec != null, `gcr 被调用但记录中该 wl 没有 gcr_return（第 ${used.gcr + 1} 次）`);
+      stats.gcrValueTotal++;
+      if (rec == null) {
+        used.gcr++;
+        assert(false, `第 ${i + 1} 轮 gcr 被调用但记录中该 wl 没有对应 gcr_return`);
+      }
       used.gcr++;
       const ok = c.id === rec.caster_ptr && t.id === rec.target_ptr;
-      stats.gcrValue = stats.gcrValue && ok;
-      if (!ok) failures.push(`gcr 参数不一致: kernel caster=${c.id} target=${t.id}, 记录 caster=${rec.caster_ptr} target=${rec.target_ptr}`);
+      if (!ok) fail(`第 ${i + 1} 轮 gcr 参数不一致: kernel caster=${c.id} target=${t.id}, 记录 caster=${rec.caster_ptr} target=${rec.target_ptr}`);
+      else stats.gcrValueOk++;
       return rec.result;
     },
     vf: () => { used.vf++; return 1; },
     bqa: (t, hit) => {
-      bqaHit = { target: t.id, damage: hit.damage, crit: hit.crit, isDirect: hit.isDirect, damageType: hit.damageType, level: hit.level };
-      return bqaResult;
+      const ev = events[roundIdx];
+      bqaHits.push({ target: t.id, damage: hit.damage, crit: hit.crit, isDirect: hit.isDirect, damageType: hit.damageType, level: hit.level });
+      roundIdx++;
+      return ev ? ev.returned !== false : true;
     },
     msjAddIfNotPresent: () => {},
     // 以下为荆棘第二发路径（目标为 Player 时）的回调；本批归档的目标均为敌人，不应触发。
@@ -302,71 +356,103 @@ function replayOne(env, group, event) {
   try {
     out = wl({ effect: eff, ctx, caster }, rt);
   } catch (e) {
-    failures.push(e instanceof CheckFailure ? e.message : `回放异常: ${e.stack || e.message}`);
-    return { ok: false, failures, hit: bqaHit, r, stats };
+    fail(e instanceof CheckFailure ? e.message : `回放异常: ${e.stack || e.message}`);
+    return { ok: false, failures, hits: bqaHits, rs, stats };
   }
 
-  // ---- 结果比对 ----
-  assert(out.hits.length === 1, `命中记录数=${out.hits.length}，期望 1`);
-  const hit = out.hits[0];
-  if (hit.damage !== event.amount) {
-    stats.amount = false;
-    failures.push(`amount 不一致: kernel=${hit.damage}, 事件=${event.amount}`);
+  // ---- 结果比对（逐轮）----
+  if (out.hits.length !== rounds) {
+    fail(`命中记录数=${out.hits.length}，期望 ${rounds}`);
   }
-  if (!!hit.crit !== !!event.crit) {
-    stats.crit = false;
-    failures.push(`crit 不一致: kernel=${!!hit.crit}, 事件=${!!event.crit}`);
+  for (let i = 0; i < Math.min(out.hits.length, rounds); i++) {
+    const hit = out.hits[i];
+    const event = events[i];
+    stats.amountTotal++;
+    if (hit.damage !== event.amount) fail(`第 ${i + 1} 轮 amount 不一致: kernel=${hit.damage}, 事件=${event.amount}`);
+    else stats.amountOk++;
+    stats.critTotal++;
+    if (!!hit.crit !== !!event.crit) fail(`第 ${i + 1} 轮 crit 不一致: kernel=${!!hit.crit}, 事件=${!!event.crit}`);
+    else stats.critOk++;
+    stats.dtTotal++;
+    if (hit.damageType !== event.raw_damage_type) fail(`第 ${i + 1} 轮 damageType 不一致: kernel=${hit.damageType}, 事件 raw=${event.raw_damage_type}`);
+    else stats.dtOk++;
   }
-  if (hit.damageType !== event.raw_damage_type) {
-    stats.damageType = false;
-    failures.push(`damageType 不一致: kernel=${hit.damageType}, 事件 raw=${event.raw_damage_type}`);
+  if (bqaHits.length !== out.hits.length) fail(`bqa 调用次数=${bqaHits.length} 与命中数=${out.hits.length} 不一致`);
+  for (let i = 0; i < Math.min(bqaHits.length, out.hits.length); i++) {
+    if (bqaHits[i].damage === out.hits[i].damage) stats.bqaOk++;
+    else fail(`第 ${i + 1} 轮 bqa 收到不同 damage: bqa=${bqaHits[i].damage}, hit=${out.hits[i].damage}`);
   }
-  if (bqaHit == null || bqaHit.damage !== hit.damage) failures.push('bqa 未被调用或收到不同 damage');
+  if (out.thorns.length !== 0) fail(`出现 ${out.thorns.length} 条荆棘第二发，但当前对拍环境未提供其记录`);
 
-  // gcr 调用与记录应一一对应（IsDirect && caster is Player）
-  if (used.gcr !== gcrs.length) {
-    stats.gcrCall = false;
-    failures.push(`gcr 调用次数=${used.gcr}, 记录=${gcrs.length}`);
+  // ---- 记录消耗与结构化核对 ----
+  stats.gcrCallTotal++;
+  {
+    const expected = gcrExpected ? rounds : 0;
+    const ok = gcrs.length === expected && stats.gcrCalls === expected;
+    if (!ok) fail(`gcr 记录/调用/应有 = ${gcrs.length}/${stats.gcrCalls}/${expected} 不一致`);
+    else stats.gcrCallOk++;
   }
-  if (used.bpv !== pbpvs.length) failures.push(`player_bpv 调用次数=${used.bpv}, 记录=${pbpvs.length}`);
-  // 剩余未消耗记录
+  if (pbpvs.length !== rounds || used.bpv !== rounds) fail(`player_bpv 记录=${pbpvs.length}，调用=${used.bpv}，应有=${rounds}`);
+  if (bpys.length !== rounds || used.bpy !== rounds) fail(`bpy 记录=${bpys.length}，调用=${used.bpy}，应有=${rounds}`);
+  if (vns.length !== used.vn) fail(`vn 记录=${vns.length}，调用=${used.vn}`);
+  if (bovs.length !== 1 || used.bov !== 1) fail(`bov 记录=${bovs.length}，调用=${used.bov}，应有=1`);
+  if (vms.length !== 1 || used.vm !== 1) fail(`vm 记录=${vms.length}，调用=${used.vm}，应有=1`);
   stats.leftoverBov = bovs.length - used.bov;
   stats.leftoverBpy = bpys.length - used.bpy;
-  if (stats.leftoverBov < 0) failures.push('bov 记录数少于调用数');
-  if (stats.leftoverBpy < 0) failures.push('bpy 记录数少于调用数');
+  stats.leftoverBpv = pbpvs.length - used.bpv;
+  stats.leftoverGcr = gcrs.length - used.gcr;
+  stats.leftoverVn = vns.length - used.vn;
 
-  return { ok: failures.length === 0, failures, hit, r, stats };
+  return { ok: failures.length === 0, failures, hits: out.hits.length, rs, stats };
 }
 
 function summarize(env, results, limit) {
   const total = results.length;
   const passed = results.filter((x) => x.ok).length;
-  const failed = total - passed;
   const agg = {
-    base: 0, vmType: 0, vnInput: 0, vnFlags: 0, bpv: 0, bpy: 0, gcrCall: 0, gcrValue: 0,
-    rInRange: 0, amount: 0, crit: 0, damageType: 0,
-    bpyCalls: 0, bovCalls: 0, gcrCalls: 0, leftoverBov: 0, leftoverBpy: 0,
+    rounds: 0, baseOk: 0, baseTotal: 0, vmTypeOk: 0, vmTypeTotal: 0, vnInputOk: 0, vnInputTotal: 0,
+    vnFlagsOk: 0, vnFlagsTotal: 0, bpvOk: 0, bpvTotal: 0, bpyOk: 0, bpyTotal: 0,
+    gcrCallOk: 0, gcrCallTotal: 0, gcrValueOk: 0, gcrValueTotal: 0, rInRange: 0, rTotal: 0,
+    amountOk: 0, amountTotal: 0, critOk: 0, critTotal: 0, dtOk: 0, dtTotal: 0, bqaOk: 0,
+    bpyCalls: 0, bovCalls: 0, gcrCalls: 0,
   };
   const rs = [];
   for (const x of results) {
-    rs.push(x.r);
+    rs.push(...x.rs);
     for (const k of Object.keys(agg)) agg[k] += x.stats[k] ?? 0;
   }
-  const okKeys = ['base', 'vmType', 'vnInput', 'vnFlags', 'bpv', 'bpy', 'gcrCall', 'gcrValue', 'rInRange', 'amount', 'crit', 'damageType'];
-  const okCounts = Object.fromEntries(okKeys.map((k) => [k, agg[k]]));
   const fin = rs.filter((v) => Number.isFinite(v)).sort((a, b) => a - b);
   const q = (p) => (fin.length ? fin[Math.min(fin.length - 1, Math.floor(p * (fin.length - 1)))] : null);
   const summary = {
     archive: env.name,
     wlCount: env.seqs.length,
+    replayedGroups: total,
+    roundsReplayed: agg.rounds,
+    totalRounds: env.rounds,
     eventCount: env.events.length,
-    replayed: total,
     passed,
-    failed,
-    okCounts,
+    failed: total - passed,
+    okCounts: {
+      base: `${agg.baseOk}/${agg.baseTotal}`,
+      vmType: `${agg.vmTypeOk}/${agg.vmTypeTotal}`,
+      vnInput: `${agg.vnInputOk}/${agg.vnInputTotal}`,
+      vnFlags: `${agg.vnFlagsOk}/${agg.vnFlagsTotal}`,
+      bpv: `${agg.bpvOk}/${agg.bpvTotal}`,
+      bpy: `${agg.bpyOk}/${agg.bpyTotal}`,
+      gcrCall: `${agg.gcrCallOk}/${agg.gcrCallTotal}`,
+      gcrValue: `${agg.gcrValueOk}/${agg.gcrValueTotal}`,
+      rInRange: `${agg.rInRange}/${agg.rTotal}`,
+      amount: `${agg.amountOk}/${agg.amountTotal}`,
+      crit: `${agg.critOk}/${agg.critTotal}`,
+      damageType: `${agg.dtOk}/${agg.dtTotal}`,
+      bqa: `${agg.bqaOk}/${agg.amountTotal}`,
+    },
     random: { n: fin.length, min: fin[0] ?? null, q1: q(0.25), median: q(0.5), q3: q(0.75), max: fin[fin.length - 1] ?? null },
     calls: { bov: agg.bovCalls, bpy: agg.bpyCalls, gcr: agg.gcrCalls },
-    leftover: { bov: agg.leftoverBov, bpy: agg.leftoverBpy },
+    leftovers: results.reduce((o, x) => ({
+      bov: o.bov + x.stats.leftoverBov, bpy: o.bpy + x.stats.leftoverBpy,
+      bpv: o.bpv + x.stats.leftoverBpv, gcr: o.gcr + x.stats.leftoverGcr, vn: o.vn + x.stats.leftoverVn,
+    }), { bov: 0, bpy: 0, bpv: 0, gcr: 0, vn: 0 }),
     outsideWl: countKinds(env.outside),
     failures: results.flatMap((x, i) => x.failures.map((m) => ({ index: i, wlSeq: env.seqs[i], message: m }))).slice(0, 20),
   };
@@ -382,26 +468,27 @@ function countKinds(arr) {
 function printReport(env, summary, results, verbose) {
   const L = [];
   L.push(`== ${summary.archive}`);
-  L.push(`   wl 组 ${summary.wlCount}，非 DOT 伤害事件 ${summary.eventCount}，回放 ${summary.replayed} 条：通过 ${summary.passed}，失败 ${summary.failed}`);
+  L.push(`   wl 组 ${summary.wlCount}（回放 ${summary.replayedGroups}，共 ${summary.totalRounds} 轮命中），非 DOT 伤害事件 ${summary.eventCount}；通过 ${summary.passed} 组，失败 ${summary.failed} 组`);
   const o = summary.okCounts;
-  L.push(`   分量一致（通过/回放）: base ${o.base}/${summary.replayed}，vm.type ${o.vmType}，vn.input ${o.vnInput}，vn.flags ${o.vnFlags}，player_bpv ${o.bpv}，bpy ${o.bpy}，gcr 调用/记录 ${o.gcrCall}，gcr 参数 ${o.gcrValue}`);
+  L.push(`   分量一致（通过/总数）: base ${o.base}，vm.type ${o.vmType}，vn.input ${o.vnInput}，vn.flags ${o.vnFlags}，player_bpv ${o.bpv}，bpy ${o.bpy}，gcr 调用 ${o.gcrCall}，gcr 参数 ${o.gcrValue}`);
   const r = summary.random;
   if (r.n) {
-    L.push(`   隐含随机系数 r: min ${r.min.toFixed(6)}，q1 ${r.q1.toFixed(6)}，中位 ${r.median.toFixed(6)}，q3 ${r.q3.toFixed(6)}，max ${r.max.toFixed(6)}；r∈[0.9f,1.1f] 内 ${o.rInRange}/${r.n}`);
+    L.push(`   隐含随机系数 r: min ${r.min.toFixed(6)}，q1 ${r.q1.toFixed(6)}，中位 ${r.median.toFixed(6)}，q3 ${r.q3.toFixed(6)}，max ${r.max.toFixed(6)}；r∈[0.9f,1.1f] 内 ${o.rInRange}`);
   }
-  L.push(`   终值比对: Math.Round 命中 amount ${o.amount}/${summary.replayed}，crit ${o.crit}，damageType ${o.damageType}`);
-  L.push(`   记录消耗: 首次 bov ${summary.calls.bov} 次（共 ${summary.calls.bov + summary.leftover.bov} 条，剩 ${summary.leftover.bov}），bpy 调用 ${summary.calls.bpy} 次（剩 ${summary.leftover.bpy} 条），gcr ${summary.calls.gcr} 次`);
+  L.push(`   终值比对: Math.Round 命中 amount ${o.amount}，crit ${o.crit}，damageType ${o.damageType}，bqa 收到同值 ${o.bqa}`);
+  const lo = summary.leftovers;
+  L.push(`   记录消耗: bov 调用 ${summary.calls.bov} 次，bpy 调用 ${summary.calls.bpy} 次，gcr 调用 ${summary.calls.gcr} 次；剩余记录 bov ${lo.bov}，bpy ${lo.bpy}，player_bpv ${lo.bpv}，gcr ${lo.gcr}，vn ${lo.vn}`);
   const osk = Object.entries(summary.outsideWl).map(([k, v]) => `${k} ${v}`).join('，');
   if (osk) L.push(`   wl_seq=0（wl 之外，如 DOT 等）: ${osk}`);
   if (summary.failures.length) {
     L.push('   失败样例:');
-    for (const f of summary.failures.slice(0, 5)) L.push(`     wl_seq=${f.wlSeq}: ${f.message}`);
+    for (const f of summary.failures.slice(0, 8)) L.push(`     wl_seq=${f.wlSeq}: ${f.message}`);
   }
   if (verbose) {
-    L.push('   样例（前 3 条）:');
+    L.push('   样例（前 3 组）:');
     for (let i = 0; i < Math.min(3, results.length); i++) {
       const x = results[i];
-      L.push(`     wl_seq=${env.seqs[i]} → ${x.ok ? 'PASS' : 'FAIL'}  r=${x.r?.toFixed(6)}  hit=${JSON.stringify(x.hit)}  ${x.failures.join('; ')}`);
+      L.push(`     wl_seq=${env.seqs[i]} → ${x.ok ? 'PASS' : 'FAIL'}  rounds=${x.stats.rounds}  r=[${x.rs.map((v) => (Number.isFinite(v) ? v.toFixed(4) : 'NaN')).join(', ')}]  hit=${JSON.stringify(x.hits)}  ${x.failures.join('; ')}`);
     }
   }
   console.log(L.join('\n'));
@@ -414,13 +501,18 @@ function main() {
   let anyFail = false;
   for (const dir of dirs) {
     const env = loadArchive(dir);
-    if (env.seqs.length !== env.events.length) {
-      console.error(`[警告] ${env.name}: wl 组 ${env.seqs.length} 与非 DOT 事件 ${env.events.length} 不相等，将按较短一方截断配对`);
+    if (env.rounds !== env.events.length) {
+      console.error(`[警告] ${env.name}: vn 轮次 ${env.rounds} 与非 DOT 事件 ${env.events.length} 不相等，将按出现顺序尽量对齐`);
     }
-    const n = Math.min(env.seqs.length, env.events.length, opts.limit);
     const results = [];
-    for (let i = 0; i < n; i++) {
-      results.push(replayOne(env, env.groups.get(env.seqs[i]), env.events[i]));
+    let eventCursor = 0;
+    for (const seq of env.seqs) {
+      if (results.length >= opts.limit) break;
+      const group = env.groups.get(seq);
+      const rounds = group.filter((o) => o.kind === 'vn_return').length;
+      const evs = env.events.slice(eventCursor, eventCursor + rounds);
+      eventCursor += rounds;
+      results.push(replayOne(env, group, evs));
     }
     const { summary } = summarize(env, results, opts.limit);
     if (summary.failed > 0) anyFail = true;

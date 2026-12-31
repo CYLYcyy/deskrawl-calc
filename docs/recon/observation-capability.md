@@ -3,6 +3,8 @@
 > 任务：评估 Probe `33c8b86`/`34e8d07`/`50ee43f` 新增的 `observations.jsonl`、引擎对拍、命中观测实际记录了什么，对照 `docs/requests/probe-readout-v2.md` 逐条判定覆盖，并给出下一步对拍建议。
 > 证据：只读 `C:\Code\DeskrawlProbe`（HEAD `50ee43f`，`2026-12-31 08:33:21 +0800`）、`C:\Code\deskrawl-calc\engine\observation.mjs`/`observation.test.mjs`、游戏 `BepInEx\config\DeskrawlProbe\`。复跑脚本 `.audit/recon/obs-capability-audit.mjs`，输出 `.audit/recon/obs-capability-audit.out.txt`。
 > 重要前提：以下“能力”是**源码已实现 + 合成自测通过**，不是实机验收。2026-12-31 新版游戏下 Probe `50ee43f` **启动即 NOT READY，observations 能力当前不可用**，也没有任何新构建实机归档；详见 §1。
+>
+> **状态更新（2026-12-31 11:45）**：新版 Probe 已重锚落地，新构建归档 `20261231T032021032Z_Sorcerer-70` 已产出（`probe.log` 03:19:09Z `hooks=9` / `plugin loaded`）；`observations.jsonl` 实机 41 行（`direct_effect` 34、`unknown` 7，`completeness=partial`：缺 `attributes`/`health.max`/`mana.max`/`is_elite`）。下文 §1 的“实机不可用”是 08:54 时点记录，现已解除；实机观测现状与边界以 `docs/recon/newbuild-readout-validation.md` §4 为准，子函数级缺口仍归 U-024。
 
 ## 0. 结论摘要
 

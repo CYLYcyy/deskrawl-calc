@@ -1,6 +1,8 @@
 # 新版本机制影响评估（2026-12-31 重导）
 
 > 任务：游戏 2026-12-31 更新（`GameAssembly.dll` SHA-256 `ac597e35…`，metadata `32e91fd7…`；1.0.5 旧构建 `a70ffe4a…`）后，识别影响伤害/受击/属性账本的新事实，映射到本内核的伤害链阶段与落区，刷新 `docs/02`、`docs/03`。真源：Reverse `docs/07 §8C`、`docs/08 §17.1–17.7`、`docs/02` StatType 表、`docs/04 §6.2.4/§6.2.7`、新 `data/so_dump`（与 `%TEMP%\data_105\so_dump` 旧导出的语义 diff）、`dump.cs` 签名；Probe 侧 `docs/requests/probe-newbuild-reanchor.md`、`docs/recon/observation-capability.md`。参考仓只读；本评估不改 kernel / docs/01（RVA 回填归 task-16），临时脚本与输出在 `.audit/register/`（`newver-probe*.mjs`、`semdiff.mjs`、`dump-scan.mjs`）。
+>
+> **状态更新（2026-12-31 11:45）**：文中“新构建无任何实机归档 / Probe NOT READY”的评估时点已过——新构建归档 `20261231T032021032Z_Sorcerer-70` 已落盘，`wl` 对拍 31 组/41 轮通过（`docs/recon/newbuild-readout-validation.md`）；但该档未出现 Mastery/DivineRing4/Hydra/DOT 样本，U-035/U-036/U-037/U-040/U-041 的实机数值证据仍缺，评估结论（机制未闭合）不变。
 
 ## 1. 口径与边界
 

@@ -3,7 +3,7 @@
 《Deskrawl》伤害计算层的确定性内核：按游戏原代码（`GameAssembly.dll` 反汇编）逐函数 1:1 重实现，
 用真实游戏归档（readout 的算子记录与伤害事件）做逐操作数对齐。定位与边界见 [`AGENTS.md`](AGENTS.md)。
 
-> **版本口径（2026-12-31）**：游戏已从 1.0.5（`a70ffe4a…`）更新到 `ac597e35…`。三份规格与 `01/02/03` 已按新构建重锚（函数名/新 RVA 见 [`docs/recon/rebuild-wl.md`](docs/recon/rebuild-wl.md)、[`rebuild-bqa.md`](docs/recon/rebuild-bqa.md)；语义变化 0）；`kernel/src` 仍用旧符号/旧字段偏移（跟改清单见 `rebuild-wl §4`，U-039）。现有归档全为旧构建，新构建下 Probe 0.1.0 `NOT READY`（U-038，重锚请求见 [`docs/requests/probe-newbuild-reanchor.md`](docs/requests/probe-newbuild-reanchor.md)），新版本数值尚未实机验收。
+> **版本口径（2026-12-31）**：游戏已从 1.0.5（`a70ffe4a…`）更新到 `ac597e35…`。三份规格与 `01/02/03` 已按新构建重锚（函数名/新 RVA 见 [`docs/recon/rebuild-wl.md`](docs/recon/rebuild-wl.md)、[`rebuild-bqa.md`](docs/recon/rebuild-bqa.md)；语义变化 0）；`kernel/src` 仍用旧符号/旧字段偏移（跟改清单见 `rebuild-wl §4`，U-039）。新版 Probe 已重锚落地：新构建归档 `20261231T032021032Z_Sorcerer-70` 已落盘，`wl` 对拍 31 组 / 41 轮全部通过（`observations` 41 行，见 [`docs/recon/newbuild-readout-validation.md`](docs/recon/newbuild-readout-validation.md)；U-038 已闭合）；新机制（Mastery/DivineRing4/Hydra/DOT）尚无实机样本，对应 U-035/U-036/U-037/U-022 保持 open。
 
 ## 当前状态
 
@@ -30,16 +30,16 @@
 
 **对拍与探针**
 
-- `tools/replay-wl.mjs`：真实归档对拍，当前只接 `math.js`+`wl.js`，记录喂跨函数返回值；旧构建归档 `wl` 全量通过（`20261230T005441804Z_Sorcerer-70` 2505/2505、`20261230T102811751Z_Monk-70` 38/38 等 4 档 4949/4949）。新构建无实机归档（U-038）。
-- [`docs/recon/child-findings.md`](docs/recon/child-findings.md)：两档归档对 `wl` 子函数层的复核（链顺序、`vn` 暴击倍率分组、`vm`、`bpz/bpy/cbpv/pbpv` 公式候选、`gcr` 恒 1.0、额外 `bov(0.3)`/`Z/Y` 对与 B2 识别）以及「归档可确认 vs 必须新探针」清单。`children.js` 尚未接入 replay（U-032）。
+- `tools/replay-wl.mjs`：真实归档对拍，当前只接 `math.js`+`wl.js`，记录喂跨函数返回值；支持「一次 wl 调用多目标命中」逐轮配对。新构建归档 `20261231T032021032Z_Sorcerer-70`：**31/31 组、41/41 轮通过**（见 [`docs/recon/newbuild-readout-validation.md`](docs/recon/newbuild-readout-validation.md)）；旧构建 4 档 4949/4949 为历史基线（归档已从磁盘清理）。
+- [`docs/recon/child-findings.md`](docs/recon/child-findings.md)：旧档对 `wl` 子函数层的复核（链顺序、`vn` 暴击倍率分组、`vm`、`bpz/bpy/cbpv/pbpv` 公式候选、`gcr` 恒 1.0、额外 `bov(0.3)`/`Z/Y` 对与 B2 识别）以及「归档可确认 vs 必须新探针」清单；新构建归档已补多目标样本（[`newbuild-readout-validation`](docs/recon/newbuild-readout-validation.md)）。`children.js` 尚未接入 replay（U-032）。
 - `docs/requests/probe-readout-v2.md`：Probe readout v2 补记请求（P0/P1 与归档侧最后一跳），已提，未部署。
 - [`docs/recon/observation-capability.md`](docs/recon/observation-capability.md)：新版本 Probe 的 `ObservationRecorder/observations` 观测能力评估（与旧 `NativeOperandTrace` 的关系、可覆盖字段、缺口）。
-- [`docs/requests/probe-newbuild-reanchor.md`](docs/requests/probe-newbuild-reanchor.md)：新构建下 Probe 0.1.0 `NOT READY` 的根因（HP 字段名 `<nei>/<nej>/<nel>`→`<nku>/<nkv>/<nkx>` 偏移不变、9 个 native observation 钩子 not found、memory-map 绑旧 SHA）与重锚请求（新 RVA/字段名清单见 §4）。
+- [`docs/requests/probe-newbuild-reanchor.md`](docs/requests/probe-newbuild-reanchor.md)：新构建下 Probe 0.1.0 `NOT READY` 的根因（HP 字段名 `<nei>/<nej>/<nel>`→`<nku>/<nkv>/<nkx>` 偏移不变、9 个 native observation 钩子 not found、memory-map 绑旧 SHA）与重锚请求（新 RVA/字段名清单见 §4）——**已落地**（2026-12-31 新档，见上）。
 
-**未闭合面（详见 [`docs/03-unresolved.md`](docs/03-unresolved.md)；open 35 / closed 9，编号 U-001…U-044）**
+**未闭合面（详见 [`docs/03-unresolved.md`](docs/03-unresolved.md)；open 34 / closed 10，编号 U-001…U-044）**
 
-- 新构建阻塞：**U-038** 新构建无实机归档（Probe `NOT READY`，按 `probe-newbuild-reanchor.md` 重锚）——最高优先，阻塞全部新构建对拍/observations；**U-039** kernel/docs 旧 RVA/符号清理（规格与三表已重锚，kernel 跟改待做）；**U-043** 新构建未映射/仅调用点映射项（旧 `bpz` 槽、`boa/bnz`、`bkn`、`bow【推】`、`Math.Round`、`Character.bpu` 基类、`Enemy.cxa` 口径等）。
-- 新版本机制：**U-035** Mastery 注入点、**U-036** DivineRing4 公式/触发、**U-037** Hydra 状态组、**U-040** `ConditionalDamage.Multiplicative`、**U-041** 新效果类；**U-044** Monk 归档 38/38 自校验失配。
+- 新构建收尾：**U-039** kernel/docs 旧 RVA/符号清理（规格与三表已重锚，kernel 跟改待做）；**U-043** 新构建未映射/仅调用点映射项（旧 `bpz` 槽、`boa/bnz`、`bkn`、`bow【推】`、`Math.Round`、`Character.bpu` 基类、`Enemy.cxa` 口径等）；U-038（新构建实机归档/observations）已闭合，残余见 `newbuild-readout-validation §5`。
+- 新版本机制：**U-035** Mastery 注入点、**U-036** DivineRing4 公式/触发、**U-037** Hydra 状态组、**U-040** `ConditionalDamage.Multiplicative`、**U-041** 新效果类（上述新机制在新构建归档中均无样本，实机数值仍待补采）；**U-044** Monk 归档 38/38 自校验失配。
 - 数值来源：`Player.bqk` 覆写与 `pbpv` 固定 `f32(1.6)` 乘数（U-004）、`ggb/bqo/gha` 表项与写入者（U-009）、属性合成/虚属性与 Mastery 注入（U-030/U-035）、暴击链 `ghu/bqh/bcv/ggg` 与 aura 组 1 ULP（U-006/U-007/U-008/U-028/U-033）。
 - 状态层：`blv/blu/bma/bla` 逐行为覆写与标志字节（U-012/U-021）；Hydra 状态组（U-037）。
 - 受击链：`bqp` 规格已闭合（U-015/U-016/U-020/U-003 移入 closed）但 `bqa.js` 未实现；第二发残余 `Player.bqk` 表语义（U-004）；`Player.bqq` 回调注册者与 `+0x128` 其他写入点（U-021/U-023）；`c.vp/c.vt` 函数体与 `Enemy.cxa` 门禁（U-018/U-019）。
@@ -70,6 +70,7 @@
 | `docs/recon/rebuild-wl.md` | 新构建重锚：出手链旧名/RVA→新名/RVA、语义差异、kernel 跟改清单 |
 | `docs/recon/rebuild-bqa.md` | 新构建重锚：受击链映射、事件类 `eo→ep`、口径与未核项 |
 | `docs/recon/observation-capability.md` | 新版本 Probe `ObservationRecorder/observations` 能力评估 |
+| `docs/recon/newbuild-readout-validation.md` | 新构建实机归档 `20261231T032021032Z_Sorcerer-70` 验收（`wl` 31 组/41 轮、数据结构、observations 现状与覆盖边界） |
 | `docs/requests/probe-readout-v2.md` | Probe readout v2 补记请求 |
 | `docs/requests/probe-newbuild-reanchor.md` | 新构建 Probe 重锚请求（新 RVA/字段名已补） |
 | `docs/data/README.md` | SO 表 / readout 归档 / manifest 数据层指针与未决（已同步新 SO 统计） |
@@ -82,13 +83,13 @@
 ```powershell
 node --test tests/                # 单测（math + wl + children）：55 pass
 node tools/gen-data.mjs --check   # 校验生成物与 so_dump 一致（新 SO，_source sha 41c091a9…）
-node tools/gen-data.mjs --self-check  # 用归档自校验生成物（旧构建归档 → build_gate=stale_archive）
-node tools/replay-wl.mjs          # 对拍：扫描游戏 BepInEx/config/DeskrawlProbe 下含算子记录的归档（旧构建）
-node tools/replay-wl.mjs --archive 20261230T005441804Z_Sorcerer-70 --verbose
+node tools/gen-data.mjs --self-check  # 用归档自校验生成物（当前新构建归档 → build_gate=current；SO 归属 31/31）
+node tools/replay-wl.mjs          # 对拍：扫描游戏 BepInEx/config/DeskrawlProbe 下含算子记录的归档
+node tools/replay-wl.mjs --archive 20261231T032021032Z_Sorcerer-70 --verbose
 node tools/replay-wl.mjs --root <readout 根目录> --limit 50 --json
 ```
 
-对拍退出码 0 表示全部通过。需要本机存在游戏 readout 归档（默认路径见 `tools/replay-wl.mjs` 顶部）。现有归档均属旧构建，`wl` 闭式通过只代表 1.0.5 语义；新构建归档缺失（U-038）。
+对拍退出码 0 表示全部通过。需要本机存在游戏 readout 归档（默认路径见 `tools/replay-wl.mjs` 顶部）。本机当前仅有新构建归档 `20261231T032021032Z_Sorcerer-70`（`ac597e35…`）；旧构建 4 档 4949/4949 为历史记录，已随旧归档移除。
 
 ## 对拍口径
 
@@ -100,7 +101,7 @@ node tools/replay-wl.mjs --root <readout 根目录> --limit 50 --json
   4. `gcr` 调用次数与 `gcr_return` 记录一一对应（`IsDirect && caster 非空且 isPlayer` 时调用）；
   5. 最终 `Math.Round` 结果与 `events.jsonl` 中对应非 DOT 伤害事件的 `damage.amount` 精确相等，`crit` 与 `raw_damage_type` 一致。
 - **随机系数**：Unity `Random.Range(0.9f, 1.1f)` 的抽样值未被探针记录，由事件 `amount` 反推 `r = amount / (vn.result × player_bpv × bpy × gcr × msq × (parent.msv×vf))`，独立校验 `r ∈ [0.9f, 1.1f]`，再回代内核算术并用 `Math.Round` 精确命中 `amount`。
-- **归档配对**：`wl_seq` 相同的算子记录为一组；组与非 DOT 伤害事件按顺序一一配对；`wl_seq=0` 的记录（DOT 等 wl 之外调用）不在 `wl` 对拍范围（DOT 见 U-022）。
+- **归档配对**：`wl_seq` 相同的算子记录为一组；一次 wl 调用可循环命中多个目标，组内每个 `vn_return` 轮次对应一条非 DOT 伤害事件（逐轮配对；旧档 1 轮/组兼容）；`wl_seq=0` 的记录（DOT 等 wl 之外调用）不在 `wl` 对拍范围（DOT 见 U-022）。
 - 详细证据与边界见 `docs/recon/trace-findings.md`、`docs/specs/damage-effect-wl.md` §7/§8。
 
 ## 数据与参考仓

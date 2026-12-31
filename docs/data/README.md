@@ -174,7 +174,7 @@
 9. **天赋等级口径**：自校验中 `TalentEffects/68319`（`Burning Enemy Kill Explode`，`TalentData SorcererTalent15@68435`）的 9 用 `live.talents[].points=1` 代入 `bah` 数值吻合；这只是 points 基准的数值一致，天赋 `LeveledFloat` 的等级口径（点数/等级/其他）未在 IL/探针上独立确认。
 10. **覆盖效果的实际执行归属**：`StrongAttack3` 的 3.075 同时匹配自身 `AbilityData/67496` 与激活 6pc 覆盖效果的 `0200…`（同签名、同有效等级数值）；自校验按「激活覆盖优先」归给 `EquipmentEffects/5760`，但每个 `effect_ptr` 实际落入 OverrideEffects 树的哪一项仍需运行时证据；阴影候选不能仅靠数值区分。
 11. **有效等级模型**：本归档按 `LearnedAbilities.Level + RuneData.AbilityLevels 授予` 得 StrongAttack3 L22 / BasicAttack4 L10，与记录一致；`RuneSetData.Bonuses[].AbilityLevels` 在本归档激活奖励中均为空未建模。其他职业/归档是否还有套装授予能力等级、EveryNRuneLevels 的边界口径需扩样验证。
-12. **当前构建的 readout 缺口**：现有 11 个归档全部来自旧构建 `A70FFE4A…`；2026-12-31 更新后的 `GameAssembly.dll` 为 `ac597e35…`。因此本轮新 SO 只能用旧档做历史对拍，不能完成当前构建的验收；需 Probe 侧补采新构建归档（见 §9.11）。
+12. **当前构建的 readout**：新构建 `ac597e35…` 的首份实机归档 `20261231T032021032Z_Sorcerer-70` 已落盘（2026-12-31 11:20 +08）；旧构建 11 个归档已随磁盘清理。`--self-check` 在该档上判 `[current]`、SO 归属 31/31（全部 override `SorcererSetRune3_Effect3`），`wl` 组 31 / 命中轮 41 ↔ 非 DOT 事件 41（逐轮配对；见 [`../recon/newbuild-readout-validation.md`](../recon/newbuild-readout-validation.md) 与 §9.12）。新机制（Mastery/DivineRing4/Hydra）样本仍缺。
 13. **Monk 归档失配**：最新归档 `20261230T102811751Z_Monk-70` 在新 SO 下 38/38 组 `ability_value_mismatch`；用上一版 SO 同样是 38/38 失配，故不是本轮重生成引入。归档 `live.runes` 为空、`save.RuneSlots` 有符文，等级模型口径与旧构建数值均待查，不能把它当作新 SO 的回归失败，也不能声称已解释。
 
 ## 9. 首个生成器：`tools/gen-data.mjs`（AbilityData → 内核生成物）
@@ -379,6 +379,13 @@ node tools/gen-data.mjs --self-check --archive 20261230T005441804Z_Sorcerer-70 -
 5. **字段 / effect 类型**：`AbilityData`/`DamageEffect`/`LeveledFloat` 等数据字段偏移保持稳定（见 §3）；15 种 effect `__type__` 覆盖全部 280 个节点，**无新增 `__type__`，`DAMAGE_KEY_ORDER` 无需调整**；新 `ItemData` 增加字段（`NoLevelRequirement`，见 §3.1），其余数据层字段变化已记入 §3.1。
 6. **混淆方法名重排（重要）**：新 `dump.cs` 中 `Character` 上旧的 `bpv/bqa/bqc/bqd/bqe` 不再以原签名出现；同签名/同邻接结构的新名是 `bqk/bqp/bqr/bqs/bqt`（见 §3.1），`Player`/`Enemy` 的 `bqk/bqp/bqr` 也同步变化。这是代码生成层混淆名不稳定的直接证据：内核不得把旧混淆名或旧行号当作跨版本接口；引用时必须重新按签名/邻接核对，或改用稳定符号/版本化映射。该结论只基于 `dump.cs` 结构比对，不是 IL 身份证明。
 7. **自校验新结果**：新 SO 下旧档 `Sorcerer` 仍 2505/2505 组吻合（2 ability、1884 override、619 talent）；`latest`（`Monk-70`，同样旧构建）38/38 组失配（`MonkBasicAttack2` 26 组 0.98、`MonkHeavyAttack3` 6 组 0.7、`MonkSpecial1` 6 组 0.97），但上一版 SO 下同一归档也 38/38 失配，故不是本轮重生成引入；Monk 的等级/符文口径仍未解释，列入未决，不能宣称已修复或归因。
-8. **版本口径**：现有 readout 归档全部来自旧构建 `A70F…`，当前游戏为 `ac59…`，因此本轮数值自校验只能视为**旧档历史对拍/新 SO 兼容性回归**，不能当作当前构建的验收。`--self-check` 现已在报告中给出 `build_gate` 并在旧构建时打印 `[warn]`；要验收当前构建需 Probe 侧补采新构建归档。`--self-check` 退出码保持 0（失配/旧构建是报告内容），产物更新门禁仍是 `--check`。
+8. **版本口径**：本轮 SO 重生成时（重导瞬间）现有 readout 归档全部来自旧构建 `A70F…`，当时数值自校验只能视为旧档历史对拍/新 SO 兼容性回归；随后（2026-12-31 11:20）新构建归档 `20261231T032021032Z_Sorcerer-70` 落盘，`--self-check` 已判 `[current]`、SO 归属 31/31（见 §9.12）。`--self-check` 在报告中给出 `build_gate`（构建指纹比对忽略大小写：Probe 写大写十六进制、`sha256Hex` 返回小写），旧构建时打印 `[warn]`；退出码保持 0（失配/旧构建是报告内容），产物更新门禁仍是 `--check`。
 
 **本轮验证**：`node tools/gen-data.mjs` 重生成；两次独立输出（`.audit/data-scout/det-v2-a`、`det-v2-b`）与正式产物逐字节一致；`node tools/gen-data.mjs --check` 两行 `[check] OK`、exit 0；`--self-check` 对旧档 Sorcerer 与最新 Monk 均 exit 0 且 `build_gate.status = stale_archive`；缺 DLL 分支 `--game-assembly C:/nonexistent/GameAssembly.dll` 输出 `status = unknown`、`current_game_assembly_exists = false`、`matches_current_game = null`、exit 0。
+
+### 9.12 新构建归档验收（2026-12-31，`gen-data --self-check` 与 `replay-wl`）
+
+- 归档：`20261231T032021032Z_Sorcerer-70`（`manifest.game.assembly_sha256 = AC597E35…`）；`manifest.counts`：`event_lines=43`、`damage_lines=41`、`observation_lines=41`、`dropped*=0`；`native-operands.jsonl`：`wl_enter` 31、`bov_return` 31、`vm_return` 31、`vn_return` 41、`character_bpv_return` 41、`player_bpv_return` 41、`gcr_return` 34、`player_bpz_return` 50、`bpy_return` 50。
+- 生成器口径更新（2026-12-31）：① 构建指纹比对统一小写（此前 `AC…` vs `ac…` 误判 `stale_archive`）；② 归档配对改为「一次 wl 调用可循环多目标」——组内每个 `vn_return` 轮次对应一条非 DOT 事件（旧档 1 轮/组自动兼容）；③ `--self-check` 报告增列 `命中轮`/`配对轮`。
+- `--self-check` 结果：构建匹配=是 `[current]`；`wl 组=31（命中轮=41）, 非 DOT damage 事件=41, DOT=0, 配对组=31, 配对轮=41`；`raw_damage_type` 一致 41/41；`owner 数值一致=31, 不一致=0`（override 24 组 recorded 3.075 + 7 组 recorded 0.5，均归 `SorcererSetRune3_Effect3@5760` 覆盖 `SorcererStrongAttack3@67496`；有效等级 22 = base 10 + 符文授予 12；`AbilityData` 候选在 manifest 等级 70 下命中 0 组、有效等级下 24 组但为被覆盖阴影）。
+- 同步：`node tools/gen-data.mjs --check` 两行 `[check] OK`（生成物未变：`_source sha 41c091a9…`）；`node tools/replay-wl.mjs` 31/31 组、41/41 轮通过（`docs/recon/newbuild-readout-validation.md`）。自校验仍只覆盖 `AbilityData` 切片；新机制数值与其余表（`StatusEffectData`/`TalentEffects`/`EquipmentEffects`）待后续追加数据层与归档样本。

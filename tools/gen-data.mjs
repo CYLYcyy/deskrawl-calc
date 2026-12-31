@@ -975,9 +975,12 @@ function runSelfCheck(opts, soDumpDir, generated) {
   const currentAssemblySha = gameAssemblyExists
     ? sha256Hex(readFileSync(gameAssemblyPath))
     : null;
+  // manifest.game.assembly_sha256 由 Probe 以大写十六进制写出，sha256Hex 为小写；
+  // 指纹比对统一小写（显示仍用原值）。
+  const normSha = (v) => (typeof v === 'string' ? v.toLowerCase() : v);
   const buildMatches =
     archiveAssemblySha && currentAssemblySha
-      ? archiveAssemblySha === currentAssemblySha
+      ? normSha(archiveAssemblySha) === normSha(currentAssemblySha)
       : null;
   const buildGate = {
     archive_game_version: manifest.game?.version ?? null,
@@ -1031,9 +1034,32 @@ function runSelfCheck(opts, soDumpDir, generated) {
   const generatedAbilities = generated.abilitiesDoc.abilities;
   const abilityByName = new Map(generatedAbilities.map((a) => [a._name, a]));
 
-  // 1) wl 组 ↔ 非 DOT damage 事件逐位配对（两边各按本侧序号排序）。
-  const pairs = wlGroups.map((g, i) => {
-    const ev = nonDotEvents[i] ?? null;
+  // 1) wl 组 ↔ 非 DOT damage 事件配对：一次 wl 调用可循环命中多个目标（每个目标一轮
+  //    vn_return），每轮对应一条非 DOT 伤害事件；组级事件取首轮事件（旧档 1 轮/组）。
+  const vnRoundsByWlSeq = new Map();
+  for (const o of operands) {
+    if (o.kind !== 'vn_return') continue;
+    if (!vnRoundsByWlSeq.has(o.wl_seq)) vnRoundsByWlSeq.set(o.wl_seq, []);
+    vnRoundsByWlSeq.get(o.wl_seq).push(o);
+  }
+  for (const arr of vnRoundsByWlSeq.values()) arr.sort((a, b) => a.seq - b.seq);
+  let eventCursor = 0;
+  const hitPairs = [];
+  const pairs = wlGroups.map((g) => {
+    const rounds = vnRoundsByWlSeq.get(g.wl_seq) ?? [];
+    const groupRounds = rounds.length ? rounds : [null];
+    const hits = groupRounds.map((vn, idx) => {
+      const ev = nonDotEvents[eventCursor++] ?? null;
+      const hit = {
+        round: idx + 1,
+        vn,
+        event: ev,
+        raw_type_match: ev ? g.wl.damage_type === ev.raw_damage_type : null,
+      };
+      hitPairs.push(hit);
+      return hit;
+    });
+    const ev = hits[0]?.event ?? null;
     const bov = firstBovByWlSeq.get(g.wl_seq) ?? null;
     const sourceId = ev?.source_id ?? null;
     const sourceInfo = sourceId && sources[sourceId] ? sources[sourceId] : null;
@@ -1045,29 +1071,38 @@ function runSelfCheck(opts, soDumpDir, generated) {
       wl_seq: g.wl_seq,
       wl: g.wl,
       enter_count: g.enterCount,
+      hit_count: hits.length,
+      hits,
       event: ev,
       bov,
       ability_ptr: g.wl.ability_ptr ?? '0',
       source_id: sourceId,
       source_info: sourceInfo,
       mapped_ability: mappedAbility,
-      raw_type_match: ev ? g.wl.damage_type === ev.raw_damage_type : null,
+      raw_type_match: hits.some((h) => h.raw_type_match === false)
+        ? false
+        : hits.every((h) => h.raw_type_match === true)
+          ? true
+          : null,
     };
   });
 
   const paired = pairs.filter((p) => p.event);
+  const pairedHits = hitPairs.filter((h) => h.event);
   const counts = {
     wl_groups: wlGroups.length,
     wl_enter_records: wlEnters.length,
     wl_groups_with_multiple_enters: wlGroups.filter((g) => g.enterCount > 1).length,
+    wl_hits: hitPairs.length,
     damage_events_total: damageEvents.length,
     non_dot_damage_events: nonDotEvents.length,
     dot_damage_events: dotEvents.length,
     paired_groups: paired.length,
+    paired_hits: pairedHits.length,
     unpaired_wl_groups: wlGroups.length - paired.length,
-    unpaired_non_dot_events: Math.max(0, nonDotEvents.length - wlGroups.length),
-    pair_raw_damage_type_match: pairs.filter((p) => p.raw_type_match === true).length,
-    pair_raw_damage_type_mismatch: pairs.filter((p) => p.raw_type_match === false).length,
+    unpaired_non_dot_events: Math.max(0, nonDotEvents.length - pairedHits.length),
+    pair_raw_damage_type_match: hitPairs.filter((h) => h.raw_type_match === true).length,
+    pair_raw_damage_type_mismatch: hitPairs.filter((h) => h.raw_type_match === false).length,
     groups_with_first_bov_return: pairs.filter((p) => p.bov).length,
     first_bov_return_scaling_present: pairs.filter(
       (p) => p.bov && typeof p.bov.scaling === 'number',
@@ -1570,7 +1605,7 @@ function printSelfCheckHuman(report) {
     );
   }
   lines.push(
-    `wl 组=${report.counts.wl_groups}, 非 DOT damage 事件=${report.counts.non_dot_damage_events}, DOT=${report.counts.dot_damage_events}, 配对=${report.counts.paired_groups}`,
+    `wl 组=${report.counts.wl_groups}（命中轮=${report.counts.wl_hits}）, 非 DOT damage 事件=${report.counts.non_dot_damage_events}, DOT=${report.counts.dot_damage_events}, 配对组=${report.counts.paired_groups}, 配对轮=${report.counts.paired_hits}`,
   );
   lines.push(
     `配对 raw_damage_type: 一致=${report.counts.pair_raw_damage_type_match}, 不一致=${report.counts.pair_raw_damage_type_mismatch}; 有首条 bov_return=${report.counts.groups_with_first_bov_return}`,
