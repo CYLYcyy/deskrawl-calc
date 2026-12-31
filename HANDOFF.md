@@ -26,8 +26,9 @@
 | C3 | task-35 新机制闭式模块 `new-mechanics.js`（U-035/036/037/040/041 可闭式部分） | dev-children | 已派 | `kernel/src/damage/new-mechanics.js`、`tests/new-mechanics.test.js` |
 | C2 | task-36 数据层三期（新机制 SO 数据索引、U-048/U-049 残余） | data-scout | 已派 | `tools/gen-data.mjs`、`kernel/data/generated/**`、`docs/data/README.md` |
 | C1/C3 | task-33 登记新机制规格（U-035…U-041、`Player.bqk` 尾部新发现）进三表 | register-builder | 已派 | `docs/01-函数清单.md`、`docs/02-落区登记表.md`、`docs/03-unresolved.md`、`README.md` |
+| C1 | task-37 新构建实机归档验收：065054/070452 对拍缺口诊断（crit 额外 bov/bpy、int64 精度）与文档基线更新 | trace-analyst | 已派 | `tools/replay*.mjs`、`docs/recon/*`、`docs/requests/probe-next-wave.md` |
 
-lead 下一步：收 task-29/30/31/33/34/35/36 回报 → 审查 diff、跑验收门禁 → 提交 → 更新本页与台账；规格落定后由 register-builder 回填 `docs/01…03`。
+lead 下一步：收 task-29/30/33/34/35/36/37 回报 → 审查 diff、跑验收门禁 → 提交 → 更新本页与台账；规格落定后由 register-builder 回填 `docs/01…03`。新档 crit 组 112 失败与 bqa int64 精度 49 条由 task-37 定根因后再派内核修正。
 
 ## 已完成（C0，历史见 git log）
 
@@ -39,10 +40,10 @@ lead 下一步：收 task-29/30/31/33/34/35/36 回报 → 审查 diff、跑验�
 ## 验证基线（12-31，本机）
 
 - `node --test tests/` → **108 pass / 0 fail**（`math` + `wl` + `children` + `bqa`；闭式单测不依赖归档；task-35 落盘后新增 `new-mechanics`）。
-- `node tools/replay-wl.mjs`（当前本机唯一归档，新构建 `20261231T032021032Z_Sorcerer-70`）：**wl 组 31（回放 31，共 41 轮命中），通过 31 组，失败 0 组**；`amount`/`crit`/`raw_damage_type`/`bqa` 41/41，`r∈[0.9f,1.1f]` 41/41，剩余记录 0。
-- `node tools/gen-data.mjs --check` → 17 个产物 `[check] OK`（新 SO）；`--self-check` → 构建匹配=是 `[current]`，`wl 组=31（命中轮=41）↔ 非 DOT 事件 41`，`raw_damage_type` 41/41，`owner 数值一致=31`（全部 override `SorcererSetRune3_Effect3`）；旧档 Sorcerer 2505/2505、Monk 38/38 为历史基线（旧归档已随磁盘清理，Monk 失配仍归 U-044）。
-- `node tools/replay-bqa.mjs` → 41 条：通过 33（直接 26/非直接 7，均为致死/过量）/ 未决 8（闪避掷骰，显式未决不伪造）/ 失败 0；wl 31 组/41 轮基线不变 41/41。
-- 新构建验收边界：`wl` 首发链已实机通过；新机制（Mastery/DivineRing4/Hydra）、DOT、SHF>0 在新档无样本；`observations` 缺 `attributes`/`max`/`is_elite` 等（`completeness=partial`），子函数级观测仍缺；`bqa.js` 已实现并串联（33 通过/8 未决/0 失败，均非精确受击数值对拍）；`children.js` 22 导出仅单测，未接入实机回放。
+- `node tools/replay-wl.mjs`（扫描 readout 根全部归档）：旧施工档 `032021` 31/31 组 41/41 轮通过；新构建 `20261231T065054169Z_Sorcerer-70` **71/183 组通过、112 组失败**（失败全为 crit 组：观测 bov/bpy 记录比单次调用多 1–2 条；vn/flags/r/终值 183/183 一致，gcr 84/84）；新构建 `20261231T070452310Z_Sorcerer-70` 8/8 组 11/11 轮通过。crit 失败根因与回放口径待 task-37。
+- `node tools/replay-bqa.mjs` → 旧档 33 通过/8 未决/0 失败；新构建 065054 134 通过/49 `fail:mismatch`（HP≈1e17，replay 与观测差 ±10–30，int64/JSON number 精度，待 task-37）/0 未决；070452 11/11 通过。
+- `node tools/gen-data.mjs --check` → 17 个产物 `[check] OK`（新 SO）；`--self-check` 对最新档 070452 通过（8 组 override `SorcererSetRune3_Effect3`，有效等级 22→3.075 命中，L70 6.675 为影子候选）；旧档 Sorcerer 2505/2505、Monk 38/38 为历史基线（旧归档已随磁盘清理，Monk 失配仍归 U-044）。
+- 新构建验收边界：`wl` 首发链已实机通过（非暴击全过、暴击待 crit 记录归属）；新机制（Mastery/DivineRing4/Hydra）、DOT（065054 有 14 条 Burn DOT 观测，回放未纳入）、SHF>0 仍缺样本；`observations` 缺 `attributes`/`max`/`is_elite`、多目标 3/11 缺目标 actor（`completeness=partial`）；`bqa.js` 已实现并串联（旧档 33 通过/8 未决/0 失败；新档含 49 条精度失配）；`children.js` 22 导出仅单测，未接入实机回放。
 
 ## 未决项（详见 `docs/03-unresolved.md`，优先序见其 §F）
 
@@ -53,7 +54,7 @@ lead 下一步：收 task-29/30/31/33/34/35/36 回报 → 审查 diff、跑验�
 
 ## 下一步（按周期）
 
-1. 收 task-29/30/31/33/34/35/36 回报，lead 审查并跑门禁后提交；新样本请求汇总进 `docs/requests/`，交由用户/对应仓采数。
+1. 收 task-29/30/33/34/35/36/37 回报，lead 审查并跑门禁后提交；新样本请求汇总进 `docs/requests/`，交由用户/对应仓采数；task-37 定根因后按需派内核/回放修正（crit 记录归属、int64 HP 精度）。
 2. C1 出口前：`bqa` 实跑结果纳入回归基线；`children.js` 接入实机回放；补齐覆盖矩阵中标「无样本」项对应的探针请求。
 3. C2 出口前：`gen-data` 保持 17 产物 `--check`/`--self-check` 通过；task-36 关闭 U-048/U-049 残余（可关闭部分）。
 4. C3：按 `docs/02` 类别逐个包推进（规格闭合→实现→单测→对拍）；task-34/35 消化 task-23 的新机制规格与样本请求。
