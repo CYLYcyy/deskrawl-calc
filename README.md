@@ -7,7 +7,7 @@
 >
 > **迁移形态**：内核与数据层成熟后**迁入 `deskrawl-calc` 仓，替代其计算引擎**（calc 侧保留界面 / 配装求解 / 知识库 / 交付形态）。`deskrawl-calc` 现有 `engine/` 是**推测成果**（文档、社区数据与实测拟合的手工乘区），只作语义对照，不是真源、不作验收基准；本仓的唯一真源是反汇编、SO 生成物与探针归档，冲突时以它们为准。
 
-> **版本口径（2026-12-31）**：游戏已从 1.0.5（`a70ffe4a…`）更新到 `ac597e35…`。三份规格与 `01/02/03` 已按新构建重锚（函数名/新 RVA 见 [`docs/recon/rebuild-wl.md`](docs/recon/rebuild-wl.md)、[`rebuild-bqa.md`](docs/recon/rebuild-bqa.md)；语义变化 0）；`kernel/src` 的 `children.js` 已按新构建符号/偏移/RVA 全量重锚（task-22，22 导出均为新构建名，旧名仅注释历史对照），`bqa.js` 于 2026-12-31 新建落地且已改用 `children.js` 的 `bau`（无过渡别名 `baf`）；`wl.js` 已按新构建符号/RVA 对齐（task-28 / f7a936c），导出名 `wl` 与 `rt` 键名沿用旧名（`rebuild-wl §4.5`：协议名不随函数改名），`math.js` 无符号变化。新版 Probe 已重锚落地：新构建归档 `20261231T032021032Z_Sorcerer-70` 已落盘，`wl` 对拍 31 组 / 41 轮全部通过（`observations` 41 行，见 [`docs/recon/newbuild-readout-validation.md`](docs/recon/newbuild-readout-validation.md)；U-038 已闭合）；新机制（Mastery/DivineRing4/Hydra/DOT）尚无实机样本，对应 U-035/U-036/U-037/U-022 保持 open。
+> **版本口径（2026-12-31）**：游戏已从 1.0.5（`a70ffe4a…`）更新到 `ac597e35…`。三份规格与 `01/02/03` 已按新构建重锚（函数名/新 RVA 见 [`docs/recon/rebuild-wl.md`](docs/recon/rebuild-wl.md)、[`rebuild-bqa.md`](docs/recon/rebuild-bqa.md)；语义变化 0）；`kernel/src` 的 `children.js` 已按新构建符号/偏移/RVA 全量重锚（task-22，22 导出均为新构建名，旧名仅注释历史对照），`bqa.js` 于 2026-12-31 新建落地且已改用 `children.js` 的 `bau`（无过渡别名 `baf`）；`wl.js` 已按新构建符号/RVA 对齐（task-28 / f7a936c），导出名 `wl` 与 `rt` 键名沿用旧名（`rebuild-wl §4.5`：协议名不随函数改名），`math.js` 无符号变化。新版 Probe 已重锚落地：新构建归档 `20261231T032021032Z_Sorcerer-70` 已落盘，`wl` 对拍 31 组 / 41 轮全部通过（`observations` 41 行，见 [`docs/recon/newbuild-readout-validation.md`](docs/recon/newbuild-readout-validation.md)；U-038 已闭合）；新机制（Mastery/DivineRing4/Hydra/DOT）尚无实机样本，对应 U-035/U-036/U-037/U-022 保持 open。受击链 `bqa.js` 已由 `tools/replay-bqa.mjs` 串联回放（**33 通过/8 未决/0 失败**，目标属性中性假设、非精确数值）；归档覆盖矩阵与样本缺口见 [`docs/recon/readout-coverage.md`](docs/recon/readout-coverage.md)；数据层二期 17 产物已落盘（[`docs/data/README.md`](docs/data/README.md) §11）。
 
 ## 当前状态
 
@@ -26,8 +26,8 @@
 
 **数据层**
 
-- `tools/gen-data.mjs`：SO 表（`so_dump`）→ 内核数据生成器，产出 `kernel/data/generated/` 共 12 个产物：能力切片的 `abilities.json`（`AbilityData` × `DamageEffect`）与 `_unresolved.json`，以及扩表 9 张表产物 `status_effects/talents/talent_effects/equipment_effects/runes/rune_sets/items/gems/heroes.json` 与 `_unresolved_tables.json`（表清单、schema、统计、未解口径见 [`docs/data/README.md`](docs/data/README.md) §9/§10）；支持 `--check` / `--self-check` / `--archive`。已按 2026-12-31 新 SO 重生成：`AbilityData` 146 条、新增 6 技能、4 处数值改动、pathID 全量重编号；字段口径、版本差异与未决见 [`docs/data/README.md`](docs/data/README.md)（U-025/U-026/U-031/U-044）。
-- 数据层未决：`AttackScaling`/`base_damage` 关系与通用解码（U-025）、效果指针→节点映射与资产引用跨表解析（U-026）、`SuppressVFX`/`pools`/枚举/等级模型及扩表残余——`Enemy`/`SlaveData` 未纳入（需 `ObscuredInt/Long` 解码）、非 `AbilityData` 的 27 条 `DamageEffect` 未接入 `wl`/`bqa` 数值对拍、两份未解析报告未合并（U-031，`docs/data/README.md` §10.7）；旧归档 Monk 38/38 自校验失配的等级/符文口径（U-044）。
+- `tools/gen-data.mjs`：SO 表（`so_dump`）→ 内核数据生成器，产出 `kernel/data/generated/` 共 **17 个产物**：能力切片 `abilities.json`（`AbilityData` × `DamageEffect`）+ `_unresolved.json`；扩表 9 表 `status_effects/talents/talent_effects/equipment_effects/runes/rune_sets/items/gems/heroes.json` + `_unresolved_tables.json`；二期 5 表 `enums/references/damage_effects/enemies/slaves.json`（表清单、schema、统计、未解口径见 [`docs/data/README.md`](docs/data/README.md) §9/§10/§11）；支持 `--check` / `--self-check` / `--archive`。已按 2026-12-31 新 SO 重生成：`AbilityData` 146 条、新增 6 技能、4 处数值改动、pathID 全量重编号；`--check` 17/17、自校验 31/31、owner override 31/31、137 条 `DamageEffect` 索引、48 枚举/300 值、1,557/1,559 引用解析、Enemy 80/Slave 70（[`docs/data/README.md`](docs/data/README.md) §11）。
+- 数据层未决：`AttackScaling`/`base_damage` 关系与通用解码（U-025）、效果指针→节点映射（U-026）、`SuppressVFX`/`pools`/枚举/等级模型及扩表残余（U-031）；数据二期：归档缺 active override/owner 字面记录（U-045）、134/137 条等级基准未验（U-046：3 已验 = 67496 自身 + 5760 两条；109 Ability + 25 非 Ability 未验）、27 条非 Ability 来源 `DamageEffect` 未接入 `wl_replay`（U-047）、`references` 2 条未解析（U-048）、枚举缺口 9 条/`StatType` 70 vs 67（U-049）、`Enemy` 80/`SlaveData` 70 仅结构解码未接入伤害路径（U-050）；旧归档 Monk 38/38 自校验失配的等级/符文口径（U-044）。
 
 **新版本影响评估（2026-12-31 重导）**
 
@@ -36,13 +36,14 @@
 **对拍与探针**
 
 - `tools/replay-wl.mjs`：真实归档对拍，接 `math.js`+`wl.js`（`children.js` 尚未单独接入，子函数返回值仍由记录喂入；`bqa.js` 经 `tools/replay-bqa.mjs` 串联），支持「一次 wl 调用多目标命中」逐轮配对。新构建归档 `20261231T032021032Z_Sorcerer-70`：**31/31 组、41/41 轮通过**（见 [`docs/recon/newbuild-readout-validation.md`](docs/recon/newbuild-readout-validation.md)）；旧构建 4 档 4949/4949 为历史基线（归档已从磁盘清理）。
-- `tools/replay-bqa.mjs`：`wl → bqa` 串联回放（bqa.js 实跑 + 目标 HP 快照/observations 配对）：**通过 33 / 未决 8 / 失败 0**（33 条全为致死命中；8 条 `returned=false` 缺目标 `stat(22)` 与 `Random.value` 显式未决；目标属性未归档按中性假设）；见 [`docs/recon/replay-bqa.md`](docs/recon/replay-bqa.md)。覆盖矩阵与样本缺口见 [`docs/recon/readout-coverage.md`](docs/recon/readout-coverage.md)。
-- [`docs/recon/child-findings.md`](docs/recon/child-findings.md)：旧档对 `wl` 子函数层的复核（链顺序、`vn` 暴击倍率分组、`vm`、`bpz/bpy/cbpv/pbpv` 公式候选、`gcr` 恒 1.0、额外 `bov(0.3)`/`Z/Y` 对与 B2 识别）以及「归档可确认 vs 必须新探针」清单；新构建归档已补多目标样本（[`newbuild-readout-validation`](docs/recon/newbuild-readout-validation.md)）。`children.js` 尚未接入 replay（U-032）。
+- `tools/replay-bqa.mjs`：`wl → bqa` 串联回放（bqa.js 实跑 + 目标 HP 快照/observations 配对）：**通过 33 / 未决 8 / 失败 0**（33 条全为致死命中：直接 26/非直接 7，调度 `bqp→bqb/bqt/…→bqq→bre` 与 HP 归零/returned 语义；8 条 `returned=false` 缺目标 `stat(22)` 与 `Random.value` 显式未决；目标属性未归档按中性假设，除 `stat(7)=before HP` 外 `stat(*)=0`；**33 条为流程/致死结果通过、非精确受击数值**）；见 [`docs/recon/replay-bqa.md`](docs/recon/replay-bqa.md)。覆盖矩阵与样本缺口（非致死扣血、属性、闪避掷骰、状态层、第二发、Enemy caster、DOT）见 [`docs/recon/readout-coverage.md`](docs/recon/readout-coverage.md) §5/§8。
+- [`docs/recon/child-findings.md`](docs/recon/child-findings.md)：旧档对 `wl` 子函数层的复核（链顺序、`vn` 暴击倍率分组、`vm`、`bpz/bpy/cbpv/pbpv` 公式候选、`gcr` 恒 1.0、额外 `bov(0.3)`/`Z/Y` 对与 B2 识别）以及「归档可确认 vs 必须新探针」清单；新构建归档已补多目标样本（[`newbuild-readout-validation`](docs/recon/newbuild-readout-validation.md)）。**`children.js` 22 导出仍仅单测、未接入 replay**（`readout-coverage §3/§4`；U-032）。
+- [`docs/recon/readout-coverage.md`](docs/recon/readout-coverage.md)：最新实机归档覆盖审计（总数与口径、`wl`/`children`/`bqa` 覆盖矩阵、observations 可用性、G1–G14 样本缺口与探针输入）：`wl` 编排 R（31/31 组 41/41 轮）、`children` 22 导出均 U（仅单测）、`bqa` 在 replay-wl 中为桩（由 `replay-bqa` 串联，33 通过/8 未决/0 失败）；**`native-operands` 实测 350 行**为准（`newbuild-readout-validation §2` 的 325 为旧计数/漏计）。
 - `docs/requests/probe-readout-v2.md`：Probe readout v2 补记请求（P0/P1 与归档侧最后一跳），已提，未部署。
 - [`docs/recon/observation-capability.md`](docs/recon/observation-capability.md)：新版本 Probe 的 `ObservationRecorder/observations` 观测能力评估（与旧 `NativeOperandTrace` 的关系、可覆盖字段、缺口）。
 - [`docs/requests/probe-newbuild-reanchor.md`](docs/requests/probe-newbuild-reanchor.md)：新构建下 Probe 0.1.0 `NOT READY` 的根因（HP 字段名 `<nei>/<nej>/<nel>`→`<nku>/<nkv>/<nkx>` 偏移不变、9 个 native observation 钩子 not found、memory-map 绑旧 SHA）与重锚请求（新 RVA/字段名清单见 §4）——**已落地**（2026-12-31 新档，见上）。
 
-**未闭合面（详见 [`docs/03-unresolved.md`](docs/03-unresolved.md)；open 33 / closed 11，编号 U-001…U-044）**
+**未闭合面（详见 [`docs/03-unresolved.md`](docs/03-unresolved.md)；open 39 / closed 11，编号 U-001…U-050）**
 
 - 新构建收尾：**U-043** 新构建未映射/仅调用点映射项（旧 `bpz` 槽、`boa/bnz`、`bkn`、`bow【推】`、`Math.Round`、`Character.bpu` 基类、`Enemy.cxa` 口径等）；U-039（`children.js`/`wl.js`/`bqa.js` 符号与 RVA 重锚）已闭合，`rt` 键/导出名沿用旧名为协议约定；U-038（新构建实机归档/observations）已闭合，残余见 `newbuild-readout-validation §5`。
 - 新版本机制：**U-035** Mastery 注入点、**U-036** DivineRing4 公式/触发、**U-037** Hydra 状态组、**U-040** `ConditionalDamage.Multiplicative`、**U-041** 新效果类（上述新机制在新构建归档中均无样本，实机数值仍待补采）；**U-044** Monk 归档 38/38 自校验失配。
@@ -50,9 +51,10 @@
 - 状态层：`blv/blu/bma/bla` 逐行为覆写与标志字节（U-012/U-021）；受击链 `bqa.js` 已实现并接 `rt.blv/blu/bma` 回调，状态层本体待实现；Hydra 状态组（U-037）。
 - 受击链：`bqa.js` 已实现（13 导出、50 单测；规格闭合项 U-003/U-015/U-016/U-020 在 closed 段）；未闭合依赖经 `rt` 回调：状态层（U-012/U-021）、属性（U-030）、事件/表现（`ep.ocl/ocm/ocq/oct`、`git` 等）；第二发残余 `Player.bqk` 表语义（U-004）；`Player.bqq` 回调注册者与 `+0x128` 其他写入点（U-021/U-023）；`c.vp/c.vt` 函数体与 `Enemy.cxa` 门禁（U-018/U-019）。
 - 暴击后额外 `bpl(0.3)`（B2）与 `Z/Y` 对：不在 `wl` 闭式，候选 `c.vp`→`ep.ocj`（旧 `c.va`→`eo.nvt`），订阅者未定位（U-034/D-28）。
-- 运行时截获：`parent.msv/vf`、`Random.value/Range`、`bpr/bli`、`gby` 等（U-024/U-027）；受击链 `bqa.js` 已串入 `replay-bqa.mjs`（33 通过 / 8 未决，均为致死命中，目标属性与闪避掷骰未归档，U-032 残余）；SHF>0 无样本（U-017）；DOT tick/引爆（U-022，非首切片）；数据层残余（U-025/U-026/U-031）。
+- 运行时截获：`parent.msv/vf`、`Random.value/Range`、`bpr/bli`、`gby` 等（U-024/U-027）；受击链 `bqa.js` 已串入 `replay-bqa.mjs`（33 通过 / 8 未决 / 0 失败，33 条均为致死命中，目标属性与闪避掷骰未归档，非精确数值，U-032 残余）；`observations` 41 行仅命中级（binding direct 34/unknown 7、attributes 0/41，`readout-coverage §6`）；SHF>0 无样本（U-017，新档 SHF 全 0）；DOT tick/引爆（U-022，新档 DOT=0）；数据层残余（U-025/U-026/U-031/U-044）。
+- 数据层二期（U-045…U-050）：归档缺 active override/owner 字面记录（U-045，owner 由套装+来源+scaling 重建）；134/137 条等级基准未验（U-046；3 已验）；27 条非 Ability 来源 `DamageEffect` 未接入 `wl_replay`（U-047）；`references` 2 条未解析（U-048：`rune_sets/5773 WarriorSetRune3→5775`、`items/5343 LegendaryChestArmor1→5233`）；枚举缺口 9 条/`StatType` 70 vs 67（U-049）；`Enemy` 80/`SlaveData` 70 未接入伤害路径（U-050）。
 
-> 遗留文档口径：`docs/03-unresolved.md` §F 末尾列有当前 10 条遗留矛盾（含 `character-bqa §10` 的 U-014 引用、`wl-children §9` 旧 U 编号、`Character.bqp` 基类新址两 spec 口径不一（`rebuild-wl` vs `rebuild-bqa §11`）、`Enemy.cwf→cxa` 两 spec 口径不一等）；以 03 为准。
+> 遗留文档口径：`docs/03-unresolved.md` §F 末尾列有当前 11 条遗留矛盾（含 `character-bqa §10` 的 U-014 引用、`wl-children §9` 旧 U 编号、`Character.bqp` 基类新址两 spec 口径不一（`rebuild-wl` vs `rebuild-bqa §11`）、`Enemy.cwf→cxa` 两 spec 口径不一、`native-operands` 325 vs 350 以覆盖审计实测 350 为准等）；以 03 为准。
 
 ## 目录指引
 
@@ -64,7 +66,7 @@
 | `kernel/src/damage/wl.js` | `wl(req, rt)`：首发 + 荆棘第二发 + `bqa` 后同步调用点（已按新构建符号/RVA 对齐，task-28 / f7a936c；`rt` 键名沿用旧名属协议约定） |
 | `kernel/src/damage/children.js` | wl 首发闭式子函数（22 导出，新构建名；旧名仅历史对照；task-22 重锚） |
 | `kernel/src/damage/bqa.js` | 受击链内核（13 导出：`bqp/characterBqp/playerBqp/enemyBqp` + 新构建名 `bqb/bpi/bqs/bqt/bqq/playerBqq/enemyBqq/bqr/bre`；状态/属性/事件/表现经 `rt` 回调） |
-| `kernel/data/generated/` | `tools/gen-data.mjs` 生成物（12 个：能力切片 `abilities.json`/`_unresolved.json` + 扩表 9 表 `status_effects/talents/talent_effects/equipment_effects/runes/rune_sets/items/gems/heroes.json` + `_unresolved_tables.json`；勿手改；已按新 SO 重生成；口径见 `docs/data/README.md` §9/§10） |
+| `kernel/data/generated/` | `tools/gen-data.mjs` 生成物（17 个：能力切片 `abilities.json`/`_unresolved.json` + 扩表 9 表 `status_effects/talents/talent_effects/equipment_effects/runes/rune_sets/items/gems/heroes.json` + `_unresolved_tables.json` + 二期 5 表 `enums/references/damage_effects/enemies/slaves.json`；勿手改；已按新 SO 重生成；口径见 `docs/data/README.md` §9/§10/§11） |
 | `tests/` | `node:test` 单测（math / wl / children / bqa） |
 | `tools/replay-wl.mjs` | 真实归档对拍（算子记录 → 内核 → 事件 `amount`；接 math+wl；`bqa` hook 可选） |
 | `tools/replay-bqa.mjs` | `wl → bqa` 串联回放（bqa.js 实跑 + HP 快照/observations 配对；通过/未决/失败统计） |
@@ -83,21 +85,21 @@
 | `docs/recon/readout-coverage.md` | 最新实机归档覆盖审计（内核函数×样本覆盖矩阵、样本缺口、observations 口径、回放扩展建议） |
 | `docs/requests/probe-readout-v2.md` | Probe readout v2 补记请求 |
 | `docs/requests/probe-newbuild-reanchor.md` | 新构建 Probe 重锚请求（新 RVA/字段名已补） |
-| `docs/data/README.md` | SO 表 / readout 归档 / manifest 数据层指针与未决（已同步新 SO 统计；§9 能力切片、§10 扩表生成器 9 表与 12 产物口径） |
+| `docs/data/README.md` | SO 表 / readout 归档 / manifest 数据层指针与未决（已同步新 SO 统计；§9 能力切片、§10 扩表 9 表、§11 数据二期：17 产物、137 条 `DamageEffect` 索引、套装链、references/enums/enemies/slaves） |
 | `docs/01-函数清单.md` | 反汇编函数 → 内核落点（新名/新 RVA、状态、证据；旧名括注） |
 | `docs/02-落区登记表.md` | 机制/效果 → 落点 → 数据来源 → 状态（D-nn / E-nn；含新版本 D-29…D-32） |
-| `docs/03-unresolved.md` | 未决台账（U-nnn，编号稳定；含已闭合 E 段；U-001…U-044） |
+| `docs/03-unresolved.md` | 未决台账（U-nnn，编号稳定；含已闭合 E 段；U-001…U-050；open 39 / closed 11） |
 
 ## 快速开始
 
 ```powershell
 node --test tests/                # 单测（math + wl + children + bqa）：108 pass
-node tools/gen-data.mjs --check   # 校验 12 个生成物与 so_dump 一致（新 SO，_source sha 41c091a9…）
+node tools/gen-data.mjs --check   # 校验 17 个生成物与 so_dump 一致（新 SO）
 node tools/gen-data.mjs --self-check  # 用归档自校验生成物（当前新构建归档 → build_gate=current；SO 归属 31/31）
 node tools/replay-wl.mjs          # 对拍：扫描游戏 BepInEx/config/DeskrawlProbe 下含算子记录的归档
 node tools/replay-wl.mjs --archive 20261231T032021032Z_Sorcerer-70 --verbose
 node tools/replay-wl.mjs --root <readout 根目录> --limit 50 --json
-node tools/replay-bqa.mjs --archive 20261231T032021032Z_Sorcerer-70   # wl→bqa 串联（可加 --verbose）
+node tools/replay-bqa.mjs --archive 20261231T032021032Z_Sorcerer-70   # wl→bqa 串联（33 通过/8 未决/0 失败；可加 --verbose）
 ```
 
 对拍退出码 0 表示全部通过。需要本机存在游戏 readout 归档（默认路径见 `tools/replay-wl.mjs` 顶部）。本机当前仅有新构建归档 `20261231T032021032Z_Sorcerer-70`（`ac597e35…`）；旧构建 4 档 4949/4949 为历史记录，已随旧归档移除。
@@ -114,7 +116,8 @@ node tools/replay-bqa.mjs --archive 20261231T032021032Z_Sorcerer-70   # wl→bqa
 - **受击链（`bqa.js`）**：`tests/bqa.test.js` 50 条分支单测覆盖（入口否决/免疫/闪避/易伤 ×1.3/`bqt`/下限 1/`bma` 吸收/扣血/表现门/`bqq` 免死/`bqr`/`bre`/返回值，及 Player/Enemy 包装）；状态层/属性/事件/表现走 `rt` 注入。`tools/replay-bqa.mjs` 已将 wl 输出串入 bqa 并对齐快照 HP/observations：**通过 33（全为致死命中）/未决 8（`returned=false` 缺目标 `stat(22)` 与 `Random.value`）/失败 0**；目标属性未归档，33 条通过是流程/致死结果通过，不是精确受击数值对拍（详见 `docs/recon/replay-bqa.md`）。
 - **随机系数**：Unity `Random.Range(0.9f, 1.1f)` 的抽样值未被探针记录，由事件 `amount` 反推 `r = amount / (vn.result × player_bpv × bpy × gcr × msq × (parent.msv×vf))`，独立校验 `r ∈ [0.9f, 1.1f]`，再回代内核算术并用 `Math.Round` 精确命中 `amount`。
 - **归档配对**：`wl_seq` 相同的算子记录为一组；一次 wl 调用可循环命中多个目标，组内每个 `vn_return` 轮次对应一条非 DOT 伤害事件（逐轮配对；旧档 1 轮/组兼容）；`wl_seq=0` 的记录（DOT 等 wl 之外调用）不在 `wl` 对拍范围（DOT 见 U-022）。
-- 详细证据与边界见 `docs/recon/trace-findings.md`、`docs/specs/damage-effect-wl.md` §7/§8。
+- **口径备注**：`native-operands.jsonl` 实测 **350 行**（`readout-coverage §1`；`newbuild-readout-validation §2` 的 325 为旧计数/漏计，以覆盖审计为准）；`readout-coverage` 的覆盖矩阵显示 `wl` 编排 R、`children.js` 22 导出仅单测、`bqa` 在 `replay-wl` 中为桩（由 `replay-bqa` 串联，33 通过/8 未决/0 失败；目标属性中性假设、非精确数值）。
+- 详细证据与边界见 `docs/recon/trace-findings.md`、`docs/recon/readout-coverage.md`、`docs/recon/replay-bqa.md`、`docs/specs/damage-effect-wl.md` §7/§8。
 
 ## 数据与参考仓
 
