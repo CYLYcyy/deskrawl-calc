@@ -13,7 +13,7 @@
 | C1 | task-22 内核新构建符号/偏移跟改（U-039/U-043） | dev-children | 已完成（`71e9901`） | `kernel/src/damage/wl.js`、`children.js`、`tests/wl.test.js`、`tests/children.test.js` |
 | C1 | task-24 wl→bqa 串联回放与子函数层对拍 | trace-analyst | 已派（task-21 后） | `tools/replay*.mjs`、`docs/recon/replay-bqa.md` |
 | C1 | task-25 登记 bqa 内核化到三表与 README | register-builder | 已完成（`883b485`） | `docs/01…03`、`README.md` |
-| C1 | task-27 登记 children 新符号与 U-039 状态 | register-builder | 进行中 | `docs/01…03`、`README.md` |
+| C1 | task-27 登记 children 新符号与 U-039 状态 | register-builder | 已完成（`7cab434`） | `docs/01…03`、`README.md` |
 | C1 | task-28 wl.js 注释/参数名对齐新构建符号（U-039 收尾） | dev-children | 已完成（`f7a936c`） | `kernel/src/damage/wl.js`、`tests/wl.test.js` |
 | C2 | task-20 数据层扩表（核心表全量生成） | data-scout | 已完成（`f713864`） | `tools/gen-data.mjs`、`kernel/data/generated/**`、`docs/data/README.md` |
 | C2 | task-26 数据层二期：枚举、引用解析与 DamageEffect 交叉自检 | data-scout | 已派 | `tools/gen-data.mjs`、`kernel/data/generated/**`、`docs/data/README.md` |
