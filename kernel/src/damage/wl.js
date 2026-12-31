@@ -4,7 +4,13 @@ import { f32, roundHalfEven, truncTowardZero } from '../math.js';
 export const DAMAGE_TYPE_PHYSICAL = 0;
 
 /**
- * DamageEffect.wl @0x4a57b0 —— 首发伤害 + 玩家荆棘反伤第二发 + bqa 后同步调用点。
+ * DamageEffect.wl @0x4a57b0（旧 1.0.5 名）/ DamageEffect.xa @0x4a6c90（新构建）——
+ * 首发伤害 + 玩家荆棘反伤第二发 + bqa 后同步调用点。
+ *
+ * 版本锚点：本文件注释里的 RVA/符号名出自 1.0.5（SHA A70FFE4A…）证据；新构建（SHA ac597e35…）
+ * 逐函数重锚见 docs/recon/rebuild-wl.md（旧→新：wl→xa、wn→xc、bov→bpl、bpv→bqk、bpy→bqn、
+ * bpz→bqo、bqa→bqp 等）。新旧 wl 指令数相同、仅 2 处字段偏移，闭式与门控语义 0 变化，
+ * 本模块代码无需按版本改写；rt 回调键名沿用旧名（探针 trace 事件名不随函数改名）。
  *
  * 这是 wl 函数体的 1:1 结构镜像：跨函数操作数通过 `rt`（runtime）回调取得，
  * 本模块只负责游戏里写死的控制流、算术顺序、float/double 落点与取整语义。

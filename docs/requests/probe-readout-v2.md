@@ -4,6 +4,19 @@
 > 本文件由 spec-wl 起草；归档侧视角（暴击倍率分组、0.3 额外 `bov` 归属等）由 trace-analyst 在末尾追加，不覆盖本节。
 > 版本基线：manifest `schema_version=deskrawl-probe/0.3`、`plugin_version=0.1.0`；最新归档 `20261230T005441804Z_Sorcerer-70` 对应 `game.assembly_sha256=A70FFE4A9888A720DF9F9FF3F0D3EFEFAF07A734A5600B2C561686253FFA926F`、Unity `6000.3.6f1`；`game.version/patch=null`（无法据此判补丁）。所有 RVA 均按该哈希。
 
+## 2026-12-31 新版本进展（Probe 50ee43f 后）
+
+> 结论：新增观测能直接做 **单目标、直伤、非暴击** 的端到端引擎判定（±10% 区间），但**尚不能做子函数逐操作数对拍**；且当前实现把暴击 wl 内的额外 `bov(0,0.3)` 与主发混记，导致 `effect.observed_scaling=null`，暴击直伤观测会被消费端拒绝。游戏 readout 尚无新版本实机归档（最新仍 `20261230T102811751Z_Monk-70`，11 个归档全部无 `observations` 字段、无 `observations.jsonl`），以下均为**源码/契约/合成夹具**结论，不是实机验收。证据详表见 `docs/recon/observation-capability.md`；复跑脚本 `.audit/recon/obs-capability-audit.mjs`。
+
+- **新增能力**（Probe `33c8b86`/`34e8d07`/`50ee43f`，核心 `src/DeskrawlProbe/Core/ObservationRecorder.cs` 619 行）：独立 `observations.jsonl`（`manifest.observations.contract = deskrawl-observation/1.0`），按 `hit_id` 绑定 `Enemy.TakeDamage`（bqa 8 参覆写）的每次返回。记录：`effect`（ability 类型/名、damage_type、can_crit、is_direct、observed_scaling、scaling_raw{hex,decimal}、base_damage、targets_ref）、`state.actors[]`（attacker/caster/target 的 health/mana/max、EncounterType/IsEncounterBoss、statuses 含 timing/tick_base/tick_scale/raw_fields）、`binding`（effect_instance_id=`wl-<seq>`、parent_hit_id=`hit-<parentCallId>`）、`result{amount,critical,is_dot,damage_type,returned}`、`evidence.native_operand_trace`（wl_seq/qpc/thread/effect/ctx/ability/caster/targets 指针、`bov_scaling_inputs[]`、`bov_base_inputs[]`、`ctx_raw_numbers` 含 msp/msq/msr/mst/msu/msv/msw/msz/mta/mtb）、`completeness`（`complete`/`partial`+missing 路径）。
+- **仍未记录**：子函数入参与内部（`bpr/bli/bps/vq/gdq/gby/gcd/blh/bpz` 分段、`bov` 的 `fwk/fvh/stat20/stat3/baf20`、`vm` 的 `bpu/gby22/baf28`、`gcr` 的 `por`、荆棘 `fxd/bpu/bpv2/bqa2`）、`Random.Range`/`Random.value` 抽样值、`vh/c.mtc/gbh`、parent ctx 快照、`bqa` 的 `level(d)/can_dodge(e)/flag_h` 与调用来源、`msj/va/ve/ged/gdu/bqf/cwf` 调用门、`wl_seq` 嵌套栈、actor 属性（`attributes` 恒 `{}`）。
+- **消费端**（`deskrawl-calc/engine/observation.mjs`）：仅支持 `direct_effect` 单目标直伤；用 `wl` 入口操作数 + `manifest.build` 跑 `singleShot`，按 `MECHANICS.spread=±10%` 给 `within/outside/indeterminate`；拒绝非直伤/多目标/DoT/缺 `observed_scaling`/ability 不在映射表/actor 关系不符等。`engine/observation.test.mjs` 27/27 通过，但夹具是真实读数**手工拼装**，非实机产物。
+- **当前实机可用性（2026-12-31）**：新版游戏下当前安装的 Probe 0.1.0（`50ee43f`）启动即 **NOT READY**——`Character HP offset mismatch: got -1, expected 280`，9 个 native observation 钩子全部 `generated method not found`（wl/vn/vm/bov/gcr/Character.bpv/Player.bpv/bpy/bpz，`probe.log` 2026-12-31T00:54:11Z），内嵌 `truth/memory-map.json` 仍绑定旧构建 SHA `A70FFE4A…`（anchors/staticAnchors 方法名均不在新 `script.json`）；BepInEx interop 已于 07:09 更新但 Probe 构建未重锚；`BepInEx/plugins/DeskrawlProbe` 为空目录。结论：**`observations`/命中观测目前在新版实机上不可用，新构建没有任何归档**；能力要生效必须先完成 Probe 新版重锚（`Character` 字段名 `<nei>/<nej>/<nel>`→`<nku>/<nkv>/<nkx>`、`memory-map` 重生成、native hook 方法名/签名重定位、新 interop 重编），重锚请求见 `docs/requests/probe-newbuild-reanchor.md`。
+- **覆盖统计**：**P0 0 已覆盖 / 2 部分 / 21 未覆盖；P1 0 / 4 部分 / 5 未覆盖；合计 0 已覆盖 / 6 部分 / 26 未覆盖（32 项；原文无 P2 编号条目）**。逐条见 §1/§2 后的状态表。
+- **关键阻塞（先修）**：新档全量暴击 wl 都在同一 wl 内先有主发 `bov`（scaling 3.075/9 等），再有额外 `bov(0,0.3)`（B2）；`ObservationRecorder.NoteBov` 把两者都 append 到同一 draft，`observed_scaling` 见不同值即置 `null` 并报 `multiple_distinct_player_bov_scalings_for_one_wl`；消费端把 `effect.observed_scaling` 当必填 → **新档 604 条暴击直伤全部不可判定**（其余 795 条暴击非直伤本就不支持）。修复（只取主发或输出 `phase/order`，同时保留全量 `bov_scaling_inputs`）前，2505 条 wl 中最多 **494 条非暴击直伤**可能被判定。
+- **流开关实况**：`Plugin.cs:182` / `ArchiveWriter.cs:48` 无条件启动观测流并创建 `observations.jsonl`；`NativeOperandTrace=false` 时每次 `Enemy.TakeDamage` 仍会写 `before_call`/`partial` 行（README 称“开启只读原生观测后”才写出，二者不一致）。`DamageRecorder` 只钩 `Enemy.TakeDamage`，`Player.bqa`、荆棘第二发、`Enemy.cwf` 处决不产生观测。
+- **文档漂移**：Probe `docs/SCHEMA.md`（12-30 08:05）与 `docs/research/OBSERVATION-HOOKS.md`（12-30 10:15）均未出现 observations 字样；字段以 `ObservationRecorder.cs`、`ArchiveSession.cs`、`DamageRecorder.cs` 与消费端 `observation.mjs` 为准。
+
 ## 0. 现状与原则
 
 - 现有 `native-operands` 只记录 `wl_enter` 与 return 钩子（`vn_return/vm_return/bov_return/gcr_return/character_bpv_return/player_bpv_return/bpy_return/player_bpz_return` 等；见 `docs/specs/damage-effect-wl.md` §1.5）。**不记录**：wl 的 parent 快照、`Random.Range`/`Random.value` 抽样值、`c.mtc`/`vh`/`bpr`/`bli`/`bps`/`vq`/`gcd`/`gdq`/`gby`、`bpu`/`bpz` 内表、`blh`、`bov` 内部（`fwk/fvh`、`baf20/3`）、`vm` 内部（Arcane `gby22`/`baf28`）、`gcr` 内部、荆棘第二发全套（`fxd/bpu/boq/bpr/bpv2/bqa2`）、`bqa` 入参与返回值、`msj/va/ve/ged/gdu` 结果、`wl_seq` 嵌套栈。
@@ -39,6 +52,36 @@
 | P0-22 | `wl` 命中后回调/副作用调用门 | 在 wl 内记录：`msj` 是否加入（`success&&isDirect`）、death callback 是否触发（`target+0x128!=0 && target is Enemy && msa 有效 && vi 有效`）、`c.va` 调用（`crit&&success&&caster有效`）及参数、荆棘各门结果、`bqf/gdu/ged/c.ve` 是否调用及参数/`Enemy.cwf` 是否命中 | 区分「首发数值」与「命中后状态/处决/回调」；避免再把额外 `bov(0,0.3)`/`bpv` 对误算进 wl；验证 `va` 仅 `crit&&success`、`ve` 只在指定门等 | 各自调用点（轻量 bool/参数记录） |
 | P0-23 | `wl_seq` 嵌套 | 改成线程局部**栈**：`wl_seq` 按嵌套深度保存；每个事件带完整路径（如 `[s1,s2]`）或 `parent_wl_seq`；内层返回恢复外层，不再清 0 | 现有单槽在嵌套 `wl`（如状态/反伤触发新 wl）会覆盖，导致子函数事件无法归属，`va/ve/ged` 回调可能再入 wl | hook 入口 push / 返回 pop |
 
+### P0 逐条状态（2026-12-31，Probe `50ee43f`）
+
+> 口径：**已覆盖**=请求字段/钩子在本版有可关联输出；**部分**=有相关字段但缺关键输入/时点；**未覆盖**=无输出。证据缩写：`OR`=`Core/ObservationRecorder.cs`、`AS`=`Core/ArchiveSession.cs`、`DR`=`Core/DamageRecorder.cs`、`NOT`=`Core/NativeOperandTrace.cs`、`OM`=`deskrawl-calc/engine/observation.mjs`；行号见 `docs/recon/observation-capability.md`。
+
+| ID | 状态 | 证据 / 仍缺 |
+|---|---|---|
+| P0-1 | 未覆盖 | parent 快照未输出：`ParentCtx/ParentAbility` 只存内部 draft（`OR:138-139`）不序列化，无 `parent_ptr`/`parent.*`/`vf`。相邻新能力是自身 `ctx_raw_numbers`（`OR:123-149`，msp/msq/msr/mst/msu/msv/msw/msz/mta/mtb），不能替代 parent。 |
+| P0-2 | 未覆盖 | 无 `c.vh` 钩子；无 `mtc_has/mtc_value/gbh`。`effect.base_damage/scaling_raw` 只是 wl 入口读值，不能替代 level 来源。 |
+| P0-3 | 未覆盖 | 无 `Random.Range(float,float)` 抽样事件；消费端只能对最终值给 ±10% 区间。 |
+| P0-4 | 未覆盖 | 无 `Random.value` 抽样事件；仅 `result.critical`。 |
+| P0-5 | 未覆盖 | 无 `bpr/bli/bps` 事件或入参；仅暴击结果 `result.critical`。 |
+| P0-6 | 未覆盖 | 无 `bli` 钩子；状态列表只在 wl 入口/before_call 快照（`OR:266-302`），非 `bpr` 调用时点。 |
+| P0-7 | 未覆盖 | 无 `Player.bps` 事件。 |
+| P0-8 | 未覆盖 | 无 `c.vq` 事件；`vn` 的 `baf5/msu/gdq` 不可见。 |
+| P0-9 | 未覆盖 | 无 `Player.gdq` 事件。 |
+| P0-10 | 未覆盖 | 无 `Player.gby` 事件；`bpy/bpz/vm` 结果也未在 observation 中逐项输出。 |
+| P0-11 | 未覆盖 | 无 `Player.gcd` 事件/表项。 |
+| P0-12 | 未覆盖 | 无 `Character.bpy` 事件/中间值；observation 不含 `bpy` 结果。 |
+| P0-13 | 未覆盖 | 无 `StatusEffectController.blh` 事件；状态列表非调用时点。 |
+| P0-14 | 未覆盖 | 无 `Player.bpz` 分段；observation 不含 `bpz` 结果。 |
+| P0-15 | 未覆盖 | 无 `Player.bpv`/`gcw`/表命中事件；observation 不含 `player_bpv` 结果。 |
+| P0-16 | 未覆盖 | 无 `Character.bpv` 谓词/HP 分段；actor 只有 health/mana 与 flags。 |
+| P0-17 | 未覆盖 | 无 `Player.gcr` 事件/`por` 项。 |
+| P0-18 | 部分 | `OR:451-475` 输出 `observed_scaling`、`base_damage` 与 `evidence.native_operand_trace.bov_scaling_inputs/bov_base_inputs`（仅入参 base/scaling）；缺 `fwk/fvh/stat20/stat3/baf20/result`，且主发/side 未分 phase 导致暴击时 `observed_scaling=null`。 |
+| P0-19 | 未覆盖 | 无 `c.vm` 事件；`bpu/gby(22)/baf28` 不可见，observation 只给 `raw_damage_type`。 |
+| P0-20 | 未覆盖 | 无 `fxd/bpu/bpv2/bqa2/crit2` 事件；`DR:114-120` 只钩 `Enemy.TakeDamage`，`Player.bqa` 无观测。 |
+| P0-21 | 部分 | `DR:10-17,114-120,552` + `OR:531-605` 经 `Enemy.TakeDamage` 钩子得到 `amount/critical/damage_type/returned/target/caster/ability/is_direct/suppress`；缺 `level(d)`、`can_dodge(e)`、`flag_h`、调用来源 `phase`、`Player.bqa`/`Enemy.bqa` 两实现与 `bqa2`；`returned` 仅 `result != 0`。 |
+| P0-22 | 未覆盖 | 无 `msj/va/ve/ged/gdu/bqf/cwf` 调用门/参数；仅有 `is_direct`/`critical`/`returned` 结果，不能判副作用。 |
+| P0-23 | 未覆盖 | `NOT:73-74,341,364` 仍线程静态单槽；`evidence.native_operand_trace.wl_seq` 是单值；`binding.parent_hit_id` 是 DamageRecorder 帧的父子命中关系（`DR:198`），不是嵌套 wl 栈。 |
+
 ## 2. P1（闭合数值来源与谓词；可采样/按需）
 
 | ID | 钩子/位置 | 字段 | 为什么 / 闭合项 |
@@ -52,6 +95,22 @@
 | P1-7 | `c.vb` / `vi` / `vj` | 在 `vn/vf/wl` 调用点记录结果或 `vb_ok`、`vi_is_player_valid`、`vj_is_enemy_valid`、`parent.msp`、`c.msp`、`parent.msa`/`msg` 与 `c` 的同对象 bool | 验证 forced/vf/msw 门；归档中无法从 ctx 判断 `vb`（parent 未记录） |
 | P1-8 | `Enemy.cwf`（`0x7dea50`）/ `c.ve`（`0x49f620`） | 是否调用、概率阈值/随机值、目标/施法者/技能参数、返回值 | `ve` 概率细节与处决旁路；确认它不改 wl 两发数值，只产生后续状态/击杀 |
 | P1-9 | `c.va`（`0x49f160`）/ `Player.ged`（`0x56cf60`）/ `Player.gdu`（`0x56d060`） / `Character.bqf`（`0x699130`） | 调用门条件与参数（不要求内部全量）；返回 void/忽略 | 验证 §2.6 调用门（`va: crit&&success`；`ged/ve: IsDirect && target Enemy ...`；`bqf: MoveStutter>0`；`gdu: vi有效 Player`）与 `bqa` 后事件归属 |
+
+### P1 逐条状态（2026-12-31，Probe `50ee43f`）
+
+| ID | 状态 | 证据 / 仍缺 |
+|---|---|---|
+| P1-1 | 未覆盖 | `OR:348` 的 `attributes` 恒 `{}`；无任何 stat getter/`stat(n)` 值输出。 |
+| P1-2 | 部分 | `OR:266-302` 状态条目含 `instance_id/definition{type,name,archive_ref}/owner/applied_by/stacks/timing{remaining,total,tick_timer,tick_rate,expires_at}/behaviors/raw_fields{category,stackable,max_stacks,tick_base,tick_scale,instance_raw}`，在 wl 入口/before_call 采集；缺 `blh/bli/gcd/ve/ged` 调用时点、controller 字节、`data+0x21`、behavior 类型/tag/LeveledFloat。 |
+| P1-3 | 部分 | `OR` 输出 `effect.ability_runtime_type/name` 与 `source.runtime_kind/type/name`（`531-605`），已满足“至少 ability_ptr 对应名/类型映射”的最低要求；缺 `Tags/InheritsBuffs/wd`、asset/path_id。 |
+| P1-4 | 未覆盖 | 无 `ppi/pqa/pql/pqm/pog/gcw/pow/por/pox/poz` 表项快照。 |
+| P1-5 | 部分 | `OR:304-352` 的 `actors[]` 有 target/caster/active player 的 health/mana/max、`EncounterType/IsEncounterBoss`、statuses；缺 `[+0x10]`、`[+0x128]`、controller `+0x68/+0x6C/+0x6D/+0x6E`、`bpf/bpg/bpi/bpk/bpq`、完整目标列表（只有主目标+caster+active player）。 |
+| P1-6 | 部分 | `effect.scaling_raw.scaling_hex`、`observed_scaling`、`base_damage` 已输出；缺 Base/PerLevel 解码、`level`、`bah_result`，且暴击时 `observed_scaling=null`。 |
+| P1-7 | 未覆盖 | 无 `c.vb/vi/vj` 结果或 parent `msp/msa/msg` 同对象 bool。 |
+| P1-8 | 未覆盖 | 无 `Enemy.cwf`/`c.ve` 调用、阈值/随机值/参数/返回。 |
+| P1-9 | 未覆盖 | 无 `c.va/Player.ged/Player.gdu/Character.bqf` 调用门或参数。 |
+
+> **P2 说明**：原文没有 P2 编号条目。§3/§4/§5 的落地状态：位级保存仅 `scaling_raw.scaling_hex` 保留原始位，其余新增数值为十进制/数值字段；`phase`、`wl_seq_path`、`call_id`、嵌套栈未实现（只有 `binding.parent_hit_id` 与单值 `wl_seq`）；“不破坏 v0.3”已满足（observations 是独立 sidecar，旧 kind 未改）；§5 非目标不判覆盖。
 
 ## 3. 记录格式与工程约束建议
 

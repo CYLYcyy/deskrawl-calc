@@ -18,6 +18,7 @@
 //   --out <dir>          覆盖产物目录（默认 <repo>/kernel/data/generated）
 //   --readout-root <dir> 覆盖 DeskrawlProbe 根目录
 //   --archive <name|dir> 指定归档（默认 readout-root 下按名称最新的归档）
+//   --game-assembly <dll> 覆盖当前 GameAssembly.dll 路径（用于归档构建指纹比对）
 //   --check              只校验，不写盘
 //   --self-check         运行归档自校验（隐含读取 side tables，仅自校验阶段使用）
 //   --json               自校验只输出 JSON
@@ -42,6 +43,8 @@ const DEFAULT_SO_DUMP = 'C:/Code/Deskrawl-Reverse/data/so_dump';
 const DEFAULT_OUT_DIR = join(REPO_ROOT, 'kernel', 'data', 'generated');
 const DEFAULT_READOUT_ROOT =
   'C:/Program Files/Steam/steamapps/common/Deskrawl/BepInEx/config/DeskrawlProbe';
+const DEFAULT_GAME_ASSEMBLY =
+  'C:/Program Files/Steam/steamapps/common/Deskrawl/GameAssembly.dll';
 const OUTPUT_FILES = { abilities: 'abilities.json', unresolved: '_unresolved.json' };
 
 const f32 = Math.fround;
@@ -96,6 +99,7 @@ function usage() {
     '  --self-check          生成后对 readout 归档做 wl/AbilityData 自校验',
     '  --archive <name|dir>  指定归档（默认取最新的 20261230T... 归档）',
     '  --readout-root <dir>  DeskrawlProbe 根目录',
+    '  --game-assembly <dll> 当前 GameAssembly.dll（默认 Steam 安装目录）',
     '  --json                自校验只输出 JSON',
     '  --help',
   ].join('\n');
@@ -106,13 +110,20 @@ function parseArgs(argv) {
     soDump: DEFAULT_SO_DUMP,
     outDir: DEFAULT_OUT_DIR,
     readoutRoot: DEFAULT_READOUT_ROOT,
+    gameAssembly: DEFAULT_GAME_ASSEMBLY,
     archive: null,
     check: false,
     selfCheck: false,
     json: false,
     help: false,
   };
-  const takesValue = new Set(['--so-dump', '--out', '--readout-root', '--archive']);
+  const takesValue = new Set([
+    '--so-dump',
+    '--out',
+    '--readout-root',
+    '--archive',
+    '--game-assembly',
+  ]);
   for (let i = 0; i < argv.length; i++) {
     let arg = argv[i];
     let value = null;
@@ -140,6 +151,7 @@ function parseArgs(argv) {
       if (arg === '--so-dump') opts.soDump = value;
       if (arg === '--out') opts.outDir = value;
       if (arg === '--readout-root') opts.readoutRoot = value;
+      if (arg === '--game-assembly') opts.gameAssembly = value;
       if (arg === '--archive') {
         opts.archive = value;
         opts.selfCheck = true;
@@ -957,6 +969,33 @@ function evaluateCandidateAtLevel(candidate, pattern, level) {
 function runSelfCheck(opts, soDumpDir, generated) {
   const archiveDir = resolveArchiveDir(opts);
   const manifest = JSON.parse(readFileSync(join(archiveDir, 'manifest.json'), 'utf8'));
+  const gameAssemblyPath = resolve(opts.gameAssembly);
+  const gameAssemblyExists = existsSync(gameAssemblyPath);
+  const archiveAssemblySha = manifest.game?.assembly_sha256 ?? null;
+  const currentAssemblySha = gameAssemblyExists
+    ? sha256Hex(readFileSync(gameAssemblyPath))
+    : null;
+  const buildMatches =
+    archiveAssemblySha && currentAssemblySha
+      ? archiveAssemblySha === currentAssemblySha
+      : null;
+  const buildGate = {
+    archive_game_version: manifest.game?.version ?? null,
+    archive_game_patch: manifest.game?.patch ?? null,
+    archive_assembly_sha256: archiveAssemblySha,
+    current_game_assembly_path: gameAssemblyPath,
+    current_game_assembly_exists: gameAssemblyExists,
+    current_game_assembly_sha256: currentAssemblySha,
+    matches_current_game: buildMatches,
+    status:
+      buildMatches === true
+        ? 'current'
+        : buildMatches === false
+          ? 'stale_archive'
+          : 'unknown',
+    note:
+      'manifest.game.assembly_sha256 是生成该 readout 时运行的游戏程序集指纹；与当前 GameAssembly.dll 不一致（stale_archive）说明归档来自旧构建，SO 数值对拍只是历史参考，不能当作当前 SO 的验收。manifest.game.version/patch 可为 null（Probe 未取得可信版本号），所以以程序集 SHA-256 为准。',
+  };
   const events = readJsonl(join(archiveDir, 'events.jsonl'));
   const operands = readJsonl(join(archiveDir, 'native-operands.jsonl'));
 
@@ -1420,6 +1459,7 @@ function runSelfCheck(opts, soDumpDir, generated) {
       hero: manifest.build?.hero ?? null,
       character_level: manifestLevel ?? null,
     },
+    build_gate: buildGate,
     counts,
     non_dot_event_sources: nonDotEventSources,
     ability_ptr_mapping: {
@@ -1516,6 +1556,19 @@ function printSelfCheckHuman(report) {
   lines.push(
     `归档: ${report.archive.name} (hero=${report.archive.hero}, character_level=${report.archive.character_level})`,
   );
+  const bg = report.build_gate;
+  lines.push(
+    `归档程序集 SHA-256: ${bg.archive_assembly_sha256 ?? '(缺失)'}; 当前 GameAssembly.dll SHA-256: ${bg.current_game_assembly_sha256 ?? '(不可读)'}; 构建匹配=${bg.matches_current_game === null ? '未知' : bg.matches_current_game ? '是' : '否'} [${bg.status}]`,
+  );
+  if (bg.status === 'stale_archive') {
+    lines.push(
+      '  [warn] 归档来自旧构建：本次自校验只是旧档对拍，不能当作当前 SO 的验收；请先取得当前构建的 readout 归档。',
+    );
+  } else if (bg.status === 'unknown') {
+    lines.push(
+      `  [warn] 无法比对构建指纹（${bg.current_game_assembly_exists ? '归档缺少 assembly_sha256' : '当前 GameAssembly.dll 不存在: ' + bg.current_game_assembly_path}）。`,
+    );
+  }
   lines.push(
     `wl 组=${report.counts.wl_groups}, 非 DOT damage 事件=${report.counts.non_dot_damage_events}, DOT=${report.counts.dot_damage_events}, 配对=${report.counts.paired_groups}`,
   );

@@ -3,6 +3,13 @@ import { f32 } from '../math.js';
 /**
  * DamageEffect.wl 首发闭式内的子函数层（Character / Player / c 的方法）。
  *
+ * 版本锚点：注释中的 RVA/符号名出自 1.0.5（SHA A70FFE4A…）证据（旧名：bov/bpv/bpy/bpz/bpr/
+ * bpf/bpu/boq/gby/gcr/gcd/blh/bli…）；新构建（SHA ac597e35…）逐函数重锚见
+ * docs/recon/rebuild-wl.md §1（旧→新并非整体平移，例如 bov→bpl、bpv→bqk、bpy→bqn、
+ * bpz→bqo、bpr→bqg、bpf→bpu、bpu→bqj、boq→bpg、gcr→ggv、gcd→ggg、blh→blw、bli→blx），
+ * 新构建的 4 个谓词 bqk/bpv… 见 docs/specs/wl-children.md §5.7。新旧语义 0 变化；
+ * 本模块实现与常量不随构建改写，rt 回调键名沿用旧名（探针 trace 事件名不随函数改名）。
+ *
  * 与 `wl.js` 同一分工：控制流、门控、算术顺序、f32/f64 落点、取整/截断都在本模块；
  * 跨函数或尚未闭合的值通过 `rt`（runtime）回调注入。缺必要回调时直接抛错，不伪造值。
  * 依据：反汇编（`.audit/spec-wl/*.asm`）、docs/specs/damage-effect-wl.md §3、
@@ -98,11 +105,12 @@ function abilityContainsTag(ability, tag, rt) {
  * ------------------------------------------------------------------ */
 
 /**
- * bj.bad(int stat) @0x4b81c0 —— 属性上限表（double）。未列出的属性上限为 +inf。
- * 跳转表 0x4b8230（12 项，索引 stat-49）：49→0.9；50→+inf；51–55→0.9；
+ * bj.bad(int stat) @0x4b81c0（新构建：bk.bas @0x4b96a0）—— 属性上限表（double）。未列出的属性上限为 +inf。
+ * 跳转表 0x4b8230（新 0x4b9710，12 项，索引 stat-49）：49→0.9；50→+inf；51–55→0.9；
  * 56–59→+inf；60→1.0。另：<=22 分支里 4/22/37→0.85、4/22 其余→+inf、13→0.8；
  * 37 之后 40→0.9、64→0.9。实测常量：0x373c8c8=0.8、0x373c8d0=0.85、
- * 0x373c8d8=0.9、0x373c8f0=1.0、0x373cd50=+inf。
+ * 0x373c8d8=0.9、0x373c8f0=1.0、0x373cd50=+inf（新构建：0x3763be0=0.8、0x3763be8=0.85、
+ * 0x3763bf0=0.9、0x3763c08=1.0、0x3764070=+inf；值不变）。
  */
 export function bad(statId) {
   switch (statId) {
@@ -175,7 +183,7 @@ export function bpu(character, damageType, rt) {
 }
 
 /**
- * Character.boq() @0x696cf0 —— 暴击伤害加成（float）：`(float)baf(5, this.stat(5))`。
+ * Character.boq() @0x696cf0（新构建：Character.bpg @0x6a0a60）—— 暴击伤害加成（float）：`(float)baf(5, this.stat(5))`。
  * @param {object} character
  * @param {object} rt
  * @returns {number} f32
