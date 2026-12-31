@@ -36,7 +36,7 @@
 | inert | 机制存在但当前数据下恒为 1 | 1 |
 
 
-> L1 对齐状态：每条 claim 必须说明引擎怎么对待它。computed=参与计算（必须有 probe 或 verifiedBy）；ledger=数量/参与度台账；structural=架构断言；inert=机制存在但当前数据下恒为 1。由 tools/check-claims-l1.mjs 守。（更新 2026-12-12）
+> L1 对齐状态：每条 claim 必须说明引擎怎么对待它。computed=参与计算（必须有 probe 或 verifiedBy）；ledger=数量/参与度台账；structural=架构断言；inert=机制存在但当前数据下恒为 1。由 tools/check-ledger.mjs 守。（更新 2026-12-12）
 
 ## 2. 未决项（`truth/unresolved.json`）
 

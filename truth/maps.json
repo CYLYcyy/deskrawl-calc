@@ -8,7 +8,7 @@
     "count": 83,
     "consumedBy": [
       "项目手册/01-游戏机制/敌人与关卡.md「地图结构」",
-      "tools/check-maps.mjs"
+      "tools/check-truth-schema.mjs"
     ]
   },
   "demo": {

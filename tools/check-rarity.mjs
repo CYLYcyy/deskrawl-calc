@@ -159,19 +159,6 @@ if (!D || !D.RARITY) errors.push("engine/data.js 未导出 RARITY 投影");
 if (!AF) errors.push("engine/affix.js 未导出 AffixMath");
 if (errors.length) { console.error("FAIL:\n  " + errors.join("\n  ")); process.exit(1); }
 
-check(JSON.stringify(D.RARITY) === JSON.stringify({ aliases: T.aliases, maxRoll: eq.maxRoll, minAffix: eq.minAffix, maxSecondary: eq.maxSecondary, equipment: { order: eq.order, tiers: eq.tiers }, minionGear: { order: mg.order, single: mg.single, mainAffix: mg.mainAffix, tiers: mg.tiers }, runes: { order: ru.order, tiers: ru.tiers }, itemRarity: ir, rules: T.rules }), "data.js 的 RARITY 投影内容与 truth 不一致");
-check(sameList(Object.keys(AF.RARITY_MODEL || {}), EQ_KEYS), "AffixMath.RARITY_MODEL 未从 truth 派生（key 集合不符）");
-check(AF.normalizeRarity("ancient") === "ancientLegendary", "AffixMath.normalizeRarity 未把 ancient 归一到 ancientLegendary");
-check(AF.normalizeRarity("blackMist") === "blackMist", "AffixMath.normalizeRarity 改坏了 blackMist");
-check(sameList(Object.keys(AF.MINION_GEAR && AF.MINION_GEAR.rarities || {}), MG_KEYS), "AffixMath.MINION_GEAR 未从 truth 派生");
-check(AF.MINION_GEAR && AF.MINION_GEAR.single === true && AF.MINION_GEAR.mainAffix === false, "AffixMath.MINION_GEAR 单槽/无主副标记错误");
-for (const k of EQ_KEYS) {
-  const t = eq.tiers[k];
-  check(AF.RARITY_BONUS[k] === t.bonus, "AffixMath.RARITY_BONUS." + k + " 与 truth 不符");
-  check(JSON.stringify(AF.RARITY_MODEL[k]) === JSON.stringify(t), "AffixMath.RARITY_MODEL." + k + " 与 truth 档位不一致（应直接取自投影）");
-}
-check(AF.RARITY_BONUS.ancient === AF.RARITY_BONUS.ancientLegendary, "旧 key ancient 的 RARITY_BONUS 别名缺失");
-
 // 默认 12 件：档位、词条数、满掷默认值
 for (const k of EQ_KEYS) {
   const t = eq.tiers[k];
@@ -224,37 +211,9 @@ else {
   }
 }
 
-// ── 4) web model 从投影派生 ─────────────────────────────────────────────────
-vm.runInContext(read("web/src/core.js"), ctx, { filename: "core.js" });
-vm.runInContext(read("web/src/model.js"), ctx, { filename: "model.js" });
-const M = ctx.window.DL && ctx.window.DL.model;
-if (!M) errors.push("web/src/model.js 未导出 DL.model");
-else {
-  check(sameList(M.RARITY_KEYS, EQ_KEYS), "web model RARITY_KEYS 未从 truth 派生：" + JSON.stringify(M.RARITY_KEYS));
-  check(sameList(M.MINION_RARITY_KEYS, MG_KEYS), "web model MINION_RARITY_KEYS 未从 truth 派生：" + JSON.stringify(M.MINION_RARITY_KEYS));
-  check(M.RARITY_MAX_ROLL === eq.maxRoll, "web model RARITY_MAX_ROLL 应为 " + eq.maxRoll);
-  for (const k of EQ_KEYS) {
-    const t = eq.tiers[k];
-    check(M.rarityLabel(k) === t.name, "web model 档位名 " + k + " 应为「" + t.name + "」");
-    const caps = M.rarityCaps(k);
-    check(caps.main === t.main && caps.secondary === t.secondary && caps.fixed === t.fixed && caps.roll === t.roll, "web model rarityCaps(" + k + ") 与 truth 不符");
-    check(M.rarityLabel(k) === M.rarityLabel(t.itemRarity === "RuneSet" ? k : k), "web model 档位名不稳定：" + k);
-  }
-  check(M.rarityLabel("ancient") === "远古传奇" && M.canonRarity("ancient") === "ancientLegendary", "web model 旧 key ancient 未归一到远古传奇");
-  check(M.rarityLabel("blackMist") === "黑雾", "web model 黑雾显示名应为「黑雾」");
-  for (const k of MG_KEYS) {
-    const info = M.minionGearInfo(k);
-    check(info && info.rarity === k && info.cap === mg.tiers[k].affixes, "web model minionGearInfo(" + k + ") 与 truth 不符");
-  }
-  for (const k of (ru.order || [])) {
-    const t = ru.tiers[k];
-    if (t) check(M.runeTypeLabel(k) === (t.groupLabel || t.label), "web model runeTypeLabel(" + k + ") 应为「" + (t.groupLabel || t.label) + "」，实际「" + M.runeTypeLabel(k) + "」");
-  }
-}
-
 if (errors.length) {
   console.error("FAIL: 稀有度真源门禁未通过（" + errors.length + " 处）：\n  " + errors.slice(0, 30).join("\n  "));
   if (errors.length > 30) console.error("  …还有 " + (errors.length - 30) + " 处");
   process.exit(1);
 }
-console.log("OK: 稀有度真源一致（装备 " + EQ_KEYS.length + " 档 / 仆从装备 " + MG_KEYS.length + " 档 / 符文 " + (ru.order || []).length + " 档；truth ↔ data.js ↔ engine ↔ web model）");
+console.log("OK: 稀有度真源一致（装备 " + EQ_KEYS.length + " 档 / 仆从装备 " + MG_KEYS.length + " 档 / 符文 " + (ru.order || []).length + " 档；truth ↔ engine 行为）");

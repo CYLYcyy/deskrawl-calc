@@ -2843,7 +2843,7 @@
       ['网页端', 'web/ → dist/deskrawl-lab.html', '经 engine 拿数；本页只读 D.* 与 App.res（当前引擎结果）'],
       ['桌面端', 'desktop/ → bridge.mjs', '同一份 engine 随包打进；只经 bridge 调 engine，不实现算法'],
       ['AI skill', 'dist/skill/', 'build-skill 打包 engine + truth + knowledge；包内自洽，不依赖仓库 cwd'],
-      ['验收', 'flow verify / flow visual', 'verify:mechanics --check · verify:desktop-assets · verify:skill-package · check-docs']
+      ['验收', 'flow verify / flow visual', 'verify:truth · verify:engine · verify:ledger · verify:delivery · verify:hygiene']
     ];
     var chainHtml = '<ol class="ver-chain">' + chainSteps.map(function (s) {
       return '<li><span class="chain-layer">' + esc(s[0]) + '</span><div class="chain-body"><code class="chain-file">' + esc(s[1]) + '</code><p>' + esc(s[2]) + '</p></div></li>';

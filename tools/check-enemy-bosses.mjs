@@ -29,7 +29,11 @@ const ENEMIES = JSON.parse(fs.readFileSync(path.join(ROOT, 'truth', 'enemies.jso
 const BOSSES = JSON.parse(fs.readFileSync(path.join(ROOT, 'truth', 'bosses.json'), 'utf8'));
 
 function findDump() {
+  const av = process.argv.slice(2);
+  const di = av.indexOf('--dump');
+  const argvDump = di >= 0 ? av[di + 1] : null;
   const cands = [
+    argvDump,
     process.env.REVERSE_DUMP,
     '/workspace/Deskrawl-Reverse/data/so_dump',
     path.resolve(ROOT, '../Deskrawl-Reverse/data/so_dump'),
@@ -40,8 +44,8 @@ function findDump() {
 }
 const dump = findDump();
 if (!dump) {
-  console.log('OK: SO dump 不可用，跳过 enemies/bosses 一致性比对（truth 由 ingest 维护、已入库）');
-  process.exit(0);
+  console.error('FAIL: 找不到 SO dump（本检查只在 flow ingest 有 dump 时运行；设 REVERSE_DUMP 或克隆 Deskrawl-Reverse 到同级目录）');
+  process.exit(1);
 }
 
 const SO_ENEMY = JSON.parse(fs.readFileSync(path.join(dump, 'Enemy.json'), 'utf8'));

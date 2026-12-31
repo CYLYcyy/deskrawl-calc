@@ -117,7 +117,7 @@ def main():
         'source': 'so_dump/MapData.json + Deskrawl_Data/sharedassets0.assets（UnityPy 解包）',
         'generatedBy': 'python tools/ingest-map-enemies.py',
         'updated': '2026-12-31',
-        'consumedBy': ['项目手册/01-游戏机制/敌人与关卡.md「地图结构」', 'tools/check-maps.mjs']},
+        'consumedBy': ['项目手册/01-游戏机制/敌人与关卡.md「地图结构」', 'tools/check-truth-schema.mjs']},
         'prefabs': prefabs,
         'maps': {k: out_maps[k] for k in sorted(out_maps)}}
     text = json.dumps(out, ensure_ascii=False, indent=2) + chr(10)

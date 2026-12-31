@@ -5,8 +5,8 @@
  * 守三件事：
  *  1) truth/flame-aura.json 自洽：每级表严格按 LeveledFloat 公式 Base+max(0,L−1)×PerLevel 展开，
  *     L=1..MaxAbilityLevel 连续；modifier 的 Stat/Type 与 truth/stat-registry.json 对齐。
- *  2) 有 Deskrawl-Reverse 的 so_dump 时逐字段对拍 SO（状态修饰、技能、符文、天赋效果），
- *     数值被改或 SO 换版本立刻红；没有 dump 时跳过对拍并明示，绝不静默当通过。
+ *  2) 仅在 --so 模式（flow ingest 有 SO dump 时）逐字段对拍 SO（状态修饰、技能、符文、天赋效果）；
+ *     默认 verify 不碰环境相关 SO，避免 CI 假绿。
  *  3) 证据文档与 claims 台账指向本真源，不另抄一份表。
  */
 import fs from 'node:fs';
@@ -50,9 +50,14 @@ for (const m of [...(st.modifiers || []), ...((j.talent || {}).modifiers || [])]
   else if (r.name !== m.name) errs.push(`stat ${m.stat} 名称不一致：registry=${r.name} truth=${m.name}`);
 }
 
-// ---- 2) SO 对拍（有 dump 才做）----
+// ---- 2) SO 对拍：只在 flow ingest（--so）执行 ----
+const SO_MODE = process.argv.includes('--so');
 function findDump() {
+  const av = process.argv.slice(2);
+  const di = av.indexOf('--dump');
+  const argvDump = di >= 0 ? av[di + 1] : null;
   const cands = [
+    argvDump,
     process.env.REVERSE_DUMP,
     '/workspace/Deskrawl-Reverse/data/so_dump',
     path.resolve(ROOT, '../Deskrawl-Reverse/data/so_dump'),
@@ -61,7 +66,8 @@ function findDump() {
   for (const c of cands) if (fs.existsSync(path.join(c, 'StatusEffectData.json'))) return c;
   return null;
 }
-const dump = findDump();
+const dump = SO_MODE ? findDump() : null;
+if (SO_MODE && !dump) fail('--so 需要 SO dump（设 REVERSE_DUMP 或把 Deskrawl-Reverse 放同级目录）');
 let soChecked = 0;
 if (dump) {
   const read = (f) => JSON.parse(fs.readFileSync(path.join(dump, f), 'utf8'));
@@ -127,6 +133,5 @@ const claims = JSON.parse(fs.readFileSync(CLAIMS, 'utf8'));
 if (!(claims.claims || []).some((c) => c.id === 'S28')) errs.push('truth/claims.json 缺 S28（光环每级数据对账项）');
 
 if (errs.length) fail('烈焰光环真源不自洽（' + errs.length + ' 处）：\n  - ' + errs.join('\n  - '));
-console.log('OK: truth/flame-aura.json 自洽（L=1–' + wantLv + ' 每级表按 LeveledFloat 展开）· '
-  + (dump ? 'SO 对拍 ' + soChecked + ' 项一致' : 'SO dump 不存在，跳过对拍（设 REVERSE_DUMP 或克隆 Deskrawl-Reverse）')
-  + ' · S28/证据文档指针齐全');
+console.log('OK: truth/flame-aura.json 自洽（L=1–' + wantLv + ' 每级表按 LeveledFloat 展开）'
+  + (SO_MODE ? ' · SO 对拍 ' + soChecked + ' 项一致' : ' · S28/证据文档指针齐全'));

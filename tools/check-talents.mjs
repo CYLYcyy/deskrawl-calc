@@ -8,8 +8,8 @@
  * 现在 truth/talents.json 是唯一可编辑真源（so 作身份），data.js 是它的投影。本脚本守三件事：
  *   1) truth 自洽：so / (class,id) 唯一；so 前缀与 class 对得上；count 与 meta 一致；
  *   2) data.js 的 CLASSES[].talents 与 truth 逐字段一致（投影不得手改/漏跑 build）；
- *   3) SO 对拍（有 SO dump 时）：每条 so 在 TalentData.json 里存在，LevelRequirement == level、
- *      MaxPoints == max、类前缀一致。SO 不可用时跳过本段（truth 已入库），CI 绿、有 dump 的环境严。
+ *   3) SO 对拍（仅 --so，由 flow ingest 在具备 SO dump 时运行）：每条 so 在 TalentData.json 里存在，
+ *      LevelRequirement == level、MaxPoints == max。默认 verify 不做环境相关 SO 对拍。
  *
  * 用法：node tools/check-talents.mjs [--check]
  *      REVERSE_DUMP 可指定 so_dump 目录。
@@ -78,9 +78,14 @@ for (const cls of CLASSES) {
   }
 }
 
-// 3) SO 对拍（有 dump 才做）
+// 3) SO 对拍：只在 flow ingest（--so）执行；默认 verify 不碰环境相关 SO，避免假绿
+const SO_MODE = process.argv.includes('--so');
 function findDump() {
+  const av = process.argv.slice(2);
+  const di = av.indexOf('--dump');
+  const argvDump = di >= 0 ? av[di + 1] : null;
   const cands = [
+    argvDump,
     process.env.REVERSE_DUMP,
     '/workspace/Deskrawl-Reverse/data/so_dump',
     path.resolve(ROOT, '../Deskrawl-Reverse/data/so_dump'),
@@ -90,7 +95,11 @@ function findDump() {
   return null;
 }
 
-const dump = findDump();
+const dump = SO_MODE ? findDump() : null;
+if (SO_MODE && !dump) {
+  console.error('FAIL: --so 需要 SO dump（设 REVERSE_DUMP 或把 Deskrawl-Reverse 放同级目录）');
+  process.exit(1);
+}
 let soChecked = 0;
 if (dump) {
   const td = JSON.parse(fs.readFileSync(path.join(dump, 'TalentData.json'), 'utf8'));
@@ -114,5 +123,5 @@ if (errs.length) {
 
 console.log(
   'OK: truth/talents.json 自洽（' + truth.talents.length + ' 节点）· data.js 投影一致（' + dataNodes + '）' +
-  (dump ? ' · SO 对拍 ' + soChecked + '/' + truth.talents.length : ' · SO dump 不可用，跳过 SO 对拍')
+  (SO_MODE ? ' · SO 对拍 ' + soChecked + '/' + truth.talents.length : '')
 );

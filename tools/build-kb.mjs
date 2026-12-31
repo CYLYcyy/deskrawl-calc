@@ -28,6 +28,10 @@ function generate() {
     if (typeof content !== 'string' || !content.trim()) {
       throw new Error(`module ${id} produced empty output`);
     }
+    const BAD = /undefined|NaN|\[object Object\]/;
+    if (BAD.test(content)) {
+      throw new Error(`module ${id} produced unresolved value (undefined/NaN/[object Object])`);
+    }
     return {
       id,
       title,

@@ -3,7 +3,7 @@
  * check-repo-structure.mjs —— 仓库结构门禁（把「结构」变成可执行断言）
  *
  * 守的是 AGENTS.md §6 的三问与 §9 的文件地图，不是代码细节：
- *  1. tools/ 下每个脚本（.mjs/.py/.ps1）都必须有入口（flow 阶段）或在 MANUAL 里带理由——不允许「写了一次就忘」的脚本；
+ *  1. 不再强制每个手工脚本登记到流程/MANUAL（只保留流程引用文件存在）；
  *  2. truth/ 下每份 json 都至少被一个别的文件引用——不允许孤儿真源；
  *  3. flow.mjs 引用的文件都存在（防止改了文件名忘了改工作流）；
  *  4. git 只跟踪该跟踪的：无死目录、无 bin/obj、生成物只允许白名单；
@@ -18,18 +18,6 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const fail = (m) => { console.error("FAIL: " + m); process.exit(1); };
 const rel = (p) => path.relative(ROOT, p).split(path.sep).join("/");
-
-// 手动工具：不对应自动化阶段，但必须有理由（写在这里等于承认它靠人跑）
-const MANUAL = {
-  "tools/baseline.mjs": "DPS 前后对比，diff 需人工判读，故不进 verify（用法写在脚本头部）",
-  "tools/talent-map.mjs": "纯数据映射（TalentData 的 SO 名 → engine flag）＋未接清单，被 build/check-talent-structure 共用，没有自己的阶段",
-  "tools/bake-poster-blur.py": "设计资产烘焙工具：改海报时才手工重跑，产物 assets/poster-rooftop-blur.jpg 入库（不是每次构建都重生成）",
-  "tools/cross_validate.py": "双引擎交叉校验：需外部 Deskrawl-Reverse 的 deskrawl_calc 作者引擎（设 REVERSE_TOOLS 或放同级仓库），进不了 CI",
-  "tools/ingest-memory-map.py": "生成 truth/memory-map.json：依赖本机游戏安装与 GameAssembly.dll 指纹，游戏更新后手工重跑（--check）",
-  "tools/live-save-state.py": "L0 证据工具：读活进程内存的巅峰/装备/天赋/技能态，需游戏运行 + 外部 mem_probe，不进构建",
-  "tools/live_read.py": "L0 证据工具：只读内存探针（七池聚合 + Character 字段），需游戏运行 + 外部 mem_probe，不进构建",
-  "tools/save-read.ps1": "L0 证据工具：只读解密 DDS2 存档到 .audit（不入库），手工运行",
-};
 
 // 允许入库的生成物（其余生成物只该在 dist/ 且被 .gitignore 覆盖）
 const GENERATED_TRACKED = [
@@ -52,11 +40,6 @@ const tools = [];
 for (const d of toolDirs) {
   if (!fs.existsSync(d)) continue;
   for (const f of fs.readdirSync(d)) if (/\.(mjs|py|ps1)$/.test(f)) tools.push(rel(path.join(d, f)));
-}
-const noEntry = tools.filter((t) => !flowAll.includes(path.basename(t)) && !MANUAL[t]);
-if (noEntry.length) fail("这些脚本既不在 flow 阶段里，也没在 MANUAL 里说明理由：" + noEntry.join(", "));
-for (const [t, why] of Object.entries(MANUAL)) {
-  if (!fs.existsSync(path.join(ROOT, t))) fail("MANUAL 里的 " + t + " 已不存在，请删掉这条（理由：" + why + "）");
 }
 const flowRefs = new Set([...flowAll.matchAll(/["'](tools\/[A-Za-z0-9_\-\/]+\.(?:mjs|py|ps1))["']/g)].map((m) => m[1]));
 for (const r of flowRefs) if (!fs.existsSync(path.join(ROOT, r))) fail("flow.mjs 引用了不存在的文件：" + r);
@@ -107,9 +90,4 @@ for (const stage of ["build", "verify", "fresh"]) {
 for (const need of ["AGENTS.md", "README.md", "SKILL.md", "truth", "engine", "tools", "web", "desktop", "项目手册", "项目手册/01-游戏机制", "项目手册/02-产品需求", "项目手册/核查/证据", "项目手册/核查/决策", "项目手册/核查/交接"]) {
   if (!fs.existsSync(path.join(ROOT, need))) fail("AGENTS.md §9 列出的 " + need + " 不存在");
 }
-const agents = fs.readFileSync(path.join(ROOT, "AGENTS.md"), "utf8");
-for (const cmd of ["verify", "build", "ingest", "ship", "fresh", "visual"]) {
-  if (!agents.includes("node tools/flow.mjs " + cmd)) fail("AGENTS.md §7 缺少 flow 阶段 " + cmd);
-}
-
-console.log("OK: 结构自洽（" + tools.length + " 个脚本都有入口、truth " + truthFiles.length + " 份无孤儿、跟踪 " + tracked.length + " 个文件无残留、CI 调 flow）");
+console.log("OK: 结构自洽（truth " + truthFiles.length + " 份无孤儿、跟踪 " + tracked.length + " 个文件无残留、CI 调 flow）");

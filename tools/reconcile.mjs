@@ -170,6 +170,18 @@ if (has('--write')) {
   fs.writeFileSync(OUT, md(), 'utf8');
   console.log(`已写 ${path.relative(ROOT, OUT)}（${rows.length} 条：✅${count('aligned')} ⚠️${count('conflict')} ❌${count('gap')} ❔${count('unverified')}）`);
   console.log(`引擎探针：通过 ${pass} · 不符 ${fail} · 不适用 ${na}`);
+} else if (has('--check')) {
+  const want = md();
+  if (!fs.existsSync(OUT)) {
+    console.error('FAIL: 缺少 VERIFICATION.md（先跑 node tools/flow.mjs build）');
+    process.exit(1);
+  }
+  const got = fs.readFileSync(OUT, 'utf8');
+  if (got !== want) {
+    console.error('FAIL: VERIFICATION.md 与 truth/claims.json 当前对账结果不一致（生成物过期或被手改；跑 flow build）');
+    process.exit(1);
+  }
+  console.log(`OK: VERIFICATION.md 与 claims 对账一致（${rows.length} 条；探针通过 ${pass} · 不符 ${fail}）`);
 } else if (has('--md')) {
   console.log(md());
 } else {

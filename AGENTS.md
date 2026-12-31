@@ -13,9 +13,9 @@
 | 引擎与门禁改动 | `engine/` `tools/` | 确定性数字 | 机制标量只改 `truth/mechanics.json` 后 `flow build`（data.js 投影块勿手改）；其余新事实先进 `truth/` | `flow verify` |
 | 最优化（求解器） | `engine/solver.js` `engine/combo-solver.js`、web 最优台 | 更优构筑 + 逐系统 / 逐件贡献 | 只经 `score(cfg) = simulate(cfg).dps` 黑盒消费引擎，不读公式；约束优先（被铆定的字段不可动）；结果标「高质量近似，非严格全局最优」 | `flow verify` |
 | 网页前端 | `web/` | `dist/deskrawl-lab.html` | 只经 `engine/` 拿数，不解析 01 散文 | `flow build`（+ `flow visual`） |
-| 桌面端 | `desktop/` | WPF 壳 + WebView2 承载同源网页 | 页面与 web 是同一份 `dist/deskrawl-lab.html`；原生只读采集经 `bridge.mjs` 出 cfg，C# 与 bridge 都不实现算法 | `build.cmd`（根目录）· `desktop\build.cmd` · `--shot` · `flow verify`（`verify:desktop-assets` 守素材接线与构建脚本） |
+| 桌面端 | `desktop/` | WPF 壳 + WebView2 承载同源网页 | 页面与 web 是同一份 `dist/deskrawl-lab.html`；原生只读采集经 `bridge.mjs` 出 cfg，C# 与 bridge 都不实现算法 | `build.cmd`（根目录）· `desktop\build.cmd` · `--shot` · `flow verify`（`verify:delivery` 含素材接线与构建脚本） |
 | 02 需求写作 | 02 六篇 | 产品需求与分镜 | **手艺活，不门禁化**（见 §6） | 人工评审 |
-| 回答玩家 / 分发 | `SKILL.md` | `dist/skill/` | 包内必须自洽（不依赖仓库 cwd） | `flow build`（生成时真跑 calc/invariants）· `verify:skill-package` |
+| 回答玩家 / 分发 | `SKILL.md` | `dist/skill/` | 包内必须自洽（不依赖仓库 cwd） | `flow build`（生成时真跑 calc/invariants）· `verify:delivery`（skill 包自洽） |
 
 ## 1. 这个仓库想做什么
 
@@ -98,7 +98,7 @@
 ## 4. 结构沿革（已收口的三处错位）
 
 - **① L1 里藏着 L0（已收口）。** 机制标量（caps / 状态 / 等级 / 周期 / 浮动 / 巅峰，逐项见 `truth/mechanics.json`）由 `tools/build-mechanics.mjs` 从 truth 投影生成到 `engine/data.js` 的 `GENERATED:mechanics` 块；`verify:mechanics --check` 守「产物不得手改」，**唯一可编辑定义 = truth**。技能倍率 / 传奇 / 仆从等表数据没有同构真源，仍手写并由各自门禁对拍 SO（见 `项目手册/核查/决策/表数据生成化边界.md`）。
-- **② skill 定位（已收口）。** `tools/build-skill.mjs` 只打包 `SKILL.md` + `engine/` + `truth/` + `knowledge/` + 白名单算术工具；生成时真跑 `calc --check` 与 `invariants`（cwd = 包根），`tools/check-skill-package.mjs` 守「无仓库维护段、命令都在包内」。
+- **② skill 定位（已收口）。** `tools/build-skill.mjs` 只打包 `SKILL.md` + `engine/` + `truth/` + `knowledge/` + 白名单算术工具；生成时真跑 `calc --check` 与 `invariants`（cwd = 包根），`verify:delivery`（`tools/check-delivery.mjs`）守「无仓库维护段、命令都在包内」。
 - **③ 双写文档（已收口）。** 01 与 02 各自只保留人读一份（多篇分主题），不再维护 AI 镜像；knowledge 由 truth + data 生成，是 skill 的查表视图，不是手写源。
 
 **共同根因（保留作设计约束）**：目录按「文件类型」分层，但数据依赖是「真源 → 处理 → 产出」的**流向型**，两者错位。
@@ -135,7 +135,7 @@
 
 两个**前端**的构建按钮：仓库根目录 `build.cmd`（双击或命令行）。它跑 `flow build`（网页单文件 + knowledge）
 再调 `desktop\build.cmd`（WPF 壳 + WebView2）；桌面端依赖与构建行为见 `desktop/README.md`。
-`desktop\*.cmd` 必须保持 CRLF（`cmd.exe` 按字节偏移跳转，LF-only 会在 goto 里错位——`verify:desktop-assets` 守这条）。
+`desktop\*.cmd` 必须保持 CRLF（`cmd.exe` 按字节偏移跳转，LF-only 会在 goto 里错位——`verify:delivery` 守这条）。
 
 ```bash
 node tools/flow.mjs verify   # 改完代码必跑：全量门禁（会重建 VERIFICATION.md；数量与耗时以输出为准）
@@ -146,9 +146,8 @@ node tools/flow.mjs fresh    # 只判产物新鲜度（CI 用；内容哈希，�
 node tools/flow.mjs visual   # 设计图视觉回归（需 Chrome，默认不进 verify）
 ```
 
-单跑一项：`node tools/flow.mjs verify --only=verify:handbook`（文档 / 台账聚合入口是 `verify:docs-all`，单跑仍可用各条原 id）。
+单跑一项：`node tools/flow.mjs verify --only=verify:truth`（五个高层门禁：`truth` / `engine` / `ledger` / `delivery` / `hygiene`；子检查明细在各自聚合脚本输出里）。
 为什么不是一堆命令：顺序、失败即停、产物是否同步都在 `tools/flow.mjs` 里，人只记一个入口。
-轻量文本门禁默认由 `verify:docs-all` 一次调度，逐条语义不变，只省去重复的进程启动开销。
 
 **产物是否同步看 `flow fresh` / `flow ship` 的 `fresh` 行，不看 `git status`**——build 会在同一秒重写生成物，
 git 的 stat 缓存因此失真，status 报「M」而字节与 HEAD 完全相同（racy stat，不是真改动）。

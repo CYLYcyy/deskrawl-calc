@@ -117,7 +117,7 @@ const out = {
     generatedBy: "node tools/build-maps.mjs",
     updated: "2026-12-31",
     count: maps.length,
-    consumedBy: ["项目手册/01-游戏机制/敌人与关卡.md「地图结构」", "tools/check-maps.mjs"],
+    consumedBy: ["项目手册/01-游戏机制/敌人与关卡.md「地图结构」", "tools/check-truth-schema.mjs"],
   },
   demo: {
     lockedInDemo: maps.filter((m) => m.IsLockedInDemo).length,

@@ -34,28 +34,7 @@ const WPF_OUT_WEB = path.join(path.dirname(WPF_EXE), 'web', 'deskrawl-lab.html')
 const DIST = path.join(ROOT, 'dist', 'deskrawl-lab.html');
 const WPF_W = 1440, WPF_H = 900;
 
-// 参考稿映射：路由 → 02 里的对应设计稿（参考用，可改）。
-// 2026-12-29：web 重构为方案中心 + 五个平级能力域 + 诊断台 4 子页（hash 路由），旧 tab 名全部失效，按新路由重挂。
-const WEB_ROUTES = ['plan', 'diagnose/overview', 'diagnose/timeline', 'diagnose/states', 'diagnose/single', 'compare', 'allocate', 'optimize', 'verify'];
-const slug = r => r.replace(/\//g, '-');
-const WEB_REF = {
-  plan: 'web-方案中心-逐板块',
-  'diagnose/overview': 'web-诊断台-总览',
-  'diagnose/timeline': 'web-伤害答疑-2',
-  'diagnose/states': 'web-伤害答疑-1',
-  'diagnose/single': 'web-伤害答疑-3',
-  compare: 'web-装备取舍-1',
-  allocate: 'web-天赋节点-1',
-  optimize: 'web-约束最优-1',
-  verify: 'web-伤害答疑-4',
-};
-const REF = {
-  web: WEB_REF,
-  // 桌面端现在与 web 是同一页面（WPF 壳 + WebView2 承载 dist），参考稿直接沿用 web 的 02 设计稿。
-  // 旧「桌面-*」六页稿对应已删除的原生 WPF 六页，稿图也已退役删除（历史见 git log），不再参与比对。
-  wpf: WEB_REF,
-};
-const WPF_ROUTES = WEB_ROUTES.slice();
+import { WEB_ROUTES, WEB_REF, REF, WPF_ROUTES } from './baselines.mjs';
 
 const argv = process.argv.slice(2);
 const cmd = argv[0] || 'all';

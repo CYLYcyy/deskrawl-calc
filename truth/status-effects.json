@@ -16,7 +16,7 @@
     },
     "consumedBy": [
       "项目手册/01-游戏机制/伤害、承伤与状态.md「护盾」「免疫」「控制与递减」",
-      "tools/check-status-effects.mjs",
+      "tools/check-truth-schema.mjs",
       "项目手册/01-游戏机制/伤害、承伤与状态.md「减伤四段」（状态减伤/攻方减伤两小表）"
     ],
     "notes": [

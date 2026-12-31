@@ -17,7 +17,7 @@
     "lastReview": "2026-12-31",
     "updated": "2026-12-31",
     "l1": {
-      "note": "L1 对齐状态：每条 claim 必须说明引擎怎么对待它。computed=参与计算（必须有 probe 或 verifiedBy）；ledger=数量/参与度台账；structural=架构断言；inert=机制存在但当前数据下恒为 1。由 tools/check-claims-l1.mjs 守。",
+      "note": "L1 对齐状态：每条 claim 必须说明引擎怎么对待它。computed=参与计算（必须有 probe 或 verifiedBy）；ledger=数量/参与度台账；structural=架构断言；inert=机制存在但当前数据下恒为 1。由 tools/check-ledger.mjs 守。",
       "values": [
         "computed",
         "ledger",
@@ -481,7 +481,7 @@
       "area": "知识库覆盖",
       "claim": "传奇 81 件的参与度",
       "ours": "台账已机器化并进 CI：tools/coverage.mjs 每次重跑按 LEGENDARIES[].fx 与 FX_KEYS 白名单分类（参与计算 / 文案级 / 死数据，条数看命令输出），文案级逐条在 WIRING 表判「会不会影响伤害」并写清卡点；天赋节点同表检查「影响伤害却未接线」。终斩印戒已接入（特定技能×状态条件乘子，见 S20）。",
-      "truth": "判据全在 tools/coverage.mjs 的 FX_KEYS / TALENT_KEYS 白名单与 WIRING 表；node tools/coverage.mjs --check 是门禁入口（flow verify 已注册 verify:coverage）。",
+      "truth": "判据全在 tools/coverage.mjs 的 FX_KEYS / TALENT_KEYS 白名单与 WIRING 表；node tools/coverage.mjs --check 是门禁入口（verify:truth 的子检查 coverage）。",
       "grade": "逆向SO",
       "status": "aligned",
       "impact": "已无静默漏算项：参与计算的件数由引擎实际读取的 fx 键决定，文案级的每件都有归类与理由，死数据必须 0。",
@@ -612,8 +612,8 @@
       "note": "闭环证据：MainWindow.xaml.cs 只创建 WebView2 与环境、经 host bridge 暴露原生能力；web/src/native-bridge.js 用 stateFromCfg 把内存/存档导入写回页面状态，随后走与网页端同一引擎重算。旧 WPF 六页与 Res.cs 已删除。",
       "site": "desktop/DeskrawlLab.App/MainWindow.xaml.cs CoreWebView2Environment + web/src/native-bridge.js stateFromCfg",
       "l1": "structural",
-      "l1Note": "架构断言：桌面端页面与网页端是同一份 dist 单文件，数值只由 engine 得出；由 verify:parity（tools/check-parity.mjs）与 verify:desktop-assets（tools/check-desktop-assets.mjs：WebView2 壳 + 同源单文件 + native-bridge 接线）守，本身不产生数字",
-      "coveredBy": "verify:parity（tools/check-parity.mjs：三端拷贝与源逐字节一致，UI 侧不许出现公式实现）+ verify:desktop-assets（tools/check-desktop-assets.mjs：WebView2 壳 + 同源单文件 + native-bridge 接线）"
+      "l1Note": "架构断言：桌面端页面与网页端是同一份 dist 单文件，数值只由 engine 得出；由 verify:delivery（tools/check-parity.mjs 与 tools/check-desktop-assets.mjs：WebView2 壳 + 同源单文件 + native-bridge 接线）守，本身不产生数字",
+      "coveredBy": "verify:delivery（tools/check-parity.mjs：三端拷贝与源逐字节一致，UI 侧不许出现公式实现；tools/check-desktop-assets.mjs：WebView2 壳 + 同源单文件 + native-bridge 接线）"
     },
     {
       "id": "M02",
@@ -1050,7 +1050,7 @@
       "area": "技能倍率",
       "claim": "每个技能的倍率 = 该技能自己的 DamageEffect 的 AttackScaling 在 10 级的值（Base + 9 × PerLevel）× 100，且它等于游戏面板显示的百分比",
       "ours": "data.js 每个技能的 pct 字段",
-      "truth": "2026-12-31 新版 AbilityData._managedRefs → DamageEffect.AttackScaling（SO dump，Steam buildid27797180）；verify:ability-pct 逐技能对拍44项一致",
+      "truth": "2026-12-31 新版 AbilityData._managedRefs → DamageEffect.AttackScaling（SO dump，Steam buildid27797180）；verify:truth 的子检查 ability-pct 逐技能对拍一致",
       "grade": "逆向SO",
       "status": "aligned",
       "site": {
@@ -1060,7 +1060,7 @@
       "note": "44 条全部一致。闪电风暴 217.5、火陨石 535、半月斩 213、旋风斩 145、神圣雷霆 370、冲锋 252 这些非整数值精确吻合，证明 AttackScaling × 100 就是面板百分比，没有隐藏系数。多段技能（连击 380+122.5、神圣裁决 508+136、震地击 107.5+174、烈焰雷电 87.5+78）我们只记主段，段数由 hits/连击另算。",
       "l1": "computed",
       "verifiedBy": "tools/ability-pct.mjs",
-      "coveredBy": "verify:ability-pct（tools/ability-pct.mjs --check：44 个技能倍率与 SO 逐条比对）"
+      "coveredBy": "verify:truth（子检查 ability-pct：tools/ability-pct.mjs --check 逐技能对拍技能倍率真源）"
     },
     {
       "id": "D05",

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* 桌面端素材门禁（verify:desktop-assets）
+/* 桌面端素材门禁（verify:delivery 子检查）
  *
  * 起因（2026-12-13 真实事故）：仓库根 assets/poster-rooftop.jpg 只有 web 用上了，
  * 桌面端全仓 0 处 ImageBrush、csproj 也没打包这张图 —— 验收过 web 截图就以为「两端都有背景」，

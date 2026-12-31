@@ -4,7 +4,7 @@
     "role": "未决台账的唯一机器定义。契约：每条机制要么「有值 + 证据等级」（mechanics.json / claims.json / 各表 json），要么在这里；不允许第三种状态。",
     "consumedBy": [
       "项目手册/01-游戏机制/版本与边界.md「未决台账」（只给领域摘要，不复制条目）",
-      "tools/check-unresolved.mjs（门禁）"
+      "tools/check-ledger.mjs（门禁）"
     ],
     "schema": {
       "id": "稳定编号（U*/S*/G-*），全仓唯一",

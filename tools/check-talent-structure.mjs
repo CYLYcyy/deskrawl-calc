@@ -5,13 +5,12 @@
  * 守三件事：
  *  1) truth/talent-structure.json 里**每一条**结构型天赋，都在 tools/talent-map.mjs 的
  *     WIRED / MANUAL / UNMODELED 三张表里恰好出现一次（不许漏登记、不许两边都写）。
- *  2) WIRED 的 kind 与 SO 的效果类对得上；生成的 data.js 块与 truth 一致（调 builder --check）。
+ *  2) WIRED 的 kind 与 SO 的效果类对得上；投影新鲜度由 build-talent-structure --check 统一守。
  *  3) 每条 WIRED 在 data.js 的天赋树里真的有对应 flag；UNMODELED 的理由不是空话。
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execFileSync } from 'node:child_process';
 import { WIRED, MANUAL, UNMODELED } from './talent-map.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -65,13 +64,5 @@ if (errs.length) {
   process.exit(1);
 }
 
-try {
-  execFileSync(process.execPath, [path.join(ROOT, 'tools', 'build-talent-structure.mjs'), '--check'], { stdio: 'pipe' });
-} catch (e) {
-  console.error('ERROR: data.js 天赋结构块不是 truth 的最新投影');
-  console.error(String(e.stdout || '') + String(e.stderr || ''));
-  process.exit(1);
-}
-
 const wired = Object.keys(WIRED).length, manual = Object.keys(MANUAL).length, un = Object.keys(UNMODELED).length;
-console.log('OK: ' + truth.talents.length + ' 条结构型天赋全部有去向（已接 ' + wired + ' / 等价实现 ' + manual + ' / 未接 ' + un + '），data.js 结构块与 truth 一致');
+console.log('OK: ' + truth.talents.length + ' 条结构型天赋全部有去向（已接 ' + wired + ' / 等价实现 ' + manual + ' / 未接 ' + un + '）');

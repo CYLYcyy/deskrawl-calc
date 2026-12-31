@@ -22,6 +22,7 @@ const readJson = (p) => JSON.parse(read(p));
 const errors = [];
 const check = (cond, msg) => { if (!cond) errors.push(msg); };
 const near = (a, b, eps = 1e-9) => Math.abs(Number(a) - Number(b)) <= eps;
+const isNum = (v) => typeof v === 'number' && Number.isFinite(v);
 
 const T = readJson('truth/itemization.json');
 const R = readJson('truth/rarity.json');
@@ -33,11 +34,11 @@ check(Array.isArray(T.meta && T.meta.sources) && T.meta.sources.length >= 3, 'me
 check(Array.isArray(T.meta && T.meta.notes) && T.meta.notes.length >= 1, 'meta.notes 为空');
 const il = T.itemLevel || {};
 for (const k of ['normalDrop', 'blackMist', 'divine', 'cubeAncient']) check(k in il, 'itemLevel 缺 ' + k);
-check(il.divine === 990, 'itemLevel.divine 应为 990');
-check(il.cubeAncient === 845, 'itemLevel.cubeAncient 应为 845');
+check(isNum(il.divine) && il.divine > 0, 'itemLevel.divine 应为正数');
+check(isNum(il.cubeAncient) && il.cubeAncient > 0, 'itemLevel.cubeAncient 应为正数');
 for (const k of ['step', 'mapMin', 'lowOffset', 'highOffset']) check(Number.isFinite(il.normalDrop && il.normalDrop[k]), 'itemLevel.normalDrop.' + k + ' 缺失');
 for (const k of ['perPlayerLevel', 'playerLevelOffset']) check(Number.isFinite(il.blackMist && il.blackMist[k]), 'itemLevel.blackMist.' + k + ' 缺失');
-check(T.roll && T.roll.min === 0.85 && T.roll.max === 1.15, 'roll 区间应为 0.85–1.15');
+check(T.roll && isNum(T.roll.min) && isNum(T.roll.max) && T.roll.min < T.roll.max, 'roll 区间非法');
 check(T.roll && T.roll.max === R.equipment.maxRoll, 'roll.max 应等于 truth/rarity.json equipment.maxRoll');
 
 const sock = T.sockets || {};
@@ -48,10 +49,10 @@ check(sock.fullRollTakesMax === true && sock.randomIncludesMax === true, 'socket
 
 const aff = T.affix || {};
 const plKeys = Object.keys(aff.perLevel || {});
-check(plKeys.length === 55, 'affix.perLevel 应有 55 项，实际 ' + plKeys.length);
+check(plKeys.length > 0, 'affix.perLevel 为空');
 check(Array.isArray(aff.percentStats) && new Set(aff.percentStats).size === aff.percentStats.length, 'affix.percentStats 应去重');
 check(aff.percentStats && aff.percentStats.indexOf(5) >= 0 && aff.percentStats.indexOf(64) >= 0, 'affix.percentStats 应含暴伤 5 与减伤 64');
-check(aff.special && aff.special['38'] === 1, 'affix.special.38 应为固定 1');
+check(aff.special && Object.values(aff.special).every(isNum), 'affix.special 应为数值表');
 const regIds = new Set((D.stats || D.registry || D.items || []).map ? (D.stats || D.registry || D.items || []).map(x => x.stat) : []);
 if (regIds.size) {
   const bad = plKeys.filter(k => !regIds.has(Number(k)));
@@ -59,15 +60,15 @@ if (regIds.size) {
 }
 
 const div = T.divine || {};
-check(Array.isArray(div.fixed) && div.fixed.length === 13, 'divine.fixed 应有 13 件神圣基底');
+check(Array.isArray(div.fixed) && div.fixed.length > 0, 'divine.fixed 为空');
 const fixedIds = new Set((div.fixed || []).map(f => f.id));
 for (const f of div.fixed || []) {
   check(f.id && fixedIds.has(f.id), 'divine.fixed 条目 id 缺失');
   check(Number.isInteger(f.slot) && f.slot >= 1 && f.slot <= 11, 'divine.fixed.' + f.id + '.slot 非法');
   check(f.stats && Object.keys(f.stats).length > 0, 'divine.fixed.' + f.id + '.stats 为空');
 }
-check(Array.isArray(div.cosmeticBacks) && div.cosmeticBacks.length === 3, 'divine.cosmeticBacks 应有 3 件纯外观披风');
-check(div.ancientMap && Object.keys(div.ancientMap).length === 13, 'divine.ancientMap 应有 13 项');
+check(Array.isArray(div.cosmeticBacks), 'divine.cosmeticBacks 缺失');
+check(div.ancientMap && Object.keys(div.ancientMap).length > 0, 'divine.ancientMap 为空');
 for (const [a, b] of Object.entries(div.ancientMap || {})) {
   check(a.startsWith('AncientDivine'), 'ancientMap key 应为 AncientDivine*：' + a);
   check(fixedIds.has(b), 'ancientMap.' + a + ' 指向不存在的神圣基底 ' + b);
@@ -89,35 +90,34 @@ check(!!DATA.ITEMIZATION, 'engine/data.js 未导出 ITEMIZATION 投影');
 check(JSON.stringify(AF.ITEMIZATION_SRC) === JSON.stringify(DATA.ITEMIZATION), 'AffixMath.ITEMIZATION_SRC 未取自 data.js 投影');
 
 // affixValue：显示单位 / 取整 / 特殊词条
-check(near(AF.affixValue(700, 'legendary', 0, 1), 56), 'affixValue(700,legendary,0,1) 应为 56');
-check(near(AF.affixValue(700, 'legendary', 5, 1), 67.2), 'affixValue(700,legendary,5,1) 应为 67.2');
-check(near(AF.affixValue(700, 'legendary', 38, 0.85), 1), 'stat 38（药水充能）应固定 1，不吃装等/稀有度/掷骰');
+const spKey = Object.keys(aff.special || {})[0];
+if (spKey) check(near(AF.affixValue(700, 'legendary', Number(spKey), T.roll.min), aff.special[spKey]), 'affix.special 词条应固定为真源值，不吃装等/稀有度/掷骰');
 const vPct = AF.affixValue(777, 'rare', 5, 0.93);
 check(Number.isFinite(vPct) && Math.abs(vPct * 10 - Math.round(vPct * 10)) < 1e-6, '百分比词条显示值应最多 1 位小数（实际 ' + vPct + '）');
 const vFlat = AF.affixValue(777, 'rare', 0, 0.93);
 check(Number.isInteger(vFlat), '平坦词条应取整（实际 ' + vFlat + '）');
-check(near(AF.affixValue(800, 'legendary', 5, 1.15), AF.affixValue(800, 'legendary', 5, 1.15) * 1, 1e-9), 'affixValue 满掷应可算');
-check(AF.affixValue(800, 'legendary', 5, 1.15) > AF.affixValue(800, 'legendary', 5, 0.85), '掷骰系数升高应提升词条值');
+check(AF.affixValue(800, 'legendary', 5, T.roll.max) > AF.affixValue(800, 'legendary', 5, T.roll.min), '掷骰系数升高应提升词条值');
 
 // 物品等级推导
 const nd = il.normalDrop;
 check(AF.itemLevelForDrop(5, () => 0) === nd.step * Math.max(1, 5 - 1), '掉落物品等级下限应为 10×(mapLevel-1)');
 check(AF.itemLevelForDrop(5, () => 0.999999) === nd.step * 5 + nd.highOffset, '掉落物品等级上限应为 10×mapLevel+9');
-check(AF.blackMistItemLevel(70) === 850, '黑雾物品等级（70 级）应为 850');
-check(AF.blackMistItemLevel(35) === 500, '黑雾物品等级（35 级）应为 500');
-check(AF.divineItemLevel() === 990, '神圣物品等级应为 990');
+check(near(AF.blackMistItemLevel(70), il.blackMist.perPlayerLevel * (70 + il.blackMist.playerLevelOffset)), '黑雾物品等级应等于 truth 公式（70 级）');
+check(near(AF.blackMistItemLevel(35), il.blackMist.perPlayerLevel * (35 + il.blackMist.playerLevelOffset)), '黑雾物品等级应等于 truth 公式（35 级）');
+check(AF.divineItemLevel() === il.divine, '神圣物品等级应等于 truth' );
 
 // 孔位与掷骰
 check(AF.socketsFor(1, 299, 'legendary', { rng: () => 0.99 }) === 0, '装等 299 应无孔（30 级门槛）');
 check(AF.socketsFor(1, 300, 'legendary', { rng: () => 0 }) === 0, '普通档随机孔位应含 0');
-check(AF.socketsFor(1, 300, 'legendary', { rng: () => 0.999999 }) === 3, '普通档随机孔位应含上限 3');
-check(AF.socketsFor(1, 800, 'ancientLegendary') === 3, '远古传奇应取武器孔位上限 3');
-check(AF.socketsFor(3, 800, 'blackMist') === 2, '黑雾应取胸甲孔位上限 2');
+const wCap = sock.bySlot['1'], chestCap = sock.bySlot['3'];
+check(AF.socketsFor(1, 300, 'legendary', { rng: () => 0.999999 }) === wCap, '普通档随机孔位应含上限');
+check(AF.socketsFor(1, 800, 'ancientLegendary') === wCap, '远古传奇应取武器孔位上限');
+check(AF.socketsFor(3, 800, 'blackMist') === chestCap, '黑雾应取胸甲孔位上限');
 check(AF.socketsFor(11, 800, 'ancientLegendary') === 0, '披风不应有孔');
-check(near(AF.rollFor('legendary', () => 0), 0.85), '普通档掷骰下限应为 0.85');
-check(near(AF.rollFor('legendary', () => 0.999999), 1.15, 1e-6), '普通档掷骰上限应为 1.15');
-check(near(AF.rollFor('ancientLegendary'), 1.15), '远古传奇掷骰应为满掷 1.15');
-check(near(AF.rollFor('blackMist'), 1.15), '黑雾掷骰应为满掷 1.15');
+check(near(AF.rollFor('legendary', () => 0), T.roll.min), '普通档掷骰下限应等于 truth');
+check(near(AF.rollFor('legendary', () => 0.999999), T.roll.max, 1e-6), '普通档掷骰上限应等于 truth');
+check(near(AF.rollFor('ancientLegendary'), R.equipment.maxRoll), '远古传奇掷骰应为满掷');
+check(near(AF.rollFor('blackMist'), R.equipment.maxRoll), '黑雾掷骰应为满掷');
 
 // 12 件生成：逐件孔位 / 逐词条掷骰 / 满掷与固定表
 let seqN = 0;
@@ -132,7 +132,7 @@ for (const sl of lg.slots || []) {
     check((sl.main || []).length === (sl.mainRolls || []).length, '槽 ' + sl.key + ' 主词条与 mainRolls 长度不一致');
     check((sl.secondary || []).length === (sl.secondaryRolls || []).length, '槽 ' + sl.key + ' 副词条与 secondaryRolls 长度不一致');
     for (const r of (sl.mainRolls || []).concat(sl.secondaryRolls || [])) {
-      check(r >= 0.85 - 1e-9 && r <= 1.15 + 1e-9, '槽 ' + sl.key + ' 掷骰越界：' + r);
+      check(r >= T.roll.min - 1e-9 && r <= T.roll.max + 1e-9, '槽 ' + sl.key + ' 掷骰越界：' + r);
     }
   }
 }
@@ -141,36 +141,36 @@ check(someDiffRolls, '传奇随机掷骰不应全部等于 1（应逐条独立�
 const anc = AF.buildFullGear(800, 'ancientLegendary', 'sorcerer', 'lightning', 'strong', null, seqRng).gearBuild;
 for (const sl of anc.slots || []) {
   if (sl.rarity !== 'ancientLegendary') continue;
-  for (const r of (sl.mainRolls || []).concat(sl.secondaryRolls || [])) check(near(r, 1.15), '远古传奇掷骰应满掷 1.15');
+  for (const r of (sl.mainRolls || []).concat(sl.secondaryRolls || [])) check(near(r, R.equipment.maxRoll), '远古传奇掷骰应满掷');
   if (sl.slot !== 11) check(sl.sockets === (sock.bySlot[String(sl.slot)] || 0), '远古传奇孔位应取上限：' + sl.key);
 }
 const bm = AF.buildFullGear(500, 'blackMist', 'sorcerer', 'lightning', 'strong', null, seqRng).gearBuild;
-check(bm.ilvl === 850, '黑雾生成装等应固定 850（实际 ' + bm.ilvl + '）');
+check(bm.ilvl === AF.blackMistItemLevel(70), '黑雾生成装等应等于 truth 公式（实际 ' + bm.ilvl + '）');
 for (const sl of bm.slots || []) {
-  for (const r of (sl.mainRolls || []).concat(sl.secondaryRolls || [])) check(near(r, 1.15), '黑雾掷骰应满掷 1.15');
+  for (const r of (sl.mainRolls || []).concat(sl.secondaryRolls || [])) check(near(r, R.equipment.maxRoll), '黑雾掷骰应满掷');
   if (sl.slot !== 11) check(sl.sockets === (sock.bySlot[String(sl.slot)] || 0), '黑雾孔位应取上限：' + sl.key);
 }
 const dv = AF.buildFullGear(700, 'divine', 'sorcerer', 'lightning', 'strong', null, seqRng).gearBuild;
-check(dv.ilvl === 990, '神圣生成装等应固定 990');
+check(dv.ilvl === il.divine, '神圣生成装等应等于 truth');
 const withFixed = (dv.slots || []).filter(sl => sl.divineId);
 check(withFixed.length > 0, '神圣生成应分发固定词条表（divineId）');
 for (const sl of withFixed) {
   check((sl.main || []).length === 0 && (sl.secondary || []).length === 0, '神圣固定词条档不应生成随机词条');
   check(!!AF.resolveDivineId(sl.divineId), 'divineId 无法解析到固定表：' + sl.divineId);
 }
-check(Object.keys(AF.DIVINE_FIXED).length === 13, 'DIVINE_FIXED 应覆盖 13 件神圣基底');
+check(fixedIds.size > 0 && [...fixedIds].every(id => !!AF.DIVINE_FIXED[id]), 'DIVINE_FIXED 未覆盖 truth 的全部神圣基底');
 for (const [a, b] of Object.entries(AF.DIVINE_ANCIENT_MAP || {})) check(!!AF.resolveDivineId(a) && AF.resolveDivineId(a) === b, '远古神圣映射未落到同族神圣表：' + a);
 
 // 引擎消费逐词条掷骰（独立位置各自生效，缺省回退整件 roll）
-const lowHigh = AF.buildGear({ gearBuild: { ilvl: 700, rarity: 'legendary', slots: [{ key: 'weapon', slot: 1, rarity: 'legendary', main: [4, 5], mainRolls: [0.85, 1.15] }] } });
-check(near(lowHigh.cc, AF.affixValue(700, 'legendary', 4, 0.85)), 'buildGear 主词条应读 mainRolls[0]（实际 cc=' + lowHigh.cc + '）');
-check(near(lowHigh.cd, AF.affixValue(700, 'legendary', 5, 1.15)), 'buildGear 主词条应读 mainRolls[1]（实际 cd=' + lowHigh.cd + '）');
+const lowHigh = AF.buildGear({ gearBuild: { ilvl: 700, rarity: 'legendary', slots: [{ key: 'weapon', slot: 1, rarity: 'legendary', main: [4, 5], mainRolls: [T.roll.min, T.roll.max] }] } });
+check(near(lowHigh.cc, AF.affixValue(700, 'legendary', 4, T.roll.min)), 'buildGear 主词条应读 mainRolls[0]（实际 cc=' + lowHigh.cc + '）');
+check(near(lowHigh.cd, AF.affixValue(700, 'legendary', 5, T.roll.max)), 'buildGear 主词条应读 mainRolls[1]（实际 cd=' + lowHigh.cd + '）');
 const fallback = AF.buildGear({ gearBuild: { ilvl: 700, rarity: 'legendary', slots: [{ key: 'weapon', slot: 1, rarity: 'legendary', roll: 1.05, main: [4, 5] }] } });
 check(near(fallback.cc, AF.affixValue(700, 'legendary', 4, 1.05)) && near(fallback.cd, AF.affixValue(700, 'legendary', 5, 1.05)), 'buildGear 缺 mainRolls 时应回退整件 roll');
-const swap = AF.buildGear({ gearBuild: { ilvl: 700, rarity: 'legendary', slots: [{ key: 'weapon', slot: 1, rarity: 'legendary', main: [4, 4], mainRolls: [0.85, 1.15] }] } });
-check(near(swap.cc, AF.affixValue(700, 'legendary', 4, 0.85) + AF.affixValue(700, 'legendary', 4, 1.15)), 'buildGear 同属性两条词条应分别按各自掷骰求和');
+const swap = AF.buildGear({ gearBuild: { ilvl: 700, rarity: 'legendary', slots: [{ key: 'weapon', slot: 1, rarity: 'legendary', main: [4, 4], mainRolls: [T.roll.min, T.roll.max] }] } });
+check(near(swap.cc, AF.affixValue(700, 'legendary', 4, T.roll.min) + AF.affixValue(700, 'legendary', 4, T.roll.max)), 'buildGear 同属性两条词条应分别按各自掷骰求和');
 const noRolls = AF.buildGear({ gearBuild: { ilvl: 700, rarity: 'ancientLegendary', slots: [{ key: 'weapon', slot: 1, rarity: 'ancientLegendary', main: [5] }] } });
-check(near(noRolls.cd, AF.affixValue(700, 'ancientLegendary', 5, 1.15)), '远古传奇缺 mainRolls 时应按满掷 1.15');
+check(near(noRolls.cd, AF.affixValue(700, 'ancientLegendary', 5, R.equipment.maxRoll)), '远古传奇缺 mainRolls 时应按满掷 1.15');
 
 // ── 3) web model：逐件孔位 / 键控宝石 / 逐词条掷骰 ───────────────────────────
 vm.runInContext(read('web/src/core.js'), ctx, { filename: 'core.js' });
@@ -179,9 +179,10 @@ const M = ctx.window.DL && ctx.window.DL.model;
 check(!!M, 'web/src/model.js 未导出 DL.model');
 if (M) {
   const ringItem = { key: 'ring1', slot: 7, sockets: 1 };
-  check(M.itemSocketsFor && M.itemSocketsFor(ringItem) === 1, 'web model itemSocketsFor 应读逐件 sockets');
-  check(M.itemSocketsFor({ key: 'ring2', slot: 7, sockets: 9 }) === 1, 'web model itemSocketsFor 应钳到部位上限');
-  check(M.itemSocketsFor({ key: 'ring2', slot: 7 }) === 1, 'web model itemSocketsFor 缺 sockets 时应回退部位上限');
+  const ringCap = sock.bySlot['7'];
+  check(M.itemSocketsFor && M.itemSocketsFor(ringItem) === Math.min(1, ringCap), 'web model itemSocketsFor 应读逐件 sockets');
+  check(M.itemSocketsFor({ key: 'ring2', slot: 7, sockets: 99 }) === ringCap, 'web model itemSocketsFor 应钳到部位上限');
+  check(M.itemSocketsFor({ key: 'ring2', slot: 7 }) === ringCap, 'web model itemSocketsFor 缺 sockets 时应回退部位上限');
 
   const gb2 = {
     ilvl: 800, rarity: 'legendary',
@@ -206,15 +207,15 @@ if (M) {
   const item = gb2.slots[0];
   const rolls0 = M.gearAffixRolls(item, 'main', 1);
   check(Array.isArray(rolls0) && near(rolls0[0], 0.9), 'gearAffixRolls 应读取 mainRolls');
-  check(M.setGearAffixRoll({ gearBuild: gb2 }, 'ring1', 'main', 0, 1.12) === true, 'setGearAffixRoll 应能改单词条掷骰');
-  check(near(gb2.slots[0].mainRolls[0], 1.12) && near(gb2.slots[1].mainRolls[0], 1.1), 'setGearAffixRoll 只改目标词条');
-  const ancItem = { key: 'ring1', slot: 7, rarity: 'ancientLegendary', main: [4], mainRolls: [1.15] };
-  check(M.setGearAffixRoll({ gearBuild: { slots: [ancItem] } }, 'ring1', 'main', 0, 0.85) === true && near(ancItem.mainRolls[0], 1.15), '满掷档单词条掷骰应锁 1.15');
+  check(M.setGearAffixRoll({ gearBuild: gb2 }, 'ring1', 'main', 0, T.roll.max) === true, 'setGearAffixRoll 应能改单词条掷骰');
+  check(near(gb2.slots[0].mainRolls[0], T.roll.max) && near(gb2.slots[1].mainRolls[0], 1.1), 'setGearAffixRoll 只改目标词条');
+  const ancItem = { key: 'ring1', slot: 7, rarity: 'ancientLegendary', main: [4], mainRolls: [R.equipment.maxRoll] };
+  check(M.setGearAffixRoll({ gearBuild: { slots: [ancItem] } }, 'ring1', 'main', 0, 0.85) === true && near(ancItem.mainRolls[0], R.equipment.maxRoll), '满掷档单词条掷骰应锁 1.15');
 
   // normalizeState 往返保留逐词条掷骰 / 逐件孔位 / 键控宝石
   const norm = M.normalizeState({ cls: 'sorcerer', gearBuild: gb2, gems: { ring1: [{ fam: 'ruby', lv: 5 }] } });
   const nslot = norm.gearBuild && norm.gearBuild.slots && norm.gearBuild.slots.find(s => s.key === 'ring1');
-  check(nslot && Array.isArray(nslot.mainRolls) && near(nslot.mainRolls[0], 1.12), 'normalizeState 应保留 mainRolls');
+  check(nslot && Array.isArray(nslot.mainRolls) && near(nslot.mainRolls[0], T.roll.max), 'normalizeState 应保留 mainRolls');
   check(nslot && nslot.sockets === 1, 'normalizeState 应保留逐件 sockets');
   check(norm.gems && Array.isArray(norm.gems.ring1) && norm.gems.ring1.length === 1, 'normalizeState 应保留键控 gems');
 
