@@ -395,7 +395,7 @@ node tools/gen-data.mjs --self-check --archive 20261230T005441804Z_Sorcerer-70 -
 
 ## 10. 扩表生成器：其余核心表（2026-12-31）
 
-> 状态：已落地。`tools/gen-data.mjs` 在能力切片之外读取 9 张源表，产出 9 个表产物与 `_unresolved_tables.json`；连同 §9 的 `abilities.json`、`_unresolved.json`，`kernel/data/generated/` 下共 12 个产物，`--check` 覆盖全部 12 个。`_generator.version` 仍为 1；各表 schema 见 §10.1。生成物不得手改，本章统计与指纹绑定本节所列源文件。
+> 状态：已落地（task-20 口径）。`tools/gen-data.mjs` 在能力切片之外读取 9 张源表，产出 9 个表产物与 `_unresolved_tables.json`；连同 §9 的 `abilities.json`、`_unresolved.json`，当时 `kernel/data/generated/` 下共 12 个产物。§11（task-26）追加 `Enemy`/`SlaveData` 两表与枚举/引用/伤害索引，当前共 17 个产物；本章的 12 产物统计为 task-20 历史口径，最新统计以 §11 为准。`_generator.version` 仍为 1；各表 schema 见 §10.1。生成物不得手改，本章统计与指纹绑定本节所列源文件。
 
 ### 10.1 输入表、产物与源指纹
 
@@ -475,18 +475,115 @@ node tools/gen-data.mjs --self-check --archive 20261230T005441804Z_Sorcerer-70 -
 ### 10.6 用法与复现
 
 ```powershell
-node tools/gen-data.mjs                 # 读 so_dump，写全部 12 个产物
-node tools/gen-data.mjs --check         # 重算并逐字节比较 12 个产物（不写盘）
+node tools/gen-data.mjs                 # 读 so_dump，写全部产物（当前 17 个）
+node tools/gen-data.mjs --check         # 重算并逐字节比较全部产物（当前 17 个；不写盘）
 node tools/gen-data.mjs --self-check    # 生成/检查之外，只读归档与 side table 做能力切片自校验
 node tools/gen-data.mjs --out .audit/data-scout/trial-generated   # 全部产物写到 .audit
 ```
 
 `--so-dump <dir>` 可覆盖输入目录（默认只读 `C:/Code/Deskrawl-Reverse/data/so_dump`）；`--check` 对 `--out` 指定的目录同样生效。内核运行时只读 `kernel/data/generated/`，生成器不写参考仓；复现只需 `node tools/gen-data.mjs`。
 
-### 10.7 未决
+### 10.7 未决（task-20 口径；task-26 更新见 §11）
 
-1. **`Enemy`/`SlaveData` 等表未纳入**：当前生成器只解析 `ObscuredFloat`；要纳入敌人基础值/敌人技能需先按 Probe `Core/ObscuredValue.cs` 实现 `ObscuredInt`/`ObscuredLong` 解码，并确认这些表字段是否在伤害链上被读取。`AffixRollTable` 为对象非数组、`GameConfig` 等配置表不在本轮。
-2. **资产引用未做跨表解析**：9 表 2308 条资产引用全部保留并登记，未判断 `fileID/pathID` 是否命中 so_dump 中的目标记录；`RuneData.Effects` 当前 dump 全为空，不能据此断言没有效果。后续若内核要按引用 join，需要单独的跨表解析层，不能把“保留引用”当成“已解析”。
-3. **未解析报告分片**：能力切片 `_unresolved.json`（325）与扩表 `_unresolved_tables.json`（2308）各自独立；全量合计 2633 条，但当前没有合并报告，内核消费前需决定按表读取还是统一索引。
-4. **非 `AbilityData` 的 `DamageEffect` 尚未对拍**：`StatusEffectData` 2 条、`TalentEffects` 7 条、`EquipmentEffects` 18 条已生成并保留字段，但未接入 `wl` / `bqa` 数值自校验；其等级基准（天赋点数、套装/装备等级、状态层数等）也未验证。
-5. **枚举名与字段语义**：枚举仍为真源整数（`modifiers[].stat/type`、`damage_type` 等），尚无 `enums.json` 或统一名称源；`RuneData.attributes[].value` 等 `LeveledFloat` 的等级基准（符文等级/角色等级/其他）未验证，生成器只保留 `{base, perLevel}`。
+1. **`Enemy`/`SlaveData` 未纳入（已于 §11.5 纳入）**：task-20 时生成器只解析 `ObscuredFloat`；§11 已按 Probe `Core/ObscuredValue.cs` 实现 `ObscuredInt`/`ObscuredLong` 解码并验证，纳入 `enemies.json`（80 条）与 `slaves.json`（70 条）。`AffixRollTable` 为对象非数组、`GameConfig` 等配置表仍不在本轮。
+2. **资产引用未做跨表解析（部分更新见 §11.2/§11.3）**：资产引用仍全部保留并登记；§11 新增 `references.json`，只解析 dump.cs 声明为数据表/effect 基类类型的字段引用（1559 条、1557 条命中），不按 pathID 猜资产目标。`RuneData.Effects` 当前 dump 全为空，不能据此断言没有效果。
+3. **未解析报告分片**：能力切片 `_unresolved.json`（325 条资产引用，未变）与扩表 `_unresolved_tables.json`（§11 后 3119 条资产引用）仍各自独立；`references.json` 的未解析是“声明为表类型但目标表无此 `_pathid`”（2 条），与前两者口径不同，不能直接相加。
+4. **非 `AbilityData` 的 `DamageEffect` 尚未对拍**：§11.4 已给出 137 条跨表索引、owner 链与 wl 可接性；`EquipmentEffects` 的 5760 两条已由当前归档验证（有效等级 22），其余 134 条等级基准未验；`replay-wl` 也尚未接入非 `AbilityData` 表。
+5. **枚举名与字段语义（已补 enums.json，见 §11.1）**：枚举仍为真源整数（`modifiers[].stat/type`、`damage_type` 等）；`enums.json` 提供有真源出处的名称映射与未决，不猜缺失枚举。`RuneData.attributes[].value` 等 `LeveledFloat` 的等级基准（符文等级/角色等级/其他）未验证，生成器只保留 `{base, perLevel}`。
+
+## 11. 数据层二期：枚举、引用解析与 DamageEffect 交叉自检（2026-12-31，task-26）
+
+> 状态：已落地。`tools/gen-data.mjs` 在原有 12 个产物之外新增 5 个产物：`enums.json`、`references.json`、`damage_effects.json`、`enemies.json`、`slaves.json`；连同原有产物，`kernel/data/generated/` 下当前共 **17** 个产物，`--check` 覆盖全部 17 个。`_generator.version` 仍为 1。生成物不得手改；以下统计与指纹绑定本节所列源文件（2026-12-31 重导的 so_dump）。
+
+### 11.1 `enums.json`：伤害相关枚举
+
+- 产物：`enums.json`，schema `deskrawl-kernel/enums@1`；顶层 `{_schema, _generator, _sources, _scope, _unresolved, counts, enums}`。
+- 源与指纹：`data/schema/dump.cs`（`d6bf4b559f62c818ff69baed475cc7ee564708df51cabfe7256da79995f6c9ff`，29,798,525 B，783,390 行）；`docs/02-属性系统与枚举.md`（`7d023e566fa0e40450480de8d046cffa1a21079dc3d131c80755169c6aa62eaf`，10,129 B）。`docs/03-核心数据结构.md`（`5ee3e49f…`）与 `docs/05-配置字段说明.md`（`52f59d3d…`）实际无枚举定义，仅在 `_sources` 登记哈希并标 `searched_no_enum_definitions`。
+- 选取口径（`_scope.selection`）：① docs/02 §4 列出的 33 个枚举；② docs/02 §3.1 的 `StatType`（总表 34 行；schema 中 `StatModifier` / `LeveledStatModifier` 直接引用，正文称 70 项但表格与 schema 均为 67 项）；③ `dump.cs` 中 effect 管线/触发/目标/资源/VFX 直接使用的 14 个枚举（无 docs 对照，来源仅为 dump.cs；如 `DashEffect.DashDirection`、`KnockbackEffect.DisplaceMode`、`SpawnGroundZoneEffect.SpawnLocation`、`TalentEffect_*` 等）。合计 **48 个枚举、300 个值**。`docs_check` 对 34 个 docs 来源枚举逐一比对，`docs_mismatch_enums = 0`。
+- 值映射外形：`values: [{name, value, schema_line}]`；枚举带 `name/is_flags/source{schema:{file,line,end_line,type_def_index}, docs:{file,line,docs_partial}}` 与 `docs_check{docs_members, only_in_schema, only_in_docs, value_mismatches}`。值保持真源整数，不改变产物中的整数字段。
+- 未决 `_unresolved`（9 条）：
+  - `DamageSourceType`、`EffectClass`：`dump.cs` 与 docs/02 均不存在，不猜测成员；
+  - `StatType` 正文写 70 项 vs §3.1 表格 67 项 vs schema 67 项；以 schema 为准，正文数字不进入值映射；
+  - docs/02 缺列 6 个枚举共 13 个成员：`PlayerCondition.AtMostOneNearbyEnemy=6`、`StatusTriggerMode.ExpiredOrReapplied=2`、`EquipSlotType.Minion=12`、`EquipSlotId` 6 个（docs 表本身用 `…` 标 partial）、`CombatMapType.WorldBoss=4,Heroic=5`、`LifeSkillFeature.TalentLoadout2=7,TalentLoadout3=8`；值均取 schema。
+- 未选入的 game-range 枚举 9 个（`_scope.excluded_schema_enums`）：`CloudClient.CloudEnv, CubeItemKind, FontRole, PickupSource, GatherMode, GatherableType, AudioClipEnum, GameArea, GameState`；`schema_enums_total=1224`，`schema_game_range_enums=57`（dump.cs TypeDefIndex 5536..6100），未选入者视为非伤害相关。
+
+### 11.2 `references.json`：表间引用解析
+
+- 产物：`references.json`，schema `deskrawl-kernel/references@1`；顶层 `{_schema, _generator, _sources, _scope, counts, references, unresolved, rune_set_chains, extraction, notes}`。
+- 口径：用 `dump.cs` 中每个类的**公有字段声明类型（含基类链）**建立「字段 → 目标表」映射（`_scope.target_types` / `target_tables`）；只解析声明为数据表/effect 基类类型的字段，**不按 pathID 猜测目标表**。`ItemData` 字段可命中 `items` / `runes` / `gems` 三表（按三表联合唯一命中）。内联 effect 对象继续按 `__type__` 展开并递归解析其内部引用；同名字段若为资产（`icon`、`*_sfx`、`prefab` 等）或标量，不进入本索引。`StatusEffectBehavior` / `TalentEffectBehavior` / `EquipmentEffectBehavior` 的目标映射见 `_scope.effect_subclass_targets`。
+- 范围与规模：扫描 12 张表（`abilities`、`status_effects`、`talents`、`talent_effects`、`equipment_effects`、`runes`、`rune_sets`、`items`、`gems`、`heroes`、`enemies`、`slaves`），1,665 条记录、58,180 个字段；`unknown_fields = []`。产出 **1,559 条引用，1,557 条 resolved，2 条 unresolved**。
+- 引用按源表：`abilities 78`、`status_effects 1`、`talents 159`、`talent_effects 128`、`equipment_effects 140`、`runes 272`、`rune_sets 53`、`items 279`、`gems 0`、`heroes 60`、`enemies 371`、`slaves 18`。按目标类型：`AbilityData 516`、`StatusEffectData 244`、`EquipmentEffectBehavior 168`、`TalentEffectBehavior 159`、`ItemData 281`、`RuneSetData 120`、`SlaveData 69`。
+- 未解析 2 条（`unresolved`，`reason: not_found_in_target_tables`，目标表均无该 `_pathid`）：
+  - `rune_sets` / `5773 WarriorSetRune3`，`$.bonuses[2].effects[0]`，声明类型 `EquipmentEffectBehavior`，`pathID 5775`；
+  - `items` / `5343 LegendaryChestArmor1`，`$.equipment_effects[0]`，声明类型 `EquipmentEffectBehavior`，`pathID 5233`。
+  这两条在 `EquipmentEffects.json` 中不存在（`EquipmentEffects` 共 164 条），不排除源数据悬空或导出缺失；未关闭前不应假设效果存在。
+- `rune_set_chains`：`RuneSetData.Bonuses[].Effects[] → EquipmentEffects` 的套装→效果边，共 53 条（52 resolved / 1 unresolved），并沿 `EquipmentEffects.ability` 与 `override_effects`（递归 `on_hit_effects` / `on_expire_effects` 等树）展开 `ability_pathid/ability_name` 与 `damage_effect_ids`。**with_damage=8** 条链：
+
+  | 套装（pathid） | 件数 | 效果（pathid/名称） | ability（pathid/名称） | DamageEffect 数 |
+  |---|---|---|---|---:|
+  | HunterSetRune2 (5716) | 6 | 5718 HunterSetRune2_Effect3 | 67462 HunterHeavyAttack3 | 1 |
+  | MonkSetRune2 (5735) | 6 | 5737 MonkSetRune2_Effect3 | 67478 MonkSpecial1 | 2 |
+  | MonkSetRune3 (5738) | 6 | 5741 MonkSetRune3_Effect5 | 67475 MonkHeavyAttack2 | 1 |
+  | SorcererSetRune2 (5754) | 6 | 5757 SorcererSetRune2_Pierce | 67485 SorcererBasicAttack2 | 1 |
+  | SorcererSetRune3 (5758) | 6 | 5760 SorcererSetRune3_Effect3 | 67496 SorcererStrongAttack3 | 2 |
+  | SorcererSetRune4 (5761) | 6 | 5762 SorcererSetRune4_Effect3 | 67495 SorcererStrongAttack2 | 1 |
+  | SorcererSetRune5 (5763) | 6 | 5766 SorcererSetRune5_Effect3 | 67497 SorcererStrongAttack4 | 1 |
+  | WarriorSetRune4 (5777) | 6 | 5779 WarriorSetRune4_Effect3 | 67504 WarriorHeavyAttack2 | 1 |
+
+- 记录字段（每条 reference）：`source_table, source_pathid, source_name, source_class, field_path, field, declared_type, target_tables, pathid, file_id, resolved, target_table, target_name`（resolved 时）；未命中进 `unresolved` 并保留同名字段与 `reason`。`rune_set_chains` 记录带 `rune_set_pathid/name, required_count, bonus_index, effect_index, effect_pathid, effect_file_id, resolved, effect_name, effect_class, ability_pathid, ability_name, damage_effect_ids`。
+
+### 11.3 套装→EquipmentEffects→DamageEffect 链验证（当前归档）
+
+- 验证归档：`C:\Program Files\Steam\steamapps\common\Deskrawl\BepInEx\config\DeskrawlProbe\20261231T032021032Z_Sorcerer-70`；`manifest.build.live.runes` 含 `SorcererSetRune3_1..6` 各 level 6（6 件），`manifest.build.level = 70`。`GameAssembly.dll` 当前 SHA-256 `ac597e3569650fb4c7f5a00dcdd78c92feefe3c66bacec8981326fc60c24cd2b`，与归档 `manifest.game.assembly_sha256`（`AC597E35…`，大小写归一后）一致，`build_gate.status = current`。
+- SO 链：`RuneSetData 5758 SorcererSetRune3` 的 6 件套 `bonuses[2].effects[0] → EquipmentEffects 5760 SorcererSetRune3_Effect3`（`_class EquipmentEffect_AbilityEffectOverride`，`ability.pathID=67496`，`casts_required=1`，`override_effects[0]` 为 `StaggeredStrikesEffect` `0100be5306862f73`，其 `on_hit_effects` 展开两条 `DamageEffect`：`0200be5306862f73` = base 1.5 / perLevel 0.075 / damage_type 3 / crit / direct；`0400be5306862f73` = base 0.5 / perLevel 0 / damage_type 3 / crit / non-direct）。`references.json` 中 5758 的 6 件套链解析出 5760 → 67496 与上述 2 条 `damage_effect_ids`；4 件套 5759 `SorcererSetRune3_Effect2`（`EquipmentEffect_AbilityStrikeSplash`）→ 同样 67496，但 `damage_effect_ids` 为空。
+- 自校验（`--self-check --json`，`selfcheck` 结果落盘 `.audit/data-scout/selfcheck-task26-official.json`）：`wl 组 31`（`wl_hits 41`，非 DOT 事件 41，配对 31 组/41 轮，`raw_damage_type` 41/41 一致，无 unpaired）；`effect_checks.summary`：`groups_total=31`，`groups_by_owner={"override":31}`，`owner_value_match_groups=31`，`mismatch=0`；`abilitydata_candidate_matches_at_manifest_level=0`，`...at_effective_level=24`（仅同签名阴影，24 组 recorded 3.075 时 AbilityData 自身在有效等级 22 也恰好匹配，但 0.5 只来自 5760 的 nested DamageEffect，且 owner 判为 override）。`owner` 记录在自校验派生的 `effect_checks.patterns[].owner`：24 组 recorded 3.075 → `EquipmentEffects/5760/SorcererSetRune3_Effect3/0200be5306862f73`（有效等级 22，`f32` 预测 3.075000047683716）；7 组 recorded 0.5 → 同效果 `0400be5306862f73`（预测 0.5）。有效等级 22 = 基础习得等级 10 + 符文授予 12（`RuneData.AbilityLevels`：`Levels 4` + `floor(6/3)=2` = 6，`SorcererSetRune3_1` 与 `_2` 各授予 6，合计 12；详情见 `level_model`）。
+- **归档口径缺口**：该归档的 5 个文件中**没有**字面的 `owner` 键（只有 `owner_actor_id` 等角色标识，不是效果归属），也没有字面字符串 `SorcererSetRune3_Effect3` / `67496` / `Override`；`owner` 只能由 `manifest.build.live.runes`（6 件套装）+ `manifest.dictionaries.sources`（source-5 → `SorcererStrongAttack3`）+ `native-operands`/`observations` 的 scaling 记录，经自校验重建并命中。链条的证据是「归档 startup 状态 + 31/31 数值一致 + SO 唯一链」，不是归档直接写出的 owner 字段；若要更强的直接证据，需要 Probe 在归档中记录 active override/owner。
+- `--self-check` 退出码 0（仅表示报告生成成功；失配写在报告中）；当前报告 `build_gate.status=current`，31/31 命中。
+
+### 11.4 `damage_effects.json`：137 条 DamageEffect 跨表索引
+
+- 产物：`damage_effects.json`，schema `deskrawl-kernel/damage-effects@1`；顶层 `{_schema, _generator, _sources, counts, damage_effects, other_damage_like, notes}`。索引依据生成物展开后的 `__type__ === "DamageEffect"`（不按 dump.cs 派生类猜）；`StatScaledDamageEffect` 等不计入 137，单列在 `other_damage_like`。
+- 总数 **137**：`AbilityData 110`、`EquipmentEffects 18`、`TalentEffects 7`、`StatusEffectData 2`（其余表 0）。按 `damage_type`：`0:53, 1:22, 2:19, 3:19, 4:9, 5:15`（枚举名见 `enums.json`）。
+- 每条记录带 `id, source_table, source_pathid, source_name, source_class, path, hash, via, containers, owner_ability` 及 `DamageEffect` 字段（`base_damage, attack_scaling, damage_type, damage_type_name, can_crit, is_direct, suppress_target_hit_vfx, move_stutter, source_hit_fraction` 与 token 名）及 `wl_replay`；`wl_replay` 字段：`eligible, level_basis, level_basis_verified, level_basis_evidence, access, reason`。当前汇总：`eligible=110, not_eligible=27, level_basis_verified=3, level_basis_unverified=134`。
+- 可接性口径（逐条值见产物）：
+  - **AbilityData 110 条**：`eligible=true`。`replay-wl` 从 `wl` 组 `ability_ptr → manifest.dictionaries.sources` 的 source 名 → `AbilityData._name` 映射（SO 不存运行时指针）；但**等级基准已验证**的只有 `SorcererStrongAttack3`（67496，自身 `DamageEffect` `9900e0509e106a26`）这 1 条。其余 109 条 `level_basis_verified=false`（reason `ability_level_basis_unverified_for_this_ability`：数据可接，但当前归档未观测该能力，等级基准未验）。
+  - **非 AbilityData 27 条**：`eligible=false`，`reason` 为 `source_table_not_abilities` / `unverified`：`replay-wl` 当前只接 `abilities`，不加载 `EquipmentEffects` / `TalentEffects` / `StatusEffectData` 的 DamageEffect。例外证据：`EquipmentEffects/5760` 两条 override DamageEffect 的 owner 链与有效等级 22 已由当前归档自校验验证（`level_basis_verified=true`，`level_basis="owner_ability_effective_level"`，即 3 条 verified = 67496 自身 1 + 5760 两条）；但 replay 接入仍为 false，接入前不能当作已回放。
+  - `other_damage_like=1`：`StatusEffectData/68218 WarriorIronThorn` 的 `$.behaviors[1].effects[0]` 为 `StatScaledDamageEffect`，不计入 DamageEffect 137；其数值机制未验证。
+- 任何非 AbilityData 条目的 `owner_ability` 仅来自所在记录的直接 `ability` 引用（能力记录即自身），不是触发链的运行时 owner；`rune_set_chains` 提供套装路径的 owner 线索。
+
+### 11.5 `Enemy` / `SlaveData` 与 ObscuredInt/Long 验证
+
+- 决策：纳入。`Enemy` 与 `SlaveData` 作为表产物写入 `enemies.json`（schema `deskrawl-kernel/enemies@1`，80 条）与 `slaves.json`（`deskrawl-kernel/slaves@1`，70 条）；`_source` 记录 `Enemy.json`（`3494eea32c35a387568cb3f0759a31c3bdd533e5c952c10e3a674744115a9a3f`，252,071 B，80 条）与 `SlaveData.json`（`97919412ade4278718a273edf78e228ca7e64f58e7c8602af3cfbbf0a559f057`，118,158 B，70 条）。`Enemy` 含 `_level`、`base_max_health`、`base_damage`、`base_move_speed`、`base_crit_chance` 等；`SlaveData` 无混淆字段，含 `species`、`passives`、`abilities` 等。
+- 解码口径（依据 Probe `src/DeskrawlProbe/Core/ObscuredValue.cs`）：`ObscuredInt` = 32 位 `((hidden - key) | 0) ^ key`；`ObscuredLong` = 64 位 `BigInt.asIntN(64, (BigInt(hidden) - BigInt(key)) ^ BigInt(key))`（先按 64 位回绕再异或，数学上等价于先 `asIntN(64, hidden-key)` 再异或；`hiddenValue/cryptoKey` 是有符号 64 位整数原文，不能用普通 `JSON.parse` 读取）。`ObscuredFloat` 沿用 §10 既有解码。
+- 验证（`.audit/data-scout/verify-obscured.mjs`，输出 `.audit/data-scout/verify-obscured.out.txt`）：
+  - Probe `ValueSelfTest` 的 4 个 `DecodeLong` 向量（`0x0123456789ABCDEF`、`-1`、int64 sign bit、all-zero struct）全部 PASS；另取 2 个 Enemy `ObscuredInt` 样本 PASS（`_level` hidden=145763901 key=72881950 → 1；另一样本 hidden=145763946 key=72881970 → 10）。Probe 没有独立的 `ObscuredInt` 测试向量，故以 Enemy 原始样本补验。
+  - `Enemy.json` 全量：80 条记录，`ObscuredInt 80`、`ObscuredLong 240`、`ObscuredFloat 400`；将解码值与原始记录自带的 `value`（Reverse 已解码）比对：**320/320 一致（Int+Long），0 mismatch**。`SlaveData.json` 70 条，无 Obscured 字段。
+  - 结论：Int/Long 解码及原始词汇验证通过，足以纳入生成物；这不等于 `Enemy`/`SlaveData` 已接入内核伤害路径或已做数值回放（见未决）。
+
+### 11.6 指纹、确定性与回归（2026-12-31）
+
+- 源指纹（本次生成器读取）：`dump.cs` `d6bf4b55…`；`docs/02` `7d023e56…`；so_dump 12 表哈希/字节见 `references.json._sources.tables`（前 10 表与 §10 相同：`AbilityData 41c091a9…`、`StatusEffectData 2faa4329…`、`TalentData c7389a97…`、`TalentEffects 3dac598c…`、`EquipmentEffects fedacecf…`、`RuneData 27bf3164…`、`RuneSetData b92eaca9…`、`ItemData a496400b…`、`GemData f7148c0e…`、`HeroData a1df06e8…`；新增 `Enemy 3494eea3…`、`SlaveData 97919412…`）。
+- 新增/更新产物（`kernel/data/generated/`，字节 / SHA-256）：
+
+  | 产物 | 字节 | SHA-256 |
+  |---|---:|---|
+  | `enums.json` | 63,033 | `024d599e4b1c03938963bff17b07e5c52c1e78303beeb6f82ed9dfd87a30f7ff` |
+  | `references.json` | 765,290 | `af9b96fd7eb0514dd7abd77f1510f93cf4a15d88b3337174b68442f782cbadab` |
+  | `damage_effects.json` | 205,892 | `575de40d25b950587acd379157ebe6eee3cf078be7a0e8bc68414cb34b56b899` |
+  | `enemies.json` | 148,239 | `ebba9729d46fb60d8f1508db823d44a5fb63c9597ac81cf0607e7a441729a941` |
+  | `slaves.json` | 98,161 | `a5e6a804badca24327d73b9d7da4b3714da7a215147415ae984bf076be7b0c6b` |
+  | `_unresolved_tables.json`（更新） | 578,551 | `9fd919e7a47c8588133c5670e3b41c1e4a64796ea8a0d6b17d8e5b14ddd5fd75` |
+
+- 不变性（对 HEAD `f713864`）：`abilities.json`（`f1edd807…`，371,320 B）、`_unresolved.json`（`dcd50436…`，60,690 B）、`status_effects.json`、`talents.json`、`talent_effects.json`、`equipment_effects.json`、`runes.json`、`rune_sets.json`、`items.json`、`gems.json`、`heroes.json` 共 11 个逐字节一致；仅 `_unresolved_tables.json` 因加入 Enemy/Slave 表与更新 notes 而变（11 表、资产引用 3,119 = 旧 2,308 + Enemy 565 + Slave 246；managed/unknown/malformed 均 0）。`_unresolved.json` 仍 325 条（只含资产引用，不含新增表）。
+- 确定性：正式生成后 `node tools/gen-data.mjs --check` 两次均 17/17 `[check] OK` 退出 0；另两次 `--out .audit/data-scout/det-task26-a` / `-b` 与正式目录 17 文件 SHA-256 全部一致（0 mismatch）。
+- 回归：`node --check tools/gen-data.mjs` 通过；`npm test` 108/108 通过；`node tools/replay-wl.mjs` 仍通过（31/31 组、41/41 轮，终值 41/41 命中）；`--self-check --json` 退出 0、`build_gate=current`、31/31 组 owner 命中。
+
+### 11.7 未决与所需证据
+
+1. **`DamageSourceType` / `EffectClass` 未闭合**：Reverse docs/02 与 dump.cs 均无这两个枚举；若下游确需，必须由 Reverse 查清实际类型/命名或从 IL2CPP 元数据补证，不能猜。
+2. **`StatType` 文档数字不一致**：docs/02 §3.1 正文写 70 项，表格与 schema 均 67 项；`enums.json` 以 schema 为准并登记未决，需 Reverse 修正文档或说明缺项。
+3. **2 条引用未解析**：`RuneSetData 5773 WarriorSetRune3.bonuses[2].effects[0] → 5775` 与 `ItemData 5343 LegendaryChestArmor1.equipment_effects[0] → 5233`；`EquipmentEffects.json` 无相应记录，需 Reverse 核对是源数据悬空、导出缺失还是版本错配；在此之前不能断言对应效果不存在。
+4. **归档没有字面 owner 字段**：`SorcererSetRune3_Effect3 → 67496` 的验证依赖 startup 配置（6 件 `SorcererSetRune3_*`）、`manifest.dictionaries.sources` 与自校验重建，不是原始归档的 `owner` 记录；需要 Probe 在归档中记录 active override/owner 才能消除这一口径缺口。另：该归档与当前 SO 读取的 `GameAssembly` SHA-256 相同（`build_gate=current`），但它是特定角色/时点的启动配置与读数快照，不覆盖其它能力、套装或敌人表；若后续游戏再更新，旧档只能作历史参考。
+5. **非 AbilityData 的 DamageEffect 未接入回放**：27 条（EquipmentEffects 18 / TalentEffects 7 / StatusEffectData 2）在 `damage_effects.json` 中 `eligible=false`；其中 5760 两条的 owner/等级基准已有归档数值证据（有效等级 22，3.075 / 0.5），其余 25 条等级基准（天赋点数、装备/套装等级、状态层数等）未验。`replay-wl` 仍从归档回推 `attackScaling`，尚未改为读取本索引；接入时需扩展 replay 以加载非 AbilityData 表并确定触发/层数/等级基准。
+6. **134 条 LevelBasis 未验**：110 条 AbilityData 中仅 67496 的等级基准有归档证据；其余 109 条能力的数据可接，但没被当前归档观测。`enemies`/`slaves` 仅完成了 SO 结构与 Obscured 解码校验，尚未接入内核伤害路径或数值回放；`Enemy` 的 `abilities`、`phases`、`starting_status` 等引用已在 `references.json` 中保留但未验证运行时语义。
+7. **引用索引边界**：`references.json` 只解析 dump.cs 声明为数据表/effect 基类类型的字段；资产引用（3,119 条）仍只保留在 `_unresolved_tables.json`，不判断对应资源是否存在；`RuneData.Effects` 当前 dump 全为空，不能据此断言没有效果；`StatScaledDamageEffect`（1 条）未进入 137 索引，其数值语义待后续反汇编确认。

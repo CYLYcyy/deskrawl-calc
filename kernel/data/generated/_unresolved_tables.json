@@ -58,15 +58,27 @@
       "sha256": "a1df06e80630b7eff84722085d501daa4f6fb80d245f65de6fb38e822b33edd8",
       "bytes": 4918,
       "records": 4
+    },
+    {
+      "file": "Enemy.json",
+      "sha256": "3494eea32c35a387568cb3f0759a31c3bdd533e5c952c10e3a674744115a9a3f",
+      "bytes": 252071,
+      "records": 80
+    },
+    {
+      "file": "SlaveData.json",
+      "sha256": "97919412ade4278718a273edf78e228ca7e64f58e7c8602af3cfbbf0a559f057",
+      "bytes": 118158,
+      "records": 70
     }
   ],
   "counts": {
-    "tables": 9,
+    "tables": 11,
     "unresolved_managed_refs": 0,
     "unknown_effect_types": 0,
     "malformed_fields": 0,
-    "unresolved_asset_refs": 2308,
-    "total": 2308,
+    "unresolved_asset_refs": 3119,
+    "total": 3119,
     "by_table": {
       "StatusEffectData": {
         "records": 128,
@@ -157,6 +169,26 @@
         "unknown_effect_types": 0,
         "malformed_fields": 0,
         "unresolved_asset_refs": 71
+      },
+      "Enemy": {
+        "records": 80,
+        "managed_items": 0,
+        "effect_nodes": 0,
+        "damage_effects": 0,
+        "unresolved_managed_refs": 0,
+        "unknown_effect_types": 0,
+        "malformed_fields": 0,
+        "unresolved_asset_refs": 565
+      },
+      "SlaveData": {
+        "records": 70,
+        "managed_items": 0,
+        "effect_nodes": 0,
+        "damage_effects": 0,
+        "unresolved_managed_refs": 0,
+        "unknown_effect_types": 0,
+        "malformed_fields": 0,
+        "unresolved_asset_refs": 246
       }
     }
   },
@@ -164,6 +196,4526 @@
   "unknown_effect_types": [],
   "malformed_fields": [],
   "unresolved_asset_refs": [
+    {
+      "table": "Enemy",
+      "record_pathid": 68627,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67387
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68627,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67386
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68627,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5208
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68627,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68627,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67702
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68628,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67387
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68628,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67385
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68628,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5208
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68628,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68628,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67702
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68630,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68630,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5140
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68630,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68630,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67697
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68647,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68647,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5149
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68647,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68647,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67699
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68658,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67381
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68658,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67383
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68658,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5276
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68658,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68658,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67661
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68658,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67663
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68658,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67662
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68658,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67536
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68658,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67700
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68659,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67382
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68659,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67383
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68659,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5276
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68659,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68659,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67661
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68659,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67663
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68659,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67662
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68659,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67536
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68659,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67700
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68689,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68689,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67378
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68689,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5384
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68689,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68689,
+      "record_name": "",
+      "context": "phases[0].abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68689,
+      "record_name": "",
+      "context": "phases[0].abilities[1]",
+      "fileID": 0,
+      "pathID": 67378
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68689,
+      "record_name": "",
+      "context": "phases[1].abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68689,
+      "record_name": "",
+      "context": "phases[1].abilities[1]",
+      "fileID": 0,
+      "pathID": 67378
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68689,
+      "record_name": "",
+      "context": "phases[1].abilities[2]",
+      "fileID": 0,
+      "pathID": 67379
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68689,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67537
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68689,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67698
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68689,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67655
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68689,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67579
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68689,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67518
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68690,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68690,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67378
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68690,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5384
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68690,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68690,
+      "record_name": "",
+      "context": "phases[0].abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68690,
+      "record_name": "",
+      "context": "phases[0].abilities[1]",
+      "fileID": 0,
+      "pathID": 67378
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68690,
+      "record_name": "",
+      "context": "phases[1].abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68690,
+      "record_name": "",
+      "context": "phases[1].abilities[1]",
+      "fileID": 0,
+      "pathID": 67378
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68690,
+      "record_name": "",
+      "context": "phases[1].abilities[2]",
+      "fileID": 0,
+      "pathID": 67380
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68690,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67537
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68690,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67698
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68690,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67655
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68690,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67579
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68690,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67518
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68696,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68696,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5351
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68696,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61173
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68696,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68696,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67744
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68708,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68708,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67384
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68708,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5242
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68708,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 68708,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67701
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69185,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67419
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69185,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67420
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69185,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5384
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69185,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61185
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69185,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69185,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67661
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69185,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67663
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69185,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67662
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69185,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67536
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69185,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67741
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69302,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69302,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5379
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69302,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61159
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69302,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6511
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69302,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67713
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69303,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69303,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67393
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69303,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5351
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69303,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61279
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69303,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6511
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69303,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67691
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69303,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67537
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69303,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67654
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69303,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67553
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69303,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67518
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69304,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69304,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67429
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69304,
+      "record_name": "",
+      "context": "abilities[2]",
+      "fileID": 0,
+      "pathID": 67431
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69304,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5274
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69304,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6511
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69304,
+      "record_name": "",
+      "context": "phases[0].abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69304,
+      "record_name": "",
+      "context": "phases[0].abilities[1]",
+      "fileID": 0,
+      "pathID": 67429
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69304,
+      "record_name": "",
+      "context": "phases[0].abilities[2]",
+      "fileID": 0,
+      "pathID": 67431
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69304,
+      "record_name": "",
+      "context": "phases[1].abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69304,
+      "record_name": "",
+      "context": "phases[1].abilities[1]",
+      "fileID": 0,
+      "pathID": 67430
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69304,
+      "record_name": "",
+      "context": "phases[1].abilities[2]",
+      "fileID": 0,
+      "pathID": 67428
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69304,
+      "record_name": "",
+      "context": "phases[1].abilities[3]",
+      "fileID": 0,
+      "pathID": 67432
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69304,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67544
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69304,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67543
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69304,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67542
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69304,
+      "record_name": "",
+      "context": "starting_status",
+      "fileID": 0,
+      "pathID": 68224
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69305,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69305,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5148
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69305,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6508
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69306,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67410
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69306,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67409
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69306,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5330
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69306,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69306,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67730
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69306,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67664
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69306,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67580
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69306,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67537
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69306,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67518
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69307,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69307,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5146
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69307,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61254
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69307,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69307,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67751
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69308,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67394
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69308,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69308,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61349
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69308,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6511
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69308,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67537
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69309,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67401
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69309,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5148
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69309,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61278
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69309,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69309,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67718
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69310,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69310,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5148
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69310,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6508
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69310,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67533
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69310,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67537
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69310,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67537
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69310,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67604
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69310,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67611
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69310,
+      "record_name": "",
+      "context": "special_drops[5].item",
+      "fileID": 0,
+      "pathID": 67618
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69310,
+      "record_name": "",
+      "context": "special_drops[6].item",
+      "fileID": 0,
+      "pathID": 67625
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69310,
+      "record_name": "",
+      "context": "special_drops[7].item",
+      "fileID": 0,
+      "pathID": 67632
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69310,
+      "record_name": "",
+      "context": "special_drops[8].item",
+      "fileID": 0,
+      "pathID": 67639
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69311,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69311,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5148
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69311,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6508
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69311,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67534
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69311,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67534
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69311,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67605
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69311,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67612
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69311,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67619
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69311,
+      "record_name": "",
+      "context": "special_drops[5].item",
+      "fileID": 0,
+      "pathID": 67626
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69311,
+      "record_name": "",
+      "context": "special_drops[6].item",
+      "fileID": 0,
+      "pathID": 67633
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69311,
+      "record_name": "",
+      "context": "special_drops[7].item",
+      "fileID": 0,
+      "pathID": 67640
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69312,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69312,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5148
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69312,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6508
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69313,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69313,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67374
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69313,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5351
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69313,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6511
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69313,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67537
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69313,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67685
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69313,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67653
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69313,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67562
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69313,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67518
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69314,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69314,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5198
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69314,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61297
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69314,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69314,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67703
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69315,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67375
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69315,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5131
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69315,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6511
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69315,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67688
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69316,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69316,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67400
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69316,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5284
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69316,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61336
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69316,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69316,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67661
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69316,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67663
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69316,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67662
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69316,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67536
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69316,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67726
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69317,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67390
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69317,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5140
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69317,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69317,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67735
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69318,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69318,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5372
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69318,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61286
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69318,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69318,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67694
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69319,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69319,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5148
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69319,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6508
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69319,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67533
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69319,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67533
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69319,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67537
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69319,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67605
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69319,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67612
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69319,
+      "record_name": "",
+      "context": "special_drops[5].item",
+      "fileID": 0,
+      "pathID": 67619
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69319,
+      "record_name": "",
+      "context": "special_drops[6].item",
+      "fileID": 0,
+      "pathID": 67626
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69319,
+      "record_name": "",
+      "context": "special_drops[7].item",
+      "fileID": 0,
+      "pathID": 67633
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69319,
+      "record_name": "",
+      "context": "special_drops[8].item",
+      "fileID": 0,
+      "pathID": 67640
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69320,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69320,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67413
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69320,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5149
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69320,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69320,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67732
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69321,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69321,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67412
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69321,
+      "record_name": "",
+      "context": "abilities[2]",
+      "fileID": 0,
+      "pathID": 67411
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69321,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5149
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69321,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69321,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67731
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69322,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67402
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69322,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69322,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5149
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69322,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61251
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69322,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69322,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67707
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69322,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67531
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69322,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67656
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69322,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67552
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69322,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67518
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69323,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67396
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69323,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5276
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69323,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61321
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69323,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67728
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69324,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67422
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69324,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67423
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69324,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5351
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69324,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6511
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69324,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67745
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69324,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67531
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69324,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67670
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69324,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67554
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69324,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67518
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69325,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69325,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5148
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69325,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61203
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69325,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69325,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67719
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69326,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69326,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5218
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69326,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6509
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69326,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67686
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69327,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67399
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69327,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5341
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69327,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61294
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69327,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6511
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69327,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67661
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69327,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67663
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69327,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67662
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69327,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67536
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69327,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67704
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69328,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67407
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69328,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67392
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69328,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5212
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69328,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61357
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69328,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69328,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67725
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69329,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69329,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5291
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69329,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61167
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69329,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6511
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69329,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67712
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69329,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67537
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69329,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67658
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69329,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67558
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69329,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67518
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69330,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69330,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5287
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69330,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61169
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69330,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69330,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67737
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69331,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69331,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5151
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69331,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61266
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69331,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69331,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67750
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69332,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69332,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5148
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69332,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61331
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69332,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69332,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67720
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69333,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67410
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69333,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67409
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69333,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5330
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69333,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69333,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67730
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69333,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67664
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69333,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67580
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69333,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67531
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69333,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67518
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69334,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67388
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69334,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5279
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69334,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61193
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69334,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6511
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69334,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67661
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69334,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67663
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69334,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67662
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69334,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67696
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69334,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67536
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69335,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67421
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69335,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5242
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69335,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61274
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69335,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69335,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67708
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69336,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67415
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69336,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5232
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69336,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6510
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69336,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67661
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69336,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67663
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69336,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67662
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69336,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67536
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69336,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67710
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69337,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67424
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69337,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67427
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69337,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5149
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69337,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6511
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69337,
+      "record_name": "",
+      "context": "phases[0].abilities[0]",
+      "fileID": 0,
+      "pathID": 67424
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69337,
+      "record_name": "",
+      "context": "phases[0].abilities[1]",
+      "fileID": 0,
+      "pathID": 67427
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69337,
+      "record_name": "",
+      "context": "phases[1].abilities[0]",
+      "fileID": 0,
+      "pathID": 67425
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69337,
+      "record_name": "",
+      "context": "phases[1].abilities[1]",
+      "fileID": 0,
+      "pathID": 67426
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69337,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67541
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69337,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67540
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69337,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67539
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69337,
+      "record_name": "",
+      "context": "starting_status",
+      "fileID": 0,
+      "pathID": 68222
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69338,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69338,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5218
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69338,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6509
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69338,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67686
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69339,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67414
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69339,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5158
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69339,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69339,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67734
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69340,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69340,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5161
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69340,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61317
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69340,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69340,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67727
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69341,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69341,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5149
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69341,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61249
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69341,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69341,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67722
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69342,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69342,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5276
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69342,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61322
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69342,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67729
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69343,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69343,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67377
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69343,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5228
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69343,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6511
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69343,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67661
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69343,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67663
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69343,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67662
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69343,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67536
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69343,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67690
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69344,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69344,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67403
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69344,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61260
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69344,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69344,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67715
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69344,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67661
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69344,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67663
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69344,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67662
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69344,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67536
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69345,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69345,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67373
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69345,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5148
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69345,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61168
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69345,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69345,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67716
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69345,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67537
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69345,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67659
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69345,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67578
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69345,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67518
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69346,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67404
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69346,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67406
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69346,
+      "record_name": "",
+      "context": "abilities[2]",
+      "fileID": 0,
+      "pathID": 67405
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69346,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5206
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69346,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69346,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67723
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69346,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67537
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69346,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67660
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69346,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67555
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69346,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67518
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69347,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67399
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69347,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5341
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69347,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61295
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69347,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6511
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69347,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67704
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69348,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69348,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5232
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69348,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69348,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67736
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69349,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67402
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69349,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69349,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5149
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69349,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61252
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69349,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69349,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67707
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69349,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67537
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69349,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67656
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69349,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67552
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69349,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67518
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69350,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69350,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5131
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69350,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6511
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69350,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67687
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69351,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69351,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5148
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69351,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6508
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69351,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67536
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69351,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67537
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69351,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67537
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69351,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67603
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69351,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67610
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69351,
+      "record_name": "",
+      "context": "special_drops[5].item",
+      "fileID": 0,
+      "pathID": 67617
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69351,
+      "record_name": "",
+      "context": "special_drops[6].item",
+      "fileID": 0,
+      "pathID": 67624
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69351,
+      "record_name": "",
+      "context": "special_drops[7].item",
+      "fileID": 0,
+      "pathID": 67631
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69351,
+      "record_name": "",
+      "context": "special_drops[8].item",
+      "fileID": 0,
+      "pathID": 67638
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69352,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69352,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67376
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69352,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5216
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69352,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69352,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67689
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69353,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67435
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69353,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5259
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69353,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6511
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69353,
+      "record_name": "",
+      "context": "phases[0].abilities[0]",
+      "fileID": 0,
+      "pathID": 67435
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69353,
+      "record_name": "",
+      "context": "phases[1].abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69353,
+      "record_name": "",
+      "context": "phases[1].abilities[1]",
+      "fileID": 0,
+      "pathID": 67433
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69353,
+      "record_name": "",
+      "context": "phases[2].abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69353,
+      "record_name": "",
+      "context": "phases[2].abilities[1]",
+      "fileID": 0,
+      "pathID": 67434
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69353,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67547
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69353,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67546
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69353,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67545
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69353,
+      "record_name": "",
+      "context": "starting_status",
+      "fileID": 0,
+      "pathID": 68228
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69355,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69355,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5284
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69355,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61310
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69355,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69355,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67711
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69356,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69356,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67392
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69356,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5351
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69356,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61281
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69356,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6511
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69356,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67691
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69356,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67537
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69356,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67654
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69356,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67553
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69356,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67518
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69357,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69357,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67395
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69357,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5351
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69357,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6511
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69357,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67745
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69357,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67537
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69357,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67670
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69357,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67554
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69357,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67518
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69358,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69358,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5336
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69358,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61179
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69358,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69358,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67706
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69359,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67415
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69359,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5232
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69359,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6510
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69359,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67714
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69360,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69360,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5148
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69360,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6508
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69361,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69361,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5148
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69361,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61190
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69361,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69361,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67717
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69362,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69362,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67412
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69362,
+      "record_name": "",
+      "context": "abilities[2]",
+      "fileID": 0,
+      "pathID": 67411
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69362,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5149
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69362,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69362,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67661
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69362,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67663
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69362,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67662
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69362,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67536
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69362,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67731
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69363,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67397
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69363,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5252
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69363,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61271
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69363,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69363,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67724
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69364,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69364,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67403
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69364,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61261
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69364,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69364,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67715
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69365,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69365,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5149
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69365,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69365,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67733
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69366,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69366,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5336
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69366,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61305
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69366,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69366,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67705
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69367,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67408
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69367,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5380
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69367,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61296
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69367,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69367,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67661
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69367,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67663
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69367,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67662
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69367,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67536
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69367,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67721
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69602,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69602,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5208
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69602,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61220
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69602,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69602,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67743
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69802,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69802,
+      "record_name": "",
+      "context": "abilities[1]",
+      "fileID": 0,
+      "pathID": 67418
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69802,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5356
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69802,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69802,
+      "record_name": "",
+      "context": "phases[0].abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69802,
+      "record_name": "",
+      "context": "phases[0].abilities[1]",
+      "fileID": 0,
+      "pathID": 67418
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69802,
+      "record_name": "",
+      "context": "phases[1].abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69802,
+      "record_name": "",
+      "context": "phases[1].abilities[1]",
+      "fileID": 0,
+      "pathID": 67416
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69802,
+      "record_name": "",
+      "context": "phases[2].abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69802,
+      "record_name": "",
+      "context": "phases[2].abilities[1]",
+      "fileID": 0,
+      "pathID": 67418
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69802,
+      "record_name": "",
+      "context": "phases[2].abilities[2]",
+      "fileID": 0,
+      "pathID": 67417
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69802,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67537
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69802,
+      "record_name": "",
+      "context": "special_drops[1].item",
+      "fileID": 0,
+      "pathID": 67740
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69802,
+      "record_name": "",
+      "context": "special_drops[2].item",
+      "fileID": 0,
+      "pathID": 67669
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69802,
+      "record_name": "",
+      "context": "special_drops[3].item",
+      "fileID": 0,
+      "pathID": 67549
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69802,
+      "record_name": "",
+      "context": "special_drops[4].item",
+      "fileID": 0,
+      "pathID": 67560
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 69802,
+      "record_name": "",
+      "context": "special_drops[5].item",
+      "fileID": 0,
+      "pathID": 67518
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 70185,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67389
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 70185,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5252
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 70185,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61188
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 70185,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 70185,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67742
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 70240,
+      "record_name": "",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 67391
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 70240,
+      "record_name": "",
+      "context": "ability_sound.clip",
+      "fileID": 0,
+      "pathID": 5366
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 70240,
+      "record_name": "",
+      "context": "animator",
+      "fileID": 0,
+      "pathID": 61150
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 70240,
+      "record_name": "",
+      "context": "on_hit_vfx_prefab",
+      "fileID": 0,
+      "pathID": 6512
+    },
+    {
+      "table": "Enemy",
+      "record_pathid": 70240,
+      "record_name": "",
+      "context": "special_drops[0].item",
+      "fileID": 0,
+      "pathID": 67739
+    },
     {
       "table": "EquipmentEffects",
       "record_pathid": 5196,
@@ -13213,6 +17765,1974 @@
       "pathID": 5783
     },
     {
+      "table": "SlaveData",
+      "record_pathid": 5860,
+      "record_name": "Bull",
+      "context": "passives[0].icon",
+      "fileID": 2,
+      "pathID": 5696
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 5860,
+      "record_name": "Bull",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 2364
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 5860,
+      "record_name": "Bull",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 802
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68067,
+      "record_name": "ArmoredHorse",
+      "context": "icon",
+      "fileID": 0,
+      "pathID": 5884
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68067,
+      "record_name": "ArmoredHorse",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5696
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68067,
+      "record_name": "ArmoredHorse",
+      "context": "passives[1].icon",
+      "fileID": 0,
+      "pathID": 5853
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68067,
+      "record_name": "ArmoredHorse",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 16075
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68067,
+      "record_name": "ArmoredHorse",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5239
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68068,
+      "record_name": "BeachCrabBoss",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6007
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68068,
+      "record_name": "BeachCrabBoss",
+      "context": "passives[1].icon",
+      "fileID": 0,
+      "pathID": 5671
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68068,
+      "record_name": "BeachCrabBoss",
+      "context": "passives[2].icon",
+      "fileID": 0,
+      "pathID": 6450
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68068,
+      "record_name": "BeachCrabBoss",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22453
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68068,
+      "record_name": "BeachCrabBoss",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5351
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68069,
+      "record_name": "BeachHermitCrab",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5671
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68069,
+      "record_name": "BeachHermitCrab",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22435
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68069,
+      "record_name": "BeachHermitCrab",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5218
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68070,
+      "record_name": "BeachNaga",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5904
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68070,
+      "record_name": "BeachNaga",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22423
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68070,
+      "record_name": "BeachNaga",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5368
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68071,
+      "record_name": "BeachSerpent",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5664
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68071,
+      "record_name": "BeachSerpent",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22487
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68071,
+      "record_name": "BeachSerpent",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5131
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68072,
+      "record_name": "BeachSquid",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5693
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68072,
+      "record_name": "BeachSquid",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22507
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68072,
+      "record_name": "BeachSquid",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5216
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68073,
+      "record_name": "BeachTurtleBoss",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 68049
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68073,
+      "record_name": "BeachTurtleBoss",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5853
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68073,
+      "record_name": "BeachTurtleBoss",
+      "context": "passives[1].icon",
+      "fileID": 0,
+      "pathID": 5677
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68073,
+      "record_name": "BeachTurtleBoss",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22458
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68073,
+      "record_name": "BeachTurtleBoss",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5351
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68074,
+      "record_name": "BigTreant",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 68051
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68074,
+      "record_name": "BigTreant",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6048
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68074,
+      "record_name": "BigTreant",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22479
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68074,
+      "record_name": "BigTreant",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5351
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68075,
+      "record_name": "BlackHorse",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5696
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68075,
+      "record_name": "BlackHorse",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 29373
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68075,
+      "record_name": "BlackHorse",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5239
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68076,
+      "record_name": "BlueMammoth",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5853
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68076,
+      "record_name": "BlueMammoth",
+      "context": "passives[1].icon",
+      "fileID": 0,
+      "pathID": 5696
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68076,
+      "record_name": "BlueMammoth",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 29375
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68076,
+      "record_name": "BlueMammoth",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5378
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68077,
+      "record_name": "Boar",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6048
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68077,
+      "record_name": "Boar",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 15263
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68077,
+      "record_name": "Boar",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5372
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68078,
+      "record_name": "BrownPony",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5696
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68078,
+      "record_name": "BrownPony",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 29374
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68078,
+      "record_name": "BrownPony",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5239
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68079,
+      "record_name": "DarkElfMage",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5827
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68079,
+      "record_name": "DarkElfMage",
+      "context": "passives[1].icon",
+      "fileID": 0,
+      "pathID": 6200
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68079,
+      "record_name": "DarkElfMage",
+      "context": "passives[2].icon",
+      "fileID": 0,
+      "pathID": 5709
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68079,
+      "record_name": "DarkElfMage",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22473
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68079,
+      "record_name": "DarkElfMage",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5279
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68080,
+      "record_name": "DefaultHorse",
+      "context": "icon",
+      "fileID": 0,
+      "pathID": 5843
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68080,
+      "record_name": "DefaultHorse",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5696
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68080,
+      "record_name": "DefaultHorse",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 29377
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68080,
+      "record_name": "DefaultHorse",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5239
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68081,
+      "record_name": "DefiledKeepAxemaster",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5871
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68081,
+      "record_name": "DefiledKeepAxemaster",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 6902
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68081,
+      "record_name": "DefiledKeepAxemaster",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5291
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68082,
+      "record_name": "DefiledKeepDragon",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5681
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68082,
+      "record_name": "DefiledKeepDragon",
+      "context": "passives[1].icon",
+      "fileID": 0,
+      "pathID": 5740
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68082,
+      "record_name": "DefiledKeepDragon",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 7527
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68082,
+      "record_name": "DefiledKeepDragon",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5206
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68083,
+      "record_name": "DefiledKeepOoze",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5671
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68083,
+      "record_name": "DefiledKeepOoze",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 6867
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68083,
+      "record_name": "DefiledKeepOoze",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5333
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68084,
+      "record_name": "DefiledKeepReaper",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 68063
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68084,
+      "record_name": "DefiledKeepReaper",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5600
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68084,
+      "record_name": "DefiledKeepReaper",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 6889
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68084,
+      "record_name": "DefiledKeepReaper",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5328
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68085,
+      "record_name": "DefiledKeepScarab",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6128
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68085,
+      "record_name": "DefiledKeepScarab",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 7029
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68085,
+      "record_name": "DefiledKeepScarab",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5218
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68086,
+      "record_name": "DefiledKeepSuccubus",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5709
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68086,
+      "record_name": "DefiledKeepSuccubus",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 6901
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68086,
+      "record_name": "DefiledKeepSuccubus",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5368
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68087,
+      "record_name": "DesertEagle",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5992
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68087,
+      "record_name": "DesertEagle",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22515
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68087,
+      "record_name": "DesertEagle",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5198
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68088,
+      "record_name": "DesertHarpy",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 68057
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68088,
+      "record_name": "DesertHarpy",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5638
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68088,
+      "record_name": "DesertHarpy",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22405
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68088,
+      "record_name": "DesertHarpy",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5341
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68089,
+      "record_name": "DesertKoboldThief",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6110
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68089,
+      "record_name": "DesertKoboldThief",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22461
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68089,
+      "record_name": "DesertKoboldThief",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5291
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68090,
+      "record_name": "DesertKoboldWarrior",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5853
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68090,
+      "record_name": "DesertKoboldWarrior",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22459
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68090,
+      "record_name": "DesertKoboldWarrior",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5291
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68091,
+      "record_name": "DesertManticoraBoss",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 68061
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68091,
+      "record_name": "DesertManticoraBoss",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6146
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68091,
+      "record_name": "DesertManticoraBoss",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22482
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68091,
+      "record_name": "DesertManticoraBoss",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5149
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68092,
+      "record_name": "DesertWasp",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5971
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68092,
+      "record_name": "DesertWasp",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22413
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68092,
+      "record_name": "DesertWasp",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5143
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68093,
+      "record_name": "FishingWaterDragon",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 68065
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68093,
+      "record_name": "FishingWaterDragon",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6239
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68093,
+      "record_name": "FishingWaterDragon",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22449
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68093,
+      "record_name": "FishingWaterDragon",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5206
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68094,
+      "record_name": "ForestSpiderKing",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 68064
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68094,
+      "record_name": "ForestSpiderKing",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5910
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68094,
+      "record_name": "ForestSpiderKing",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22467
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68094,
+      "record_name": "ForestSpiderKing",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5232
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68095,
+      "record_name": "GoblinWarrior",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5703
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68095,
+      "record_name": "GoblinWarrior",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22409
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68095,
+      "record_name": "GoblinWarrior",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5284
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68096,
+      "record_name": "Ogre",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5893
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68096,
+      "record_name": "Ogre",
+      "context": "passives[1].icon",
+      "fileID": 0,
+      "pathID": 5853
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68096,
+      "record_name": "Ogre",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22441
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68096,
+      "record_name": "Ogre",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5291
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68097,
+      "record_name": "OrcWarrior",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5648
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68097,
+      "record_name": "OrcWarrior",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22510
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68097,
+      "record_name": "OrcWarrior",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5379
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68098,
+      "record_name": "PoisonSpider",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5904
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68098,
+      "record_name": "PoisonSpider",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22502
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68098,
+      "record_name": "PoisonSpider",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5232
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68099,
+      "record_name": "Raptor",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5735
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68099,
+      "record_name": "Raptor",
+      "context": "passives[1].icon",
+      "fileID": 0,
+      "pathID": 6357
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68099,
+      "record_name": "Raptor",
+      "context": "passives[2].icon",
+      "fileID": 0,
+      "pathID": 6429
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68099,
+      "record_name": "Raptor",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 29376
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68099,
+      "record_name": "Raptor",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5148
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68100,
+      "record_name": "RedDesertAirWarlord",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 68050
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68100,
+      "record_name": "RedDesertAirWarlord",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5774
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68100,
+      "record_name": "RedDesertAirWarlord",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22499
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68100,
+      "record_name": "RedDesertAirWarlord",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5305
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68101,
+      "record_name": "RedDesertCrocodile",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6032
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68101,
+      "record_name": "RedDesertCrocodile",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22460
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68101,
+      "record_name": "RedDesertCrocodile",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5161
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68102,
+      "record_name": "RedDesertImp",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6200
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68102,
+      "record_name": "RedDesertImp",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22412
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68102,
+      "record_name": "RedDesertImp",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5347
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68103,
+      "record_name": "RedDesertRockGolem",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5740
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68103,
+      "record_name": "RedDesertRockGolem",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22468
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68103,
+      "record_name": "RedDesertRockGolem",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5212
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68104,
+      "record_name": "RedDesertSatyr",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5711
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68104,
+      "record_name": "RedDesertSatyr",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22469
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68104,
+      "record_name": "RedDesertSatyr",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5323
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68105,
+      "record_name": "RedDesertSerparmat",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6094
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68105,
+      "record_name": "RedDesertSerparmat",
+      "context": "passives[1].icon",
+      "fileID": 0,
+      "pathID": 5712
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68105,
+      "record_name": "RedDesertSerparmat",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22496
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68105,
+      "record_name": "RedDesertSerparmat",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5172
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68106,
+      "record_name": "RedForestBear",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5681
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68106,
+      "record_name": "RedForestBear",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22486
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68106,
+      "record_name": "RedForestBear",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5149
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68107,
+      "record_name": "RedForestDragon",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 68053
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68107,
+      "record_name": "RedForestDragon",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6257
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68107,
+      "record_name": "RedForestDragon",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22444
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68107,
+      "record_name": "RedForestDragon",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5206
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68108,
+      "record_name": "RedForestFaeDragon",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5709
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68108,
+      "record_name": "RedForestFaeDragon",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22411
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68108,
+      "record_name": "RedForestFaeDragon",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5252
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68109,
+      "record_name": "RedForestGiant",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5610
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68109,
+      "record_name": "RedForestGiant",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22439
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68109,
+      "record_name": "RedForestGiant",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5212
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68110,
+      "record_name": "RedForestHobgoblin",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 68056
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68110,
+      "record_name": "RedForestHobgoblin",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5703
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68110,
+      "record_name": "RedForestHobgoblin",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22495
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68110,
+      "record_name": "RedForestHobgoblin",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5284
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68111,
+      "record_name": "RedForestTiger",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6391
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68111,
+      "record_name": "RedForestTiger",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22434
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68111,
+      "record_name": "RedForestTiger",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5161
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68112,
+      "record_name": "SkeletonArcher",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5716
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68112,
+      "record_name": "SkeletonArcher",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22470
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68112,
+      "record_name": "SkeletonArcher",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5276
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68113,
+      "record_name": "SkeletonWarrior",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5871
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68113,
+      "record_name": "SkeletonWarrior",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22481
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68113,
+      "record_name": "SkeletonWarrior",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5276
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68114,
+      "record_name": "SnowHillFrostDragon",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 68055
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68114,
+      "record_name": "SnowHillFrostDragon",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6305
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68114,
+      "record_name": "SnowHillFrostDragon",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22447
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68114,
+      "record_name": "SnowHillFrostDragon",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5149
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68115,
+      "record_name": "SnowHillIceHound",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 68059
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68115,
+      "record_name": "SnowHillIceHound",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5600
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68115,
+      "record_name": "SnowHillIceHound",
+      "context": "passives[1].icon",
+      "fileID": 0,
+      "pathID": 5664
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68115,
+      "record_name": "SnowHillIceHound",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22492
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68115,
+      "record_name": "SnowHillIceHound",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5149
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68116,
+      "record_name": "SnowHillRockElemental",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5705
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68116,
+      "record_name": "SnowHillRockElemental",
+      "context": "passives[1].icon",
+      "fileID": 0,
+      "pathID": 5705
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68116,
+      "record_name": "SnowHillRockElemental",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22442
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68116,
+      "record_name": "SnowHillRockElemental",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5149
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68117,
+      "record_name": "SnowHillSlime",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5734
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68117,
+      "record_name": "SnowHillSlime",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22416
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68117,
+      "record_name": "SnowHillSlime",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5256
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68118,
+      "record_name": "SnowHillWhelp",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5823
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68118,
+      "record_name": "SnowHillWhelp",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22424
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68118,
+      "record_name": "SnowHillWhelp",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5149
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68119,
+      "record_name": "SnowHillZombieWarrior",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5693
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68119,
+      "record_name": "SnowHillZombieWarrior",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22446
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68119,
+      "record_name": "SnowHillZombieWarrior",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5149
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68120,
+      "record_name": "Spider",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6173
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68120,
+      "record_name": "Spider",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 15261
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68120,
+      "record_name": "Spider",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5232
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68121,
+      "record_name": "Stumplin",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6112
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68121,
+      "record_name": "Stumplin",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22456
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68121,
+      "record_name": "Stumplin",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5287
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68122,
+      "record_name": "TazanCamel",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6101
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68122,
+      "record_name": "TazanCamel",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 18200
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68122,
+      "record_name": "TazanCamel",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5199
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68123,
+      "record_name": "VolcanoCinderlash",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5776
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68123,
+      "record_name": "VolcanoCinderlash",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22483
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68123,
+      "record_name": "VolcanoCinderlash",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5323
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68124,
+      "record_name": "VolcanoDemonLord",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 68052
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68124,
+      "record_name": "VolcanoDemonLord",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5835
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68124,
+      "record_name": "VolcanoDemonLord",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22497
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68124,
+      "record_name": "VolcanoDemonLord",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5305
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68125,
+      "record_name": "VolcanoDragon",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 68054
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68125,
+      "record_name": "VolcanoDragon",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6478
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68125,
+      "record_name": "VolcanoDragon",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22463
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68125,
+      "record_name": "VolcanoDragon",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5206
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68126,
+      "record_name": "VolcanoEmberBat",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6450
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68126,
+      "record_name": "VolcanoEmberBat",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22422
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68126,
+      "record_name": "VolcanoEmberBat",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5341
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68127,
+      "record_name": "VolcanoHellguard",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5814
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68127,
+      "record_name": "VolcanoHellguard",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22429
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68127,
+      "record_name": "VolcanoHellguard",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5212
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68128,
+      "record_name": "VolcanoMagmaGolem",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6121
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68128,
+      "record_name": "VolcanoMagmaGolem",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22474
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68128,
+      "record_name": "VolcanoMagmaGolem",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5351
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68129,
+      "record_name": "Werewolf",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 68066
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68129,
+      "record_name": "Werewolf",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5607
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68129,
+      "record_name": "Werewolf",
+      "context": "passives[1].icon",
+      "fileID": 0,
+      "pathID": 5711
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68129,
+      "record_name": "Werewolf",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 26833
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68129,
+      "record_name": "Werewolf",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5351
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68130,
+      "record_name": "WhiteHorse",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5696
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68130,
+      "record_name": "WhiteHorse",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 28438
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68130,
+      "record_name": "WhiteHorse",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5239
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68131,
+      "record_name": "Wolf",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5984
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68131,
+      "record_name": "Wolf",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 15262
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68131,
+      "record_name": "Wolf",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5146
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68132,
+      "record_name": "WorldBossHydra",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 68058
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68132,
+      "record_name": "WorldBossHydra",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6430
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68132,
+      "record_name": "WorldBossHydra",
+      "context": "passives[1].icon",
+      "fileID": 0,
+      "pathID": 5984
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68132,
+      "record_name": "WorldBossHydra",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22512
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68132,
+      "record_name": "WorldBossHydra",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5149
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68133,
+      "record_name": "WorldBossLeviathan",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 68060
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68133,
+      "record_name": "WorldBossLeviathan",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6149
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68133,
+      "record_name": "WorldBossLeviathan",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 29378
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68133,
+      "record_name": "WorldBossLeviathan",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5131
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68134,
+      "record_name": "WorldBossPumpkin",
+      "context": "abilities[0]",
+      "fileID": 0,
+      "pathID": 68062
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68134,
+      "record_name": "WorldBossPumpkin",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 6032
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68134,
+      "record_name": "WorldBossPumpkin",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 29372
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68134,
+      "record_name": "WorldBossPumpkin",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5259
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68135,
+      "record_name": "ZombieWolf",
+      "context": "passives[0].icon",
+      "fileID": 0,
+      "pathID": 5712
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68135,
+      "record_name": "ZombieWolf",
+      "context": "prefab",
+      "fileID": 0,
+      "pathID": 22513
+    },
+    {
+      "table": "SlaveData",
+      "record_pathid": 68135,
+      "record_name": "ZombieWolf",
+      "context": "summon_sound.clip",
+      "fileID": 0,
+      "pathID": 5151
+    },
+    {
       "table": "StatusEffectData",
       "record_pathid": 5861,
       "record_name": "Brittle",
@@ -18630,10 +25150,10 @@
     }
   ],
   "notes": [
-    "范围：本轮生成的 9 张表（StatusEffectData / TalentData / TalentEffects / EquipmentEffects / RuneData / RuneSetData / ItemData / GemData / HeroData），不含 AbilityData（其未解析报告单独在 _unresolved.json）与未纳入的 Enemy/SlaveData 等表。",
+    "范围：本轮生成的 11 张表（StatusEffectData / TalentData / TalentEffects / EquipmentEffects / RuneData / RuneSetData / ItemData / GemData / HeroData / Enemy / SlaveData），不含 AbilityData（其未解析报告单独在 _unresolved.json）。",
     "unresolved_asset_refs：源记录里的资产引用 {fileID, pathID} 原样保留在生成物中，本工具不做跨表解析，因此全部列入；目标表/资源（Icon、Ability、VFX 等）是否存在于 so_dump 不在本报告判定范围。",
     "unresolved_managed_refs：Effect 的 __managed_ref_hash__ 在所属记录的 _managedRefs.__items__ 中未命中或成环；命中时展开，不为 0 表示数据缺口。",
     "unknown_effect_types：__type__ 不在 dump.cs 已核对的 33 种类型（15 种 AbilityEffect 子类 + StatScaledDamageEffect + 17 种 StatusEffectBehavior 子类）内；未知类型仍按通用字段映射展开并保留，不丢弃。",
-    "malformed_fields：DamageEffect 必填字段缺失/类型不符、ObscuredFloat 缺少有限数值 value，或蛇形字段名冲突；当前应为 0。"
+    "malformed_fields：DamageEffect 必填字段缺失/类型不符、Obscured* 缺少可解码字段，或蛇形字段名冲突；Enemy/SlaveData 的 ObscuredInt/Long/Float 已按 Probe 测试向量解码为数值，其中 Enemy 的 `_level`（源私有字段）保留原键名。"
   ]
 }
