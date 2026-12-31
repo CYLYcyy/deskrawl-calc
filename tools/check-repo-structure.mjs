@@ -59,7 +59,7 @@ if (noEntry.length) fail("这些脚本既不在 flow 阶段里，也没在 MANUA
 for (const [t, why] of Object.entries(MANUAL)) {
   if (!fs.existsSync(path.join(ROOT, t))) fail("MANUAL 里的 " + t + " 已不存在，请删掉这条（理由：" + why + "）");
 }
-const flowRefs = new Set([...flowAll.matchAll(/["'](tools\/[A-Za-z0-9_\-\/]+\.mjs)["']/g)].map((m) => m[1]));
+const flowRefs = new Set([...flowAll.matchAll(/["'](tools\/[A-Za-z0-9_\-\/]+\.(?:mjs|py|ps1))["']/g)].map((m) => m[1]));
 for (const r of flowRefs) if (!fs.existsSync(path.join(ROOT, r))) fail("flow.mjs 引用了不存在的文件：" + r);
 
 // 2) truth/ 无孤儿
@@ -92,20 +92,24 @@ if (dead.length) fail("仓库里跟踪了构建残留/死目录（应删或 giti
 const badGen = tracked.filter((f) => /^(knowledge|dist)\//.test(f) && !GENERATED_TRACKED.some((re) => re.test(f)));
 if (badGen.length) fail("这些生成物不该入库（或需加入白名单并说明）：" + badGen.slice(0, 8).join(", "));
 
-// 5) CI 调 flow
+// 5) CI 只调 flow，不另写命令清单
 const ciPath = path.join(ROOT, ".github", "workflows", "verify.yml");
 if (!fs.existsSync(ciPath)) fail(".github/workflows/verify.yml 不存在——CI 是主链的第二道闸");
 const ci = fs.readFileSync(ciPath, "utf8");
-for (const need of ["tools/flow.mjs build", "tools/flow.mjs verify"]) {
-  if (!ci.includes(need)) fail("CI 没调 " + need + "（不要在 yml 里另写命令清单）");
+const runCmds = [...ci.matchAll(/^\s*run:\s*(.+?)\s*$/gm)].map((m) => m[1].trim());
+const badRuns = runCmds.filter((c) => !/^node tools\/flow\.mjs (build|verify|fresh)$/.test(c));
+if (badRuns.length) fail("CI 的 run 步骤只允许 node tools/flow.mjs build|verify|fresh，禁止另写命令清单：" + badRuns.join(" | "));
+for (const stage of ["build", "verify", "fresh"]) {
+  const cmd = "node tools/flow.mjs " + stage;
+  if (!runCmds.includes(cmd)) fail("CI 没调 " + cmd);
 }
 
 // 6) 目录地图与 AGENTS.md 一致
-for (const need of ["AGENTS.md", "truth", "engine", "tools", "web", "desktop", "项目手册"]) {
+for (const need of ["AGENTS.md", "README.md", "SKILL.md", "truth", "engine", "tools", "web", "desktop", "项目手册", "项目手册/核查/证据", "项目手册/核查/决策", "项目手册/核查/交接"]) {
   if (!fs.existsSync(path.join(ROOT, need))) fail("AGENTS.md §9 列出的 " + need + " 不存在");
 }
 const agents = fs.readFileSync(path.join(ROOT, "AGENTS.md"), "utf8");
-for (const cmd of ["verify", "build", "ingest", "ship"]) {
+for (const cmd of ["verify", "build", "ingest", "ship", "fresh", "visual"]) {
   if (!agents.includes("node tools/flow.mjs " + cmd)) fail("AGENTS.md §7 缺少 flow 阶段 " + cmd);
 }
 

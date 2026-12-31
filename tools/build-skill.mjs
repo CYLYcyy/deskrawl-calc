@@ -141,7 +141,12 @@ if (missing.length) {
 }
 
 /* ---------- 真自检：在包目录内（cwd=包根）跑命令，证明「装上就能用」 ---------- */
-const SELF_CHECKS = [['tools/calc.mjs', ['--check']], ['tools/invariants.mjs', []]];
+const SELF_CHECKS = [
+  ['tools/calc.mjs', ['--check']],
+  ['tools/invariants.mjs', []],
+  ['tools/calc.mjs', ['--class', 'monk', '--json']],
+  ['tools/calc.mjs', ['--class', 'warrior', '--hit', 'w_flame', '--states', 'vuln,elite', '--crit', 'no', '--json']],
+];
 for (const [script, args] of SELF_CHECKS) {
   try {
     execFileSync(process.execPath, [script, ...args], { cwd: OUT, stdio: 'pipe' });
@@ -161,4 +166,4 @@ console.log('总大小:', (totalBytes / 1024).toFixed(0) + ' KB');
 console.log('\n安装：把整个目录放到下述任一 skills 目录后即可加载（源 SKILL.md 仍在仓库，此目录是产物）:');
 console.log('  ~/.workbuddy/skills/deskrawl-damage-analyst/');
 console.log('  ~/.codebuddy/skills/deskrawl-damage-analyst/');
-console.log('\n包内自检已实际执行（cwd=包根）：calc --check / invariants');
+console.log('\n包内自检已实际执行（cwd=包根）：calc --check / invariants / monk / warrior 单跳');

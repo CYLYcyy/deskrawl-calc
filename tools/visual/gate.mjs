@@ -35,7 +35,7 @@ const DIST = path.join(ROOT, 'dist', 'deskrawl-lab.html');
 const WPF_W = 1440, WPF_H = 900;
 
 // 参考稿映射：路由 → 02 里的对应设计稿（参考用，可改）。
-// 2026-12-29：web 重构为六域 + 诊断台 4 子页（hash 路由），旧 tab 名全部失效，按新路由重挂。
+// 2026-12-29：web 重构为方案中心 + 五个平级能力域 + 诊断台 4 子页（hash 路由），旧 tab 名全部失效，按新路由重挂。
 const WEB_ROUTES = ['plan', 'diagnose/overview', 'diagnose/timeline', 'diagnose/states', 'diagnose/single', 'compare', 'allocate', 'optimize', 'verify'];
 const slug = r => r.replace(/\//g, '-');
 const WEB_REF = {

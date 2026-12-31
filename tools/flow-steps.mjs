@@ -56,6 +56,10 @@ export const STEPS = [
   // ---- 跨层断言 ----
   { id: 'verify:skill-package', stage: 'verify', cmd: ['node', 'tools/check-skill-package.mjs'],
     why: '产物 skill 自洽：SKILL.md 无仓库维护段、命令都在包内' },
+  { id: 'verify:kb-clean', stage: 'verify', cmd: ['node', 'tools/check-kb-clean.mjs'],
+    why: '知识库生成物无未解析值（undefined / NaN / [object Object]）' },
+  { id: 'verify:syntax', stage: 'verify', cmd: ['node', 'tools/check-syntax.mjs'],
+    why: '前端 / 工具 / 引擎脚本语法门禁（含原先 CI 漏掉的 web/src/*.js）' },
   { id: 'verify:calc', stage: 'verify', cmd: ['node', 'tools/calc.mjs', '--check'],
     why: '计算引擎自检（公式自洽）' },
   { id: 'verify:invariants', stage: 'verify', cmd: ['node', 'tools/invariants.mjs'],

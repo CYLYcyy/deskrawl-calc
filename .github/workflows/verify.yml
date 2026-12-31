@@ -24,64 +24,14 @@ jobs:
         with:
           node-version: '20'
 
-      # 仓库根是维护入口（tools/、web/、01/02）。skill 对外交付物是 dist/skill/ 包，
-      # 包内命令由 tools/build-skill.mjs 生成时在包根真跑，不依赖仓库 cwd。
+      # 全部门禁只有一条路径：tools/flow.mjs（步骤清单在 tools/flow-steps.mjs）。
+      # CI 不另写命令清单；verify:structure 守「run 步骤只能调 flow build/verify/fresh」。
       - name: Rebuild generated artifacts
-        # 生成物只有一条路径：tools/flow.mjs build（knowledge/ + dist/ 单文件 + skill 包）。
         run: node tools/flow.mjs build
 
-      - name: Generated knowledge base has no unresolved values
-        # d18833d 曾因 build-kb 读取已删除字段，把 undefined 写进知识库与 kb.json。
-        # 只扫纯数据产物；单文件内含 JS 源码，undefined/NaN 是合法字面量，不扫。
-        run: |
-          if grep -nE 'undefined|NaN|\[object Object\]' \
-            knowledge/*.md \
-            knowledge/kb.json \
-            knowledge/kb-data.js; then
-            echo "ERROR: 生成物含未解析值（真源字段被删或读取路径失效）"
-            exit 1
-          fi
-          echo "OK: 知识库 / kb.json / kb-data.js 无未解析值"
-
-      - name: All frontend, tool and desktop-bridge scripts parse cleanly
-        # 前端逻辑改动占提交历史大半，此前没有任何语法门禁。
-        # 桌面端是 desktop/ 的 C#/WPF（无 JS 可校验），桌面端唯一的 JS 落点 engine/bridge.mjs
-        # 由本循环覆盖（WPF 进程拉起的唯一入口）。
-        run: |
-          for f in engine/*.js engine/*.mjs knowledge/*.js tools/*.mjs tools/visual/*.mjs; do
-            node --check "$f" || { echo "ERROR: 语法错误 $f"; exit 1; }
-          done
-          echo "OK: 全部脚本语法通过"
-
-      - name: 跨层门禁（flow verify：数量以输出为准，本地同一条命令）
-        # 顺序、跳过与失败即停都在 tools/flow.mjs 里；逐项门禁以 flow 的 STEPS 为准，
-        # 这里不抄清单（抄了就会随新增门禁过期）。
-        # 本地与 CI 跑同一个入口，不再两处各自维护清单（这是过去文档漂移的同款病因）。
+      - name: 全量门禁（flow verify）
         run: node tools/flow.mjs verify
-
-      - name: Skill entrypoints work from package root (loaded-skill cwd)
-        # 对外交付的是 dist/skill/ 包：在包根直接跑 --check + 一次秒伤 + 一次单跳，
-        # 不依赖仓库 cwd（包内命令由 build-skill.mjs 生成）。
-        run: |
-          cd dist/skill/deskrawl-damage-analyst
-          node tools/calc.mjs --check
-          node tools/calc.mjs --class monk --json >/dev/null
-          node tools/calc.mjs --class warrior --hit w_flame --states vuln,elite --crit no --json >/dev/null
-
-      - name: Root-facing docs use repo-root-relative tool paths
-        # SKILL.md 源与项目手册（01 / 02 / 核查）以仓库根为 cwd，裸命令必须带 tools/ 前缀；
-        # README / 生成的 knowledge 是子目录视角，合法，不扫。
-        run: |
-          if grep -rnE '(node|python3) (agent/|build-standalone|solver)' SKILL.md 项目手册; then
-            echo "ERROR: 根视角文档含子目录裸命令；应统一带 tools/ 前缀"
-            exit 1
-          fi
-          echo "OK: SKILL.md / 项目手册 的工具命令均为仓库根相对路径"
 
       - name: Fail if generated artifacts are stale (flow fresh)
         # 产物新鲜度只认 flow 的 freshCheck：按内容哈希比对 HEAD，不用 git status。
-        # 旧实现 `git status --porcelain` 因 build 同秒重写多个文件进入 racy stat，
-        # 会报「M」而 diff 为空（假阳性），已被 freshCheck 取代；这里不再两套并存。
-        # freshCheck 同时覆盖未跟踪生成物（新增的 knowledge 等），比 status 更严。
         run: node tools/flow.mjs fresh
-

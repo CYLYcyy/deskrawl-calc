@@ -31,9 +31,6 @@ import { STEPS } from './flow-steps.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-
-const STAGE_ORDER = ['ingest', 'build', 'verify', 'visual'];
-
 function findDump() {
   const cands = [
     process.env.REVERSE_DUMP,
@@ -84,7 +81,8 @@ function run(step, opts) {
            error: r.error ? String(r.error.message) : null };
 }
 
-const GEN_PATHS = ['dist', 'knowledge', 'truth', 'VERIFICATION.md', 'COVERAGE.md', '项目手册/01-游戏机制/01-机制索引.md'];
+// truth/ 是可写真源（L0），不在此列——只有 build 的产物才归 fresh 管。
+const GEN_PATHS = ['dist', 'knowledge', 'VERIFICATION.md', 'COVERAGE.md', '项目手册/01-游戏机制/01-机制索引.md'];
 
 function git(args, input) {
   return spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', input });

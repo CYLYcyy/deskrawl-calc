@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const toolsDir = path.dirname(fileURLToPath(import.meta.url));   // agent/tools
+const toolsDir = path.dirname(fileURLToPath(import.meta.url));   // tools/
 const calc = path.join(toolsDir, 'calc.mjs');
 
 function dps(args) {

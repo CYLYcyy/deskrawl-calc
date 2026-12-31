@@ -9,7 +9,7 @@
  *   2) dist/skill/：包内 engine/ truth/ knowledge/ 与 TOOLS/FILES 必须与仓库源逐字节相同，
  *      且包内不许出现源里没有的 engine/truth/knowledge 文件（避免产物夹带旧版本或私货）。
  *   3) desktop：csproj 的 CoreScripts 必须等于桌面端运行所需的 6 个文件；
- *      engine/ 顶层新增了 .js 就必须决定它进不进桌面端（显式白名单）。
+ *      engine/ 顶层新增了 .js/.mjs 就必须决定它进不进桌面端（显式白名单）。
  *
  * 为什么用「读生成器的清单」而不是自己再抄一份：清单只能有一处可写入口。
  * build-standalone.mjs 的 WORKER_DEPS、build-skill.mjs 的 TOOLS/DIRS/FILES 都直接从源脚本解析。
@@ -145,17 +145,22 @@ if (!fs.existsSync(CSPROJ)) {
   const cs = read(CSPROJ);
   const m = cs.match(/<CoreScripts Include="([^"]+)"/);
   const EXPECT = ['data.js', 'affix.js', 'runes.js', 'minion-data.js', 'engine.js', 'bridge.mjs'];
-  // 桌面端不需要的引擎文件（浏览器侧：状态容器、求解器、Worker）
-  const DESKTOP_UNUSED = ['store.js', 'solver.js', 'combo-solver.js', 'combo-worker.js', 'solver-worker.js'];
+  // 桌面端不需要的引擎文件：
+  //   浏览器侧：状态容器、求解器、Worker（由 web 单文件内联或由页面自身加载）
+  //   外部插件/观测对拍：probe*.mjs、hit-compare.mjs、observation*.mjs、ability-map.mjs（供 tools/ 与探针用，不进 WPF）
+  const DESKTOP_UNUSED = [
+    'store.js', 'solver.js', 'combo-solver.js', 'combo-worker.js', 'solver-worker.js',
+    'probe.mjs', 'probe-bridge.mjs', 'hit-compare.mjs', 'observation.mjs', 'observation.test.mjs', 'ability-map.mjs',
+  ];
   if (!m) fail('csproj 里找不到 CoreScripts Include');
   else {
     const listed = m[1].split(';').map((s) => s.trim()).filter(Boolean).map((s) => path.basename(s.replace(/\\/g, '/')));
     for (const f of EXPECT) if (!listed.includes(f)) fail('桌面端随包清单缺 engine/' + f);
     for (const f of listed) if (!EXPECT.includes(f)) fail('桌面端随包清单有意外文件 engine/' + f + '（如确需随包，请同步本门禁的 EXPECT）');
-    const onDisk = fs.readdirSync(path.join(ROOT, 'engine')).filter((f) => f.endsWith('.js'));
+    const onDisk = fs.readdirSync(path.join(ROOT, 'engine')).filter((f) => /\.(js|mjs)$/.test(f));
     for (const f of onDisk) {
       if (!listed.includes(f) && !DESKTOP_UNUSED.includes(f)) {
-        fail('engine/' + f + ' 未进桌面端清单，也不在「浏览器侧」白名单里——请决定它属于哪边');
+        fail('engine/' + f + ' 未进桌面端清单，也不在非桌面白名单里——请决定它属于哪边');
       }
     }
     notes.push('桌面端随包 ' + listed.length + ' 个引擎文件，与 engine/ 顶层清单吻合');

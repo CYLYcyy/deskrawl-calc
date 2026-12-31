@@ -68,7 +68,7 @@
 ├── SKILL.md                    对外 skill 源（仓库内认知协议）
 ├── COVERAGE.md / VERIFICATION.md   生成报告（生成物）
 ├── build.cmd                   两前端一键构建
-└── .github/workflows/verify.yml    CI：build + verify
+└── .github/workflows/verify.yml    CI：flow build + verify + fresh
 ```
 
 数值与证据的上游在独立仓库 `Deskrawl-Reverse`（SO dump、反汇编、存档解密、内存读取）；游戏内实测采集在 `DeskrawlProbe`。本仓库只消费它们的结果，不改写。

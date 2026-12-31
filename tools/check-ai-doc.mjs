@@ -5,7 +5,7 @@
  * 背景：01 人读版有 check-docs/check-skill-cycles 等门禁守着，01-AI 执行版一直是"靠人同步"，
  *       历史上已出现 r14（暴击 ×2.5 证据）与 r15（实测）两版口径不一致。
  * 本门禁按三条硬约束校验：
- *   1) AI 版出现的每个数值，必须在 01 人读版 / truth/*.json / 核查/*.md（证据文档）里找得到；
+ *   1) AI 版出现的每个数值，必须在 01 人读版 / truth/*.json / 核查/证据/*.md 里找得到；
  *      找不到 → 该数字是"只在 AI 版存在的事实"，必须回到 01 或 truth，否则会变成第二个真源。
  *   2) 自检范围（C1–Cn）的 n 必须等于实际 C 条目最大编号（防止新增条目忘了改自检）。
  *   3) C 编号不得重复、不得跳号（跳号意味着有条目被删而索引没跟上）。
@@ -20,18 +20,19 @@ const ROOT = path.resolve(HERE, '..');
 const AI = path.join(ROOT, '项目手册', '01-游戏机制', '01-游戏机制-AI执行版.md');
 const HUMAN = path.join(ROOT, '项目手册', '01-游戏机制', '01-游戏机制.md');
 const TRUTH_DIR = path.join(ROOT, 'truth');
-const EVID_DIR = path.join(ROOT, '项目手册', '核查');
+// 第一手出处只在 核查/证据/；决策与交接是历史台账，不作数值出处。
+const EVID_DIR = path.join(ROOT, '项目手册', '核查', '证据');
 
 const ai = fs.readFileSync(AI, "utf8");
 const strip = (s) => s.replace(/,/g, "");
 
-// ---- 证据堆：人读版 + truth/*.json + 核查/*.md ----
+// ---- 证据堆：人读版 + truth/*.json + 核查/证据/*.md ----
 let hay = strip(fs.readFileSync(HUMAN, "utf8"));
 let evidenceFiles = 1;
 for (const f of fs.readdirSync(TRUTH_DIR)) {
   if (f.endsWith(".json")) { hay += " " + strip(fs.readFileSync(path.join(TRUTH_DIR, f), "utf8")); evidenceFiles++; }
 }
-// 递归读核查树的全部 md（证据/决策/交接子目录）——文档按职责分组，脚本适配目录，不反过来限制文档不能建子目录。
+// 递归读 核查/证据 的全部 md（允许按证据主题建子目录），脚本适配目录，不反过来限制文档不能建子目录。
 function walkMd(dir) {
   let out = [];
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -41,9 +42,11 @@ function walkMd(dir) {
   }
   return out;
 }
-if (fs.existsSync(EVID_DIR)) {
-  for (const p of walkMd(EVID_DIR)) { hay += " " + strip(fs.readFileSync(p, "utf8")); evidenceFiles++; }
+if (!fs.existsSync(EVID_DIR)) {
+  console.error("证据目录不存在: " + path.relative(ROOT, EVID_DIR));
+  process.exit(1);
 }
+for (const p of walkMd(EVID_DIR)) { hay += " " + strip(fs.readFileSync(p, "utf8")); evidenceFiles++; }
 
 const diffs = [];
 
@@ -53,7 +56,7 @@ const orphans = tokens.filter((t) => !hay.includes(t));
 for (const t of orphans) {
   const i = ai.indexOf(t);
   const ctx = ai.slice(Math.max(0, i - 40), i + 30).replace(/\n/g, " ");
-  diffs.push("数值 " + t + " 在 01/truth/核查 里都找不到（上下文：…" + ctx + "…）");
+  diffs.push("数值 " + t + " 在 01/truth/核查/证据 里都找不到（上下文：…" + ctx + "…）");
 }
 
 // ---- 2)(3) C 编号结构 ----
@@ -81,5 +84,5 @@ if (diffs.length) {
   for (const d of diffs) console.error("  - " + d);
   process.exit(1);
 }
-console.log("OK: AI 执行版的每个数值都能在 01/truth/核查 找到出处，索引与自检范围自洽");
+console.log("OK: AI 执行版的每个数值都能在 01/truth/核查/证据 找到出处，索引与自检范围自洽");
 process.exit(0);
