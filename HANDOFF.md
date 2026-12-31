@@ -6,6 +6,8 @@
 
 **C1 伤害落地闭环** 与 **C2 数据层成型** 已启动；C3 新机制规格提前启动（为样本请求备料）。周期定义与出口见 `docs/workflow.md` §2。
 
+> **暂停状态（2026-12-31 16:22，用户通知额度即将耗尽）**：全部 agent 已停止，无在飞任务；工作区已提交干净（HEAD `872c6e0`）。恢复时从本页「lead 下一步」和任务板未完成项继续：先派新机制/属性/状态的样本采集（`docs/requests/new-mechanics-samples.md`、`attr-samples.md`、`status-samples.md`、`probe-next-wave.md`），再启动属性账本 `stats.js`、状态层 `status.js` 与 DOT/新机制接线。
+
 | 周期 | 任务 | 负责 | 状态 | 写范围 |
 |---|---|---|---|---|
 | C1 | task-19 受击链内核模块 `bqa.js` | spec-bqa | 已完成（`2b206ee`） | `kernel/src/damage/bqa.js`、`tests/bqa.test.js` |
@@ -22,14 +24,14 @@
 | C3 | task-29 属性账本规格（boy/bow 合成、stat 来源、Mastery 注入） | spec-bqa | 已完成（`f86f560`） | `docs/specs/attribute-ledger.md`、`docs/requests/attr-samples.md` |
 | C3 | task-30 状态行为层规格（blv/blu/bma/blw/blx/blp 与行为子类） | spec-status | 已完成（`245c0f0`） | `docs/specs/status-behavior.md`、`docs/requests/status-samples.md` |
 | C1 | task-31 下一波探针/归档请求（受击数值、闪避掷骰、样本扩展） | trace-analyst | 已完成（`396ad8d`） | `docs/requests/probe-next-wave.md` |
-| C3 | task-34 新机制规格二次深挖（闭合 U-035…U-041 可闭合缺口） | spec-wl | 进行中 | `docs/specs/new-mechanics.md`、`docs/requests/new-mechanics-samples.md` |
-| C3 | task-35 新机制闭式模块 `new-mechanics.js`（U-035/036/037/040/041 可闭式部分） | dev-children | 进行中 | `kernel/src/damage/new-mechanics.js`、`tests/new-mechanics.test.js` |
+| C3 | task-34 新机制规格二次深挖（闭合 U-035…U-041 可闭合缺口） | spec-wl | 已完成（`e97f0ce`） | `docs/specs/new-mechanics.md`、`docs/requests/new-mechanics-samples.md` |
+| C3 | task-35 新机制闭式模块 `new-mechanics.js`（U-035/036/037/040/041 可闭式部分） | dev-children | 已完成（`c522273`）：58 测，全套 166 通过 | `kernel/src/damage/new-mechanics.js`、`tests/new-mechanics.test.js` |
 | C2 | task-36 数据层三期（新机制 SO 数据索引、U-048/U-049 残余） | data-scout | 已完成（`d1a0578`）：18 产物、mastery.json | `tools/gen-data.mjs`、`kernel/data/generated/**`、`docs/data/README.md` |
 | C1/C3 | task-33 登记新机制规格（U-035…U-041、`Player.bqk` 新发现）进三表 | register-builder | 已完成（`1edeecf`） | `docs/01-函数清单.md`、`docs/02-落区登记表.md`、`docs/03-unresolved.md`、`README.md` |
-| C1 | task-37 新构建实机归档验收：065054/070452 对拍缺口诊断（crit 额外 bov/bpy、int64 精度）与文档基线更新 | trace-analyst | 进行中 | `tools/replay*.mjs`、`docs/recon/*`、`docs/requests/probe-next-wave.md` |
-| C3 | task-38 登记 task-29/30/36（属性账本、状态层、数据三期）进三表与 README | register-builder | 进行中 | `docs/01-函数清单.md`、`docs/02-落区登记表.md`、`docs/03-unresolved.md`、`README.md` |
+| C1 | task-37 新构建实机归档验收：065054/070452 对拍缺口诊断（crit 额外 bov/bpy、int64 精度）与文档基线更新 | trace-analyst | 已完成（`e27d797`）：065054 183/183 组、183 通过（exact 134 + 1-ULP 49） | `tools/replay*.mjs`、`docs/recon/*`、`docs/requests/probe-next-wave.md` |
+| C3 | task-38 登记 task-29/30/36（属性账本、状态层、数据三期）进三表与 README | register-builder | 已完成（`872c6e0`）：U-001…U-068，open 57/closed 11 | `docs/01-函数清单.md`、`docs/02-落区登记表.md`、`docs/03-unresolved.md`、`README.md` |
 
-lead 下一步：收 task-34/35/37/38 回报 → 审查 diff、跑验收门禁 → 提交 → 更新本页与台账；新档 crit 组 112 失败与 bqa int64 精度 49 条由 task-37 定根因后再派内核修正；`attribute-ledger`（A-01…A-11）与 `status-behavior`（U-S1…U-S10）的未闭项进台账后，按 `docs/requests/attr-samples.md`、`docs/requests/status-samples.md` 汇总给用户采数。
+lead 下一步（暂停恢复后）：task-34/35/37/38 已全部完成并提交（见上表）；先汇总 `docs/requests/new-mechanics-samples.md`、`attr-samples.md`、`status-samples.md`、`probe-next-wave.md` 给用户采数/交 Probe；再派 C1/C2 内核落地（属性账本 `stats.js`、状态层 `status.js`、DOT / 新机制接线、18 产物与新归档继续对拍）。
 
 ## 已完成（C0，历史见 git log）
 
