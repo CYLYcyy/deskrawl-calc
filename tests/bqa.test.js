@@ -221,7 +221,7 @@ test('bqp：NaN 闪避率不抽随机、不闪；NaN 减伤读数经 bqt 归 0 �
   assert.equal(t.hp, 99);
 });
 
-test('bpi：max(0, f32(baf(0x16, bow(0x16))))；上限 0.85', () => {
+test('bpi：max(0, f32(bau(0x16, bow(0x16))))；上限 0.85', () => {
   assert.equal(bpi(target(), makeRt({ stat: () => 0.5 })), 0.5);
   assert.equal(bpi(target(), makeRt({ stat: () => 0.9 })), f32(0.85)); // bad(22)=0.85
   assert.equal(bpi(target(), makeRt({ stat: () => -2 })), 0);
@@ -379,7 +379,7 @@ test('bqt：r/s 以 f32 夹 [0,1]（NaN 透传），f 仅正有限生效', () =>
   rt = makeRt({ stat: (t, slot) => (slot === 0x33 ? NaN : 0) });
   assert.equal(bqt(target(), 10, 0, 1, rt), 0);
 
-  // 类型槽/0x40 的 baf 上限 0.9：2 → 0.9；(1-0.9)*(1-0.9)*10=0.1 → 0
+  // 类型槽/0x40 的 bau 上限 0.9：2 → 0.9；(1-0.9)*(1-0.9)*10=0.1 → 0
   rt = makeRt({ stat: (t, slot) => (slot === 0x33 || slot === 0x40 ? 2 : 0) });
   assert.equal(bqt(target(), 10, 0, 1, rt), 0);
 });

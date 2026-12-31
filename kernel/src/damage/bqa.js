@@ -1,5 +1,5 @@
 import { f32, roundHalfEven, truncTowardZero } from '../math.js';
-import { baf } from './children.js';
+import { bau } from './children.js';
 
 /**
  * 受击入口 Character.bqp / Player.bqp / Enemy.bqp（旧名 bqa）。
@@ -76,7 +76,7 @@ import { baf } from './children.js';
  * - bqt：f64 结合顺序 `(((1-d)*dmg)*(1-r))*(1-s)-f`；r/s 以 f32 读入并夹 [0,1]；
  *   f 以 f64 读入且仅 `>0 && finite` 生效；`v<=0 || !finite → 0`，否则向零截断。
  * - 下限 1：`max(dmg, 1)`（有符号 64 位）；扣血：`max(0, HP - dmg)`。
- * - 匿名/示意常量：dodge 上限由 baf(0x16=22) 得 0.85；bqt 类型槽 Phys 51/Fire 52/
+ * - 匿名/示意常量：dodge 上限由 bau(0x16=22) 得 0.85；bqt 类型槽 Phys 51/Fire 52/
  *   Cold 53/Lightning 54/Poison 49/Arcane 55，其它 51；s 槽 0x40，f 槽 0x42。
  */
 
@@ -152,21 +152,21 @@ export function bqb(target) {
 /**
  * Character.bpi() @0x6a0aa0 —— 闪避率（f32，旧 bos）。
  * `max(0f, (float)bk.bau(0x16, this.bow(0x16)))`：
- * stat(0x16=22) 为 double；baf(22, ·) 上限 0.85；再转 f32；maxss(0, ·)。
+ * stat(0x16=22) 为 double；bau(22, ·) 上限 0.85；再转 f32；maxss(0, ·)。
  * @param {object} target
  * @param {object} rt
  * @returns {number} f32
  */
 export function bpi(target, rt) {
   const stat = need(rt, 'stat');
-  const x = f32(baf(0x16, stat(target, 0x16)));
+  const x = f32(bau(0x16, stat(target, 0x16)));
   return Math.max(0, x);
 }
 
 /**
  * Character.bqs(DamageType dt, int level) @0x6a2be0 —— 防御减伤率（double，旧 bqd）。
  * `lvl=max(1,level)`；`slot = (dt==0) ? 8 : 9`；
- * `x = (float)baf(slot, bow(slot))`；返回 `x / (x + 50.0*(double)lvl)`。
+ * `x = (float)bau(slot, bow(slot))`；返回 `x / (x + 50.0*(double)lvl)`。
  * @param {object} target
  * @param {number} damageType
  * @param {number} level
@@ -178,7 +178,7 @@ export function bqs(target, damageType, level, rt) {
   let lvl = Math.trunc(level);
   if (!(lvl >= 1)) lvl = 1; // max(1, level)；int32 语义
   const slot = damageType === 0 ? 8 : 9;
-  const x = f32(baf(slot, stat(target, slot)));
+  const x = f32(bau(slot, stat(target, slot)));
   return x / (x + 50.0 * lvl);
 }
 
@@ -197,11 +197,11 @@ const BQT_TYPE_SLOT = {
  * 规格 §6：
  *   d = bqs(dt, level)
  *   v = (1.0 - d) * (double)dmg
- *   r = clamp01_f32((float)baf(typeSlot, bow(typeSlot)))
+ *   r = clamp01_f32((float)bau(typeSlot, bow(typeSlot)))
  *   v = (1.0 - (double)r) * v
- *   s = clamp01_f32((float)baf(0x40, bow(0x40)))
+ *   s = clamp01_f32((float)bau(0x40, bow(0x40)))
  *   v = (1.0 - (double)s) * v
- *   f = baf(0x42, bow(0x42))；仅 >0 且有限保留，否则 0
+ *   f = bau(0x42, bow(0x42))；仅 >0 且有限保留，否则 0
  *   v = v - f
  *   v<=0 或非有限 → 0；否则向零截断
  * @param {object} target
@@ -216,11 +216,11 @@ export function bqt(target, damage, damageType, level, rt) {
   const d = bqs(target, damageType, level, rt);
   let v = (1.0 - d) * damage;
   const typeSlot = BQT_TYPE_SLOT[damageType] ?? 0x33;
-  const r = clamp01f(f32(baf(typeSlot, stat(target, typeSlot))));
+  const r = clamp01f(f32(bau(typeSlot, stat(target, typeSlot))));
   v = (1.0 - r) * v;
-  const s = clamp01f(f32(baf(0x40, stat(target, 0x40))));
+  const s = clamp01f(f32(bau(0x40, stat(target, 0x40))));
   v = (1.0 - s) * v;
-  let f = baf(0x42, stat(target, 0x42));
+  let f = bau(0x42, stat(target, 0x42));
   if (!(f > 0 && Number.isFinite(f))) f = 0;
   v = v - f;
   if (v <= 0 || !Number.isFinite(v)) return 0;
@@ -318,7 +318,7 @@ export function bre(target, rt) {
  * 按指令顺序（规格 §2；新构建 RVA）：
  *  1) dead!=0 → false
  *  2) bqb() 真 → audio + brj("Immune") → false
- *  3) isDirect：dodge=max(0f,f32(baf(0x16,bow(0x16))))；>0 才抽 Random.value；
+ *  3) isDirect：dodge=max(0f,f32(bau(0x16,bow(0x16))))；>0 才抽 Random.value；
  *     bpi() > roll（f32 严格 >）→ brh("Dodge") + ep.ocl(this) → false
  *  4) caster!=null && caster[+0x10]!=0 → dmg = caster[+0x130].blv(dmg, dt)
  *  5) Ctrl=this[+0x130]（空→NRE）；Ctrl[+0x68]!=0 → dmg = cvttsd2si(Round(dmg*1.3d))
@@ -364,7 +364,7 @@ export function characterBqp(target, hit, rt) {
 
   // 3) 闪避仅 isDirect；dodge>0 才消费随机数；bpi 再读一次属性。
   if (isDirect) {
-    const dodge = f32(baf(0x16, need(rt, 'stat')(target, 0x16)));
+    const dodge = f32(bau(0x16, need(rt, 'stat')(target, 0x16)));
     if (dodge > 0) {
       const roll = f32(need(rt, 'randomValue')());
       if (bpi(target, rt) > roll) {
@@ -527,7 +527,7 @@ export function playerBqp(player, hit, rt) {
 /**
  * Enemy.bqp(…同一 9 参) @0x7f62d0 —— 非虚调用 Character.bqp 全透传，随后：
  *  - 若 byte[this+0x128]!=0（已死）：跳过比例回调，直接返回 base success；
- *  - 否则 MaxHealth = (long)baf(7, bow(7))；ratio = maxHP>0 ? (float)(hp/maxHP) : 0f；
+ *  - 否则 MaxHealth = (long)bau(7, bow(7))；ratio = maxHP>0 ? (float)(hp/maxHP) : 0f；
  *      调 `hpRatioCallback`（+0x1F0 委托，入参 f32 ratio；委托为空→NRE 0x366ad0）。
  * 返回 base success；不改伤害/HP。
  * @param {object} enemy
@@ -540,7 +540,7 @@ export function enemyBqp(enemy, hit, rt) {
 
   if (enemy.dead) return result;
 
-  const maxHpD = baf(7, need(rt, 'stat')(enemy, 7));
+  const maxHpD = bau(7, need(rt, 'stat')(enemy, 7));
   const maxHp = toInt64(maxHpD);
   let ratio;
   if (maxHp > 0) {
