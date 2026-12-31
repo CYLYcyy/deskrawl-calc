@@ -1,9 +1,9 @@
 /* ==========================================================================
    桌面破坏神 · 伤害计算专家  —  数据集
-   游戏版本: 1.2.0 (2026-12-01) = 内部补丁 1.0.5   数据校对: 2026-12-01
-   数据来源: Deskrawl-Reverse 1.0.5 SO dump（字节级真源，buildid 27046220）+ 官方补丁公告
-   说明: 技能数值为技能等级 10/10、角色 70 级。2026-12-01 对齐 1.0.5 真源：
-         44 个技能倍率按 AttackScaling.value 重灌、静电 5%→10%（真源实锤）。
+   游戏版本: 1.2.0 (2026-12-31 Steam 补丁)   数据校对: 2026-12-31
+   数据来源: Deskrawl-Reverse 3c5d4c2（SO dump，Steam buildid 27797180）+ 官方补丁公告
+   说明: 技能数值为技能等级 10/10、角色 70 级。2026-12-31 对齐新版真源：
+         该次 Steam 补丁没有可靠公开的内部版本号，以构建号和程序集指纹标识。
          标注 approx 的为社区推算值（真源未覆盖部分）。
    更新方式: 表数据（技能/传奇/仆从/敌人）改本文件；机制标量见下方真源边界。
    真源边界: 机制标量（caps/状态/等级/周期/浮动/巅峰，项数看 truth/mechanics.json）的唯一可编辑定义是
@@ -15,12 +15,13 @@
 window.DESKRAWL_DATA = (function () {
   const VERSION = {
     game: '1.2.0',
-    gameDate: '2026-12-01',
-    dataDate: '2026-12-01',
-    patch: '1.0.5',
-    buildId: '27046220',
-    trueSource: 'Deskrawl-Reverse 1.0.5（buildid 27046220，Steam展示号 1.2.0 = 内部补丁 1.0.5）',
-    note: '技能 10/10、等级 70、物品等级 700 基准；2026-12-01 对齐 1.0.5 SO 真源 + 官方 1.2.0 公告'
+    gameDate: '2026-12-31',
+    dataDate: '2026-12-31',
+    patch: '2026-12-31 补丁',
+    buildId: '27797180',
+    assemblySha256: 'ac597e3569650fb4c7f5a00dcdd78c92feefe3c66bacec8981326fc60c24cd2b',
+    trueSource: 'Deskrawl-Reverse 3c5d4c2（Steam buildid 27797180；GameAssembly SHA-256 ac597e3569650fb4c7f5a00dcdd78c92feefe3c66bacec8981326fc60c24cd2b）',
+    note: '技能 10/10、等级 70、物品等级 700 基准；2026-12-31 对齐新版 Steam 补丁 SO 真源；内部版本号未证实，以构建号与程序集指纹标识'
   };
 
   const ELEMENTS = {
@@ -161,7 +162,7 @@ window.DESKRAWL_DATA = (function () {
     ],
     specials: [
       { id: 's_nova', name: '冰霜新星', ele: 'cold', pct: 39, perLevel: 1.0, cd: 22, tags: ['aoe', 'freeze'], text: '冻结周围敌人。' },
-      { id: 's_elemental', name: '火焰元素', perLevel: 3, cd: 30, summon: { pct: 110, dur: 12, interval: 1 }, tags: ['summon'], text: '召唤火元素持续攻击。' },
+      { id: 's_elemental', name: '火焰元素', perLevel: 3, cd: 30, summon: { pct: 110, dur: 15, interval: 1 }, tags: ['summon'], text: '召唤火元素持续攻击（新版 SO：SpawnTransientCharacterEffect.Lifetime=15 秒，每秒 1 跳）。' },
       { id: 's_iceblock', name: '寒冰屏障', perLevel: 10, cd: 30, tags: ['def'], text: '5 秒无敌但无法行动。' },
       { id: 's_meteor', name: '火陨石', ele: 'fire', pct: 535, perLevel: 15.0, cd: 24, dot: { pct: 240, dur: 4, ele: 'fire', canCrit: false, st: 'burn', so: 'Burn 66328' }, tags: ['aoe', 'burn'], text: '大范围爆发并点燃（真源 Burn：240% 火伤、4 秒、不暴击）。' },
   { id: 's_aura', name: '烈焰光环', perLevel: 10, cd: 21, buff: { cc: 10, cdBase: 50, cdPerLevel: 10, dur: 5 }, tags: ['buff'], text: '5 秒内暴击率 +10%、暴伤 +50%+10%×(等级−1)（10 级 +140%）；真源 truth/flame-aura.json。' },
@@ -565,7 +566,7 @@ window.DESKRAWL_DATA = (function () {
     },
     status: {
       // 数值（taken/dur/perStack/max/perStackCD）由 MV 投影；ele/linear/source/note 是语义字段，手写
-      vulnerable:      { ...MV.status.vulnerable, note: 'Take 30% more damage；真源 ×1.3 硬编码实证；1.0.5 真源 dur=3s' },
+      vulnerable:      { ...MV.status.vulnerable, note: 'Take 30% more damage；真源 ×1.3 硬编码实证；2026-12-31 SO 对齐 dur=3s' },
       electrostatic:   { ...MV.status.electrostatic, ele: 'lightning', linear: true, note: '真源 StaticElectricity DamageAmplificationBehavior.AmplificationPercent=0.10：每层 +10%、仅闪电、最多 10 层、层内线性加算（1 + 0.10×层数，不是 1.1^层数）' },
       brittle:         { ...MV.status.brittle, source: 'LegendaryRing8CritDamage', note: '1.0.4 真源实锤：脆裂本身无伤害行为（Brittle SO Behaviors=[]，MaxStacks=100）；+5%/层来自传奇戒指 LegendaryRing8CritDamage 的 ConditionalCritDamage（进暴伤池：暴伤 += 0.05×层数）。1.0.5 起 max 按真源 MaxStacks=100' },
       exposed:         { stacks: 5, note: '5 层破绽 → 易伤' },
@@ -845,8 +846,9 @@ window.DESKRAWL_DATA = (function () {
       text: '受到攻击有 30% 概率对攻击者回敬一道烈焰闪电。', fx: { procDps: { pct: 20, ele: 'lightning', uptime: 1 } } },
     { id: 'vigor', name: '活力吊坠', slot: '项链', lvl: 55, conf: 'modeled',
       text: '生命高于 80% 时 +75% 全伤害。', fx: { dmg: { all: 75 }, cond: 'healthy', uptime: 0.6 } },
-    { id: 'wolfhunger', name: '狼之饥渴', slot: '项链', lvl: 55, cls: ['hunter'], conf: 'official',
-      text: '多重射击打击两次。', fx: { ability: { h_barrage: 100 } } },
+    { id: 'wolfhunger', name: '狼之饥渴', slot: '项链', lvl: 55, cls: ['hunter'], conf: 'modeled',
+      text: '多重射击打击两次。', fx: { ability: { h_multi: 100 } },
+      note: '按「多重射击技能伤害 +100%」折算第二次打击；旧数据误挂不存在的 h_barrage，2026-12-31 改为实际技能 id h_multi。' },
     { id: 'bonebreaker', name: '碎骨吊坠', slot: '项链', lvl: 60, cls: ['warrior'], conf: 'modeled',
       text: '横扫 +150% 伤害，且目标每有一种独特减益额外 +70%。',
       fx: { ability: { w_cleave: 150 }, note: '另按 1 种减益 +70% 折算' } },
@@ -870,6 +872,14 @@ window.DESKRAWL_DATA = (function () {
       fx: { cdEle: { cold: 30 }, note: '按 6 层均值' } },
     { id: 'revelation', name: '启示之戒', slot: '戒指', lvl: 60, conf: 'modeled',
       text: '站定时每秒 +10% 基础攻击伤害，最多 20 层。', fx: { type: { basic: 100 }, uptime: 0.5 } },
+    { id: 'divinering', name: '典狱长之戒', slot: '戒指', lvl: 1, conf: 'modeled', base: 'DivineRing4',
+      text: '对[眩晕]或[定身]的敌人造成的伤害额外提高 70%，对[减速]的敌人额外提高 35%。',
+      fx: { vs: { immobilized: 70, slowed: 35 } },
+      note: '2026-12-31 新版 SO：EquipmentEffect_DivineRing4 pathid67437，ControlledBonus0.7、SlowedBonus0.35。眩晕/定身映射既有 immobilized、减速映射 slowed，按对应状态覆盖率进入条件增伤加算池；两类条件分别判定，不把冻结等未列状态自动并入。' },
+    { id: 'ancientdivinering', name: '远古·典狱长之戒', slot: '戒指', lvl: 1, conf: 'modeled', base: 'AncientDivineRing4',
+      text: '对[眩晕]或[定身]的敌人造成的伤害额外提高 100%，对[减速]的敌人额外提高 50%。',
+      fx: { vs: { immobilized: 100, slowed: 50 } },
+      note: '2026-12-31 新版 SO：AncientDivineRing4_ControlDamage pathid5206，ControlledBonus1.0、SlowedBonus0.5。与普通典狱长之戒同接线；按对应状态覆盖率进入条件增伤加算池，不把冻结等未列状态自动并入。' },
 
     /* ---- 披风 4：纯外观 ---- */
     { id: 'emberdusk', name: '余烬暮色披风', slot: '披风', lvl: 30, conf: 'none', text: '纯外观，无基础属性、无词条、无被动。', fx: {} },
@@ -932,9 +942,9 @@ window.DESKRAWL_DATA = (function () {
       fx: {},
       note: '1.2.0 新增。效果是稳定挂易伤状态，进的是「目标受伤」乘区；是否吃到取决于技能轴里神圣法球的暴击频率，属状态覆盖率问题，单跳口径下应由用户手动勾选易伤。' },
     { id: 'trueflight', name: '神射肩甲', slot: '肩甲', lvl: 70, cls: ['hunter'], conf: 'modeled',
-      text: '多重射击沿中轴线额外造成 +60% 伤害。',
-      fx: { ability: { h_barrage: 60 } },
-      note: '1.2.0 新增。按「多重射击技能伤害 +60%」处理（公告原文即为中轴线 +60%）。' }
+      text: '多重射击沿中轴线额外造成 +170% 伤害。',
+      fx: { ability: { h_multi: 170 } },
+      note: '2026-12-31 新版 SO：LegendaryShoulder8_CenterDamage（EquipmentEffect_AbilityCenterDamage）Ability=HunterHeavyAttack2(67461)、HalfAngle=5、DamageBonus=1.7。按「多重射击技能伤害 +170%」汇总；旧数据 +60% 且误挂不存在的 h_barrage，不能命中 h_multi。' }
   ];
 
   /* ---------------------------------------------------------------- 词缀表 (ilvl 700 传奇) */
@@ -1064,17 +1074,18 @@ window.DESKRAWL_DATA = (function () {
     { id: 'elite', name: '精英怪 (L70)', hp: 165000, elite: true, count: 1,
       note: '真源 EliteHealthMultiplier=3.0，与 55000×3 吻合（证据：逆向 SO 直出）' },
     { id: 'boss', name: '区域首领 (L70)', hp: 2399220, elite: true, count: 1,
-      note: '远古橡木树精 BigTreant：Enemy.json pathid 67521 BaseMaxHealth=6000（SO 直出），× Lv70 系数 399.87 = 2,399,220。' +
-        '链路：MapData CorruptForest7 → BossEncounter.EnemyPrefab(pathID 21936) → sharedassets0.assets 的 GameObject → 组件里的 Enemy 对象。' +
-        '证据等级：逆向 SO 直出' },
-    { id: 'world', name: '世界首领 · 南瓜王', hp: 29990250, elite: true, count: 1,
-      note: '1.1.0 世界首领（普通难度）。= 150,000 × 399.87（Lv70 系数）× 0.5。' +
-        '基数 150,000 是 SO 直出（Enemy.json pid67518 南瓜王 / pid67472 利维坦，靠 Abilities 反查 AbilityData 名字指认）。' +
+      note: '远古橡木树精 BigTreant：新版 Enemy.json pathid 69356 BaseMaxHealth=6000（SO 直出），× Lv70 系数 399.87 = 2,399,220。' +
+        '身份与血量来自 truth/map-enemies.json 的 CorruptForest7 首领槽位，数值与 truth/bosses.json、truth/enemies.json 对拍。证据等级：逆向 SO 直出' },
+    { id: 'world_hydra', name: '世界首领 · 许德拉', hp: 35988300, elite: true, count: 1,
+      note: '2026-12-31 补丁世界首领（普通难度）。= 150,000 × 399.87（Lv70 系数）× 0.6（MapData 生命倍率 0.6/3.6/24）。' +
+        '新版 Enemy.json pathid 69337，Abilities 反查确认 WorldBossHydra；证据等级：基数、等级系数、难度系数均来自真源（claims E03）' },
+    { id: 'world', name: '世界首领 · 南瓜王', hp: 59980500, elite: true, count: 1,
+      note: '过往世界首领回放（普通难度）。新版真源 = 150,000 × 399.87（Lv70 系数）× 1.0（2026-12-31 MapData 生命倍率 1/6/40）。' +
+        '基数 150,000 是 SO 直出（新版 Enemy.json pid69353，Abilities 反查 WorldBossPumpkin）。' +
         '证据等级：基数与难度系数均逆向 SO 直出（claims E06）' },
-    { id: 'world_leviathan', name: '世界首领 · 深渊利维坦', hp: 32989275, elite: true, count: 1,
-      note: '1.2.0 赛季 3 世界首领（普通难度）。= 150,000 × 399.87 × 0.55（MapData 难度系数 0.55/3.3/22，' +
-        '对南瓜王 0.5/3.0/20 恒为 ×1.1）。基数 150,000 是 SO 直出（Enemy.json pid67472，技能 ' +
-        'WorldBossLeviathanShield / TeethSpikes 反查确认身份）。' +
+    { id: 'world_leviathan', name: '世界首领 · 深渊利维坦', hp: 65978550, elite: true, count: 1,
+      note: '过往世界首领回放（普通难度）。新版真源 = 150,000 × 399.87 × 1.1（2026-12-31 MapData 生命倍率 1.1/6.6/44）。' +
+        '基数 150,000 是 SO 直出（新版 Enemy.json pid69304，技能反查确认 WorldBossLeviathan）。' +
         '证据等级：基数与难度系数均逆向 SO 直出（claims E06）' },
     { id: 'rift', name: '秘境首领 (高层)', hp: 15994800, elite: true, count: 1,
       note: '= 40,000 × 399.87（Lv70 系数 = 1.12²⁹×1.08²⁰×1.06²⁰）≈ 16.0M；秘境出生时该值会被 MythicBossBaseHP 5000 覆盖，此处仅为无 run plan 兜底（G-08）' }
@@ -1124,6 +1135,13 @@ window.DESKRAWL_DATA = (function () {
   ];
 
   const PATCHES = [
+    { v: '2026-12-31 补丁', d: '2026-12-31', items: [
+      'SO 真源随 Steam buildid 27797180 重抽：新增精通账号系统、14 条 ItemData 和 7 张地图；角色面板伤害计算暂不纳入尚未证实注入点的账号级加成',
+      '世界首领许德拉上线：普通难度血量 150,000×399.87×0.6=35,988,300；南瓜王、利维坦倍率同步为新版 MapData（1/6/40、1.1/6.6/44），作为过往世界首领回放',
+      '新传奇典狱长之戒/远古·典狱长之戒按控制（眩晕/定身）与减速条件接入：控制 +70%/+100%、减速 +35%/+50%，与既有条件增伤同池加权；猎人毒牙/星界箭袋、术士炼狱盟约新增真实效果，已确定的数值与描述进入真源，未证实的触发行为不编造公式',
+      '修正多项手写旧接线：火元素寿命 12→15 秒（15 跳）；神射肩甲 +60%→新版 SO +170%，与狼之饥渴均改挂实际多重射击 h_multi。套装新版减伤只记录为承伤属性 takenDR，本伤害引擎不消费，不能当作已计入输出',
+      '掉落池、英雄图（含 SnowHillHeroic）、烈焰光环与敌人/首领身份随新版 SO 重生成；旧指纹、旧 pathID 和旧 RNG 偏移只保留作历史证据'
+    ] },
     { v: '1.2.0', d: '2026-12-01', items: [
       '赛季 3：深渊利维坦世界首领（普通/噩梦/地狱难度，至 12-15）+ 4 件新传奇（每职业 1 件）+ 新仆从',
       '新英雄图「塔赞荒漠」（精英 L70 波次 + 沙暴鹰后与恐惧沙曼提科拉 2 BOSS），取代王者之林',

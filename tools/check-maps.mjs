@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// 地图与关卡门禁：truth/maps.json 是 81 张图的唯一机器定义，01 §12.5.1 只讲怎么读字段。
+// 地图与关卡门禁：truth/maps.json 是 83 张图的唯一机器定义，01 §12.5.1 只讲怎么读字段。
 // 拦三类退化：① maps.json 自相矛盾（档位合计≠总数、章节不覆盖 70 张、试玩边界不闭合）
-// ② 01 §12.5.1 又长回档位分布表/章节表 ③ 散文关键数（81 / 49 / 31 / 10 章）与真源不符
+// ② 01 §12.5.1 又长回档位分布表/章节表 ③ 散文关键数（83 / 50 / 31 / 10 章）与真源不符
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -13,7 +13,7 @@ catch (e) { console.error("FAIL truth/maps.json 解析失败: " + e.message); pr
 
 // ① 真源自洽
 const total = maps.meta && maps.meta.count;
-if (total !== 81) fails.push("meta.count 应为 81，实际 " + total);
+if (total !== 83) fails.push("meta.count 应为 83，实际 " + total);
 const typeSum = (maps.byType || []).reduce((a, t) => a + t.maps, 0);
 if (typeSum !== total) fails.push("档位合计 " + typeSum + " ≠ 总数 " + total);
 const waveSum = Object.values(maps.wavesHistogram || {}).reduce((a, b) => a + b, 0);
@@ -33,7 +33,7 @@ for (const c of chs) {
   if (!c.final || !c.final.pathid) fails.push("第 " + c.n + " 章缺章终首领 pathid");
   if (!(c.levelMin <= c.levelMax)) fails.push("第 " + c.n + " 章等级段倒置");
 }
-if ((maps.worldBoss || []).length !== 2) fails.push("世界首领应为 2 个");
+if ((maps.worldBoss || []).length !== 3) fails.push("世界首领应为 3 个");
 for (const w of maps.worldBoss || []) {
   for (const k of ["normal", "nightmare", "inferno"]) {
     if (!w.multipliers || !w.multipliers[k]) fails.push(w.name + " 缺 " + k + " 难度倍率");

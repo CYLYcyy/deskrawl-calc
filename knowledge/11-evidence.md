@@ -49,11 +49,11 @@
 | S03 | 44 个技能的倍率来自真源 |
 | S04 | 法师四模态普攻 10 级倍率（火球 / 冰片 / 电击 / 烈焰雷电） |
 | S05 | 多段命中的每一段独立吃乘区，AOE 按目标数放大但总伤害不随目标数放大（风暴） |
-| G01 | 传奇 79 件的参与度 |
+| G01 | 传奇 81 件的参与度 |
 | G02 | 符文 241 枚 / 套装 20 套 |
 | E02 | 精英血量 = 小怪 × 3（165,000 = 55,000 × 3） |
-| E03 | 世界首领血量基数 = 150,000；Lv70 系数 399.87；普通难度系数 南瓜王 0.5 / 利维坦 0.55 |
-| E04 | 秘境基数 40,000 的 SO 出处与无 run plan 时的兜底血量 |
+| E03 | 世界首领血量基数 = 150,000；Lv70 系数 399.87；普通难度系数 许德拉 0.6 / 南瓜王 1.0 / 利维坦 1.1 |
+| E04 | 秘境免责兜底血量（保留旧版量级；新版无 run plan 的实际数值未实测） |
 | P01 | 1.2.0 附魔 3 种 + 药剂 11 种，进计算的是 11 条 |
 | P02 | 附魔「狩猎」= 对精英 +70%（不是全伤） |
 | M01 | 执行层的数字必须来自引擎，UI 不许有公式 |
@@ -66,7 +66,7 @@
 | T02 | 未接线（不参与伤害链）的天赋节点都显式带 {def:1} 标记，不是遗漏 |
 | G04 | 四职业共 56 个技能，其中 44 个带直接伤害倍率，12 个是纯 buff/召唤 |
 | G06 | 药水/附魔 14 条 = 附魔 3（48h）+ 药剂 11（1h） |
-| G08 | 敌方档位 6 档（小怪/精英/首领/世界首领/利维坦/秘境） |
+| G08 | 敌方档位 7 档（小怪/精英/区域首领/世界首领许德拉/世界首领南瓜王/世界首领利维坦/秘境兜底） |
 | A04 | 四条上限：暴击率 85 / CDR 80 / 减伤 90 / 蓝耗 85 / 闪避 85 |
 | Z05 | 多目标不把单次伤害乘目标数：AOE 技能面对 N 个敌人，这一发的 total 与 1 个敌人相同 |
 | Z06 | 段数口径闭合：total == perHit × hits（8 段技能两数相乘必须回到 total） |
@@ -86,7 +86,7 @@
 | G10 | 宝石按镶嵌部位给三套加成：武器槽给对应元素伤（7 级 70%/颗，3 孔同元素 = +210%，进元素加算池）；护甲槽给主属性/CDR/生命%/荆棘；饰品槽给对应元素减伤（仅生存向，不进 DPS） |
 | S09 | 每个技能的倍率 = 该技能自己的 DamageEffect 的 AttackScaling 在 10 级的值（Base + 9 × PerLevel）× 100，且它等于游戏面板显示的百分比 |
 | D05 | 技能挂什么状态、几率多少、一次挂几层，都由该技能自己的 ApplyStatusEffectEffect 决定；10 级几率 = Base + 9 × PerLevel |
-| E06 | 同一只世界首领在不同难度下的血量系数（普通 0.5/0.55、噩梦 3.0/3.3、地狱 20/22） |
+| E06 | 同一只世界首领在不同难度下的血量倍率（新版：许德拉 0.6/3.6/24、南瓜王 1/6/40、利维坦 1.1/6.6/44） |
 | S11 | 单跳的持续伤害分量：按施加层数线性，且不并进「这一发」 |
 | S12 | 「这一次触发了什么」通道：概率型额外伤害在单跳里取 0/1，由用户确认，不乘触发概率 |
 | S13 | 烈焰斩地火的行为参数（跳数 / 间隔 / 持续 / 每跳基数 / 是否暴击） |
@@ -129,14 +129,14 @@
 
 | 敌人 | pathid | 基数血量 | 标识它的技能 |
 | --- | ---: | ---: | --- |
-| EnemyDragonBreathe | 67476 | 12,000,000 | EnemyDragonBreathe / EnemyBasicAttack |
-| EnemyBasicAttack | 67472 | 150,000 | EnemyBasicAttack / WorldBossLeviathanShield |
-| WorldBossPumpkinThrow | 67518 | 150,000 | WorldBossPumpkinThrow |
-| ManticoraPoisonSting | 67489 | 50,000 | ManticoraPoisonSting / EnemyBasicAttack |
-| WerewolfBasicAttackH | 67491 | 50,000 | WerewolfBasicAttackH / WerewolfHowlH |
-| HarpyWindSpell | 67512 | 40,000 | HarpyWindSpell |
+| DefiledKeepSuccubusSpear | 68627 | 250 | DefiledKeepSuccubusSpear / DefiledKeepSuccubusHealMythic |
+| DefiledKeepSuccubusSpear | 68628 | 250 | DefiledKeepSuccubusSpear / DefiledKeepSuccubusHeal |
+| EnemyBasicAttack | 68630 | 300 | EnemyBasicAttack |
+| EnemyBasicAttack | 68647 | 350 | EnemyBasicAttack |
+| DefiledKeepReaperBasicAttack | 68658 | 6,400 | DefiledKeepReaperBasicAttack / DefiledKeepReaperStorm |
+| DefiledKeepReaperBasicAttackMythic | 68659 | 6,400 | DefiledKeepReaperBasicAttackMythic / DefiledKeepReaperStorm |
 
-- `Enemy._name` 全是空串，身份只能靠 `Abilities` 反查 `AbilityData` 名字；全表（76 条）见 `truth/enemies.json`。
+- `Enemy._name` 全是空串，身份只能靠 `Abilities` 反查 `AbilityData` 名字；全表（80 条）见 `truth/enemies.json`。
 - 世界首领基数 **150,000**（利维坦 pid 67472、南瓜王 pid 67518）；Lv70 系数 399.87 由 `GameConfig$$ciq` 0x79D290 指令级复现（`1.12²⁹×1.08²⁰×1.06²⁰`），并与区域首领血条实测约 240 万互验。
 
 ## 怎么用这一章

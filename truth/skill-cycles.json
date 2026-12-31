@@ -4,7 +4,7 @@
   "title": "四职业技能周期真源（SO 直出）",
   "generatedBy": "tools/build-skill-cycles.mjs",
   "source": "so_dump/AbilityData.json",
-  "evidenceNote": "L1 = SO 字段直出；周期@CDR0 由消费方按 cd/(1−CDR) 与 1/aps 规则计算，不在此表重复定义。几何字段 targeting/range/aoe/cone/lineW/targetCount/standingUponCast 语义见 01 §3.5.7 与 truth/mechanics.json 的 RO.TARGET.*（命中半径 1.1×(半径+SizeRadius)）",
+  "evidenceNote": "L1 = SO 字段直出；周期@CDR0 由消费方按 cd/(1−CDR) 与 1/aps 规则计算，不在此表重复定义。几何字段 targeting/range/aoe/cone/lineW/targetCount/standingUponCast 语义见 .audit/team/REPORT-geom.md 与 truth/mechanics.json 的 RO.TARGET.*（命中半径 1.1×(半径+SizeRadius)）",
   "groupCount": 1,
   "rowCount": 59
  },
@@ -15,7 +15,7 @@
    "entries": [
     {
      "so": "HunterBasicAttack1",
-     "pathid": 65658,
+     "pathid": 67456,
      "cdBase": 0,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -42,11 +42,11 @@
       11
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65658"
+     "source": "AbilityData.json _pathid=67456"
     },
     {
      "so": "HunterBasicAttack2",
-     "pathid": 65659,
+     "pathid": 67457,
      "cdBase": 0,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -73,11 +73,11 @@
       13
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65659"
+     "source": "AbilityData.json _pathid=67457"
     },
     {
      "so": "HunterBasicAttack3",
-     "pathid": 65660,
+     "pathid": 67458,
      "cdBase": 0,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -104,11 +104,11 @@
       7
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65660"
+     "source": "AbilityData.json _pathid=67458"
     },
     {
      "so": "HunterBasicAttack4",
-     "pathid": 65661,
+     "pathid": 67459,
      "cdBase": 0,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -135,11 +135,11 @@
       7
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65661"
+     "source": "AbilityData.json _pathid=67459"
     },
     {
      "so": "HunterHeavyAttack1",
-     "pathid": 65662,
+     "pathid": 67460,
      "cdBase": 0.75,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -166,11 +166,11 @@
       7
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65662"
+     "source": "AbilityData.json _pathid=67460"
     },
     {
      "so": "HunterHeavyAttack2",
-     "pathid": 65663,
+     "pathid": 67461,
      "cdBase": 0.6,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -197,11 +197,11 @@
       13
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65663"
+     "source": "AbilityData.json _pathid=67461"
     },
     {
      "so": "HunterHeavyAttack3",
-     "pathid": 65664,
+     "pathid": 67462,
      "cdBase": 2.5,
      "cdPerLevel": 0,
      "channelDuration": 2,
@@ -228,11 +228,11 @@
       7
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65664"
+     "source": "AbilityData.json _pathid=67462"
     },
     {
      "so": "HunterHeavyAttack4",
-     "pathid": 65665,
+     "pathid": 67463,
      "cdBase": 0.75,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -259,11 +259,11 @@
       11
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65665"
+     "source": "AbilityData.json _pathid=67463"
     },
     {
      "so": "HunterSetRune3_VenomBurst",
-     "pathid": 5693,
+     "pathid": 5725,
      "cdBase": 0,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -290,11 +290,11 @@
       11
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=5693"
+     "source": "AbilityData.json _pathid=5725"
     },
     {
      "so": "HunterSpecial1",
-     "pathid": 65666,
+     "pathid": 67464,
      "cdBase": 30,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -322,11 +322,11 @@
       11
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65666"
+     "source": "AbilityData.json _pathid=67464"
     },
     {
      "so": "HunterSpecial2",
-     "pathid": 65667,
+     "pathid": 67465,
      "cdBase": 20,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -353,11 +353,11 @@
       16
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65667"
+     "source": "AbilityData.json _pathid=67465"
     },
     {
      "so": "HunterSpecial3",
-     "pathid": 65668,
+     "pathid": 67466,
      "cdBase": 30,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -385,11 +385,11 @@
       13
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65668"
+     "source": "AbilityData.json _pathid=67466"
     },
     {
      "so": "HunterSpecial4",
-     "pathid": 65669,
+     "pathid": 67467,
      "cdBase": 24,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -416,11 +416,11 @@
       13
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65669"
+     "source": "AbilityData.json _pathid=67467"
     },
     {
      "so": "HunterSpecial5",
-     "pathid": 65670,
+     "pathid": 67468,
      "cdBase": 24,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -446,11 +446,11 @@
       2
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65670"
+     "source": "AbilityData.json _pathid=67468"
     },
     {
      "so": "HunterSpecial6",
-     "pathid": 65671,
+     "pathid": 67469,
      "cdBase": 30,
      "cdPerLevel": -0.5,
      "channelDuration": 0,
@@ -477,11 +477,11 @@
       16
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65671"
+     "source": "AbilityData.json _pathid=67469"
     },
     {
      "so": "MonkBasicAttack1",
-     "pathid": 65672,
+     "pathid": 67470,
      "cdBase": 1,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -508,11 +508,11 @@
       7
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65672"
+     "source": "AbilityData.json _pathid=67470"
     },
     {
      "so": "MonkBasicAttack2",
-     "pathid": 65673,
+     "pathid": 67471,
      "cdBase": 1,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -539,11 +539,11 @@
       7
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65673"
+     "source": "AbilityData.json _pathid=67471"
     },
     {
      "so": "MonkBasicAttack3",
-     "pathid": 65674,
+     "pathid": 67472,
      "cdBase": 1,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -571,11 +571,11 @@
       7
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65674"
+     "source": "AbilityData.json _pathid=67472"
     },
     {
      "so": "MonkBasicAttack4",
-     "pathid": 65675,
+     "pathid": 67473,
      "cdBase": 1,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -603,11 +603,11 @@
       12
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65675"
+     "source": "AbilityData.json _pathid=67473"
     },
     {
      "so": "MonkHeavyAttack1",
-     "pathid": 65676,
+     "pathid": 67474,
      "cdBase": 0,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -634,11 +634,11 @@
       10
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65676"
+     "source": "AbilityData.json _pathid=67474"
     },
     {
      "so": "MonkHeavyAttack2",
-     "pathid": 65677,
+     "pathid": 67475,
      "cdBase": 0,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -666,11 +666,11 @@
       7
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65677"
+     "source": "AbilityData.json _pathid=67475"
     },
     {
      "so": "MonkHeavyAttack3",
-     "pathid": 65678,
+     "pathid": 67476,
      "cdBase": 1,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -698,11 +698,11 @@
       12
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65678"
+     "source": "AbilityData.json _pathid=67476"
     },
     {
      "so": "MonkHeavyAttack4",
-     "pathid": 65679,
+     "pathid": 67477,
      "cdBase": 1,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -731,11 +731,11 @@
       12
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65679"
+     "source": "AbilityData.json _pathid=67477"
     },
     {
      "so": "MonkSpecial1",
-     "pathid": 65680,
+     "pathid": 67478,
      "cdBase": 18,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -762,11 +762,11 @@
       10
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65680"
+     "source": "AbilityData.json _pathid=67478"
     },
     {
      "so": "MonkSpecial2",
-     "pathid": 65681,
+     "pathid": 67479,
      "cdBase": 16,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -793,11 +793,11 @@
       12
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65681"
+     "source": "AbilityData.json _pathid=67479"
     },
     {
      "so": "MonkSpecial3",
-     "pathid": 65682,
+     "pathid": 67480,
      "cdBase": 12,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -824,11 +824,11 @@
       7
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65682"
+     "source": "AbilityData.json _pathid=67480"
     },
     {
      "so": "MonkSpecial4",
-     "pathid": 65683,
+     "pathid": 67481,
      "cdBase": 28,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -856,11 +856,11 @@
       12
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65683"
+     "source": "AbilityData.json _pathid=67481"
     },
     {
      "so": "MonkSpecial5",
-     "pathid": 65684,
+     "pathid": 67482,
      "cdBase": 16,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -887,11 +887,11 @@
       12
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65684"
+     "source": "AbilityData.json _pathid=67482"
     },
     {
      "so": "MonkSpecial6",
-     "pathid": 65685,
+     "pathid": 67483,
      "cdBase": 18,
      "cdPerLevel": 0,
      "channelDuration": 3,
@@ -919,11 +919,11 @@
       10
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65685"
+     "source": "AbilityData.json _pathid=67483"
     },
     {
      "so": "SorcererBasicAttack1",
-     "pathid": 65686,
+     "pathid": 67484,
      "cdBase": 1.5,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -950,11 +950,11 @@
       8
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65686"
+     "source": "AbilityData.json _pathid=67484"
     },
     {
      "so": "SorcererBasicAttack2",
-     "pathid": 65687,
+     "pathid": 67485,
      "cdBase": 1.5,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -981,11 +981,11 @@
       9
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65687"
+     "source": "AbilityData.json _pathid=67485"
     },
     {
      "so": "SorcererBasicAttack3",
-     "pathid": 65688,
+     "pathid": 67486,
      "cdBase": 1.5,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1012,11 +1012,11 @@
       10
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65688"
+     "source": "AbilityData.json _pathid=67486"
     },
     {
      "so": "SorcererBasicAttack4",
-     "pathid": 65689,
+     "pathid": 67487,
      "cdBase": 1.5,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1044,11 +1044,11 @@
       10
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65689"
+     "source": "AbilityData.json _pathid=67487"
     },
     {
      "so": "SorcererSpecial1",
-     "pathid": 65690,
+     "pathid": 67488,
      "cdBase": 22,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1075,11 +1075,11 @@
       9
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65690"
+     "source": "AbilityData.json _pathid=67488"
     },
     {
      "so": "SorcererSpecial2",
-     "pathid": 65691,
+     "pathid": 67489,
      "cdBase": 30,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1106,11 +1106,11 @@
       15
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65691"
+     "source": "AbilityData.json _pathid=67489"
     },
     {
      "so": "SorcererSpecial3",
-     "pathid": 65692,
+     "pathid": 67490,
      "cdBase": 30,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1137,11 +1137,11 @@
       9
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65692"
+     "source": "AbilityData.json _pathid=67490"
     },
     {
      "so": "SorcererSpecial4",
-     "pathid": 65693,
+     "pathid": 67491,
      "cdBase": 24,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1168,11 +1168,11 @@
       8
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65693"
+     "source": "AbilityData.json _pathid=67491"
     },
     {
      "so": "SorcererSpecial5",
-     "pathid": 65694,
+     "pathid": 67492,
      "cdBase": 21,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1198,11 +1198,11 @@
       2
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65694"
+     "source": "AbilityData.json _pathid=67492"
     },
     {
      "so": "SorcererSpecial6",
-     "pathid": 65695,
+     "pathid": 67493,
      "cdBase": 24,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1229,11 +1229,11 @@
       10
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65695"
+     "source": "AbilityData.json _pathid=67493"
     },
     {
      "so": "SorcererStrongAttack1",
-     "pathid": 65696,
+     "pathid": 67494,
      "cdBase": 1.5,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1260,11 +1260,11 @@
       8
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65696"
+     "source": "AbilityData.json _pathid=67494"
     },
     {
      "so": "SorcererStrongAttack2",
-     "pathid": 65697,
+     "pathid": 67495,
      "cdBase": 4,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1291,11 +1291,11 @@
       9
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65697"
+     "source": "AbilityData.json _pathid=67495"
     },
     {
      "so": "SorcererStrongAttack3",
-     "pathid": 65698,
+     "pathid": 67496,
      "cdBase": 0,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1322,11 +1322,11 @@
       10
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65698"
+     "source": "AbilityData.json _pathid=67496"
     },
     {
      "so": "SorcererStrongAttack4",
-     "pathid": 65699,
+     "pathid": 67497,
      "cdBase": 3.25,
      "cdPerLevel": 0,
      "channelDuration": 3,
@@ -1353,11 +1353,11 @@
       9
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65699"
+     "source": "AbilityData.json _pathid=67497"
     },
     {
      "so": "WarriorBasicAttack",
-     "pathid": 65700,
+     "pathid": 67498,
      "cdBase": 1,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1384,11 +1384,11 @@
       7
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65700"
+     "source": "AbilityData.json _pathid=67498"
     },
     {
      "so": "WarriorBasicAttack2",
-     "pathid": 65701,
+     "pathid": 67499,
      "cdBase": 1,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1416,11 +1416,11 @@
       7
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65701"
+     "source": "AbilityData.json _pathid=67499"
     },
     {
      "so": "WarriorBasicAttack3",
-     "pathid": 65702,
+     "pathid": 67500,
      "cdBase": 1,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1448,11 +1448,11 @@
       7
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65702"
+     "source": "AbilityData.json _pathid=67500"
     },
     {
      "so": "WarriorBasicAttack4",
-     "pathid": 65703,
+     "pathid": 67501,
      "cdBase": 1,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1479,11 +1479,11 @@
       7
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65703"
+     "source": "AbilityData.json _pathid=67501"
     },
     {
      "so": "WarriorFlameStrikeGroundFire",
-     "pathid": 5263,
+     "pathid": 5290,
      "cdBase": 0,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1511,11 +1511,11 @@
       1
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=5263"
+     "source": "AbilityData.json _pathid=5290"
     },
     {
      "so": "WarriorFlameStrikeSplash",
-     "pathid": 65704,
+     "pathid": 67502,
      "cdBase": 0,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1543,11 +1543,11 @@
       1
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65704"
+     "source": "AbilityData.json _pathid=67502"
     },
     {
      "so": "WarriorHeavyAttack1",
-     "pathid": 65705,
+     "pathid": 67503,
      "cdBase": 0,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1574,11 +1574,11 @@
       8
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65705"
+     "source": "AbilityData.json _pathid=67503"
     },
     {
      "so": "WarriorHeavyAttack2",
-     "pathid": 65706,
+     "pathid": 67504,
      "cdBase": 0,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1606,11 +1606,11 @@
       7
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65706"
+     "source": "AbilityData.json _pathid=67504"
     },
     {
      "so": "WarriorHeavyAttack3",
-     "pathid": 65707,
+     "pathid": 67505,
      "cdBase": 0,
      "cdPerLevel": 0,
      "channelDuration": 4,
@@ -1638,11 +1638,11 @@
       7
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65707"
+     "source": "AbilityData.json _pathid=67505"
     },
     {
      "so": "WarriorHeavyAttack4",
-     "pathid": 65708,
+     "pathid": 67506,
      "cdBase": 0,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1669,11 +1669,11 @@
       5
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65708"
+     "source": "AbilityData.json _pathid=67506"
     },
     {
      "so": "WarriorRageShield",
-     "pathid": 65709,
+     "pathid": 67507,
      "cdBase": 28,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1700,11 +1700,11 @@
       4
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65709"
+     "source": "AbilityData.json _pathid=67507"
     },
     {
      "so": "WarriorRageShout",
-     "pathid": 65710,
+     "pathid": 67508,
      "cdBase": 25,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1731,11 +1731,11 @@
       4
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65710"
+     "source": "AbilityData.json _pathid=67508"
     },
     {
      "so": "WarriorSpecial3",
-     "pathid": 65711,
+     "pathid": 67509,
      "cdBase": 10,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1762,11 +1762,11 @@
       7
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65711"
+     "source": "AbilityData.json _pathid=67509"
     },
     {
      "so": "WarriorSpecial4",
-     "pathid": 65712,
+     "pathid": 67510,
      "cdBase": 16,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1794,11 +1794,11 @@
       7
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65712"
+     "source": "AbilityData.json _pathid=67510"
     },
     {
      "so": "WarriorSpecial5",
-     "pathid": 65713,
+     "pathid": 67511,
      "cdBase": 25,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1826,11 +1826,11 @@
       3
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65713"
+     "source": "AbilityData.json _pathid=67511"
     },
     {
      "so": "WarriorSpecial6",
-     "pathid": 65714,
+     "pathid": 67512,
      "cdBase": 10,
      "cdPerLevel": 0,
      "channelDuration": 0,
@@ -1858,7 +1858,7 @@
       4
      ],
      "evidence": "L1",
-     "source": "AbilityData.json _pathid=65714"
+     "source": "AbilityData.json _pathid=67512"
     }
    ]
   }

@@ -7,7 +7,7 @@
  *   --check：只比对 truth/maps.json 是否与本次生成一致（门禁用，不会写文件）；
  *            SO dump 不可用时打印跳过并 exit 0（truth 由 ingest 维护、已入库）。
  *
- * 输出：truth/maps.json —— 81 张图的档位分布、章节骨架、试玩边界、世界首领倍率。
+ * 输出：truth/maps.json —— 全部地图的档位分布、章节骨架、试玩边界、世界首领倍率。
  * 全部取自 MapData.json，非从手册抄写；章节分组是唯一的人工输入（MAP_GROUPS）。
  */
 import fs from 'node:fs';
@@ -113,9 +113,9 @@ const out = {
   meta: {
     layer: "L0",
     role: "地图与关卡的机器定义：档位分布、章节骨架、试玩边界、世界首领倍率。01 §12.5 只给口径与算例。",
-    source: "so_dump/MapData.json（81 条）",
+    source: "so_dump/MapData.json（" + maps.length + " 条）",
     generatedBy: "node tools/build-maps.mjs",
-    updated: "2026-12-12",
+    updated: "2026-12-31",
     count: maps.length,
     consumedBy: ["项目手册/01-游戏机制/01-游戏机制.md §12.5", "tools/check-maps.mjs"],
   },

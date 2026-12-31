@@ -23,7 +23,7 @@ const shields = j.shields || [], immune = j.immune || [], cc = j.cc || [], dim =
 const dr = j.damageReduction || [], ddr = j.dealtReduction || [];
 
 // 1) 规模固定：变了就说明 SO 换了版本或筛选条件改了，必须同步改散文与门禁
-const want = { shields: 9, immune: 5, cc: 7, diminish: 1, damageReduction: 4, dealtReduction: 2 };
+const want = { shields: 9, immune: 6, cc: 7, diminish: 1, damageReduction: 4, dealtReduction: 2 };
 for (const k of Object.keys(want)) {
   const got = ({ shields, immune, cc, diminish: dim, damageReduction: dr, dealtReduction: ddr })[k].length;
   if (got !== want[k]) fail("truth/status-effects.json 的 " + k + " 有 " + got + " 条，期望 " + want[k] + "（若确为版本变化，请同时更新本门禁与 01）");

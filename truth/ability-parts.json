@@ -1,14 +1,14 @@
 {
  "meta": {
   "generatedBy": "tools/ingest-ability-parts.py",
-  "source": "AbilityData.json（1.0.5 SO dump）",
-  "count": 140,
+  "source": "AbilityData.json（2026-12-31 补丁 SO dump，buildid 27797180）",
+  "count": 146,
   "note": "pct/perLevel 已乘 100；cycle=EveryNthCastEffect；splash=粒子区域伤害（主目标不吃）"
  },
  "abilities": [
   {
    "so": "AirWarlordDamageUp",
-   "pathid": 65582,
+   "pathid": 67373,
    "name": "Enemy Basic Attack",
    "level": 1,
    "mana": 0.0,
@@ -20,7 +20,7 @@
   },
   {
    "so": "BeachCrabBossRevive",
-   "pathid": 65583,
+   "pathid": 67374,
    "name": "Crab Boss Revive",
    "level": 5,
    "mana": 65.0,
@@ -32,7 +32,7 @@
   },
   {
    "so": "BeachSerpentSpit",
-   "pathid": 65584,
+   "pathid": 67375,
    "name": "Beach Serpent Spit",
    "level": 1,
    "mana": 0.0,
@@ -52,7 +52,7 @@
   },
   {
    "so": "BeachSquidExplode",
-   "pathid": 65585,
+   "pathid": 67376,
    "name": "Squid Explode on death",
    "level": 1,
    "mana": 0.0,
@@ -72,7 +72,7 @@
   },
   {
    "so": "BeachTurtleBossSpit",
-   "pathid": 65586,
+   "pathid": 67377,
    "name": "Turtle Boss Spit",
    "level": 5,
    "mana": 65.0,
@@ -96,7 +96,7 @@
   },
   {
    "so": "BeachTurtleSlaveSpit",
-   "pathid": 66240,
+   "pathid": 68049,
    "name": "盐卤喷吐",
    "level": 5,
    "mana": 65.0,
@@ -108,7 +108,7 @@
   },
   {
    "so": "DefiledKeepDragonSpew",
-   "pathid": 65587,
+   "pathid": 67378,
    "name": "Caustic Spew",
    "level": 1,
    "mana": 0.0,
@@ -120,7 +120,7 @@
   },
   {
    "so": "DefiledKeepDragonUndying",
-   "pathid": 65588,
+   "pathid": 67379,
    "name": "Everliving Blood",
    "level": 1,
    "mana": 0.0,
@@ -132,7 +132,7 @@
   },
   {
    "so": "DefiledKeepDragonUndyingMythic",
-   "pathid": 65589,
+   "pathid": 67380,
    "name": "Everliving Blood",
    "level": 1,
    "mana": 0.0,
@@ -144,7 +144,7 @@
   },
   {
    "so": "DefiledKeepReaperBasicAttack",
-   "pathid": 65590,
+   "pathid": 67381,
    "name": "Reaping Strike",
    "level": 1,
    "mana": 0.0,
@@ -169,8 +169,34 @@
    ]
   },
   {
+   "so": "DefiledKeepReaperBasicAttackMythic",
+   "pathid": 67382,
+   "name": "Reaping Strike",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.5,
+   "normal": [
+    {
+     "pct": 100.0,
+     "perLevel": 0.0,
+     "ele": "physical",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 100.0
+    }
+   ],
+   "heal": [
+    {
+     "percent": 0.1,
+     "perLevel": 0.0
+    }
+   ]
+  },
+  {
    "so": "DefiledKeepReaperStorm",
-   "pathid": 65591,
+   "pathid": 67383,
    "name": "Storm Call",
    "level": 1,
    "mana": 0.0,
@@ -190,7 +216,7 @@
   },
   {
    "so": "DefiledKeepScarabBurst",
-   "pathid": 65592,
+   "pathid": 67384,
    "name": "Carrion Burst",
    "level": 1,
    "mana": 0.0,
@@ -202,7 +228,7 @@
   },
   {
    "so": "DefiledKeepSuccubusHeal",
-   "pathid": 65593,
+   "pathid": 67385,
    "name": "Dark Communion",
    "level": 1,
    "mana": 0.0,
@@ -217,7 +243,7 @@
   },
   {
    "so": "DefiledKeepSuccubusHealMythic",
-   "pathid": 65594,
+   "pathid": 67386,
    "name": "Dark Communion",
    "level": 1,
    "mana": 0.0,
@@ -232,7 +258,7 @@
   },
   {
    "so": "DefiledKeepSuccubusSpear",
-   "pathid": 65595,
+   "pathid": 67387,
    "name": "Spear Throw",
    "level": 1,
    "mana": 0.0,
@@ -252,7 +278,7 @@
   },
   {
    "so": "DivineSword1_SoulImpact",
-   "pathid": 5262,
+   "pathid": 5289,
    "name": "灵魂冲击",
    "level": 1,
    "mana": 0.0,
@@ -276,7 +302,7 @@
   },
   {
    "so": "ElfMageFireBall",
-   "pathid": 65596,
+   "pathid": 67388,
    "name": "Fire Ball",
    "level": 1,
    "mana": 0.0,
@@ -296,7 +322,7 @@
   },
   {
    "so": "EnemyBasicAttack",
-   "pathid": 65597,
+   "pathid": 67389,
    "name": "Enemy Basic Attack",
    "level": 1,
    "mana": 0.0,
@@ -316,7 +342,7 @@
   },
   {
    "so": "EnemyBasicAttackFrost",
-   "pathid": 65598,
+   "pathid": 67390,
    "name": "Enemy Basic Attack Frost",
    "level": 1,
    "mana": 0.0,
@@ -336,7 +362,7 @@
   },
   {
    "so": "EnemyBasicAttackLongerRange",
-   "pathid": 5168,
+   "pathid": 5193,
    "name": "Enemy Basic Attack",
    "level": 1,
    "mana": 0.0,
@@ -356,7 +382,7 @@
   },
   {
    "so": "EnemyBasicAttackLongerRangeFIre",
-   "pathid": 65599,
+   "pathid": 67391,
    "name": "Enemy Basic Attack",
    "level": 1,
    "mana": 0.0,
@@ -376,7 +402,7 @@
   },
   {
    "so": "EnemyBigHeal",
-   "pathid": 65600,
+   "pathid": 67392,
    "name": "Enemy Heal",
    "level": 1,
    "mana": 0.0,
@@ -391,7 +417,7 @@
   },
   {
    "so": "EnemyBigHealMythic",
-   "pathid": 65601,
+   "pathid": 67393,
    "name": "Enemy Heal",
    "level": 1,
    "mana": 0.0,
@@ -406,7 +432,7 @@
   },
   {
    "so": "EnemyDragonBreathe",
-   "pathid": 65602,
+   "pathid": 67394,
    "name": "Burning Breath",
    "level": 1,
    "mana": 40.0,
@@ -426,7 +452,7 @@
   },
   {
    "so": "EnemyHowl",
-   "pathid": 65603,
+   "pathid": 67395,
    "name": "Bloodmoon Howl",
    "level": 1,
    "mana": 0.0,
@@ -438,7 +464,7 @@
   },
   {
    "so": "EnemyShootArrow",
-   "pathid": 65604,
+   "pathid": 67396,
    "name": "Shoot Arrow",
    "level": 1,
    "mana": 0.0,
@@ -458,7 +484,7 @@
   },
   {
    "so": "FaeDragonArcaneBall",
-   "pathid": 65605,
+   "pathid": 67397,
    "name": "Arcane Ball",
    "level": 1,
    "mana": 0.0,
@@ -479,7 +505,7 @@
   },
   {
    "so": "FireElementalFireball",
-   "pathid": 65606,
+   "pathid": 67398,
    "name": "Fire Ball",
    "level": 1,
    "mana": 0.0,
@@ -500,21 +526,21 @@
   },
   {
    "so": "FireElementalMeteor",
-   "pathid": 5169,
+   "pathid": 5194,
    "name": "Fire Meteor",
    "level": 50,
    "mana": 0.0,
    "cooldown": 6.5,
    "normal": [
     {
-     "pct": 400.0,
-     "perLevel": 15.0,
+     "pct": 1600.0,
+     "perLevel": 50.0,
      "ele": "fire",
      "crit": true,
      "direct": true,
      "shf": 0.0,
      "via": "particle",
-     "pct10": 535.0,
+     "pct10": 2050.0,
      "token": "weaponDamage"
     }
    ],
@@ -524,28 +550,28 @@
   },
   {
    "so": "FireElementalPyroblast",
-   "pathid": 5170,
+   "pathid": 5195,
    "name": "Fire Ball",
    "level": 1,
    "mana": 0.0,
    "cooldown": 5.0,
    "normal": [
     {
-     "pct": 300.0,
-     "perLevel": 10.0,
+     "pct": 900.0,
+     "perLevel": 30.0,
      "ele": "fire",
      "crit": true,
      "direct": true,
      "shf": 0.0,
      "via": "projectile",
-     "pct10": 390.0,
+     "pct10": 1170.0,
      "token": "weaponDamage"
     }
    ]
   },
   {
    "so": "HarpyWindSpell",
-   "pathid": 65607,
+   "pathid": 67399,
    "name": "Fire Ball",
    "level": 1,
    "mana": 0.0,
@@ -568,7 +594,7 @@
   },
   {
    "so": "HobgoblinBloodFrenzy",
-   "pathid": 65608,
+   "pathid": 67400,
    "name": "Blood Frenzy",
    "level": 1,
    "mana": 0.0,
@@ -580,7 +606,7 @@
   },
   {
    "so": "HunterBasicAttack1",
-   "pathid": 65658,
+   "pathid": 67456,
    "name": "毒箭",
    "level": 1,
    "mana": 0.0,
@@ -604,7 +630,7 @@
   },
   {
    "so": "HunterBasicAttack2",
-   "pathid": 65659,
+   "pathid": 67457,
    "name": "奥术炸弹",
    "level": 15,
    "mana": 0.0,
@@ -625,7 +651,7 @@
   },
   {
    "so": "HunterBasicAttack3",
-   "pathid": 65660,
+   "pathid": 67458,
    "name": "飞刀连击",
    "level": 30,
    "mana": 0.0,
@@ -637,7 +663,7 @@
   },
   {
    "so": "HunterBasicAttack4",
-   "pathid": 65661,
+   "pathid": 67459,
    "name": "二连矢",
    "level": 45,
    "mana": 0.0,
@@ -649,7 +675,7 @@
   },
   {
    "so": "HunterHeavyAttack1",
-   "pathid": 65662,
+   "pathid": 67460,
    "name": "稳固射击",
    "level": 5,
    "mana": 55.0,
@@ -670,7 +696,7 @@
   },
   {
    "so": "HunterHeavyAttack2",
-   "pathid": 65663,
+   "pathid": 67461,
    "name": "多重射击",
    "level": 20,
    "mana": 65.0,
@@ -691,7 +717,7 @@
   },
   {
    "so": "HunterHeavyAttack3",
-   "pathid": 65664,
+   "pathid": 67462,
    "name": "急速射击",
    "level": 35,
    "mana": 70.0,
@@ -712,7 +738,7 @@
   },
   {
    "so": "HunterHeavyAttack4",
-   "pathid": 65665,
+   "pathid": 67463,
    "name": "剧毒弹",
    "level": 50,
    "mana": 80.0,
@@ -736,21 +762,21 @@
   },
   {
    "so": "HunterSetRune3_VenomBurst",
-   "pathid": 5693,
+   "pathid": 5725,
    "name": "毒液爆裂",
    "level": 1,
    "mana": 0.0,
    "cooldown": 0.0,
    "normal": [
     {
-     "pct": 420.0,
+     "pct": 880.0,
      "perLevel": 0.0,
      "ele": "poison",
      "crit": true,
      "direct": true,
      "shf": 0.0,
      "via": "projectile",
-     "pct10": 420.0,
+     "pct10": 880.0,
      "token": "weaponDamage"
     }
    ],
@@ -760,7 +786,7 @@
   },
   {
    "so": "HunterSpecial1",
-   "pathid": 65666,
+   "pathid": 67464,
    "name": "毒陷阱",
    "level": 10,
    "mana": 0.0,
@@ -772,7 +798,7 @@
   },
   {
    "so": "HunterSpecial2",
-   "pathid": 65667,
+   "pathid": 67465,
    "name": "冲击波",
    "level": 15,
    "mana": 0.0,
@@ -797,7 +823,7 @@
   },
   {
    "so": "HunterSpecial3",
-   "pathid": 65668,
+   "pathid": 67466,
    "name": "奥术陷阱",
    "level": 45,
    "mana": 0.0,
@@ -809,7 +835,7 @@
   },
   {
    "so": "HunterSpecial4",
-   "pathid": 65669,
+   "pathid": 67467,
    "name": "奥术箭雨",
    "level": 30,
    "mana": 0.0,
@@ -830,7 +856,7 @@
   },
   {
    "so": "HunterSpecial5",
-   "pathid": 65670,
+   "pathid": 67468,
    "name": "幻影形态",
    "level": 40,
    "mana": 0.0,
@@ -842,7 +868,7 @@
   },
   {
    "so": "HunterSpecial6",
-   "pathid": 65671,
+   "pathid": 67469,
    "name": "照明弹",
    "level": 25,
    "mana": 0.0,
@@ -854,7 +880,7 @@
   },
   {
    "so": "ImpFireball",
-   "pathid": 65609,
+   "pathid": 67401,
    "name": "Fire Ball",
    "level": 1,
    "mana": 0.0,
@@ -875,7 +901,7 @@
   },
   {
    "so": "ManticoraPoisonSting",
-   "pathid": 65610,
+   "pathid": 67402,
    "name": "Poison Sting",
    "level": 1,
    "mana": 0.0,
@@ -898,7 +924,7 @@
   },
   {
    "so": "MonkBasicAttack1",
-   "pathid": 65672,
+   "pathid": 67470,
    "name": "三重击",
    "level": 1,
    "mana": 0.0,
@@ -937,7 +963,7 @@
   },
   {
    "so": "MonkBasicAttack2",
-   "pathid": 65673,
+   "pathid": 67471,
    "name": "怒拳",
    "level": 15,
    "mana": 0.0,
@@ -961,7 +987,7 @@
   },
   {
    "so": "MonkBasicAttack3",
-   "pathid": 65674,
+   "pathid": 67472,
    "name": "震地击",
    "level": 30,
    "mana": 0.0,
@@ -1012,7 +1038,7 @@
   },
   {
    "so": "MonkBasicAttack4",
-   "pathid": 65675,
+   "pathid": 67473,
    "name": "气弹",
    "level": 45,
    "mana": 0.0,
@@ -1057,7 +1083,7 @@
   },
   {
    "so": "MonkHeavyAttack1",
-   "pathid": 65676,
+   "pathid": 67474,
    "name": "圣裁之击",
    "level": 5,
    "mana": 45.0,
@@ -1091,7 +1117,7 @@
   },
   {
    "so": "MonkHeavyAttack2",
-   "pathid": 65677,
+   "pathid": 67475,
    "name": "穿刺突进",
    "level": 20,
    "mana": 32.0,
@@ -1112,7 +1138,7 @@
   },
   {
    "so": "MonkHeavyAttack3",
-   "pathid": 65678,
+   "pathid": 67476,
    "name": "旋风棍式",
    "level": 35,
    "mana": 75.0,
@@ -1133,7 +1159,7 @@
   },
   {
    "so": "MonkHeavyAttack4",
-   "pathid": 65679,
+   "pathid": 67477,
    "name": "双金掌",
    "level": 50,
    "mana": 40.0,
@@ -1157,7 +1183,7 @@
   },
   {
    "so": "MonkSpecial1",
-   "pathid": 65680,
+   "pathid": 67478,
    "name": "神圣法球",
    "level": 10,
    "mana": 0.0,
@@ -1178,7 +1204,7 @@
   },
   {
    "so": "MonkSpecial2",
-   "pathid": 65681,
+   "pathid": 67479,
    "name": "灵气涌流",
    "level": 15,
    "mana": 0.0,
@@ -1190,7 +1216,7 @@
   },
   {
    "so": "MonkSpecial3",
-   "pathid": 65682,
+   "pathid": 67480,
    "name": "冲锋",
    "level": 25,
    "mana": 0.0,
@@ -1202,7 +1228,7 @@
   },
   {
    "so": "MonkSpecial4",
-   "pathid": 65683,
+   "pathid": 67481,
    "name": "灵体分身",
    "level": 30,
    "mana": 0.0,
@@ -1214,7 +1240,7 @@
   },
   {
    "so": "MonkSpecial5",
-   "pathid": 65684,
+   "pathid": 67482,
    "name": "踏风步",
    "level": 40,
    "mana": 0.0,
@@ -1226,7 +1252,7 @@
   },
   {
    "so": "MonkSpecial6",
-   "pathid": 65685,
+   "pathid": 67483,
    "name": "神圣雷霆",
    "level": 45,
    "mana": 0.0,
@@ -1250,7 +1276,7 @@
   },
   {
    "so": "RaptorBleedAttack",
-   "pathid": 65611,
+   "pathid": 67403,
    "name": "Enemy Basic Attack",
    "level": 1,
    "mana": 0.0,
@@ -1273,7 +1299,7 @@
   },
   {
    "so": "RedForestDragonBasicAttack",
-   "pathid": 65612,
+   "pathid": 67404,
    "name": "Earth Spike",
    "level": 1,
    "mana": 0.0,
@@ -1294,7 +1320,7 @@
   },
   {
    "so": "RedForestDragonDashAbility",
-   "pathid": 65613,
+   "pathid": 67405,
    "name": "Dash",
    "level": 1,
    "mana": 40.0,
@@ -1306,7 +1332,7 @@
   },
   {
    "so": "RedForestDragonEarthAbility",
-   "pathid": 65614,
+   "pathid": 67406,
    "name": "Earth Spikes",
    "level": 1,
    "mana": 40.0,
@@ -1329,7 +1355,7 @@
   },
   {
    "so": "RedForestGiantBoulderThrow",
-   "pathid": 65615,
+   "pathid": 67407,
    "name": "Boulder Throw",
    "level": 1,
    "mana": 0.0,
@@ -1349,7 +1375,7 @@
   },
   {
    "so": "SeparmatBleedAttack",
-   "pathid": 65616,
+   "pathid": 67408,
    "name": "Enemy Basic Attack",
    "level": 1,
    "mana": 0.0,
@@ -1372,7 +1398,7 @@
   },
   {
    "so": "SlaveAirWarlordBuff",
-   "pathid": 66241,
+   "pathid": 68050,
    "name": "红岩领主之力",
    "level": 1,
    "mana": 0.0,
@@ -1384,7 +1410,7 @@
   },
   {
    "so": "SlaveBigTreantHeal",
-   "pathid": 66242,
+   "pathid": 68051,
    "name": "治愈之灵",
    "level": 1,
    "mana": 0.0,
@@ -1399,7 +1425,7 @@
   },
   {
    "so": "SlaveCinderLordWrath",
-   "pathid": 66243,
+   "pathid": 68052,
    "name": "灰烬之怒",
    "level": 1,
    "mana": 0.0,
@@ -1411,7 +1437,7 @@
   },
   {
    "so": "SlaveCrimsonValeSpikes",
-   "pathid": 66244,
+   "pathid": 68053,
    "name": "大地尖刺",
    "level": 1,
    "mana": 0.0,
@@ -1434,7 +1460,7 @@
   },
   {
    "so": "SlaveDragonArmor",
-   "pathid": 5825,
+   "pathid": 5858,
    "name": "火焰护甲",
    "level": 1,
    "mana": 40.0,
@@ -1454,7 +1480,7 @@
   },
   {
    "so": "SlaveDragonBreathe",
-   "pathid": 5826,
+   "pathid": 5859,
    "name": "燃烧吐息",
    "level": 1,
    "mana": 40.0,
@@ -1474,7 +1500,7 @@
   },
   {
    "so": "SlaveEmberfangBreath",
-   "pathid": 66245,
+   "pathid": 68054,
    "name": "余烬吐息",
    "level": 1,
    "mana": 0.0,
@@ -1498,7 +1524,7 @@
   },
   {
    "so": "SlaveFrostDragonIceShard",
-   "pathid": 66246,
+   "pathid": 68055,
    "name": "冰川碎片",
    "level": 1,
    "mana": 0.0,
@@ -1522,7 +1548,7 @@
   },
   {
    "so": "SlaveGoblinGiantSmash",
-   "pathid": 66247,
+   "pathid": 68056,
    "name": "巨棒砸击",
    "level": 1,
    "mana": 0.0,
@@ -1546,7 +1572,7 @@
   },
   {
    "so": "SlaveHarpyWind",
-   "pathid": 66248,
+   "pathid": 68057,
    "name": "顺风",
    "level": 1,
    "mana": 0.0,
@@ -1557,8 +1583,20 @@
    ]
   },
   {
+   "so": "SlaveHydraMireMiasma",
+   "pathid": 68058,
+   "name": "泥沼瘴气",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 12.0,
+   "normal": [],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
    "so": "SlaveIceHoundCapacitorShell",
-   "pathid": 66249,
+   "pathid": 68059,
    "name": "蓄能护壳",
    "level": 1,
    "mana": 0.0,
@@ -1570,7 +1608,7 @@
   },
   {
    "so": "SlaveLeviathanAbyssalShield",
-   "pathid": 66250,
+   "pathid": 68060,
    "name": "深渊护盾",
    "level": 1,
    "mana": 0.0,
@@ -1582,7 +1620,7 @@
   },
   {
    "so": "SlaveManticoraSting",
-   "pathid": 66251,
+   "pathid": 68061,
    "name": "蝎狮之刺",
    "level": 1,
    "mana": 0.0,
@@ -1605,7 +1643,7 @@
   },
   {
    "so": "SlavePumpkinHarvestFury",
-   "pathid": 66252,
+   "pathid": 68062,
    "name": "丰收之怒",
    "level": 1,
    "mana": 0.0,
@@ -1617,7 +1655,7 @@
   },
   {
    "so": "SlaveReaperSoulArc",
-   "pathid": 66253,
+   "pathid": 68063,
    "name": "魂电弧",
    "level": 1,
    "mana": 0.0,
@@ -1629,7 +1667,7 @@
   },
   {
    "so": "SlaveSpiderQueenMana",
-   "pathid": 66254,
+   "pathid": 68064,
    "name": "法力注入",
    "level": 1,
    "mana": 0.0,
@@ -1641,7 +1679,7 @@
   },
   {
    "so": "SlaveWaterDragonManaSurge",
-   "pathid": 66255,
+   "pathid": 68065,
    "name": "法力季风",
    "level": 1,
    "mana": 0.0,
@@ -1653,7 +1691,7 @@
   },
   {
    "so": "SlaveWerewolfHowl",
-   "pathid": 66256,
+   "pathid": 68066,
    "name": "血月嚎叫",
    "level": 1,
    "mana": 0.0,
@@ -1665,7 +1703,7 @@
   },
   {
    "so": "SnowhillFrostDragonIcebolt",
-   "pathid": 65617,
+   "pathid": 67409,
    "name": "Snowhill dragon Ice Bolt",
    "level": 1,
    "mana": 0.0,
@@ -1688,7 +1726,7 @@
   },
   {
    "so": "SnowhillFrostDragonMelee",
-   "pathid": 65618,
+   "pathid": 67410,
    "name": "Enemy Basic Attack",
    "level": 1,
    "mana": 0.0,
@@ -1708,7 +1746,7 @@
   },
   {
    "so": "SnowhillIceHoundCharge",
-   "pathid": 65619,
+   "pathid": 67411,
    "name": "Charge",
    "level": 1,
    "mana": 0.0,
@@ -1720,7 +1758,7 @@
   },
   {
    "so": "SnowhillIceHoundLightningAttk",
-   "pathid": 65620,
+   "pathid": 67412,
    "name": "lightning attack",
    "level": 1,
    "mana": 0.0,
@@ -1743,7 +1781,7 @@
   },
   {
    "so": "SnowhillRockElementalLightingAttk",
-   "pathid": 65621,
+   "pathid": 67413,
    "name": "lightning attack",
    "level": 1,
    "mana": 0.0,
@@ -1763,7 +1801,7 @@
   },
   {
    "so": "SnowhillWhelpSpit",
-   "pathid": 65622,
+   "pathid": 67414,
    "name": "snow whelp spit",
    "level": 5,
    "mana": 0.0,
@@ -1784,7 +1822,7 @@
   },
   {
    "so": "SorcererBasicAttack1",
-   "pathid": 65686,
+   "pathid": 67484,
    "name": "火球",
    "level": 1,
    "mana": 0.0,
@@ -1805,7 +1843,7 @@
   },
   {
    "so": "SorcererBasicAttack2",
-   "pathid": 65687,
+   "pathid": 67485,
    "name": "冰碎片",
    "level": 15,
    "mana": 0.0,
@@ -1826,7 +1864,7 @@
   },
   {
    "so": "SorcererBasicAttack3",
-   "pathid": 65688,
+   "pathid": 67486,
    "name": "电击",
    "level": 30,
    "mana": 0.0,
@@ -1847,7 +1885,7 @@
   },
   {
    "so": "SorcererBasicAttack4",
-   "pathid": 65689,
+   "pathid": 67487,
    "name": "烈焰雷电",
    "level": 45,
    "mana": 0.0,
@@ -1879,7 +1917,7 @@
   },
   {
    "so": "SorcererSpecial1",
-   "pathid": 65690,
+   "pathid": 67488,
    "name": "冰霜新星",
    "level": 10,
    "mana": 0.0,
@@ -1903,7 +1941,7 @@
   },
   {
    "so": "SorcererSpecial2",
-   "pathid": 65691,
+   "pathid": 67489,
    "name": "火元素",
    "level": 15,
    "mana": 0.0,
@@ -1915,7 +1953,7 @@
   },
   {
    "so": "SorcererSpecial3",
-   "pathid": 65692,
+   "pathid": 67490,
    "name": "寒冰屏障",
    "level": 25,
    "mana": 0.0,
@@ -1927,7 +1965,7 @@
   },
   {
    "so": "SorcererSpecial4",
-   "pathid": 65693,
+   "pathid": 67491,
    "name": "火陨石",
    "level": 30,
    "mana": 0.0,
@@ -1951,7 +1989,7 @@
   },
   {
    "so": "SorcererSpecial5",
-   "pathid": 65694,
+   "pathid": 67492,
    "name": "烈焰光环",
    "level": 40,
    "mana": 0.0,
@@ -1963,7 +2001,7 @@
   },
   {
    "so": "SorcererSpecial6",
-   "pathid": 65695,
+   "pathid": 67493,
    "name": "雷云",
    "level": 45,
    "mana": 0.0,
@@ -1975,7 +2013,7 @@
   },
   {
    "so": "SorcererStrongAttack1",
-   "pathid": 65696,
+   "pathid": 67494,
    "name": "烈焰吐息",
    "level": 5,
    "mana": 65.0,
@@ -1999,7 +2037,7 @@
   },
   {
    "so": "SorcererStrongAttack2",
-   "pathid": 65697,
+   "pathid": 67495,
    "name": "冰陨石",
    "level": 20,
    "mana": 80.0,
@@ -2023,7 +2061,7 @@
   },
   {
    "so": "SorcererStrongAttack3",
-   "pathid": 65698,
+   "pathid": 67496,
    "name": "闪电风暴",
    "level": 35,
    "mana": 50.0,
@@ -2035,7 +2073,7 @@
   },
   {
    "so": "SorcererStrongAttack4",
-   "pathid": 65699,
+   "pathid": 67497,
    "name": "冰霜光束",
    "level": 50,
    "mana": 45.0,
@@ -2047,7 +2085,7 @@
   },
   {
    "so": "SpiderPoisonSpit",
-   "pathid": 65623,
+   "pathid": 67415,
    "name": "Poison Spit",
    "level": 1,
    "mana": 0.0,
@@ -2067,7 +2105,7 @@
   },
   {
    "so": "VolcanoDemonLordFireLaser",
-   "pathid": 65624,
+   "pathid": 67416,
    "name": "Infernal Ray",
    "level": 1,
    "mana": 0.0,
@@ -2079,7 +2117,7 @@
   },
   {
    "so": "VolcanoDemonLordFlyingLaser",
-   "pathid": 65625,
+   "pathid": 67417,
    "name": "Skyfire Ray",
    "level": 1,
    "mana": 0.0,
@@ -2091,7 +2129,7 @@
   },
   {
    "so": "VolcanoDemonLordWingSlam",
-   "pathid": 65626,
+   "pathid": 67418,
    "name": "Wing Slam",
    "level": 1,
    "mana": 0.0,
@@ -2112,7 +2150,7 @@
   },
   {
    "so": "VolcanoDragonFireball",
-   "pathid": 65627,
+   "pathid": 67419,
    "name": "Molten Spit",
    "level": 1,
    "mana": 0.0,
@@ -2133,7 +2171,7 @@
   },
   {
    "so": "VolcanoDragonMeteor",
-   "pathid": 65628,
+   "pathid": 67420,
    "name": "Magma Burst",
    "level": 1,
    "mana": 40.0,
@@ -2157,7 +2195,7 @@
   },
   {
    "so": "WarriorBasicAttack",
-   "pathid": 65700,
+   "pathid": 67498,
    "name": "英勇打击",
    "level": 1,
    "mana": 0.0,
@@ -2181,7 +2219,7 @@
   },
   {
    "so": "WarriorBasicAttack2",
-   "pathid": 65701,
+   "pathid": 67499,
    "name": "横扫",
    "level": 15,
    "mana": 0.0,
@@ -2202,7 +2240,7 @@
   },
   {
    "so": "WarriorBasicAttack3",
-   "pathid": 65702,
+   "pathid": 67500,
    "name": "血刃",
    "level": 30,
    "mana": 0.0,
@@ -2226,7 +2264,7 @@
   },
   {
    "so": "WarriorBasicAttack4",
-   "pathid": 65703,
+   "pathid": 67501,
    "name": "稳固打击",
    "level": 45,
    "mana": 0.0,
@@ -2250,7 +2288,7 @@
   },
   {
    "so": "WarriorFlameStrikeGroundFire",
-   "pathid": 5263,
+   "pathid": 5290,
    "name": "烈焰斩地火",
    "level": 1,
    "mana": 0.0,
@@ -2262,7 +2300,7 @@
   },
   {
    "so": "WarriorFlameStrikeSplash",
-   "pathid": 65704,
+   "pathid": 67502,
    "name": "蔓延烈焰",
    "level": 1,
    "mana": 0.0,
@@ -2283,7 +2321,7 @@
   },
   {
    "so": "WarriorHeavyAttack1",
-   "pathid": 65705,
+   "pathid": 67503,
    "name": "烈焰斩",
    "level": 5,
    "mana": 35.0,
@@ -2304,7 +2342,7 @@
   },
   {
    "so": "WarriorHeavyAttack2",
-   "pathid": 65706,
+   "pathid": 67504,
    "name": "半月斩",
    "level": 20,
    "mana": 55.0,
@@ -2325,7 +2363,7 @@
   },
   {
    "so": "WarriorHeavyAttack3",
-   "pathid": 65707,
+   "pathid": 67505,
    "name": "旋风斩",
    "level": 35,
    "mana": 85.0,
@@ -2346,7 +2384,7 @@
   },
   {
    "so": "WarriorHeavyAttack4",
-   "pathid": 65708,
+   "pathid": 67506,
    "name": "裂血连击",
    "level": 50,
    "mana": 28.0,
@@ -2358,7 +2396,7 @@
   },
   {
    "so": "WarriorRageShield",
-   "pathid": 65709,
+   "pathid": 67507,
    "name": "狂怒护盾",
    "level": 15,
    "mana": 0.0,
@@ -2370,7 +2408,7 @@
   },
   {
    "so": "WarriorRageShout",
-   "pathid": 65710,
+   "pathid": 67508,
    "name": "怒吼",
    "level": 10,
    "mana": 0.0,
@@ -2382,7 +2420,7 @@
   },
   {
    "so": "WarriorSpecial3",
-   "pathid": 65711,
+   "pathid": 67509,
    "name": "夺命钩爪",
    "level": 25,
    "mana": 0.0,
@@ -2407,7 +2445,7 @@
   },
   {
    "so": "WarriorSpecial4",
-   "pathid": 65712,
+   "pathid": 67510,
    "name": "裂地击",
    "level": 30,
    "mana": 0.0,
@@ -2431,7 +2469,7 @@
   },
   {
    "so": "WarriorSpecial5",
-   "pathid": 65713,
+   "pathid": 67511,
    "name": "铁棘",
    "level": 40,
    "mana": 0.0,
@@ -2443,7 +2481,7 @@
   },
   {
    "so": "WarriorSpecial6",
-   "pathid": 65714,
+   "pathid": 67512,
    "name": "熔铸之力",
    "level": 45,
    "mana": 0.0,
@@ -2456,7 +2494,7 @@
   },
   {
    "so": "WaspPoisonSpit",
-   "pathid": 65629,
+   "pathid": 67421,
    "name": "Poison Spit",
    "level": 1,
    "mana": 0.0,
@@ -2479,7 +2517,7 @@
   },
   {
    "so": "WerewolfBasicAttackH",
-   "pathid": 65630,
+   "pathid": 67422,
    "name": "Enemy Basic Attack",
    "level": 1,
    "mana": 0.0,
@@ -2499,7 +2537,7 @@
   },
   {
    "so": "WerewolfHowlH",
-   "pathid": 65631,
+   "pathid": 67423,
    "name": "Bloodmoon Howl",
    "level": 1,
    "mana": 0.0,
@@ -2510,8 +2548,67 @@
    ]
   },
   {
+   "so": "WorldBossHydraBite",
+   "pathid": 67424,
+   "name": "Three-Headed Bite",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.4,
+   "normal": [],
+   "other": [
+    "StaggeredStrikesEffect"
+   ]
+  },
+  {
+   "so": "WorldBossHydraFrenzyBite",
+   "pathid": 67425,
+   "name": "Frenzied Bites",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 1.4,
+   "normal": [],
+   "other": [
+    "StaggeredStrikesEffect"
+   ]
+  },
+  {
+   "so": "WorldBossHydraToxicBreath",
+   "pathid": 67426,
+   "name": "Toxic Breath",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 13.0,
+   "normal": [
+    {
+     "pct": 32.0,
+     "perLevel": 0.0,
+     "ele": "poison",
+     "crit": true,
+     "direct": true,
+     "shf": 0.0,
+     "via": "direct",
+     "pct10": 32.0
+    }
+   ],
+   "other": [
+    "ApplyStatusEffectEffect"
+   ]
+  },
+  {
+   "so": "WorldBossHydraVenomSpit",
+   "pathid": 67427,
+   "name": "Venom Spit",
+   "level": 1,
+   "mana": 0.0,
+   "cooldown": 8.0,
+   "normal": [],
+   "other": [
+    "StaggeredStrikesEffect"
+   ]
+  },
+  {
    "so": "WorldBossLeviathanRoar",
-   "pathid": 65632,
+   "pathid": 67428,
    "name": "深渊咆哮",
    "level": 1,
    "mana": 0.0,
@@ -2523,7 +2620,7 @@
   },
   {
    "so": "WorldBossLeviathanShield",
-   "pathid": 65633,
+   "pathid": 67429,
    "name": "深渊护盾",
    "level": 1,
    "mana": 0.0,
@@ -2535,7 +2632,7 @@
   },
   {
    "so": "WorldBossLeviathanShield2",
-   "pathid": 65634,
+   "pathid": 67430,
    "name": "深渊护盾",
    "level": 1,
    "mana": 0.0,
@@ -2547,7 +2644,7 @@
   },
   {
    "so": "WorldBossLeviathanTeethSpikes",
-   "pathid": 65635,
+   "pathid": 67431,
    "name": "Teeth Spikes",
    "level": 1,
    "mana": 0.0,
@@ -2559,7 +2656,7 @@
   },
   {
    "so": "WorldBossLeviathanTeethSpikesBleed",
-   "pathid": 65636,
+   "pathid": 67432,
    "name": "Teeth Spikes",
    "level": 1,
    "mana": 0.0,
@@ -2571,7 +2668,7 @@
   },
   {
    "so": "WorldBossPumpkinSelfBuff",
-   "pathid": 65637,
+   "pathid": 67433,
    "name": "丰收之怒",
    "level": 1,
    "mana": 0.0,
@@ -2583,7 +2680,7 @@
   },
   {
    "so": "WorldBossPumpkinStun",
-   "pathid": 65638,
+   "pathid": 67434,
    "name": "Pumpkin Self Buff",
    "level": 1,
    "mana": 0.0,
@@ -2595,7 +2692,7 @@
   },
   {
    "so": "WorldBossPumpkinThrow",
-   "pathid": 65639,
+   "pathid": 67435,
    "name": "Pumpklin Throw",
    "level": 1,
    "mana": 0.0,

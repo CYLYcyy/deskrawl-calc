@@ -12,7 +12,7 @@
    1.0.4 变更：套装由 13 → 20 套，新增 HunterSetRune4 放血者之誓 / HunterSetRune5 星界箭袋 /
      MonkSetRune4 天穹汇聚 / MonkSetRune5 玉脉 / SorcererSetRune4 冰陨浩劫 /
      SorcererSetRune5 绝对零度 / WarriorSetRune5 火山之怒。
-   1.0.5 变更（SO 真值 + 官方中文描述对齐）：HunterSetRune5 6 件 = 每 3 次多重射击、必暴、4 倍暴伤
+   1.0.5 变更（历史版本，SO 真值 + 官方中文描述对齐）：HunterSetRune5 6 件原为每 3 次多重射击、必暴、4 倍暴伤
      （旧每 4 次三倍）；MonkSetRune2 6 件 = 法球爆炸 450%（DamageEffect Base 4.5+0.1/级）并施加[恍惚]；
      MonkSetRune4 4 件 = 引导时受伤 -35%（旧 25%）、6 件 = 每次脉冲耗蓝 30、每 1% 法力 +4%（旧 65/+2%）；
      MonkSetRune5 6 件 = +550%（DamageMultiplier 6.5，旧 +400%）；
@@ -20,9 +20,13 @@
      WarriorSetRune1 6 件 = 怒气护盾 +20% 暴率 / +250% 暴伤（旧 50%）；
      WarriorSetRune3 4 件 = 裂地击 CD -1 秒（旧 0.8）、6 件 = 碎骨暴伤 +350%（旧 250%）；
      WarriorSetRune5 2 件 = 强力攻击 +50%（旧 +100%）、4 件 = 灼烧目标 +250% 独立乘区（旧 +100% 加算）。
-   三处版本冲突按 1.0.4 新 SO 重新裁决（新 SO 均与 AFK Meta 一致）：
+   三处历史版本冲突按 1.0.4 当时的新 SO 裁决：
      炼狱盟约 2 件 = +90%（旧 SO +65%）；唤雷者 6 件 = 50%×3（旧 SO 75%×3）；
      蛇信 6 件 = CD -0.5 秒（旧 SO -1 秒）。
+   2026-12-31 Steam 补丁（buildid 27797180）：按新版 EquipmentEffects 与官方中文
+     更新 HunterSetRune1/3/5、SorcererSetRune1/2 的文本和可计算属性；确定的新增
+     全伤害减免已记入 takenDR（仅承伤属性，本伤害引擎不消费）。条件持续伤、额外召唤/技能倍率、暴击附带效果等仍
+     只登记机制，未从 flag 猜乘区（见各档 note）。
    TODO(机制)：溅射 / 额外投射物 / 免费施放 / 眩晕等无明确可加算数值的效果只记 flag + text、不伪造乘区，待机制数值明确后再接线。
    兼容：浏览器 window.RuneData / Node vm globalThis.RuneData。
    ========================================================================== */
@@ -43,8 +47,8 @@ function grantedLevels(runeLevel, baseLevels) {
 const SETS = [
   { id: "HunterSetRune1", name: "设阱者的传承", cls: 4, bonus: {
     2: { dmg: {"special":60}, flag: "set_trap_direct_60", text: "陷阱造成的直接伤害提高60%。" },
-    4: { flag: "set_deathmark_traps", text: "被你的陷阱命中的敌人获得你的死亡印记，持续3.5秒，使你对其暴击几率提高30%、暴击伤害提高225%。", note: "机制：死亡印记 3.5s，对印记目标暴率+30%/暴伤+225%（需状态条件，未直接加算）" },
-    6: { flag: "set_trap_retrigger3", text: "陷阱可额外再触发3次。", note: "机制：陷阱可额外触发 3 次" },
+    4: { stat: {"takenDR":24}, flag: "set_deathmark_traps", text: "被你的陷阱命中的敌人获得你的死亡印记，持续3.5秒，使你对其暴击几率提高30%、暴击伤害提高225%。受到的伤害降低24%。", note: "机制：死亡印记 3.5s，对印记目标暴率+30%/暴伤+225%（需状态条件，未直接加算）；新版全伤害减免 24% 已记入 takenDR（仅承伤属性，本伤害引擎不消费）" },
+    6: { flag: "set_trap_retrigger3", text: "陷阱可额外再触发3次。陷阱的暴击造成280%更多伤害。", note: "机制：陷阱可额外触发 3 次（RearmDelay=0.3s）；新版陷阱暴击 +280% 为 AbilityModifier Tag14 Stat23=2.8，需按陷阱暴击条件独立计算，未混入全局技能加算" },
   } },
   { id: "HunterSetRune2", name: "神射手的决心", cls: 4, bonus: {
     2: { dmg: {"physical":50}, text: "物理伤害提高50%。" },
@@ -53,8 +57,8 @@ const SETS = [
   } },
   { id: "HunterSetRune3", name: "毒牙", cls: 4, bonus: {
     2: { vs: {"poisoned":70}, text: "对中毒敌人的伤害提高70%。" },
-    4: { flag: "set_poison_slow", text: "施加中毒时，使目标的移动速度降低25%，攻击速度降低20%，持续5秒。 你施加的[中毒]生效频率提高 100%。", note: "机制：中毒目标移速-25%/攻速-20%（5s），中毒跳速+100%" },
-    6: { flag: "set_venom_arcing_420", text: "施放毒素射击时有50%几率额外发射一枚弧线毒弹，对小范围内的敌人造成420%武器伤害的毒素伤害，并对所有命中的敌人施加2层中毒。", note: "机制：毒液射击 50% 概率发射 420% 武器伤害毒弹 + 2 层中毒" },
+    4: { stat: {"takenDR":24}, flag: "set_poison_slow", text: "施加中毒时，使目标的移动速度降低25%，攻击速度降低20%，持续5秒。 你施加的[中毒]生效频率提高 100%。对[中毒]的敌人造成240%更多毒素伤害。受到的伤害降低24%。", note: "机制：施加中毒时移速-25%/攻速-20%（5s）；StatusTickSpeed 使所施加中毒频率+100%，ConditionalDamage 仅对带该中毒状态的目标造成240%更多毒素伤害（Multiplicative，非全局 vs）；新版全伤害减免24%已记入 takenDR（仅承伤属性，本伤害引擎不消费），前三项需独立状态/持续伤模型，未伪造乘区" },
+    6: { flag: "set_venom_arcing_880", text: "施放毒素射击时有90%几率额外发射一枚弧线毒弹，对小范围内的敌人造成880%武器伤害的毒素伤害，并对所有命中的敌人施加2层中毒。", note: "新版真源（EquipmentEffect_AbilityTriggerAbility）：毒素射击触发弧线毒弹，ProcChance=0.9，880%武器伤害，命中敌人施加2层中毒；独立触发的额外伤害未并入本体倍率" },
   } },
   { id: "HunterSetRune4", name: "放血者之誓", cls: 4, bonus: {
     2: { dmg: {"physical":50}, text: "物理伤害提高50%。" },
@@ -63,8 +67,8 @@ const SETS = [
   } },
   { id: "HunterSetRune5", name: "星界箭袋", cls: 4, bonus: {
     2: { dmg: {"arcane":50}, text: "奥术伤害提高50%。" },
-    4: { flag: "set_multi_arcane_double", text: "多重射击获得双倍的奥术伤害加成。", note: "机制：多重射击获得双倍奥术伤害加成（需技能乘区建模）" },
-    6: { flag: "set_astral_arrow_crit3x", text: "每第3次多重射击发射星界箭矢，命中必定暴击，并获得四倍暴击伤害加成。", note: "机制（1.0.5 SO CastSequenceDamage）：每 3 次多重射击发射必暴星界箭矢，GuaranteedCritBonusMultiplier=4 → 四倍暴伤（旧值每 4 次三倍已过期）" },
+    4: { stat: {"takenDR":24}, flag: "set_multi_arcane_360", text: "多重射击获得3.6倍的奥术伤害加成。受到的伤害降低24%。", note: "机制：新版 AbilityModifier 仅对多重射击（Ability67461）Stat22 加成2.6，不等同于全局奥术 +260%；火元素额外技能不在当前引擎模型内，未将其硬塞入全局奥术加算。全伤害减免24%已记入 takenDR（仅承伤属性，本伤害引擎不消费）" },
+    6: { flag: "set_astral_arrow_crit72", text: "每第3次多重射击发射星界箭矢，命中必定暴击，并获得7.2倍暴击伤害加成。", note: "机制（新版 SO CastSequenceDamage）：每3次多重射击的第3发为星界箭矢，GuaranteedCritBonusMultiplier=7.2；这是触发箭矢的必暴与暴伤加成，不是三重射击本体全程增益，需独立触发模型，未并入全局暴伤" },
   } },
   { id: "MonkSetRune1", name: "百手", cls: 8, bonus: {
     2: { dmg: {"basic":100}, text: "普通攻击伤害 +100%。" },
@@ -93,13 +97,13 @@ const SETS = [
   } },
   { id: "SorcererSetRune1", name: "炼狱盟约", cls: 2, bonus: {
     2: { vs: {"burning":90}, text: "对灼烧敌人的伤害 +90%。", note: "1.0.4 新 SO 裁决：对灼烧敌人 +90%（旧 SO +65% / AFK Meta +90%，新 SO 与 Meta 一致）" },
-    4: { flag: "set_fire_elemental_pyroblast", text: "火元素获得炎爆术作为额外技能。", note: "机制：火元素获得炎爆术" },
-    6: { flag: "set_fire_elemental_meteor", text: "火元素获得火陨石作为额外技能。", note: "机制：火元素获得火陨石" },
+    4: { stat: {"takenDR":25}, flag: "set_fire_elemental_pyroblast", text: "火元素获得炎爆术作为额外技能。炎爆术在小范围内造成900%武器伤害（每级+30%）的火焰伤害。每个存续的火元素使造成的伤害额外提高100%。受到的伤害降低25%。", note: "机制：新版火元素通过 AbilitySummonAbility67489 获得炎爆术（900%+30%/级）；DamagePerActiveSummon 对每个存续火元素 +100%，需按存活召唤计数；全伤害减免25%已记入 takenDR（仅承伤属性，本伤害引擎不消费），额外技能/召唤乘区未并入人物本体" },
+    6: { flag: "set_fire_elemental_meteor", text: "火元素获得火陨石作为额外技能。每次命中造成1600%武器伤害（每级+50%）的火焰伤害，3秒内最多命中10次。", note: "机制：新版火元素获得火陨石（1600%+50%/级，3秒最多10次命中）；属额外召唤技能，未并入人物本体倍率" },
   } },
   { id: "SorcererSetRune2", name: "冰封弹幕", cls: 2, bonus: {
     2: { vs: {"slowed":65}, text: "对减速敌人的伤害 +65%。" },
-    4: { stat: {"as":60}, flag: "set_ice_chill", text: "攻击速度 +60%。冰片也会施加[冰寒]。", note: "攻速 +60%（SO 文本）；冰霜碎片附带冰寒为机制" },
-    6: { flag: "set_ice_shards_plus4", text: "冰片额外发射4枚投射物，每枚可穿透1个目标。", note: "机制：冰碎片额外 4 发、每发穿透 1 目标" },
+    4: { stat: {"as":60,"takenDR":30}, flag: "set_ice_chill", text: "攻击速度 +60%。冰片也会施加[冰寒]。受到的伤害降低30%。", note: "攻速 +60%（SO Stat6）；冰片施加冰寒（TrackedAbility67485→Status68141）为机制；新版全伤害减免30%已记入 takenDR（仅承伤属性，本伤害引擎不消费）" },
+    6: { flag: "set_ice_shards_plus4", text: "冰片额外发射4枚投射物，每枚可穿透1个目标。投射物现在造成800%武器伤害（每级+25%）的冰霜伤害，并在命中时爆炸，击中2米范围内的所有敌人。", note: "机制：新版 AbilityProjectileCount 冰片额外4发；AbilityEffectOverride 改写冰片为800%+25%/级的寒冰伤害、每发穿透1并2米范围爆炸。额外投射物伤害依赖数量/命中数模型，未乘到冰片本体倍率" },
   } },
   { id: "SorcererSetRune3", name: "唤雷者", cls: 2, bonus: {
     2: { dmg: {"lightning":50}, text: "闪电伤害 +50%。" },

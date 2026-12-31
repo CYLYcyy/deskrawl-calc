@@ -242,7 +242,7 @@ def build(dump, loc):
     return {
         'meta': {
             'generatedBy': 'tools/ingest-talent-structure.py',
-            'source': 'TalentData.json + TalentEffects.json（1.0.5 SO dump）',
+            'source': 'TalentData.json + TalentEffects.json（2026-12-31 补丁 SO dump，buildid 27797180）',
             'count': len(rows),
             'effectCounts': dict(sorted(counts.items())),
             'note': 'pct/perLevel/bonusPct 已乘 100；on=触发时机；parts=触发出来的伤害实例；shf>0 表示按本次命中伤害的倍数结算',

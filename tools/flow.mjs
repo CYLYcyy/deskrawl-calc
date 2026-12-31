@@ -161,6 +161,7 @@ function main() {
       continue;
     }
     if (step.needsPy && step.cmd[0] === 'python') step.cmd[0] = py;
+    if (step.needsDump && !step.cmd.includes('--dump')) step.cmd = [...step.cmd, '--dump', day];
     if (step.needsGame) {
       if (!game) {
         skips.push({ id: step.id, reason: '找不到 sharedassets0.assets（设 DESKRAWL_ASSETS）' });

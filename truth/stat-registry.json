@@ -20,7 +20,7 @@
     },
     "base": 0,
     "count": 67,
-    "updated": "2026-12-12",
+    "updated": "2026-12-31",
     "consumedBy": [
       "项目手册/01-游戏机制/01-游戏机制.md §2.1（只给链路摘要 + 指针）",
       "tools/check-stat-registry.mjs（门禁）"

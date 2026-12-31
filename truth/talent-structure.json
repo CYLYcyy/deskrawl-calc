@@ -1,7 +1,7 @@
 {
  "meta": {
   "generatedBy": "tools/ingest-talent-structure.py",
-  "source": "TalentData.json + TalentEffects.json（1.0.5 SO dump）",
+  "source": "TalentData.json + TalentEffects.json（2026-12-31 补丁 SO dump，buildid 27797180）",
   "count": 23,
   "effectCounts": {
    "TalentEffect_AbilityExecute": 1,
@@ -29,7 +29,7 @@
    "isLockedInDemo": false,
    "effects": [
     {
-     "pathid": 66466,
+     "pathid": 68280,
      "soName": "Basic Ability Trigger Twice",
      "class": "TalentEffect_TriggerAbilityTwice",
      "on": "repeatCast",
@@ -49,7 +49,7 @@
    "isLockedInDemo": false,
    "effects": [
     {
-     "pathid": 66490,
+     "pathid": 68304,
      "soName": "Physical Damage On Vulnerable",
      "class": "TalentEffect_ConditionalBonusDamage",
      "on": "conditional",
@@ -69,7 +69,7 @@
    "isLockedInDemo": false,
    "effects": [
     {
-     "pathid": 66460,
+     "pathid": 68274,
      "soName": "Arcane Corrosion Detonation 2 Stacks",
      "class": "TalentEffect_StatusStackTriggerEffect",
      "on": "statusStacks",
@@ -92,7 +92,7 @@
      ]
     },
     {
-     "pathid": 66461,
+     "pathid": 68275,
      "soName": "Arcane Corrosion Detonation",
      "class": "TalentEffect_StatusStackTriggerEffect",
      "on": "statusStacks",
@@ -115,7 +115,7 @@
      ]
     },
     {
-     "pathid": 66462,
+     "pathid": 68276,
      "soName": "Arcane Corrosion Multishot Detonation 2 Stacks",
      "class": "TalentEffect_StatusStackTriggerEffect",
      "on": "statusStacks",
@@ -138,7 +138,7 @@
      ]
     },
     {
-     "pathid": 66463,
+     "pathid": 68277,
      "soName": "Arcane Corrosion Multishot Detonation",
      "class": "TalentEffect_StatusStackTriggerEffect",
      "on": "statusStacks",
@@ -172,7 +172,7 @@
    "isLockedInDemo": false,
    "effects": [
     {
-     "pathid": 66614,
+     "pathid": 68428,
      "soName": "Third Basic Attack Damage",
      "class": "TalentEffect_CastSequenceDamage",
      "on": "castSequence",
@@ -194,7 +194,7 @@
    "isLockedInDemo": false,
    "effects": [
     {
-     "pathid": 66609,
+     "pathid": 68423,
      "soName": "Special Casts Store Strong Damage",
      "class": "TalentEffect_CastSequenceDamage",
      "on": "castSequence",
@@ -218,7 +218,7 @@
    "isLockedInDemo": false,
    "effects": [
     {
-     "pathid": 66600,
+     "pathid": 68414,
      "soName": "Increase Damage On Dazed",
      "class": "TalentEffect_ConditionalBonusDamage",
      "on": "conditional",
@@ -238,7 +238,7 @@
    "isLockedInDemo": true,
    "effects": [
     {
-     "pathid": 66612,
+     "pathid": 68426,
      "soName": "Static Stack Lightning Strike",
      "class": "TalentEffect_StatusStackTriggerEffect",
      "on": "statusStacks",
@@ -272,7 +272,7 @@
    "isLockedInDemo": true,
    "effects": [
     {
-     "pathid": 66605,
+     "pathid": 68419,
      "soName": "Remaining Mana Strong Damage",
      "class": "TalentEffect_RemainingManaDamage",
      "on": "remainingMana",
@@ -290,7 +290,7 @@
    "isLockedInDemo": false,
    "effects": [
     {
-     "pathid": 66540,
+     "pathid": 68354,
      "soName": "Melee Attackers Get Chill",
      "class": "TalentEffect_HitsTakenTriggerEffect",
      "on": "hitsTaken",
@@ -310,7 +310,7 @@
    "isLockedInDemo": false,
    "effects": [
     {
-     "pathid": 66524,
+     "pathid": 68338,
      "soName": "Gain Mana On Being Hit",
      "class": "TalentEffect_HitsTakenTriggerEffect",
      "on": "hitsTaken",
@@ -330,7 +330,7 @@
    "isLockedInDemo": false,
    "effects": [
     {
-     "pathid": 66532,
+     "pathid": 68346,
      "soName": "Increase Damage On Burning",
      "class": "TalentEffect_ConditionalBonusDamage",
      "on": "conditional",
@@ -350,7 +350,7 @@
    "isLockedInDemo": true,
    "effects": [
     {
-     "pathid": 66519,
+     "pathid": 68333,
      "soName": "Flame Lightning Damage On Burn",
      "class": "TalentEffect_ConditionalBonusDamage",
      "on": "conditional",
@@ -360,7 +360,7 @@
      "bonusPct": 6.0
     },
     {
-     "pathid": 66520,
+     "pathid": 68334,
      "soName": "Flame Lightning Damage On Electrostatic",
      "class": "TalentEffect_ConditionalBonusDamage",
      "on": "conditional",
@@ -381,7 +381,7 @@
    "isLockedInDemo": true,
    "effects": [
     {
-     "pathid": 66509,
+     "pathid": 68323,
      "soName": "Electrostatic Death Transfer",
      "class": "TalentEffect_OnKillTriggerEffect",
      "on": "killOrHit",
@@ -403,7 +403,7 @@
    "isLockedInDemo": false,
    "effects": [
     {
-     "pathid": 66505,
+     "pathid": 68319,
      "soName": "Burning Enemy Kill Explode",
      "class": "TalentEffect_OnKillTriggerEffect",
      "on": "killOrHit",
@@ -435,7 +435,7 @@
    "isLockedInDemo": false,
    "effects": [
     {
-     "pathid": 66508,
+     "pathid": 68322,
      "soName": "Electrocute Trigger Lightning Storm",
      "class": "TalentEffect_AbilityTriggerAbility",
      "on": "abilityCast",
@@ -445,7 +445,7 @@
      "triggeredAbility": "SorcererStrongAttack3"
     },
     {
-     "pathid": 66521,
+     "pathid": 68335,
      "soName": "Flame Lightning Trigger Lightning Storm",
      "class": "TalentEffect_AbilityTriggerAbility",
      "on": "abilityCast",
@@ -466,7 +466,7 @@
    "isLockedInDemo": false,
    "effects": [
     {
-     "pathid": 66525,
+     "pathid": 68339,
      "soName": "Higher Crit Damage to Frozen",
      "class": "TalentEffect_ConditionalCritDamage",
      "on": "conditional"
@@ -483,7 +483,7 @@
    "isLockedInDemo": false,
    "effects": [
     {
-     "pathid": 66712,
+     "pathid": 68526,
      "soName": "Flame Strike Splash",
      "class": "TalentEffect_AbilityTriggerAbility",
      "on": "abilityCast",
@@ -505,7 +505,7 @@
    "isLockedInDemo": true,
    "effects": [
     {
-     "pathid": 66715,
+     "pathid": 68529,
      "soName": "Half Moon Slash Kill Restore Mana",
      "class": "TalentEffect_OnKillTriggerEffect",
      "on": "killOrHit",
@@ -527,7 +527,7 @@
    "isLockedInDemo": true,
    "effects": [
     {
-     "pathid": 66728,
+     "pathid": 68542,
      "soName": "Rage Return Mana",
      "class": "TalentEffect_HitsTakenTriggerEffect",
      "on": "hitsTaken",
@@ -546,7 +546,7 @@
    "isLockedInDemo": false,
    "effects": [
     {
-     "pathid": 66719,
+     "pathid": 68533,
      "soName": "Increase Damage On Stunned",
      "class": "TalentEffect_ConditionalBonusDamage",
      "on": "conditional",
@@ -565,7 +565,7 @@
    "isLockedInDemo": true,
    "effects": [
     {
-     "pathid": 66705,
+     "pathid": 68519,
      "soName": "Bleed Execute",
      "class": "TalentEffect_AbilityExecute",
      "on": "execute",
@@ -585,7 +585,7 @@
    "isLockedInDemo": true,
    "effects": [
     {
-     "pathid": 66706,
+     "pathid": 68520,
      "soName": "Bleed Kill Gain Bloodlust",
      "class": "TalentEffect_OnKillTriggerEffect",
      "on": "killOrHit",
@@ -596,7 +596,7 @@
      "tag": 5
     },
     {
-     "pathid": 66718,
+     "pathid": 68532,
      "soName": "Increase Damage On Bloodlust",
      "class": "TalentEffect_ConditionalBonusDamage",
      "on": "conditional",
@@ -617,7 +617,7 @@
    "isLockedInDemo": true,
    "effects": [
     {
-     "pathid": 66708,
+     "pathid": 68522,
      "soName": "Counterattack Storm",
      "class": "TalentEffect_HitsTakenTriggerEffect",
      "on": "hitsTaken",

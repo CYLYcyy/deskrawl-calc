@@ -244,7 +244,7 @@
           "值": 6000,
           "单位": "生命基数",
           "证据等级": "L1",
-          "出处": "Enemy.json pathid 67521 (BigTreant) BaseMaxHealth；data.js:970",
+          "出处": "新版 Enemy.json pathid 69356 (BigTreant) BaseMaxHealth；truth/bosses.json CorruptForest7",
           "被谁引用": "LC.REGION_BOSS.HP"
         },
         {
@@ -253,78 +253,78 @@
           "单位": "生命",
           "证据等级": "L1",
           "出处": "6000 × 399.87（Enemy$$boi 0x7DE510 的 stat7 分支）",
-          "被谁引用": "data.js ENEMIES.region、claims E06"
+          "被谁引用": "data.js ENEMIES.boss、claims E07"
         },
         {
           "id": "LC.WORLD.BASE.HP",
           "值": 150000,
           "单位": "生命基数",
           "证据等级": "L1",
-          "出处": "Enemy.json pathid 67472 / 67518 BaseMaxHealth；claims.json E03",
-          "被谁引用": "LC.WORLD.PUMPKIN.HP / LC.WORLD.LEVIATHAN.HP"
+          "出处": "新版 Enemy.json pathid 69337/69353/69304 BaseMaxHealth 均为150000；truth/bosses.json；claims E03",
+          "被谁引用": "LC.WORLD.HYDRA.HP / LC.WORLD.PUMPKIN.HP / LC.WORLD.LEVIATHAN.HP"
         },
         {
           "id": "LC.WORLD.PUMPKIN.HP",
-          "值": 29990250,
+          "值": 59980500,
           "单位": "生命",
           "证据等级": "L1",
-          "出处": "150000 × 399.87 × 0.5；claims.json E03",
+          "出处": "150000 × 399.87 × 1（2026-12-31 MapData.WorldBossPumpkin 普通倍率）；claims E03",
           "被谁引用": "data.js ENEMIES.world.hp"
         },
         {
           "id": "LC.WORLD.LEVIATHAN.HP",
-          "值": 32989275,
+          "值": 65978550,
           "单位": "生命",
           "证据等级": "L1",
-          "出处": "150000 × 399.87 × 0.55（01手册§12）",
+          "出处": "150000 × 399.87 × 1.1（2026-12-31 MapData.WorldBossLeviathan 普通倍率）；claims E03",
           "被谁引用": "data.js ENEMIES.world_leviathan.hp"
         },
         {
           "id": "LC.WORLD.PUMPKIN.N",
-          "值": 0.5,
+          "值": 1,
           "单位": "倍",
           "证据等级": "L1",
-          "出处": "MapData.WorldBossPumpkin 普通；claims.json E06；01手册§12",
+          "出处": "2026-12-31 MapData.WorldBossPumpkin 普通；truth/bosses.json；claims E06",
           "被谁引用": "LC.WORLD.PUMPKIN.HP"
         },
         {
           "id": "LC.WORLD.PUMPKIN.NM",
-          "值": 3,
+          "值": 6,
           "单位": "倍",
           "证据等级": "L1",
-          "出处": "MapData.WorldBossPumpkin 噩梦；claims.json E06",
+          "出处": "2026-12-31 MapData.WorldBossPumpkin 噩梦；truth/bosses.json；claims E06",
           "被谁引用": "01手册§12 世界首领难度表"
         },
         {
           "id": "LC.WORLD.PUMPKIN.H",
-          "值": 20,
+          "值": 40,
           "单位": "倍",
           "证据等级": "L1",
-          "出处": "MapData.WorldBossPumpkin 地狱；claims.json E06",
+          "出处": "2026-12-31 MapData.WorldBossPumpkin 地狱；truth/bosses.json；claims E06",
           "被谁引用": "01手册§12 世界首领难度表"
         },
         {
           "id": "LC.WORLD.LEVIATHAN.N",
-          "值": 0.55,
+          "值": 1.1,
           "单位": "倍",
           "证据等级": "L1",
-          "出处": "MapData.WorldBossLeviathan 普通；claims.json E03/E06",
+          "出处": "2026-12-31 MapData.WorldBossLeviathan 普通；truth/bosses.json；claims E03/E06",
           "被谁引用": "LC.WORLD.LEVIATHAN.HP"
         },
         {
           "id": "LC.WORLD.LEVIATHAN.NM",
-          "值": 3.3,
+          "值": 6.6,
           "单位": "倍",
           "证据等级": "L1",
-          "出处": "MapData.WorldBossLeviathan 噩梦；claims.json E06",
+          "出处": "2026-12-31 MapData.WorldBossLeviathan 噩梦；truth/bosses.json；claims E06",
           "被谁引用": "01手册§12 世界首领难度表"
         },
         {
           "id": "LC.WORLD.LEVIATHAN.H",
-          "值": 22,
+          "值": 44,
           "单位": "倍",
           "证据等级": "L1",
-          "出处": "MapData.WorldBossLeviathan 地狱；claims.json E06",
+          "出处": "2026-12-31 MapData.WorldBossLeviathan 地狱；truth/bosses.json；claims E06",
           "被谁引用": "01手册§12 世界首领难度表"
         },
         {
@@ -332,7 +332,7 @@
           "值": 15994800,
           "单位": "生命",
           "证据等级": "L1",
-          "出处": "40,000 × 399.87（Enemy$$boi 0x7DE510）；归属见 01 §12.5.2",
+          "出处": "40,000 × 399.87（旧版口径；新版秘境实机值未确认，仅无方案兜底）；归属见 claims E04",
           "被谁引用": "claims.json E04；01手册§12.5.2"
         },
         {
@@ -340,7 +340,7 @@
           "值": 40000,
           "单位": "生命基数",
           "证据等级": "L1",
-          "出处": "Enemy.json pathid 67512/67529 BaseMaxHealth（秘境出生时被覆盖，见 01 §12.5.2）",
+          "出处": "旧版逆向参照：40,000 曾是旧 Enemy pid67512/67529 的 BaseMaxHealth；新版 truth/enemies.json 仍有 40,000 基数（Heroic pid69321/69347/69364），但秘境实际基数与出生覆盖未重测；仅保留兜底",
           "被谁引用": "claims.json E04 note"
         },
         {

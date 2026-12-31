@@ -38,20 +38,20 @@ CLASSES = [
 # 锚点方法：无参静态 getter，方法体前 96 字节里 RIP 相对寻址的用法槽指向 Il2CppClass*。
 # 它们是「怎么找到类的元数据」的唯一入口，换了类名/签名就会在本脚本里明确报错。
 ANCHORS = {
-    'GameManager': 'GameManager$$dsr',
-    'SaveSystem': 'SaveSystem$$eqv',
-    'Inventory': 'Inventory$$ftu',
-    'Storage': 'Storage$$gjt',
-    'EquipmentManager': 'EquipmentManager$$dlo',
-    'RuneManager': 'RuneManager$$emw',
+    'GameManager': 'GameManager$$dtn',
+    'SaveSystem': 'SaveSystem$$euk',
+    'Inventory': 'Inventory$$fxu',
+    'Storage': 'Storage$$gnw',
+    'EquipmentManager': 'EquipmentManager$$dmk',
+    'RuneManager': 'RuneManager$$eqg',
 }
 
 # 静态类锚点：类名混淆（gw/ij），按 script.json 方法名唯一命中；读取时用「类名 + 形状/值域」双重校验。
 STATIC_ANCHORS = {
-    'GeneratedItems': {'klass': 'gw', 'method': 'gw$$dyn'},
+    'GeneratedItems': {'klass': 'gx', 'method': 'gx$$dzj'},
     'Paragon': {
-        'klass': 'ij',
-        'methods': ['ij$$ekz', 'ij$$eky', 'ij$$ekw'],
+        'klass': 'iq',
+        'methods': ['iq$$eoj', 'iq$$eoi', 'iq$$eog'],
         # 从 usage slot 找到 Il2CppClass* 后：static_fields + 0x40 = Dictionary<StatType,int>
         'layout': {'staticDict': 0x40, 'entries': 0x18, 'count': 0x20, 'data': 0x20,
                    'stride': 0x10, 'key': 0x8, 'value': 0xC},
@@ -72,7 +72,7 @@ LAYOUT = {
     },
     'statModifier': {'size': 0x1C, 'stat': 0, 'type': 4, 'value': 8},
     'generatedItems': {'staticOffset': 0x0},
-    'saveSystem': {'itemNameCacheField': 'oyx', 'talentNameCacheField': 'oyz'},
+    'saveSystem': {'itemNameCacheField': 'pgw', 'talentNameCacheField': 'pgy'},
 }
 
 # 指针链：第一步从锚点类的 static_fields + offset 取单例，之后每步读 [cur+offset] 并校验类名。
@@ -85,7 +85,7 @@ CHAINS = {
     ],
     'saveSlots': [
         {'kind': 'staticInstance', 'anchor': 'SaveSystem', 'offset': 0x0},
-        {'kind': 'field', 'class': 'SaveSystem', 'field': 'oyc', 'offset': 0x28, 'note': 'private SaveContainer（混淆名）'},
+        {'kind': 'field', 'class': 'SaveSystem', 'field': 'pgb', 'offset': 0x28, 'note': 'private SaveContainer（混淆名）'},
         {'kind': 'list', 'class': 'SaveContainer', 'field': 'LocalSlots', 'offset': 0x18, 'element': 'SaveSlotRecord'},
     ],
 }
@@ -93,13 +93,13 @@ CHAINS = {
 # 池字段角色（活内存实测 + 01 §2.3）：flat 相加池 / percentAdd 乘池 / 经济池（不进面板）。
 # 字段名是混淆名，用 dump.cs 的当前名称；不是硬编码偏移。
 POOL_FIELDS = {
-    'flat': ['pmu', 'pmy', 'pni', 'pnk'],
-    'percentAdd': ['pmv', 'pmz', 'pnj'],
+    'flat': ['pvh', 'pvl', 'pvv', 'pvx'],
+    'percentAdd': ['pvi', 'pvm', 'pvw'],
     'economy': [],
 }
 
 # 最高元素加成（棱彩之心类）：面板把组内最高非物理元素 ×(1+boh)。读的是这个 float 字段。
-HIGHEST_ELE_FIELD = {'class': 'Player', 'field': 'poh'}
+HIGHEST_ELE_FIELD = {'class': 'Player', 'field': 'pwv'}
 
 
 def die(msg):
@@ -408,8 +408,8 @@ def build(args):
         if field not in classes[cls]:
             die('字段 %s.%s 不在 dump.cs 里' % (cls, field))
     for cls, fields in (
-        ('Inventory', ['pms']), ('Storage', ['ptu']), ('EquipmentManager', ['odv', 'odw']),
-        ('RuneManager', ['ouf', 'oug']), ('InventorySlot', ['Item', 'Count', 'ItemUid']),
+        ('Inventory', ['pvf']), ('Storage', ['qcj']), ('EquipmentManager', ['okl', 'okm']),
+        ('RuneManager', ['pcc', 'pcd']), ('InventorySlot', ['Item', 'Count', 'ItemUid']),
         ('ItemData', ['Type', 'EquipSlot']), ('GeneratedItemData', ['ItemLevel', 'Rarity', 'Modifiers',
             'UpgradeLevel', 'RuneLevel', 'SocketCount', 'SocketedGemBaseIds', 'IsAncient', 'InstanceId']),
         ('HeroData', ['PrimaryStat', 'Class', 'Abilities']), ('AbilityData', ['AbilityName']),

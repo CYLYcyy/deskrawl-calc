@@ -4,7 +4,7 @@
 
 一套引擎（`engine/`），三个交付形态：浏览器单文件页（`dist/deskrawl-lab.html`）、Windows 桌面端（`desktop/`，WPF 壳 + WebView2 承载同一份网页）与可安装的 AI skill（`dist/skill/`）。三者共用同一份数值与算法，保证同一个数。
 
-<!-- 数值版本：游戏 1.2.0（Steam 展示号，对应内部补丁 1.0.5 / SO dump buildid 27046220） -->
+<!-- 数值版本：2026-12-31 补丁（Steam buildid 27797180；程序集指纹与真源见 engine/data.js 的 VERSION） -->
 
 ## 能做什么
 

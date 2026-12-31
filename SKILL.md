@@ -1,6 +1,6 @@
 ---
 name: deskrawl-damage-analyst
-description: Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）伤害与配装分析。当用户问某个技能打多少、为什么伤害低、装备/词条怎么选、天赋怎么点、仆从怎么带、符文与技能等级怎么算、宝石怎么镶、某件传奇值不值、来源冲突信谁、某未明项怎么实测，或需要跨构筑比较时使用。基于本仓库的计算器：四职业技能、天赋树、传奇装备、仆从、符文与套装、宝石、装备数值函数（任意装分×稀有度）。数据版本 1.0.5（= Steam 1.2.0，SO dump buildid 27046220）。
+description: Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）伤害与配装分析。当用户问某个技能打多少、为什么伤害低、装备/词条怎么选、天赋怎么点、仆从怎么带、符文与技能等级怎么算、宝石怎么镶、某件传奇值不值、来源冲突信谁、某未明项怎么实测，或需要跨构筑比较时使用。基于本仓库的计算器：四职业技能、天赋树、传奇装备、仆从、符文与套装、宝石、装备数值函数（任意装分×稀有度）。数据版本：2026-12-31 补丁（Steam buildid 27797180，SO 真源与程序集指纹见 VERSION）。
 agent_created: true
 ---
 
@@ -29,13 +29,13 @@ agent_created: true
 3. **未明项给选项卡**：先说当前口径与证据等级，再给"系统默认 / 另一口径 / 我实测过"三选一与可行实测步骤；用户一手实测覆盖系统默认。不静默采用默认值。
 4. **过时即删除**：不留兼容分支、不写"旧值仍可选"。
 
-## 三、当前有效真源结论（1.0.5 = Steam 1.2.0）
+## 三、当前有效真源结论（2026-12-31 补丁，Steam buildid 27797180）
 
 ### 已实证，直接用
 
 | 项 | 值 | 证据 |
 | --- | --- | --- |
-| 版本口径 | Steam 1.2.0 = 内部补丁 1.0.5（同日同补丁） | buildid 27046220，2026-12-01 |
+| 版本口径 | 2026-12-31 补丁；游戏展示号沿用 1.2.0，内部补丁号未获官方证实 | Steam buildid 27797180；`VERSION.assemblySha256` 为程序集指纹，不把旧内部号当作新版 |
 | 静电 | 每层 **10%**、最多 10 层、**只加闪电** | `StaticElectricity` pathid 64917：`AmplificationPercent.Base=0.10`、`FilterByDamageType=true`、`AffectedDamageType=3` |
 | 易伤 | 固定 **×1.3** + VulnerableDamage 进条件池 | `VulnerableBehavior` pathid 64929；步骤8 `dmg=round(dmg×1.3)` |
 | 脆裂 | 状态本身不增伤；**+5%/层来自传奇戒指** `LegendaryRing8CritDamage`，进**暴伤池** `crit=1+cc×(cd+0.05×层数)×(1−critDR)` | pathid 5184 `BonusCritDamage=0.05, ScaleByStatusStacks=true` |

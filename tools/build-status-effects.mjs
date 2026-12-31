@@ -136,7 +136,7 @@ const out = {
     role: "护盾 / 免疫 / 控制递减的机器定义。01 §3.6.3–§3.6.5 只给公式、口径与例外，不再逐条抄表。",
     source: "so_dump/StatusEffectData.json（" + all.length + " 条）",
     generatedBy: "node tools/build-status-effects.mjs",
-    updated: "2026-12-12",
+    updated: "2026-12-31",
     counts: { total: all.length, shields: shields.length, immune: immune.length, cc: cc.length, diminish: diminish.length, damageReduction: damageReduction.length, dealtReduction: dealtReduction.length },
     consumedBy: [
       "项目手册/01-游戏机制/01-游戏机制.md §3.6.3–§3.6.5",

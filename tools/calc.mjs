@@ -84,7 +84,7 @@ if (has('help') || argv.length === 0) {
 const CLASS_UI = {
   warrior: { element: 'fire', type: 'strong', skills: { basic: 'w_val', strong: 'w_flame', special1: 'w_hook', special2: 'w_molten' } },
   sorcerer: { element: 'lightning', type: 'strong', skills: { basic: 's_electro', strong: 's_storm', special1: 's_orb', special2: 's_elemental' } },
-  hunter: { element: 'physical', type: 'strong', skills: { basic: 'h_shot', strong: 'h_barrage', special1: 'h_trap', special2: 'h_venom' } },
+  hunter: { element: 'physical', type: 'strong', skills: { basic: 'h_shot', strong: 'h_multi', special1: 'h_trap', special2: 'h_venom' } },
   monk: { element: 'lightning', type: 'strong', skills: { basic: 'm_fist', strong: 'm_judgment', special1: 'm_orbs', special2: 'm_twin' } }
 };
 

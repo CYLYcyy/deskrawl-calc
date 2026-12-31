@@ -133,7 +133,7 @@ def build(dump, loc):
     return {
         'meta': {
             'generatedBy': 'tools/ingest-ability-parts.py',
-            'source': 'AbilityData.json（1.0.5 SO dump）',
+            'source': 'AbilityData.json（2026-12-31 补丁 SO dump，buildid 27797180）',
             'count': len(rows),
             'note': 'pct/perLevel 已乘 100；cycle=EveryNthCastEffect；splash=粒子区域伤害（主目标不吃）',
         },

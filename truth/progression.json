@@ -16,112 +16,112 @@
      "id": "MYTHIC.MythicBaseHP",
      "字段": "MythicBaseHP",
      "值": 30,
-     "来源": "MapData/MythicDungeon(_pathid=66123).MythicBaseHP",
+     "来源": "MapData/MythicDungeon(_pathid=67930).MythicBaseHP",
      "证据等级": "L1"
     },
     {
      "id": "MYTHIC.MythicBaseDamage",
      "字段": "MythicBaseDamage",
      "值": 2,
-     "来源": "MapData/MythicDungeon(_pathid=66123).MythicBaseDamage",
+     "来源": "MapData/MythicDungeon(_pathid=67930).MythicBaseDamage",
      "证据等级": "L1"
     },
     {
      "id": "MYTHIC.MythicBossBaseHP",
      "字段": "MythicBossBaseHP",
      "值": 5000,
-     "来源": "MapData/MythicDungeon(_pathid=66123).MythicBossBaseHP",
+     "来源": "MapData/MythicDungeon(_pathid=67930).MythicBossBaseHP",
      "证据等级": "L1"
     },
     {
      "id": "MYTHIC.MythicBossBaseDamage",
      "字段": "MythicBossBaseDamage",
      "值": 30,
-     "来源": "MapData/MythicDungeon(_pathid=66123).MythicBossBaseDamage",
+     "来源": "MapData/MythicDungeon(_pathid=67930).MythicBossBaseDamage",
      "证据等级": "L1"
     },
     {
      "id": "MYTHIC.MythicBand1EndTier",
      "字段": "MythicBand1EndTier",
      "值": 50,
-     "来源": "MapData/MythicDungeon(_pathid=66123).MythicBand1EndTier",
+     "来源": "MapData/MythicDungeon(_pathid=67930).MythicBand1EndTier",
      "证据等级": "L1"
     },
     {
      "id": "MYTHIC.MythicBand1HealthMultiplierPerTier",
      "字段": "MythicBand1HealthMultiplierPerTier",
      "值": 1.16,
-     "来源": "MapData/MythicDungeon(_pathid=66123).MythicBand1HealthMultiplierPerTier",
+     "来源": "MapData/MythicDungeon(_pathid=67930).MythicBand1HealthMultiplierPerTier",
      "证据等级": "L1"
     },
     {
      "id": "MYTHIC.MythicBand1DamageMultiplierPerTier",
      "字段": "MythicBand1DamageMultiplierPerTier",
      "值": 1.03,
-     "来源": "MapData/MythicDungeon(_pathid=66123).MythicBand1DamageMultiplierPerTier",
+     "来源": "MapData/MythicDungeon(_pathid=67930).MythicBand1DamageMultiplierPerTier",
      "证据等级": "L1"
     },
     {
      "id": "MYTHIC.MythicBand2HealthMultiplierPerTier",
      "字段": "MythicBand2HealthMultiplierPerTier",
      "值": 1.17,
-     "来源": "MapData/MythicDungeon(_pathid=66123).MythicBand2HealthMultiplierPerTier",
+     "来源": "MapData/MythicDungeon(_pathid=67930).MythicBand2HealthMultiplierPerTier",
      "证据等级": "L1"
     },
     {
      "id": "MYTHIC.MythicBand2DamageMultiplierPerTier",
      "字段": "MythicBand2DamageMultiplierPerTier",
      "值": 1.025,
-     "来源": "MapData/MythicDungeon(_pathid=66123).MythicBand2DamageMultiplierPerTier",
+     "来源": "MapData/MythicDungeon(_pathid=67930).MythicBand2DamageMultiplierPerTier",
      "证据等级": "L1"
     },
     {
      "id": "MYTHIC.MythicGoldBonusPerTier",
      "字段": "MythicGoldBonusPerTier",
      "值": 0.02,
-     "来源": "MapData/MythicDungeon(_pathid=66123).MythicGoldBonusPerTier",
+     "来源": "MapData/MythicDungeon(_pathid=67930).MythicGoldBonusPerTier",
      "证据等级": "L1"
     },
     {
      "id": "MYTHIC.MythicExpBonusPerTier",
      "字段": "MythicExpBonusPerTier",
      "值": 0.03,
-     "来源": "MapData/MythicDungeon(_pathid=66123).MythicExpBonusPerTier",
+     "来源": "MapData/MythicDungeon(_pathid=67930).MythicExpBonusPerTier",
      "证据等级": "L1"
     },
     {
      "id": "MYTHIC.MythicBossMaterialBonusPerTier",
      "字段": "MythicBossMaterialBonusPerTier",
      "值": 0.5,
-     "来源": "MapData/MythicDungeon(_pathid=66123).MythicBossMaterialBonusPerTier",
+     "来源": "MapData/MythicDungeon(_pathid=67930).MythicBossMaterialBonusPerTier",
      "证据等级": "L1"
     },
     {
      "id": "MYTHIC.MythicMinEnemiesPerEncounter",
      "字段": "MythicMinEnemiesPerEncounter",
      "值": 40,
-     "来源": "MapData/MythicDungeon(_pathid=66123).MythicMinEnemiesPerEncounter",
+     "来源": "MapData/MythicDungeon(_pathid=67930).MythicMinEnemiesPerEncounter",
      "证据等级": "L1"
     },
     {
      "id": "MYTHIC.MythicMaxEnemiesPerEncounter",
      "字段": "MythicMaxEnemiesPerEncounter",
      "值": 50,
-     "来源": "MapData/MythicDungeon(_pathid=66123).MythicMaxEnemiesPerEncounter",
+     "来源": "MapData/MythicDungeon(_pathid=67930).MythicMaxEnemiesPerEncounter",
      "证据等级": "L1"
     },
     {
      "id": "MYTHIC.MythicMinEnemyTypesPerRun",
      "字段": "MythicMinEnemyTypesPerRun",
      "值": 4,
-     "来源": "MapData/MythicDungeon(_pathid=66123).MythicMinEnemyTypesPerRun",
+     "来源": "MapData/MythicDungeon(_pathid=67930).MythicMinEnemyTypesPerRun",
      "证据等级": "L1"
     },
     {
      "id": "MYTHIC.MythicMaxEnemyTypesPerRun",
      "字段": "MythicMaxEnemyTypesPerRun",
      "值": 6,
-     "来源": "MapData/MythicDungeon(_pathid=66123).MythicMaxEnemyTypesPerRun",
+     "来源": "MapData/MythicDungeon(_pathid=67930).MythicMaxEnemyTypesPerRun",
      "证据等级": "L1"
     },
     {
@@ -276,6 +276,30 @@
        "output": 9,
        "chance": 1,
        "gold": 250000,
+       "minILvl": 0
+      },
+      {
+       "input": 4,
+       "count": 2,
+       "output": 10,
+       "chance": 1,
+       "gold": 1500000,
+       "minILvl": 0
+      },
+      {
+       "input": 5,
+       "count": 1,
+       "output": 10,
+       "chance": 1,
+       "gold": 3000000,
+       "minILvl": 0
+      },
+      {
+       "input": 6,
+       "count": 1,
+       "output": 10,
+       "chance": 1,
+       "gold": 5000000,
        "minILvl": 0
       }
      ],

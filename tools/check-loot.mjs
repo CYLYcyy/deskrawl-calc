@@ -18,7 +18,7 @@ const md = fs.readFileSync(path.join(ROOT, '项目手册', '01-游戏机制', '0
 
 /* ---------- 1. 实例与规模 ---------- */
 ok(L.meta && L.meta.instance && L.meta.instance.name === 'LootConfig', '必须取 _name=LootConfig 的实例（不带 Beta 前缀）');
-ok(L.meta.instance.pathid === 66073, 'LootConfig 的 pathid 应为 66073（实测）');
+ok(L.meta.instance.pathid === 67880, 'LootConfig 的 pathid 应为 67880（2026-12-31 实测）');
 ok(Array.isArray(L.dropSettings) && L.dropSettings.length === 5, '掉率档位必须 5 档');
 const FIELDS = ['NormalDropSettings', 'EliteDropSettings', 'MiniBossDropSettings', 'BossDropSettings', 'MythicBossDropSettings'];
 for (const f of FIELDS) ok(L.dropSettings.some((d) => d.字段 === f), '缺档位 ' + f);

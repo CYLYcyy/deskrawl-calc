@@ -92,7 +92,7 @@ const out = {
     instance: { name: live._name, pathid: live._pathid, file: live._file },
     selection: '取 _name=LootConfig 的实例；BetaLootConfig 是演示/旧档，不参与任何数值',
     counts: { dropSettings: dropSettings.length, globals: globals.length, betaDiff: betaDiff.length },
-    updated: '2026-12-12',
+    updated: '2026-12-31',
     notes: [
       '插值与难度：掉落向量在 Min..Max 之间按 t 插值，t=clamp((level-1)/(MaxPlayerLevel-1),0,1)；秘境把 t 换成 clamp(tier/100,0,1)。口径见 01 §12.5.3。',
       '秘境非首领不掉装备（LootManager$$egv）。',

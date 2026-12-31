@@ -91,7 +91,7 @@ const out = {
     role: "Stat 64(通用减伤,乘法) 与 66(最终减伤,绝对值减法) 的全部来源的机器定义。01 §3.6.2 只给口径、指针与例外，不再逐条抄表。",
     source: "so_dump/" + FILES.join(" + "),
     generatedBy: "node tools/build-reduction-sources.mjs",
-    updated: "2026-12-12",
+    updated: "2026-12-31",
     counts: { total: hits.length, player: player.length, worldBoss: hits.length - player.length, stat64: hits.filter((h) => h.stat === 64).length, stat66: hits.filter((h) => h.stat === 66).length },
     consumedBy: ["项目手册/01-游戏机制/01-游戏机制.md §3.6.2", "tools/check-reduction-sources.mjs"],
     notes: [

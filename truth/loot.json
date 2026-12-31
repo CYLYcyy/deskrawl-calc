@@ -3,7 +3,7 @@
     "source": "Deskrawl-Reverse/data/so_dump/LootConfig.json",
     "instance": {
       "name": "LootConfig",
-      "pathid": 66073,
+      "pathid": 67880,
       "file": "sharedassets0.assets"
     },
     "selection": "取 _name=LootConfig 的实例；BetaLootConfig 是演示/旧档，不参与任何数值",
@@ -12,7 +12,7 @@
       "globals": 11,
       "betaDiff": 10
     },
-    "updated": "2026-12-12",
+    "updated": "2026-12-31",
     "notes": [
       "插值与难度：掉落向量在 Min..Max 之间按 t 插值，t=clamp((level-1)/(MaxPlayerLevel-1),0,1)；秘境把 t 换成 clamp(tier/100,0,1)。口径见 01 §12.5.3。",
       "秘境非首领不掉装备（LootManager$$egv）。",
@@ -46,7 +46,7 @@
         "DivineChance": 0,
         "GemDropChance": 0.01
       },
-      "来源": "LootConfig(_pathid=66073).NormalDropSettings",
+      "来源": "LootConfig(_pathid=67880).NormalDropSettings",
       "证据等级": "L1"
     },
     {
@@ -75,7 +75,7 @@
         "DivineChance": 0.000005,
         "GemDropChance": 0.06
       },
-      "来源": "LootConfig(_pathid=66073).EliteDropSettings",
+      "来源": "LootConfig(_pathid=67880).EliteDropSettings",
       "证据等级": "L1"
     },
     {
@@ -104,7 +104,7 @@
         "DivineChance": 0.000015,
         "GemDropChance": 0.1
       },
-      "来源": "LootConfig(_pathid=66073).MiniBossDropSettings",
+      "来源": "LootConfig(_pathid=67880).MiniBossDropSettings",
       "证据等级": "L1"
     },
     {
@@ -133,7 +133,7 @@
         "DivineChance": 0.000015,
         "GemDropChance": 0.12
       },
-      "来源": "LootConfig(_pathid=66073).BossDropSettings",
+      "来源": "LootConfig(_pathid=67880).BossDropSettings",
       "证据等级": "L1"
     },
     {
@@ -154,29 +154,29 @@
         },
         "MaxLootVector": {
           "NoDrop": 0,
-          "Common": 24,
-          "Uncommon": 37,
-          "Rare": 35,
-          "Legendary": 4
+          "Common": 10.6,
+          "Uncommon": 40.5,
+          "Rare": 44.400002,
+          "Legendary": 4.5
         },
         "DivineChance": 0.00003,
         "GemDropChance": 0.12,
         "SpecialDrops": [
           {
             "Item": {
-              "pathid": 65740
+              "pathid": 67538
             },
             "Chance": 0.1
           },
           {
             "Item": {
-              "pathid": 65720
+              "pathid": 67518
             },
             "Chance": 0.002
           },
           {
             "Item": {
-              "pathid": 65721
+              "pathid": 67519
             },
             "Chance": 0.0013
           }
@@ -185,7 +185,7 @@
         "ItemLevelBonus": 10,
         "ItemFindBonusPerTier": 0.01
       },
-      "来源": "LootConfig(_pathid=66073).MythicBossDropSettings",
+      "来源": "LootConfig(_pathid=67880).MythicBossDropSettings",
       "证据等级": "L1"
     }
   ],
@@ -194,63 +194,63 @@
       "id": "LOOT.BossMaterialLevelsPerUnit",
       "字段": "BossMaterialLevelsPerUnit",
       "值": 10,
-      "来源": "LootConfig(_pathid=66073).BossMaterialLevelsPerUnit",
+      "来源": "LootConfig(_pathid=67880).BossMaterialLevelsPerUnit",
       "证据等级": "L1"
     },
     {
       "id": "LOOT.TreasureNodeMaterialChance",
       "字段": "TreasureNodeMaterialChance",
       "值": 0.0005,
-      "来源": "LootConfig(_pathid=66073).TreasureNodeMaterialChance",
+      "来源": "LootConfig(_pathid=67880).TreasureNodeMaterialChance",
       "证据等级": "L1"
     },
     {
       "id": "LOOT.MinLegendaryLevel",
       "字段": "MinLegendaryLevel",
       "值": 10,
-      "来源": "LootConfig(_pathid=66073).MinLegendaryLevel",
+      "来源": "LootConfig(_pathid=67880).MinLegendaryLevel",
       "证据等级": "L1"
     },
     {
       "id": "LOOT.AncientChance",
       "字段": "AncientChance",
       "值": 0.1,
-      "来源": "LootConfig(_pathid=66073).AncientChance",
+      "来源": "LootConfig(_pathid=67880).AncientChance",
       "证据等级": "L1"
     },
     {
       "id": "LOOT.BlackMistChance",
       "字段": "BlackMistChance",
       "值": 0.0042,
-      "来源": "LootConfig(_pathid=66073).BlackMistChance",
+      "来源": "LootConfig(_pathid=67880).BlackMistChance",
       "证据等级": "L1"
     },
     {
       "id": "LOOT.OfflineTradableDropMultiplier",
       "字段": "OfflineTradableDropMultiplier",
       "值": 4,
-      "来源": "LootConfig(_pathid=66073).OfflineTradableDropMultiplier",
+      "来源": "LootConfig(_pathid=67880).OfflineTradableDropMultiplier",
       "证据等级": "L1"
     },
     {
       "id": "LOOT.MinBlackMistDifficulty",
       "字段": "MinBlackMistDifficulty",
       "值": 1,
-      "来源": "LootConfig(_pathid=66073).MinBlackMistDifficulty",
+      "来源": "LootConfig(_pathid=67880).MinBlackMistDifficulty",
       "证据等级": "L1"
     },
     {
       "id": "LOOT.MinDivineDifficulty",
       "字段": "MinDivineDifficulty",
       "值": 2,
-      "来源": "LootConfig(_pathid=66073).MinDivineDifficulty",
+      "来源": "LootConfig(_pathid=67880).MinDivineDifficulty",
       "证据等级": "L1"
     },
     {
       "id": "LOOT.MinSetDifficulty",
       "字段": "MinSetDifficulty",
       "值": 2,
-      "来源": "LootConfig(_pathid=66073).MinSetDifficulty",
+      "来源": "LootConfig(_pathid=67880).MinSetDifficulty",
       "证据等级": "L1"
     },
     {
@@ -269,7 +269,7 @@
           "Set": 1.1
         }
       },
-      "来源": "LootConfig(_pathid=66073).RuneDrops",
+      "来源": "LootConfig(_pathid=67880).RuneDrops",
       "证据等级": "L1"
     },
     {
@@ -282,7 +282,7 @@
         "Legendary": 2.2,
         "DivineChance": 0.000105
       },
-      "来源": "LootConfig(_pathid=66073).RandomEquipmentLootVector",
+      "来源": "LootConfig(_pathid=67880).RandomEquipmentLootVector",
       "证据等级": "L1"
     }
   ],
@@ -491,29 +491,29 @@
         },
         "MaxLootVector": {
           "NoDrop": 0,
-          "Common": 24,
-          "Uncommon": 37,
-          "Rare": 35,
-          "Legendary": 4
+          "Common": 10.6,
+          "Uncommon": 40.5,
+          "Rare": 44.400002,
+          "Legendary": 4.5
         },
         "DivineChance": 0.00003,
         "GemDropChance": 0.12,
         "SpecialDrops": [
           {
             "Item": {
-              "pathid": 65740
+              "pathid": 67538
             },
             "Chance": 0.1
           },
           {
             "Item": {
-              "pathid": 65720
+              "pathid": 67518
             },
             "Chance": 0.002
           },
           {
             "Item": {
-              "pathid": 65721
+              "pathid": 67519
             },
             "Chance": 0.0013
           }
@@ -536,10 +536,10 @@
         },
         "MaxLootVector": {
           "NoDrop": 0,
-          "Common": 19,
-          "Uncommon": 31,
-          "Rare": 40,
-          "Legendary": 10
+          "Common": 1.6,
+          "Uncommon": 31.5,
+          "Rare": 53.400002,
+          "Legendary": 13.5
         },
         "DivineChance": 0,
         "GemDropChance": 0.12,

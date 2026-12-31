@@ -145,8 +145,15 @@ for (const name of Object.keys(RS.sets || {})) {
       multiTiers.push(name + "@" + t.count);
       if (!b.note || !String(b.note).trim()) setBad.push(name + " " + t.count + " 件：SO 有 " + t.effects.length + " 条效果，档位却没有 note");
     }
+    // Stat64 是承伤属性 takenDR；这里只校验「有如实登记」，不是说它已计入输出。
+    // 百分比界面用 24/25/30，truth 保存小数；逐档相加兼容同档多条减伤。
+    const wantDr = (t.modifiers || []).filter((m) => m.stat === 64).reduce((n, m) => n + Number(m.base || 0) * 100, 0);
+    const gotDr = Number(b.stat && b.stat.takenDR || 0);
+    if (Math.abs(wantDr - gotDr) > 1e-4) {
+      setBad.push(name + " " + t.count + " 件：SO Stat64 承伤减 " + wantDr + "% 登记为 takenDR " + gotDr + "%");
+    }
   }
 }
 if (setBad.length) fail("套装档位与真源不符（" + setBad.length + " 处）：\n  " + setBad.slice(0, 20).join("\n  "));
 
-console.log("OK: " + RD.RUNES.length + " 枚符文在 L1/L6 的声明效果与 runeDelta 逐条对齐；属性键全部有中文标签；" + SETS.length + " 套套装 " + multiTiers.length + " 个多效果档都有 text/note");
+console.log("OK: " + RD.RUNES.length + " 枚符文在 L1/L6 的声明效果与 runeDelta 逐条对齐；属性键全部有中文标签；" + SETS.length + " 套套装 " + multiTiers.length + " 个多效果档都有 text/note，Stat64 承伤减免登记与真源一致");

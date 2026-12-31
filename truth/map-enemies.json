@@ -4,7 +4,7 @@
     "role": "「哪张图刷哪只怪」的机器定义：MapData 的怪位 prefab → sharedassets0 的 GameObject 名 → 挂在它上面的 Enemy 组件（= so_dump/Enemy.json 条目）。01 §12.5.1 只给口径与算例。",
     "source": "so_dump/MapData.json + Deskrawl_Data/sharedassets0.assets（UnityPy 解包）",
     "generatedBy": "python tools/ingest-map-enemies.py",
-    "updated": "2026-12-13",
+    "updated": "2026-12-31",
     "consumedBy": [
       "项目手册/01-游戏机制/01-游戏机制.md §12.5.1",
       "tools/check-maps.mjs"
@@ -12,657 +12,684 @@
   },
   "prefabs": [
     {
-      "prefab": 6472,
+      "prefab": 6744,
       "name": "DefiledKeepSuccubus",
-      "enemyPid": 66813,
+      "enemyPid": 68628,
       "encounterType": 0,
       "boss": false,
       "hp": 250,
       "dmg": 10
     },
     {
-      "prefab": 6742,
+      "prefab": 7018,
       "name": "DefiledKeepScarab",
-      "enemyPid": 66890,
+      "enemyPid": 68708,
       "encounterType": 0,
       "boss": false,
       "hp": 250,
       "dmg": 14
     },
     {
-      "prefab": 7606,
+      "prefab": 7885,
       "name": "DefiledKeepDragon",
-      "enemyPid": 66872,
+      "enemyPid": 68689,
       "encounterType": 0,
       "boss": false,
       "hp": 6000,
       "dmg": 36
     },
     {
-      "prefab": 7775,
+      "prefab": 8057,
       "name": "DefiledKeepOoze",
-      "enemyPid": 66832,
+      "enemyPid": 68647,
       "encounterType": 0,
       "boss": false,
       "hp": 350,
       "dmg": 14
     },
     {
-      "prefab": 8103,
+      "prefab": 8390,
       "name": "DefiledKeepReaper",
-      "enemyPid": 66843,
+      "enemyPid": 68658,
       "encounterType": 0,
       "boss": false,
       "hp": 6400,
       "dmg": 26
     },
     {
-      "prefab": 8127,
+      "prefab": 8415,
       "name": "DefiledKeepAxemaster",
-      "enemyPid": 66815,
+      "enemyPid": 68630,
       "encounterType": 0,
       "boss": false,
       "hp": 300,
       "dmg": 16
     },
     {
-      "prefab": 9738,
+      "prefab": 10047,
       "name": "VolcanoCinderlash",
-      "enemyPid": 68382,
+      "enemyPid": 70240,
       "encounterType": 0,
       "boss": false,
       "hp": 200,
       "dmg": 18
     },
     {
-      "prefab": 10148,
+      "prefab": 10460,
       "name": "VolcanoEmberBat",
-      "enemyPid": 68329,
+      "enemyPid": 70185,
       "encounterType": 0,
       "boss": false,
       "hp": 200,
       "dmg": 15
     },
     {
-      "prefab": 11377,
+      "prefab": 11703,
       "name": "VolcanoMagmaGolem",
-      "enemyPid": 66878,
+      "enemyPid": 68696,
       "encounterType": 0,
       "boss": false,
       "hp": 700,
       "dmg": 18
     },
     {
-      "prefab": 11890,
+      "prefab": 12225,
       "name": "VolcanoDemonLord",
-      "enemyPid": 67958,
+      "enemyPid": 69802,
       "encounterType": 0,
       "boss": false,
       "hp": 10000,
       "dmg": 35
     },
     {
-      "prefab": 12688,
+      "prefab": 13030,
       "name": "VolcanoDragon",
-      "enemyPid": 67355,
+      "enemyPid": 69185,
       "encounterType": 0,
       "boss": false,
       "hp": 6000,
       "dmg": 30
     },
     {
-      "prefab": 21842,
+      "prefab": 22406,
       "name": "OrcWarrior",
-      "enemyPid": 67470,
+      "enemyPid": 69302,
       "encounterType": 0,
       "boss": false,
       "hp": 130,
       "dmg": 12
     },
     {
-      "prefab": 21844,
+      "prefab": 22408,
       "name": "WorldBossLeviathan",
-      "enemyPid": 67472,
+      "enemyPid": 69304,
       "encounterType": 0,
       "boss": false,
       "hp": 150000,
       "dmg": 21
     },
     {
-      "prefab": 21846,
+      "prefab": 22410,
       "name": "TreasureForestDragon",
-      "enemyPid": 67473,
+      "enemyPid": 69305,
       "encounterType": 0,
       "boss": false,
       "hp": 30,
       "dmg": 1
     },
     {
-      "prefab": 21850,
+      "prefab": 22414,
       "name": "SnowHillFrostDragon",
-      "enemyPid": 67474,
+      "enemyPid": 69306,
       "encounterType": 0,
       "boss": false,
       "hp": 7000,
       "dmg": 26
     },
     {
-      "prefab": 21851,
+      "prefab": 22415,
       "name": "Wolf",
-      "enemyPid": 67475,
+      "enemyPid": 69307,
       "encounterType": 0,
       "boss": false,
       "hp": 30,
       "dmg": 4
     },
     {
-      "prefab": 21853,
+      "prefab": 22417,
       "name": "Dragon",
-      "enemyPid": 67476,
+      "enemyPid": 69308,
       "encounterType": 0,
       "boss": false,
       "hp": 12000000,
       "dmg": 50
     },
     {
-      "prefab": 21854,
+      "prefab": 22418,
       "name": "RedDesertImp",
-      "enemyPid": 67477,
+      "enemyPid": 69309,
       "encounterType": 0,
       "boss": false,
       "hp": 140,
       "dmg": 10
     },
     {
-      "prefab": 21855,
+      "prefab": 22419,
       "name": "TreasureBarrensDragonBoss",
-      "enemyPid": 67478,
+      "enemyPid": 69310,
       "encounterType": 0,
       "boss": false,
       "hp": 300,
       "dmg": 1
     },
     {
-      "prefab": 21856,
+      "prefab": 22420,
       "name": "TreasureVolcanoShellbackBoss",
-      "enemyPid": 67479,
+      "enemyPid": 69311,
       "encounterType": 0,
       "boss": false,
       "hp": 300,
       "dmg": 1
     },
     {
-      "prefab": 21857,
+      "prefab": 22421,
       "name": "TreasureVolcanoShellback",
-      "enemyPid": 67480,
+      "enemyPid": 69312,
       "encounterType": 0,
       "boss": false,
       "hp": 30,
       "dmg": 1
     },
     {
-      "prefab": 21861,
+      "prefab": 22425,
       "name": "BeachCrabBoss",
-      "enemyPid": 67481,
+      "enemyPid": 69313,
       "encounterType": 0,
       "boss": false,
       "hp": 6000,
       "dmg": 36
     },
     {
-      "prefab": 21862,
+      "prefab": 22426,
       "name": "DesertEagle",
-      "enemyPid": 67482,
+      "enemyPid": 69314,
       "encounterType": 0,
       "boss": false,
       "hp": 300,
       "dmg": 18
     },
     {
-      "prefab": 21863,
+      "prefab": 22427,
       "name": "BeachSerpent",
-      "enemyPid": 67483,
+      "enemyPid": 69315,
       "encounterType": 0,
       "boss": false,
       "hp": 350,
       "dmg": 18
     },
     {
-      "prefab": 21864,
+      "prefab": 22428,
       "name": "RedForestHobgoblin",
-      "enemyPid": 67484,
+      "enemyPid": 69316,
       "encounterType": 0,
       "boss": false,
       "hp": 7000,
       "dmg": 40
     },
     {
-      "prefab": 21866,
+      "prefab": 22430,
       "name": "SnowHillZombieWarrior",
-      "enemyPid": 67485,
+      "enemyPid": 69317,
       "encounterType": 0,
       "boss": false,
       "hp": 300,
       "dmg": 15
     },
     {
-      "prefab": 21867,
+      "prefab": 22431,
       "name": "Boar",
-      "enemyPid": 67486,
+      "enemyPid": 69318,
       "encounterType": 0,
       "boss": false,
       "hp": 50,
       "dmg": 6
     },
     {
-      "prefab": 21868,
+      "prefab": 22432,
       "name": "TreasureKeepDragonBoss",
-      "enemyPid": 67487,
+      "enemyPid": 69319,
       "encounterType": 0,
       "boss": false,
       "hp": 300,
       "dmg": 1
     },
     {
-      "prefab": 21869,
+      "prefab": 22433,
       "name": "SnowHillRockElemental",
-      "enemyPid": 67488,
+      "enemyPid": 69320,
       "encounterType": 0,
       "boss": false,
       "hp": 500,
       "dmg": 20
     },
     {
-      "prefab": 21872,
+      "prefab": 22436,
+      "name": "SnowHillIceHoundH",
+      "enemyPid": 69321,
+      "encounterType": 0,
+      "boss": false,
+      "hp": 40000,
+      "dmg": 32
+    },
+    {
+      "prefab": 22437,
       "name": "DesertManticoraBossH",
-      "enemyPid": 67489,
+      "enemyPid": 69322,
       "encounterType": 0,
       "boss": false,
       "hp": 50000,
       "dmg": 63
     },
     {
-      "prefab": 21873,
+      "prefab": 22438,
       "name": "SkeletonArcher",
-      "enemyPid": 67490,
+      "enemyPid": 69323,
       "encounterType": 0,
       "boss": false,
       "hp": 90,
       "dmg": 7
     },
     {
-      "prefab": 21875,
+      "prefab": 22440,
       "name": "WerewolfH",
-      "enemyPid": 67491,
+      "enemyPid": 69324,
       "encounterType": 0,
       "boss": false,
       "hp": 50000,
       "dmg": 60
     },
     {
-      "prefab": 21878,
+      "prefab": 22443,
       "name": "RedDesertRockGolem",
-      "enemyPid": 67492,
+      "enemyPid": 69325,
       "encounterType": 0,
       "boss": false,
       "hp": 280,
       "dmg": 24
     },
     {
-      "prefab": 21880,
+      "prefab": 22445,
       "name": "BeachHermitCrab_BossMinion",
-      "enemyPid": 67493,
+      "enemyPid": 69326,
       "encounterType": 0,
       "boss": false,
       "hp": 200,
       "dmg": 8
     },
     {
-      "prefab": 21883,
+      "prefab": 22448,
       "name": "DesertHarpy",
-      "enemyPid": 67494,
+      "enemyPid": 69327,
       "encounterType": 0,
       "boss": false,
       "hp": 3200,
       "dmg": 18
     },
     {
-      "prefab": 21885,
+      "prefab": 22450,
       "name": "RedForestGiant",
-      "enemyPid": 67495,
+      "enemyPid": 69328,
       "encounterType": 0,
       "boss": false,
       "hp": 260,
       "dmg": 16
     },
     {
-      "prefab": 21886,
+      "prefab": 22451,
       "name": "Ogre",
-      "enemyPid": 67496,
+      "enemyPid": 69329,
       "encounterType": 0,
       "boss": false,
       "hp": 4000,
       "dmg": 25
     },
     {
-      "prefab": 21887,
+      "prefab": 22452,
       "name": "Stumplin",
-      "enemyPid": 67497,
+      "enemyPid": 69330,
       "encounterType": 0,
       "boss": false,
       "hp": 120,
       "dmg": 13
     },
     {
-      "prefab": 21889,
+      "prefab": 22454,
       "name": "ZombieWolf",
-      "enemyPid": 67498,
+      "enemyPid": 69331,
       "encounterType": 0,
       "boss": false,
       "hp": 160,
       "dmg": 15
     },
     {
-      "prefab": 21890,
+      "prefab": 22455,
       "name": "RedDesertSatyr",
-      "enemyPid": 67499,
+      "enemyPid": 69332,
       "encounterType": 0,
       "boss": false,
       "hp": 160,
       "dmg": 12
     },
     {
-      "prefab": 21896,
+      "prefab": 22457,
+      "name": "SnowHillFrostDragonH",
+      "enemyPid": 69333,
+      "encounterType": 0,
+      "boss": false,
+      "hp": 50000,
+      "dmg": 60
+    },
+    {
+      "prefab": 22462,
       "name": "DarkElfMage",
-      "enemyPid": 67500,
+      "enemyPid": 69334,
       "encounterType": 0,
       "boss": false,
       "hp": 900,
       "dmg": 20
     },
     {
-      "prefab": 21898,
+      "prefab": 22464,
       "name": "DesertWasp",
-      "enemyPid": 67501,
+      "enemyPid": 69335,
       "encounterType": 0,
       "boss": false,
       "hp": 120,
       "dmg": 14
     },
     {
-      "prefab": 21899,
+      "prefab": 22465,
       "name": "ForestSpiderKing",
-      "enemyPid": 67502,
+      "enemyPid": 69336,
       "encounterType": 0,
       "boss": false,
       "hp": 4000,
       "dmg": 24
     },
     {
-      "prefab": 21904,
-      "name": "BeachHermitCrab",
-      "enemyPid": 67503,
-      "encounterType": 0,
-      "boss": false,
-      "hp": 160,
-      "dmg": 10
-    },
-    {
-      "prefab": 21905,
-      "name": "SnowHillWhelp",
-      "enemyPid": 67504,
-      "encounterType": 0,
-      "boss": false,
-      "hp": 350,
-      "dmg": 14
-    },
-    {
-      "prefab": 21908,
-      "name": "RedForestTiger",
-      "enemyPid": 67505,
-      "encounterType": 0,
-      "boss": false,
-      "hp": 220,
-      "dmg": 16
-    },
-    {
-      "prefab": 21909,
-      "name": "RedForestBear",
-      "enemyPid": 67506,
-      "encounterType": 0,
-      "boss": false,
-      "hp": 280,
-      "dmg": 14
-    },
-    {
-      "prefab": 21910,
-      "name": "SkeletonWarrior",
-      "enemyPid": 67507,
-      "encounterType": 0,
-      "boss": false,
-      "hp": 50,
-      "dmg": 5
-    },
-    {
-      "prefab": 21911,
-      "name": "BeachTurtleBoss",
-      "enemyPid": 67508,
-      "encounterType": 0,
-      "boss": false,
-      "hp": 7500,
-      "dmg": 32
-    },
-    {
-      "prefab": 21913,
-      "name": "Raptor",
-      "enemyPid": 67509,
-      "encounterType": 0,
-      "boss": false,
-      "hp": 600,
-      "dmg": 18
-    },
-    {
-      "prefab": 21917,
-      "name": "RedDesertAirWarlord",
-      "enemyPid": 67510,
-      "encounterType": 0,
-      "boss": false,
-      "hp": 6000,
-      "dmg": 36
-    },
-    {
-      "prefab": 21918,
-      "name": "RedForestDragon",
-      "enemyPid": 67511,
-      "encounterType": 0,
-      "boss": false,
-      "hp": 6500,
-      "dmg": 36
-    },
-    {
-      "prefab": 21921,
-      "name": "DesertHarpyH",
-      "enemyPid": 67512,
-      "encounterType": 0,
-      "boss": false,
-      "hp": 40000,
-      "dmg": 58
-    },
-    {
-      "prefab": 21922,
-      "name": "Spider",
-      "enemyPid": 67513,
-      "encounterType": 0,
-      "boss": false,
-      "hp": 15,
-      "dmg": 3
-    },
-    {
-      "prefab": 21923,
-      "name": "DesertManticoraBoss",
-      "enemyPid": 67514,
-      "encounterType": 0,
-      "boss": false,
-      "hp": 6000,
-      "dmg": 14
-    },
-    {
-      "prefab": 21924,
-      "name": "BeachNaga",
-      "enemyPid": 67515,
-      "encounterType": 0,
-      "boss": false,
-      "hp": 280,
-      "dmg": 16
-    },
-    {
-      "prefab": 21926,
-      "name": "TreasureForestDragonBoss",
-      "enemyPid": 67516,
-      "encounterType": 0,
-      "boss": false,
-      "hp": 300,
-      "dmg": 1
-    },
-    {
-      "prefab": 21927,
-      "name": "BeachSquid",
-      "enemyPid": 67517,
-      "encounterType": 0,
-      "boss": false,
-      "hp": 200,
-      "dmg": 15
-    },
-    {
-      "prefab": 21931,
-      "name": "WorldBossPumpkin",
-      "enemyPid": 67518,
+      "prefab": 22466,
+      "name": "WorldBossHydra",
+      "enemyPid": 69337,
       "encounterType": 0,
       "boss": false,
       "hp": 150000,
       "dmg": 21
     },
     {
-      "prefab": 21934,
+      "prefab": 22471,
+      "name": "BeachHermitCrab",
+      "enemyPid": 69338,
+      "encounterType": 0,
+      "boss": false,
+      "hp": 160,
+      "dmg": 10
+    },
+    {
+      "prefab": 22472,
+      "name": "SnowHillWhelp",
+      "enemyPid": 69339,
+      "encounterType": 0,
+      "boss": false,
+      "hp": 350,
+      "dmg": 14
+    },
+    {
+      "prefab": 22475,
+      "name": "RedForestTiger",
+      "enemyPid": 69340,
+      "encounterType": 0,
+      "boss": false,
+      "hp": 220,
+      "dmg": 16
+    },
+    {
+      "prefab": 22476,
+      "name": "RedForestBear",
+      "enemyPid": 69341,
+      "encounterType": 0,
+      "boss": false,
+      "hp": 280,
+      "dmg": 14
+    },
+    {
+      "prefab": 22477,
+      "name": "SkeletonWarrior",
+      "enemyPid": 69342,
+      "encounterType": 0,
+      "boss": false,
+      "hp": 50,
+      "dmg": 5
+    },
+    {
+      "prefab": 22478,
+      "name": "BeachTurtleBoss",
+      "enemyPid": 69343,
+      "encounterType": 0,
+      "boss": false,
+      "hp": 7500,
+      "dmg": 32
+    },
+    {
+      "prefab": 22480,
+      "name": "Raptor",
+      "enemyPid": 69344,
+      "encounterType": 0,
+      "boss": false,
+      "hp": 600,
+      "dmg": 18
+    },
+    {
+      "prefab": 22484,
+      "name": "RedDesertAirWarlord",
+      "enemyPid": 69345,
+      "encounterType": 0,
+      "boss": false,
+      "hp": 6000,
+      "dmg": 36
+    },
+    {
+      "prefab": 22485,
+      "name": "RedForestDragon",
+      "enemyPid": 69346,
+      "encounterType": 0,
+      "boss": false,
+      "hp": 6500,
+      "dmg": 36
+    },
+    {
+      "prefab": 22488,
+      "name": "DesertHarpyH",
+      "enemyPid": 69347,
+      "encounterType": 0,
+      "boss": false,
+      "hp": 40000,
+      "dmg": 58
+    },
+    {
+      "prefab": 22489,
+      "name": "Spider",
+      "enemyPid": 69348,
+      "encounterType": 0,
+      "boss": false,
+      "hp": 15,
+      "dmg": 3
+    },
+    {
+      "prefab": 22490,
+      "name": "DesertManticoraBoss",
+      "enemyPid": 69349,
+      "encounterType": 0,
+      "boss": false,
+      "hp": 6000,
+      "dmg": 14
+    },
+    {
+      "prefab": 22491,
+      "name": "BeachNaga",
+      "enemyPid": 69350,
+      "encounterType": 0,
+      "boss": false,
+      "hp": 280,
+      "dmg": 16
+    },
+    {
+      "prefab": 22493,
+      "name": "TreasureForestDragonBoss",
+      "enemyPid": 69351,
+      "encounterType": 0,
+      "boss": false,
+      "hp": 300,
+      "dmg": 1
+    },
+    {
+      "prefab": 22494,
+      "name": "BeachSquid",
+      "enemyPid": 69352,
+      "encounterType": 0,
+      "boss": false,
+      "hp": 200,
+      "dmg": 15
+    },
+    {
+      "prefab": 22498,
+      "name": "WorldBossPumpkin",
+      "enemyPid": 69353,
+      "encounterType": 0,
+      "boss": false,
+      "hp": 150000,
+      "dmg": 21
+    },
+    {
+      "prefab": 22501,
       "name": "GoblinWarrior",
-      "enemyPid": 67520,
+      "enemyPid": 69355,
       "encounterType": 0,
       "boss": false,
       "hp": 70,
       "dmg": 6
     },
     {
-      "prefab": 21936,
+      "prefab": 22503,
       "name": "BigTreant",
-      "enemyPid": 67521,
+      "enemyPid": 69356,
       "encounterType": 0,
       "boss": false,
       "hp": 6000,
       "dmg": 30
     },
     {
-      "prefab": 21937,
+      "prefab": 22504,
       "name": "Werewolf",
-      "enemyPid": 67522,
+      "enemyPid": 69357,
       "encounterType": 0,
       "boss": false,
       "hp": 900,
       "dmg": 21
     },
     {
-      "prefab": 21938,
+      "prefab": 22505,
       "name": "DesertKoboldWarrior",
-      "enemyPid": 67523,
+      "enemyPid": 69358,
       "encounterType": 0,
       "boss": false,
       "hp": 300,
       "dmg": 10
     },
     {
-      "prefab": 21939,
+      "prefab": 22506,
       "name": "PoisonSpider",
-      "enemyPid": 67524,
+      "enemyPid": 69359,
       "encounterType": 0,
       "boss": false,
       "hp": 100,
       "dmg": 11
     },
     {
-      "prefab": 21941,
+      "prefab": 22508,
       "name": "TreasureForestDragon2",
-      "enemyPid": 67525,
+      "enemyPid": 69360,
       "encounterType": 0,
       "boss": false,
       "hp": 25,
       "dmg": 1
     },
     {
-      "prefab": 21942,
+      "prefab": 22509,
       "name": "RedDesertCrocodile",
-      "enemyPid": 67526,
+      "enemyPid": 69361,
       "encounterType": 0,
       "boss": false,
       "hp": 200,
       "dmg": 18
     },
     {
-      "prefab": 21944,
+      "prefab": 22511,
       "name": "SnowHillIceHound",
-      "enemyPid": 67527,
+      "enemyPid": 69362,
       "encounterType": 0,
       "boss": false,
       "hp": 5700,
       "dmg": 20
     },
     {
-      "prefab": 21946,
+      "prefab": 22514,
       "name": "RedForestFaeDragon",
-      "enemyPid": 67528,
+      "enemyPid": 69363,
       "encounterType": 0,
       "boss": false,
       "hp": 130,
       "dmg": 10
     },
     {
-      "prefab": 21948,
+      "prefab": 22516,
       "name": "RaptorH",
-      "enemyPid": 67529,
+      "enemyPid": 69364,
       "encounterType": 0,
       "boss": false,
       "hp": 40000,
       "dmg": 55
     },
     {
-      "prefab": 21949,
+      "prefab": 22517,
       "name": "SnowHillSlime",
-      "enemyPid": 67530,
+      "enemyPid": 69365,
       "encounterType": 0,
       "boss": false,
       "hp": 160,
       "dmg": 12
     },
     {
-      "prefab": 21950,
+      "prefab": 22518,
       "name": "DesertKoboldThief",
-      "enemyPid": 67531,
+      "enemyPid": 69366,
       "encounterType": 0,
       "boss": false,
       "hp": 150,
       "dmg": 14
     },
     {
-      "prefab": 21951,
+      "prefab": 22519,
       "name": "RedDesertSerparmat",
-      "enemyPid": 67532,
+      "enemyPid": 69367,
       "encounterType": 0,
       "boss": false,
       "hp": 3000,
       "dmg": 30
     },
     {
-      "prefab": 24200,
+      "prefab": 24877,
       "name": "VolcanoHellguard",
-      "enemyPid": 67761,
+      "enemyPid": 69602,
       "encounterType": 0,
       "boss": false,
       "hp": 350,
@@ -671,7 +698,7 @@
   ],
   "maps": {
     "Beach1": {
-      "pathid": 66074,
+      "pathid": 67881,
       "mapType": 0,
       "levelMin": 34,
       "levelMax": 35,
@@ -679,12 +706,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21904,
+              "prefab": 22471,
               "name": "BeachHermitCrab",
-              "enemyPid": 67503,
+              "enemyPid": 69338,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -695,12 +722,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21924,
+              "prefab": 22491,
               "name": "BeachNaga",
-              "enemyPid": 67515,
+              "enemyPid": 69350,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -713,7 +740,7 @@
       ]
     },
     "Beach2": {
-      "pathid": 66075,
+      "pathid": 67882,
       "mapType": 0,
       "levelMin": 36,
       "levelMax": 36,
@@ -721,12 +748,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21904,
+              "prefab": 22471,
               "name": "BeachHermitCrab",
-              "enemyPid": 67503,
+              "enemyPid": 69338,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -737,12 +764,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21924,
+              "prefab": 22491,
               "name": "BeachNaga",
-              "enemyPid": 67515,
+              "enemyPid": 69350,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -753,12 +780,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21904,
+              "prefab": 22471,
               "name": "BeachHermitCrab",
-              "enemyPid": 67503,
+              "enemyPid": 69338,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -767,9 +794,9 @@
               "row": 0
             },
             {
-              "prefab": 21924,
+              "prefab": 22491,
               "name": "BeachNaga",
-              "enemyPid": 67515,
+              "enemyPid": 69350,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -782,7 +809,7 @@
       ]
     },
     "Beach3": {
-      "pathid": 66076,
+      "pathid": 67883,
       "mapType": 0,
       "levelMin": 37,
       "levelMax": 37,
@@ -790,12 +817,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21927,
+              "prefab": 22494,
               "name": "BeachSquid",
-              "enemyPid": 67517,
+              "enemyPid": 69352,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -806,12 +833,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21924,
+              "prefab": 22491,
               "name": "BeachNaga",
-              "enemyPid": 67515,
+              "enemyPid": 69350,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -822,12 +849,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21904,
+              "prefab": 22471,
               "name": "BeachHermitCrab",
-              "enemyPid": 67503,
+              "enemyPid": 69338,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -836,9 +863,9 @@
               "row": 0
             },
             {
-              "prefab": 21924,
+              "prefab": 22491,
               "name": "BeachNaga",
-              "enemyPid": 67515,
+              "enemyPid": 69350,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -851,7 +878,7 @@
       ]
     },
     "Beach4": {
-      "pathid": 66077,
+      "pathid": 67884,
       "mapType": 0,
       "levelMin": 38,
       "levelMax": 38,
@@ -859,12 +886,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21924,
+              "prefab": 22491,
               "name": "BeachNaga",
-              "enemyPid": 67515,
+              "enemyPid": 69350,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -875,12 +902,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21924,
+              "prefab": 22491,
               "name": "BeachNaga",
-              "enemyPid": 67515,
+              "enemyPid": 69350,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -889,9 +916,9 @@
               "row": 0
             },
             {
-              "prefab": 21927,
+              "prefab": 22494,
               "name": "BeachSquid",
-              "enemyPid": 67517,
+              "enemyPid": 69352,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -903,12 +930,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21911,
+            "prefab": 22478,
             "name": "BeachTurtleBoss",
-            "enemyPid": 67508,
+            "enemyPid": 69343,
             "encounterType": 0,
             "boss": false,
             "hp": 7500,
@@ -920,7 +947,7 @@
       }
     },
     "Beach5": {
-      "pathid": 66078,
+      "pathid": 67885,
       "mapType": 0,
       "levelMin": 39,
       "levelMax": 39,
@@ -928,12 +955,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21927,
+              "prefab": 22494,
               "name": "BeachSquid",
-              "enemyPid": 67517,
+              "enemyPid": 69352,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -944,12 +971,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21863,
+              "prefab": 22427,
               "name": "BeachSerpent",
-              "enemyPid": 67483,
+              "enemyPid": 69315,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -962,7 +989,7 @@
       ]
     },
     "Beach6": {
-      "pathid": 66079,
+      "pathid": 67886,
       "mapType": 0,
       "levelMin": 40,
       "levelMax": 40,
@@ -970,12 +997,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21927,
+              "prefab": 22494,
               "name": "BeachSquid",
-              "enemyPid": 67517,
+              "enemyPid": 69352,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -986,12 +1013,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21863,
+              "prefab": 22427,
               "name": "BeachSerpent",
-              "enemyPid": 67483,
+              "enemyPid": 69315,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -1002,12 +1029,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21924,
+              "prefab": 22491,
               "name": "BeachNaga",
-              "enemyPid": 67515,
+              "enemyPid": 69350,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -1020,7 +1047,7 @@
       ]
     },
     "Beach7": {
-      "pathid": 66080,
+      "pathid": 67887,
       "mapType": 0,
       "levelMin": 40,
       "levelMax": 40,
@@ -1028,12 +1055,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21927,
+              "prefab": 22494,
               "name": "BeachSquid",
-              "enemyPid": 67517,
+              "enemyPid": 69352,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -1044,12 +1071,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21863,
+              "prefab": 22427,
               "name": "BeachSerpent",
-              "enemyPid": 67483,
+              "enemyPid": 69315,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -1060,12 +1087,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21863,
+              "prefab": 22427,
               "name": "BeachSerpent",
-              "enemyPid": 67483,
+              "enemyPid": 69315,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -1074,9 +1101,9 @@
               "row": 1
             },
             {
-              "prefab": 21924,
+              "prefab": 22491,
               "name": "BeachNaga",
-              "enemyPid": 67515,
+              "enemyPid": 69350,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -1088,12 +1115,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21861,
+            "prefab": 22425,
             "name": "BeachCrabBoss",
-            "enemyPid": 67481,
+            "enemyPid": 69313,
             "encounterType": 0,
             "boss": false,
             "hp": 6000,
@@ -1102,9 +1129,9 @@
             "row": 0
           },
           {
-            "prefab": 21880,
+            "prefab": 22445,
             "name": "BeachHermitCrab_BossMinion",
-            "enemyPid": 67493,
+            "enemyPid": 69326,
             "encounterType": 0,
             "boss": false,
             "hp": 200,
@@ -1116,7 +1143,7 @@
       }
     },
     "CorruptForest1": {
-      "pathid": 66081,
+      "pathid": 67888,
       "mapType": 0,
       "levelMin": 20,
       "levelMax": 21,
@@ -1124,12 +1151,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21889,
+              "prefab": 22454,
               "name": "ZombieWolf",
-              "enemyPid": 67498,
+              "enemyPid": 69331,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -1140,12 +1167,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21939,
+              "prefab": 22506,
               "name": "PoisonSpider",
-              "enemyPid": 67524,
+              "enemyPid": 69359,
               "encounterType": 0,
               "boss": false,
               "hp": 100,
@@ -1158,7 +1185,7 @@
       ]
     },
     "CorruptForest2": {
-      "pathid": 66082,
+      "pathid": 67889,
       "mapType": 0,
       "levelMin": 22,
       "levelMax": 23,
@@ -1166,12 +1193,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21889,
+              "prefab": 22454,
               "name": "ZombieWolf",
-              "enemyPid": 67498,
+              "enemyPid": 69331,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -1182,12 +1209,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21939,
+              "prefab": 22506,
               "name": "PoisonSpider",
-              "enemyPid": 67524,
+              "enemyPid": 69359,
               "encounterType": 0,
               "boss": false,
               "hp": 100,
@@ -1198,12 +1225,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21889,
+              "prefab": 22454,
               "name": "ZombieWolf",
-              "enemyPid": 67498,
+              "enemyPid": 69331,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -1212,9 +1239,9 @@
               "row": 0
             },
             {
-              "prefab": 21939,
+              "prefab": 22506,
               "name": "PoisonSpider",
-              "enemyPid": 67524,
+              "enemyPid": 69359,
               "encounterType": 0,
               "boss": false,
               "hp": 100,
@@ -1227,7 +1254,7 @@
       ]
     },
     "CorruptForest3": {
-      "pathid": 66083,
+      "pathid": 67890,
       "mapType": 0,
       "levelMin": 24,
       "levelMax": 24,
@@ -1235,12 +1262,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21889,
+              "prefab": 22454,
               "name": "ZombieWolf",
-              "enemyPid": 67498,
+              "enemyPid": 69331,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -1251,12 +1278,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21939,
+              "prefab": 22506,
               "name": "PoisonSpider",
-              "enemyPid": 67524,
+              "enemyPid": 69359,
               "encounterType": 0,
               "boss": false,
               "hp": 100,
@@ -1267,12 +1294,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21889,
+              "prefab": 22454,
               "name": "ZombieWolf",
-              "enemyPid": 67498,
+              "enemyPid": 69331,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -1281,9 +1308,9 @@
               "row": 0
             },
             {
-              "prefab": 21939,
+              "prefab": 22506,
               "name": "PoisonSpider",
-              "enemyPid": 67524,
+              "enemyPid": 69359,
               "encounterType": 0,
               "boss": false,
               "hp": 100,
@@ -1296,7 +1323,7 @@
       ]
     },
     "CorruptForest4": {
-      "pathid": 66084,
+      "pathid": 67891,
       "mapType": 0,
       "levelMin": 25,
       "levelMax": 25,
@@ -1304,12 +1331,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21889,
+              "prefab": 22454,
               "name": "ZombieWolf",
-              "enemyPid": 67498,
+              "enemyPid": 69331,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -1318,9 +1345,9 @@
               "row": 0
             },
             {
-              "prefab": 21939,
+              "prefab": 22506,
               "name": "PoisonSpider",
-              "enemyPid": 67524,
+              "enemyPid": 69359,
               "encounterType": 0,
               "boss": false,
               "hp": 100,
@@ -1331,12 +1358,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21887,
+              "prefab": 22452,
               "name": "Stumplin",
-              "enemyPid": 67497,
+              "enemyPid": 69330,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -1345,9 +1372,9 @@
               "row": 0
             },
             {
-              "prefab": 21939,
+              "prefab": 22506,
               "name": "PoisonSpider",
-              "enemyPid": 67524,
+              "enemyPid": 69359,
               "encounterType": 0,
               "boss": false,
               "hp": 100,
@@ -1358,12 +1385,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21889,
+              "prefab": 22454,
               "name": "ZombieWolf",
-              "enemyPid": 67498,
+              "enemyPid": 69331,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -1375,12 +1402,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21899,
+            "prefab": 22465,
             "name": "ForestSpiderKing",
-            "enemyPid": 67502,
+            "enemyPid": 69336,
             "encounterType": 0,
             "boss": false,
             "hp": 4000,
@@ -1389,9 +1416,9 @@
             "row": 2
           },
           {
-            "prefab": 21939,
+            "prefab": 22506,
             "name": "PoisonSpider",
-            "enemyPid": 67524,
+            "enemyPid": 69359,
             "encounterType": 0,
             "boss": false,
             "hp": 100,
@@ -1400,9 +1427,9 @@
             "row": 0
           },
           {
-            "prefab": 21939,
+            "prefab": 22506,
             "name": "PoisonSpider",
-            "enemyPid": 67524,
+            "enemyPid": 69359,
             "encounterType": 0,
             "boss": false,
             "hp": 100,
@@ -1414,7 +1441,7 @@
       }
     },
     "CorruptForest5": {
-      "pathid": 66085,
+      "pathid": 67892,
       "mapType": 0,
       "levelMin": 26,
       "levelMax": 26,
@@ -1422,12 +1449,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21889,
+              "prefab": 22454,
               "name": "ZombieWolf",
-              "enemyPid": 67498,
+              "enemyPid": 69331,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -1436,9 +1463,9 @@
               "row": 0
             },
             {
-              "prefab": 21939,
+              "prefab": 22506,
               "name": "PoisonSpider",
-              "enemyPid": 67524,
+              "enemyPid": 69359,
               "encounterType": 0,
               "boss": false,
               "hp": 100,
@@ -1449,12 +1476,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21887,
+              "prefab": 22452,
               "name": "Stumplin",
-              "enemyPid": 67497,
+              "enemyPid": 69330,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -1463,9 +1490,9 @@
               "row": 0
             },
             {
-              "prefab": 21939,
+              "prefab": 22506,
               "name": "PoisonSpider",
-              "enemyPid": 67524,
+              "enemyPid": 69359,
               "encounterType": 0,
               "boss": false,
               "hp": 100,
@@ -1476,12 +1503,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21889,
+              "prefab": 22454,
               "name": "ZombieWolf",
-              "enemyPid": 67498,
+              "enemyPid": 69331,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -1494,7 +1521,7 @@
       ]
     },
     "CorruptForest6": {
-      "pathid": 66086,
+      "pathid": 67893,
       "mapType": 0,
       "levelMin": 27,
       "levelMax": 27,
@@ -1502,12 +1529,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21887,
+              "prefab": 22452,
               "name": "Stumplin",
-              "enemyPid": 67497,
+              "enemyPid": 69330,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -1516,9 +1543,9 @@
               "row": 0
             },
             {
-              "prefab": 21889,
+              "prefab": 22454,
               "name": "ZombieWolf",
-              "enemyPid": 67498,
+              "enemyPid": 69331,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -1529,12 +1556,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21887,
+              "prefab": 22452,
               "name": "Stumplin",
-              "enemyPid": 67497,
+              "enemyPid": 69330,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -1543,9 +1570,9 @@
               "row": 0
             },
             {
-              "prefab": 21889,
+              "prefab": 22454,
               "name": "ZombieWolf",
-              "enemyPid": 67498,
+              "enemyPid": 69331,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -1556,12 +1583,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21887,
+              "prefab": 22452,
               "name": "Stumplin",
-              "enemyPid": 67497,
+              "enemyPid": 69330,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -1574,7 +1601,7 @@
       ]
     },
     "CorruptForest7": {
-      "pathid": 66087,
+      "pathid": 67894,
       "mapType": 0,
       "levelMin": 28,
       "levelMax": 28,
@@ -1582,12 +1609,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21887,
+              "prefab": 22452,
               "name": "Stumplin",
-              "enemyPid": 67497,
+              "enemyPid": 69330,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -1596,9 +1623,9 @@
               "row": 0
             },
             {
-              "prefab": 21889,
+              "prefab": 22454,
               "name": "ZombieWolf",
-              "enemyPid": 67498,
+              "enemyPid": 69331,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -1609,12 +1636,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21887,
+              "prefab": 22452,
               "name": "Stumplin",
-              "enemyPid": 67497,
+              "enemyPid": 69330,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -1623,9 +1650,9 @@
               "row": 0
             },
             {
-              "prefab": 21889,
+              "prefab": 22454,
               "name": "ZombieWolf",
-              "enemyPid": 67498,
+              "enemyPid": 69331,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -1636,12 +1663,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21887,
+              "prefab": 22452,
               "name": "Stumplin",
-              "enemyPid": 67497,
+              "enemyPid": 69330,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -1653,12 +1680,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21887,
+            "prefab": 22452,
             "name": "Stumplin",
-            "enemyPid": 67497,
+            "enemyPid": 69330,
             "encounterType": 0,
             "boss": false,
             "hp": 120,
@@ -1667,9 +1694,9 @@
             "row": 0
           },
           {
-            "prefab": 21936,
+            "prefab": 22503,
             "name": "BigTreant",
-            "enemyPid": 67521,
+            "enemyPid": 69356,
             "encounterType": 0,
             "boss": false,
             "hp": 6000,
@@ -1681,7 +1708,7 @@
       }
     },
     "DefiledKeep1": {
-      "pathid": 66088,
+      "pathid": 67895,
       "mapType": 0,
       "levelMin": 58,
       "levelMax": 59,
@@ -1689,12 +1716,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 7775,
+              "prefab": 8057,
               "name": "DefiledKeepOoze",
-              "enemyPid": 66832,
+              "enemyPid": 68647,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -1708,9 +1735,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 6472,
+              "prefab": 6744,
               "name": "DefiledKeepSuccubus",
-              "enemyPid": 66813,
+              "enemyPid": 68628,
               "encounterType": 0,
               "boss": false,
               "hp": 250,
@@ -1719,9 +1746,9 @@
               "row": 1
             },
             {
-              "prefab": 7775,
+              "prefab": 8057,
               "name": "DefiledKeepOoze",
-              "enemyPid": 66832,
+              "enemyPid": 68647,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -1734,7 +1761,7 @@
       ]
     },
     "DefiledKeep2": {
-      "pathid": 66089,
+      "pathid": 67896,
       "mapType": 0,
       "levelMin": 60,
       "levelMax": 60,
@@ -1742,12 +1769,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 6472,
+              "prefab": 6744,
               "name": "DefiledKeepSuccubus",
-              "enemyPid": 66813,
+              "enemyPid": 68628,
               "encounterType": 0,
               "boss": false,
               "hp": 250,
@@ -1756,9 +1783,9 @@
               "row": 1
             },
             {
-              "prefab": 8127,
+              "prefab": 8415,
               "name": "DefiledKeepAxemaster",
-              "enemyPid": 66815,
+              "enemyPid": 68630,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -1772,9 +1799,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 6742,
+              "prefab": 7018,
               "name": "DefiledKeepScarab",
-              "enemyPid": 66890,
+              "enemyPid": 68708,
               "encounterType": 0,
               "boss": false,
               "hp": 250,
@@ -1787,7 +1814,7 @@
       ]
     },
     "DefiledKeep3": {
-      "pathid": 66090,
+      "pathid": 67897,
       "mapType": 0,
       "levelMin": 61,
       "levelMax": 61,
@@ -1795,12 +1822,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 6742,
+              "prefab": 7018,
               "name": "DefiledKeepScarab",
-              "enemyPid": 66890,
+              "enemyPid": 68708,
               "encounterType": 0,
               "boss": false,
               "hp": 250,
@@ -1811,12 +1838,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 6472,
+              "prefab": 6744,
               "name": "DefiledKeepSuccubus",
-              "enemyPid": 66813,
+              "enemyPid": 68628,
               "encounterType": 0,
               "boss": false,
               "hp": 250,
@@ -1825,9 +1852,9 @@
               "row": 1
             },
             {
-              "prefab": 7775,
+              "prefab": 8057,
               "name": "DefiledKeepOoze",
-              "enemyPid": 66832,
+              "enemyPid": 68647,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -1841,9 +1868,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 8127,
+              "prefab": 8415,
               "name": "DefiledKeepAxemaster",
-              "enemyPid": 66815,
+              "enemyPid": 68630,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -1856,7 +1883,7 @@
       ]
     },
     "DefiledKeep4": {
-      "pathid": 66091,
+      "pathid": 67898,
       "mapType": 0,
       "levelMin": 62,
       "levelMax": 62,
@@ -1864,12 +1891,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 6742,
+              "prefab": 7018,
               "name": "DefiledKeepScarab",
-              "enemyPid": 66890,
+              "enemyPid": 68708,
               "encounterType": 0,
               "boss": false,
               "hp": 250,
@@ -1880,12 +1907,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 6472,
+              "prefab": 6744,
               "name": "DefiledKeepSuccubus",
-              "enemyPid": 66813,
+              "enemyPid": 68628,
               "encounterType": 0,
               "boss": false,
               "hp": 250,
@@ -1894,9 +1921,9 @@
               "row": 1
             },
             {
-              "prefab": 7775,
+              "prefab": 8057,
               "name": "DefiledKeepOoze",
-              "enemyPid": 66832,
+              "enemyPid": 68647,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -1910,9 +1937,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 8127,
+              "prefab": 8415,
               "name": "DefiledKeepAxemaster",
-              "enemyPid": 66815,
+              "enemyPid": 68630,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -1924,12 +1951,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 8103,
+            "prefab": 8390,
             "name": "DefiledKeepReaper",
-            "enemyPid": 66843,
+            "enemyPid": 68658,
             "encounterType": 0,
             "boss": false,
             "hp": 6400,
@@ -1938,9 +1965,9 @@
             "row": 1
           },
           {
-            "prefab": 8127,
+            "prefab": 8415,
             "name": "DefiledKeepAxemaster",
-            "enemyPid": 66815,
+            "enemyPid": 68630,
             "encounterType": 0,
             "boss": false,
             "hp": 300,
@@ -1952,7 +1979,7 @@
       }
     },
     "DefiledKeep5": {
-      "pathid": 66092,
+      "pathid": 67899,
       "mapType": 0,
       "levelMin": 63,
       "levelMax": 63,
@@ -1960,12 +1987,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 6742,
+              "prefab": 7018,
               "name": "DefiledKeepScarab",
-              "enemyPid": 66890,
+              "enemyPid": 68708,
               "encounterType": 0,
               "boss": false,
               "hp": 250,
@@ -1974,9 +2001,9 @@
               "row": 1
             },
             {
-              "prefab": 8127,
+              "prefab": 8415,
               "name": "DefiledKeepAxemaster",
-              "enemyPid": 66815,
+              "enemyPid": 68630,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -1990,9 +2017,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 6472,
+              "prefab": 6744,
               "name": "DefiledKeepSuccubus",
-              "enemyPid": 66813,
+              "enemyPid": 68628,
               "encounterType": 0,
               "boss": false,
               "hp": 250,
@@ -2001,9 +2028,9 @@
               "row": 1
             },
             {
-              "prefab": 7775,
+              "prefab": 8057,
               "name": "DefiledKeepOoze",
-              "enemyPid": 66832,
+              "enemyPid": 68647,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -2016,7 +2043,7 @@
       ]
     },
     "DefiledKeep6": {
-      "pathid": 66093,
+      "pathid": 67900,
       "mapType": 0,
       "levelMin": 64,
       "levelMax": 64,
@@ -2024,12 +2051,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 6742,
+              "prefab": 7018,
               "name": "DefiledKeepScarab",
-              "enemyPid": 66890,
+              "enemyPid": 68708,
               "encounterType": 0,
               "boss": false,
               "hp": 250,
@@ -2038,9 +2065,9 @@
               "row": 0
             },
             {
-              "prefab": 8127,
+              "prefab": 8415,
               "name": "DefiledKeepAxemaster",
-              "enemyPid": 66815,
+              "enemyPid": 68630,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -2054,9 +2081,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 6472,
+              "prefab": 6744,
               "name": "DefiledKeepSuccubus",
-              "enemyPid": 66813,
+              "enemyPid": 68628,
               "encounterType": 0,
               "boss": false,
               "hp": 250,
@@ -2065,9 +2092,9 @@
               "row": 1
             },
             {
-              "prefab": 8127,
+              "prefab": 8415,
               "name": "DefiledKeepAxemaster",
-              "enemyPid": 66815,
+              "enemyPid": 68630,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -2080,7 +2107,7 @@
       ]
     },
     "DefiledKeep7": {
-      "pathid": 66094,
+      "pathid": 67901,
       "mapType": 0,
       "levelMin": 64,
       "levelMax": 64,
@@ -2088,12 +2115,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 6742,
+              "prefab": 7018,
               "name": "DefiledKeepScarab",
-              "enemyPid": 66890,
+              "enemyPid": 68708,
               "encounterType": 0,
               "boss": false,
               "hp": 250,
@@ -2107,9 +2134,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 7775,
+              "prefab": 8057,
               "name": "DefiledKeepOoze",
-              "enemyPid": 66832,
+              "enemyPid": 68647,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -2118,9 +2145,9 @@
               "row": 1
             },
             {
-              "prefab": 8127,
+              "prefab": 8415,
               "name": "DefiledKeepAxemaster",
-              "enemyPid": 66815,
+              "enemyPid": 68630,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -2132,12 +2159,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 7606,
+            "prefab": 7885,
             "name": "DefiledKeepDragon",
-            "enemyPid": 66872,
+            "enemyPid": 68689,
             "encounterType": 0,
             "boss": false,
             "hp": 6000,
@@ -2149,7 +2176,7 @@
       }
     },
     "Desert1": {
-      "pathid": 66095,
+      "pathid": 67902,
       "mapType": 0,
       "levelMin": 28,
       "levelMax": 29,
@@ -2157,12 +2184,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21862,
+              "prefab": 22426,
               "name": "DesertEagle",
-              "enemyPid": 67482,
+              "enemyPid": 69314,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -2173,12 +2200,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21898,
+              "prefab": 22464,
               "name": "DesertWasp",
-              "enemyPid": 67501,
+              "enemyPid": 69335,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -2191,7 +2218,7 @@
       ]
     },
     "Desert2": {
-      "pathid": 66096,
+      "pathid": 67903,
       "mapType": 0,
       "levelMin": 30,
       "levelMax": 30,
@@ -2199,12 +2226,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21862,
+              "prefab": 22426,
               "name": "DesertEagle",
-              "enemyPid": 67482,
+              "enemyPid": 69314,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -2213,9 +2240,9 @@
               "row": 0
             },
             {
-              "prefab": 21898,
+              "prefab": 22464,
               "name": "DesertWasp",
-              "enemyPid": 67501,
+              "enemyPid": 69335,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -2226,12 +2253,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21950,
+              "prefab": 22518,
               "name": "DesertKoboldThief",
-              "enemyPid": 67531,
+              "enemyPid": 69366,
               "encounterType": 0,
               "boss": false,
               "hp": 150,
@@ -2242,12 +2269,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21898,
+              "prefab": 22464,
               "name": "DesertWasp",
-              "enemyPid": 67501,
+              "enemyPid": 69335,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -2260,7 +2287,7 @@
       ]
     },
     "Desert3": {
-      "pathid": 66097,
+      "pathid": 67904,
       "mapType": 0,
       "levelMin": 31,
       "levelMax": 31,
@@ -2268,12 +2295,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21862,
+              "prefab": 22426,
               "name": "DesertEagle",
-              "enemyPid": 67482,
+              "enemyPid": 69314,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -2282,9 +2309,9 @@
               "row": 0
             },
             {
-              "prefab": 21898,
+              "prefab": 22464,
               "name": "DesertWasp",
-              "enemyPid": 67501,
+              "enemyPid": 69335,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -2295,12 +2322,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21950,
+              "prefab": 22518,
               "name": "DesertKoboldThief",
-              "enemyPid": 67531,
+              "enemyPid": 69366,
               "encounterType": 0,
               "boss": false,
               "hp": 150,
@@ -2311,12 +2338,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21898,
+              "prefab": 22464,
               "name": "DesertWasp",
-              "enemyPid": 67501,
+              "enemyPid": 69335,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -2329,7 +2356,7 @@
       ]
     },
     "Desert4": {
-      "pathid": 66098,
+      "pathid": 67905,
       "mapType": 0,
       "levelMin": 32,
       "levelMax": 32,
@@ -2337,12 +2364,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21862,
+              "prefab": 22426,
               "name": "DesertEagle",
-              "enemyPid": 67482,
+              "enemyPid": 69314,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -2353,12 +2380,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21938,
+              "prefab": 22505,
               "name": "DesertKoboldWarrior",
-              "enemyPid": 67523,
+              "enemyPid": 69358,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -2369,12 +2396,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21950,
+              "prefab": 22518,
               "name": "DesertKoboldThief",
-              "enemyPid": 67531,
+              "enemyPid": 69366,
               "encounterType": 0,
               "boss": false,
               "hp": 150,
@@ -2386,12 +2413,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21862,
+            "prefab": 22426,
             "name": "DesertEagle",
-            "enemyPid": 67482,
+            "enemyPid": 69314,
             "encounterType": 0,
             "boss": false,
             "hp": 300,
@@ -2400,9 +2427,9 @@
             "row": 0
           },
           {
-            "prefab": 21883,
+            "prefab": 22448,
             "name": "DesertHarpy",
-            "enemyPid": 67494,
+            "enemyPid": 69327,
             "encounterType": 0,
             "boss": false,
             "hp": 3200,
@@ -2414,7 +2441,7 @@
       }
     },
     "Desert5": {
-      "pathid": 66099,
+      "pathid": 67906,
       "mapType": 0,
       "levelMin": 33,
       "levelMax": 33,
@@ -2422,12 +2449,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21938,
+              "prefab": 22505,
               "name": "DesertKoboldWarrior",
-              "enemyPid": 67523,
+              "enemyPid": 69358,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -2436,9 +2463,9 @@
               "row": 0
             },
             {
-              "prefab": 21950,
+              "prefab": 22518,
               "name": "DesertKoboldThief",
-              "enemyPid": 67531,
+              "enemyPid": 69366,
               "encounterType": 0,
               "boss": false,
               "hp": 150,
@@ -2449,12 +2476,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21862,
+              "prefab": 22426,
               "name": "DesertEagle",
-              "enemyPid": 67482,
+              "enemyPid": 69314,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -2465,12 +2492,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21938,
+              "prefab": 22505,
               "name": "DesertKoboldWarrior",
-              "enemyPid": 67523,
+              "enemyPid": 69358,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -2483,7 +2510,7 @@
       ]
     },
     "Desert6": {
-      "pathid": 66100,
+      "pathid": 67907,
       "mapType": 0,
       "levelMin": 34,
       "levelMax": 34,
@@ -2491,12 +2518,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21938,
+              "prefab": 22505,
               "name": "DesertKoboldWarrior",
-              "enemyPid": 67523,
+              "enemyPid": 69358,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -2505,9 +2532,9 @@
               "row": 0
             },
             {
-              "prefab": 21950,
+              "prefab": 22518,
               "name": "DesertKoboldThief",
-              "enemyPid": 67531,
+              "enemyPid": 69366,
               "encounterType": 0,
               "boss": false,
               "hp": 150,
@@ -2518,12 +2545,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21898,
+              "prefab": 22464,
               "name": "DesertWasp",
-              "enemyPid": 67501,
+              "enemyPid": 69335,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -2534,12 +2561,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21898,
+              "prefab": 22464,
               "name": "DesertWasp",
-              "enemyPid": 67501,
+              "enemyPid": 69335,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -2548,9 +2575,9 @@
               "row": 0
             },
             {
-              "prefab": 21950,
+              "prefab": 22518,
               "name": "DesertKoboldThief",
-              "enemyPid": 67531,
+              "enemyPid": 69366,
               "encounterType": 0,
               "boss": false,
               "hp": 150,
@@ -2563,7 +2590,7 @@
       ]
     },
     "Desert7": {
-      "pathid": 66101,
+      "pathid": 67908,
       "mapType": 0,
       "levelMin": 34,
       "levelMax": 34,
@@ -2571,12 +2598,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21938,
+              "prefab": 22505,
               "name": "DesertKoboldWarrior",
-              "enemyPid": 67523,
+              "enemyPid": 69358,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -2585,9 +2612,9 @@
               "row": 0
             },
             {
-              "prefab": 21950,
+              "prefab": 22518,
               "name": "DesertKoboldThief",
-              "enemyPid": 67531,
+              "enemyPid": 69366,
               "encounterType": 0,
               "boss": false,
               "hp": 150,
@@ -2598,12 +2625,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21898,
+              "prefab": 22464,
               "name": "DesertWasp",
-              "enemyPid": 67501,
+              "enemyPid": 69335,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -2614,12 +2641,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21898,
+              "prefab": 22464,
               "name": "DesertWasp",
-              "enemyPid": 67501,
+              "enemyPid": 69335,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -2628,9 +2655,9 @@
               "row": 0
             },
             {
-              "prefab": 21950,
+              "prefab": 22518,
               "name": "DesertKoboldThief",
-              "enemyPid": 67531,
+              "enemyPid": 69366,
               "encounterType": 0,
               "boss": false,
               "hp": 150,
@@ -2642,12 +2669,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21923,
+            "prefab": 22490,
             "name": "DesertManticoraBoss",
-            "enemyPid": 67514,
+            "enemyPid": 69349,
             "encounterType": 0,
             "boss": false,
             "hp": 6000,
@@ -2656,9 +2683,9 @@
             "row": 1
           },
           {
-            "prefab": 21938,
+            "prefab": 22505,
             "name": "DesertKoboldWarrior",
-            "enemyPid": 67523,
+            "enemyPid": 69358,
             "encounterType": 0,
             "boss": false,
             "hp": 300,
@@ -2670,20 +2697,20 @@
       }
     },
     "DesertHeroic": {
-      "pathid": 66102,
+      "pathid": 67909,
       "mapType": 5,
       "levelMin": 70,
       "levelMax": 70,
       "lockedInDemo": false,
-      "locked": false,
+      "locked": true,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21938,
+              "prefab": 22505,
               "name": "DesertKoboldWarrior",
-              "enemyPid": 67523,
+              "enemyPid": 69358,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -2692,9 +2719,9 @@
               "row": 0
             },
             {
-              "prefab": 21950,
+              "prefab": 22518,
               "name": "DesertKoboldThief",
-              "enemyPid": 67531,
+              "enemyPid": 69366,
               "encounterType": 0,
               "boss": false,
               "hp": 150,
@@ -2705,12 +2732,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21898,
+              "prefab": 22464,
               "name": "DesertWasp",
-              "enemyPid": 67501,
+              "enemyPid": 69335,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -2721,12 +2748,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21898,
+              "prefab": 22464,
               "name": "DesertWasp",
-              "enemyPid": 67501,
+              "enemyPid": 69335,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -2735,9 +2762,9 @@
               "row": 0
             },
             {
-              "prefab": 21950,
+              "prefab": 22518,
               "name": "DesertKoboldThief",
-              "enemyPid": 67531,
+              "enemyPid": 69366,
               "encounterType": 0,
               "boss": false,
               "hp": 150,
@@ -2749,12 +2776,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21921,
+            "prefab": 22488,
             "name": "DesertHarpyH",
-            "enemyPid": 67512,
+            "enemyPid": 69347,
             "encounterType": 0,
             "boss": false,
             "hp": 40000,
@@ -2765,12 +2792,12 @@
         ]
       },
       "boss2": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21872,
+            "prefab": 22437,
             "name": "DesertManticoraBossH",
-            "enemyPid": 67489,
+            "enemyPid": 69322,
             "encounterType": 0,
             "boss": false,
             "hp": 50000,
@@ -2779,9 +2806,9 @@
             "row": 1
           },
           {
-            "prefab": 21938,
+            "prefab": 22505,
             "name": "DesertKoboldWarrior",
-            "enemyPid": 67523,
+            "enemyPid": 69358,
             "encounterType": 0,
             "boss": false,
             "hp": 300,
@@ -2793,7 +2820,7 @@
       }
     },
     "Dungeon1": {
-      "pathid": 66104,
+      "pathid": 67911,
       "mapType": 0,
       "levelMin": 11,
       "levelMax": 12,
@@ -2801,12 +2828,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21873,
+              "prefab": 22438,
               "name": "SkeletonArcher",
-              "enemyPid": 67490,
+              "enemyPid": 69323,
               "encounterType": 0,
               "boss": false,
               "hp": 90,
@@ -2817,12 +2844,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21934,
+              "prefab": 22501,
               "name": "GoblinWarrior",
-              "enemyPid": 67520,
+              "enemyPid": 69355,
               "encounterType": 0,
               "boss": false,
               "hp": 70,
@@ -2833,12 +2860,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21873,
+              "prefab": 22438,
               "name": "SkeletonArcher",
-              "enemyPid": 67490,
+              "enemyPid": 69323,
               "encounterType": 0,
               "boss": false,
               "hp": 90,
@@ -2847,9 +2874,9 @@
               "row": 0
             },
             {
-              "prefab": 21934,
+              "prefab": 22501,
               "name": "GoblinWarrior",
-              "enemyPid": 67520,
+              "enemyPid": 69355,
               "encounterType": 0,
               "boss": false,
               "hp": 70,
@@ -2862,7 +2889,7 @@
       ]
     },
     "Dungeon2": {
-      "pathid": 66105,
+      "pathid": 67912,
       "mapType": 0,
       "levelMin": 13,
       "levelMax": 14,
@@ -2870,12 +2897,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21873,
+              "prefab": 22438,
               "name": "SkeletonArcher",
-              "enemyPid": 67490,
+              "enemyPid": 69323,
               "encounterType": 0,
               "boss": false,
               "hp": 90,
@@ -2886,12 +2913,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21934,
+              "prefab": 22501,
               "name": "GoblinWarrior",
-              "enemyPid": 67520,
+              "enemyPid": 69355,
               "encounterType": 0,
               "boss": false,
               "hp": 70,
@@ -2902,12 +2929,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21873,
+              "prefab": 22438,
               "name": "SkeletonArcher",
-              "enemyPid": 67490,
+              "enemyPid": 69323,
               "encounterType": 0,
               "boss": false,
               "hp": 90,
@@ -2916,9 +2943,9 @@
               "row": 0
             },
             {
-              "prefab": 21934,
+              "prefab": 22501,
               "name": "GoblinWarrior",
-              "enemyPid": 67520,
+              "enemyPid": 69355,
               "encounterType": 0,
               "boss": false,
               "hp": 70,
@@ -2932,9 +2959,9 @@
           "weight": 1.5,
           "enemies": [
             {
-              "prefab": 21842,
+              "prefab": 22406,
               "name": "OrcWarrior",
-              "enemyPid": 67470,
+              "enemyPid": 69302,
               "encounterType": 0,
               "boss": false,
               "hp": 130,
@@ -2947,7 +2974,7 @@
       ]
     },
     "Dungeon3": {
-      "pathid": 66106,
+      "pathid": 67913,
       "mapType": 0,
       "levelMin": 15,
       "levelMax": 15,
@@ -2955,12 +2982,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21873,
+              "prefab": 22438,
               "name": "SkeletonArcher",
-              "enemyPid": 67490,
+              "enemyPid": 69323,
               "encounterType": 0,
               "boss": false,
               "hp": 90,
@@ -2971,12 +2998,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21934,
+              "prefab": 22501,
               "name": "GoblinWarrior",
-              "enemyPid": 67520,
+              "enemyPid": 69355,
               "encounterType": 0,
               "boss": false,
               "hp": 70,
@@ -2987,12 +3014,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21873,
+              "prefab": 22438,
               "name": "SkeletonArcher",
-              "enemyPid": 67490,
+              "enemyPid": 69323,
               "encounterType": 0,
               "boss": false,
               "hp": 90,
@@ -3001,9 +3028,9 @@
               "row": 0
             },
             {
-              "prefab": 21934,
+              "prefab": 22501,
               "name": "GoblinWarrior",
-              "enemyPid": 67520,
+              "enemyPid": 69355,
               "encounterType": 0,
               "boss": false,
               "hp": 70,
@@ -3017,9 +3044,9 @@
           "weight": 1.5,
           "enemies": [
             {
-              "prefab": 21842,
+              "prefab": 22406,
               "name": "OrcWarrior",
-              "enemyPid": 67470,
+              "enemyPid": 69302,
               "encounterType": 0,
               "boss": false,
               "hp": 130,
@@ -3032,7 +3059,7 @@
       ]
     },
     "Dungeon4": {
-      "pathid": 66107,
+      "pathid": 67914,
       "mapType": 0,
       "levelMin": 16,
       "levelMax": 16,
@@ -3040,12 +3067,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21873,
+              "prefab": 22438,
               "name": "SkeletonArcher",
-              "enemyPid": 67490,
+              "enemyPid": 69323,
               "encounterType": 0,
               "boss": false,
               "hp": 90,
@@ -3056,12 +3083,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21934,
+              "prefab": 22501,
               "name": "GoblinWarrior",
-              "enemyPid": 67520,
+              "enemyPid": 69355,
               "encounterType": 0,
               "boss": false,
               "hp": 70,
@@ -3072,12 +3099,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21873,
+              "prefab": 22438,
               "name": "SkeletonArcher",
-              "enemyPid": 67490,
+              "enemyPid": 69323,
               "encounterType": 0,
               "boss": false,
               "hp": 90,
@@ -3086,9 +3113,9 @@
               "row": 0
             },
             {
-              "prefab": 21934,
+              "prefab": 22501,
               "name": "GoblinWarrior",
-              "enemyPid": 67520,
+              "enemyPid": 69355,
               "encounterType": 0,
               "boss": false,
               "hp": 70,
@@ -3102,9 +3129,9 @@
           "weight": 1.5,
           "enemies": [
             {
-              "prefab": 21842,
+              "prefab": 22406,
               "name": "OrcWarrior",
-              "enemyPid": 67470,
+              "enemyPid": 69302,
               "encounterType": 0,
               "boss": false,
               "hp": 130,
@@ -3116,12 +3143,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21896,
+            "prefab": 22462,
             "name": "DarkElfMage",
-            "enemyPid": 67500,
+            "enemyPid": 69334,
             "encounterType": 0,
             "boss": false,
             "hp": 900,
@@ -3130,9 +3157,9 @@
             "row": 1
           },
           {
-            "prefab": 21934,
+            "prefab": 22501,
             "name": "GoblinWarrior",
-            "enemyPid": 67520,
+            "enemyPid": 69355,
             "encounterType": 0,
             "boss": false,
             "hp": 70,
@@ -3144,7 +3171,7 @@
       }
     },
     "DungeonL1": {
-      "pathid": 66108,
+      "pathid": 67915,
       "mapType": 0,
       "levelMin": 17,
       "levelMax": 17,
@@ -3152,12 +3179,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21873,
+              "prefab": 22438,
               "name": "SkeletonArcher",
-              "enemyPid": 67490,
+              "enemyPid": 69323,
               "encounterType": 0,
               "boss": false,
               "hp": 90,
@@ -3168,12 +3195,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21842,
+              "prefab": 22406,
               "name": "OrcWarrior",
-              "enemyPid": 67470,
+              "enemyPid": 69302,
               "encounterType": 0,
               "boss": false,
               "hp": 130,
@@ -3182,9 +3209,9 @@
               "row": 0
             },
             {
-              "prefab": 21873,
+              "prefab": 22438,
               "name": "SkeletonArcher",
-              "enemyPid": 67490,
+              "enemyPid": 69323,
               "encounterType": 0,
               "boss": false,
               "hp": 90,
@@ -3198,9 +3225,9 @@
           "weight": 1.5,
           "enemies": [
             {
-              "prefab": 21842,
+              "prefab": 22406,
               "name": "OrcWarrior",
-              "enemyPid": 67470,
+              "enemyPid": 69302,
               "encounterType": 0,
               "boss": false,
               "hp": 130,
@@ -3213,7 +3240,7 @@
       ]
     },
     "DungeonL2": {
-      "pathid": 66109,
+      "pathid": 67916,
       "mapType": 0,
       "levelMin": 18,
       "levelMax": 18,
@@ -3221,12 +3248,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21873,
+              "prefab": 22438,
               "name": "SkeletonArcher",
-              "enemyPid": 67490,
+              "enemyPid": 69323,
               "encounterType": 0,
               "boss": false,
               "hp": 90,
@@ -3237,12 +3264,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21842,
+              "prefab": 22406,
               "name": "OrcWarrior",
-              "enemyPid": 67470,
+              "enemyPid": 69302,
               "encounterType": 0,
               "boss": false,
               "hp": 130,
@@ -3251,9 +3278,9 @@
               "row": 0
             },
             {
-              "prefab": 21873,
+              "prefab": 22438,
               "name": "SkeletonArcher",
-              "enemyPid": 67490,
+              "enemyPid": 69323,
               "encounterType": 0,
               "boss": false,
               "hp": 90,
@@ -3267,9 +3294,9 @@
           "weight": 1.5,
           "enemies": [
             {
-              "prefab": 21842,
+              "prefab": 22406,
               "name": "OrcWarrior",
-              "enemyPid": 67470,
+              "enemyPid": 69302,
               "encounterType": 0,
               "boss": false,
               "hp": 130,
@@ -3282,7 +3309,7 @@
       ]
     },
     "DungeonL3": {
-      "pathid": 66110,
+      "pathid": 67917,
       "mapType": 0,
       "levelMin": 19,
       "levelMax": 19,
@@ -3290,12 +3317,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21934,
+              "prefab": 22501,
               "name": "GoblinWarrior",
-              "enemyPid": 67520,
+              "enemyPid": 69355,
               "encounterType": 0,
               "boss": false,
               "hp": 70,
@@ -3306,12 +3333,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21842,
+              "prefab": 22406,
               "name": "OrcWarrior",
-              "enemyPid": 67470,
+              "enemyPid": 69302,
               "encounterType": 0,
               "boss": false,
               "hp": 130,
@@ -3320,9 +3347,9 @@
               "row": 0
             },
             {
-              "prefab": 21873,
+              "prefab": 22438,
               "name": "SkeletonArcher",
-              "enemyPid": 67490,
+              "enemyPid": 69323,
               "encounterType": 0,
               "boss": false,
               "hp": 90,
@@ -3336,9 +3363,9 @@
           "weight": 1.5,
           "enemies": [
             {
-              "prefab": 21842,
+              "prefab": 22406,
               "name": "OrcWarrior",
-              "enemyPid": 67470,
+              "enemyPid": 69302,
               "encounterType": 0,
               "boss": false,
               "hp": 130,
@@ -3350,12 +3377,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21842,
+            "prefab": 22406,
             "name": "OrcWarrior",
-            "enemyPid": 67470,
+            "enemyPid": 69302,
             "encounterType": 0,
             "boss": false,
             "hp": 130,
@@ -3364,9 +3391,9 @@
             "row": 0
           },
           {
-            "prefab": 21886,
+            "prefab": 22451,
             "name": "Ogre",
-            "enemyPid": 67496,
+            "enemyPid": 69329,
             "encounterType": 0,
             "boss": false,
             "hp": 4000,
@@ -3378,7 +3405,7 @@
       }
     },
     "Forest1": {
-      "pathid": 66114,
+      "pathid": 67921,
       "mapType": 0,
       "levelMin": 1,
       "levelMax": 2,
@@ -3386,12 +3413,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21922,
+              "prefab": 22489,
               "name": "Spider",
-              "enemyPid": 67513,
+              "enemyPid": 69348,
               "encounterType": 0,
               "boss": false,
               "hp": 15,
@@ -3405,9 +3432,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 21851,
+              "prefab": 22415,
               "name": "Wolf",
-              "enemyPid": 67475,
+              "enemyPid": 69307,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -3420,7 +3447,7 @@
       ]
     },
     "Forest2": {
-      "pathid": 66115,
+      "pathid": 67922,
       "mapType": 0,
       "levelMin": 3,
       "levelMax": 4,
@@ -3428,12 +3455,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21922,
+              "prefab": 22489,
               "name": "Spider",
-              "enemyPid": 67513,
+              "enemyPid": 69348,
               "encounterType": 0,
               "boss": false,
               "hp": 15,
@@ -3444,12 +3471,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21851,
+              "prefab": 22415,
               "name": "Wolf",
-              "enemyPid": 67475,
+              "enemyPid": 69307,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -3462,7 +3489,7 @@
       ]
     },
     "Forest3": {
-      "pathid": 66116,
+      "pathid": 67923,
       "mapType": 0,
       "levelMin": 5,
       "levelMax": 6,
@@ -3473,9 +3500,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 21867,
+              "prefab": 22431,
               "name": "Boar",
-              "enemyPid": 67486,
+              "enemyPid": 69318,
               "encounterType": 0,
               "boss": false,
               "hp": 50,
@@ -3489,9 +3516,9 @@
           "weight": 0.20000000298023224,
           "enemies": [
             {
-              "prefab": 21922,
+              "prefab": 22489,
               "name": "Spider",
-              "enemyPid": 67513,
+              "enemyPid": 69348,
               "encounterType": 0,
               "boss": false,
               "hp": 15,
@@ -3502,12 +3529,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21851,
+              "prefab": 22415,
               "name": "Wolf",
-              "enemyPid": 67475,
+              "enemyPid": 69307,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -3520,7 +3547,7 @@
       ]
     },
     "Forest4": {
-      "pathid": 66117,
+      "pathid": 67924,
       "mapType": 0,
       "levelMin": 7,
       "levelMax": 7,
@@ -3528,12 +3555,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21867,
+              "prefab": 22431,
               "name": "Boar",
-              "enemyPid": 67486,
+              "enemyPid": 69318,
               "encounterType": 0,
               "boss": false,
               "hp": 50,
@@ -3544,12 +3571,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21922,
+              "prefab": 22489,
               "name": "Spider",
-              "enemyPid": 67513,
+              "enemyPid": 69348,
               "encounterType": 0,
               "boss": false,
               "hp": 15,
@@ -3561,12 +3588,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21913,
+            "prefab": 22480,
             "name": "Raptor",
-            "enemyPid": 67509,
+            "enemyPid": 69344,
             "encounterType": 0,
             "boss": false,
             "hp": 600,
@@ -3578,7 +3605,7 @@
       }
     },
     "Forest5": {
-      "pathid": 66118,
+      "pathid": 67925,
       "mapType": 0,
       "levelMin": 8,
       "levelMax": 8,
@@ -3589,9 +3616,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 21867,
+              "prefab": 22431,
               "name": "Boar",
-              "enemyPid": 67486,
+              "enemyPid": 69318,
               "encounterType": 0,
               "boss": false,
               "hp": 50,
@@ -3605,9 +3632,9 @@
           "weight": 0.20000000298023224,
           "enemies": [
             {
-              "prefab": 21922,
+              "prefab": 22489,
               "name": "Spider",
-              "enemyPid": 67513,
+              "enemyPid": 69348,
               "encounterType": 0,
               "boss": false,
               "hp": 15,
@@ -3618,12 +3645,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21851,
+              "prefab": 22415,
               "name": "Wolf",
-              "enemyPid": 67475,
+              "enemyPid": 69307,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -3636,7 +3663,7 @@
       ]
     },
     "Forest6": {
-      "pathid": 66119,
+      "pathid": 67926,
       "mapType": 0,
       "levelMin": 9,
       "levelMax": 9,
@@ -3647,9 +3674,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 21867,
+              "prefab": 22431,
               "name": "Boar",
-              "enemyPid": 67486,
+              "enemyPid": 69318,
               "encounterType": 0,
               "boss": false,
               "hp": 50,
@@ -3660,12 +3687,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21851,
+              "prefab": 22415,
               "name": "Wolf",
-              "enemyPid": 67475,
+              "enemyPid": 69307,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -3678,7 +3705,7 @@
       ]
     },
     "Forest7": {
-      "pathid": 66120,
+      "pathid": 67927,
       "mapType": 0,
       "levelMin": 10,
       "levelMax": 10,
@@ -3686,12 +3713,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21867,
+              "prefab": 22431,
               "name": "Boar",
-              "enemyPid": 67486,
+              "enemyPid": 69318,
               "encounterType": 0,
               "boss": false,
               "hp": 50,
@@ -3702,12 +3729,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21851,
+              "prefab": 22415,
               "name": "Wolf",
-              "enemyPid": 67475,
+              "enemyPid": 69307,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -3719,12 +3746,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21851,
+            "prefab": 22415,
             "name": "Wolf",
-            "enemyPid": 67475,
+            "enemyPid": 69307,
             "encounterType": 0,
             "boss": false,
             "hp": 30,
@@ -3733,9 +3760,9 @@
             "row": 0
           },
           {
-            "prefab": 21937,
+            "prefab": 22504,
             "name": "Werewolf",
-            "enemyPid": 67522,
+            "enemyPid": 69357,
             "encounterType": 0,
             "boss": false,
             "hp": 900,
@@ -3747,7 +3774,7 @@
       }
     },
     "ForestHeroic": {
-      "pathid": 66121,
+      "pathid": 67928,
       "mapType": 5,
       "levelMin": 70,
       "levelMax": 70,
@@ -3755,12 +3782,12 @@
       "locked": true,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21867,
+              "prefab": 22431,
               "name": "Boar",
-              "enemyPid": 67486,
+              "enemyPid": 69318,
               "encounterType": 0,
               "boss": false,
               "hp": 50,
@@ -3771,12 +3798,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21851,
+              "prefab": 22415,
               "name": "Wolf",
-              "enemyPid": 67475,
+              "enemyPid": 69307,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -3788,12 +3815,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21948,
+            "prefab": 22516,
             "name": "RaptorH",
-            "enemyPid": 67529,
+            "enemyPid": 69364,
             "encounterType": 0,
             "boss": false,
             "hp": 40000,
@@ -3804,12 +3831,12 @@
         ]
       },
       "boss2": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21851,
+            "prefab": 22415,
             "name": "Wolf",
-            "enemyPid": 67475,
+            "enemyPid": 69307,
             "encounterType": 0,
             "boss": false,
             "hp": 30,
@@ -3818,9 +3845,9 @@
             "row": 0
           },
           {
-            "prefab": 21875,
+            "prefab": 22440,
             "name": "WerewolfH",
-            "enemyPid": 67491,
+            "enemyPid": 69324,
             "encounterType": 0,
             "boss": false,
             "hp": 50000,
@@ -3832,7 +3859,7 @@
       }
     },
     "LockedMap": {
-      "pathid": 5822,
+      "pathid": 5855,
       "mapType": 0,
       "levelMin": 1,
       "levelMax": 1,
@@ -3840,12 +3867,12 @@
       "locked": true,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21867,
+              "prefab": 22431,
               "name": "Boar",
-              "enemyPid": 67486,
+              "enemyPid": 69318,
               "encounterType": 0,
               "boss": false,
               "hp": 50,
@@ -3856,12 +3883,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21922,
+              "prefab": 22489,
               "name": "Spider",
-              "enemyPid": 67513,
+              "enemyPid": 69348,
               "encounterType": 0,
               "boss": false,
               "hp": 15,
@@ -3872,12 +3899,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21851,
+              "prefab": 22415,
               "name": "Wolf",
-              "enemyPid": 67475,
+              "enemyPid": 69307,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -3890,7 +3917,7 @@
       ]
     },
     "MythicDungeon": {
-      "pathid": 66123,
+      "pathid": 67930,
       "mapType": 1,
       "levelMin": 70,
       "levelMax": 70,
@@ -3898,12 +3925,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21842,
+              "prefab": 22406,
               "name": "OrcWarrior",
-              "enemyPid": 67470,
+              "enemyPid": 69302,
               "encounterType": 0,
               "boss": false,
               "hp": 130,
@@ -3912,9 +3939,9 @@
               "row": 0
             },
             {
-              "prefab": 21896,
+              "prefab": 22462,
               "name": "DarkElfMage",
-              "enemyPid": 67500,
+              "enemyPid": 69334,
               "encounterType": 0,
               "boss": false,
               "hp": 900,
@@ -3923,9 +3950,9 @@
               "row": 0
             },
             {
-              "prefab": 21910,
+              "prefab": 22477,
               "name": "SkeletonWarrior",
-              "enemyPid": 67507,
+              "enemyPid": 69342,
               "encounterType": 0,
               "boss": false,
               "hp": 50,
@@ -3934,9 +3961,9 @@
               "row": 0
             },
             {
-              "prefab": 21934,
+              "prefab": 22501,
               "name": "GoblinWarrior",
-              "enemyPid": 67520,
+              "enemyPid": 69355,
               "encounterType": 0,
               "boss": false,
               "hp": 70,
@@ -3948,12 +3975,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21853,
+            "prefab": 22417,
             "name": "Dragon",
-            "enemyPid": 67476,
+            "enemyPid": 69308,
             "encounterType": 0,
             "boss": false,
             "hp": 12000000,
@@ -3965,333 +3992,333 @@
       },
       "mythicNormal": [
         {
-          "prefab": 6471,
+          "prefab": 6743,
           "name": "DefiledKeepSuccubusMythic",
-          "enemyPid": 66812,
+          "enemyPid": 68627,
           "encounterType": 0,
           "boss": false,
           "hp": 250,
           "dmg": 10
         },
         {
-          "prefab": 6742,
+          "prefab": 7018,
           "name": "DefiledKeepScarab",
-          "enemyPid": 66890,
+          "enemyPid": 68708,
           "encounterType": 0,
           "boss": false,
           "hp": 250,
           "dmg": 14
         },
         {
-          "prefab": 7775,
+          "prefab": 8057,
           "name": "DefiledKeepOoze",
-          "enemyPid": 66832,
+          "enemyPid": 68647,
           "encounterType": 0,
           "boss": false,
           "hp": 350,
           "dmg": 14
         },
         {
-          "prefab": 8127,
+          "prefab": 8415,
           "name": "DefiledKeepAxemaster",
-          "enemyPid": 66815,
+          "enemyPid": 68630,
           "encounterType": 0,
           "boss": false,
           "hp": 300,
           "dmg": 16
         },
         {
-          "prefab": 9738,
+          "prefab": 10047,
           "name": "VolcanoCinderlash",
-          "enemyPid": 68382,
+          "enemyPid": 70240,
           "encounterType": 0,
           "boss": false,
           "hp": 200,
           "dmg": 18
         },
         {
-          "prefab": 10148,
+          "prefab": 10460,
           "name": "VolcanoEmberBat",
-          "enemyPid": 68329,
+          "enemyPid": 70185,
           "encounterType": 0,
           "boss": false,
           "hp": 200,
           "dmg": 15
         },
         {
-          "prefab": 11377,
+          "prefab": 11703,
           "name": "VolcanoMagmaGolem",
-          "enemyPid": 66878,
+          "enemyPid": 68696,
           "encounterType": 0,
           "boss": false,
           "hp": 700,
           "dmg": 18
         },
         {
-          "prefab": 21842,
+          "prefab": 22406,
           "name": "OrcWarrior",
-          "enemyPid": 67470,
+          "enemyPid": 69302,
           "encounterType": 0,
           "boss": false,
           "hp": 130,
           "dmg": 12
         },
         {
-          "prefab": 21851,
+          "prefab": 22415,
           "name": "Wolf",
-          "enemyPid": 67475,
+          "enemyPid": 69307,
           "encounterType": 0,
           "boss": false,
           "hp": 30,
           "dmg": 4
         },
         {
-          "prefab": 21854,
+          "prefab": 22418,
           "name": "RedDesertImp",
-          "enemyPid": 67477,
+          "enemyPid": 69309,
           "encounterType": 0,
           "boss": false,
           "hp": 140,
           "dmg": 10
         },
         {
-          "prefab": 21862,
+          "prefab": 22426,
           "name": "DesertEagle",
-          "enemyPid": 67482,
+          "enemyPid": 69314,
           "encounterType": 0,
           "boss": false,
           "hp": 300,
           "dmg": 18
         },
         {
-          "prefab": 21863,
+          "prefab": 22427,
           "name": "BeachSerpent",
-          "enemyPid": 67483,
+          "enemyPid": 69315,
           "encounterType": 0,
           "boss": false,
           "hp": 350,
           "dmg": 18
         },
         {
-          "prefab": 21866,
+          "prefab": 22430,
           "name": "SnowHillZombieWarrior",
-          "enemyPid": 67485,
+          "enemyPid": 69317,
           "encounterType": 0,
           "boss": false,
           "hp": 300,
           "dmg": 15
         },
         {
-          "prefab": 21867,
+          "prefab": 22431,
           "name": "Boar",
-          "enemyPid": 67486,
+          "enemyPid": 69318,
           "encounterType": 0,
           "boss": false,
           "hp": 50,
           "dmg": 6
         },
         {
-          "prefab": 21869,
+          "prefab": 22433,
           "name": "SnowHillRockElemental",
-          "enemyPid": 67488,
+          "enemyPid": 69320,
           "encounterType": 0,
           "boss": false,
           "hp": 500,
           "dmg": 20
         },
         {
-          "prefab": 21873,
+          "prefab": 22438,
           "name": "SkeletonArcher",
-          "enemyPid": 67490,
+          "enemyPid": 69323,
           "encounterType": 0,
           "boss": false,
           "hp": 90,
           "dmg": 7
         },
         {
-          "prefab": 21878,
+          "prefab": 22443,
           "name": "RedDesertRockGolem",
-          "enemyPid": 67492,
+          "enemyPid": 69325,
           "encounterType": 0,
           "boss": false,
           "hp": 280,
           "dmg": 24
         },
         {
-          "prefab": 21885,
+          "prefab": 22450,
           "name": "RedForestGiant",
-          "enemyPid": 67495,
+          "enemyPid": 69328,
           "encounterType": 0,
           "boss": false,
           "hp": 260,
           "dmg": 16
         },
         {
-          "prefab": 21887,
+          "prefab": 22452,
           "name": "Stumplin",
-          "enemyPid": 67497,
+          "enemyPid": 69330,
           "encounterType": 0,
           "boss": false,
           "hp": 120,
           "dmg": 13
         },
         {
-          "prefab": 21889,
+          "prefab": 22454,
           "name": "ZombieWolf",
-          "enemyPid": 67498,
+          "enemyPid": 69331,
           "encounterType": 0,
           "boss": false,
           "hp": 160,
           "dmg": 15
         },
         {
-          "prefab": 21890,
+          "prefab": 22455,
           "name": "RedDesertSatyr",
-          "enemyPid": 67499,
+          "enemyPid": 69332,
           "encounterType": 0,
           "boss": false,
           "hp": 160,
           "dmg": 12
         },
         {
-          "prefab": 21898,
+          "prefab": 22464,
           "name": "DesertWasp",
-          "enemyPid": 67501,
+          "enemyPid": 69335,
           "encounterType": 0,
           "boss": false,
           "hp": 120,
           "dmg": 14
         },
         {
-          "prefab": 21904,
+          "prefab": 22471,
           "name": "BeachHermitCrab",
-          "enemyPid": 67503,
+          "enemyPid": 69338,
           "encounterType": 0,
           "boss": false,
           "hp": 160,
           "dmg": 10
         },
         {
-          "prefab": 21905,
+          "prefab": 22472,
           "name": "SnowHillWhelp",
-          "enemyPid": 67504,
+          "enemyPid": 69339,
           "encounterType": 0,
           "boss": false,
           "hp": 350,
           "dmg": 14
         },
         {
-          "prefab": 21908,
+          "prefab": 22475,
           "name": "RedForestTiger",
-          "enemyPid": 67505,
+          "enemyPid": 69340,
           "encounterType": 0,
           "boss": false,
           "hp": 220,
           "dmg": 16
         },
         {
-          "prefab": 21909,
+          "prefab": 22476,
           "name": "RedForestBear",
-          "enemyPid": 67506,
+          "enemyPid": 69341,
           "encounterType": 0,
           "boss": false,
           "hp": 280,
           "dmg": 14
         },
         {
-          "prefab": 21922,
+          "prefab": 22489,
           "name": "Spider",
-          "enemyPid": 67513,
+          "enemyPid": 69348,
           "encounterType": 0,
           "boss": false,
           "hp": 15,
           "dmg": 3
         },
         {
-          "prefab": 21924,
+          "prefab": 22491,
           "name": "BeachNaga",
-          "enemyPid": 67515,
+          "enemyPid": 69350,
           "encounterType": 0,
           "boss": false,
           "hp": 280,
           "dmg": 16
         },
         {
-          "prefab": 21927,
+          "prefab": 22494,
           "name": "BeachSquid",
-          "enemyPid": 67517,
+          "enemyPid": 69352,
           "encounterType": 0,
           "boss": false,
           "hp": 200,
           "dmg": 15
         },
         {
-          "prefab": 21934,
+          "prefab": 22501,
           "name": "GoblinWarrior",
-          "enemyPid": 67520,
+          "enemyPid": 69355,
           "encounterType": 0,
           "boss": false,
           "hp": 70,
           "dmg": 6
         },
         {
-          "prefab": 21938,
+          "prefab": 22505,
           "name": "DesertKoboldWarrior",
-          "enemyPid": 67523,
+          "enemyPid": 69358,
           "encounterType": 0,
           "boss": false,
           "hp": 300,
           "dmg": 10
         },
         {
-          "prefab": 21939,
+          "prefab": 22506,
           "name": "PoisonSpider",
-          "enemyPid": 67524,
+          "enemyPid": 69359,
           "encounterType": 0,
           "boss": false,
           "hp": 100,
           "dmg": 11
         },
         {
-          "prefab": 21942,
+          "prefab": 22509,
           "name": "RedDesertCrocodile",
-          "enemyPid": 67526,
+          "enemyPid": 69361,
           "encounterType": 0,
           "boss": false,
           "hp": 200,
           "dmg": 18
         },
         {
-          "prefab": 21946,
+          "prefab": 22514,
           "name": "RedForestFaeDragon",
-          "enemyPid": 67528,
+          "enemyPid": 69363,
           "encounterType": 0,
           "boss": false,
           "hp": 130,
           "dmg": 10
         },
         {
-          "prefab": 21949,
+          "prefab": 22517,
           "name": "SnowHillSlime",
-          "enemyPid": 67530,
+          "enemyPid": 69365,
           "encounterType": 0,
           "boss": false,
           "hp": 160,
           "dmg": 12
         },
         {
-          "prefab": 21950,
+          "prefab": 22518,
           "name": "DesertKoboldThief",
-          "enemyPid": 67531,
+          "enemyPid": 69366,
           "encounterType": 0,
           "boss": false,
           "hp": 150,
           "dmg": 14
         },
         {
-          "prefab": 24200,
+          "prefab": 24877,
           "name": "VolcanoHellguard",
-          "enemyPid": 67761,
+          "enemyPid": 69602,
           "encounterType": 0,
           "boss": false,
           "hp": 350,
@@ -4300,18 +4327,18 @@
       ],
       "mythicBoss": [
         {
-          "prefab": 21864,
-          "name": "RedForestHobgoblin",
-          "enemyPid": 67484,
+          "prefab": 8389,
+          "name": "DefiledKeepReaperMythic",
+          "enemyPid": 68659,
           "encounterType": 0,
           "boss": false,
-          "hp": 7000,
-          "dmg": 40
+          "hp": 6400,
+          "dmg": 26
         }
       ]
     },
     "RedDesert1": {
-      "pathid": 66124,
+      "pathid": 67931,
       "mapType": 0,
       "levelMin": 40,
       "levelMax": 41,
@@ -4319,12 +4346,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21942,
+              "prefab": 22509,
               "name": "RedDesertCrocodile",
-              "enemyPid": 67526,
+              "enemyPid": 69361,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -4335,12 +4362,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21890,
+              "prefab": 22455,
               "name": "RedDesertSatyr",
-              "enemyPid": 67499,
+              "enemyPid": 69332,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -4353,7 +4380,7 @@
       ]
     },
     "RedDesert2": {
-      "pathid": 66125,
+      "pathid": 67932,
       "mapType": 0,
       "levelMin": 42,
       "levelMax": 42,
@@ -4361,12 +4388,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21890,
+              "prefab": 22455,
               "name": "RedDesertSatyr",
-              "enemyPid": 67499,
+              "enemyPid": 69332,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -4375,9 +4402,9 @@
               "row": 0
             },
             {
-              "prefab": 21942,
+              "prefab": 22509,
               "name": "RedDesertCrocodile",
-              "enemyPid": 67526,
+              "enemyPid": 69361,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -4388,12 +4415,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21854,
+              "prefab": 22418,
               "name": "RedDesertImp",
-              "enemyPid": 67477,
+              "enemyPid": 69309,
               "encounterType": 0,
               "boss": false,
               "hp": 140,
@@ -4404,12 +4431,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21942,
+              "prefab": 22509,
               "name": "RedDesertCrocodile",
-              "enemyPid": 67526,
+              "enemyPid": 69361,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -4422,7 +4449,7 @@
       ]
     },
     "RedDesert3": {
-      "pathid": 66126,
+      "pathid": 67933,
       "mapType": 0,
       "levelMin": 43,
       "levelMax": 43,
@@ -4430,12 +4457,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21854,
+              "prefab": 22418,
               "name": "RedDesertImp",
-              "enemyPid": 67477,
+              "enemyPid": 69309,
               "encounterType": 0,
               "boss": false,
               "hp": 140,
@@ -4444,9 +4471,9 @@
               "row": 0
             },
             {
-              "prefab": 21890,
+              "prefab": 22455,
               "name": "RedDesertSatyr",
-              "enemyPid": 67499,
+              "enemyPid": 69332,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -4457,12 +4484,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21890,
+              "prefab": 22455,
               "name": "RedDesertSatyr",
-              "enemyPid": 67499,
+              "enemyPid": 69332,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -4471,9 +4498,9 @@
               "row": 0
             },
             {
-              "prefab": 21942,
+              "prefab": 22509,
               "name": "RedDesertCrocodile",
-              "enemyPid": 67526,
+              "enemyPid": 69361,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -4484,12 +4511,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21854,
+              "prefab": 22418,
               "name": "RedDesertImp",
-              "enemyPid": 67477,
+              "enemyPid": 69309,
               "encounterType": 0,
               "boss": false,
               "hp": 140,
@@ -4502,7 +4529,7 @@
       ]
     },
     "RedDesert4": {
-      "pathid": 66127,
+      "pathid": 67934,
       "mapType": 0,
       "levelMin": 44,
       "levelMax": 44,
@@ -4510,12 +4537,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21942,
+              "prefab": 22509,
               "name": "RedDesertCrocodile",
-              "enemyPid": 67526,
+              "enemyPid": 69361,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -4526,12 +4553,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21890,
+              "prefab": 22455,
               "name": "RedDesertSatyr",
-              "enemyPid": 67499,
+              "enemyPid": 69332,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -4542,12 +4569,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21854,
+              "prefab": 22418,
               "name": "RedDesertImp",
-              "enemyPid": 67477,
+              "enemyPid": 69309,
               "encounterType": 0,
               "boss": false,
               "hp": 140,
@@ -4559,12 +4586,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21942,
+            "prefab": 22509,
             "name": "RedDesertCrocodile",
-            "enemyPid": 67526,
+            "enemyPid": 69361,
             "encounterType": 0,
             "boss": false,
             "hp": 200,
@@ -4573,9 +4600,9 @@
             "row": 0
           },
           {
-            "prefab": 21942,
+            "prefab": 22509,
             "name": "RedDesertCrocodile",
-            "enemyPid": 67526,
+            "enemyPid": 69361,
             "encounterType": 0,
             "boss": false,
             "hp": 200,
@@ -4584,9 +4611,9 @@
             "row": 1
           },
           {
-            "prefab": 21951,
+            "prefab": 22519,
             "name": "RedDesertSerparmat",
-            "enemyPid": 67532,
+            "enemyPid": 69367,
             "encounterType": 0,
             "boss": false,
             "hp": 3000,
@@ -4598,7 +4625,7 @@
       }
     },
     "RedDesert5": {
-      "pathid": 66128,
+      "pathid": 67935,
       "mapType": 0,
       "levelMin": 45,
       "levelMax": 45,
@@ -4606,12 +4633,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21878,
+              "prefab": 22443,
               "name": "RedDesertRockGolem",
-              "enemyPid": 67492,
+              "enemyPid": 69325,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -4622,12 +4649,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21854,
+              "prefab": 22418,
               "name": "RedDesertImp",
-              "enemyPid": 67477,
+              "enemyPid": 69309,
               "encounterType": 0,
               "boss": false,
               "hp": 140,
@@ -4636,9 +4663,9 @@
               "row": 0
             },
             {
-              "prefab": 21890,
+              "prefab": 22455,
               "name": "RedDesertSatyr",
-              "enemyPid": 67499,
+              "enemyPid": 69332,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -4649,12 +4676,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21942,
+              "prefab": 22509,
               "name": "RedDesertCrocodile",
-              "enemyPid": 67526,
+              "enemyPid": 69361,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -4667,7 +4694,7 @@
       ]
     },
     "RedDesert6": {
-      "pathid": 66129,
+      "pathid": 67936,
       "mapType": 0,
       "levelMin": 46,
       "levelMax": 46,
@@ -4675,12 +4702,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21854,
+              "prefab": 22418,
               "name": "RedDesertImp",
-              "enemyPid": 67477,
+              "enemyPid": 69309,
               "encounterType": 0,
               "boss": false,
               "hp": 140,
@@ -4689,9 +4716,9 @@
               "row": 0
             },
             {
-              "prefab": 21878,
+              "prefab": 22443,
               "name": "RedDesertRockGolem",
-              "enemyPid": 67492,
+              "enemyPid": 69325,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -4700,9 +4727,9 @@
               "row": 0
             },
             {
-              "prefab": 21942,
+              "prefab": 22509,
               "name": "RedDesertCrocodile",
-              "enemyPid": 67526,
+              "enemyPid": 69361,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -4713,12 +4740,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21854,
+              "prefab": 22418,
               "name": "RedDesertImp",
-              "enemyPid": 67477,
+              "enemyPid": 69309,
               "encounterType": 0,
               "boss": false,
               "hp": 140,
@@ -4727,9 +4754,9 @@
               "row": 0
             },
             {
-              "prefab": 21878,
+              "prefab": 22443,
               "name": "RedDesertRockGolem",
-              "enemyPid": 67492,
+              "enemyPid": 69325,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -4740,12 +4767,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21890,
+              "prefab": 22455,
               "name": "RedDesertSatyr",
-              "enemyPid": 67499,
+              "enemyPid": 69332,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -4758,7 +4785,7 @@
       ]
     },
     "RedDesert7": {
-      "pathid": 66130,
+      "pathid": 67937,
       "mapType": 0,
       "levelMin": 46,
       "levelMax": 46,
@@ -4766,12 +4793,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21854,
+              "prefab": 22418,
               "name": "RedDesertImp",
-              "enemyPid": 67477,
+              "enemyPid": 69309,
               "encounterType": 0,
               "boss": false,
               "hp": 140,
@@ -4780,9 +4807,9 @@
               "row": 0
             },
             {
-              "prefab": 21878,
+              "prefab": 22443,
               "name": "RedDesertRockGolem",
-              "enemyPid": 67492,
+              "enemyPid": 69325,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -4793,12 +4820,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21854,
+              "prefab": 22418,
               "name": "RedDesertImp",
-              "enemyPid": 67477,
+              "enemyPid": 69309,
               "encounterType": 0,
               "boss": false,
               "hp": 140,
@@ -4807,9 +4834,9 @@
               "row": 0
             },
             {
-              "prefab": 21890,
+              "prefab": 22455,
               "name": "RedDesertSatyr",
-              "enemyPid": 67499,
+              "enemyPid": 69332,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -4820,12 +4847,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21878,
+              "prefab": 22443,
               "name": "RedDesertRockGolem",
-              "enemyPid": 67492,
+              "enemyPid": 69325,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -4834,9 +4861,9 @@
               "row": 0
             },
             {
-              "prefab": 21890,
+              "prefab": 22455,
               "name": "RedDesertSatyr",
-              "enemyPid": 67499,
+              "enemyPid": 69332,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -4848,12 +4875,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21878,
+            "prefab": 22443,
             "name": "RedDesertRockGolem",
-            "enemyPid": 67492,
+            "enemyPid": 69325,
             "encounterType": 0,
             "boss": false,
             "hp": 280,
@@ -4862,9 +4889,9 @@
             "row": 0
           },
           {
-            "prefab": 21878,
+            "prefab": 22443,
             "name": "RedDesertRockGolem",
-            "enemyPid": 67492,
+            "enemyPid": 69325,
             "encounterType": 0,
             "boss": false,
             "hp": 280,
@@ -4873,9 +4900,9 @@
             "row": 2
           },
           {
-            "prefab": 21917,
+            "prefab": 22484,
             "name": "RedDesertAirWarlord",
-            "enemyPid": 67510,
+            "enemyPid": 69345,
             "encounterType": 0,
             "boss": false,
             "hp": 6000,
@@ -4887,7 +4914,7 @@
       }
     },
     "RedForest1": {
-      "pathid": 66131,
+      "pathid": 67938,
       "mapType": 0,
       "levelMin": 46,
       "levelMax": 47,
@@ -4895,12 +4922,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21909,
+              "prefab": 22476,
               "name": "RedForestBear",
-              "enemyPid": 67506,
+              "enemyPid": 69341,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -4911,12 +4938,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21908,
+              "prefab": 22475,
               "name": "RedForestTiger",
-              "enemyPid": 67505,
+              "enemyPid": 69340,
               "encounterType": 0,
               "boss": false,
               "hp": 220,
@@ -4929,7 +4956,7 @@
       ]
     },
     "RedForest2": {
-      "pathid": 66132,
+      "pathid": 67939,
       "mapType": 0,
       "levelMin": 48,
       "levelMax": 48,
@@ -4937,12 +4964,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21909,
+              "prefab": 22476,
               "name": "RedForestBear",
-              "enemyPid": 67506,
+              "enemyPid": 69341,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -4956,9 +4983,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 21908,
+              "prefab": 22475,
               "name": "RedForestTiger",
-              "enemyPid": 67505,
+              "enemyPid": 69340,
               "encounterType": 0,
               "boss": false,
               "hp": 220,
@@ -4971,7 +4998,7 @@
       ]
     },
     "RedForest3": {
-      "pathid": 66133,
+      "pathid": 67940,
       "mapType": 0,
       "levelMin": 49,
       "levelMax": 49,
@@ -4979,12 +5006,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21909,
+              "prefab": 22476,
               "name": "RedForestBear",
-              "enemyPid": 67506,
+              "enemyPid": 69341,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -4998,9 +5025,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 21885,
+              "prefab": 22450,
               "name": "RedForestGiant",
-              "enemyPid": 67495,
+              "enemyPid": 69328,
               "encounterType": 0,
               "boss": false,
               "hp": 260,
@@ -5014,9 +5041,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 21908,
+              "prefab": 22475,
               "name": "RedForestTiger",
-              "enemyPid": 67505,
+              "enemyPid": 69340,
               "encounterType": 0,
               "boss": false,
               "hp": 220,
@@ -5029,7 +5056,7 @@
       ]
     },
     "RedForest4": {
-      "pathid": 66134,
+      "pathid": 67941,
       "mapType": 0,
       "levelMin": 50,
       "levelMax": 50,
@@ -5037,12 +5064,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21909,
+              "prefab": 22476,
               "name": "RedForestBear",
-              "enemyPid": 67506,
+              "enemyPid": 69341,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -5056,9 +5083,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 21885,
+              "prefab": 22450,
               "name": "RedForestGiant",
-              "enemyPid": 67495,
+              "enemyPid": 69328,
               "encounterType": 0,
               "boss": false,
               "hp": 260,
@@ -5072,9 +5099,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 21908,
+              "prefab": 22475,
               "name": "RedForestTiger",
-              "enemyPid": 67505,
+              "enemyPid": 69340,
               "encounterType": 0,
               "boss": false,
               "hp": 220,
@@ -5086,12 +5113,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21864,
+            "prefab": 22428,
             "name": "RedForestHobgoblin",
-            "enemyPid": 67484,
+            "enemyPid": 69316,
             "encounterType": 0,
             "boss": false,
             "hp": 7000,
@@ -5100,9 +5127,9 @@
             "row": 1
           },
           {
-            "prefab": 21908,
+            "prefab": 22475,
             "name": "RedForestTiger",
-            "enemyPid": 67505,
+            "enemyPid": 69340,
             "encounterType": 0,
             "boss": false,
             "hp": 220,
@@ -5114,7 +5141,7 @@
       }
     },
     "RedForest5": {
-      "pathid": 66135,
+      "pathid": 67942,
       "mapType": 0,
       "levelMin": 51,
       "levelMax": 51,
@@ -5122,12 +5149,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21909,
+              "prefab": 22476,
               "name": "RedForestBear",
-              "enemyPid": 67506,
+              "enemyPid": 69341,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -5141,9 +5168,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 21908,
+              "prefab": 22475,
               "name": "RedForestTiger",
-              "enemyPid": 67505,
+              "enemyPid": 69340,
               "encounterType": 0,
               "boss": false,
               "hp": 220,
@@ -5154,12 +5181,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21946,
+              "prefab": 22514,
               "name": "RedForestFaeDragon",
-              "enemyPid": 67528,
+              "enemyPid": 69363,
               "encounterType": 0,
               "boss": false,
               "hp": 130,
@@ -5170,12 +5197,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21885,
+              "prefab": 22450,
               "name": "RedForestGiant",
-              "enemyPid": 67495,
+              "enemyPid": 69328,
               "encounterType": 0,
               "boss": false,
               "hp": 260,
@@ -5188,7 +5215,7 @@
       ]
     },
     "RedForest6": {
-      "pathid": 66136,
+      "pathid": 67943,
       "mapType": 0,
       "levelMin": 52,
       "levelMax": 52,
@@ -5196,12 +5223,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21908,
+              "prefab": 22475,
               "name": "RedForestTiger",
-              "enemyPid": 67505,
+              "enemyPid": 69340,
               "encounterType": 0,
               "boss": false,
               "hp": 220,
@@ -5210,9 +5237,9 @@
               "row": 0
             },
             {
-              "prefab": 21909,
+              "prefab": 22476,
               "name": "RedForestBear",
-              "enemyPid": 67506,
+              "enemyPid": 69341,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -5223,12 +5250,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21946,
+              "prefab": 22514,
               "name": "RedForestFaeDragon",
-              "enemyPid": 67528,
+              "enemyPid": 69363,
               "encounterType": 0,
               "boss": false,
               "hp": 130,
@@ -5242,9 +5269,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 21885,
+              "prefab": 22450,
               "name": "RedForestGiant",
-              "enemyPid": 67495,
+              "enemyPid": 69328,
               "encounterType": 0,
               "boss": false,
               "hp": 260,
@@ -5257,7 +5284,7 @@
       ]
     },
     "RedForest7": {
-      "pathid": 66137,
+      "pathid": 67944,
       "mapType": 0,
       "levelMin": 52,
       "levelMax": 52,
@@ -5265,12 +5292,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21946,
+              "prefab": 22514,
               "name": "RedForestFaeDragon",
-              "enemyPid": 67528,
+              "enemyPid": 69363,
               "encounterType": 0,
               "boss": false,
               "hp": 130,
@@ -5284,9 +5311,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 21885,
+              "prefab": 22450,
               "name": "RedForestGiant",
-              "enemyPid": 67495,
+              "enemyPid": 69328,
               "encounterType": 0,
               "boss": false,
               "hp": 260,
@@ -5295,9 +5322,9 @@
               "row": 0
             },
             {
-              "prefab": 21946,
+              "prefab": 22514,
               "name": "RedForestFaeDragon",
-              "enemyPid": 67528,
+              "enemyPid": 69363,
               "encounterType": 0,
               "boss": false,
               "hp": 130,
@@ -5309,12 +5336,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21918,
+            "prefab": 22485,
             "name": "RedForestDragon",
-            "enemyPid": 67511,
+            "enemyPid": 69346,
             "encounterType": 0,
             "boss": false,
             "hp": 6500,
@@ -5326,7 +5353,7 @@
       }
     },
     "SnowHill1": {
-      "pathid": 66138,
+      "pathid": 67945,
       "mapType": 0,
       "levelMin": 52,
       "levelMax": 53,
@@ -5334,12 +5361,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21949,
+              "prefab": 22517,
               "name": "SnowHillSlime",
-              "enemyPid": 67530,
+              "enemyPid": 69365,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -5350,12 +5377,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21905,
+              "prefab": 22472,
               "name": "SnowHillWhelp",
-              "enemyPid": 67504,
+              "enemyPid": 69339,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -5368,7 +5395,7 @@
       ]
     },
     "SnowHill2": {
-      "pathid": 66139,
+      "pathid": 67946,
       "mapType": 0,
       "levelMin": 54,
       "levelMax": 54,
@@ -5379,9 +5406,9 @@
           "weight": 0.699999988079071,
           "enemies": [
             {
-              "prefab": 21949,
+              "prefab": 22517,
               "name": "SnowHillSlime",
-              "enemyPid": 67530,
+              "enemyPid": 69365,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -5392,12 +5419,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21905,
+              "prefab": 22472,
               "name": "SnowHillWhelp",
-              "enemyPid": 67504,
+              "enemyPid": 69339,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -5410,7 +5437,7 @@
       ]
     },
     "SnowHill3": {
-      "pathid": 66140,
+      "pathid": 67947,
       "mapType": 0,
       "levelMin": 55,
       "levelMax": 55,
@@ -5421,9 +5448,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 21949,
+              "prefab": 22517,
               "name": "SnowHillSlime",
-              "enemyPid": 67530,
+              "enemyPid": 69365,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -5434,12 +5461,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21905,
+              "prefab": 22472,
               "name": "SnowHillWhelp",
-              "enemyPid": 67504,
+              "enemyPid": 69339,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -5453,9 +5480,9 @@
           "weight": 0.699999988079071,
           "enemies": [
             {
-              "prefab": 21866,
+              "prefab": 22430,
               "name": "SnowHillZombieWarrior",
-              "enemyPid": 67485,
+              "enemyPid": 69317,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -5468,7 +5495,7 @@
       ]
     },
     "SnowHill4": {
-      "pathid": 66141,
+      "pathid": 67948,
       "mapType": 0,
       "levelMin": 56,
       "levelMax": 56,
@@ -5479,9 +5506,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 21949,
+              "prefab": 22517,
               "name": "SnowHillSlime",
-              "enemyPid": 67530,
+              "enemyPid": 69365,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -5492,12 +5519,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21905,
+              "prefab": 22472,
               "name": "SnowHillWhelp",
-              "enemyPid": 67504,
+              "enemyPid": 69339,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -5508,12 +5535,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21866,
+              "prefab": 22430,
               "name": "SnowHillZombieWarrior",
-              "enemyPid": 67485,
+              "enemyPid": 69317,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -5525,12 +5552,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21944,
+            "prefab": 22511,
             "name": "SnowHillIceHound",
-            "enemyPid": 67527,
+            "enemyPid": 69362,
             "encounterType": 0,
             "boss": false,
             "hp": 5700,
@@ -5539,9 +5566,9 @@
             "row": 2
           },
           {
-            "prefab": 21949,
+            "prefab": 22517,
             "name": "SnowHillSlime",
-            "enemyPid": 67530,
+            "enemyPid": 69365,
             "encounterType": 0,
             "boss": false,
             "hp": 160,
@@ -5550,9 +5577,9 @@
             "row": 0
           },
           {
-            "prefab": 21949,
+            "prefab": 22517,
             "name": "SnowHillSlime",
-            "enemyPid": 67530,
+            "enemyPid": 69365,
             "encounterType": 0,
             "boss": false,
             "hp": 160,
@@ -5564,7 +5591,7 @@
       }
     },
     "SnowHill5": {
-      "pathid": 66142,
+      "pathid": 67949,
       "mapType": 0,
       "levelMin": 57,
       "levelMax": 57,
@@ -5575,9 +5602,9 @@
           "weight": 0.800000011920929,
           "enemies": [
             {
-              "prefab": 21905,
+              "prefab": 22472,
               "name": "SnowHillWhelp",
-              "enemyPid": 67504,
+              "enemyPid": 69339,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -5591,9 +5618,9 @@
           "weight": 0.800000011920929,
           "enemies": [
             {
-              "prefab": 21866,
+              "prefab": 22430,
               "name": "SnowHillZombieWarrior",
-              "enemyPid": 67485,
+              "enemyPid": 69317,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -5604,12 +5631,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21866,
+              "prefab": 22430,
               "name": "SnowHillZombieWarrior",
-              "enemyPid": 67485,
+              "enemyPid": 69317,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -5618,9 +5645,9 @@
               "row": 0
             },
             {
-              "prefab": 21905,
+              "prefab": 22472,
               "name": "SnowHillWhelp",
-              "enemyPid": 67504,
+              "enemyPid": 69339,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -5633,7 +5660,7 @@
       ]
     },
     "SnowHill6": {
-      "pathid": 66143,
+      "pathid": 67950,
       "mapType": 0,
       "levelMin": 58,
       "levelMax": 58,
@@ -5644,9 +5671,9 @@
           "weight": 0.800000011920929,
           "enemies": [
             {
-              "prefab": 21866,
+              "prefab": 22430,
               "name": "SnowHillZombieWarrior",
-              "enemyPid": 67485,
+              "enemyPid": 69317,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -5657,12 +5684,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21866,
+              "prefab": 22430,
               "name": "SnowHillZombieWarrior",
-              "enemyPid": 67485,
+              "enemyPid": 69317,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -5671,9 +5698,9 @@
               "row": 0
             },
             {
-              "prefab": 21905,
+              "prefab": 22472,
               "name": "SnowHillWhelp",
-              "enemyPid": 67504,
+              "enemyPid": 69339,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -5684,12 +5711,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21869,
+              "prefab": 22433,
               "name": "SnowHillRockElemental",
-              "enemyPid": 67488,
+              "enemyPid": 69320,
               "encounterType": 0,
               "boss": false,
               "hp": 500,
@@ -5702,7 +5729,7 @@
       ]
     },
     "SnowHill7": {
-      "pathid": 66144,
+      "pathid": 67951,
       "mapType": 0,
       "levelMin": 58,
       "levelMax": 58,
@@ -5710,12 +5737,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21866,
+              "prefab": 22430,
               "name": "SnowHillZombieWarrior",
-              "enemyPid": 67485,
+              "enemyPid": 69317,
               "encounterType": 0,
               "boss": false,
               "hp": 300,
@@ -5726,12 +5753,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21869,
+              "prefab": 22433,
               "name": "SnowHillRockElemental",
-              "enemyPid": 67488,
+              "enemyPid": 69320,
               "encounterType": 0,
               "boss": false,
               "hp": 500,
@@ -5743,12 +5770,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21850,
+            "prefab": 22414,
             "name": "SnowHillFrostDragon",
-            "enemyPid": 67474,
+            "enemyPid": 69306,
             "encounterType": 0,
             "boss": false,
             "hp": 7000,
@@ -5757,9 +5784,9 @@
             "row": 2
           },
           {
-            "prefab": 21905,
+            "prefab": 22472,
             "name": "SnowHillWhelp",
-            "enemyPid": 67504,
+            "enemyPid": 69339,
             "encounterType": 0,
             "boss": false,
             "hp": 350,
@@ -5768,9 +5795,9 @@
             "row": 0
           },
           {
-            "prefab": 21905,
+            "prefab": 22472,
             "name": "SnowHillWhelp",
-            "enemyPid": 67504,
+            "enemyPid": 69339,
             "encounterType": 0,
             "boss": false,
             "hp": 350,
@@ -5781,8 +5808,120 @@
         ]
       }
     },
+    "SnowHillHeroic": {
+      "pathid": 67952,
+      "mapType": 5,
+      "levelMin": 70,
+      "levelMax": 70,
+      "lockedInDemo": false,
+      "locked": false,
+      "normal": [
+        {
+          "weight": 1,
+          "enemies": [
+            {
+              "prefab": 22430,
+              "name": "SnowHillZombieWarrior",
+              "enemyPid": 69317,
+              "encounterType": 0,
+              "boss": false,
+              "hp": 300,
+              "dmg": 15,
+              "count": 4,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "weight": 1,
+          "enemies": [
+            {
+              "prefab": 22433,
+              "name": "SnowHillRockElemental",
+              "enemyPid": 69320,
+              "encounterType": 0,
+              "boss": false,
+              "hp": 500,
+              "dmg": 20,
+              "count": 3,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "weight": 1,
+          "enemies": [
+            {
+              "prefab": 22430,
+              "name": "SnowHillZombieWarrior",
+              "enemyPid": 69317,
+              "encounterType": 0,
+              "boss": false,
+              "hp": 300,
+              "dmg": 15,
+              "count": 2,
+              "row": 0
+            },
+            {
+              "prefab": 22472,
+              "name": "SnowHillWhelp",
+              "enemyPid": 69339,
+              "encounterType": 0,
+              "boss": false,
+              "hp": 350,
+              "dmg": 14,
+              "count": 2,
+              "row": 0
+            }
+          ]
+        }
+      ],
+      "boss": {
+        "weight": 1,
+        "enemies": [
+          {
+            "prefab": 22436,
+            "name": "SnowHillIceHoundH",
+            "enemyPid": 69321,
+            "encounterType": 0,
+            "boss": false,
+            "hp": 40000,
+            "dmg": 32,
+            "count": 1,
+            "row": 0
+          }
+        ]
+      },
+      "boss2": {
+        "weight": 1,
+        "enemies": [
+          {
+            "prefab": 22457,
+            "name": "SnowHillFrostDragonH",
+            "enemyPid": 69333,
+            "encounterType": 0,
+            "boss": false,
+            "hp": 50000,
+            "dmg": 60,
+            "count": 1,
+            "row": 1
+          },
+          {
+            "prefab": 22472,
+            "name": "SnowHillWhelp",
+            "enemyPid": 69339,
+            "encounterType": 0,
+            "boss": false,
+            "hp": 350,
+            "dmg": 14,
+            "count": 2,
+            "row": 0
+          }
+        ]
+      }
+    },
     "TrainingGrounds": {
-      "pathid": 66146,
+      "pathid": 67954,
       "mapType": 2,
       "levelMin": 1,
       "levelMax": 1,
@@ -5790,7 +5929,7 @@
       "locked": false
     },
     "TreasureBarrens": {
-      "pathid": 66147,
+      "pathid": 67955,
       "mapType": 3,
       "levelMin": 46,
       "levelMax": 46,
@@ -5798,12 +5937,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21846,
+              "prefab": 22410,
               "name": "TreasureForestDragon",
-              "enemyPid": 67473,
+              "enemyPid": 69305,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -5812,9 +5951,9 @@
               "row": 0
             },
             {
-              "prefab": 21941,
+              "prefab": 22508,
               "name": "TreasureForestDragon2",
-              "enemyPid": 67525,
+              "enemyPid": 69360,
               "encounterType": 0,
               "boss": false,
               "hp": 25,
@@ -5825,12 +5964,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21846,
+              "prefab": 22410,
               "name": "TreasureForestDragon",
-              "enemyPid": 67473,
+              "enemyPid": 69305,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -5839,9 +5978,9 @@
               "row": 0
             },
             {
-              "prefab": 21941,
+              "prefab": 22508,
               "name": "TreasureForestDragon2",
-              "enemyPid": 67525,
+              "enemyPid": 69360,
               "encounterType": 0,
               "boss": false,
               "hp": 25,
@@ -5852,12 +5991,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21846,
+              "prefab": 22410,
               "name": "TreasureForestDragon",
-              "enemyPid": 67473,
+              "enemyPid": 69305,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -5866,9 +6005,9 @@
               "row": 0
             },
             {
-              "prefab": 21941,
+              "prefab": 22508,
               "name": "TreasureForestDragon2",
-              "enemyPid": 67525,
+              "enemyPid": 69360,
               "encounterType": 0,
               "boss": false,
               "hp": 25,
@@ -5880,12 +6019,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21846,
+            "prefab": 22410,
             "name": "TreasureForestDragon",
-            "enemyPid": 67473,
+            "enemyPid": 69305,
             "encounterType": 0,
             "boss": false,
             "hp": 30,
@@ -5894,9 +6033,9 @@
             "row": 0
           },
           {
-            "prefab": 21855,
+            "prefab": 22419,
             "name": "TreasureBarrensDragonBoss",
-            "enemyPid": 67478,
+            "enemyPid": 69310,
             "encounterType": 0,
             "boss": false,
             "hp": 300,
@@ -5905,9 +6044,9 @@
             "row": 1
           },
           {
-            "prefab": 21941,
+            "prefab": 22508,
             "name": "TreasureForestDragon2",
-            "enemyPid": 67525,
+            "enemyPid": 69360,
             "encounterType": 0,
             "boss": false,
             "hp": 25,
@@ -5919,7 +6058,7 @@
       }
     },
     "TreasureForest": {
-      "pathid": 66148,
+      "pathid": 67956,
       "mapType": 3,
       "levelMin": 30,
       "levelMax": 30,
@@ -5927,12 +6066,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21846,
+              "prefab": 22410,
               "name": "TreasureForestDragon",
-              "enemyPid": 67473,
+              "enemyPid": 69305,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -5941,9 +6080,9 @@
               "row": 0
             },
             {
-              "prefab": 21941,
+              "prefab": 22508,
               "name": "TreasureForestDragon2",
-              "enemyPid": 67525,
+              "enemyPid": 69360,
               "encounterType": 0,
               "boss": false,
               "hp": 25,
@@ -5954,12 +6093,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21846,
+              "prefab": 22410,
               "name": "TreasureForestDragon",
-              "enemyPid": 67473,
+              "enemyPid": 69305,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -5968,9 +6107,9 @@
               "row": 0
             },
             {
-              "prefab": 21941,
+              "prefab": 22508,
               "name": "TreasureForestDragon2",
-              "enemyPid": 67525,
+              "enemyPid": 69360,
               "encounterType": 0,
               "boss": false,
               "hp": 25,
@@ -5981,12 +6120,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21846,
+              "prefab": 22410,
               "name": "TreasureForestDragon",
-              "enemyPid": 67473,
+              "enemyPid": 69305,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -5995,9 +6134,9 @@
               "row": 0
             },
             {
-              "prefab": 21941,
+              "prefab": 22508,
               "name": "TreasureForestDragon2",
-              "enemyPid": 67525,
+              "enemyPid": 69360,
               "encounterType": 0,
               "boss": false,
               "hp": 25,
@@ -6009,12 +6148,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21846,
+            "prefab": 22410,
             "name": "TreasureForestDragon",
-            "enemyPid": 67473,
+            "enemyPid": 69305,
             "encounterType": 0,
             "boss": false,
             "hp": 30,
@@ -6023,9 +6162,9 @@
             "row": 0
           },
           {
-            "prefab": 21926,
+            "prefab": 22493,
             "name": "TreasureForestDragonBoss",
-            "enemyPid": 67516,
+            "enemyPid": 69351,
             "encounterType": 0,
             "boss": false,
             "hp": 300,
@@ -6034,9 +6173,9 @@
             "row": 1
           },
           {
-            "prefab": 21941,
+            "prefab": 22508,
             "name": "TreasureForestDragon2",
-            "enemyPid": 67525,
+            "enemyPid": 69360,
             "encounterType": 0,
             "boss": false,
             "hp": 25,
@@ -6048,7 +6187,7 @@
       }
     },
     "TreasureKeep": {
-      "pathid": 66149,
+      "pathid": 67957,
       "mapType": 3,
       "levelMin": 65,
       "levelMax": 65,
@@ -6056,12 +6195,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21846,
+              "prefab": 22410,
               "name": "TreasureForestDragon",
-              "enemyPid": 67473,
+              "enemyPid": 69305,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -6070,9 +6209,9 @@
               "row": 0
             },
             {
-              "prefab": 21941,
+              "prefab": 22508,
               "name": "TreasureForestDragon2",
-              "enemyPid": 67525,
+              "enemyPid": 69360,
               "encounterType": 0,
               "boss": false,
               "hp": 25,
@@ -6083,12 +6222,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21846,
+              "prefab": 22410,
               "name": "TreasureForestDragon",
-              "enemyPid": 67473,
+              "enemyPid": 69305,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -6097,9 +6236,9 @@
               "row": 0
             },
             {
-              "prefab": 21941,
+              "prefab": 22508,
               "name": "TreasureForestDragon2",
-              "enemyPid": 67525,
+              "enemyPid": 69360,
               "encounterType": 0,
               "boss": false,
               "hp": 25,
@@ -6110,12 +6249,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21846,
+              "prefab": 22410,
               "name": "TreasureForestDragon",
-              "enemyPid": 67473,
+              "enemyPid": 69305,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -6124,9 +6263,9 @@
               "row": 0
             },
             {
-              "prefab": 21941,
+              "prefab": 22508,
               "name": "TreasureForestDragon2",
-              "enemyPid": 67525,
+              "enemyPid": 69360,
               "encounterType": 0,
               "boss": false,
               "hp": 25,
@@ -6138,12 +6277,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21846,
+            "prefab": 22410,
             "name": "TreasureForestDragon",
-            "enemyPid": 67473,
+            "enemyPid": 69305,
             "encounterType": 0,
             "boss": false,
             "hp": 30,
@@ -6152,9 +6291,9 @@
             "row": 0
           },
           {
-            "prefab": 21868,
+            "prefab": 22432,
             "name": "TreasureKeepDragonBoss",
-            "enemyPid": 67487,
+            "enemyPid": 69319,
             "encounterType": 0,
             "boss": false,
             "hp": 300,
@@ -6163,9 +6302,9 @@
             "row": 1
           },
           {
-            "prefab": 21941,
+            "prefab": 22508,
             "name": "TreasureForestDragon2",
-            "enemyPid": 67525,
+            "enemyPid": 69360,
             "encounterType": 0,
             "boss": false,
             "hp": 25,
@@ -6177,7 +6316,7 @@
       }
     },
     "TreasureVolcano": {
-      "pathid": 66150,
+      "pathid": 67958,
       "mapType": 3,
       "levelMin": 70,
       "levelMax": 70,
@@ -6185,12 +6324,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21857,
+              "prefab": 22421,
               "name": "TreasureVolcanoShellback",
-              "enemyPid": 67480,
+              "enemyPid": 69312,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -6201,12 +6340,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21857,
+              "prefab": 22421,
               "name": "TreasureVolcanoShellback",
-              "enemyPid": 67480,
+              "enemyPid": 69312,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -6217,12 +6356,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21857,
+              "prefab": 22421,
               "name": "TreasureVolcanoShellback",
-              "enemyPid": 67480,
+              "enemyPid": 69312,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -6233,12 +6372,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21857,
+              "prefab": 22421,
               "name": "TreasureVolcanoShellback",
-              "enemyPid": 67480,
+              "enemyPid": 69312,
               "encounterType": 0,
               "boss": false,
               "hp": 30,
@@ -6250,12 +6389,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21856,
+            "prefab": 22420,
             "name": "TreasureVolcanoShellbackBoss",
-            "enemyPid": 67479,
+            "enemyPid": 69311,
             "encounterType": 0,
             "boss": false,
             "hp": 300,
@@ -6264,9 +6403,9 @@
             "row": 1
           },
           {
-            "prefab": 21857,
+            "prefab": 22421,
             "name": "TreasureVolcanoShellback",
-            "enemyPid": 67480,
+            "enemyPid": 69312,
             "encounterType": 0,
             "boss": false,
             "hp": 30,
@@ -6278,7 +6417,7 @@
       }
     },
     "Volcano1": {
-      "pathid": 66151,
+      "pathid": 67959,
       "mapType": 0,
       "levelMin": 65,
       "levelMax": 65,
@@ -6286,12 +6425,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 9738,
+              "prefab": 10047,
               "name": "VolcanoCinderlash",
-              "enemyPid": 68382,
+              "enemyPid": 70240,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -6302,12 +6441,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 24200,
+              "prefab": 24877,
               "name": "VolcanoHellguard",
-              "enemyPid": 67761,
+              "enemyPid": 69602,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -6320,7 +6459,7 @@
       ]
     },
     "Volcano2": {
-      "pathid": 66152,
+      "pathid": 67960,
       "mapType": 0,
       "levelMin": 66,
       "levelMax": 66,
@@ -6328,12 +6467,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 24200,
+              "prefab": 24877,
               "name": "VolcanoHellguard",
-              "enemyPid": 67761,
+              "enemyPid": 69602,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -6347,9 +6486,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 9738,
+              "prefab": 10047,
               "name": "VolcanoCinderlash",
-              "enemyPid": 68382,
+              "enemyPid": 70240,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -6362,7 +6501,7 @@
       ]
     },
     "Volcano3": {
-      "pathid": 66153,
+      "pathid": 67961,
       "mapType": 0,
       "levelMin": 67,
       "levelMax": 67,
@@ -6370,12 +6509,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 24200,
+              "prefab": 24877,
               "name": "VolcanoHellguard",
-              "enemyPid": 67761,
+              "enemyPid": 69602,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -6389,9 +6528,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 10148,
+              "prefab": 10460,
               "name": "VolcanoEmberBat",
-              "enemyPid": 68329,
+              "enemyPid": 70185,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -6405,9 +6544,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 9738,
+              "prefab": 10047,
               "name": "VolcanoCinderlash",
-              "enemyPid": 68382,
+              "enemyPid": 70240,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -6420,7 +6559,7 @@
       ]
     },
     "Volcano4": {
-      "pathid": 66154,
+      "pathid": 67962,
       "mapType": 0,
       "levelMin": 68,
       "levelMax": 68,
@@ -6428,12 +6567,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 10148,
+              "prefab": 10460,
               "name": "VolcanoEmberBat",
-              "enemyPid": 68329,
+              "enemyPid": 70185,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -6444,12 +6583,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 9738,
+              "prefab": 10047,
               "name": "VolcanoCinderlash",
-              "enemyPid": 68382,
+              "enemyPid": 70240,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -6458,9 +6597,9 @@
               "row": 1
             },
             {
-              "prefab": 24200,
+              "prefab": 24877,
               "name": "VolcanoHellguard",
-              "enemyPid": 67761,
+              "enemyPid": 69602,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -6474,9 +6613,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 9738,
+              "prefab": 10047,
               "name": "VolcanoCinderlash",
-              "enemyPid": 68382,
+              "enemyPid": 70240,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -6485,9 +6624,9 @@
               "row": 0
             },
             {
-              "prefab": 11377,
+              "prefab": 11703,
               "name": "VolcanoMagmaGolem",
-              "enemyPid": 66878,
+              "enemyPid": 68696,
               "encounterType": 0,
               "boss": false,
               "hp": 700,
@@ -6499,12 +6638,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 10148,
+            "prefab": 10460,
             "name": "VolcanoEmberBat",
-            "enemyPid": 68329,
+            "enemyPid": 70185,
             "encounterType": 0,
             "boss": false,
             "hp": 200,
@@ -6513,9 +6652,9 @@
             "row": 0
           },
           {
-            "prefab": 12688,
+            "prefab": 13030,
             "name": "VolcanoDragon",
-            "enemyPid": 67355,
+            "enemyPid": 69185,
             "encounterType": 0,
             "boss": false,
             "hp": 6000,
@@ -6527,7 +6666,7 @@
       }
     },
     "Volcano5": {
-      "pathid": 66155,
+      "pathid": 67963,
       "mapType": 0,
       "levelMin": 69,
       "levelMax": 69,
@@ -6535,12 +6674,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 11377,
+              "prefab": 11703,
               "name": "VolcanoMagmaGolem",
-              "enemyPid": 66878,
+              "enemyPid": 68696,
               "encounterType": 0,
               "boss": false,
               "hp": 700,
@@ -6554,9 +6693,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 9738,
+              "prefab": 10047,
               "name": "VolcanoCinderlash",
-              "enemyPid": 68382,
+              "enemyPid": 70240,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -6565,9 +6704,9 @@
               "row": 1
             },
             {
-              "prefab": 10148,
+              "prefab": 10460,
               "name": "VolcanoEmberBat",
-              "enemyPid": 68329,
+              "enemyPid": 70185,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -6580,7 +6719,7 @@
       ]
     },
     "Volcano6": {
-      "pathid": 66156,
+      "pathid": 67964,
       "mapType": 0,
       "levelMin": 70,
       "levelMax": 70,
@@ -6588,12 +6727,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 9738,
+              "prefab": 10047,
               "name": "VolcanoCinderlash",
-              "enemyPid": 68382,
+              "enemyPid": 70240,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -6602,9 +6741,9 @@
               "row": 1
             },
             {
-              "prefab": 11377,
+              "prefab": 11703,
               "name": "VolcanoMagmaGolem",
-              "enemyPid": 66878,
+              "enemyPid": 68696,
               "encounterType": 0,
               "boss": false,
               "hp": 700,
@@ -6618,9 +6757,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 10148,
+              "prefab": 10460,
               "name": "VolcanoEmberBat",
-              "enemyPid": 68329,
+              "enemyPid": 70185,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -6629,9 +6768,9 @@
               "row": 1
             },
             {
-              "prefab": 11377,
+              "prefab": 11703,
               "name": "VolcanoMagmaGolem",
-              "enemyPid": 66878,
+              "enemyPid": 68696,
               "encounterType": 0,
               "boss": false,
               "hp": 700,
@@ -6644,7 +6783,7 @@
       ]
     },
     "Volcano7": {
-      "pathid": 66157,
+      "pathid": 67965,
       "mapType": 0,
       "levelMin": 70,
       "levelMax": 70,
@@ -6652,12 +6791,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 10148,
+              "prefab": 10460,
               "name": "VolcanoEmberBat",
-              "enemyPid": 68329,
+              "enemyPid": 70185,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -6666,9 +6805,9 @@
               "row": 1
             },
             {
-              "prefab": 11377,
+              "prefab": 11703,
               "name": "VolcanoMagmaGolem",
-              "enemyPid": 66878,
+              "enemyPid": 68696,
               "encounterType": 0,
               "boss": false,
               "hp": 700,
@@ -6682,9 +6821,9 @@
           "weight": 0.5,
           "enemies": [
             {
-              "prefab": 9738,
+              "prefab": 10047,
               "name": "VolcanoCinderlash",
-              "enemyPid": 68382,
+              "enemyPid": 70240,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -6693,9 +6832,9 @@
               "row": 1
             },
             {
-              "prefab": 11377,
+              "prefab": 11703,
               "name": "VolcanoMagmaGolem",
-              "enemyPid": 66878,
+              "enemyPid": 68696,
               "encounterType": 0,
               "boss": false,
               "hp": 700,
@@ -6707,12 +6846,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 9738,
+            "prefab": 10047,
             "name": "VolcanoCinderlash",
-            "enemyPid": 68382,
+            "enemyPid": 70240,
             "encounterType": 0,
             "boss": false,
             "hp": 200,
@@ -6721,9 +6860,9 @@
             "row": 1
           },
           {
-            "prefab": 11890,
+            "prefab": 12225,
             "name": "VolcanoDemonLord",
-            "enemyPid": 67958,
+            "enemyPid": 69802,
             "encounterType": 0,
             "boss": false,
             "hp": 10000,
@@ -6734,8 +6873,8 @@
         ]
       }
     },
-    "WorldBossLeviathan": {
-      "pathid": 66158,
+    "WorldBossHydra": {
+      "pathid": 67966,
       "mapType": 4,
       "levelMin": 70,
       "levelMax": 70,
@@ -6743,12 +6882,108 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21927,
+              "prefab": 22475,
+              "name": "RedForestTiger",
+              "enemyPid": 69340,
+              "encounterType": 0,
+              "boss": false,
+              "hp": 220,
+              "dmg": 16,
+              "count": 6,
+              "row": 0
+            }
+          ]
+        },
+        {
+          "weight": 1,
+          "enemies": [
+            {
+              "prefab": 22476,
+              "name": "RedForestBear",
+              "enemyPid": 69341,
+              "encounterType": 0,
+              "boss": false,
+              "hp": 280,
+              "dmg": 14,
+              "count": 3,
+              "row": 0
+            },
+            {
+              "prefab": 22514,
+              "name": "RedForestFaeDragon",
+              "enemyPid": 69363,
+              "encounterType": 0,
+              "boss": false,
+              "hp": 130,
+              "dmg": 10,
+              "count": 2,
+              "row": 1
+            }
+          ]
+        },
+        {
+          "weight": 1,
+          "enemies": [
+            {
+              "prefab": 22450,
+              "name": "RedForestGiant",
+              "enemyPid": 69328,
+              "encounterType": 0,
+              "boss": false,
+              "hp": 260,
+              "dmg": 16,
+              "count": 2,
+              "row": 1
+            },
+            {
+              "prefab": 22475,
+              "name": "RedForestTiger",
+              "enemyPid": 69340,
+              "encounterType": 0,
+              "boss": false,
+              "hp": 220,
+              "dmg": 16,
+              "count": 3,
+              "row": 0
+            }
+          ]
+        }
+      ],
+      "boss": {
+        "weight": 1,
+        "enemies": [
+          {
+            "prefab": 22466,
+            "name": "WorldBossHydra",
+            "enemyPid": 69337,
+            "encounterType": 0,
+            "boss": false,
+            "hp": 150000,
+            "dmg": 21,
+            "count": 1,
+            "row": 1
+          }
+        ]
+      }
+    },
+    "WorldBossLeviathan": {
+      "pathid": 67967,
+      "mapType": 4,
+      "levelMin": 70,
+      "levelMax": 70,
+      "lockedInDemo": true,
+      "locked": false,
+      "normal": [
+        {
+          "weight": 1,
+          "enemies": [
+            {
+              "prefab": 22494,
               "name": "BeachSquid",
-              "enemyPid": 67517,
+              "enemyPid": 69352,
               "encounterType": 0,
               "boss": false,
               "hp": 200,
@@ -6759,12 +6994,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21863,
+              "prefab": 22427,
               "name": "BeachSerpent",
-              "enemyPid": 67483,
+              "enemyPid": 69315,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -6775,12 +7010,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21863,
+              "prefab": 22427,
               "name": "BeachSerpent",
-              "enemyPid": 67483,
+              "enemyPid": 69315,
               "encounterType": 0,
               "boss": false,
               "hp": 350,
@@ -6789,9 +7024,9 @@
               "row": 1
             },
             {
-              "prefab": 21924,
+              "prefab": 22491,
               "name": "BeachNaga",
-              "enemyPid": 67515,
+              "enemyPid": 69350,
               "encounterType": 0,
               "boss": false,
               "hp": 280,
@@ -6803,12 +7038,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21844,
+            "prefab": 22408,
             "name": "WorldBossLeviathan",
-            "enemyPid": 67472,
+            "enemyPid": 69304,
             "encounterType": 0,
             "boss": false,
             "hp": 150000,
@@ -6820,7 +7055,7 @@
       }
     },
     "WorldBossPumpkin": {
-      "pathid": 66159,
+      "pathid": 67968,
       "mapType": 4,
       "levelMin": 70,
       "levelMax": 70,
@@ -6828,12 +7063,12 @@
       "locked": false,
       "normal": [
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21889,
+              "prefab": 22454,
               "name": "ZombieWolf",
-              "enemyPid": 67498,
+              "enemyPid": 69331,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -6844,12 +7079,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21887,
+              "prefab": 22452,
               "name": "Stumplin",
-              "enemyPid": 67497,
+              "enemyPid": 69330,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -6860,12 +7095,12 @@
           ]
         },
         {
-          "weight": 1.0,
+          "weight": 1,
           "enemies": [
             {
-              "prefab": 21887,
+              "prefab": 22452,
               "name": "Stumplin",
-              "enemyPid": 67497,
+              "enemyPid": 69330,
               "encounterType": 0,
               "boss": false,
               "hp": 120,
@@ -6874,9 +7109,9 @@
               "row": 0
             },
             {
-              "prefab": 21889,
+              "prefab": 22454,
               "name": "ZombieWolf",
-              "enemyPid": 67498,
+              "enemyPid": 69331,
               "encounterType": 0,
               "boss": false,
               "hp": 160,
@@ -6888,12 +7123,12 @@
         }
       ],
       "boss": {
-        "weight": 1.0,
+        "weight": 1,
         "enemies": [
           {
-            "prefab": 21931,
+            "prefab": 22498,
             "name": "WorldBossPumpkin",
-            "enemyPid": 67518,
+            "enemyPid": 69353,
             "encounterType": 0,
             "boss": false,
             "hp": 150000,

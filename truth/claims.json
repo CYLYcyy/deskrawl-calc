@@ -14,8 +14,8 @@
       "gap",
       "unverified"
     ],
-    "lastReview": "2026-12-30",
-    "updated": "2026-12-30",
+    "lastReview": "2026-12-31",
+    "updated": "2026-12-31",
     "l1": {
       "note": "L1 对齐状态：每条 claim 必须说明引擎怎么对待它。computed=参与计算（必须有 probe 或 verifiedBy）；ledger=数量/参与度台账；structural=架构断言；inert=机制存在但当前数据下恒为 1。由 tools/check-claims-l1.mjs 守。",
       "values": [
@@ -479,7 +479,7 @@
     {
       "id": "G01",
       "area": "知识库覆盖",
-      "claim": "传奇 79 件的参与度",
+      "claim": "传奇 81 件的参与度",
       "ours": "台账已机器化并进 CI：tools/coverage.mjs 每次重跑按 LEGENDARIES[].fx 与 FX_KEYS 白名单分类（参与计算 / 文案级 / 死数据，条数看命令输出），文案级逐条在 WIRING 表判「会不会影响伤害」并写清卡点；天赋节点同表检查「影响伤害却未接线」。终斩印戒已接入（特定技能×状态条件乘子，见 S20）。",
       "truth": "判据全在 tools/coverage.mjs 的 FX_KEYS / TALENT_KEYS 白名单与 WIRING 表；node tools/coverage.mjs --check 是门禁入口（flow verify 已注册 verify:coverage）。",
       "grade": "逆向SO",
@@ -495,7 +495,7 @@
       "site": "engine/data.js LEGENDARIES[].fx + tools/coverage.mjs（FX_KEYS / TALENT_KEYS / WIRING）",
       "probe": {
         "expr": "(()=>{const L=D.LEGENDARIES||[]; const dead=L.filter(l=>!l.text&&(!l.fx||!Object.keys(l.fx).length)).length; return L.length+'/'+dead})()",
-        "expect": "79/0"
+        "expect": "81/0"
       },
       "l1": "ledger",
       "l1Note": "台账级断言：数量与参与度由 coverage.mjs / ability-pct.mjs 守，不参与单次伤害计算"
@@ -535,28 +535,32 @@
     {
       "id": "E03",
       "area": "敌方",
-      "claim": "世界首领血量基数 = 150,000；Lv70 系数 399.87；普通难度系数 南瓜王 0.5 / 利维坦 0.55",
-      "ours": "ENEMIES.world.hp = 29,990,250、ENEMIES.world_leviathan.hp = 32,989,275",
-      "truth": "Enemy.json pid67472（WorldBossLeviathan* 技能）BaseMaxHealth = 150,000、pid67518（WorldBossPumpkinThrow）BaseMaxHealth = 150,000 —— SO 直出；系数 399.87 = GameConfig$$ciq 0x79D290（1.12²⁹×1.08²⁰×1.06²⁰），由 Enemy$$boi 0x7DE510 的 stat7 分支施加",
+      "claim": "世界首领血量基数 = 150,000；Lv70 系数 399.87；普通难度系数 许德拉 0.6 / 南瓜王 1.0 / 利维坦 1.1",
+      "ours": "ENEMIES.world_hydra.hp = 35,988,300、ENEMIES.world.hp = 59,980,500、ENEMIES.world_leviathan.hp = 65,978,550",
+      "truth": "2026-12-31 新版 Enemy.json：pid69337（WorldBossHydra）、pid69353（WorldBossPumpkin）、pid69304（WorldBossLeviathan）BaseMaxHealth 均为 150,000 —— SO 直出；地图难度倍率见新版 truth/maps.json 与 truth/bosses.json；399.87 = 1.12^29×1.08^20×1.06^20（truth/progression.json 等级系数，Lv70 与旧版同为399.87）",
       "grade": "逆向SO",
       "status": "aligned",
       "probe": {
-        "expr": "D.ENEMIES.find(e => e.id === 'world').hp",
-        "expect": 29990250
+        "expr": "(() => { const g = (id) => D.ENEMIES.find(e => e.id === id).hp; return [g('world_hydra'), g('world'), g('world_leviathan')]; })()",
+        "expect": [
+          35988300,
+          59980500,
+          65978550
+        ]
       },
-      "note": "Enemy._name 全为空串，身份只能靠 Abilities 的 pathID 反查 AbilityData 名字；真源表落 truth/enemies.json（76 条，含 hpBase/damageBase/abilities）。",
+      "note": "Enemy._name 仍不适合作为身份；新版通过 Abilities 反查 WorldBossHydra/Pumpkin/Leviathan，真源表落 truth/enemies.json（80 条）和 truth/bosses.json（65 槽位，含重复行）。",
       "site": {
         "file": "engine/data.js",
-        "symbol": "world_leviathan"
+        "symbol": "ENEMIES.world_hydra"
       },
       "l1": "computed"
     },
     {
       "id": "E04",
       "area": "敌方",
-      "claim": "秘境基数 40,000 的 SO 出处与无 run plan 时的兜底血量",
-      "ours": "ENEMIES.rift.hp = 15994800",
-      "truth": "40,000 × 399.87 ≈ 16.0M；40,000 是 Enemy.json pathid 67512/67529 的 BaseMaxHealth，秘境出生时被覆盖为 MythicBossBaseHP 5000 或 MythicSize×MythicBaseHP（G-08）",
+      "claim": "秘境免责兜底血量（保留旧版量级；新版无 run plan 的实际数值未实测）",
+      "ours": "ENEMIES.rift.hp = 15,994,800 = 40,000 × 399.87；仅无秘境难度/首领方案时的兜底",
+      "truth": "新版 truth/enemies.json 仍有 40,000 基数的敌人（Heroic 首领 pid69321/69347/69364），但旧版 Mythic 的 pid67512/67529 已不在新版表中；新版 MythicDungeon 首领槽位为 Dragon pid69308、hpBase 12,000,000，出生覆盖规则未重新实测。不得把这个兜底值当成新版实机秘境血量。",
       "grade": "逆向SO",
       "status": "aligned",
       "probe": {
@@ -564,7 +568,8 @@
         "expect": 15994800
       },
       "site": "engine/data.js ENEMIES.rift",
-      "l1": "computed"
+      "l1": "computed",
+      "note": "保留该档位以免破坏既有配置；待实测或新逆向证据才能确认秘境实机值。"
     },
     {
       "id": "P01",
@@ -763,14 +768,14 @@
     {
       "id": "G08",
       "area": "知识库覆盖",
-      "claim": "敌方档位 6 档（小怪/精英/首领/世界首领/利维坦/秘境）",
+      "claim": "敌方档位 7 档（小怪/精英/区域首领/世界首领许德拉/世界首领南瓜王/世界首领利维坦/秘境兜底）",
       "ours": "data.js ENEMIES",
-      "truth": "逆向 MapData + Enemy 表",
+      "truth": "逆向 MapData + Enemy 表（2026-12-31 真源；静态选择档位，非逐次伤害）",
       "grade": "逆向SO",
       "status": "aligned",
       "probe": {
-        "expr": "Object.keys(D.ENEMIES).length",
-        "expect": "6"
+        "expr": "D.ENEMIES.length",
+        "expect": "7"
       },
       "site": "engine/data.js ENEMIES",
       "l1": "ledger",
@@ -1045,7 +1050,7 @@
       "area": "技能倍率",
       "claim": "每个技能的倍率 = 该技能自己的 DamageEffect 的 AttackScaling 在 10 级的值（Base + 9 × PerLevel）× 100，且它等于游戏面板显示的百分比",
       "ours": "data.js 每个技能的 pct 字段",
-      "truth": "AbilityData._managedRefs → DamageEffect.AttackScaling（1.0.5 SO dump，buildid 27046220）",
+      "truth": "2026-12-31 新版 AbilityData._managedRefs → DamageEffect.AttackScaling（SO dump，Steam buildid27797180）；verify:ability-pct 逐技能对拍44项一致",
       "grade": "逆向SO",
       "status": "aligned",
       "site": {
@@ -1079,20 +1084,21 @@
     {
       "id": "E06",
       "area": "敌方血量",
-      "claim": "同一只世界首领在不同难度下的血量系数（普通 0.5/0.55、噩梦 3.0/3.3、地狱 20/22）",
-      "ours": "MapData 难度系数表",
-      "truth": "MapData.WorldBossLeviathan：Normal 0.55 / Nightmare 3.3 / Inferno 22；MapData.WorldBossPumpkin：Normal 0.5 / Nightmare 3.0 / Inferno 20（均为 SO 直出字段）",
+      "claim": "同一只世界首领在不同难度下的血量倍率（新版：许德拉 0.6/3.6/24、南瓜王 1/6/40、利维坦 1.1/6.6/44）",
+      "ours": "engine/data.js ENEMIES 的普通难度血量；倍率由 truth/maps.json 与 truth/bosses.json 对拍",
+      "truth": "2026-12-31 MapData.WorldBossHydra：0.6/3.6/24；WorldBossPumpkin：1/6/40；WorldBossLeviathan：1.1/6.6/44（新版 bossEncounter 世界首领行的 worldNormal/worldNightmare/worldInferno，SO 直出）",
       "grade": "逆向SO",
       "status": "aligned",
-      "note": "难度系数从 MapData 的 WorldBoss*HealthMultiplier 字段直出，不用再看血条。",
+      "note": "旧版 0.5/3.0/20 与 0.55/3.3/22 已被本补丁重写；普通难度血量差从旧版1.1倍变为新版11/6倍，属真源变化，不是推导回归。",
       "site": {
         "file": "engine/data.js",
-        "symbol": "MapData 难度系数 0.55/3.3/22"
+        "symbol": "truth/bosses.json · worldNormal/worldNightmare/worldInferno"
       },
       "probe": {
-        "expr": "(() => { const g = (id) => D.ENEMIES.find(e => e.id === id).hp; return [Math.round(g('world_leviathan') / g('world') * 1e6) / 1e6]; })()",
+        "expr": "(() => { const g = (id) => D.ENEMIES.find(e => e.id === id).hp; return [Math.round(g('world_leviathan') / g('world') * 1e6) / 1e6, Math.round(g('world_hydra') / g('world') * 1e6) / 1e6]; })()",
         "expect": [
-          1.1
+          1.1,
+          0.6
         ]
       },
       "l1": "computed"
@@ -1171,7 +1177,7 @@
       "area": "护甲",
       "claim": "敌人的护甲与魔抗是否有真值（决定减伤乘区是否为 1）",
       "ours": "ctx.armor / ctx.mr 取 cfg.enemy.armor / .mr，缺省 0（= 不减伤）；界面允许手填",
-      "truth": "【2026-12-12 定案】PvE 恒 0：Enemy.json 76 个对象里**没有任何 Armor / MagicResist / DamageReduction / CritDamageReduction 字段**（字段表：BaseMaxHealth、BaseDamage、BaseMoveSpeed、BaseCritChance、BaseCritDamage、BaseAttackSpeed、BaseDodgeChance、BaseMaxMana、SizeRadius、HighDifficultyHpOverride/DmgOverride、MythicSize、StartingStatus、Abilities、Phases、PlannedXP、EncounterType、IsEncounterBoss、Lane、DropsLoot、SpecialDrops）",
+      "truth": "【2026-12-12 定案】PvE 恒 0：2026-12-31 新版 Enemy.json 80 个对象里**没有任何 Armor / MagicResist / DamageReduction / CritDamageReduction 字段**（字段表：BaseMaxHealth、BaseDamage、BaseMoveSpeed 等新版 Enemy 字段（2026-12-31 重抽80条，truth/enemies.json））",
       "grade": "逆向SO",
       "status": "aligned",
       "impact": "已定论：怪没有护甲/魔抗字段 ⇒ 目标侧减伤层恒 1，界面上的 enemy.armor / enemy.mr 只是留给特殊场景的手填口。",
@@ -1228,24 +1234,25 @@
       "id": "E07",
       "area": "敌人",
       "claim": "每个 BOSS 的基础血量（不再靠反推，也不再需要看血条）",
-      "ours": "D.ENEMIES 里 boss=2,399,220（BigTreant 6000 × 399.87）；world=29,990,250；world_leviathan=32,989,275",
-      "truth": "MapData.BossEncounter.Enemies[].EnemyPrefab → sharedassets0.assets 的 GameObject.m_Component → Enemy 对象（pathid 与 Enemy.json 对得上）→ BaseMaxHealth；61 行结果落在 truth/bosses.json",
+      "ours": "D.ENEMIES：boss=2,399,220（BigTreant 6000 × 399.87）；world=59,980,500；world_leviathan=65,978,550；world_hydra=35,988,300",
+      "truth": "2026-12-31 新版 truth/map-enemies.json 的地图首领槽位 → truth/bosses.json 65 行（EnemyPrefab/enemyPid/hpBase/worldNormal×3）→ truth/enemies.json 80 条；普通难度生命 = hpBase × 399.87 × worldNormal",
       "grade": "逆向SO",
       "status": "aligned",
       "probe": {
-        "expr": "(() => { const g = (id) => D.ENEMIES.find(e => e.id === id).hp; return [g('boss'), g('world'), g('world_leviathan'), D.ENEMIES.length]; })()",
+        "expr": "(() => { const g = (id) => D.ENEMIES.find(e => e.id === id).hp; return [g('boss'), g('world'), g('world_leviathan'), g('world_hydra'), D.ENEMIES.length]; })()",
         "expect": [
           2399220,
-          29990250,
-          32989275,
-          6
+          59980500,
+          65978550,
+          35988300,
+          7
         ]
       },
       "site": {
         "file": "engine/data.js",
         "symbol": "ENEMIES"
       },
-      "note": "难度系数也一并确认：世界首领普通/噩梦/地狱 = 0.55/3.3/22（利维坦）与 0.5/3.0/20（南瓜王），来自 MapData 的 WorldBoss*HealthMultiplier 字段。",
+      "note": "区域首领仍为 BigTreant，但新版敌人 pid=69356、地图槽位已重锚。普通难度倍率：利维坦1.1、南瓜王1、许德拉0.6；噩梦/地狱按各自世界首领行的三档倍率。秘境条目是保守兜底，不代表新版实机秘境血量。",
       "l1": "computed"
     },
     {

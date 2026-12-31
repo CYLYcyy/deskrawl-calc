@@ -116,7 +116,7 @@ def main():
         'role': '「哪张图刷哪只怪」的机器定义：MapData 的怪位 prefab → sharedassets0 的 GameObject 名 → 挂在它上面的 Enemy 组件（= so_dump/Enemy.json 条目）。01 §12.5.1 只给口径与算例。',
         'source': 'so_dump/MapData.json + Deskrawl_Data/sharedassets0.assets（UnityPy 解包）',
         'generatedBy': 'python tools/ingest-map-enemies.py',
-        'updated': '2026-12-13',
+        'updated': '2026-12-31',
         'consumedBy': ['项目手册/01-游戏机制/01-游戏机制.md §12.5.1', 'tools/check-maps.mjs']},
         'prefabs': prefabs,
         'maps': {k: out_maps[k] for k in sorted(out_maps)}}

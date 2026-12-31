@@ -2,18 +2,18 @@
   "meta": {
     "layer": "L0",
     "role": "地图与关卡的机器定义：档位分布、章节骨架、试玩边界、世界首领倍率。01 §12.5 只给口径与算例。",
-    "source": "so_dump/MapData.json（81 条）",
+    "source": "so_dump/MapData.json（83 条）",
     "generatedBy": "node tools/build-maps.mjs",
-    "updated": "2026-12-12",
-    "count": 81,
+    "updated": "2026-12-31",
+    "count": 83,
     "consumedBy": [
       "项目手册/01-游戏机制/01-游戏机制.md §12.5",
       "tools/check-maps.mjs"
     ]
   },
   "demo": {
-    "lockedInDemo": 49,
-    "unavailable": 2,
+    "lockedInDemo": 50,
+    "unavailable": 3,
     "lockedAndUnavailable": 1,
     "playable": 31,
     "playableNames": [
@@ -31,7 +31,6 @@
       "Desert5",
       "Desert6",
       "Desert7",
-      "DesertHeroic",
       "Dungeon1",
       "Dungeon2",
       "Dungeon3",
@@ -46,6 +45,7 @@
       "Forest5",
       "Forest6",
       "Forest7",
+      "SnowHillHeroic",
       "TrainingGrounds",
       "TreasureForest"
     ]
@@ -54,17 +54,17 @@
     "1": 1,
     "4": 1,
     "5": 4,
-    "6": 3,
+    "6": 4,
     "7": 1,
     "8": 4,
     "10": 56,
     "12": 9,
-    "22": 2
+    "22": 3
   },
   "eliteChanceHistogram": {
-    "0": 68,
+    "0": 69,
     "0.05": 11,
-    "0.2": 2
+    "0.2": 3
   },
   "byType": [
     {
@@ -213,16 +213,17 @@
     {
       "type": 4,
       "name": "世界首领",
-      "maps": 2,
+      "maps": 3,
       "waves": [
         6
       ],
       "eliteChances": [
         0
       ],
-      "withBoss": 2,
+      "withBoss": 3,
       "withSecondBoss": 0,
       "names": [
+        "WorldBossHydra",
         "WorldBossLeviathan",
         "WorldBossPumpkin"
       ]
@@ -230,18 +231,19 @@
     {
       "type": 5,
       "name": "英雄试炼",
-      "maps": 2,
+      "maps": 3,
       "waves": [
         22
       ],
       "eliteChances": [
         0.2
       ],
-      "withBoss": 2,
-      "withSecondBoss": 2,
+      "withBoss": 3,
+      "withSecondBoss": 3,
       "names": [
         "DesertHeroic",
-        "ForestHeroic"
+        "ForestHeroic",
+        "SnowHillHeroic"
       ]
     }
   ],
@@ -268,7 +270,7 @@
       "final": {
         "name": "Forest7",
         "level": 10,
-        "pathid": 66120
+        "pathid": 67927
       }
     },
     {
@@ -293,7 +295,7 @@
       "final": {
         "name": "DungeonL3",
         "level": 19,
-        "pathid": 66110
+        "pathid": 67917
       }
     },
     {
@@ -318,7 +320,7 @@
       "final": {
         "name": "CorruptForest7",
         "level": 28,
-        "pathid": 66087
+        "pathid": 67894
       }
     },
     {
@@ -343,7 +345,7 @@
       "final": {
         "name": "Desert7",
         "level": 34,
-        "pathid": 66101
+        "pathid": 67908
       }
     },
     {
@@ -368,7 +370,7 @@
       "final": {
         "name": "Beach7",
         "level": 40,
-        "pathid": 66080
+        "pathid": 67887
       }
     },
     {
@@ -393,7 +395,7 @@
       "final": {
         "name": "RedDesert7",
         "level": 46,
-        "pathid": 66130
+        "pathid": 67937
       }
     },
     {
@@ -418,7 +420,7 @@
       "final": {
         "name": "RedForest7",
         "level": 52,
-        "pathid": 66137
+        "pathid": 67944
       }
     },
     {
@@ -443,7 +445,7 @@
       "final": {
         "name": "SnowHill7",
         "level": 58,
-        "pathid": 66144
+        "pathid": 67951
       }
     },
     {
@@ -468,7 +470,7 @@
       "final": {
         "name": "DefiledKeep7",
         "level": 64,
-        "pathid": 66094
+        "pathid": 67901
       }
     },
     {
@@ -493,28 +495,52 @@
       "final": {
         "name": "Volcano7",
         "level": 70,
-        "pathid": 66157
+        "pathid": 67965
       }
     }
   ],
   "worldBoss": [
     {
-      "name": "WorldBossLeviathan",
-      "pathid": 66158,
+      "name": "WorldBossHydra",
+      "pathid": 67966,
       "level": 70,
       "waves": 6,
       "multipliers": {
         "normal": {
-          "hp": 0.55,
-          "dmg": 0.132
+          "hp": 0.6,
+          "dmg": 0.14
         },
         "nightmare": {
-          "hp": 3.3,
-          "dmg": 0.165
+          "hp": 3.6,
+          "dmg": 0.175
         },
         "inferno": {
-          "hp": 22,
-          "dmg": 0.295
+          "hp": 24,
+          "dmg": 0.31
+        }
+      },
+      "window": {
+        "start": "2026-12-28 00:00",
+        "end": "2027-01-15 09:00"
+      }
+    },
+    {
+      "name": "WorldBossLeviathan",
+      "pathid": 67967,
+      "level": 70,
+      "waves": 6,
+      "multipliers": {
+        "normal": {
+          "hp": 1.1,
+          "dmg": 0.396
+        },
+        "nightmare": {
+          "hp": 6.6,
+          "dmg": 0.495
+        },
+        "inferno": {
+          "hp": 44,
+          "dmg": 0.885
         }
       },
       "window": {
@@ -524,21 +550,21 @@
     },
     {
       "name": "WorldBossPumpkin",
-      "pathid": 66159,
+      "pathid": 67968,
       "level": 70,
       "waves": 6,
       "multipliers": {
         "normal": {
-          "hp": 0.5,
-          "dmg": 0.12
+          "hp": 1,
+          "dmg": 0.36
         },
         "nightmare": {
-          "hp": 3,
-          "dmg": 0.15
+          "hp": 6,
+          "dmg": 0.45
         },
         "inferno": {
-          "hp": 20,
-          "dmg": 0.2
+          "hp": 40,
+          "dmg": 0.6
         }
       },
       "window": {

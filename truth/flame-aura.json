@@ -4,7 +4,7 @@
     "role": "烈焰光环（SorcererSpecial5 / MageFlameAura）的每级成长机器定义：状态修饰的 Base/PerLevel、技能与符文的等级来源、天赋附加。01 与证据文档只给口径与指针，不抄表。",
     "source": "/workspace/Deskrawl-Reverse/data/so_dump/{StatusEffectData,AbilityData,RuneData,TalentData,TalentEffects,GameConfig}.json",
     "generatedBy": "tools/check-flame-aura.mjs（对拍 SO；数值来自 SO dump，非生成器产物）",
-    "updated": "2026-12-25",
+    "updated": "2026-12-31",
     "consumedBy": [
       "项目手册/核查/证据/反汇编-烈焰光环每级数据.md",
       "tools/check-flame-aura.mjs",
@@ -12,15 +12,15 @@
     ],
     "notes": [
       "StatModifierBehavior.Modifiers 的 Type=0 是 Flat（ModifierType Flat=0/PercentAdd=1/PercentMult=2），进 StatusEffectController 的 dictFlat；Final(stat)=(Base+ΣFlat)×(1+ΣPercentAdd)×Π(1+PercentMult)。",
-      "LeveledFloat 取值 Base+max(0,L−1)×PerLevel（等级 1 基；RVA 0x4A9D80，LeveledFloat.bah 0x4B83F0）。",
+      "LeveledFloat 取值 Base+max(0,L−1)×PerLevel（等级 1 基）；新版 SO 数值已重抽并逐项对拍。",
       "状态等级 L 按施放技能等级取值（与 ApplyStatusEffectEffect.Chance 同口径）；静态文档未做指令级确认，游戏内悬停光环 buff/技能提示框可复核。",
       "暴击率 Stat4 有 0.85 封顶；光环 +10% 是 Flat 加在封顶之前。"
     ]
   },
   "status": {
     "so": "MageFlameAura",
-    "pathid": 66370,
-    "icon": 5533,
+    "pathid": 68181,
+    "icon": 5707,
     "duration": {
       "base": 5,
       "perLevel": 0
@@ -53,7 +53,7 @@
   },
   "ability": {
     "so": "SorcererSpecial5",
-    "pathid": 65694,
+    "pathid": 67492,
     "levelRequirement": 40,
     "cooldown": {
       "base": 21,
@@ -64,7 +64,7 @@
       "perLevel": 0
     },
     "applyStatus": {
-      "pathid": 66370,
+      "pathid": 68181,
       "chance": {
         "base": 1,
         "perLevel": 0
@@ -74,7 +74,6 @@
   },
   "levelFormula": {
     "expr": "Base + max(0, L-1) × PerLevel",
-    "rva": "0x4A9D80",
     "levelBase": 1,
     "maxAbilityLevel": 10
   },
@@ -143,7 +142,7 @@
   "runes": [
     {
       "so": "LegendaryRune_SorcererSpecial5",
-      "pathid": 5574,
+      "pathid": 5604,
       "rarity": "宏伟",
       "levels": 4,
       "everyNRuneLevels": 3,
@@ -151,7 +150,7 @@
     },
     {
       "so": "RareRune_SorcererSpecial5",
-      "pathid": 5660,
+      "pathid": 5690,
       "rarity": "金",
       "levels": 2,
       "everyNRuneLevels": 3,
@@ -161,14 +160,14 @@
   "talent": {
     "so": "SorcererTalent35",
     "name": "烈焰守护",
-    "pathid": 66643,
+    "pathid": 68457,
     "maxPoints": 8,
     "levelRequirement": 50,
     "effect": {
-      "pathid": 66517,
+      "pathid": 68331,
       "so": "Flame Aura Defense",
       "class": "TalentEffect_StatusStatBonus",
-      "status": 66370
+      "status": 68181
     },
     "modifiers": [
       {
