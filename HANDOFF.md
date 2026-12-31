@@ -1,4 +1,4 @@
-﻿# 交接 · 2026-12-31（第一目标启动：周期化推进）
+# 交接 · 2026-12-31（第一目标启动：周期化推进）
 
 > 推进规则见 `docs/workflow.md`，结构定位见 `AGENTS.md` §0；本页只写当前周期、任务与会过期基线。
 
@@ -18,6 +18,10 @@
 | C2 | task-20 数据层扩表（核心表全量生成） | data-scout | 已完成（`f713864`） | `tools/gen-data.mjs`、`kernel/data/generated/**`、`docs/data/README.md` |
 | C2 | task-26 数据层二期：枚举、引用解析与 DamageEffect 交叉自检 | data-scout | 已完成（`32a2a28`）：17 产物 | `tools/gen-data.mjs`、`kernel/data/generated/**`、`docs/data/README.md` |
 | C3 | task-23 新构建机制规格闭合 | spec-wl | 已派 | `docs/specs/new-mechanics.md`、`docs/requests/new-mechanics-samples.md` |
+| C1/C2 | task-32 登记回填（replay-bqa/覆盖矩阵/数据二期、U-045…U-050） | register-builder | 已完成（`3871470`） | `docs/01…03`、`README.md` |
+| C3 | task-29 属性账本规格（boy/bow 合成、stat 来源、Mastery 注入） | spec-bqa | 已派 | `docs/specs/attribute-ledger.md`、`docs/requests/attr-samples.md` |
+| C3 | task-30 状态行为层规格（blv/blu/bma/bnz 与伤害相关行为子类） | spec-status | 已派 | `docs/specs/status-behavior.md`、`docs/requests/status-samples.md` |
+| C1 | task-31 下一波探针/归档请求（受击数值、闪避掷骰、样本扩展） | trace-analyst | 已派 | `docs/requests/probe-next-wave.md` |
 
 lead 下一步：收各 agent 回报 → 审查 diff、跑验收门禁 → 提交 → 更新本页与台账；`register-builder` 在回报后回填 `docs/01…03`。
 
