@@ -1,24 +1,18 @@
 /* ==========================================================================
-   装备数值模块 · 任意装分 × 稀有度 -> 词条数值 / 部位池 / 职业掩码 / Divine 固定表
-   数据证据等级：A（游戏本体字节级反编译）
-   来源：
-     - limbo947/Deskrawl-Reverse  data/so_dump/AffixRollTable.json  (55 项 PerLevel + rarityMul + 公式)
-     - limbo947/Deskrawl-Reverse  data/so_dump/ItemizationConfig.json (Slot 1-11 主/副池 + 孔位)
-     - awesomehy/Deskrawl-Assistant data/affix-class-filters.json (primary_exclusion_masks)
-     - /root/.codebuddy/artifact/GEAR_RESEARCH.md §2/§3/§3.7（公式裁决 + Divine 固定表）
-   口径说明：PER_LEVEL 为反编译原始小数系数（百分比类存小数）；
-     affixValue 返回「游戏显示单位」——百分比类词条 ×100（如暴伤 67.2 而非 0.672），
-     与本地 data.js AFFIXES.v / engine.js GEAR_PRESETS 的口径一致。满掷 roll=1.15，中值 roll=1.0。
-   TODO(D)：PotionCharges(38) 在腰带主池但 AffixRollTable 无系数；
-   TODO(D)：6 件 Divine（GrandmothersBow / VioletSkybow / Dreadwing / Soulrender /
-            SchrodingersRing / RingOfMomentum）只有属性名无数值，value=null，待游戏内实测（禁止公式外推）。
-   TODO(待裁决)：Ancient Divine 仅被动增强、基础词条与 Divine 相同（官方 1.1.11 原文）；逐件增强幅度尚未汇总，不按 Divine 数值外推。
+   装备数值模块 · 物品等级（装分）× 稀有度 -> 基础数值 / 独立掷骰词条 / 孔位 / 职业池 / 神圣固定表
+   数据证据等级：A（游戏本体字节级反编译 + 存档逐件验算）
+   真源：
+     - truth/itemization.json  → tools/build-itemization.mjs → data.js 的 ITEMIZATION 投影
+     - truth/rarity.json       → tools/build-rarity.mjs     → data.js 的 RARITY 投影
+   本文件不再手写基础表、词条系数、部位池、孔位上限或神圣固定数值；全部从投影派生。
+   口径说明：affixValue 返回「游戏显示单位」——百分比类词条 ×100（如暴伤 67.2 而非 0.672）。
+     满掷 roll=1.15，普通随机范围 0.85–1.15（每条独立）。远古传奇/黑雾只把掷骰固定为满值。
    兼容：浏览器 window.AffixMath / Node vm globalThis.AffixMath。
    ========================================================================== */
 
-/* 稀有度真源：truth/rarity.json → tools/build-rarity.mjs 投影到 data.js 的 RARITY。
-   本文件不再手写档位表；词条数、系数、满掷、符文标签、仆从装备档位全部从投影派生。 */
-const RARITY_SRC = (typeof window !== 'undefined' ? window : globalThis).DESKRAWL_DATA.RARITY;
+const DATA_SRC = (typeof window !== 'undefined' ? window : globalThis).DESKRAWL_DATA;
+const RARITY_SRC = DATA_SRC.RARITY;
+const ITEMIZATION_SRC = DATA_SRC.ITEMIZATION;
 const RARITY_ALIASES = RARITY_SRC.aliases;
 function normalizeRarity(rarity) {
   if (rarity == null) return rarity;
@@ -32,6 +26,7 @@ const RARITY_BONUS = (function () {
   return out;
 })();
 const RARITY_MODEL = RARITY_SRC.equipment.tiers;
+const MAX_ROLL = RARITY_SRC.maxRoll;
 
 /* 12 部位真源顺序：戒指两枚用同一 affix slot 7，披风 slot 11 无词条。
    key 用于界面区分两枚戒指。 */
@@ -44,100 +39,67 @@ const SLOT_ORDER_FULL = [
   { key: 'ring2', slot: 7, name: '戒指 ②' }, { key: 'back', slot: 11, name: '披风' }
 ];
 
-// 55 项原始系数（key = StatType 数字，value = AffixRollTable.PerLevel）
-const PER_LEVEL = {
-  0: 0.05, // 力量
-  1: 0.05, // 敏捷
-  2: 0.05, // 智力
-  3: 0.03, // 通用增伤
-  7: 0.45, // 最大生命
-  42: 0.0002, // 最大生命%
-  14: 0.05, // 最大法力
-  4: 8e-05, // 暴击率
-  5: 0.0006, // 暴击伤害
-  6: 0.00015, // 攻击速度%
-  8: 0.5, // 护甲
-  44: 0.0002, // 护甲%
-  9: 0.5, // 魔抗
-  60: 0.0002, // 暴击伤害减免
-  51: 0.0001, // 物理减伤
-  52: 0.0001, // 火焰减伤
-  53: 0.0001, // 冰霜减伤
-  54: 0.0001, // 闪电减伤
-  49: 0.0001, // 毒素减伤
-  55: 0.0001, // 奥术减伤
-  13: 0.0001, // 冷却缩减
-  57: 0.0001, // 移动速度%
-  22: 5e-05, // 闪避
-  11: 0.02, // 击中回血
-  12: 0.06, // 击杀回血
-  36: 0.02, // 生命回复
-  35: 0.01, // 击杀回蓝
-  15: 0.0002, // 金币获取
-  16: 0.0002, // 魔法装备获取
-  17: 0.0002, // 药水掉落
-  41: 0.0002, // 经验获取
-  20: 0.2, // 武器伤害
-  23: 0.0008, // 物理伤害%
-  24: 0.0008, // 火焰伤害%
-  25: 0.0008, // 冰霜伤害%
-  26: 0.0008, // 闪电伤害%
-  27: 0.0008, // 毒素伤害%
-  28: 0.0008, // 奥术伤害%
-  29: 0.001, // 对健康敌人
-  30: 0.001, // 对受伤敌人
-  31: 0.001, // 对减速敌人
-  43: 0.001, // 对定身敌人
-  45: 0.001, // 对流血的敌人
-  46: 0.001, // 对中毒的敌人
-  58: 0.001, // 对远处敌人
-  62: 0.001, // 持续伤害
-  63: 0.001, // 对灼烧的敌人
-  32: 0.001, // 对精英
-  40: 0.001, // 对易伤敌人
-  65: 0.0004, // 全伤害加成%
-  33: 0.0007, // 普攻伤害
-  34: 0.0007, // 强力攻击伤害
-  61: 0.0008, // 特殊技能加成伤害
-  37: 0.0001, // 法力消耗缩减
-  39: 0.1, // 荆棘
-};
+const ITEM_ILVL = ITEMIZATION_SRC.itemLevel;
+const ITEM_BASE = ITEMIZATION_SRC.base;
+const ITEM_AFFIX = ITEMIZATION_SRC.affix;
+const ITEM_SOCKETS = ITEMIZATION_SRC.sockets;
+const ITEM_DIVINE = ITEMIZATION_SRC.divine;
+const ITEM_ROLL = ITEMIZATION_SRC.roll;
 
-// 百分比显示类 StatID（原始系数为小数；输出 ×100 转显示单位）
-const PERCENT_STATS = new Set([4,5,6,13,15,16,17,22,23,24,25,26,27,28,29,30,31,32,33,34,37,40,41,42,43,44,45,46,49,51,52,53,54,55,57,58,60,61,62,63,65]);
+/* 部位自带基础数值键：武器 伤害/速度；防具 护甲；其余部位无基础数值。 */
+const BASE_SLOTS = {};
+ITEM_BASE.weapon.slots.forEach(s => { BASE_SLOTS[s] = ['damage', 'speed']; });
+ITEM_BASE.armor.slots.forEach(s => { BASE_SLOTS[s] = ['armor']; });
+const BASE_LABEL = { damage: '武器伤害', speed: '武器速度', armor: '护甲' };
+
+const PER_LEVEL = ITEM_AFFIX.perLevel;
+const PERCENT_STATS = new Set(ITEM_AFFIX.percentStats);
+const CLASS_EXCLUDE = ITEM_AFFIX.classExclude;
+
+const SLOT_DISPLAY_NAMES = { 1: '武器', 2: '头盔', 3: '胸甲', 4: '护腿', 5: '靴子', 6: '腰带', 7: '戒指', 8: '项链', 9: '手套', 10: '肩甲', 11: '披风', 12: '仆从' };
+
+/* 部位池：来自 ItemizationConfig.SlotPools；防具护甲槽按 dyq 把 Armor(8) 从主池移除
+   （护甲已作基础数值，不能再作为随机词条双计）。数组 = 主池；附 .secondary / .sockets / .name。 */
+const SLOT_POOLS = {};
+(function () {
+  const armorSlots = ITEM_BASE.armor.slots;
+  const armorStat = ITEM_BASE.armor.stat;
+  const raw = ITEMIZATION_SRC.pools.slots;
+  Object.keys(raw).forEach(k => {
+    const slot = Number(k);
+    const p = raw[k];
+    const primary = p.primary.filter(st => !(armorSlots.indexOf(slot) >= 0 && st === armorStat));
+    const arr = primary.slice();
+    arr.secondary = p.secondary.slice();
+    arr.sockets = Number((ITEM_SOCKETS.bySlot || {})[k] || 0);
+    arr.name = SLOT_DISPLAY_NAMES[slot] || ('slot' + slot);
+    SLOT_POOLS[k] = arr;
+  });
+})();
+const SLOT_POOLS_DETAIL = JSON.parse(JSON.stringify(SLOT_POOLS));
+
 const STAT_NAMES = {
   0: "力量",
   1: "敏捷",
   2: "智力",
   3: "通用增伤",
-  7: "最大生命",
-  42: "最大生命%",
-  14: "最大法力",
   4: "暴击率",
   5: "暴击伤害",
   6: "攻击速度%",
+  7: "最大生命",
   8: "护甲",
-  44: "护甲%",
   9: "魔抗",
-  60: "暴击伤害减免",
-  51: "物理减伤",
-  52: "火焰减伤",
-  53: "冰霜减伤",
-  54: "闪电减伤",
-  49: "毒素减伤",
-  55: "奥术减伤",
-  13: "冷却缩减",
-  57: "移动速度%",
-  22: "闪避",
   11: "击中回血",
   12: "击杀回血",
-  36: "生命回复",
-  35: "击杀回蓝",
+  13: "冷却缩减",
+  14: "最大法力",
   15: "金币获取",
   16: "魔法装备获取",
   17: "药水掉落",
-  41: "经验获取",
+  19: "材料掉落",
   20: "武器伤害",
+  21: "武器速度",
+  22: "闪避",
   23: "物理伤害%",
   24: "火焰伤害%",
   25: "冰霜伤害%",
@@ -147,154 +109,190 @@ const STAT_NAMES = {
   29: "对健康敌人",
   30: "对受伤敌人",
   31: "对减速敌人",
-  43: "对定身敌人",
-  45: "对流血的敌人",
-  46: "对中毒的敌人",
-  58: "对远处敌人",
-  62: "持续伤害",
-  63: "对灼烧的敌人",
   32: "对精英",
-  40: "对易伤敌人",
-  65: "全伤害加成%",
   33: "普攻伤害",
   34: "强力攻击伤害",
-  61: "特殊技能加成伤害",
+  35: "击杀回蓝",
+  36: "生命回复",
   37: "法力消耗缩减",
+  38: "药水充能",
   39: "荆棘",
+  40: "对易伤敌人",
+  41: "经验获取",
+  42: "最大生命%",
+  43: "对定身敌人",
+  44: "护甲%",
+  45: "对流血的敌人",
+  46: "对中毒的敌人",
+  48: "荆棘伤害%",
+  49: "毒素减伤",
+  51: "物理减伤",
+  52: "火焰减伤",
+  53: "冰霜减伤",
+  54: "闪电减伤",
+  55: "奥术减伤",
+  56: "受治疗加成",
+  57: "移动速度%",
+  58: "对远处敌人",
+  59: "魔法抗性%",
+  60: "暴击伤害减免",
+  61: "特殊技能加成伤害",
+  62: "持续伤害",
+  63: "对灼烧的敌人",
+  64: "通用减伤",
+  65: "全伤害加成%",
+  66: "最终减伤",
 };
 
-/* 掷骰公式：value = (1+rarityMul) × (ilvl×PerLevel[stat] (+5 if stat==20)) × roll
-   百分比类再 ×100 转显示单位；保留 3 位，下限 0.001。
+/* 掷骰公式（dyt）：
+     base = ilvl*PerLevel[stat] (+5 if stat==20)； v = (1+rarityBonus) * base * roll
+     百分比类：round(v*1000)/1000，下限 0.001，输出 ×100 为显示单位（最多 1 位小数）
+     平坦类：round(v)，下限 1
+     PotionCharges(38) 固定 1.0，不吃装等/稀有度/掷骰。
    校验：affixValue(700,"legendary",0,1.0)===56；affixValue(700,"legendary",5,1.0)===67.2 */
 function affixValue(ilvl, rarity, stat, roll) {
-  const per = PER_LEVEL[stat];
+  const key = String(stat);
+  const special = ITEM_AFFIX.special && ITEM_AFFIX.special[key];
+  if (special != null) return special;
+  const per = PER_LEVEL[key];
   if (per == null) return 0;
-  const mul = RARITY_BONUS[normalizeRarity(rarity)] != null ? RARITY_BONUS[normalizeRarity(rarity)] : 0;
-  roll = (roll == null) ? 1.0 : roll;
-  let base = Number(ilvl) * per;
-  if (stat === 20) base += 5; // WeaponDamage 特例（+5 在 rare 乘区之内）
-  let v = (1 + mul) * base * roll;
-  if (PERCENT_STATS.has(stat)) v *= 100;
-  return +Math.max(v, 0.001).toFixed(3);
+  const rar = normalizeRarity(rarity);
+  const mul = RARITY_BONUS[rar] != null ? RARITY_BONUS[rar] : 0;
+  roll = (roll == null) ? 1.0 : Number(roll);
+  if (!isFinite(roll)) roll = 1.0;
+  let v = (1 + mul) * (Number(ilvl) * per + (Number(stat) === 20 ? 5 : 0)) * roll;
+  if (PERCENT_STATS.has(Number(stat))) {
+    v = Math.round(v * ITEM_AFFIX.percentScale) / ITEM_AFFIX.percentScale;
+    v = Math.max(ITEM_AFFIX.percentMin, v) * ITEM_AFFIX.percentDisplayUnit;
+    return Math.round(v * 1000) / 1000;
+  }
+  v = Math.max(ITEM_AFFIX.flatMin, Math.round(v));
+  return v;
 }
 
-// 职业排除掩码：HeroClass 位标志 战士1 / 法师2 / 猎人4 / 武僧8
-const CLASS_EXCLUDE = {
-  0: 14, // Stats.Strength
-  1: 3, // Stats.Dexterity
-  2: 13, // Stats.Intelligence
-  23: 2, // Stats.DamagePhysical
-  24: 12, // Stats.DamageFire
-  25: 13, // Stats.DamageCold
-  26: 5, // Stats.DamageLightning
-  27: 11, // Stats.DamagePoison
-  28: 11, // Stats.DamageArcane
-  45: 14, // Stats.DamageVsBleeding
-  46: 11, // Stats.DamageVsPoisoned
-  58: 9, // Stats.DamageVsDistant
-  62: 8, // Stats.DamageOverTime
-  63: 13, // Stats.DamageVsBurned
-};
+/* ---------- 随机源与物品等级（装分） ---------- */
+function rngFn(rng) { return typeof rng === 'function' ? rng : Math.random; }
+function rand01(rng) { const r = Number(rngFn(rng)()); return (isFinite(r) && r >= 0 && r < 1) ? r : 0; }
+function randRange(min, max, rng) { return min + (max - min) * rand01(rng); }
+function randInt(min, max, rng) { return min + Math.floor(rand01(rng) * (max - min + 1)); }
 
-// 部位池：数组 = 主池；附 .secondary（副池）/ .sockets（孔）/ .name 属性
-const SLOT_POOLS = {
-  1: [0, 1, 2, 3, 5, 6, 33, 34, 61, 23, 24, 25, 26, 27, 28, 29, 30, 31, 43, 32, 45, 58, 46, 62, 63, 40],
-  2: [0, 1, 2, 7, 14, 13, 8, 9, 22, 44, 54, 55],
-  3: [0, 1, 2, 7, 8, 9, 22, 39, 44, 42, 61, 29, 30, 51, 53],
-  4: [0, 1, 2, 7, 8, 9, 22, 39, 44, 42, 49, 51],
-  5: [0, 1, 2, 7, 8, 9, 22, 37, 53, 52, 60],
-  6: [0, 1, 2, 7, 22, 9, 37, 38, 13, 6, 39],
-  7: [0, 1, 2, 4, 5, 6, 14, 9, 40, 23, 24, 25, 26, 27, 28, 65],
-  8: [0, 1, 2, 4, 5, 6, 13, 9, 33, 34, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 40, 44, 65],
-  9: [0, 1, 2, 13, 37, 14, 4, 3, 5, 6, 60, 9],
-  10: [0, 1, 2, 7, 8, 9, 22, 13, 49, 52, 60, 39],
-  11: [],
-};
-for (const k in SLOT_POOLS) {
-  if (+k === 1) { SLOT_POOLS[k].secondary = [11, 12, 35]; SLOT_POOLS[k].sockets = 3; SLOT_POOLS[k].name = "武器"; }
-  if (+k === 2) { SLOT_POOLS[k].secondary = [36, 16, 15, 17, 41]; SLOT_POOLS[k].sockets = 1; SLOT_POOLS[k].name = "头盔"; }
-  if (+k === 3) { SLOT_POOLS[k].secondary = [36, 11, 15, 16, 41]; SLOT_POOLS[k].sockets = 2; SLOT_POOLS[k].name = "胸甲"; }
-  if (+k === 4) { SLOT_POOLS[k].secondary = [36, 11, 15, 16, 41]; SLOT_POOLS[k].sockets = 2; SLOT_POOLS[k].name = "护腿"; }
-  if (+k === 5) { SLOT_POOLS[k].secondary = [17, 57, 11, 16, 15]; SLOT_POOLS[k].sockets = 0; SLOT_POOLS[k].name = "靴子"; }
-  if (+k === 6) { SLOT_POOLS[k].secondary = [17, 36, 35, 41]; SLOT_POOLS[k].sockets = 0; SLOT_POOLS[k].name = "腰带"; }
-  if (+k === 7) { SLOT_POOLS[k].secondary = [11, 12, 41, 16, 15]; SLOT_POOLS[k].sockets = 1; SLOT_POOLS[k].name = "戒指"; }
-  if (+k === 8) { SLOT_POOLS[k].secondary = [57, 11, 16, 41]; SLOT_POOLS[k].sockets = 1; SLOT_POOLS[k].name = "项链"; }
-  if (+k === 9) { SLOT_POOLS[k].secondary = [15, 16, 17, 35, 41]; SLOT_POOLS[k].sockets = 0; SLOT_POOLS[k].name = "手套"; }
-  if (+k === 10) { SLOT_POOLS[k].secondary = [36, 57]; SLOT_POOLS[k].sockets = 0; SLOT_POOLS[k].name = "肩甲"; }
-  if (+k === 11) { SLOT_POOLS[k].secondary = []; SLOT_POOLS[k].sockets = 0; SLOT_POOLS[k].name = "背部"; }
+/* 普通掉落物品等级（dye 的 j<0 分支）：[10*max(1,mapLevel-1), 10*mapLevel+9]。 */
+function itemLevelForDrop(mapLevel, rng) {
+  const nd = ITEM_ILVL.normalDrop;
+  const m = Math.max(nd.mapMin, Math.floor(Number(mapLevel)) || nd.mapMin);
+  const lo = nd.step * Math.max(1, m - 1);
+  const hi = nd.step * m + nd.highOffset;
+  return randInt(lo, hi, rng);
 }
-// 结构化的完整池（含主/副/孔），供不需要数组兼容写法的调用方使用
-const SLOT_POOLS_DETAIL = JSON.parse(JSON.stringify(SLOT_POOLS));
+/* 黑雾物品等级：10*(玩家等级+15)；正式 70 级 → 850。 */
+function blackMistItemLevel(playerLevel) {
+  const bm = ITEM_ILVL.blackMist;
+  const lv = playerLevel != null ? Number(playerLevel) : Number(DATA_SRC.MECHANICS && DATA_SRC.MECHANICS.playerLevel) || 70;
+  return bm.perPlayerLevel * (lv + bm.playerLevelOffset);
+}
+function divineItemLevel() { return ITEM_ILVL.divine; }
+function rollRange() { return { min: ITEM_ROLL.min, max: ITEM_ROLL.max }; }
+function isMaxRollRarity(rarity) { const t = RARITY_MODEL[normalizeRarity(rarity)]; return !!(t && t.roll === 'max'); }
+function rollFor(rarity, rng) {
+  return isMaxRollRarity(rarity) ? MAX_ROLL : randRange(ITEM_ROLL.min, ITEM_ROLL.max, rng);
+}
 
-/* 部位自带的「主词条」——和 4 主 1 副那套随机词缀是两码事：
-     - 武器：伤害 / 速度；DPS = 伤害 × 速度，只是面板派生值，**不参与单跳伤害**；
-     - 防具（头盔/肩甲/胸甲/手套/护腿/靴子）：护甲；**腰带没有护甲主词条**（用户 2026-12-02 游戏内确认）；
-     - 项链 / 戒指 / 披风：没有主词条。
-   真源里没有给出基准值（只有神圣固定表里的 840 护甲 @ 850 装分这一个锚点），
-   所以这里**不编默认数**：item.base 里没有这个键 = 未填 / 不参与。
-   界面按「待实测」呈现，允许逐件手填；一键推算的值同样标成推算。 */
-const BASE_SLOTS = {
-  1: ['damage', 'speed'],
-  2: ['armor'], 3: ['armor'], 4: ['armor'], 5: ['armor'],
-  9: ['armor'], 10: ['armor']
-};
-const BASE_LABEL = { damage: '武器伤害', speed: '武器速度', armor: '护甲' };
+/* 孔位（dyh 末尾）：f=满掷（远古/黑雾）直接取上限；否则 Random.RangeInt(0, 上限+1) 含上限。
+   仅当 floor(ilvl/10) clamp 后 >= MinLevelForSockets(30) 才有孔。 */
+function socketsFor(slot, ilvl, rarity, opts) {
+  opts = opts || {};
+  const max = Number((ITEM_SOCKETS.bySlot || {})[String(slot)] || 0);
+  if (max <= 0) return 0;
+  const lvRaw = Math.floor(Number(ilvl) / ITEM_SOCKETS.levelDivisor);
+  const maxLv = Number(DATA_SRC.MECHANICS && DATA_SRC.MECHANICS.playerLevel) || 70;
+  const lv = Math.min(maxLv, Math.max(ITEM_SOCKETS.minSocketLevel, lvRaw));
+  if (lv < ITEM_SOCKETS.minLevelForSockets) return 0;
+  if (opts.sockets != null && isFinite(Number(opts.sockets))) {
+    return Math.max(0, Math.min(max, Math.round(Number(opts.sockets))));
+  }
+  if (isMaxRollRarity(rarity)) return max;
+  return randInt(0, max, opts.rng);
+}
 
-/* 仆从装备（真源 truth/rarity.json → minionGear；独立于玩家 8 档装备体系）
+/* 基础数值（dyi）：与词条共用稀有度系数与掷骰；武器速度独立随机 0.80–1.15（步长 0.01）。 */
+function makeWeaponBase(ilvl, rarity, opts) {
+  opts = opts || {};
+  const w = ITEM_BASE.weapon;
+  const rar = normalizeRarity(rarity);
+  const bonus = RARITY_BONUS[rar] != null ? RARITY_BONUS[rar] : 0;
+  const fixedRoll = opts.roll != null ? Number(opts.roll) : (isMaxRollRarity(rar) ? MAX_ROLL : null);
+  const roll = fixedRoll != null ? fixedRoll : randRange(ITEM_ROLL.min, ITEM_ROLL.max, opts.rng);
+  let speed;
+  if (opts.speed != null && isFinite(Number(opts.speed))) speed = Number(opts.speed);
+  else {
+    const p = Math.pow(10, w.speedDecimals);
+    speed = Math.round(randRange(w.speedMin, w.speedMax, opts.rng) * p) / p;
+  }
+  if (!(speed > 0)) speed = w.speedMin;
+  const raw = (1 + bonus) * (Number(ilvl) * w.damagePerLevel + w.damageFlat) * roll / speed;
+  const damage = Math.max(w.minDamage, Math.round(raw));
+  return { damage, speed };
+}
+function makeArmorBase(ilvl, rarity, opts) {
+  opts = opts || {};
+  const a = ITEM_BASE.armor;
+  const rar = normalizeRarity(rarity);
+  const bonus = RARITY_BONUS[rar] != null ? RARITY_BONUS[rar] : 0;
+  const fixedRoll = opts.roll != null ? Number(opts.roll) : (isMaxRollRarity(rar) ? MAX_ROLL : null);
+  const roll = fixedRoll != null ? fixedRoll : randRange(ITEM_ROLL.min, ITEM_ROLL.max, opts.rng);
+  const armor = Math.max(a.min, Math.round((1 + bonus) * (Number(ilvl) * a.perLevel) * roll));
+  return { armor };
+}
+
+/* 仆从装备（真源 truth/rarity.json → minionGear；ItemizationConfig SlotPools slot 12）
    - 独立单槽，不分部位；
-   - **没有主词条**：所有词条同权，从合并池随机（无主/副之分，仅用于计算平伤/回复之类的落桶）；
+   - 没有主词条：所有词条同权，从合并池随机（主池先按职业过滤并追加副池，副池不过滤职业）；
    - 档位只到黑雾：稀有 2 条 / 传奇 3 条 / 远古传奇 3 条满掷 / 黑雾 3 个揭示槽；
-   - 合并池 = 全部人物部位的 主池 ∪ 副池（去重）。武器白字 stat20 不是仆从装备词条，排除。 */
+   - 合并池 = slot12 primary ∪ secondary。 */
 const MINION_GEAR = (function () {
   const src = RARITY_SRC.minionGear;
   const rarities = {};
   src.order.forEach(k => { rarities[k] = src.tiers[k]; });
   return { single: src.single, mainAffix: src.mainAffix, rarities, note: '单槽 · 不分部位 · 无主词条 · 稀有 2 / 传奇 3 / 远古 3 / 黑雾 3 槽' };
 })();
-const MINION_PRIMARY = (() => {
-  const out = [];
-  Object.keys(SLOT_POOLS).forEach(k => {
-    if (+k === 11) return;
-    (SLOT_POOLS[k] || []).forEach(st => { if (st !== 20 && out.indexOf(st) < 0) out.push(st); });
-  });
-  return out;
-})();
-const MINION_SECONDARY = (() => {
-  const out = [];
-  Object.keys(SLOT_POOLS).forEach(k => {
-    if (+k === 11) return;
-    (SLOT_POOLS[k].secondary || []).forEach(st => { if (out.indexOf(st) < 0) out.push(st); });
-  });
-  return out;
-})();
+const MINION_PRIMARY = ((SLOT_POOLS[String(ITEMIZATION_SRC.pools.minionSlot || 12)] || []).slice ? (SLOT_POOLS[String(ITEMIZATION_SRC.pools.minionSlot || 12)] || []).slice() : []);
+const MINION_SECONDARY = ((SLOT_POOLS[String(ITEMIZATION_SRC.pools.minionSlot || 12)] || {}).secondary || []).slice();
 const MINION_POOL = MINION_PRIMARY.concat(MINION_SECONDARY.filter(st => MINION_PRIMARY.indexOf(st) < 0));
 
-/* Divine / Ancient Divine 固定词条（GEAR_RESEARCH §3.7，A 级； Ancient 基础属性完全相同）
-   value:null 表示真源只有属性名、无数值（D 级 TODO，禁止用公式外推）。 */
-const DIVINE_FIXED = {
-  TheGrandmother: { name: "祖母", slot: "武器", stats: {3:50, 34:120, 29:170, 7:850, 35:17, 11:34, 6:0.8, 20:430} },
-  GrandmothersBow: { name: "祖母之弓", slot: "武器", stats: {3:null, 34:null, 29:null, 7:null, 35:null, 11:null} },
-  VioletSkybow: { name: "紫天弓", slot: "武器", stats: {6:null, 5:null, 58:null, 32:null, 11:null, 15:null} },
-  Dreadwing: { name: "恐惧之翼", slot: "武器", stats: {3:null, 34:null, 32:null, 7:null, 11:null, 35:null} },
-  Soulrender: { name: "噬魂者", slot: "武器", stats: {31:null, 33:null, 42:null, 64:null, 12:null, 11:null} },
-  GloriousGladiatorHelmet: { name: "光荣角斗士头盔", slot: "头盔", stats: {8:840, 44:35, 7:850, 37:17, 14:80, 36:35, 16:35} },
-  VisageOfTheUndying: { name: "不朽面容", slot: "头盔", stats: {8:840, 7:850, 42:35, 61:135, 13:17, 17:35} },
-  IronTyrantsHelm: { name: "铁暴君头盔", slot: "头盔", stats: {8:840, 7:850, 60:35, 65:70, 13:17, 57:15, 15:35} },
-  RemnantOfTheElderSage: { name: "远古贤者遗物", slot: "戒指", stats: {37:17, 13:17, 4:13.5, 5:100, 15:35, 16:35} },
-  SchrodingersRing: { name: "薛定谔之戒", slot: "戒指", stats: {4:null, 5:null, 6:null, 9:null, 15:null, 16:null} },
-  RingOfMomentum: { name: "动量之戒", slot: "戒指", stats: {4:null, 65:null, 6:null, 9:null, 15:null, 16:null} },
-};
+/* 神圣 / 远古神圣固定词条：来自 ItemData.FixedStats（已经转为显示单位）。
+   value 全部有值；远古神圣经 truth/itemization.json divine.ancientMap 指向同族神圣基底取同一张表。 */
+const DIVINE_FIXED = {};
+ITEM_DIVINE.fixed.forEach(f => {
+  DIVINE_FIXED[f.id] = { name: f.name, slot: f.slotName, slotIndex: f.slot, pathId: f.pathId, stats: f.stats };
+});
+const DIVINE_ANCIENT_MAP = ITEM_DIVINE.ancientMap || {};
+const DIVINE_LEGACY_ALIASES = ITEM_DIVINE.legacyAliases || {};
+function resolveDivineId(id) {
+  if (id == null) return null;
+  let key = String(id);
+  if (DIVINE_FIXED[key]) return key;
+  if (DIVINE_ANCIENT_MAP[key] && DIVINE_FIXED[DIVINE_ANCIENT_MAP[key]]) return DIVINE_ANCIENT_MAP[key];
+  const legacy = DIVINE_LEGACY_ALIASES[key];
+  if (legacy && DIVINE_FIXED[legacy]) return legacy;
+  return null;
+}
 
-const CLASS_BITS = { barbarian:1, warrior:1, mage:2, sorcerer:2, hunter:4, monk:8, wizard:2 };
+/* 真源 classBits 用游戏 HeroClass 名（barbarian/mage），引擎与界面用 warrior/sorcerer；
+   这里补应用层别名，位掩码本身仍唯一来自 truth/itemization.json。 */
+const CLASS_BITS = Object.assign({}, ITEM_AFFIX.classBits || {}, {
+  warrior: (ITEM_AFFIX.classBits || {}).barbarian || 1,
+  sorcerer: (ITEM_AFFIX.classBits || {}).mage || 2,
+  wizard: (ITEM_AFFIX.classBits || {}).mage || 2
+});
 
 /* 由 gearBuild 生成 engine.js 所用 gear 聚合对象。
-   cfg.gearBuild = { ilvl, rarity, slots:[{key,slot,rarity|divineId,main:[stat...],secondary:[stat...],roll}],
-                     classKey?, element?, blackMist?, ancient?, dps?, speed?, divineId? }
-   每件装备可单独指定 rarity/divineId；神圣走固定词条表，不走 4+1 随机词缀公式。
-   职业过滤：CLASS_EXCLUDE[stat] & classBit 则跳过（次级池不过滤）。
-   黑雾：rarity=blackMist -> legendary 基底、roll 1.15。
-   cfg.gear 是「装备之外」的面板加成（基础值 + 天赋/符文/增益等非装备来源），
-   与逐件词条【加算】后才是游戏内面板总值——这样角色页的手填数值不会被 gearBuild 覆盖。 */
+   cfg.gearBuild = { ilvl, rarity, slots:[{key,slot,rarity|divineId,main,secondary,mainRolls,secondaryRolls,affixRolls,base,sockets,roll}] }
+   - 随机词条逐条消费自己的掷骰：mainRolls[i]/secondaryRolls[i]/affixRolls[i]，缺省回退 sl.roll（旧数据）。
+   - 远古传奇/黑雾（档位 roll:'max'）缺省满掷 1.15。
+   - 基础数值来自 sl.base（buildFullGear 或界面生成后写入）；未填则不参与，不按公式硬凑。
+   - 神圣/远古神圣走固定词条表，不走 base / 随机词条 / 孔位。
+   - 仆从装备：affixes + affixRolls，合并池同权。
+   - cfg.gear 是「装备之外」的面板加成。 */
 function buildGear(cfg) {
   const gb = (cfg && cfg.gearBuild) || {};
   const panel = (cfg && cfg.gear) || {};
@@ -307,12 +305,7 @@ function buildGear(cfg) {
     main:0, cc:0, cd:0, as:0, ele:0, type:0, all:0, vsElite:0, vsVuln:0,
     manaMax:0, regen:0, costRed:0, flat:0, cdr:0, dot:0,
     eleBonus: {}, typeBonus: {}, vsBonus: {},
-    // weaponDamage 三态：null/undefined = 未指定（走 DPS÷速度 兜底）；>0 = 确定值。
-    // 注意：DPS÷速度 是按常见 ARPG 面板惯例做的模型假设，真源只给了 stat20 白字，
-    // 没有 DPS/Speed 字段或换算（见 SKILL.md「未决项」）。预设 speed=1.0 时恒等。
-    // 0 视为「未指定」而不是「真的是 0」——否则武器白字归零会让整站 DPS 变 0。
     weaponDamage: (typeof panel.weaponDamage === "number" && isFinite(panel.weaponDamage) && panel.weaponDamage > 0) ? panel.weaponDamage : null,
-    // 面板武器 DPS/速度优先：它们是玩家在角色页填的输入，gearBuild 里的旧值只作兜底
     dps: panel.dps || gb.dps || 200,
     speed: panel.speed || gb.speed || 1.0,
     typeExtra:{}, vsExtra:{}, other:{} };
@@ -320,7 +313,6 @@ function buildGear(cfg) {
   TYPE_KEYS.forEach(k => { out.typeBonus[k] = 0; });
   VS_KEYS.forEach(k => { out.vsBonus[k] = 0; });
 
-  // 面板基数（非装备来源）先入池，装备词条在其上累加
   ["main", "cc", "cd", "as", "all", "flat", "manaMax", "regen", "costRed", "cdr", "dot"].forEach(k => {
     const v = Number(panel[k]);
     if (isFinite(v)) out[k] += v;
@@ -332,7 +324,6 @@ function buildGear(cfg) {
   if (panel.vsBonus) VS_KEYS.forEach(k => { out.vsBonus[k] += Number(panel.vsBonus[k]) || 0; });
   out.vsBonus.elite += Number(panel.vsElite) || 0;
   out.vsBonus.vulnerable += Number(panel.vsVuln) || 0;
-  // ele/type 标量仅作兼容展示，真值以两张映射为准
   out.ele = out.eleBonus[element] || 0;
   out.type = out.typeBonus[primaryType] || 0;
 
@@ -344,9 +335,8 @@ function buildGear(cfg) {
   const VS = {29:"healthy",30:"injured",31:"slowed",43:"immobilized",45:"bleeding",46:"poisoned",58:"distant",63:"burning"};
   const TYPE = {33:"basic",34:"strong",61:"special"};
 
-  /* 数值落桶：神圣固定表与公式词条共用，确保神圣固定词条也真正进引擎 */
   const applyValue = (stat, v) => {
-    if (v == null) { out.other["divine_todo_" + stat] = null; return; }
+    if (v == null) return;
     switch (Number(stat)) {
       case 0: case 1: case 2: out.main += v; break;
       case 4: out.cc += v; break; case 5: out.cd += v; break; case 6: out.as += v; break;
@@ -359,16 +349,13 @@ function buildGear(cfg) {
         if (TYPE[stat] === primaryType) out.type += v;
         break;
       case 62: out.dot += v; break;
-      /* 35 击杀回蓝 / 36 生命回复 是生存与资源词条，**不是**每秒法力回复：
-         不得加进 regen（否则「生命回复」会变成回蓝、凭空多放技能）。
-         11 击中回血 / 12 击杀回血 更不是平伤，不得加进 flat（否则虚增武器伤害）。
-         这些一律只进 other（展示层），不参与 DPS。 */
       case 11: out.other['击中回血'] = (out.other['击中回血'] || 0) + v; break;
       case 12: out.other['击杀回血'] = (out.other['击杀回血'] || 0) + v; break;
       case 35: out.other['击杀回蓝'] = (out.other['击杀回蓝'] || 0) + v; break;
       case 36: out.other['生命回复'] = (out.other['生命回复'] || 0) + v; break;
       case 37: out.costRed += v; break;
       case 20: out.weaponDamage = v; out.dps = v * out.speed; break;
+      case 21: out.speed = v; if (out.weaponDamage != null) out.dps = out.weaponDamage * out.speed; break;
       default:
         if (ELE[stat]) {
           out.eleBonus[ELE[stat]] += v;
@@ -379,70 +366,70 @@ function buildGear(cfg) {
   };
 
   (gb.slots || []).forEach(sl => {
-    // 未装备：不产生任何数值。卸下不只是不显示，必须真的退出计算。
     if (!sl || sl.none || sl.unequipped) return;
     if (sl.slot == null && !sl.minion) return;
-    const rar = normalizeRarity(sl.rarity || baseRarity);
+    let rar = normalizeRarity(sl.rarity || baseRarity);
+    if (sl.blackMist && rar !== "blackMist") rar = "blackMist";
+    else if (sl.ancient && rar === "legendary") rar = "ancientLegendary";
     const ilvl = sl.ilvl != null ? Number(sl.ilvl) : baseIlvl;
-    // 神圣：每件独立查固定表，固定词条数按表，绝不是 4+1 随机词缀
+    const tier = RARITY_MODEL[rar] || RARITY_MODEL.legendary;
+
+    // 神圣 / 远古神圣：固定词条表，绝不走随机词缀；也不读 base（避免护甲双计）
     if (rar === "divine" || rar === "ancientDivine") {
-      const id = sl.divineId || sl.item || sl.name;
-      const fixed = DIVINE_FIXED[id];
+      const rawId = sl.divineId || sl.item || sl.name;
+      const id = resolveDivineId(rawId);
+      const fixed = id ? DIVINE_FIXED[id] : null;
       if (fixed) {
         for (const k in fixed.stats) applyValue(k, fixed.stats[k]);
         out.other.divineItems = (out.other.divineItems || []).concat([fixed.name]);
-      } else out.other.divine_unknown = id || "未指定 divineId";
+      } else out.other.divine_unknown = rawId || "未指定 divineId";
       return;
     }
-    const black = rar === "blackMist" || (rar === "legendary" && sl.blackMist === true);
-    const ancient = rar === "ancientLegendary" || sl.ancient === true;
-    const effRarity = (black || ancient) ? "legendary" : rar;
-    const tier = RARITY_MODEL[effRarity] || RARITY_MODEL.legendary;
-    // 满掷由「实例稀有度」决定（黑雾/远古传奇），不是由压平后的词条系数档 legendary 决定
-    const rollKey = black ? 'blackMist' : (ancient ? 'ancientLegendary' : rar);
-    const roll = sl.roll != null ? sl.roll : ((RARITY_MODEL[rollKey] || tier).roll === 'max' ? RARITY_SRC.maxRoll : 1.0);
-    const addStat = (stat, secondary) => {
-      if (stat == null || PER_LEVEL[stat] == null) return;
+
+    const maxed = tier.roll === "max";
+    const legacyRoll = sl.roll != null && isFinite(Number(sl.roll)) ? Number(sl.roll) : (maxed ? MAX_ROLL : 1.0);
+    const rollAt = (arr, i) => (Array.isArray(arr) && arr[i] != null && isFinite(Number(arr[i]))) ? Number(arr[i]) : legacyRoll;
+    const addStat = (stat, secondary, roll) => {
+      if (stat == null) return;
       if (!secondary && cbit && CLASS_EXCLUDE[stat] && (CLASS_EXCLUDE[stat] & cbit)) return;
-      applyValue(stat, affixValue(ilvl, effRarity, stat, roll));
+      if (PER_LEVEL[String(stat)] == null && !(ITEM_AFFIX.special && ITEM_AFFIX.special[String(stat)] != null)) return;
+      applyValue(stat, affixValue(ilvl, rar, stat, roll));
     };
-    // 仆从装备：单槽，词条同权，不走部位池/主副结构
+    // 仆从装备：单槽，词条同权，合并池；主池部分受职业过滤，副池不过滤
     if (sl.minion) {
-      (sl.affixes || sl.main || []).forEach(st => {
-        addStat(st, MINION_SECONDARY.indexOf(st) >= 0 && MINION_PRIMARY.indexOf(st) < 0);
+      const affixes = sl.affixes || sl.main || [];
+      const rolls = sl.affixRolls || sl.mainRolls || [];
+      affixes.forEach((st, i) => {
+        const sec = MINION_SECONDARY.indexOf(st) >= 0 && MINION_PRIMARY.indexOf(st) < 0;
+        addStat(st, sec, rollAt(rolls, i));
       });
       return;
     }
     const pool = SLOT_POOLS[sl.slot];
     if (pool && pool.length) {
-      (sl.main || []).forEach(st => {
+      (sl.main || []).forEach((st, i) => {
         if (pool.indexOf(st) < 0) out.other.poolWarning = (out.other.poolWarning || "") + "slot" + sl.slot + ":" + st + " ";
-        addStat(st, false);
+        addStat(st, false, rollAt(sl.mainRolls, i));
       });
     }
-    // 次级词缀不做职业过滤（反编译 gu.dxf）
-    (sl.secondary || []).forEach(st => addStat(st, true));
+    (sl.secondary || []).forEach((st, i) => addStat(st, true, rollAt(sl.secondaryRolls, i)));
 
-    /* 部位自带主词条：武器伤害进单跳基项，速度只影响出手频率（DPS 是派生值），
-       防具护甲进展示桶（荆棘类特效会读它）。未填就不参与，不拿公式硬凑。 */
+    /* 部位基础数值：武器伤害进单跳基项，速度只影响出手频率；护甲进展示桶（荆棘读取）。 */
     const bk = BASE_SLOTS[sl.slot];
     if (bk && sl.base && typeof sl.base === 'object') {
       const b = sl.base;
       if (sl.slot === 1) {
-        // 0 / 负数 = 无效输入，不是「武器伤害真的是 0」——否则整站 DPS 归零
         const hasD = b.damage != null && isFinite(Number(b.damage)) && Number(b.damage) > 0;
         const hasS = b.speed != null && isFinite(Number(b.speed)) && Number(b.speed) > 0;
-        // 面板那一份「伤害」要按面板自己的速度换算，别用改造后的 out.speed——
-        // 否则只改速度会把伤害一起除下去（等于让 DPS 反过来决定单跳，正好是错的）
         const panelSpd = Math.max(0.2, Number(panel.speed) || 1);
         const panelWd = panel.weaponDamage != null ? Number(panel.weaponDamage)
           : (Number(panel.dps) || 200) / panelSpd;
         if (hasD) out.weaponDamage = Number(b.damage);
-        else if (hasS && out.weaponDamage == null) out.weaponDamage = panelWd;  // 只改速度：伤害不动
+        else if (hasS && out.weaponDamage == null) out.weaponDamage = panelWd;
         if (hasS) out.speed = Number(b.speed);
         if (hasD || hasS) {
           const wd = out.weaponDamage != null ? out.weaponDamage : panelWd;
-          out.dps = wd * out.speed;   // 模型假设（无真源）：DPS = 伤害×速度，见 SKILL.md 未决项
+          out.dps = wd * out.speed;
         }
       } else if (b.armor != null && isFinite(Number(b.armor)) && Number(b.armor) > 0) {
         out.other['护甲'] = (out.other['护甲'] || 0) + Number(b.armor);
@@ -452,65 +439,101 @@ function buildGear(cfg) {
   return out;
 }
 
-/* 由「目标装分」生成默认 12 部位 gearBuild：武器/头盔/肩甲/胸甲/手套/腰带/护腿/靴子/项链/戒指×2/披风。
-   各部位随机词缀数由 RARITY_MODEL 决定（传奇 4+1，神圣不走公式），披风无词缀。
-   主词条按职业/流派优先级从真源主池挑选；数值随 ilvl 联动。
-   返回 { gearBuild, parts:[{key,slot,name,main,secondary,values}] }。 */
-function buildFullGear(targetIlvl, rarity, cls, element, primaryType, roll) {
-  const ilvl = Number(targetIlvl) || 700;
+/* 由「目标装分」生成默认 12 部位 gearBuild。
+   - 每件基础数值按公式生成（武器伤害/速度、护甲槽护甲），孔位按部位与档位生成；
+   - 随机词条逐条独立掷骰：显式传入 roll 时视为统一掷骰（兼容旧调用），否则按游戏随机；
+   - 远古传奇/黑雾满掷 1.15、孔位取上限；黑雾物品等级按玩家等级（850），神圣/远古神圣 990；
+   - 神圣按部位分发到 ItemData 固定表（两枚戒指取不同件），没有固定表的部位不伪造词条。
+   返回 { gearBuild, parts:[{key,slot,name,rarity,main,secondary,mainRolls,secondaryRolls,base,sockets,values}] }。 */
+function buildFullGear(targetIlvl, rarity, cls, element, primaryType, roll, rng) {
   const rar = normalizeRarity(rarity || 'legendary');
   const model = RARITY_MODEL[rar] || RARITY_MODEL.legendary;
+  const ilvl = rar === 'blackMist' ? blackMistItemLevel() : ((rar === 'divine' || rar === 'ancientDivine') ? divineItemLevel() : (Number(targetIlvl) || 700));
   const cbit = typeof cls === 'number' ? cls : (CLASS_BITS[String(cls || '').toLowerCase()] || 0);
   const TYPE_STAT = { basic: 33, strong: 34, special: 61, dot: 62 };
   const ELE_STAT = { physical: 23, fire: 24, cold: 25, lightning: 26, poison: 27, arcane: 28 };
   const MAIN_STAT = { warrior: 0, sorcerer: 2, hunter: 1, monk: 1 };
   const mainStat = MAIN_STAT[String(cls || '').toLowerCase()];
   const prefer = [];
-  if (mainStat != null) prefer.push(mainStat);   // 主属性是每个部位都常见的核心词条，默认必带
+  if (mainStat != null) prefer.push(mainStat);
   if (TYPE_STAT[primaryType]) prefer.push(TYPE_STAT[primaryType]);
   if (ELE_STAT[element]) prefer.push(ELE_STAT[element]);
-  // 默认四主：主属性 → 暴率 → 暴伤 → 元素/类型（池里有才拿）；剩下按全伤/攻速/精英等补
   prefer.push(4, 5, 65, 6, 3, 32, 40, 13, 7);
   const slots = [];
   const parts = [];
-  const fixedUsed = {};   // 两枚戒指不能默认成同一件神圣
+  const fixedUsed = {};
   const mainCount = model.main || 0;
   const subCount = model.secondary || 0;
+  const R = rngFn(rng);
+  const fixedRoll = roll != null && isFinite(Number(roll)) ? Number(roll) : null;
+  const maxed = model.roll === 'max';
+
   SLOT_ORDER_FULL.forEach(({ key, slot, name }) => {
     const pool = SLOT_POOLS[slot];
-    // 远古/黑雾是满掷基底，掷骰不跟中值走（由 truth 档位 roll:'max' 决定）
-    const baseRoll = model.roll === 'max' ? RARITY_SRC.maxRoll : (roll == null ? 1 : roll);
-    const item = { key, slot, rarity: rar, roll: baseRoll, main: [], secondary: [] };
+    const item = { key, slot, rarity: rar, roll: maxed ? MAX_ROLL : (fixedRoll != null ? fixedRoll : 1), main: [], secondary: [] };
     if (model.fixed) {
-      // 神圣：该部位有固定表才给 divineId，没有固定表的部位留空（不伪造词条）
       const baseSlotName = String(name).replace(/\s*[①②]/g, '');
-      const pool = Object.keys(DIVINE_FIXED).filter(id => DIVINE_FIXED[id].slot === baseSlotName);
+      const poolIds = ITEM_DIVINE.fixed.filter(f => f.slot === slot).map(f => f.id);
       const n = fixedUsed[baseSlotName] || 0;
-      const fixedId = pool[n] || pool[0];
+      const fixedId = poolIds[n] || poolIds[0];
       fixedUsed[baseSlotName] = n + 1;
-      if (fixedId) item.divineId = fixedId;
-    } else if (pool && pool.length && mainCount) {
-      const available = pool.filter(st => !(cbit && CLASS_EXCLUDE[st] && (CLASS_EXCLUDE[st] & cbit)));
-      const picked = [];
-      prefer.concat(available).forEach(st => { if (picked.length < mainCount && available.indexOf(st) >= 0 && picked.indexOf(st) < 0) picked.push(st); });
-      available.forEach(st => { if (picked.length < mainCount && picked.indexOf(st) < 0) picked.push(st); });
-      item.main = picked;
-      item.secondary = (SLOT_POOLS[slot].secondary || []).slice(0, subCount);
+      if (fixedId) item.divineId = rar === 'ancientDivine' ? ('Ancient' + fixedId) : fixedId;
+    } else {
+      // 基础数值与孔位
+      if (slot === 1) {
+        item.base = makeWeaponBase(ilvl, rar, { roll: fixedRoll, rng: R });
+      } else if (ITEM_BASE.armor.slots.indexOf(slot) >= 0) {
+        item.base = makeArmorBase(ilvl, rar, { roll: fixedRoll, rng: R });
+      }
+      item.sockets = socketsFor(slot, ilvl, rar, { rng: R });
+      if (pool && pool.length && mainCount) {
+        const available = pool.filter(st => !(cbit && CLASS_EXCLUDE[st] && (CLASS_EXCLUDE[st] & cbit)));
+        const picked = [];
+        prefer.concat(available).forEach(st => { if (picked.length < mainCount && available.indexOf(st) >= 0 && picked.indexOf(st) < 0) picked.push(st); });
+        available.forEach(st => { if (picked.length < mainCount && picked.indexOf(st) < 0) picked.push(st); });
+        item.main = picked;
+        item.mainRolls = picked.map(() => rollFor(rar, R));
+        if (fixedRoll != null && !maxed) item.mainRolls = picked.map(() => fixedRoll);
+        item.secondary = (pool.secondary || []).slice(0, subCount);
+        item.secondaryRolls = item.secondary.map(() => rollFor(rar, R));
+        if (fixedRoll != null && !maxed) item.secondaryRolls = item.secondary.map(() => fixedRoll);
+      } else {
+        item.sockets = slot === 11 ? 0 : item.sockets;
+      }
     }
     slots.push(item);
     const values = {};
-    item.main.concat(item.secondary).forEach(st => {
-      values[STAT_NAMES[st] || ('stat' + st)] = affixValue(ilvl, model.fixed ? 'legendary' : rar, st, item.roll);
-    });
-    parts.push({ key, slot, name, rarity: rar, main: item.main, secondary: item.secondary, values });
+    if (model.fixed) {
+      const fid = resolveDivineId(item.divineId);
+      if (fid) {
+        const st = DIVINE_FIXED[fid].stats;
+        Object.keys(st).forEach(k => { values[STAT_NAMES[k] || ('stat' + k)] = st[k]; });
+      }
+    } else {
+      item.main.forEach((st, i) => { values[STAT_NAMES[st] || ('stat' + st)] = affixValue(ilvl, rar, st, item.mainRolls[i]); });
+      item.secondary.forEach((st, i) => { values[STAT_NAMES[st] || ('stat' + st)] = affixValue(ilvl, rar, st, item.secondaryRolls[i]); });
+      if (item.base) {
+        if (item.base.damage != null) values['武器伤害'] = item.base.damage;
+        if (item.base.speed != null) values['武器速度'] = item.base.speed;
+        if (item.base.armor != null) values['护甲'] = item.base.armor;
+      }
+    }
+    parts.push({ key, slot, name, rarity: rar, main: item.main, secondary: item.secondary,
+      mainRolls: item.mainRolls || [], secondaryRolls: item.secondaryRolls || [],
+      base: item.base || null, sockets: item.sockets != null ? item.sockets : 0,
+      divineId: item.divineId || null, values });
   });
-  // 武器 DPS/速度不写死：由角色页面板（cfg.gear）提供；只有 stat20 到手才覆盖
-  const gearBuild = { name: '默认 12 件 · ' + (model.name || rar), ilvl, rarity: rar, roll: model.roll === 'max' ? RARITY_SRC.maxRoll : (roll == null ? 1 : roll),
+  const gearBuild = { name: '默认 12 件 · ' + (model.name || rar), ilvl, rarity: rar, roll: maxed ? MAX_ROLL : (fixedRoll != null ? fixedRoll : 1),
     classKey: cls, element, slots };
   return { gearBuild, parts };
 }
 
-const API = { RARITY_BONUS, RARITY_MODEL, normalizeRarity, RARITY_SRC, SLOT_ORDER_FULL, PER_LEVEL, PERCENT_STATS, STAT_NAMES, affixValue, CLASS_EXCLUDE, SLOT_POOLS, SLOT_POOLS_DETAIL, DIVINE_FIXED, CLASS_BITS, BASE_SLOTS, BASE_LABEL, buildGear, buildFullGear,
-  MINION_GEAR, MINION_POOL, MINION_PRIMARY, MINION_SECONDARY };
+const API = { RARITY_BONUS, RARITY_MODEL, normalizeRarity, RARITY_SRC, ITEMIZATION_SRC,
+  SLOT_ORDER_FULL, PER_LEVEL, PERCENT_STATS, STAT_NAMES, affixValue, CLASS_EXCLUDE,
+  SLOT_POOLS, SLOT_POOLS_DETAIL, DIVINE_FIXED, DIVINE_ANCIENT_MAP, DIVINE_LEGACY_ALIASES, resolveDivineId,
+  CLASS_BITS, BASE_SLOTS, BASE_LABEL, buildGear, buildFullGear,
+  MINION_GEAR, MINION_POOL, MINION_PRIMARY, MINION_SECONDARY,
+  itemLevelForDrop, blackMistItemLevel, divineItemLevel, socketsFor, rollFor, rollRange, isMaxRollRarity,
+  makeWeaponBase, makeArmorBase, MAX_ROLL };
 if (typeof window !== "undefined") window.AffixMath = API;
 else globalThis.AffixMath = API;

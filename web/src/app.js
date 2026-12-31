@@ -1107,7 +1107,7 @@
   function onGemChange(el) {
     var row = el.closest('.gem-sock');
     if (!row) return;
-    var slot = row.getAttribute('data-gem-slot'), idx = Number(row.getAttribute('data-gem-idx'));
+    var slot = row.getAttribute('data-gem-key') || row.getAttribute('data-gem-slot'), idx = Number(row.getAttribute('data-gem-idx'));
     var famEl = row.querySelector('[data-gem-fam]'), lvEl = row.querySelector('[data-gem-lv]');
     var fam = famEl ? famEl.value : '';
     var lv = lvEl ? Number(lvEl.value) || 1 : 1;

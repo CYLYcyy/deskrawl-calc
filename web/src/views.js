@@ -235,7 +235,7 @@
     var leg = item.leg ? M.legendaryById(item.leg) : null;
     return '<button type="button" class="build-slot' + (active ? ' is-on' : '') + (item.none ? ' is-none' : '') + '" data-action="build-select" data-key="' + esc(item.key) + '" data-fk="build-slot-' + esc(item.key) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
       '<span class="build-slot-top"><strong>' + esc(def.name || item.key) + '</strong><span class="build-rar rar-' + esc(item.rarity) + '">' + esc(RARITY_VI[item.rarity] || M.rarityLabel(item.rarity) || item.rarity) + '</span></span>' +
-      '<span class="build-slot-mid">装等 ' + esc(item.ilvl != null ? item.ilvl : '—') + ' · 主 ' + ((item.main || []).length) + ' / 副 ' + ((item.secondary || []).length) + (item.none ? ' · 未穿戴' : '') + '</span>' +
+      '<span class="build-slot-mid">装等 ' + esc(item.ilvl != null ? item.ilvl : '—') + ' · 主 ' + ((item.main || []).length) + ' / 副 ' + ((item.secondary || []).length) + ' · 孔 ' + (M.itemSocketsFor ? M.itemSocketsFor(item) : '—') + (item.none ? ' · 未穿戴' : '') + '</span>' +
       (leg ? '<span class="build-slot-leg">' + icon('star') + ' ' + esc(leg.name) + '</span>' : '') +
       '</button>';
   }
@@ -253,7 +253,8 @@
   function affixRowHtml(state, item, kind, list, arr, i) {
     var st = arr[i], gb = state.gearBuild;
     var ilvl = item.ilvl != null ? item.ilvl : (gb && gb.ilvl) || 700;
-    var roll = item.roll != null ? item.roll : (gb && gb.roll) || 1;
+    var rolls = M.gearAffixRolls ? M.gearAffixRolls(item, kind, arr.length) : [];
+    var roll = rolls[i] != null ? rolls[i] : ((item.roll != null) ? item.roll : (gb && gb.roll) || 1);
     var opts = '<option value="">— 移除该词条 —</option>' + list.map(function (x) {
       if (x !== st && arr.indexOf(x) >= 0) return '';
       return '<option value="' + esc(x) + '"' + (x === st ? ' selected' : '') + '>' + esc(M.gearAffixName(x)) + '</option>';
@@ -330,36 +331,38 @@
   function gemsSection(state) {
     var G = (typeof D !== 'undefined' && D.GEMS) || {};
     var caps = G.SLOT_CAP || {}, types = G.SLOT_TYPE || {}, fams = G.FAMILIES || {}, grades = G.GRADES || [];
-    var eq = M.EQ_DEFS.filter(function (d) { return (caps[d.slot] || 0) > 0; });
     var gb = state.gearBuild;
+    var slots = (gb && Array.isArray(gb.slots) ? gb.slots : []).filter(function (it) { return it && (caps[it.slot] || 0) > 0; });
     function famOpts(sel) {
       return '<option value="">— 空孔 —</option>' + Object.keys(fams).map(function (k) { return '<option value="' + esc(k) + '"' + (k === sel ? ' selected' : '') + '>' + esc(fams[k].name || k) + '</option>'; }).join('');
     }
     function lvOpts(sel) {
       return grades.map(function (g, i) { var lv = g.lv || (i + 1); return '<option value="' + lv + '"' + (lv === sel ? ' selected' : '') + '>' + esc(M.gemGradeLabel(lv)) + ' · ' + esc(g.prefix || '') + '</option>'; }).join('');
     }
-    var rows = eq.map(function (d) {
-      var it = M.gearItem(state, d.key);
-      var cap = caps[d.slot] || 0, type = types[d.slot] || '';
-      var gems = (state.gems && state.gems[String(d.slot)]) || [];
+    var rows = slots.map(function (it) {
+      var d = M.gearDef(it.key) || {};
+      var maxCap = caps[it.slot] || 0, type = types[it.slot] || '';
+      var cap = M.itemSocketsFor ? M.itemSocketsFor(it) : maxCap;
+      var gems = (state.gems && state.gems[it.key]) || [];
       var socks = '';
       for (var i = 0; i < cap; i++) {
         var gm = gems[i] || null;
         var fam = gm ? gm.fam : '', lv = gm ? gm.lv : 1;
-        var eff = gm ? M.gemEffectText(d.slot, gm.fam, gm.lv) : '';
-        socks += '<div class="gem-sock" data-gem-slot="' + esc(d.slot) + '" data-gem-idx="' + i + '">' +
+        var eff = gm ? M.gemEffectText(it.slot, gm.fam, gm.lv) : '';
+        socks += '<div class="gem-sock" data-gem-key="' + esc(it.key) + '" data-gem-idx="' + i + '">' +
           '<span class="gem-dot" style="background:' + esc((fams[fam] && fams[fam].color) || 'transparent') + '"></span>' +
-          '<select data-gem-fam="1" data-fk="gem-fam-' + esc(d.slot) + '-' + i + '" aria-label="' + esc(d.name + ' 第 ' + (i + 1) + ' 孔宝石') + '">' + famOpts(fam) + '</select>' +
-          '<select class="gem-lv" data-gem-lv="1" data-fk="gem-lv-' + esc(d.slot) + '-' + i + '" aria-label="宝石等级"' + (gm ? '' : ' disabled') + '>' + lvOpts(lv) + '</select>' +
+          '<select data-gem-fam="1" data-fk="gem-fam-' + esc(it.key) + '-' + i + '" aria-label="' + esc((d.name || it.key) + ' 第 ' + (i + 1) + ' 孔宝石') + '">' + famOpts(fam) + '</select>' +
+          '<select class="gem-lv" data-gem-lv="1" data-fk="gem-lv-' + esc(it.key) + '-' + i + '" aria-label="宝石等级"' + (gm ? '' : ' disabled') + '>' + lvOpts(lv) + '</select>' +
           '<span class="gem-eff">' + esc(eff || (i === 0 ? '空孔' : '')) + '</span>' +
           '</div>';
       }
-      return '<div class="gem-item' + (it && it.none ? ' is-none' : '') + '">' +
-        '<div class="gem-item-name"><strong>' + esc(d.name) + '</strong><span>' + esc(type === 'weapon' ? '武器孔' : type === 'armor' ? '护甲孔' : '饰品孔') + ' · ' + cap + ' 孔' + (it && it.none ? ' · 未穿戴（宝石不计）' : '') + '</span></div>' +
+      if (!cap) socks = '<div class="build-note">此件当前 0 孔（装等 ≥300 才可能出现孔位；远古传奇 / 黑雾取部位上限 ' + maxCap + ' 孔）。</div>';
+      return '<div class="gem-item' + (it.none ? ' is-none' : '') + '">' +
+        '<div class="gem-item-name"><strong>' + esc(d.name || it.key) + '</strong><span>' + esc(type === 'weapon' ? '武器孔' : type === 'armor' ? '护甲孔' : '饰品孔') + ' · ' + cap + ' 孔' + (it.none ? ' · 未穿戴（宝石不计）' : '') + '</span></div>' +
         '<div class="gem-socks">' + socks + '</div></div>';
     }).join('');
     return '<section class="glass build-sub" id="sec-build-gems" aria-label="宝石镶嵌">' +
-      '<div class="build-sub-head"><div><h3>' + icon('droplet') + ' 宝石镶嵌</h3><p>孔数与每孔上限来自宝石数据：武器 3 孔（元素伤害）、头盔 / 胸甲 / 护腿 2 孔、肩甲 / 手套 1 孔、项链 / 戒指 1 孔（饰品为对应元素减伤）。空孔不生效；宝石等级 1–' + grades.length + ' 决定数值。</p></div></div>' +
+      '<div class="build-sub-head"><div><h3>' + icon('droplet') + ' 宝石镶嵌</h3><p>孔位逐件独立（两枚戒指各算各的）：上限为武器 3 / 胸甲·护腿 2 / 头盔·戒指·项链 1（30 级解锁）；装等 ≥300 才有孔，远古传奇 / 黑雾取上限，其余在 0..上限内随机。空孔不生效；宝石等级 1–' + grades.length + ' 决定数值。</p></div></div>' +
       '<div class="gem-grid">' + rows + '</div></section>';
   }
   function runeSlotDesc(r, lv) {
@@ -450,10 +453,12 @@
     var mgMaxRoll = info.roll === 'max';
     var mgRoll = mgMaxRoll ? (M.RARITY_MAX_ROLL || 1.15) : (mg.roll != null ? mg.roll : 1);
     var arr = mg.affixes || [];
+    var mgRolls = Array.isArray(mg.affixRolls) ? mg.affixRolls : [];
     var rows = arr.map(function (st, i) {
       var used = arr;
       var opts = '<option value="">— 移除该词条 —</option>' + pool.map(function (x) { if (x !== st && used.indexOf(x) >= 0) return ''; return '<option value="' + esc(x) + '"' + (x === st ? ' selected' : '') + '>' + esc(M.gearAffixName(x)) + '</option>'; }).join('');
-      var val = M.gearValue(st, mg.rarity, mg.ilvl, mg.roll);
+      var rowRoll = mgRolls[i] != null ? mgRolls[i] : mg.roll;
+      var val = M.gearValue(st, mg.rarity, mg.ilvl, rowRoll);
       return '<div class="affix-row"><span class="affix-slot">词条 ' + (i + 1) + '</span>' +
         '<select class="affix-sel" data-minion-affix="' + i + '" data-fk="minion-affix-' + i + '" aria-label="仆从装备词条 ' + (i + 1) + '">' + opts + '</select>' +
         '<span class="affix-value">' + esc(M.formatAffixValue(st, val)) + '</span>' +
@@ -2634,7 +2639,7 @@
         '<p>完整更新日志见下方「数据更新日志」。</p>';
       src = '<code>D.VERSION</code> / <code>D.PATCHES[0]</code>；<code>engine/data.js</code>；对应 01 机制全解与 <code>truth/mechanics.json</code>';
     } else {
-      return '<div class="ver-ask-card ask-miss" data-ask-hit="none"><h4>' + icon('search') + ' 没有匹配到内置口径：' + esc(q) + '</h4><p>本模块只回答可由页面数据与当前引擎结果核实的问题，不猜测。可点上方预设，或用这些关键词提问：<b>DPS / 周期</b>、<b>距离 / 命中 / 门控</b>、<b>单发 / 周期</b>、<b>buffUptime / 覆盖 / 叠加</b>、<b>自动循环 buff / 手动假设</b>、<b>蓝够不够 / 法力 / 回蓝</b>、<b>击杀回蓝</b>、<b>GCD / 施法锁 / 槽序</b>、<b>上限 / 暴击 / 减伤</b>、<b>版本 / 改动</b>。</p><p class="ask-src"><b>真源入口：</b><code>项目手册/02-两个前端需求/02-两个前端需求-AI执行版.md</code> · <code>项目手册/01-游戏机制/</code> · <code>truth/mechanics.json</code> · <code>engine/engine.js</code></p></div>';
+      return '<div class="ver-ask-card ask-miss" data-ask-hit="none"><h4>' + icon('search') + ' 没有匹配到内置口径：' + esc(q) + '</h4><p>本模块只回答可由页面数据与当前引擎结果核实的问题，不猜测。可点上方预设，或用这些关键词提问：<b>DPS / 周期</b>、<b>距离 / 命中 / 门控</b>、<b>单发 / 周期</b>、<b>buffUptime / 覆盖 / 叠加</b>、<b>自动循环 buff / 手动假设</b>、<b>蓝够不够 / 法力 / 回蓝</b>、<b>击杀回蓝</b>、<b>GCD / 施法锁 / 槽序</b>、<b>上限 / 暴击 / 减伤</b>、<b>版本 / 改动</b>。</p><p class="ask-src"><b>真源入口：</b><code>项目手册/02-产品需求/04-数据与字段契约.md</code> · <code>项目手册/01-游戏机制/</code> · <code>truth/mechanics.json</code> · <code>engine/engine.js</code></p></div>';
     }
     var meta = VER_META[kind] || { lv: '—', trace: null, steps: [] };
     var traceLines = [];

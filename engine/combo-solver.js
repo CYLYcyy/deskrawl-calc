@@ -99,6 +99,22 @@
           改的只是「一件传奇却没有任何属性」这个假身份。 */
   const hasAffix = sl => !!((sl && Array.isArray(sl.main) && sl.main.length) ||
                             (sl && Array.isArray(sl.secondary) && sl.secondary.length));
+  /* 逐词条掷骰：改词条列表时保留同 stat 旧掷骰，新词条用整件 roll 兜底（不改变用户已有数值）。 */
+  const defaultRollOf = it => {
+    const r = it && it.roll != null ? Number(it.roll) : 1;
+    return isFinite(r) ? r : 1;
+  };
+  const syncAffixList = (it, field, list) => {
+    const rollsField = field === 'main' ? 'mainRolls' : 'secondaryRolls';
+    const old = Array.isArray(it[field]) ? it[field] : [];
+    const oldR = Array.isArray(it[rollsField]) ? it[rollsField] : [];
+    const def = defaultRollOf(it);
+    it[field] = list.slice();
+    it[rollsField] = list.map(st => {
+      const i = old.indexOf(st);
+      return i >= 0 && oldR[i] != null ? Number(oldR[i]) : def;
+    });
+  };
   const normRarity = r => (AF && typeof AF.normalizeRarity === 'function' ? AF.normalizeRarity(r) : (r === 'ancient' ? 'ancientLegendary' : r));
   const rarityModelOf = (gb, sl) => ((AF && AF.RARITY_MODEL) || {})[normRarity((sl && sl.rarity) || (gb && gb.rarity))] || {};
   /* 与引擎同口径：固定词条表稀有度不算「缺词条」 */
@@ -229,14 +245,14 @@
           if (picked.indexOf(st) >= 0) continue;
           const trial = clone(gb);
           const it = trial.slots.find(s => s && s.key === d.key);
-          it.main = picked.concat(st);
+          syncAffixList(it, 'main', picked.concat(st));
           const dd = score(withBuild(cfg, trial), dur);
           if (dd > bestD + 1e-6) { bestD = dd; bestSt = st; }
         }
         if (bestSt == null) break;
         picked.push(bestSt);
         const it = gb.slots.find(s => s && s.key === d.key);
-        it.main = picked.slice();
+        syncAffixList(it, 'main', picked.slice());
         curDps = bestD;
       }
     }
@@ -260,15 +276,15 @@
     const t0 = TRIALS;
     const worn = [];
     slotsOf(cfg.gearBuild).forEach(s => {
-      if (!s || s.none) return;
-      if (worn.indexOf(s.slot) < 0) worn.push(s.slot);
+      if (!s || s.none || s.unequipped) return;
+      if (worn.indexOf(s.key || s.slot) < 0) worn.push(s.key || s.slot);
     });
     yield { frac: 0.05, note: '宝石逐孔试算' };
     try {
+      // 每件装备各自持有自己的孔位（两枚戒指互不共享），所以按件 key 求解、不按数字槽位。
       const r = E.solveGems(cfg, {
         duration: dur,
-        maxGrade: (D.GEMS && D.GEMS.GRADES ? D.GEMS.GRADES.length : 7),
-        slots: worn.length ? worn : undefined
+        maxGrade: (D.GEMS && D.GEMS.GRADES ? D.GEMS.GRADES.length : 7)
       });
       return { dps: r.bestDps, patch: { gems: r.gems }, info: { trials: TRIALS - t0, slots: worn.length } };
     } catch (e) { return null; }
@@ -310,11 +326,20 @@
     const mgIlvl = (mgCur && mgCur.ilvl) || 700;
     const mgMaxRoll = (AF.RARITY_SRC && AF.RARITY_SRC.maxRoll) || 1;
     const mgRoll = (mgCur && mgCur.roll) || (mgTier.roll === 'max' ? mgMaxRoll : 1);
-    const mkGear = picked => ({
-      name: '仆从装备', minion: true, ilvl: mgIlvl, rarity: mgRar, roll: mgRoll,
-      classKey: cfg.classKey, element: cfg.element,
-      slots: [{ minion: true, rarity: mgRar, ilvl: mgIlvl, roll: mgRoll, affixes: picked.slice() }]
-    });
+    const mgOldItem = mgCur && Array.isArray(mgCur.slots) ? mgCur.slots[0] : null;
+    const mkGear = picked => {
+      const oldA = (mgOldItem && Array.isArray(mgOldItem.affixes)) ? mgOldItem.affixes : [];
+      const oldR = (mgOldItem && Array.isArray(mgOldItem.affixRolls)) ? mgOldItem.affixRolls : [];
+      const rolls = picked.map(st => {
+        const i = oldA.indexOf(st);
+        return i >= 0 && oldR[i] != null ? Number(oldR[i]) : mgRoll;
+      });
+      return {
+        name: '仆从装备', minion: true, ilvl: mgIlvl, rarity: mgRar, roll: mgRoll,
+        classKey: cfg.classKey, element: cfg.element,
+        slots: [{ minion: true, rarity: mgRar, ilvl: mgIlvl, roll: mgRoll, affixes: picked.slice(), affixRolls: rolls }]
+      };
+    };
     const gearOf = (mid, syn, baseDps) => {
       if (!gearOpen || !mgPool.length) return { dps: baseDps, gear: mgCur };
       let bestDps = baseDps, picked = [];
@@ -521,6 +546,7 @@
     return d ? String(d.name).replace(/\s*[①②]/g, '') : String(key || '');
   };
   const legName = id => (LEG_BY_ID[id] || {}).name || id;
+  const GEM_KEY_ZH = { weapon: '武器', helm: '头盔', shoulder: '肩甲', chest: '胸甲', gloves: '手套', belt: '腰带', pants: '护腿', boots: '靴子', neck: '项链', ring1: '戒指①', ring2: '戒指②', back: '披风' };
 
   /* 一件装备的词条按「显示单位」求和（与 affix.js affixValue 同式；神圣固定表不按公式，跳过） */
   function affixAgg(gb) {
@@ -536,8 +562,14 @@
       const effRarity = (black || ancient) ? 'legendary' : rarity;
       const ilvl = sl.ilvl != null ? Number(sl.ilvl) : (Number(gb && gb.ilvl) || 700);
       const maxRoll = (AF.RARITY_SRC && AF.RARITY_SRC.maxRoll) || 1;
-      const roll = sl.roll != null ? sl.roll : ((black || ancient) ? maxRoll : 1.0);
-      list.forEach(st => {
+      const defRoll = sl.roll != null ? sl.roll : ((black || ancient) ? maxRoll : 1.0);
+      const main = Array.isArray(sl.main) ? sl.main : [], sec = Array.isArray(sl.secondary) ? sl.secondary : [];
+      const mainR = Array.isArray(sl.mainRolls) ? sl.mainRolls : [];
+      const secR = Array.isArray(sl.secondaryRolls) ? sl.secondaryRolls : [];
+      const vals = [];
+      main.forEach((st, i) => vals.push([st, mainR[i] != null ? Number(mainR[i]) : defRoll]));
+      sec.forEach((st, i) => vals.push([st, secR[i] != null ? Number(secR[i]) : defRoll]));
+      vals.forEach(([st, roll]) => {
         if (st == null) return;
         const v = (AF && typeof AF.affixValue === 'function') ? AF.affixValue(ilvl, effRarity, st, roll) : 0;
         const k = String(st);
@@ -615,7 +647,7 @@
     Object.keys(Object.assign({}, a, b)).forEach(k => {
       const sa = gemText(a[k] || {}), sb = gemText(b[k] || {});
       if (sa === sb) return;
-      out.push('宝石 ' + (SLOT_ZH[k] || (k + ' 号位')) + '：' + sa + ' → ' + sb);
+      out.push('宝石 ' + (GEM_KEY_ZH[k] || SLOT_ZH[k] || (k + ' 号位')) + '：' + sa + ' → ' + sb);
     });
     return out;
   }

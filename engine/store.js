@@ -224,6 +224,11 @@
     if (Array.isArray(out.slots)) {
       out.slots = out.slots.slice(0, 12).map(s => {
         const item = s && typeof s === 'object' ? s : {};
+        const roll = num(item.roll, out.roll, 0.5, MAX_ROLL);
+        const main = arr(item.main).slice(0, 6).map(x => int(x, 0, 0, 70));
+        const secondary = arr(item.secondary).slice(0, 4).map(x => int(x, 0, 0, 70));
+        const rawMainRolls = arr(item.mainRolls), rawSecRolls = arr(item.secondaryRolls);
+        const capSock = (D.GEMS && D.GEMS.SLOT_CAP && D.GEMS.SLOT_CAP[item.slot]) || 0;
         return {
           key: typeof item.key === 'string' ? item.key : '',
           type: typeof item.type === 'string' ? item.type.slice(0, 16) : '',
@@ -232,15 +237,20 @@
           none: !!item.none,
           rarity: item.rarity ? pick(normRarity(item.rarity), EQ_RARITIES, out.rarity) : out.rarity,
           divineId: typeof item.divineId === 'string' ? item.divineId : '',
-          main: arr(item.main).slice(0, 6).map(x => int(x, 0, 0, 70)),
-          secondary: arr(item.secondary).slice(0, 4).map(x => int(x, 0, 0, 70)),
-          roll: num(item.roll, out.roll, 0.5, MAX_ROLL),
+          main,
+          secondary,
+          // 逐词条独立掷骰系数（与 main/secondary 位置一一对应；缺省回退到整件 roll）
+          mainRolls: main.map((_, i) => num(rawMainRolls[i], roll, 0.5, MAX_ROLL)),
+          secondaryRolls: secondary.map((_, i) => num(rawSecRolls[i], roll, 0.5, MAX_ROLL)),
+          roll,
           ilvl: item.ilvl != null ? int(item.ilvl, out.ilvl, 100, 1200) : undefined,
           blackMist: !!item.blackMist,
           ancient: !!item.ancient,
           leg: typeof item.leg === 'string' ? item.leg.slice(0, 40) : '',  // 传奇身份（合法性与部位校验在 normalize）
           // 部位自带主词条（武器 伤害/速度、防具 护甲）。没有这个键 = 未填，不参与计算。
-          base: sanitizeItemBase(item.base)
+          base: sanitizeItemBase(item.base),
+          // 该件自己的孔位数（0..部位上限）；缺省表示旧数据，由引擎回退到部位上限
+          sockets: item.sockets != null ? Math.max(0, Math.min(capSock, int(item.sockets, 0, 0, capSock))) : undefined
         };
       }).filter(s => s.slot >= 1);
     }
@@ -285,7 +295,10 @@
     });
     const ilvl = int(v.ilvl, 700, 100, 1000);
     const roll = num(v.roll, tier.roll === 'max' ? MAX_ROLL : 1, 0.5, MAX_ROLL);
-    const item = { minion: true, rarity, ilvl, roll, affixes: affixes.slice(0, cap) };
+    const finalAffixes = affixes.slice(0, cap);
+    const rawRolls = arr(v.affixRolls);
+    const affixRolls = finalAffixes.map((_, i) => num(rawRolls[i], roll, 0.5, MAX_ROLL));
+    const item = { minion: true, rarity, ilvl, roll, affixes: finalAffixes, affixRolls };
     return {
       name: '仆从装备',
       minion: true, ilvl, rarity, roll,
@@ -432,23 +445,46 @@
     return { slave, stat };
   }
 
-  /* 宝石镶嵌 { [数字槽位]: [{ fam, lv }, ...] }，照真源 GemData 校验
-     槽位 1-11、家族 6 类、品级 1-7、每槽孔数不超过 GEM_SLOT_CAP。 */
+  /* 宝石镶嵌 { [装备 key]: [{ fam, lv }, ...] }：每件装备只能镶自己的 sockets 个孔，
+     两枚戒指（ring1 / ring2）各存各的。旧存档的纯数字槽位 {7: [...]} 在这里迁到对应件
+     （优先该槽第一件有孔的穿着件），无穿着件则丢弃。家族 6 类、品级 1-7。 */
   const GEM_FAMS = ['diamond', 'ruby', 'sapphire', 'topaz', 'emerald', 'amethyst'];
   const GEM_CAP = (D.GEMS && D.GEMS.SLOT_CAP) ||
     { 1: 3, 2: 1, 3: 2, 4: 2, 5: 0, 6: 0, 7: 1, 8: 1, 9: 0, 10: 0, 11: 0 };
-  function sanitizeGems(v) {
+  function itemGemCap(it) {
+    if (!it) return 0;
+    const cap = GEM_CAP[it.slot] || 0;
+    if (it.sockets == null) return cap;
+    return Math.max(0, Math.min(cap, int(it.sockets, 0, 0, cap)));
+  }
+  function sanitizeGems(v, gearBuild) {
     const out = {};
     if (!v || typeof v !== 'object') return out;
-    Object.keys(v).forEach(sk => {
-      const slot = parseInt(sk, 10);
-      if (!(slot >= 1 && slot <= 11) || !Array.isArray(v[sk])) return;
-      const cap = GEM_CAP[slot] || 0;
-      const gems = v[sk].slice(0, cap).map(g => ({
+    const items = (gearBuild && Array.isArray(gearBuild.slots))
+      ? gearBuild.slots.filter(s => s && !s.none && !s.unequipped) : null;
+    const byKey = {}, bySlot = {};
+    (items || []).forEach(it => {
+      if (it.key) byKey[it.key] = it;
+      if (it.slot != null) (bySlot[it.slot] = bySlot[it.slot] || []).push(it);
+    });
+    const put = (outKey, raw, cap) => {
+      if (!(cap > 0) || !Array.isArray(raw)) return;
+      const gems = raw.slice(0, cap).map(g => ({
         fam: pick(g && g.fam, GEM_FAMS, GEM_FAMS[0]),
         lv: int(g && g.lv, 1, 1, 7)
       }));
-      if (gems.length) out[slot] = gems;
+      if (gems.length) out[outKey] = gems;
+    };
+    Object.keys(v).forEach(sk => {
+      if (!Array.isArray(v[sk])) return;
+      if (byKey[sk]) { put(sk, v[sk], itemGemCap(byKey[sk])); return; }
+      if (!/^\d+$/.test(sk)) return;
+      const slot = parseInt(sk, 10);
+      if (!(slot >= 1 && slot <= 11)) return;
+      if (!items) { put(String(slot), v[sk], GEM_CAP[slot] || 0); return; }
+      const list = bySlot[slot] || [];
+      const target = list.find(it => itemGemCap(it) > 0);
+      if (target) put(target.key || String(slot), v[sk], itemGemCap(target));
     });
     return out;
   }
@@ -635,7 +671,7 @@
         if (typeof b.util === 'string') out.util = b.util;
         return out;
       })(),
-      gems: sanitizeGems(s.gems || s.gm),
+      gems: sanitizeGems(s.gems || s.gm, gearBuild),
       enemy: sanitizeEnemy(s.enemy || s.en, s.diff != null ? s.diff : s.df, encDef ? encDef.name : null),
       encounter: encounter,
       diff: num(s.diff != null ? s.diff : s.df, 6, 1, 20),
@@ -781,11 +817,21 @@
      （用户被迫重跑 5~42 秒）。这里固定字段顺序与缺省值，只留影响 DPS 的内容。 */
   function stableGearBuild(gb) {
     if (!gb || typeof gb !== 'object') return null;
+    const nums = a => (Array.isArray(a) ? a.map(Number) : []);
+    const baseOf = b => {
+      if (!b || typeof b !== 'object') return null;
+      const o = {};
+      ['damage', 'speed', 'armor'].forEach(k => { if (b[k] != null && isFinite(Number(b[k]))) o[k] = Number(b[k]); });
+      return Object.keys(o).length ? o : null;
+    };
     const slot = s => ({
       key: String(s.key || ''), slot: Number(s.slot) || 0, rarity: String(s.rarity || ''),
       ilvl: Number(s.ilvl) || 0, roll: s.roll == null ? 1 : Number(s.roll) || 1,
       main: Array.isArray(s.main) ? s.main : [], secondary: Array.isArray(s.secondary) ? s.secondary : [],
-      base: s.base && typeof s.base === 'object' ? s.base : null,
+      mainRolls: nums(s.mainRolls), secondaryRolls: nums(s.secondaryRolls),
+      affixes: nums(s.affixes), affixRolls: nums(s.affixRolls),
+      sockets: s.sockets == null ? null : Number(s.sockets) || 0,
+      base: baseOf(s.base),
       divineId: String(s.divineId || ''), blackMist: !!s.blackMist, ancient: !!s.ancient,
       leg: String(s.leg || ''), none: !!s.none, type: String(s.type || '')
     });

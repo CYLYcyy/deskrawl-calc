@@ -212,7 +212,8 @@
       });
       Object.keys(gemCount).forEach(function (key) {
         var d = null; M.EQ_DEFS.forEach(function (x) { if (x.key === key) d = x; });
-        var cap = (d && D.GEMS && D.GEMS.SLOT_CAP && D.GEMS.SLOT_CAP[String(d.slot)]) || 0;
+        var worn = M.gearItem ? M.gearItem(state, key) : null;
+        var cap = (worn && worn.sockets != null) ? worn.sockets : ((d && D.GEMS && D.GEMS.SLOT_CAP && D.GEMS.SLOT_CAP[d.slot]) || 0);
         if (!cap) bad('装备槽「' + (SLOT_NAME[key] || key) + '」不能镶嵌宝石，已铆定 ' + gemCount[key] + ' 颗', 'gem-cap');
         else if (gemCount[key] > cap) bad('装备槽「' + (SLOT_NAME[key] || key) + '」宝石上限 ' + cap + ' 颗，已铆定 ' + gemCount[key] + ' 颗', 'gem-cap');
       });
@@ -271,7 +272,7 @@
       if (it.kind === 'gem') {
         var def = null; M.EQ_DEFS.forEach(function (x) { if (x.key === it.key) def = x; });
         if (!def) return false;
-        var gs = (state.gems || {})[String(def.slot)] || [];
+        var gs = (state.gems || {})[it.key] || (state.gems || {})[String(def.slot)] || [];
         return gs.some(function (g) { return g && g.fam === it.fam && num(g.lv, 0) >= num(it.lv, 0); });
       }
       if (it.kind === 'system') return true;
@@ -356,11 +357,14 @@
         } else if (p.kind === 'gem') {
           if (st.gearBuild) {
             var gd = null; M.EQ_DEFS.forEach(function (d) { if (d.key === p.key) gd = d; });
-            var sk = String(p.slot != null ? p.slot : (gd ? gd.slot : ''));
+            var sk = p.key || (gd ? gd.key : String(p.slot != null ? p.slot : ''));
+            if (!sk) return;
+            var wornIt = M.gearItem ? M.gearItem(st, sk) : null;
+            var skCap = (wornIt && wornIt.sockets != null) ? wornIt.sockets : ((gd && D.GEMS && D.GEMS.SLOT_CAP && D.GEMS.SLOT_CAP[gd.slot]) || 0);
             st.gems = clone(st.gems || {});
-            var gs = st.gems[sk] || [];
-            if (!gs.some(function (g) { return g && g.fam === p.fam && num(g.lv, 0) >= num(p.lv, 0); })) gs.push({ fam: p.fam, lv: Math.max(1, Math.round(num(p.lv, 1))) });
-            st.gems[sk] = gs;
+            var gs = (st.gems[sk] || []).slice(0, skCap);
+            if (skCap && gs.length < skCap && !gs.some(function (g) { return g && g.fam === p.fam && num(g.lv, 0) >= num(p.lv, 0); })) gs.push({ fam: p.fam, lv: Math.max(1, Math.round(num(p.lv, 1))) });
+            if (gs.length) st.gems[sk] = gs; else delete st.gems[sk];
           }
         }
       } catch (e) { /* 单条落地异常留给 unsatisfied 报告 */ }

@@ -28,7 +28,9 @@ for (const f of ['data.js', 'affix.js', 'runes.js', 'minion-data.js', 'engine.js
 const W = ctx.window, E = W.Engine, D = W.DESKRAWL_DATA, AF = W.AffixMath, S = W.Store;
 
 const CLS = 'warrior';
-const { gearBuild } = AF.buildFullGear(700, 'legendary', CLS, 'physical', 'strong', 1);
+const { gearBuild } = AF.buildFullGear(700, 'legendary', CLS, 'physical', 'strong', 1, () => 0.999); // 固定随机源：满孔、可复现
+// 夹具基准：武器速度固定 1.0（用例集合按此基线校准；物品等级/掷骰/孔位仍走真实生成）
+gearBuild.slots.find(s => s.key === 'weapon').base.speed = 1;
 const c0 = D.CLASSES[CLS];
 const base = () => ({
   classKey: CLS, element: 'physical', primaryType: 'strong',
@@ -124,6 +126,7 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
     const h = t.slots.find(s => s.key === 'helm');
     const before = h.main[i];
     h.main.splice(i, 1);
+    if (Array.isArray(h.mainRolls)) h.mainRolls.splice(i, 1);
     if (dps({ gearBuild: t }) > full + 1e-6) bad.push(`stat${before} 摘掉后反而涨了`);
   }
   ok('主词条摘掉不该让 DPS 上升', bad.length === 0, bad.join(' / ') || `${stats.length} 条都正常`);
@@ -163,7 +166,9 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
   // 装备词条上的荆棘 / 闪避要并进计算字段，而不是只躺在展示桶
   {
     const gb2 = JSON.parse(JSON.stringify(gearBuild));
-    gb2.slots.find(s => s.key === 'chest').main = [0, 4, 39];
+    const chest = gb2.slots.find(s => s.key === 'chest');
+    chest.main = [0, 4, 39];
+    chest.mainRolls = [];
     const a = E.aggregate(Object.assign(base(), { gearBuild: gb2 }));
     ok('装备荆棘词条计入 thorns', a.thorns > 500, `thorns=${a.thorns}`);
   }
@@ -960,7 +965,7 @@ for (const [key, from, to] of [['cc', 0, 40], ['cd', 150, 400], ['main', 0, 900]
 
 /* ---------- 23. DoT 叠层语义（D03）：毒叠层、毒有硬上限、流血池化、燃烧取最高 ----------
    真源：HunterPoison 66367 Stackable/MaxStacks=200（每跳 × 层数）、Bleeding 66326 Pooling、
-   Burn 66328 HighestDamageOverwrite（见 engine/data.js MECHANICS.dotStack 与 01 §4）。 */
+   Burn 66328 HighestDamageOverwrite（见 engine/data.js MECHANICS.dotStack 与 01《伤害、承伤与状态》「DoT 口径」）。 */
 {
   const stackRun = (stKey, max) => {
     const saved = D.MECHANICS.dotStack[stKey].max;

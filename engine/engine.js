@@ -283,30 +283,51 @@ window.Engine = (function () {
   }
 
   /* 宝石镶嵌 -> mods。真源 GemData.json：每颗宝石按镶嵌部位类型给三套加成。
-     cfg.gems = { [slot]: [{ fam, lv }, ...] }，slot 遵循 affix.js SLOT_POOLS。
+      cfg.gems = { [装备 key]: [{ fam, lv }, ...] }，每件装备只能镶自己的孔位（slots[].sockets）；
+      旧存档的纯数字槽位键仍兼容（按该槽实际穿着件中最大孔数钳制）。
      武器槽：家族对应元素伤% (0.10~0.70 → 10~70 百分点)，进 s[element]，
              由 eleMultOf 按技能元素取 agg[ele]，与全伤同池；
      护甲槽：主属性(str/dex/int)、cdr、hpPct、thorns（固定值，真源不随等级）；
      饰品槽：对应元素减伤%，存 s.gemDR 仅供生存视图展示，不进 DPS。
-     每槽宝石数受 GEM_SLOT_CAP 约束，超出部分忽略（防御 UI 传入异常）。 */
+     每件宝石数受该件 sockets 约束，超出部分忽略（防御 UI 传入异常）。 */
   function gemsToMods(cfg, s) {
     const G = D.GEMS;
     if (!G || !cfg.gems) return;
-    // 未装备的部位不能白拿宝石：以装备台账里真正穿着的槽位为准
-    const worn = {};
+    // 未装备的部位不能白拿宝石：以装备台账里真正穿着的件为准。
+    // keyed 模式（新）：cfg.gems 的键是 gearBuild.slots[].key（两枚戒指各自独立）；
+    // 数字模式（旧）：键是槽位号，取该槽穿着件里最大的 sockets。
+    const wornByKey = {};
+    const wornBySlot = {};
     let hasSlots = false;
     if (cfg.gearBuild && Array.isArray(cfg.gearBuild.slots) && cfg.gearBuild.slots.length) {
       hasSlots = true;
       cfg.gearBuild.slots.forEach(it => {
-        if (it && !it.none && !it.unequipped && it.slot != null) worn[it.slot] = true;
+        if (!it || it.none || it.unequipped || it.slot == null) return;
+        const socks = itemSockets(it, G);
+        if (it.key) wornByKey[it.key] = { slot: +it.slot, sockets: socks };
+        const cur = wornBySlot[it.slot];
+        wornBySlot[it.slot] = cur == null ? socks : Math.max(cur, socks);
       });
     }
     const gemDR = {};
-    for (const slot in cfg.gems) {
-      if (hasSlots && !worn[+slot]) continue;
-      const list = cfg.gems[slot];
+    for (const key in cfg.gems) {
+      const list = cfg.gems[key];
       if (!Array.isArray(list)) continue;
-      const cap = G.SLOT_CAP[slot] || 0;
+      let slot, cap;
+      if (wornByKey[key]) {
+        slot = wornByKey[key].slot;
+        cap = wornByKey[key].sockets;
+      } else {
+        slot = +key;
+        if (!(slot >= 1 && slot <= 11)) continue;
+        if (hasSlots) {
+          if (wornBySlot[slot] == null) continue;
+          cap = wornBySlot[slot];
+        } else {
+          cap = G.SLOT_CAP[slot] || 0;
+        }
+      }
+      if (!(cap > 0)) continue;
       const type = G.SLOT_TYPE[slot];
       const used = list.slice(0, cap);
       for (const gem of used) {
@@ -331,6 +352,15 @@ window.Engine = (function () {
       }
     }
     s.gemDR = gemDR;
+  }
+
+  /* 单件装备的孔数：新数据读 slots[].sockets；旧数据缺省回退到部位上限 G.SLOT_CAP。 */
+  function itemSockets(it, G) {
+    const g = G || D.GEMS || {};
+    const maxCap = (g.SLOT_CAP && g.SLOT_CAP[it && it.slot]) || 0;
+    const n = Number(it && it.sockets);
+    if (it && it.sockets != null && isFinite(n)) return Math.max(0, Math.min(maxCap, Math.floor(n)));
+    return maxCap;
   }
 
   /* 把一套 mods 的数值标量累加进另一套（目前只用于"仆从装备并入玩家属性池"）。
@@ -2702,7 +2732,24 @@ window.Engine = (function () {
     const o = opts || {};
     if (!G) return { gems: {}, baseDps: 0, bestDps: 0, delta: 0, pct: 0, detail: [] };
     const maxGrade = Math.max(1, Math.min(G.GRADES.length, o.maxGrade || G.GRADES.length));
-    const slots = (o.slots || [1, 3, 4, 7, 8]).filter(s => (G.SLOT_CAP[s] || 0) > 0);
+    // 目标件：新模型按 gearBuild 里实际穿着、且有孔的件逐件求解（键 = 件 key，两枚戒指互不共享）；
+    // 旧调用（无 gearBuild）仍按数字槽位。
+    const targets = [];
+    if (cfg.gearBuild && Array.isArray(cfg.gearBuild.slots) && cfg.gearBuild.slots.length) {
+      cfg.gearBuild.slots.forEach(it => {
+        if (!it || it.none || it.unequipped || it.slot == null) return;
+        const cap = itemSockets(it, G);
+        if (!(cap > 0)) return;
+        const key = it.key || String(it.slot);
+        if (Array.isArray(o.slots) && o.slots.indexOf(key) < 0 && o.slots.indexOf(+it.slot) < 0) return;
+        targets.push({ key, slot: +it.slot, cap });
+      });
+    } else {
+      (o.slots || [1, 3, 4, 7, 8]).forEach(s => {
+        const cap = G.SLOT_CAP[s] || 0;
+        if (cap > 0) targets.push({ key: String(s), slot: +s, cap });
+      });
+    }
     const dur = o.duration || 20;
     const gems = {};
     const score = () => { try { return simulate(Object.assign({}, cfg, { gems }), { duration: dur, lite: true }).dps; } catch (e) { return 0; } };
@@ -2710,11 +2757,11 @@ window.Engine = (function () {
     const baseDps = prev;
     const detail = [];
     const famKeys = Object.keys(G.FAMILIES);
-    for (const slot of slots) {
-      const cap = G.SLOT_CAP[slot];
-      const type = G.SLOT_TYPE[slot];
+    for (const t of targets) {
+      const cap = t.cap;
+      const type = G.SLOT_TYPE[t.slot];
       const arr = [];
-      gems[slot] = arr;
+      gems[t.key] = arr;
       for (let idx = 0; idx < cap; idx++) {
         let best = null, bestDps = prev, bestLabel = '空';
         // 候选：先空，再全家族×品级；饰品槽不进 DPS，直接跳过（保持空）
@@ -2725,10 +2772,10 @@ window.Engine = (function () {
         for (const c of cand) {
           const trial = arr.slice();
           trial[idx] = c.fam ? { fam: c.fam, lv: c.lv } : null;
-          const saved = gems[slot];
-          gems[slot] = trial;
+          const saved = gems[t.key];
+          gems[t.key] = trial;
           const d = score();
-          gems[slot] = saved;
+          gems[t.key] = saved;
           if (d > bestDps * 1.0002) {
             bestDps = d; best = c.fam ? { fam: c.fam, lv: c.lv } : null;
             bestLabel = c.fam ? (G.name(c.fam, c.lv)) : '空';
@@ -2736,7 +2783,7 @@ window.Engine = (function () {
         }
         arr[idx] = best;
         const gain = bestDps - prev;
-        if (gain > 0) detail.push({ slot, idx, fam: best.fam, lv: best.lv, label: bestLabel, gain, gainPct: gain / prev * 100 });
+        if (gain > 0) detail.push({ key: t.key, slot: t.slot, idx, fam: best.fam, lv: best.lv, label: bestLabel, gain, gainPct: gain / prev * 100 });
         prev = bestDps;
       }
     }

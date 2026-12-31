@@ -582,6 +582,826 @@ window.DESKRAWL_DATA = (function () {
     ]
   };
   /* === GENERATED:rarity-end === */
+  /* === GENERATED:itemization-start — 由 tools/build-itemization.mjs 从 truth/itemization.json 生成，勿手改 === */
+  const ITEMIZATION = {
+    "itemLevel": {
+      "field": "ItemLevel",
+      "displayName": "物品等级",
+      "playerAlias": "装分",
+      "normalDrop": {
+        "step": 10,
+        "mapMin": 1,
+        "lowOffset": -1,
+        "highOffset": 9,
+        "formula": "Random.RangeInt(10*max(1,mapLevel-1), 10*mapLevel+9)",
+        "note": "地图等级为入参；普通掉落不另加难度每级加成（dye 的 j<0 分支）。"
+      },
+      "blackMist": {
+        "perPlayerLevel": 10,
+        "playerLevelOffset": 15,
+        "formula": "10*(playerLevel+15)",
+        "playerLevelFrom": "truth/mechanics.json MV.playerLevel"
+      },
+      "divine": 990,
+      "cubeAncient": 845,
+      "tierPerMapLevel": {
+        "normal": 0,
+        "nightmare": 1,
+        "inferno": 2,
+        "note": "fk.dlo 的难度每级加成只在 includeMythicBonus 分支生效；普通掉落 dye(-1,false) 不叠加。"
+      }
+    },
+    "roll": {
+      "min": 0.85,
+      "max": 1.15,
+      "maxFrom": "truth/rarity.json equipment.maxRoll",
+      "note": "普通/稀有/传奇与普通仆从装备每条基础数值、每一条词条各自独立 Random.Range(0.85,1.15)；远古传奇/黑雾固定取 1.15。"
+    },
+    "base": {
+      "weapon": {
+        "slots": [
+          1
+        ],
+        "stats": {
+          "speed": 21,
+          "damage": 20
+        },
+        "speedMin": 0.8,
+        "speedMax": 1.15,
+        "speedDecimals": 2,
+        "damagePerLevel": 0.2,
+        "damageFlat": 5,
+        "minDamage": 1,
+        "formula": "speed = round(Random.Range(0.8,1.15)*100)/100; damage = max(1, round((1+bonus)*(ilvl*0.2+5)*roll/speed))"
+      },
+      "armor": {
+        "slots": [
+          2,
+          3,
+          4,
+          5,
+          9,
+          10
+        ],
+        "stat": 8,
+        "perLevel": 0.5,
+        "min": 1,
+        "formula": "armor = max(1, round((1+bonus)*(ilvl*0.5)*roll))"
+      },
+      "noBaseSlots": [
+        6,
+        7,
+        8,
+        11,
+        12
+      ],
+      "note": "部位基础数值走与词条相同的稀有度系数 (1+bonus) 与掷骰；武器速度独立随机且不被满掷改变。"
+    },
+    "affix": {
+      "formula": "(1+rarityBonus) * (ilvl*PerLevel[stat] + (stat==20 ? 5 : 0)) * roll; percent = round(v*1000)/1000 (min 0.001, display ×100); flat = max(1, round(v))",
+      "perLevel": {
+        "0": 0.05,
+        "1": 0.05,
+        "2": 0.05,
+        "3": 0.03,
+        "4": 0.00008,
+        "5": 0.0006,
+        "6": 0.00015,
+        "7": 0.45,
+        "8": 0.5,
+        "9": 0.5,
+        "11": 0.02,
+        "12": 0.06,
+        "13": 0.0001,
+        "14": 0.05,
+        "15": 0.0002,
+        "16": 0.0002,
+        "17": 0.0002,
+        "20": 0.2,
+        "22": 0.00005,
+        "23": 0.0008,
+        "24": 0.0008,
+        "25": 0.0008,
+        "26": 0.0008,
+        "27": 0.0008,
+        "28": 0.0008,
+        "29": 0.001,
+        "30": 0.001,
+        "31": 0.001,
+        "32": 0.001,
+        "33": 0.0007,
+        "34": 0.0007,
+        "35": 0.01,
+        "36": 0.02,
+        "37": 0.0001,
+        "39": 0.1,
+        "40": 0.001,
+        "41": 0.0002,
+        "42": 0.0002,
+        "43": 0.001,
+        "44": 0.0002,
+        "45": 0.001,
+        "46": 0.001,
+        "49": 0.0001,
+        "51": 0.0001,
+        "52": 0.0001,
+        "53": 0.0001,
+        "54": 0.0001,
+        "55": 0.0001,
+        "57": 0.0001,
+        "58": 0.001,
+        "60": 0.0002,
+        "61": 0.0008,
+        "62": 0.001,
+        "63": 0.001,
+        "65": 0.0004
+      },
+      "percentStats": [
+        4,
+        5,
+        6,
+        13,
+        15,
+        16,
+        17,
+        19,
+        22,
+        23,
+        24,
+        25,
+        26,
+        27,
+        28,
+        29,
+        30,
+        31,
+        32,
+        33,
+        34,
+        37,
+        40,
+        41,
+        42,
+        43,
+        44,
+        45,
+        46,
+        48,
+        49,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+        57,
+        58,
+        59,
+        60,
+        61,
+        62,
+        63,
+        64,
+        65
+      ],
+      "special": {
+        "38": 1
+      },
+      "flatMin": 1,
+      "percentMin": 0.001,
+      "percentScale": 1000,
+      "percentDisplayUnit": 100,
+      "classExclude": {
+        "0": 14,
+        "1": 3,
+        "2": 13,
+        "23": 2,
+        "24": 12,
+        "25": 13,
+        "26": 5,
+        "27": 11,
+        "28": 11,
+        "45": 14,
+        "46": 11,
+        "58": 9,
+        "62": 8,
+        "63": 13
+      },
+      "classBits": {
+        "barbarian": 1,
+        "mage": 2,
+        "hunter": 4,
+        "monk": 8,
+        "all": 15
+      },
+      "note": "PotionCharges(38) 固定 1.0；词条 20 的 +5 在稀有度乘区之内。职业过滤只作用于主池，副池不过滤。防具护甲槽会把 8 从主池移除（护甲已作基础数值）。"
+    },
+    "pools": {
+      "slots": {
+        "1": {
+          "primary": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            6,
+            33,
+            34,
+            61,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            43,
+            32,
+            45,
+            58,
+            46,
+            62,
+            63,
+            40
+          ],
+          "secondary": [
+            11,
+            12,
+            35
+          ]
+        },
+        "2": {
+          "primary": [
+            0,
+            1,
+            2,
+            7,
+            14,
+            13,
+            8,
+            9,
+            22,
+            44,
+            54,
+            55
+          ],
+          "secondary": [
+            36,
+            16,
+            15,
+            17,
+            41
+          ]
+        },
+        "3": {
+          "primary": [
+            0,
+            1,
+            2,
+            7,
+            8,
+            9,
+            22,
+            39,
+            44,
+            42,
+            61,
+            29,
+            30,
+            51,
+            53
+          ],
+          "secondary": [
+            36,
+            11,
+            15,
+            16,
+            41
+          ]
+        },
+        "4": {
+          "primary": [
+            0,
+            1,
+            2,
+            7,
+            8,
+            9,
+            22,
+            39,
+            44,
+            42,
+            49,
+            51
+          ],
+          "secondary": [
+            36,
+            11,
+            15,
+            16,
+            41
+          ]
+        },
+        "5": {
+          "primary": [
+            0,
+            1,
+            2,
+            7,
+            8,
+            9,
+            22,
+            37,
+            53,
+            52,
+            60
+          ],
+          "secondary": [
+            17,
+            57,
+            11,
+            16,
+            15
+          ]
+        },
+        "6": {
+          "primary": [
+            0,
+            1,
+            2,
+            7,
+            22,
+            9,
+            37,
+            38,
+            13,
+            6,
+            39
+          ],
+          "secondary": [
+            17,
+            36,
+            35,
+            41
+          ]
+        },
+        "7": {
+          "primary": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            14,
+            9,
+            40,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            65
+          ],
+          "secondary": [
+            11,
+            12,
+            41,
+            16,
+            15
+          ]
+        },
+        "8": {
+          "primary": [
+            0,
+            1,
+            2,
+            4,
+            5,
+            6,
+            13,
+            9,
+            33,
+            34,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            40,
+            44,
+            65,
+            46
+          ],
+          "secondary": [
+            57,
+            11,
+            16,
+            41
+          ]
+        },
+        "9": {
+          "primary": [
+            0,
+            1,
+            2,
+            13,
+            37,
+            14,
+            4,
+            3,
+            5,
+            6,
+            60,
+            9
+          ],
+          "secondary": [
+            15,
+            16,
+            17,
+            35,
+            41
+          ]
+        },
+        "10": {
+          "primary": [
+            0,
+            1,
+            2,
+            7,
+            8,
+            9,
+            22,
+            13,
+            49,
+            52,
+            60,
+            39
+          ],
+          "secondary": [
+            36,
+            57
+          ]
+        },
+        "11": {
+          "primary": [],
+          "secondary": []
+        },
+        "12": {
+          "primary": [
+            0,
+            1,
+            2,
+            3,
+            5,
+            6,
+            33,
+            34,
+            61,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            43,
+            32,
+            45,
+            58,
+            46,
+            62,
+            63,
+            40,
+            7,
+            14,
+            13,
+            8,
+            9,
+            22,
+            44,
+            54,
+            55,
+            39,
+            42,
+            51,
+            53,
+            49,
+            37,
+            52,
+            60,
+            38,
+            4,
+            65
+          ],
+          "secondary": [
+            11,
+            12,
+            35,
+            36,
+            16,
+            15,
+            17,
+            41,
+            57
+          ]
+        }
+      },
+      "minionSlot": 12,
+      "note": "来自 ItemizationConfig.SlotPools，slot 1–11 为玩家装备、12 为仆从装备（主副合并为一组）。"
+    },
+    "sockets": {
+      "minLevelForSockets": 30,
+      "levelDivisor": 10,
+      "minSocketLevel": 1,
+      "bySlot": {
+        "1": 3,
+        "2": 1,
+        "3": 2,
+        "4": 2,
+        "5": 0,
+        "6": 0,
+        "7": 1,
+        "8": 1,
+        "9": 0,
+        "10": 0,
+        "11": 0,
+        "12": 0
+      },
+      "fullRollTakesMax": true,
+      "randomIncludesMax": true,
+      "note": "ilvl>=300 时：远古传奇/黑雾直接取上限；其余 Random.RangeInt(0, maxSockets+1)（含上限）。ilvl<300 为 0 孔。"
+    },
+    "divine": {
+      "fixed": [
+        {
+          "id": "DivineBow1",
+          "name": "紫霄之弓",
+          "slot": 1,
+          "slotName": "武器",
+          "pathId": 5507,
+          "stats": {
+            "5": 100,
+            "6": 25,
+            "11": 34,
+            "15": 35,
+            "20": 345,
+            "21": 1.100000023841858,
+            "32": 170,
+            "58": 170
+          }
+        },
+        {
+          "id": "DivineBow2",
+          "name": "祖母的弓",
+          "slot": 1,
+          "slotName": "武器",
+          "pathId": 5508,
+          "stats": {
+            "3": 50,
+            "7": 850,
+            "11": 34,
+            "20": 430,
+            "21": 0.800000011920929,
+            "29": 170,
+            "34": 120,
+            "35": 17
+          }
+        },
+        {
+          "id": "DivineMace1",
+          "name": "祖母之锤",
+          "slot": 1,
+          "slotName": "武器",
+          "pathId": 5509,
+          "stats": {
+            "3": 50,
+            "7": 850,
+            "11": 34,
+            "20": 430,
+            "21": 0.800000011920929,
+            "29": 170,
+            "34": 120,
+            "35": 17
+          }
+        },
+        {
+          "id": "DivineMace2",
+          "name": "魔翼之锤",
+          "slot": 1,
+          "slotName": "武器",
+          "pathId": 5510,
+          "stats": {
+            "3": 50,
+            "7": 850,
+            "11": 34,
+            "20": 430,
+            "21": 0.800000011920929,
+            "32": 170,
+            "34": 120,
+            "35": 17
+          }
+        },
+        {
+          "id": "DivineSword1",
+          "name": "裂魂之刃",
+          "slot": 1,
+          "slotName": "武器",
+          "pathId": 5511,
+          "stats": {
+            "11": 34,
+            "12": 100,
+            "20": 360,
+            "21": 1.100000023841858,
+            "31": 170,
+            "33": 120,
+            "42": 35,
+            "64": 10
+          }
+        },
+        {
+          "id": "DivineHelm1",
+          "name": "荣耀角斗士头盔",
+          "slot": 2,
+          "slotName": "头盔",
+          "pathId": 5390,
+          "stats": {
+            "7": 850,
+            "8": 840,
+            "14": 80,
+            "16": 35,
+            "36": 35,
+            "37": 17,
+            "44": 35
+          }
+        },
+        {
+          "id": "DivineHelm2",
+          "name": "不朽者的面容",
+          "slot": 2,
+          "slotName": "头盔",
+          "pathId": 5391,
+          "stats": {
+            "7": 850,
+            "8": 840,
+            "13": 17,
+            "17": 35,
+            "42": 35,
+            "61": 135
+          }
+        },
+        {
+          "id": "DivineHelm3",
+          "name": "铁面暴君之盔",
+          "slot": 2,
+          "slotName": "头盔",
+          "pathId": 5392,
+          "stats": {
+            "7": 850,
+            "8": 840,
+            "13": 17,
+            "15": 35,
+            "57": 15,
+            "60": 35,
+            "65": 70
+          }
+        },
+        {
+          "id": "DivineHelm4",
+          "name": "亡圣法冠",
+          "slot": 2,
+          "slotName": "头盔",
+          "pathId": 67559,
+          "stats": {
+            "7": 850,
+            "8": 840,
+            "13": 17,
+            "15": 35,
+            "16": 35,
+            "42": 35,
+            "57": 15
+          }
+        },
+        {
+          "id": "DivineRing1",
+          "name": "古贤遗骨",
+          "slot": 7,
+          "slotName": "戒指",
+          "pathId": 5460,
+          "stats": {
+            "4": 13.5,
+            "5": 100,
+            "13": 17,
+            "15": 35,
+            "16": 35,
+            "37": 17
+          }
+        },
+        {
+          "id": "DivineRing2",
+          "name": "薛定谔之戒",
+          "slot": 7,
+          "slotName": "戒指",
+          "pathId": 5461,
+          "stats": {
+            "4": 13.5,
+            "5": 100,
+            "6": 25,
+            "9": 850,
+            "15": 35,
+            "16": 35
+          }
+        },
+        {
+          "id": "DivineRing3",
+          "name": "蓄势之戒",
+          "slot": 7,
+          "slotName": "戒指",
+          "pathId": 5462,
+          "stats": {
+            "4": 13.5,
+            "6": 25,
+            "9": 850,
+            "15": 35,
+            "16": 35,
+            "65": 50
+          }
+        },
+        {
+          "id": "DivineRing4",
+          "name": "典狱长之戒",
+          "slot": 7,
+          "slotName": "戒指",
+          "pathId": 67576,
+          "stats": {
+            "4": 13.5,
+            "7": 850,
+            "13": 17,
+            "15": 35,
+            "16": 35,
+            "65": 50
+          }
+        }
+      ],
+      "cosmeticBacks": [
+        {
+          "id": "DivineBack1",
+          "name": "圣光之翼",
+          "slot": 11
+        },
+        {
+          "id": "DivineBack2",
+          "name": "灰烬领主之翼",
+          "slot": 11
+        },
+        {
+          "id": "DivineBack4",
+          "name": "血沼之脊",
+          "slot": 11
+        }
+      ],
+      "ancientMap": {
+        "AncientDivineHelm1": "DivineHelm1",
+        "AncientDivineHelm2": "DivineHelm2",
+        "AncientDivineHelm3": "DivineHelm3",
+        "AncientDivineHelm4": "DivineHelm4",
+        "AncientDivineRing1": "DivineRing1",
+        "AncientDivineRing2": "DivineRing2",
+        "AncientDivineRing3": "DivineRing3",
+        "AncientDivineRing4": "DivineRing4",
+        "AncientDivineBow1": "DivineBow1",
+        "AncientDivineBow2": "DivineBow2",
+        "AncientDivineMace1": "DivineMace1",
+        "AncientDivineMace2": "DivineMace2",
+        "AncientDivineSword1": "DivineSword1"
+      },
+      "legacyAliases": {
+        "TheGrandmother": "DivineMace1",
+        "GrandmothersBow": "DivineBow2",
+        "VioletSkybow": "DivineBow1",
+        "Soulrender": "DivineSword1",
+        "GloriousGladiatorHelmet": "DivineHelm1",
+        "VisageOfTheUndying": "DivineHelm2",
+        "IronTyrantsHelm": "DivineHelm3",
+        "RemnantOfTheElderSage": "DivineRing1",
+        "SchrodingersRing": "DivineRing2",
+        "RingOfMomentum": "DivineRing3"
+      },
+      "note": "固定词条表；cosmeticBacks 为无词条纯外观披风，不参与随机掉落与固定词条；legacyAliases 为旧版前端 divineId 到 SO ItemData 名称的迁移映射。"
+    }
+  };
+  /* === GENERATED:itemization-end === */
   /* === GENERATED:talent-structure-start — 由 tools/build-talent-structure.mjs 从 truth/talent-structure.json + tools/talent-map.mjs 生成，勿手改 === */
   const TALENT_STRUCT = {
     double_tap: { so: 'HunterTalent18', name: '双重射击', kind: 'repeatCast', chance: 0.35, delay: 0.1 },
@@ -607,15 +1427,15 @@ window.DESKRAWL_DATA = (function () {
       // 目标"受到伤害增加"通道：默认相乘（易伤、静电各归独立乘区——用户 2026-11-21 木桩实测裁决，
       // 对应 truth/claims.json V03）；takenMode:'additive' 只作敏感性对照。
       taken: 'multiplicative',
-      source: 'truth/claims.json V03/E01（逆向 SO 1.0.5 + 实测裁决）；口径见 01 §4'
+      source: 'truth/claims.json V03/E01（逆向 SO 1.0.5 + 实测裁决）；口径见 01《伤害、承伤与状态》「DoT 口径」'
     },
 
-    /* 状态效果（真源 = truth/claims.json；口径见 01 §4）
+    /* 状态效果（真源 = truth/claims.json；口径见 01《伤害、承伤与状态》「DoT 口径」）
        - 静电 StaticElectricity = DamageAmplificationBehavior：AmplificationPercent=0.10、
          MaxStacks=10、Duration=4 → 每层 10%（仅闪电、层内线性加算）；claims E01。
        - 易伤 VulnerableBehavior：固定 +30%（×1.3）、dur=3s；claims V02/V03。
        - 脆裂 Brittle：SO Behaviors 无数值，5%/层来自本地化文案；乘区归属无实证（文案方向=暴击区）。 */
-    /* DoT 叠层语义（D03，真源 §4 / 反汇编 DamageOverTimeBehavior.bbs 0x4BB7F0）：
+    /* DoT 叠层语义（D03，真源 01《伤害、承伤与状态》「DoT 口径」 / 反汇编 DamageOverTimeBehavior.bbs 0x4BB7F0）：
        - poison（HunterPoison 66367）：Stackable=true、MaxStacks=200（敌人版 100），每命中 +1 层并刷新时长，
          **每跳 × 层数** —— 稳态层数 = min(MaxStacks, 施放频率 × 持续)。
        - bleed（Bleeding 66326）：Pooling，**不叠层**，多次命中把伤害池化合并，每跳随命中次数上升。
@@ -1284,6 +2104,6 @@ window.DESKRAWL_DATA = (function () {
   };
   /* === GENERATED:skill-geom-end === */
 
-  return { VERSION, ELEMENTS, CLASSES, MINIONS, LEGENDARIES, AFFIXES, ENEMIES, ENCOUNTERS, CLASS_RANGE, PATCHES, MECHANICS, TALENT_STRUCT, SKILL_GEOM, CONSUMABLES, RARITY,
+  return { VERSION, ELEMENTS, CLASSES, MINIONS, LEGENDARIES, AFFIXES, ENEMIES, ENCOUNTERS, CLASS_RANGE, PATCHES, MECHANICS, TALENT_STRUCT, SKILL_GEOM, CONSUMABLES, RARITY, ITEMIZATION,
     GEMS: { GRADES: GEM_GRADES, FAMILIES: GEM_FAMILIES, SLOT_TYPE: GEM_SLOT_TYPE, SLOT_CAP: GEM_SLOT_CAP, CONFIG: GEM_CONFIG, KEY_TO_SLOT: GEM_KEY_TO_SLOT, name: gemName } };
 })();
