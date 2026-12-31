@@ -22,6 +22,7 @@
 //   node tools/replay-wl.mjs --json
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 import { f32 } from '../kernel/src/math.js';
 import { wl } from '../kernel/src/damage/wl.js';
@@ -137,7 +138,7 @@ const F32_11 = f32(1.1);
  * 回放一个 wl 组：一次 wl 调用可循环多个目标，组内每个 vn_return 轮次 = 一次命中 = 一条事件。
  * @returns {{ok:boolean, failures:string[], hits:object[], rs:number[], stats:object}}
  */
-function replayOne(env, group, events) {
+function replayOne(env, group, events, hooks = {}) {
   const failures = [];
   const stats = {
     rounds: 0,
@@ -337,8 +338,14 @@ function replayOne(env, group, events) {
     bqa: (t, hit) => {
       const ev = events[roundIdx];
       bqaHits.push({ target: t.id, damage: hit.damage, crit: hit.crit, isDirect: hit.isDirect, damageType: hit.damageType, level: hit.level });
+      let returned;
+      if (typeof hooks.bqa === 'function') {
+        returned = hooks.bqa({ target: t, hit, event: ev, roundIdx, env, group, wlRec });
+      } else {
+        returned = ev ? ev.returned !== false : true;
+      }
       roundIdx++;
-      return ev ? ev.returned !== false : true;
+      return returned;
     },
     msjAddIfNotPresent: () => {},
     // 以下为荆棘第二发路径（目标为 Player 时）的回调；本批归档的目标均为敌人，不应触发。
@@ -528,4 +535,9 @@ function main() {
   process.exit(anyFail ? 1 : 0);
 }
 
-main();
+const invokedDirectly =
+  process.argv[1] != null &&
+  path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase();
+if (invokedDirectly) main();
+
+export { CheckFailure, loadArchive, main, parseArgs, readJsonl, replayOne, resolveArchives, summarize };
