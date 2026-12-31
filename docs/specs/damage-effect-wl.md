@@ -146,7 +146,7 @@ void DamageEffect.wl(c* ctx) {
       long rounded = (long)Math.Round(dmg);     // Math.Round 0xecb0 @0x4a7376（两分支汇合）；cvttsd2si r8,xmm6 @0x4a7451
       int lvlArg = 1;
       if (caster != null && caster.[+0x10] != 0)
-          lvlArg = caster.Level;                // ObscuredInt at caster+0x20, .ljx() @0x4618e0
+          lvlArg = caster.Level;                // ObscuredInt at caster+0x20, .lqj() @0x4618e0
       bool success = t.bqp(rounded, crit, dt, lvlArg, E.IsDirect, caster, ctx.msa, E.SuppressTargetHitVFX);
       // ... 见 2.6 ...
   }
@@ -223,7 +223,7 @@ if (E.IsDirect) {
 double roundedD = Math.Round(dmg);              // System.Math.Round(double) @0xecb0；MidpointRounding.ToEven
 long   damage   = (long)roundedD;               // cvttsd2si：向零截断（Math.Round 后已是整数值）
 int    lvlArg   = (caster != null && caster.[+0x10] != 0)
-                  ? caster.[0x20].ljx()          // ObscuredInt 解码；等级
+                  ? caster.[0x20].lqj()          // ObscuredInt 解码；等级
                   : 1;
 bool success = target.bqp(damage, crit, dt, lvlArg, E.IsDirect, caster, ctx.msa, E.SuppressTargetHitVFX);
 ```
@@ -243,7 +243,7 @@ bool success = target.bqp(damage, crit, dt, lvlArg, E.IsDirect, caster, ctx.msa,
    两个条件都满足才调；`msj` 是 `readonly HashSet<Character>`。没有“已存在则跳过”的逻辑，只是加入。
 2. **死亡/移除回调**（0x4a74c8–0x4a7691；此时 `vp` 之前的独立分支）：
    - 条件：`target.[+0x128] != 0`（入口要求为 0；只有同步调用把它改写才可能进入）**且** `target is Enemy` **且** `ctx.msa` 有效 **且** `c.vx()` 为非空有效 Player。
-   - 动作：取全局单例 `[global+0xB8] → [obj+0x168]` 的事件目标；非空则用其 delegate 派发一次事件，参数含 `caster=ctx.msg`、`ability=ctx.msa`、`target` 等；返回值忽略。
+   - 动作：取全局单例 `[global+0xB8] → [obj+0x170]` 的事件目标；非空则用其 delegate 派发一次事件，参数含 `caster=ctx.msg`、`ability=ctx.msa`、`target` 等；返回值忽略。
    - **不要求** `success` 或 `IsDirect`。若 `[target+0x128]` 在本次 bqp 中不改变，则该分支不可达（入口已跳过 `!=0`）；归档未提供该回调的触发证据。实现可为 no-op/事件钩子，不参与数值。
 3. **`c.vp` 命中后回调**（0x4a7697–0x4a7754）：
    - 条件：`crit && success`（`test r15b, r12b`，r15b=wc 写出的 crit，source 分支恒 false），**且** `caster!=null && [caster+0x10]!=0`。
@@ -252,7 +252,7 @@ bool success = target.bqp(damage, crit, dt, lvlArg, E.IsDirect, caster, ctx.msa,
    - 语义：`vp` 是纯事件派发（`0x4a0640`）：取全局单例 `[global+0xB8]` 的 `+0x148` handler，以 `(caster=ctx.msg, target, ability=ctx.msa, isDirect, damage, extra)` 调用；若 `isDirect` 再取 `+0x150` handler 派发第二次（`rdx=ctx`）；handler 表为空会抛 NRE。**不写回 wl 的任何数值/局部变量**；但 handler 是外部代码，可能改变游戏状态。
 4. **第二发：玩家荆棘反伤**（`success && IsDirect` 后，见 §2.7）。
 5. **收尾副作用**（0x4a79ca 起；不要求 success/IsDirect，凡通过 skip 的目标都执行）：
-   - `if (E.MoveStutter > 0f) target.bqf(E.MoveStutter);`（`comiss; jbe` 跳过；`bqf @0x6a2eb0`）
+   - `if (E.MoveStutter > 0f) target.bqu(E.MoveStutter);`（`comiss; jbe` 跳过；`Character.bqu @0x6a2eb0`）
    - 取 `target[+0x110]`（或 `target.transform`）位置，调用 `E.wp(pos)`（`AbilityEffect.wp @0x4a3e20`，VFX；`SuppressTargetHitVFX` 在其中处理）。目标 Transform 取不到会 NRE（0x4a7bcc）。
    - `Player p = ctx.vx(); if (p != null) Player.ghy(p);`（`op_Inequality`；`ghy @0x578830`）
 6. **击杀/处决触发**（0x4a7aae–0x4a7b4f；在收尾副作用之后）：
@@ -296,7 +296,7 @@ if (target.[+0x5BC] != 0) {                       // Player bool field（不是 
 if (crit2) dmg2 *= (1.0 + (double)target.bpg());  // bpg @0x6a0a60 仅返回 bau(5,target.stat5)；加 1.0 后乘
 dmg2 = Math.Round(dmg2);                          // 0xecb0
 long d2 = (long)dmg2;                             // cvttsd2si
-int  lvl2 = target.[0x20].ljx();                  // target(Player) 的 ObscuredInt 等级（0x4a7986）
+int  lvl2 = target.[0x20].lqj();                  // target(Player) 的 ObscuredInt 等级（0x4a7986）
 bool ignored = enemy.bqp(d2, crit2, DamageType.Physical /*0*/, lvl2,
                          /*isDirect*/ false, /*caster*/ null, /*ability*/ null, /*suppress*/ false);
 // 转发器 0xeb50 @0x4a79c5；不入 ctx.msj；无 msj/vp/ggv/第二层荆棘
