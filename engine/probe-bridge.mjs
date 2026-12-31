@@ -49,6 +49,7 @@ function dispatch(method, params) {
   if (method === 'overview' || method === 'probeOverview') return probe.overview(params);
   if (method === 'review' || method === 'probeReview') return probe.review(params);
   if (method === 'hit' || method === 'probeHit') return probe.hit(params);
+  if (method === 'observation' || method === 'probeObservation') return probe.observation(params);
   if (method === 'ping') return { pong: true, version: 'deskrawl-probe/0.1' };
   throw new Error('未知方法: ' + method);
 }
@@ -63,11 +64,13 @@ rl.on('line', line => {
     return;
   }
   const id = req.id == null ? null : req.id;
+  const reply = value => process.stdout.write(JSON.stringify(Object.assign({ id }, value)) + '\n');
   try {
     const result = dispatch(req.method, req.params || {});
-    process.stdout.write(JSON.stringify({ id, ok: true, result }) + '\n');
+    if (result && typeof result.then === 'function') result.then(value => reply({ ok: true, result: value }), error => reply({ ok: false, error: String((error && error.message) || error) }));
+    else reply({ ok: true, result });
   } catch (e) {
-    process.stdout.write(JSON.stringify({ id, ok: false, error: String((e && e.message) || e) }) + '\n');
+    reply({ ok: false, error: String((e && e.message) || e) });
   }
 });
 rl.on('close', () => process.exit(0));

@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ABILITY_MAP } from './ability-map.mjs';
 import { compareHit } from './hit-compare.mjs';
+import { createObservationConsumer } from './observation.mjs';
 
 const ELEMENT_LABEL = {
   physical: '物理', fire: '火焰', cold: '冰霜', lightning: '雷电', poison: '毒素', arcane: '奥术'
@@ -218,6 +219,7 @@ function makeReview(dir, D, index) {
     }
     group.events.push({
       eventRef: String(e.seq != null ? e.seq : e.call_id),
+      observationHitId: e.call_id != null ? 'hit-' + e.call_id : null,
       amount: e.amount,
       amountText: String(e.amount),
       crit: e.crit === true,
@@ -281,7 +283,7 @@ function cloneGear(gear) {
 /** 从 manifest + cfgFromMemory 的结果整理 singleShot 所需输入；不实现第二套面板算法。
  *  bridge 已经把静态属性（装备/宝石/符文单件/符文套装数值档/已折算天赋/巅峰/棱彩之心）折进 gear 池，
  *  这里只把引擎会按 cfg 再展开的项（天赋、符文套装、传奇 fx）按同一口径交回引擎，避免双计。 */
-function buildProbeEnr(D, sandbox, mf, cfg) {
+export function buildProbeEnr(D, sandbox, mf, cfg) {
   const R = (sandbox && sandbox.window && sandbox.window.RuneData) || {};
   const sets = asArray(R.SETS);
   const runeSet = new Map();
@@ -926,6 +928,7 @@ function makeHit(dir, eventRef, index, context) {
 export function createProbe(sandbox, D, AF, cfgFromMemory) {
   const index = buildSkillIndex(D);
   const Engine = sandbox.window.Engine;
+  const consumer = createObservationConsumer(sandbox, D, AF, cfgFromMemory);
   const hitCache = new Map();
   return {
     overview(params) {
@@ -942,6 +945,12 @@ export function createProbe(sandbox, D, AF, cfgFromMemory) {
       const ref = clean(params && params.eventRef);
       if (!dir || !ref) throw new Error('单发详情需要归档目录和事件引用');
       return makeHit(dir, ref, index, { Engine, cfgFromMemory, sandbox, D, cache: hitCache });
+    },
+    observation(params) {
+      const dir = clean(params && params.archiveDir);
+      const hitId = clean(params && params.hitId);
+      if (!dir || !hitId) throw new Error('引擎观测判定需要归档目录和观测 hit_id');
+      return consumer.evaluateArchive(dir, hitId);
     },
   };
 }
