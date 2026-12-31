@@ -17,13 +17,17 @@
 | C1 | task-28 wl.js 注释/参数名对齐新构建符号（U-039 收尾） | dev-children | 已完成（`f7a936c`） | `kernel/src/damage/wl.js`、`tests/wl.test.js` |
 | C2 | task-20 数据层扩表（核心表全量生成） | data-scout | 已完成（`f713864`） | `tools/gen-data.mjs`、`kernel/data/generated/**`、`docs/data/README.md` |
 | C2 | task-26 数据层二期：枚举、引用解析与 DamageEffect 交叉自检 | data-scout | 已完成（`32a2a28`）：17 产物 | `tools/gen-data.mjs`、`kernel/data/generated/**`、`docs/data/README.md` |
-| C3 | task-23 新构建机制规格闭合 | spec-wl | 已派 | `docs/specs/new-mechanics.md`、`docs/requests/new-mechanics-samples.md` |
+| C3 | task-23 新构建机制规格闭合 | spec-wl | 已完成（`53eaa67`） | `docs/specs/new-mechanics.md`、`docs/requests/new-mechanics-samples.md` |
 | C1/C2 | task-32 登记回填（replay-bqa/覆盖矩阵/数据二期、U-045…U-050） | register-builder | 已完成（`3871470`） | `docs/01…03`、`README.md` |
 | C3 | task-29 属性账本规格（boy/bow 合成、stat 来源、Mastery 注入） | spec-bqa | 已派 | `docs/specs/attribute-ledger.md`、`docs/requests/attr-samples.md` |
 | C3 | task-30 状态行为层规格（blv/blu/bma/bnz 与伤害相关行为子类） | spec-status | 已派 | `docs/specs/status-behavior.md`、`docs/requests/status-samples.md` |
 | C1 | task-31 下一波探针/归档请求（受击数值、闪避掷骰、样本扩展） | trace-analyst | 已派 | `docs/requests/probe-next-wave.md` |
+| C3 | task-34 新机制规格二次深挖（闭合 U-035…U-041 可闭合缺口） | spec-wl | 已派 | `docs/specs/new-mechanics.md`、`docs/requests/new-mechanics-samples.md` |
+| C3 | task-35 新机制闭式模块 `new-mechanics.js`（U-035/036/037/040/041 可闭式部分） | dev-children | 已派 | `kernel/src/damage/new-mechanics.js`、`tests/new-mechanics.test.js` |
+| C2 | task-36 数据层三期（新机制 SO 数据索引、U-048/U-049 残余） | data-scout | 已派 | `tools/gen-data.mjs`、`kernel/data/generated/**`、`docs/data/README.md` |
+| C1/C3 | task-33 登记新机制规格（U-035…U-041、`Player.bqk` 尾部新发现）进三表 | register-builder | 已派 | `docs/01-函数清单.md`、`docs/02-落区登记表.md`、`docs/03-unresolved.md`、`README.md` |
 
-lead 下一步：收各 agent 回报 → 审查 diff、跑验收门禁 → 提交 → 更新本页与台账；`register-builder` 在回报后回填 `docs/01…03`。
+lead 下一步：收 task-29/30/31/33/34/35/36 回报 → 审查 diff、跑验收门禁 → 提交 → 更新本页与台账；规格落定后由 register-builder 回填 `docs/01…03`。
 
 ## 已完成（C0，历史见 git log）
 
@@ -34,22 +38,23 @@ lead 下一步：收各 agent 回报 → 审查 diff、跑验收门禁 → 提�
 
 ## 验证基线（12-31，本机）
 
-- `node --test tests/` → **108 pass / 0 fail**（`math` + `wl` + `children` + `bqa`；闭式单测不依赖归档）。
+- `node --test tests/` → **108 pass / 0 fail**（`math` + `wl` + `children` + `bqa`；闭式单测不依赖归档；task-35 落盘后新增 `new-mechanics`）。
 - `node tools/replay-wl.mjs`（当前本机唯一归档，新构建 `20261231T032021032Z_Sorcerer-70`）：**wl 组 31（回放 31，共 41 轮命中），通过 31 组，失败 0 组**；`amount`/`crit`/`raw_damage_type`/`bqa` 41/41，`r∈[0.9f,1.1f]` 41/41，剩余记录 0。
-- `node tools/gen-data.mjs --check` → 12 个产物 `[check] OK`（新 SO）；`--self-check` → 构建匹配=是 `[current]`，`wl 组=31（命中轮=41）↔ 非 DOT 事件 41`，`raw_damage_type` 41/41，`owner 数值一致=31`（全部 override `SorcererSetRune3_Effect3`）；旧档 Sorcerer 2505/2505、Monk 38/38 为历史基线（旧归档已随磁盘清理，Monk 失配仍归 U-044）。
-- 新构建验收边界：`wl` 首发链已实机通过；新机制（Mastery/DivineRing4/Hydra）、DOT、SHF>0 在新档无样本；`observations` 缺 `attributes`/`max`/`is_elite` 等（`completeness=partial`），子函数级观测仍缺；`bqa.js` 于本轮才开工（目前回放只验到 `bqa` 字段记录）。
+- `node tools/gen-data.mjs --check` → 17 个产物 `[check] OK`（新 SO）；`--self-check` → 构建匹配=是 `[current]`，`wl 组=31（命中轮=41）↔ 非 DOT 事件 41`，`raw_damage_type` 41/41，`owner 数值一致=31`（全部 override `SorcererSetRune3_Effect3`）；旧档 Sorcerer 2505/2505、Monk 38/38 为历史基线（旧归档已随磁盘清理，Monk 失配仍归 U-044）。
+- `node tools/replay-bqa.mjs` → 41 条：通过 33（直接 26/非直接 7，均为致死/过量）/ 未决 8（闪避掷骰，显式未决不伪造）/ 失败 0；wl 31 组/41 轮基线不变 41/41。
+- 新构建验收边界：`wl` 首发链已实机通过；新机制（Mastery/DivineRing4/Hydra）、DOT、SHF>0 在新档无样本；`observations` 缺 `attributes`/`max`/`is_elite` 等（`completeness=partial`），子函数级观测仍缺；`bqa.js` 已实现并串联（33 通过/8 未决/0 失败，均非精确受击数值对拍）；`children.js` 22 导出仅单测，未接入实机回放。
 
 ## 未决项（详见 `docs/03-unresolved.md`，优先序见其 §F）
 
-- **新构建收尾**：U-039 内核仍引旧符号/旧偏移（task-22 进行中）；U-043 未映射/仅调用点映射项。
-- **新版本机制**：U-035 Mastery 注入点；U-036 DivineRing4 触发/公式；U-040 `ConditionalDamage.Multiplicative` 语义；U-037 Hydra 状态组（含 DOT `WorldBossHydraVenom`）；U-041 新效果类（以上 task-23 做规格）；U-044 Monk 失配。
+- **新构建收尾**：U-039 已闭合（children/wl/bqa 符号与 RVA 全重锚，残余仅协议键名）；U-043 未映射/仅调用点映射项仍 open。
+- **新版本机制**：U-035 Mastery（半闭合）、U-036 DivineRing4（半闭合）、U-037 Hydra 状态组/DOT（半闭合）、U-040 `ConditionalDamage.Multiplicative`（公式闭合）、U-041 新效果类（部分闭合）——规格见 `docs/specs/new-mechanics.md`，缺口与样本见 `docs/requests/new-mechanics-samples.md`；task-34 二次深挖、task-35 闭式实现、task-33 登记进行中；U-044 Monk 失配。
 - **旧线数值**：`Player.bqk` 覆写（U-004）、表项与属性（U-009/U-030）、暴击链（U-006/U-007/U-008/U-028/U-033）、状态层（U-012/U-021/U-022）、`gcr`（U-010）、额外 `bpl(0.3)+bqn` 对归属（U-034）、`children` 对拍（U-032，task-24）、运行时补记（U-024/U-027）、SHF 样本（U-017）、数据层残余（U-025/U-026/U-031）。
 - **数据层**：当前生成物仅覆盖 AbilityData 切片（task-20 扩表）。
 
 ## 下一步（按周期）
 
-1. 收 task-19/20/21/22/23 回报，lead 审查并跑门禁后提交；task-19 落盘后通知 trace-analyst 领 task-24 做 wl→bqa 串联回放。
-2. C1 出口前：补齐覆盖矩阵中标「无样本」项对应的探针请求（`docs/requests/`），并把 `bqa` 实跑结果纳入回归基线。
-3. C2 出口前：`gen-data` 覆盖 StatusEffectData / TalentEffects / EquipmentEffects / RuneData / RuneSetData / ItemData / GemData 等核心表，`--check`/`--self-check` 保持通过。
-4. C3：按 `docs/02` 类别逐个包推进（规格闭合→实现→单测→对拍）；先消化 task-23 的新机制规格与样本请求。
+1. 收 task-29/30/31/33/34/35/36 回报，lead 审查并跑门禁后提交；新样本请求汇总进 `docs/requests/`，交由用户/对应仓采数。
+2. C1 出口前：`bqa` 实跑结果纳入回归基线；`children.js` 接入实机回放；补齐覆盖矩阵中标「无样本」项对应的探针请求。
+3. C2 出口前：`gen-data` 保持 17 产物 `--check`/`--self-check` 通过；task-36 关闭 U-048/U-049 残余（可关闭部分）。
+4. C3：按 `docs/02` 类别逐个包推进（规格闭合→实现→单测→对拍）；task-34/35 消化 task-23 的新机制规格与样本请求。
 5. 纪律：提交 `type(scope): 中文`，默认不 push；生成物只由 `tools/gen-data.mjs` 产出；参考仓只读；旧混淆名/旧 RVA 不作跨版本接口。
