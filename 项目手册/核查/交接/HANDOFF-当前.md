@@ -17,8 +17,8 @@
 - **内存导入写回范围有限**：面板 `gear` / `skills` / `skillLevels` 写回，场景保留；`talents` / `legendaries` / `gems` / `gearBuild` / `runeSlots` / `minionId` 仍被清空/归零。完整修复需 `engine/bridge.mjs` 的 `cfgFromMemory` 返回完整字段或 `web/src/model.js` 扩展；本轮对非槽 `skills` 做「保留当前技能栏」兜底。
 - **乘区归属**：取舍台未做逐乘区拆分表（需引擎暴露中间量），现以差异 chips + 逐技能构成差 + 门控归因呈现。
 - **场景字段**：`distGate` 为新增场景字段，旧导出无该字段默认 true；`enemySize` / `playerSize` 是假设（真源未读出）默认 0.5。
-- **桌面端环境**：未装 WebView2 Runtime 的机器未实测；首次 `dotnet restore` 需 NuGet；`OpenFileDialog` 未自动点选（其后链路由 `--fixture=save` 覆盖）。
-- **旧 WPF 已清完**：`Views/*`（22 文件）与 `Res.cs` 已删除，`check-runes` / `check-trigger-chains` / `build-skill` 对旧视图的引用已撤销，M01/S26 口径改为同源壳；`App.xaml` 裁到壳与过渡层资源；`LabSession.cs` / `BuildStore.cs` / `Models/*` 保留供 `App.xaml.cs` 自检链使用。本机 SDK 在用户级 `%LOCALAPPDATA%\dotnet\`（8.0.428），桌面端编译与 `--shot` 已跑通。
+- **桌面端覆盖**：`OpenFileDialog` 未自动点选（其后链路由 `--fixture=save` 覆盖）；`dotnet restore` 需 NuGet。未接自动化用例的环节以本文与 `desktop/README.md` 为准。
+- **旧 WPF 已清完**：`Views/*`（22 文件）与 `Res.cs` 已删除，`check-runes` / `check-trigger-chains` / `build-skill` 对旧视图的引用已撤销，M01/S26 口径改为同源壳；`App.xaml` 裁到壳与过渡层资源；`LabSession.cs` / `BuildStore.cs` / `Models/*` 保留供 `App.xaml.cs` 自检链使用。桌面端编译与 `--shot` 已跑通。
 - **机制未决/边界**：`U18` 唤雷者 4 件套溅射未建模（影响 4/5 件配置；现有读数归档都是 6 件）；SizeRadius（Re/Rp）未测。
 - **灼烧 tick 与点燃**：`Burn` 的 `tick_scale` 动态来源于游戏、根因未定（引擎观测模式按快照 `tick_base` × 条件伤乘区复现）；`T5 点燃` 的 `crit_burn` 尚未接入引擎触发通道，`singleShot` 不产生灼烧状态。
 - **探针状态反推边界**：无原生 `player_bpv` 的归档只能沿用同档直击反推的目标状态；直击归因依赖同档 `native-operands.jsonl` 与 `engine/ability-map.mjs` 的 SO→技能映射。
@@ -27,7 +27,7 @@
 ## 3. 下一步
 
 1. 下一阶段按计划做各技能组 / 天赋实测：收到新读数归档后按原生算子闭合链（`native-operands.jsonl` 同款）逐跳对拍；回归以读数归档为基准。
-2. 实机跑一次桌面端「读取游戏构筑」真实内存成功链并记录（本轮受环境限制未测）。
+2. 实机跑一次桌面端「读取游戏构筑」真实内存成功链并记录。
 3. 补 `engine/bridge.mjs` / `model.js`：让 `cfgFromMemory` 覆盖技能栏 / 天赋 / 宝石 / 符文 / 仓库，内存导入完整写回。
 4. 用实测法力曲线继续校准击杀回蓝链（护肩触发频率 / 击杀计数时机 / 护腿 HoT 覆盖）。
 5. 补测清单（SizeRadius）；补故事 7 配图；可选：取舍台逐乘区拆分表。

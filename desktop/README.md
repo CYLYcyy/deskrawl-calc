@@ -13,19 +13,17 @@
 
 ## 依赖
 
-- **.NET 8 SDK**：Windows 上用 dotnet-install 装的话 SDK 在用户级目录 `%LOCALAPPDATA%\dotnet\`
-  （`dotnet.exe` 也在那里）；`C:\Program Files\dotnet` 往往只带运行时、没有 SDK。
-  `build.cmd` 会优先探测用户级路径，找不到才退回 PATH 上的 `dotnet`。
-- **Microsoft Edge WebView2 Runtime**：Win10/11 通常已自带（Edge 同源）。缺失时程序会显示安装指引
+- **.NET 8 SDK**：构建桌面端需要；`build.cmd` 优先探测用户级 `%LOCALAPPDATA%\dotnet\dotnet.exe`，找不到再用 PATH 上的 `dotnet`。
+- **Microsoft Edge WebView2 Runtime**：运行桌面端需要。缺失时程序会显示安装指引
   （`winget install Microsoft.EdgeWebView2Runtime`），装完点「重试」即可，无需重装桌面端。
-- **Node.js**：这个仓库的构建脚本与 engine 都需要它；桌面端运行时用 `node` 跑 `core\bridge.mjs`
+- **Node.js**：构建脚本与 engine 需要它；桌面端运行时用 `node` 跑 `core\bridge.mjs`
   的 `cfgFromMemory` / `cfgFromSave`（`publish.cmd` 会把 `node.exe` 一起拷进 `core\node.exe`）。
-- **首次 restore 需要 NuGet**（`Microsoft.Web.WebView2` 包）；之后离线可构建。
+- **NuGet**：首次 restore 需拉取 `Microsoft.Web.WebView2` 包。
 - 没有 npm、没有前端构建步骤：界面产物由根目录的 `node tools/flow.mjs build` 产出，桌面端构建只靠 `dotnet build`。
 
 ## 构建
 
-仓库根目录双击 `build.cmd`：一次构建两个前端（网页单文件 + 桌面端）；缺 .NET 8 SDK 的机器只跳过桌面端。
+仓库根目录双击 `build.cmd`：一次构建两个前端（网页单文件 + 桌面端）；未找到 .NET 8 SDK 时跳过桌面端并以 0 退出。
 
 只构建桌面端（在仓库根或本目录都行）：
 
@@ -33,7 +31,7 @@
 desktop\build.cmd
 ```
 
-- `dist\deskrawl-lab.html` 不存在且 PATH 上有 node 时，脚本会先跑 `node tools\flow.mjs build`；
+- `dist\deskrawl-lab.html` 不存在时，脚本会先跑 `node tools\flow.mjs build`；
 - 默认 `Release`；需要 Debug 时传参 `desktop\build.cmd debug`；
 - 构建成功后脚本会确认输出目录里 `DeskrawlLab.exe` 与 `web\deskrawl-lab.html` 都在。
 
@@ -43,7 +41,7 @@ desktop\build.cmd
 desktop\DeskrawlLab.App\bin\<Config>\net8.0-windows\DeskrawlLab.exe
 ```
 
-退出码：`0` 成功 / `2` 这台机器没装 SDK（不是脚本坏了）/ 其它 = 真失败。
+退出码：`0` 成功 / `2` 未找到可用的 .NET 8 SDK（不是脚本坏了）/ 其它 = 真失败。
 
 发布单文件（self-contained，自带 node）：`desktop\publish.cmd [out-dir]`（默认 `dist\`；建议先传独立目录再拷走）。
 发布脚本会校验 `core\bridge.mjs`、`DeskrawlLab.exe`、`web\deskrawl-lab.html` 三样齐全。
@@ -71,7 +69,7 @@ desktop\run.cmd
 DeskrawlLab.exe --route=plan --shot=out.png --probe=out.json --udf=udf-dir
 DeskrawlLab.exe --route=diagnose/overview --shot=diag.png --probe=diag.json --udf=udf-diag
 DeskrawlLab.exe --route=plan --fixture-file=fixture-memory.json --shot=out.png --probe=out.json --udf=udf-fx
-DeskrawlLab.exe --fixture=memory --probe=probe.json --udf=udf-mem    :: 真走一遍内存读取（无游戏进程时按 no-process 失败，退出码 2）
+DeskrawlLab.exe --fixture=memory --probe=probe.json --udf=udf-mem    :: 真走一遍内存读取（未检测到游戏进程时按 no-process 失败，退出码 2）
 DeskrawlLab.exe --fixture=save --fixture-save=save.json --probe=probe.json --udf=udf-save
 ```
 

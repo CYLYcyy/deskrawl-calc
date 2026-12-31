@@ -56,7 +56,7 @@ desktop/
    │  └─ BuildStore.cs           # 自检用构筑存取
    ├─ Models/                    # 自检用 DTO
 web/
-├─ src/native-bridge.js         # 页面侧原生桥（仅 WebView2 环境生效；web/index.html 末尾引入）
+├─ src/native-bridge.js         # 页面侧原生桥（仅 WebView2 宿主内生效；web/index.html 末尾引入）
 └─ index.html / src/* / styles.css  # 与网页端同一份前端
 dist/deskrawl-lab.html          # flow build 产物（桌面端与网页端共用）
 ```
@@ -91,7 +91,7 @@ node 顺序：`<core 目录>\node.exe` → `<exe 目录>\core\node.exe` → PATH
 1. `CoreWebView2Environment.CreateAsync(null, userDataFolder)` → `EnsureCoreWebView2Async(env)`。
    user data folder（`PickUserDataFolder`）：`--udf=<path>` 指定 → `%LOCALAPPDATA%\DeskrawlLab\WebView2[-auto]`
    → `%TEMP%\DeskrawlLab\...` → `<exe 目录>\webview-data\...`，逐个建目录写探针取第一个可写的
-   （受限沙箱或便携场景也能启动；自动化模式用 `-auto` 后缀与交互模式隔离）。
+   （自动化模式用 `-auto` 后缀与交互模式隔离）。
 2. `core.SetVirtualHostNameToFolderMapping("deskrawl.app", <exe 目录>\web, Allow)`，导航到
    `https://deskrawl.app/deskrawl-lab.html`：页面内联脚本与资源走同源虚拟主机，不依赖 `file://` 权限。
 3. 宿主轮询 `Web.ExecuteScriptAsync("window.__DL_NATIVE_PROBE__()")`，页面 `ready` 且 `dps > 0` 后
@@ -141,8 +141,8 @@ node 顺序：`<core 目录>\node.exe` → `<exe 目录>\core\node.exe` → PATH
   写 JSON。`page` 来自 `native-bridge.js` 的 `__DL_NATIVE_PROBE__`：
   `ready / appReady / bootFail / hasState / hasView / view / route / title / stateCls / stateName / dps / err / errors / native / hasNative / dock / fixture / lastImport / scrollW / vw`。
 - `--shot=<png>`：页面就绪（及夹具完成）后 `CoreWebView2.CapturePreviewAsync(PNG, stream)` 抓 WebView 表面，
-  校验 PNG 非空后写文件。它不依赖 WPF 窗口渲染或桌面合成（旧 `RenderTargetBitmap` 截图环境不稳的问题因此绕开），
-  后台/自动化环境可用；截图为窗口客户区像素（约 1424×861，非整窗含标题栏）。
+  校验 PNG 非空后写文件。它不依赖 WPF 窗口渲染或桌面合成（绕开旧 `RenderTargetBitmap` 截图不稳定的问题）；
+  截图为窗口客户区像素（约 1424×861，非整窗含标题栏）。
 - 退出码：`0` 成功；`1` 启动异常/缺页面；`2` 页面未就绪/截图失败/夹具失败；`3` 缺 WebView2 Runtime。
   交互模式（无自动化参数）不自动退出。
 
@@ -183,7 +183,7 @@ node 顺序：`<core 目录>\node.exe` → `<exe 目录>\core\node.exe` → PATH
 
 代价与纪律：
 
-- WebView2 依赖本机安装 Edge WebView2 Runtime（Win10/11 通常自带；缺时壳层给安装指引，不静默失败）。
+- WebView2 依赖 Edge WebView2 Runtime；缺失时壳层给安装指引，不静默失败。
 - 多一个 node 子进程要管生命周期（`Closed` → `Dispose` → `Kill(entireProcessTree)`）；
 - 自动化必须严格「落文件 + 退出码」：WinExe 没有控制台，`--shot/--probe/--fixture*` 是 gate 的唯一观测面；
 - 页面侧改动仍归 `web/`，桌面端只通过 `web/src/native-bridge.js` 与 `window.DeskrawlNative` 接触原生。
@@ -209,34 +209,33 @@ node 顺序：`<core 目录>\node.exe` → `<exe 目录>\core\node.exe` → PATH
 
 | 现象 | 大概率原因 | 处理 |
 | --- | --- | --- |
-| 壳层停在「缺少 WebView2 运行时」 | 本机未装 Edge WebView2 Runtime | 按壳层指引安装（`winget install Microsoft.EdgeWebView2Runtime`）后点重试 |
+| 壳层停在「缺少 WebView2 运行时」 | 未安装 Edge WebView2 Runtime | 按壳层指引安装（`winget install Microsoft.EdgeWebView2Runtime`）后点重试 |
 | 壳层停在「缺少网页资源」 | 输出目录没有 `web\deskrawl-lab.html` | 仓库根跑 `node tools/flow.mjs build`，再 `desktop\build.cmd` |
 | 壳层停在「页面没有就绪」 | 页面 JS 启动报错 / 引擎没出数 / 超时 | 看 `--probe=` 的 `page.errors`、`page.err`；开发时开 DevTools（`--devtools` 或 F12 默认可用） |
-| 壳层提示「无法创建 WebView2 用户数据目录」 | 受限沙箱/无写权限 | 传 `--udf=<可写目录>`；正常桌面环境会用 `%LOCALAPPDATA%\DeskrawlLab\WebView2` |
-| `--fixture=memory` 退出码 2、`code:no-process` | 本机没有运行中的 Deskrawl 游戏 | 这是预期失败；离线验收用 `--fixture-file`，或启动游戏后走真实读取 |
+| 壳层提示「无法创建 WebView2 用户数据目录」 | 用户数据目录无写权限 | 传 `--udf=<可写目录>`；默认路径为 `%LOCALAPPDATA%\DeskrawlLab\WebView2` |
+| `--fixture=memory` 退出码 2、`code:no-process` | 没有运行中的 Deskrawl 游戏 | 这是预期失败；离线验收用 `--fixture-file`，或启动游戏后走真实读取 |
 | 读内存提示「游戏版本不匹配」 | 游戏更新后 `truth/memory-map.json` 指纹不符 | 更新桌面端 / 内存映射；或改用存档读取 / 手动输入 |
 | 读内存提示「值域校验失败」/「重试后仍不一致」 | 游戏处于加载/切图/结算或数值在变 | 回到角色界面稳定几秒再点；**不会**把可疑值写进方案 |
 | 自动截图是窗口客户区大小（约 1424×861） | `CapturePreviewAsync` 抓 WebView 表面，不含标题栏与非客户区 | 正常；gate 按 `>=1200×700` 与宽高比≈1.6 断言 |
 | `--probe` 没生成 / gate 超时 | 页面卡启动或壳层弹错 | 看 exe 目录 `deskrawl-webview.log`（或在 `--udf` 下的日志）；用 `--route=plan` 单路由排查 |
-| exe 能运行但不能构建 | 只有运行时、没装 SDK | 装 .NET 8 SDK，或用 `%LOCALAPPDATA%\dotnet\dotnet.exe` |
+| exe 能运行但不能构建 | 未安装 .NET 8 SDK | 安装 .NET 8 SDK，或使用 `%LOCALAPPDATA%\dotnet\dotnet.exe` |
 
 ## 七、已知遗留（截至 2026-12-30）
 
-- **真游戏内存读取**：`--fixture=memory` 只验到「无游戏进程 → `no-process`」这一条真路径
-  （`MemoryReader.TryFindProcess` 的 Toolhelp 枚举确实跑了：34 个进程里只命中自己，`firstErr=0`；
-  错误经 `ClassifyFailure` 文案/提示落到页面）；真进程成功路径的最后一跳
-  （`MemoryReader.Read()` 成功 + `cfgFromMemory` 全字段）在本机当前会话没有运行中的游戏，未实测。
-  已有的成功链路证据是 `--fixture-file` 把真实内存 cfg（本地临时探针 `.audit/desk-probe-cfg-mem.json` 的 `result`，探针不入库；
+- **真游戏内存读取**：`--fixture=memory` 已验证「无游戏进程 → `no-process`」路径
+  （`MemoryReader.TryFindProcess` 的 Toolhelp 枚举、错误经 `ClassifyFailure` 文案/提示落到页面）；
+  真进程成功路径的最后一跳（`MemoryReader.Read()` 成功 + `cfgFromMemory` 全字段）尚未实测。
+  已有的成功链路证据是 `--fixture-file` 把真实内存 cfg（临时探针 `.audit/desk-probe-cfg-mem.json` 的 `result`，探针不入库；
   包成 `{kind:"memory", ok:true, cfg, meta}`）经 host bridge 发给页面：`stateFromCfg → 引擎重算 → 面板展示`
   全通（DPS 39867142.42 → 1346091.50、主属性 802→832、法师 70 级 13 件 6 符文、β 逐件读取）。
-  需要真游戏时按 `--fixture=memory` 同路径复验。
-- **存档读取**：`--fixture=save` 用真实解密存档（本地临时文件 `save.json`，不入库，原放旧 `.workbuddy\`）走通「文件对话框路径以外的全链路」
+  真游戏内验证按 `--fixture=memory` 同路径复验。
+- **存档读取**：`--fixture=save` 用真实解密存档（临时夹具 `save.json`，不入库）走通「文件对话框路径以外的全链路」
   （`SaveReader.LoadDecrypted → cfgFromSave → stateFromCfg → 重算`，DPS 134.6 万 → 7.3 万）；
   系统文件对话框本身是 WPF 标准 `OpenFileDialog`，自动化不点它。
 - **旧件**：`Views/*` 与 `Res.cs` 已删除；`LabSession.cs`、`BuildStore.cs`、`Models/*` 仅被 `App.xaml.cs`
   自检链使用，仍随工程编译（原因见 §一）。`App.xaml` 已裁剪到壳与启动过渡层实际用到的资源。
 - **发布**：`publish.cmd` 已通过隔离目录发布验证单文件产物含 `web\deskrawl-lab.html`（`ExcludeFromSingleFile`），
-  并从发布目录启动拷出的 exe（本地临时发布目录 `.audit\wv\publish\`，不入库）实跑通过（`--route=diagnose/overview`，DPS
-  39867142.42、无控制台错误、原生桥注入）。本机受控会话里 `%TEMP%` 不可写，需设
-  `DOTNET_BUNDLE_EXTRACT_BASE_DIR` 指向可写目录才能解包自带运行时；普通用户机不需要。
+  并从发布目录启动拷出的 exe（临时发布目录 `.audit\wv\publish\`，不入库）实跑通过（`--route=diagnose/overview`，DPS
+  39867142.42、无控制台错误、原生桥注入）。单文件运行时若 `%TEMP%` 不可写，需把
+  `DOTNET_BUNDLE_EXTRACT_BASE_DIR` 指向可写目录，以解包自带运行时。
   默认输出目录仍是 `dist\`（旧约定），发布前确认不会覆盖仓库 `dist` 生成物。

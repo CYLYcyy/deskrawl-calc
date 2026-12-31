@@ -51,7 +51,7 @@
 
 **能力边界（诚实）**：
 - 数字是「按当前引擎与 truth 真源算出来」的期望 / 周期值，不是逐帧手操模拟；未验证的机制（`truth/unresolved.json`）不进公式，明确标注。
-- 技能轴时序、部分回复链未逐位吻合；内存只读导入的真实成功路径、部分桌面环境未实测——详见 `项目手册/核查/交接/HANDOFF-当前.md`。
+- 技能轴时序、部分回复链未逐位吻合；内存只读导入的真实成功路径尚待实机验证——详见 `项目手册/核查/交接/HANDOFF-当前.md`。
 - 桌面端仅 Windows；只覆盖与伤害 / 成长计算相关的机制，其余（掉落、关卡、剧情等）仅作知识参考。
 
 ## 3. 结构层级：三层，加一条转译
@@ -147,7 +147,7 @@
 ## 7. 工作流命令（唯一入口）
 
 两个**前端**的构建按钮：仓库根目录 `build.cmd`（双击或命令行）。它跑 `flow build`（网页单文件 + knowledge）
-再调 `desktop\build.cmd`（WPF 壳 + WebView2）；缺 .NET 8 SDK 的机器只跳过桌面端并以 0 退出。
+再调 `desktop\build.cmd`（WPF 壳 + WebView2）；桌面端依赖与构建行为见 `desktop/README.md`。
 `desktop\*.cmd` 必须保持 CRLF（`cmd.exe` 按字节偏移跳转，LF-only 会在 goto 里错位——`verify:desktop-assets` 守这条）。
 
 ```bash

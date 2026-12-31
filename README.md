@@ -89,10 +89,10 @@ node tools/calc.mjs --check
 
 ```bat
 build.cmd        # = node tools/flow.mjs build（网页单文件 + knowledge）+ desktop\build.cmd（WPF）
-                 # 桌面端 = WPF 壳 + WebView2；缺 .NET 8 SDK 的机器只跳过桌面端；细节见 desktop/README.md
+                 # 桌面端 = WPF 壳 + WebView2；依赖与构建细节见 desktop/README.md
 ```
 
-非 Windows 环境无法本地编译 WPF/截图，须如实标注未验收。桌面端构建需要 .NET 8 SDK，运行需要 WebView2 Runtime。
+桌面端是 Windows 工程，构建需要 .NET 8 SDK，运行需要 WebView2 Runtime。
 
 ## 相关仓库
 
