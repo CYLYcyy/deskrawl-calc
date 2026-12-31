@@ -13,11 +13,9 @@
  * 工具取舍（取舍依据是实测的依赖，见文末注释）：
  *   必带：calc / baseline / invariants / test-brittle / anchor-e2e / reconcile / ability-pct /
  *         coverage（只读 engine/ + truth/）+ cross_validate.py（缺外部依赖时按原逻辑跳过）。
- *   reconcile.mjs 还会读 项目手册/01 两份 md 做登记校验、写 VERIFICATION.md：
- *     实测发现这两份 md 缺失时 LEDGERS=[] 导致所有 unaligned 条目被判 noLedger → 非零退出。
- *     故一并打包这两份 md（放在与仓库相同的 项目手册/01-游戏机制/ 相对位置）。
+ *   reconcile.mjs 的未对齐登记校验读 truth/unresolved.json（已随包），不再依赖 01 散文；
  *   reconcile 写 VERIFICATION.md 到包根，是 self-contained 包内的本地产物，无跨仓副作用。
- *   不带：check-docs.mjs（强依赖 项目手册/01 全文）、build-standalone.mjs（依赖 web/）、
+ *   不带：文档/台账门禁（依赖项目手册与 truth 工作区结构）、build-standalone.mjs（依赖 web/）、
  *         visual/gate.mjs（依赖 Chrome/设计图/dist）、build-kb.mjs（生成器，knowledge/ 已随包发布）。
  *
  * 幂等：每次先清空产物目录再生成。
@@ -49,9 +47,6 @@ const DIRS = ['engine', 'truth', 'knowledge'];
 // 单文件复制：[仓库根相对路径, 包内相对路径]
 const FILES = [
   ['SKILL.md', 'SKILL.md'],
-  // reconcile.mjs 的登记校验依赖这两份 01 手册；缺失会 noLedger 非零退出
-  ['项目手册/01-游戏机制/01-游戏机制.md', '项目手册/01-游戏机制/01-游戏机制.md'],
-  ['项目手册/01-游戏机制/01-游戏机制-AI执行版.md', '项目手册/01-游戏机制/01-游戏机制-AI执行版.md'],
 ];
 
 const manifest = []; // 包内相对路径清单

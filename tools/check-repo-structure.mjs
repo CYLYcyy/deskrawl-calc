@@ -37,7 +37,6 @@ const GENERATED_TRACKED = [
   /^knowledge\//,
   /^VERIFICATION\.md$/,
   /^COVERAGE\.md$/,
-  /^项目手册\/01-游戏机制\/01-机制索引\.md$/,
 ];
 
 const flowPath = path.join(ROOT, "tools", "flow.mjs");
@@ -105,7 +104,7 @@ for (const stage of ["build", "verify", "fresh"]) {
 }
 
 // 6) 目录地图与 AGENTS.md 一致
-for (const need of ["AGENTS.md", "README.md", "SKILL.md", "truth", "engine", "tools", "web", "desktop", "项目手册", "项目手册/核查/证据", "项目手册/核查/决策", "项目手册/核查/交接"]) {
+for (const need of ["AGENTS.md", "README.md", "SKILL.md", "truth", "engine", "tools", "web", "desktop", "项目手册", "项目手册/01-游戏机制", "项目手册/02-产品需求", "项目手册/核查/证据", "项目手册/核查/决策", "项目手册/核查/交接"]) {
   if (!fs.existsSync(path.join(ROOT, need))) fail("AGENTS.md §9 列出的 " + need + " 不存在");
 }
 const agents = fs.readFileSync(path.join(ROOT, "AGENTS.md"), "utf8");

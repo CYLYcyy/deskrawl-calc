@@ -12,7 +12,7 @@
 | # | 环节 | 结论 | 落点（规则在哪实现） | 我们怎么算 | 游戏事实 | 证据 | 状态 | 探针 | 实际值 |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Z01 | 乘区骨架 | 十个乘区连乘：base × ability × attr × element × crit × vs × type × abilityMod × taken × mitigation | engine/engine.js hitZones() | engine.js hitZones/zoneSet 按此顺序连乘 | 官方文档 04 §3 逐步表同结构 | 逆向SO | ✅ | ✓ | base>ability>attr>element>crit>vs>type>abilityMod>taken>mitigation |
-| Z02 | 乘区骨架 | 全伤 INC 与元素 INC 同池加算（不独立成区） | engine/engine.js eleMultOf() | element 区 = 1 + all + ele | 项目手册/01-游戏机制/01-游戏机制.md §3 伤害公式 乘区 A（元素伤 + 全伤同池相加）；乘区速查否定「全伤独立乘区」 | 官方 | ✅ | ✓ | additive |
+| Z02 | 乘区骨架 | 全伤 INC 与元素 INC 同池加算（不独立成区） | engine/engine.js eleMultOf() | element 区 = 1 + all + ele | 项目手册/01-游戏机制/伤害、承伤与状态.md「单跳公式与十个乘区」（元素伤 + 全伤同池相加）；乘区速查否定「全伤独立乘区」 | 官方 | ✅ | ✓ | additive |
 | Z03 | 乘区骨架 | 普攻/强力/特殊三类技能 INC 各自独立成区（不相乘、不合并） | engine/engine.js zoneSet() 的 type 段 | type 区只取当前技能所属类型 | 逆向文档 04 §3 + 社区 | 逆向SO | ✅ | ✓ | separate |
 | C01 | 主属性 | 主属性乘区 = 1 + 主属性/100 | engine/engine.js attrOf() | engine.js attrOf 同式 | deskrawl.tools/stats + 逆向 04 | 社区 | ✅ | ✓ | 7.16 |
 | C02 | 暴击 | 面板「暴击伤害」是状态值 5 的裸值：150% = 额外 +150%，实际倍率 = 1 + cd/100 = ×2.5（不是 ×1.5） | engine/engine.js BASE_GEAR.cd / engine/engine.js hitZones() 暴击段 | agg.cd 存面板裸值（BASE_GEAR.cd = 150），critTotal = 1 + max(0, cd/100) × (1 − critDR) | 2026-12-11 实测（33 级、仅怒拳7级98%、训练假人）：非暴击 77–93、暴击 191–232 → 比值 2.49；上下界与 ×U(0.9,1.1) 双吻合。反汇编 7 链：stat5 取 boh 聚合终值、ctor 播种 1.5 无归一、c$$vn 在 0x4A033E addsd 1.0 后才乘 | 逆向SO | ✅ | ✓ | [2.5] |
@@ -25,7 +25,7 @@
 | E01 | 状态/静电 | 静电每层 +10%（仅闪电），最多 10 层，持续 4 秒 | engine/data.js MECHANICS.status.electrostatic + engine/engine.js takenMultiplier() | MECHANICS.status.electrostatic.perStack = 10 / max 10 / dur 4 | 逆向 SO：StaticElectricity AmplificationPercent = 0.10000000149011612，MaxStacks 10，Duration 4 | 逆向SO | ✅ | ✓ | 10/10 |
 | B01 | 状态/脆裂 | 脆裂本身无伤害行为；+5%/层来自传奇戒指，进暴伤池 | engine/data.js perStackCD | brittle.perStackCD = 5，默认 brittleZone='crit' | 状态表 Brittle（pathid 66329）本身无 DamageOverTimeBehavior；+5%/层来自传奇戒指 LegendaryRing8CritDamage（pathid 5184）；官方文案 abilities_zh.json → "Brittle.Desc": "每层使受到的暴击伤害提高5%" | 官方 | ✅ | ✓ | 5/100 |
 | A01 | 减伤 | 护甲/魔抗减免 = R / (R + 50 × max(1, 攻击方等级)) | engine/engine.js mitigation() | mitigation() 用 ctx.attackerLevel 作分母等级 | 逆向文档 04 §6.2.4 | 逆向SO | ✅ | ✓ | 70 |
-| A02 | 减伤 | 元素减伤 / 全局减伤 / 最终减伤 66（这三层减伤） | engine/engine.js mitigation()（只做护甲/魔抗，三层减伤未建模） | 进攻侧不涉及：单跳/周期的目标侧减伤层恒 1（等于没有减免）。engine.js 的 takenDR 字段保留为对敌模型扩展口，当前无人读取 —— 与定论一致 | 【2026-12-12 定案】玩家承伤侧三层公式见 01§3.6.2：×(1−元素)×(1−DR64) − DR66（Stat49/51–55 元素、Stat64 乘法、Stat66 减绝对值，各段连乘）；目标侧 Enemy.json 无任何减伤/抗性字段 ⇒ 敌人在减伤层上恒 1。进攻计算器不需要这三层，只有当模型扩充到「怪打玩家」时才会用到 | 逆向SO | ✅ | ✓ | 1.0000 / takenDR=0 |
+| A02 | 减伤 | 元素减伤 / 全局减伤 / 最终减伤 66（这三层减伤） | engine/engine.js mitigation()（只做护甲/魔抗，三层减伤未建模） | 进攻侧不涉及：单跳/周期的目标侧减伤层恒 1（等于没有减免）。engine.js 的 takenDR 字段保留为对敌模型扩展口，当前无人读取 —— 与定论一致 | 【2026-12-12 定案】玩家承伤侧三层公式见 01《伤害、承伤与状态》「减伤四段」：×(1−元素)×(1−DR64) − DR66（Stat49/51–55 元素、Stat64 乘法、Stat66 减绝对值，各段连乘）；目标侧 Enemy.json 无任何减伤/抗性字段 ⇒ 敌人在减伤层上恒 1。进攻计算器不需要这三层，只有当模型扩充到「怪打玩家」时才会用到 | 逆向SO | ✅ | ✓ | 1.0000 / takenDR=0 |
 | A03 | 减伤 | 最终伤害截断（整数）+ 最低伤害保底 1 | engine/engine.js hitZones() 的逐段收尾（trunc + max(1,·)） | 截断为整数 + 保底 1：每段伤害 cvttsd2si 后 max(1,·)（逐元素段各自取整，双元素是两次跳字） | 逆向 08 §14.3：最终伤害截断后保底 1 | 逆向SO | ✅ | ✓ | 已截断 |
 | R01 | 随机浮动 | 直伤有 ±10% 随机浮动，DoT 没有 | engine/engine.js hitZones()（无随机项） | 计算器取中值（×1.0）并对外给区间：MECHANICS.spread = 0.9~1.1 只作展示常量，全库无 Math.random —— 这是刻意的（DPS 必须可复现），不是没建模 | 【2026-12-12 定案】`DamageEffect.wl` RVA 0x4A57B0：0x1804A5C17 call Random.Range(0.9f, 1.1f)（常量 @0x18373C80C/…80A）后乘逐目标含暴击伤害，每目标独立；DoT 每跳直接调 bqa、不吃浮动。实测 33 级怒拳飘字 77–93 / 191–232 两次印证 | 逆向SO | ✅ | ✓ | 0.9/1.1 |
 | D01 | DoT | 流血/灼烧/猎人毒都不暴击；乌鸦攻击（CrowAttack）可暴击 | engine/engine.js dotTick() 的 canCrit 分支 | data.js 每个 dot 带 canCrit；只有 CanCrit=true 的才暴击 | 逆向 SO：Bleeding/Burn/HunterPoison CanCrit=false，CrowAttack=true | 逆向SO | ✅ | ✓ | false |
@@ -65,7 +65,7 @@
 | Z09 | 乘区骨架 | 条件区内部加算：对精英 +50% 与对受伤 +50% 同时成立时是 ×2.00，不是 ×2.25 | engine/engine.js vsMultiplier() | vsMultiplier 把所有命中的 vs.* 加在一起再 1+ | 逆向 docs/04 §6.4 条件乘区同池加算 | 逆向SO | ✅ | ✓ | 2.000 |
 | Z10 | 乘区骨架 | 攻击速度不参与单跳：把攻速从 0% 拉到 200%，这一发的数字必须一模一样 | engine/engine.js hitZones()（不含攻速） | singleShot 走 hitZones，攻速只影响周期口径的出手频率 | 口径定义：单跳是「这一发」，与出手快慢无关 | 官方 | ✅ | ✓ | 1.000000 |
 | C07 | 暴击 | 暴击期望 = 1 + 暴率 × (cd/100)，cd 是面板裸值（不是「减 100%」的加成） | engine/engine.js hitZones() 的 crit 段 | critExpected(cc, cd, critDR) = 1 + min(100, cc)/100 × max(0, cd/100) × (1 − critDR) | 面板暴伤是裸加成（C02）；50% 暴率 + 200% 暴伤 → 峰值 ×3.0、期望 1 + 0.5×2 = 2.0 | 逆向SO | ✅ | ✓ | [3,2] |
-| A05 | 减伤 | 护甲减免 = R / (R + 50×攻击方等级)：护甲 3500、等级 70 时恰好减半 | engine/engine.js mitigation() | mitigation() 用 ctx.attackerLevel（70）算 50×70=3500 | 逆向 docs/04 §6.2.4 + 01 属性文档 | 逆向SO | ✅ | ✓ | 0.500 |
+| A05 | 减伤 | 护甲减免 = R / (R + 50×攻击方等级)：护甲 3500、等级 70 时恰好减半 | engine/engine.js mitigation() | mitigation() 用 ctx.attackerLevel（70）算 50×70=3500 | 逆向 docs/04 §6.2.4 + 01《属性与面板》 | 逆向SO | ✅ | ✓ | 0.500 |
 | R03 | 符文 | 符文授予的技能等级真的会提高该技能伤害（不是只显示） | engine/engine.js applyRuneSkillLevels() + pctAtLevel() | runes 经 applyRunes 写进 runeAbilityLevels，技能等级 = 基础 + 授予 | 逆向 RuneData 的 ability 字段；游戏内符文说明「+N 级」 | 逆向SO | ✅ | ✓ | up |
 | L01 | 传奇 | 条件传奇在条件不成立时整条失效（不给折扣价） | {E} legendCondMiss() + applyLegendary() | _instant 下 up 只有 0 或 1；cond 不满足 → 0 | 单跳口径：状态只有 0/1，没有「打折生效」 | 官方 | ✅ | ✓ | 1.750 / 1.000 |
 | T03 | 天赋 | 天赋点是线性可加的：力量每点 +5，收益只通过主属性乘区体现（(1+m/100)），没有额外收益 | engine/engine.js applyTalent() | applyTalent 把 stat 累加进 s.str/dex/int，再进主属性乘区 | 逆向 TalentData 的 StatModifiers + 官方「每点 +1 力量」文案 | 逆向SO | ✅ | ✓ | linear |
@@ -142,14 +142,14 @@
 - **S12**（技能）：通道为概率型/资源型/近敌型共用；三件均已接线：烬心束带走 triggers[] 勾选（本项），终斩印戒走技能×状态，无尽流之器/噬魂肩甲走单跳页现场计数（见 truth/WIRING-GAPS.md）。
 - **S13**（技能）：逆向 SO 直出，不再是「按官方文案建模」。
 - **A07**（护甲）：结论已定案（见 truth 字段）：敌人没有护甲/魔抗字段，目标侧减伤层恒 1。
-- **P03**（面板）：机制已定论且引擎已接入（见 ours）。另：「攻击力」评分里最大法力 +100 → +4.08% 来自天赋「奥术储能」8/8（最大法力 40% 计入智力，走主属性因子，见 01 §2.3.5），不是资源项直接进评分；CDR 不进评分。
+- **P03**（面板）：机制已定论且引擎已接入（见 ours）。另：「攻击力」评分里最大法力 +100 → +4.08% 来自天赋「奥术储能」8/8（最大法力 40% 计入智力，走主属性因子，见 01《属性与面板》「面板“攻击力”是展示评分」），不是资源项直接进评分；CDR 不进评分。
 - **E07**（敌人）：区域首领仍为 BigTreant，但新版敌人 pid=69356、地图槽位已重锚。普通难度倍率：利维坦1.1、南瓜王1、许德拉0.6；噩梦/地狱按各自世界首领行的三档倍率。秘境条目是保守兜底，不代表新版实机秘境血量。
 - **S16**（资源）：残余不确定：MethodInfo 槽 0x183B0C958 的 usage 编码解不出名字，靠签名匹配 + 无直接 E8 调用者双证；报告 Deskrawl-Reverse/.audit/rev-g16.md
 - **S17**（属性）：组内边界：物理不参与（物理 25% 为唯一伤害类型时棱彩之心不乘）；该边界由面板/读数池承担（见 S19）。引擎不二次乘 eleMult，断言见 tools/invariants.mjs 第 26 组。eleMult 已不在 FX_KEYS；棱彩之心在 coverage WIRING 记「已接（面板侧）」，不属漏算。
 - **S4**（周期）：几何本身进不了引擎：需要敌人坐标输入。引擎口径 = 用户给「命中几个」，再按每目标独立结算。
 - **G13**（属性）：面板链路：属性面板 CharacterStatsUI.gqy 0x5A1550 只在值触顶时打印 cap×100，否则只出名字（stat40 的 cap 是 +∞ ⇒ 永远只出名字）；天赋 tooltip 走 float.ToString("0%")（ku.fol 0x18053A8E0 → Single.ToString 0x181B91FC0），1.5 只能渲染成 150% 或未注册时的 {damage}。
 - **S18**（面板）：坚韧/恢复的宿主同为 gzw 但未做面板逐位复核：Lv34 武僧面板 661 与按「生命 628 × gzz(护甲169/魔抗217/闪避5%)」算出的 735.9 不符，说明这两栏的基数另有来源（或面板快照不同），本条只定论攻击力栏
-- **S19**（属性）：三张面板同时反向验证了 §2.3.5 的权重表：S2/S1、S2/S3、S1/S3 三个比值与公式预测偏差 ≤0.04%，且三张各自反解出同一武器白字 506.1。eleMult 不在 FX_KEYS；棱彩之心覆盖度口径同 S17（WIRING 记「已接（面板侧）」）。
+- **S19**（属性）：三张面板同时反向验证了 01《属性与面板》「面板“攻击力”是展示评分」的权重表：S2/S1、S2/S3、S1/S3 三个比值与公式预测偏差 ≤0.04%，且三张各自反解出同一武器白字 506.1。eleMult 不在 FX_KEYS；棱彩之心覆盖度口径同 S17（WIRING 记「已接（面板侧）」）。
 - **S20**（传奇）：条件乘子只挂在指定技能上，且要求目标处于指定状态；stateWeight 由周期的状态覆盖率折算，与单跳「状态全开=上限」口径一致
 - **S21**（技能）：10 级两段分别 87.5 / 78。
 - **S22**（天赋）：类名/内部名 Burning Enemy Kill Explode 是历史命名，TriggerSource=AbilityHit 说明实际是「命中时」。同类 OnKillTriggerEffect 仅 4 条：66505 爆燃（AbilityHit）、66509 电流传导 / 66706 嗜血 / 66715 弦月收割（Kill）。
@@ -160,7 +160,7 @@
 
 ## 这份表怎么用
 
-1. **⚠️ 冲突** = 我们知道两边不一样，但还没裁决。这些条目在项目手册 01「尚未定论」里各有一条「游戏内怎么验证」。
+1. **⚠️ 冲突** = 我们知道两边不一样，但还没裁决。这些条目登记在 `truth/unresolved.json`。
 2. **❌ 缺口** = 游戏里有、我们根本没建。看 `note` 里写的量级，决定要不要排期。
 3. **❔ 未验证** = 我们填了个数，但没有硬证据。别拿去对外当结论。
 4. **探针 ✗** = 代码和记录分家了。先跑 `invariants.mjs`，再决定是改代码还是改这条记录。

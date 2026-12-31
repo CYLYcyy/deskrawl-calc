@@ -14,7 +14,7 @@
     },
     "updated": "2026-12-31",
     "notes": [
-      "插值与难度：掉落向量在 Min..Max 之间按 t 插值，t=clamp((level-1)/(MaxPlayerLevel-1),0,1)；秘境把 t 换成 clamp(tier/100,0,1)。口径见 01 §12.5.3。",
+      "插值与难度：掉落向量在 Min..Max 之间按 t 插值，t=clamp((level-1)/(MaxPlayerLevel-1),0,1)；秘境把 t 换成 clamp(tier/100,0,1)。口径见 01《敌人与关卡》「掉落」。",
       "秘境非首领不掉装备（LootManager$$egv）。",
       "掉率字段名与 SO 一一对应，未做任何重命名；调用方按字段名取值。"
     ]

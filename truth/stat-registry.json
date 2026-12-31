@@ -15,14 +15,14 @@
       "type": "乘区 D：技能类型伤（各自独立成区）",
       "dot": "DoT 池",
       "rotation": "周期与资源",
-      "defense": "承伤（EHP，见 01 §3.6）",
+      "defense": "承伤（EHP，见 01《伤害、承伤与状态》「承伤口径：减伤 / 护盾 / 免疫 / 控制」）",
       "economy": "经济与非战斗"
     },
     "base": 0,
     "count": 67,
     "updated": "2026-12-31",
     "consumedBy": [
-      "项目手册/01-游戏机制/01-游戏机制.md §2.1（只给链路摘要 + 指针）",
+      "项目手册/01-游戏机制/属性与面板.md「三层聚合与三通道」（只给链路摘要 + 指针）",
       "tools/check-stat-registry.mjs（门禁）"
     ]
   },
@@ -257,7 +257,7 @@
       "zh": "奥术伤害",
       "chain": "multA",
       "evidence": "SO",
-      "note": "同上；ArcaneCharge 每层 +0.08 平值也落这里（01 §4.2）"
+      "note": "同上；ArcaneCharge 每层 +0.08 平值也落这里（01《伤害、承伤与状态》「%乘 通道」）"
     },
     {
       "stat": 29,
@@ -433,7 +433,7 @@
       "zh": "宝石孔数",
       "chain": "economy",
       "evidence": "SO",
-      "note": "零引用：SO dump 里没有任何一条用它，孔位由 ItemData 固定（3/2/2/1，见 01 §9）"
+      "note": "零引用：SO dump 里没有任何一条用它，孔位由 ItemData 固定（3/2/2/1，见 01《装备与成长》「宝石」）"
     },
     {
       "stat": 51,

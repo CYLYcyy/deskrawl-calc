@@ -1,12 +1,12 @@
 {
   "meta": {
     "layer": "L0",
-    "role": "「哪张图刷哪只怪」的机器定义：MapData 的怪位 prefab → sharedassets0 的 GameObject 名 → 挂在它上面的 Enemy 组件（= so_dump/Enemy.json 条目）。01 §12.5.1 只给口径与算例。",
+    "role": "「哪张图刷哪只怪」的机器定义：MapData 的怪位 prefab → sharedassets0 的 GameObject 名 → 挂在它上面的 Enemy 组件（= so_dump/Enemy.json 条目）。01《敌人与关卡》「地图结构」只给口径与算例。",
     "source": "so_dump/MapData.json + Deskrawl_Data/sharedassets0.assets（UnityPy 解包）",
     "generatedBy": "python tools/ingest-map-enemies.py",
     "updated": "2026-12-31",
     "consumedBy": [
-      "项目手册/01-游戏机制/01-游戏机制.md §12.5.1",
+      "项目手册/01-游戏机制/敌人与关卡.md「地图结构」",
       "tools/check-maps.mjs"
     ]
   },

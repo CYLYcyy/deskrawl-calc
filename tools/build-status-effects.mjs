@@ -133,15 +133,15 @@ const diminish = all
 const out = {
   meta: {
     layer: "L0",
-    role: "护盾 / 免疫 / 控制递减的机器定义。01 §3.6.3–§3.6.5 只给公式、口径与例外，不再逐条抄表。",
+    role: "护盾 / 免疫 / 控制递减的机器定义。01《伤害、承伤与状态》「护盾」「免疫」「控制与递减」只给公式、口径与例外，不再逐条抄表。",
     source: "so_dump/StatusEffectData.json（" + all.length + " 条）",
     generatedBy: "node tools/build-status-effects.mjs",
     updated: "2026-12-31",
     counts: { total: all.length, shields: shields.length, immune: immune.length, cc: cc.length, diminish: diminish.length, damageReduction: damageReduction.length, dealtReduction: dealtReduction.length },
     consumedBy: [
-      "项目手册/01-游戏机制/01-游戏机制.md §3.6.3–§3.6.5",
+      "项目手册/01-游戏机制/伤害、承伤与状态.md「护盾」「免疫」「控制与递减」",
       "tools/check-status-effects.mjs",
-      "项目手册/01-游戏机制/01-游戏机制.md §3.6.2（状态减伤/攻方减伤两小表）",
+      "项目手册/01-游戏机制/伤害、承伤与状态.md「减伤四段」（状态减伤/攻方减伤两小表）",
     ],
     notes: [
       "百分比字段是倍数不是百分数：MaxManaPercent 5.0 = 500% 法力（ShieldBehavior.bcf 0x4BF410 全程无除以 100）。",

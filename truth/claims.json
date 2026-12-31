@@ -48,7 +48,7 @@
       "area": "乘区骨架",
       "claim": "全伤 INC 与元素 INC 同池加算（不独立成区）",
       "ours": "element 区 = 1 + all + ele",
-      "truth": "项目手册/01-游戏机制/01-游戏机制.md §3 伤害公式 乘区 A（元素伤 + 全伤同池相加）；乘区速查否定「全伤独立乘区」",
+      "truth": "项目手册/01-游戏机制/伤害、承伤与状态.md「单跳公式与十个乘区」（元素伤 + 全伤同池相加）；乘区速查否定「全伤独立乘区」",
       "grade": "官方",
       "status": "aligned",
       "probe": {
@@ -260,11 +260,11 @@
       "area": "减伤",
       "claim": "元素减伤 / 全局减伤 / 最终减伤 66（这三层减伤）",
       "ours": "进攻侧不涉及：单跳/周期的目标侧减伤层恒 1（等于没有减免）。engine.js 的 takenDR 字段保留为对敌模型扩展口，当前无人读取 —— 与定论一致",
-      "truth": "【2026-12-12 定案】玩家承伤侧三层公式见 01§3.6.2：×(1−元素)×(1−DR64) − DR66（Stat49/51–55 元素、Stat64 乘法、Stat66 减绝对值，各段连乘）；目标侧 Enemy.json 无任何减伤/抗性字段 ⇒ 敌人在减伤层上恒 1。进攻计算器不需要这三层，只有当模型扩充到「怪打玩家」时才会用到",
+      "truth": "【2026-12-12 定案】玩家承伤侧三层公式见 01《伤害、承伤与状态》「减伤四段」：×(1−元素)×(1−DR64) − DR66（Stat49/51–55 元素、Stat64 乘法、Stat66 减绝对值，各段连乘）；目标侧 Enemy.json 无任何减伤/抗性字段 ⇒ 敌人在减伤层上恒 1。进攻计算器不需要这三层，只有当模型扩充到「怪打玩家」时才会用到",
       "grade": "逆向SO",
       "status": "aligned",
       "impact": "已定论：目标侧减伤层恒 1，单跳/周期不吃额外目标侧减免。",
-      "how": "已定案（见 truth 字段与 01 §3.6.2）：Enemy.json 无任何减伤/抗性字段。",
+      "how": "已定案（见 truth 字段与 01《伤害、承伤与状态》「减伤四段」）：Enemy.json 无任何减伤/抗性字段。",
       "affects": [
         "single"
       ],
@@ -944,7 +944,7 @@
       "area": "减伤",
       "claim": "护甲减免 = R / (R + 50×攻击方等级)：护甲 3500、等级 70 时恰好减半",
       "ours": "mitigation() 用 ctx.attackerLevel（70）算 50×70=3500",
-      "truth": "逆向 docs/04 §6.2.4 + 01 属性文档",
+      "truth": "逆向 docs/04 §6.2.4 + 01《属性与面板》",
       "grade": "逆向SO",
       "status": "aligned",
       "probe": {
@@ -1227,7 +1227,7 @@
         "file": "engine/engine.js",
         "symbol": "aggregate"
       },
-      "note": "机制已定论且引擎已接入（见 ours）。另：「攻击力」评分里最大法力 +100 → +4.08% 来自天赋「奥术储能」8/8（最大法力 40% 计入智力，走主属性因子，见 01 §2.3.5），不是资源项直接进评分；CDR 不进评分。",
+      "note": "机制已定论且引擎已接入（见 ours）。另：「攻击力」评分里最大法力 +100 → +4.08% 来自天赋「奥术储能」8/8（最大法力 40% 计入智力，走主属性因子，见 01《属性与面板》「面板“攻击力”是展示评分」），不是资源项直接进评分；CDR 不进评分。",
       "l1": "computed"
     },
     {
@@ -1331,7 +1331,7 @@
       "site": "engine/bridge.mjs gearFromRawModel（Player.boh → eleBonus） + engine/engine.js eleMultOf（只读 agg 元素伤/全伤） + tools/coverage.mjs WIRING.prismheart（已接（面板侧））",
       "note": "组内边界：物理不参与（物理 25% 为唯一伤害类型时棱彩之心不乘）；该边界由面板/读数池承担（见 S19）。引擎不二次乘 eleMult，断言见 tools/invariants.mjs 第 26 组。eleMult 已不在 FX_KEYS；棱彩之心在 coverage WIRING 记「已接（面板侧）」，不属漏算。",
       "l1": "computed",
-      "verifiedBy": "项目手册/01-游戏机制/01-游戏机制.md",
+      "verifiedBy": "项目手册/01-游戏机制/属性与面板.md",
       "probe": {
         "expr": "(() => { const C = D.CLASSES.sorcerer; const mk = (eb, legs) => ({ classKey:'sorcerer', element:'lightning', primaryType:'strong', level:70, gear:Object.assign({},E.BASE_GEAR,{eleBonus:eb}), gearBuild:null, legendaries:legs, skills:{basic:'s_electro',strong:C.strongs[0].id,special1:C.specials[0].id,special2:C.specials[1].id}, talents:{}, runes:[], runeSlots:[null,null,null,null,null,null], equippedSets:[], setId:null, setCount:0, gems:{}, minionId:null, enemy:{count:1}, states:{}, gcd:1.2 }); const z = (cfg) => E.singleShot(cfg,'s_electro').hz.zones.find(x=>x.id==='element').mult; return Math.abs(z(mk({lightning:157.3},['prismheart'])) - 2.573) < 1e-9 && Math.abs(z(mk({lightning:157.3},[])) - 2.573) < 1e-9 && Math.abs(z(mk({lightning:196.625},['prismheart'])) - 2.96625) < 1e-9; })()",
         "expect": true
@@ -1385,7 +1385,7 @@
       "site": "truth/mechanics.json panel_score 组",
       "note": "坚韧/恢复的宿主同为 gzw 但未做面板逐位复核：Lv34 武僧面板 661 与按「生命 628 × gzz(护甲169/魔抗217/闪避5%)」算出的 735.9 不符，说明这两栏的基数另有来源（或面板快照不同），本条只定论攻击力栏",
       "l1": "structural",
-      "l1Note": "架构断言：面板评分是展示层指标，不进单跳伤害链，引擎故意不实现；由 truth/mechanics.json 的 panel_score 组承载，01 §2.3.5 给公式与指针",
+      "l1Note": "架构断言：面板评分是展示层指标，不进单跳伤害链，引擎故意不实现；由 truth/mechanics.json 的 panel_score 组承载，01《属性与面板》「面板“攻击力”是展示评分」 给公式与指针",
       "verifiedBy": "项目手册/核查/证据/面板评分-攻击力公式.md"
     },
     {
@@ -1398,7 +1398,7 @@
       "status": "aligned",
       "impact": "物理 build 戴棱彩之心时面板物理不加成（25%→25%）；多元素 build 里物理最高也不会被乘",
       "site": "engine/bridge.mjs gearFromRawModel 的 poh 施加 + engine/engine.js eleMultOf（只读 agg 元素伤/全伤，不二次乘）",
-      "note": "三张面板同时反向验证了 §2.3.5 的权重表：S2/S1、S2/S3、S1/S3 三个比值与公式预测偏差 ≤0.04%，且三张各自反解出同一武器白字 506.1。eleMult 不在 FX_KEYS；棱彩之心覆盖度口径同 S17（WIRING 记「已接（面板侧）」）。",
+      "note": "三张面板同时反向验证了 01《属性与面板》「面板“攻击力”是展示评分」的权重表：S2/S1、S2/S3、S1/S3 三个比值与公式预测偏差 ≤0.04%，且三张各自反解出同一武器白字 506.1。eleMult 不在 FX_KEYS；棱彩之心覆盖度口径同 S17（WIRING 记「已接（面板侧）」）。",
       "l1": "computed",
       "verifiedBy": "项目手册/核查/证据/面板评分-攻击力公式.md",
       "probe": {

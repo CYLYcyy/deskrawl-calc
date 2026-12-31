@@ -1,13 +1,13 @@
 {
   "meta": {
     "layer": "L0",
-    "role": "地图与关卡的机器定义：档位分布、章节骨架、试玩边界、世界首领倍率。01 §12.5 只给口径与算例。",
+    "role": "地图与关卡的机器定义：档位分布、章节骨架、试玩边界、世界首领倍率。01《敌人与关卡》「地图结构」只给口径与算例。",
     "source": "so_dump/MapData.json（83 条）",
     "generatedBy": "node tools/build-maps.mjs",
     "updated": "2026-12-31",
     "count": 83,
     "consumedBy": [
-      "项目手册/01-游戏机制/01-游戏机制.md §12.5",
+      "项目手册/01-游戏机制/敌人与关卡.md「地图结构」",
       "tools/check-maps.mjs"
     ]
   },

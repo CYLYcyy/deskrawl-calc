@@ -88,12 +88,12 @@ const player = hits.filter((h) => h.scope === "player");
 const out = {
   meta: {
     layer: "L0",
-    role: "Stat 64(通用减伤,乘法) 与 66(最终减伤,绝对值减法) 的全部来源的机器定义。01 §3.6.2 只给口径、指针与例外，不再逐条抄表。",
+    role: "Stat 64(通用减伤,乘法) 与 66(最终减伤,绝对值减法) 的全部来源的机器定义。01《伤害、承伤与状态》「减伤四段」 只给口径、指针与例外，不再逐条抄表。",
     source: "so_dump/" + FILES.join(" + "),
     generatedBy: "node tools/build-reduction-sources.mjs",
     updated: "2026-12-31",
     counts: { total: hits.length, player: player.length, worldBoss: hits.length - player.length, stat64: hits.filter((h) => h.stat === 64).length, stat66: hits.filter((h) => h.stat === 66).length },
-    consumedBy: ["项目手册/01-游戏机制/01-游戏机制.md §3.6.2", "tools/check-reduction-sources.mjs"],
+    consumedBy: ["项目手册/01-游戏机制/伤害、承伤与状态.md「减伤四段」", "tools/check-reduction-sources.mjs"],
     notes: [
       "66 不是百分比：全表唯一来源 LegendaryPants4=300.0，语义是每跳固定减掉 300 点（消费处 Character.ApplyDamage=bqe RVA 0x698EE0，只守负值/NaN、无上限）。",
       "64 是乘法减伤，单个 Stat 由 StatCap 夹到 0.90（bj.baf RVA 0x4B8290），连乘后总减伤可以超过 90%。",

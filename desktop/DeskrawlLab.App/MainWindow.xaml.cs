@@ -15,7 +15,7 @@ namespace DeskrawlLab.App;
 /// <summary>
 /// 桌面端外壳：WPF 窗口 + WebView2 承载与 web 完全相同的单文件页面（web\deskrawl-lab.html）。
 ///
-/// 分工（见 desktop/ARCHITECTURE.md）：
+/// 分工（见 desktop/README.md）：
 ///   · 页面本身负责全部界面与计算（经 core\bridge.mjs → engine/），与网页端是同一份 dist；
 ///   · 原生只做网页做不到的事：只读读取游戏内存（MemoryReader）、读取存档文件（SaveReader + 文件对话框）；
 ///     这些能力只经 WebView2 的 WebMessage host bridge 暴露给 web/src/native-bridge.js，

@@ -1,14 +1,15 @@
-# 续做交接 · 当前状态（2026-12-30）
+# 续做交接 · 当前状态（2026-12-31）
 
 > 本页只回答：现在做到哪、下一步动什么。结构 / 工作流 / 纪律见 `AGENTS.md`；机制结论见 01 与 `truth/`；历史过程看 `git log`。
 
 ## 1. 当前状态
 
-- 两个前端已收敛为同一份网页产物：`dist/deskrawl-lab.html` 与桌面 WPF 壳 + WebView2（`desktop/` 加载随包 `web\deskrawl-lab.html`，原生只读采集经 `engine/bridge.mjs` 出 cfg）。需求按 `项目手册/02-两个前端需求/` 的故事 1–7 落地：方案中心 / 配装编辑 / 全系统组合最优 / 选优台与验算台 / 单发动态量 / 桌面原生导入药丸。
+- 两个前端已收敛为同一份网页产物：`dist/deskrawl-lab.html` 与桌面 WPF 壳 + WebView2（`desktop/` 加载随包 `web\deskrawl-lab.html`，原生只读采集经 `engine/bridge.mjs` 出 cfg）。需求按 `项目手册/02-产品需求/` 的故事 1–7 落地：方案中心 / 配装编辑 / 全系统组合最优 / 选优台与验算台 / 单发动态量 / 桌面原生导入药丸。
 - 引擎读数主链已闭合：2026-12-30 原生算子读数逐跳对上 `singleShot`（全装两档 1130/1130、2505/2505 直击，p10/p90 ≈ 0.92/1.08 与浮动带一致）。落引擎的修正：铁面暴君之盔专属词条独立乘区（精英 ×1.6 / 普通 ×1.3）、清算线性只乘白字、唤雷者 6 件闪电球、棱彩之心不二次乘、爆燃与主命中同源（暴击与类型伤）、充能指环进类型区、bridge 法力上限基值与 0 天赋回退。对应 `truth/claims.json` 的 S17/S19/S27/S29/S31/S33/S34/S35 等条目。
 - 2026-12-30 晚：实测插件最新法师/武僧归档全部伤害已逐条过引擎并全部落在 ±10% 浮动带（灼烧按快照 `tick_base` 观测模式 0.00% 复现）；`engine/probe.mjs` 单发详情已接入状态传递（10 个状态键显式、精英/健康/受伤由原生 `player_bpv` 反推、清算/法力/光环/动能/战饮/技能等级取自 before 快照与 native 倍率）。同轮引擎修正：`zoneSet` 副段暴击取主元素暴伤（烈焰雷电火焰段吃闪电暴伤）、`dotTick` 支持观测 `tick_base`、`s_storm` 基础倍率 217.5%、`m_staff` 92.5%、SO→技能映射收口到 `engine/ability-map.mjs`。
-- 当前游戏版本：2026-12-31 补丁（Steam buildid 27797180；展示号沿用 1.2.0，新内部补丁号未证实，程序集指纹见 `engine/data.js` 的 `VERSION`）。机制事实以 `truth/` 为真源，01 两版为阅读面，未决项以 `truth/unresolved.json` 为准。
-- 本轮（2026-12-30）完成结构瘦身：删除 01 两版与 02 两版的逐轮维护台账、决策历史快照、旧口径黑名单；`truth/` 合并重复 claim、移除旧版本记录；引擎删除死套装数据与失效覆盖键；录屏分析路径（原片、核对页、逐跳表与过程产物）已全部删除，现行实测统一走实测插件采集。
+- 当前游戏版本：2026-12-31 补丁（Steam buildid 27797180；展示号沿用 1.2.0，新内部补丁号未证实，程序集指纹见 `engine/data.js` 的 `VERSION`）。机制事实以 `truth/` 为真源，01 七篇主题为阅读面，未决项以 `truth/unresolved.json` 为准。
+- 2026-12-31 装备数值体系落地：`truth/itemization.json` 成为物品等级（装分）、基础数值、逐词条独立掷骰、逐件孔位、职业池与神圣固定表的唯一可编辑真源（经 `tools/build-itemization.mjs` 投影到 `engine/data.js` 的 `GENERATED:itemization` 块）；引擎按逐词条掷骰与逐件孔位结算，前端逐件展示孔位（两枚戒指各自独立）、逐词条按各自掷骰显示数值，宝石按装备 key 存储并迁移旧数字槽位存档。新增 `build:itemization` 与 `verify:itemization` / `verify:itemization-projection` 门禁。
+- 2026-12-31 完成文档与门禁重建：01 收敛为七篇主题 + README（原人读版 / AI 执行版 / 索引删除）；02 收敛为六篇 + README + 设计参考（原两份需求与旧 `图/` 删除）；`knowledge/` 重写为五篇由 truth + data 生成（删 `kb.json` / `kb-data.js`）；门禁删 `build-l0-index` / `check-ai-doc` / `check-docs`，新增 `check-mechanics-spec` 并改写其余文档门禁的锚点。此前（2026-12-30）已删逐轮维护台账、决策历史快照、旧口径黑名单与录屏分析路径，`truth/` 合并重复 claim，引擎删除死套装数据与失效覆盖键。
 
 ## 2. 未决（P0）
 

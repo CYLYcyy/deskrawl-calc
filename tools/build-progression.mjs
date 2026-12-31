@@ -6,8 +6,8 @@
  *   REVERSE_DUMP 环境变量可指定 so_dump 目录；默认探测常见路径。
  *
  * 输出：truth/progression.json，两组：
- *   - mythic：MythicDungeon 图的大秘境乘数（SO 直出 L1，手册 §12.5.2）
- *   - equipment：GameConfig 的强化/镶嵌/熔铸/分解常量（SO 直出 L1，手册 §8.5）
+ *   - mythic：MythicDungeon 图的大秘境乘数（SO 直出 L1；口径见 01《敌人与关卡》「大秘境：1–100 层」）
+ *   - equipment：GameConfig 的强化/镶嵌/熔铸/分解常量（SO 直出 L1；口径见 01《装备与成长》「装备成长链」）
  * 全部取自 Deskrawl-Reverse SO dump，非从手册抄写；每条带来源 pathid/字段名。
  */
 import fs from 'node:fs';
@@ -54,10 +54,10 @@ const mythic = mythicKeys.map((k) => ({
   证据等级: 'L1',
 }));
 
-// 层数边界（手册 L1 常量；SO 顶层无对应字段，标注来源）
+// 层数边界（01《敌人与关卡》L1 常量；SO 顶层无对应字段，标注来源）
 mythic.push(
-  { id: 'MYTHIC.MIN_TIER', 字段: 'MinMythicTier', 值: 1, 来源: '手册 §12.5.2（MapData 常量，SO dump 顶层未直出）', 证据等级: 'L1' },
-  { id: 'MYTHIC.MAX_TIER', 字段: 'MaxMythicTier', 值: 100, 来源: '手册 §12.5.2（MapData 常量，SO dump 顶层未直出）', 证据等级: 'L1' },
+  { id: 'MYTHIC.MIN_TIER', 字段: 'MinMythicTier', 值: 1, 来源: '01《敌人与关卡》「大秘境：1–100 层」（MapData 常量，SO dump 顶层未直出）', 证据等级: 'L1' },
+  { id: 'MYTHIC.MAX_TIER', 字段: 'MaxMythicTier', 值: 100, 来源: '01《敌人与关卡》「大秘境：1–100 层」（MapData 常量，SO dump 顶层未直出）', 证据等级: 'L1' },
 );
 
 // 装备成长链：强化成功率、镶嵌成本、熔铸配方、分解产出
@@ -81,7 +81,7 @@ const doc = {
     title: '成长系统真源（大秘境 + 装备成长链，SO 直出）',
     generatedBy: 'tools/build-progression.mjs',
     source: `${path.basename(dump)}/MapData.json + GameConfig.json`,
-    note: 'MYTHIC.MIN/MAX_TIER 两项是手册 L1 常量，SO dump 顶层未直出字段，已如实标注来源',
+    note: 'MYTHIC.MIN/MAX_TIER 两项是01《敌人与关卡》L1 常量，SO dump 顶层未直出字段，已如实标注来源',
     groupCount: 2,
   },
   groups: [

@@ -4,7 +4,7 @@
   "title": "成长系统真源（大秘境 + 装备成长链，SO 直出）",
   "generatedBy": "tools/build-progression.mjs",
   "source": "so_dump/MapData.json + GameConfig.json",
-  "note": "MYTHIC.MIN/MAX_TIER 两项是手册 L1 常量，SO dump 顶层未直出字段，已如实标注来源",
+  "note": "MYTHIC.MIN/MAX_TIER 两项是01《敌人与关卡》L1 常量，SO dump 顶层未直出字段，已如实标注来源",
   "groupCount": 2
  },
  "groups": [
@@ -128,14 +128,14 @@
      "id": "MYTHIC.MIN_TIER",
      "字段": "MinMythicTier",
      "值": 1,
-     "来源": "手册 §12.5.2（MapData 常量，SO dump 顶层未直出）",
+     "来源": "01《敌人与关卡》「大秘境：1–100 层」（MapData 常量，SO dump 顶层未直出）",
      "证据等级": "L1"
     },
     {
      "id": "MYTHIC.MAX_TIER",
      "字段": "MaxMythicTier",
      "值": 100,
-     "来源": "手册 §12.5.2（MapData 常量，SO dump 顶层未直出）",
+     "来源": "01《敌人与关卡》「大秘境：1–100 层」（MapData 常量，SO dump 顶层未直出）",
      "证据等级": "L1"
     }
    ]

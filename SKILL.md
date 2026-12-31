@@ -8,7 +8,7 @@ agent_created: true
 
 这个技能是**算数字 + 裁来源 + 给实测步骤**，不是查资料。每个结论都要能落到"哪个乘区、当前多少、所以收益多少"，并说明证据等级。
 
-> **源 / 产物分工**：本文件是**仓库内的认知协议（源）**——命令按仓库根相对路径写好（`tools/`、`engine/`、`truth/`），只在仓库内维护，不承诺脱离仓库独立运行。对外分发由 `node tools/build-skill.mjs` 从本源生成一份 self-contained skill 包（落 `dist/skill/deskrawl-damage-analyst/`），包内保留 `SKILL.md` + `tools/` + `engine/` + `truth/` + `knowledge/` 的相对目录结构，并附带 `项目手册/01-游戏机制/` 两版（`reconcile` 的登记校验依赖它们）；SKILL 的仓库维护段与头部命令在生成时改写为包内路径，安装即用。**改口径只改源（本文件）后重跑生成脚本，不要手改产物副本**；这与 `dist/deskrawl-lab.html` 由 `build-standalone.mjs` 生成是同一条"生成物出库"原则。
+> **源 / 产物分工**：本文件是**仓库内的认知协议（源）**，只在仓库内维护。对外分发由 `node tools/build-skill.mjs` 生成 self-contained skill 包（`dist/skill/deskrawl-damage-analyst/`），内含 `SKILL.md` + `tools/` + `engine/` + `truth/` + `knowledge/`（按相对路径原样）；不打包 01/02、网页前端与生成器。SKILL 的仓库维护段与命令在生成时改写为包内路径，安装即用。**改口径只改源，再重跑生成脚本，不要手改产物副本**。
 
 ## 一、数据分层（唯一真源）
 
@@ -16,15 +16,15 @@ agent_created: true
 | --- | --- | --- |
 | 机制真源 | `truth/mechanics.json`（机制标量入口）、`truth/claims.json`（对账台账 + 证据等级）、`truth/unresolved.json`（未决项）、`truth/WIRING-GAPS.md`；地图/掉落/成长/敌人/技能周期/状态等真源见 `truth/` 目录 | 唯一可改的事实层；回答「这条可信到什么程度」先读 `truth/claims.json`，问「还有什么不知道」读 `truth/unresolved.json` |
 | 数值数据 | `engine/data.js`（VERSION/MECHANICS/技能/天赋/传奇/仆从/敌人）、`engine/affix.js`（装备数值）、`engine/runes.js`（符文/套装）、`engine/minion-data.js`（仆从技能库） | 表数据（技能/传奇/仆从等）改这里并对拍 SO 真源；**机制标量**（caps/状态/等级/周期/浮动/巅峰）的唯一定义是 `truth/mechanics.json`，data.js 的 `GENERATED:mechanics` 块是其投影产物、勿手改（仓库内由 `flow build` 重灌） |
-| 算法 | `engine/engine.js`、`engine/solver.js`、`engine/combo-solver.js`、`engine/store.js` | 机制变化才改，改动前后跑回归；`engine/bridge.mjs` 是 Node 侧桥：calc/allSkills 等 JSON-RPC 入口 + 桌面端只读采集（存档/内存 → cfg），不实现算法 |
-| 生成物 | `knowledge/*.md`、`knowledge/kb.json`、`knowledge/kb-data.js`、`dist/deskrawl-lab.html` | 由真源生成，**禁止手改** |
+| 算法 | `engine/engine.js`、`engine/solver.js`、`engine/combo-solver.js`、`engine/store.js` | 机制变化才改，改动前后跑回归；`engine/bridge.mjs` 是 Node 侧桥：calc 等 JSON-RPC 入口 + 桌面端只读采集（存档/内存 → cfg），不实现算法 |
+| 生成物 | `knowledge/*.md`、`dist/deskrawl-lab.html` | 由真源生成，**禁止手改** |
 | 产品文档 | `README.md` | 面向使用者，不是给 AI 的规则 |
 
-知识库生成链：`engine/data.js` → `tools/build-kb.mjs` → `knowledge/` 的 md + `kb.json` + `kb-data.js` → `tools/build-standalone.mjs` → `dist/` 单文件（一条命令 `node tools/flow.mjs build` 全跑）。网页"智能体"页用 kb-data 检索，命令行技能直接调引擎。`knowledge/11-evidence.md` 是从 `truth/claims.json` 生成的对账台账，回答「这条数值可信到什么程度」时先读它。
+知识库生成链：`engine/data.js` + `truth/*.json` → `tools/build-kb.mjs` → `knowledge/` 五篇 md → `tools/build-skill.mjs` → `dist/skill/`。网页单文件由 `tools/build-standalone.mjs` 从 `web/` + `engine/` 独立生成，skill 包不含网页。`knowledge/05-evidence-gaps.md` 是从 `truth/claims.json` 生成的对账台账，回答「这条数值可信到什么程度」时先读它。
 
 ## 二、采信度与回答纪律
 
-1. **采信度**：官方 > 游戏本体逆向（SO 直出）> 社区数据库 > 推断 > 查不到（不编造）。冲突时取高者，并明确告诉用户"取了谁、弃了谁、依据是什么"。
+1. **采信度**：官方 > 逆向 SO（主证据，从游戏自身 dump 直出）> 逆向推断（由 SO 数值反推的结构）> 推断（含社区 / 经验 / 间接证据，必须加"推断"二字）> 未验证（游戏里没人确认过）> 查不到（不编造）。冲突时取高者，并明确告诉用户"取了谁、弃了谁、依据是什么"。
 2. **只给当前口径**：已证伪或被推翻的写法不再作为答案，一律以 01/`truth/` 当前值为准（历史在 git log，不维护旧值清单）。
 3. **未明项给选项卡**：先说当前口径与证据等级，再给"系统默认 / 另一口径 / 我实测过"三选一与可行实测步骤；用户一手实测覆盖系统默认。不静默采用默认值。
 4. **过时即删除**：不留兼容分支、不写"旧值仍可选"。
@@ -41,14 +41,14 @@ agent_created: true
 | 脆裂 | 状态本身不增伤；**+5%/层来自传奇戒指** `LegendaryRing8CritDamage`，进**暴伤池** `crit=1+cc×(cd+0.05×层数)×(1−critDR)` | pathid 5184 `BonusCritDamage=0.05, ScaleByStatusStacks=true` |
 | 闪电风暴 | 10 级 **217%**（Base 1.5 + 0.075/级） | `SorcererStrongAttack3` AttackScaling.value |
 | 横扫 | 10 级 **97%**（Base 0.7 + 0.03/级） | `WarriorBasicAttack2` |
-| 技能成长 | `倍率(N)=Base+max(0,N−1)×PerLevel`；可经符文推到 50+ | `docs/04` §6.2.0 |
+| 技能成长 | 10 级值 = `(Base+9×PerLevel)×100`；其他等级 = `pct+(等级−10)×perLevel`（线性）；可经符文推到 50+ | `技能、天赋与时序.md`「四职业与技能」；`truth/claims.json` `S09` |
 | 武器白字 | stat20 进伤害基项；BaseDamage 全 0 | `Player.bjr` |
 | 上限 | 暴击/闪避/蓝耗 85%、CDR 80%、减伤 90%；最终减伤66 无上限但敌人侧 0 处 | `StatCap.GetCap` |
 | 装备 Roll | `(1+rarityMul)×ilvl×perLevel×rollFactor`，stat20 +5 | `ItemizationConfig`，与 affix.js 一致 |
 | 宝石 | 6 家族×7 级；武器槽元素伤 10/15/20/25/35/50/70%（按家族元素）、护甲槽主属性/CDR/生命%/荆棘、饰品槽元素减伤；孔位武器3/胸甲2/护腿2/头戒链各1，L30 开放 | `GemData.json` 42 条 |
 | 仆从被动成长 | `Value(L)=Base+PerLevel×(L−1)`；83 个被动 PerLevel≠0，多数 ratio 0.10 | `SlaveData.json` Passives.Modifier.Value |
 | 仆从主动技能 | 16 只有 Abilities，Effects 未展开倍率，**不计 DPS**，只作机制标注 | `minion-data.js` |
-| 仆从装备 | **独立单槽**，不分部位、没有主/副词条之分；**只有稀有 / 传奇两档**（真源 ItemData：RareMinionGear1–3、LegendaryMinionGear1，无普通/优秀/神圣）。传奇 **3 条**、稀有 **2 条**（均用户游戏内实测） | 用户一手 + ItemData 1.0.5 |
+| 仆从装备 | **独立单槽**，不分部位、没有主/副词条之分；**4 档：稀有 / 传奇 / 远古传奇 / 黑雾**（无普通/优秀/神圣）。稀有 **2 条**、传奇 **3 条**（已用户实测）；远古传奇 / 黑雾各 3 条、满掷 1.15（黑雾未揭示只有固有词条） | `truth/rarity.json` `minionGear`；`仆从.md`「仆从装备」 |
 | 仆从解锁 | 仆从装备 **5 星**、协同被动槽 **10 星**，只看训练星级；**传奇缰绳 +5 级只加技能/被动数值，不解锁任何槽位** | 用户游戏内实测（2026-11-30 纠正） |
 
 ### 结构已核实（不改引擎）
@@ -67,14 +67,14 @@ agent_created: true
 
 **面板「暴击伤害 150%」是裸加成，不是总倍率**：裸角色面板 150% 就是状态值 5 的 1.5，语义是「额外 +150%」，暴击倍率 = `1 + cd/100` = **×2.5**，期望 = `1 + 暴率 × cd/100 × (1 − 目标暴伤减免)`。`agg.cd` 存面板裸值（`BASE_GEAR.cd = 150`）。
 
-证据两路独立且结论一致：33 级怒拳 7 级实测（非暴击 77–93、暴击 191–232，比值 **2.49**，落在 ×U(0.9,1.1) 内）；反汇编链（stat5 取 `boh` 聚合终值、构造器播种 f32 1.5、`c$vn` 在 `addsd 1.0` 后才乘）。详见 `truth/claims.json` 与 `01-游戏机制.md §3`。实现点：`engine.js` 的 `critTotal` / `critExpected`。
+证据两路独立且结论一致：33 级怒拳 7 级实测（非暴击 77–93、暴击 191–232，比值 **2.49**，落在 ×U(0.9,1.1) 内）；反汇编链（stat5 取 `boh` 聚合终值、构造器播种 f32 1.5、`c$vn` 在 `addsd 1.0` 后才乘）。详见 `truth/claims.json` 与 `伤害、承伤与状态.md`「单跳公式与十个乘区」。实现点：`engine.js` 的 `critTotal` / `critExpected`。
 
 ### 武器面板 DPS / 速度与白字（2026-12-11 定论）
 
 **面板 DPS = 白字 × 速度**：三把武器实卡复核（64×0.97=62.1、94×1.15=108.1、150×0.83=124.5）全部吻合；`affix.js` 的派生公式与此一致。
 - **速度是每秒出手次数**：`PlayerAbilityController$$bhd` RVA `0x4D7A00` 对普攻直接 `1.0 / Player$$fwo(0x556D40)`，`fwo` = 武器速度 ×(1+攻速加成%)，无 `max(CD, 1/aps)`、不吃 CDR（claims S14）。引擎 `interval = 1/((1+AS/100)×speed)` 与此一致。
 - **面板速度只保留一位小数**（0.97→1.0、1.15→1.1、0.83→0.8），反推白字时不要用面板速度。
-- 白字（stat20）进单跳基项；面板「攻击力」是另一套展示评分（claims S18 / 01 §2.3.5），不是 DPS。
+- 白字（stat20）进单跳基项；面板「攻击力」是另一套展示评分（claims S18 / `属性与面板.md`「面板“攻击力”是展示评分」），不是 DPS。
 
 ## 四、两条口径绝不混用（用户 2026-11-30 重申为最高优先级红线）
 
@@ -98,7 +98,7 @@ agent_created: true
 - **回归纪律**：改引擎前后跑 `node tools/baseline.mjs --compare truth/baseline-before.json`，逐项确认 diff 均在预期内。
 - **符文套装无简化模式**（用户 2026-11-30 拍板："每个符文都有属性的"）：符文套装效果**只能**由逐槽符文统计得出——每枚符文的自身属性（str/dex/cd/元素伤/技能等级授予）由 `applyRunes` 注入，同套装件数触发 2/4/6 件效果。**禁止**用"选套装 + 件数"直接套效果的旧简化模式（`data.js` 的 `c.sets` / `cfg.setId`+`cfg.setCount`），它丢弃每件符文属性、系统性低估套装构筑。引擎已删除该分支，`cfg()` 的 `setId/setCount` 恒不进入计算；它们只作为旧存档字段由 `store.js` 的 `legacySetToRuneSlots()` 自动迁移为真源符文槽。前端只有「符文六槽」一个入口。新增/调整示例构筑或最优解模板时，套装一律写 `Store.legacySetToRuneSlots(旧套装名, 件数)` 得到的真源符文 id，不得再填 setId/setCount。
 - **装备按 12 件逐件台账，面板是加算不是覆盖**（用户 2026-11-30 拍板）：`cfg.gear` 只表示**装备之外**的面板（基础暴伤 150%、暴击率 5% + 天赋/符文/增益），`cfg.gearBuild` 才是 12 件装备；`affix.buildGear` 先注入面板再叠加逐件词条，**禁止**把游戏内面板总值直接填进 `cfg.gear` 再叠装备（会重复计算）。元素伤/类型伤/条件伤必须走 `eleBonus/typeBonus/vsBonus` 三张映射，禁止退回单一下拉框或互斥语义。
-  - 稀有度词条数只有**传奇 4+1 条随机词缀（4 主 + 1 副）**与**神圣固定词条表**有真源；远古传奇/黑雾按传奇基底 + 满掷 1.15。普通/优秀/稀有（玩家俗称白/蓝/金装）的词条数**尚无真源，界面禁用、禁止猜数**，补齐前不得参与计算。
+  - 装备稀有度与词条数全部以 `truth/rarity.json` 为准：玩家装备 8 档（普通 1+0、优秀 2+0、稀有 3+1、传奇 4+1、远古传奇/黑雾满掷 1.15、神圣/远古神圣走固定词条表）；仆从装备 4 档（稀有 2 条，传奇/远古传奇/黑雾各 3 条）。详见 `装备与成长.md` 与 `仆从.md`。
   - 部位顺序与词条池以 `affix.js` 的 `SLOT_ORDER_FULL` / `SLOT_POOLS` 为准；神器级固定表单件可覆盖公式（`DIVINE_FIXED`），但只有该部位存在固定表时才能选神圣。
   - 戒指两枚共用 affix slot 7 但必须是两个独立 `key`（`ring1`/`ring2`），披风 slot 11 无词条纯外观；仆从装备只在仆从页配置。
   - 装备对比必须"在当前 12 件上只替换一件"，禁止用它整build替换后与当前构筑比较（会把差异放大成整套换装）。

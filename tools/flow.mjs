@@ -82,7 +82,7 @@ function run(step, opts) {
 }
 
 // truth/ 是可写真源（L0），不在此列——只有 build 的产物才归 fresh 管。
-const GEN_PATHS = ['dist', 'knowledge', 'VERIFICATION.md', 'COVERAGE.md', '项目手册/01-游戏机制/01-机制索引.md'];
+const GEN_PATHS = ['dist', 'knowledge', 'VERIFICATION.md', 'COVERAGE.md'];
 
 function git(args, input) {
   return spawnSync('git', args, { cwd: ROOT, encoding: 'utf8', input });

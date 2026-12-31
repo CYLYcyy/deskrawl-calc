@@ -2,8 +2,8 @@
 /**
  * check-docs-all.mjs —— 文档/台账层门禁聚合入口（C 类）
  *
- * 为什么存在：C 类 8 条都是轻量文本断言（各 28–38ms），让 flow verify 逐条
- * 列出 8 行、CI 与本地各调度一次，收益很低。这里收成一条 flow step：内部
+ * 为什么存在：文档/台账层各条都是轻量文本断言，让 flow verify 逐条列出多行、
+ * CI 与本地各调度一次，收益很低。这里收成一条 flow step：内部
  * 按顺序真跑同一批脚本、失败即停，语义与逐条跑完全一致，只是把调度从
  * flow 挪到本脚本。单跑某一条仍可直接 `node tools/<name>` 或用
  * `node tools/flow.mjs verify --only=verify:<id>`（step 定义未删，只是打了

@@ -10,7 +10,7 @@
  *   与线上版在 精英/首领/秘境掉率、符文、材料、黑雾上不同——取错就是整表错，
  *   所以本文件同时记下 betaDiff（哪几个字段不同），供回答"为什么和旧文档不一样"。
  *
- * 为什么这件事必须自动化：01 §12.5.3 曾把两个实例的数混在一张表里（掉率取自线上版、
+ * 为什么这件事必须自动化：01《敌人与关卡》「掉落」 曾把两个实例的数混在一张表里（掉率取自线上版、
  *   符文与材料取自 Beta 版），肉眼看不出来。只有逐字段对拍才查得出。
  */
 import fs from 'node:fs';
@@ -94,7 +94,7 @@ const out = {
     counts: { dropSettings: dropSettings.length, globals: globals.length, betaDiff: betaDiff.length },
     updated: '2026-12-31',
     notes: [
-      '插值与难度：掉落向量在 Min..Max 之间按 t 插值，t=clamp((level-1)/(MaxPlayerLevel-1),0,1)；秘境把 t 换成 clamp(tier/100,0,1)。口径见 01 §12.5.3。',
+      '插值与难度：掉落向量在 Min..Max 之间按 t 插值，t=clamp((level-1)/(MaxPlayerLevel-1),0,1)；秘境把 t 换成 clamp(tier/100,0,1)。口径见 01《敌人与关卡》「掉落」。',
       '秘境非首领不掉装备（LootManager$$egv）。',
       '掉率字段名与 SO 一一对应，未做任何重命名；调用方按字段名取值。',
     ],

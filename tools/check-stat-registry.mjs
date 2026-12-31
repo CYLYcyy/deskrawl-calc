@@ -1,13 +1,12 @@
 #!/usr/bin/env node
-// 属性全表门禁：truth/stat-registry.json 是 StatType 67 项的唯一机器定义，01 §2.1 只许给链路摘要。
-// 拦四类退化：① registry 结构不自洽（编号 0–66 缺/重/超范围、字段缺失、证据等级非法）
-// ③ 01 §2.1 又长回「逐条编号表」（复制真源必漂） ④ 01 链路摘要的编号集合与 registry 不符
+// 属性全表门禁：truth/stat-registry.json 是 StatType 67 项的唯一机器定义。
+// 校验 registry 结构自洽（编号 0–66 缺/重/超范围、字段缺失、证据等级非法），
+// 以及 truth/mechanics.json 保留 CAP.* 上限真源条目。手册层不再抄写这些表。
 import fs from 'node:fs';
 import path from 'node:path';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const JSON_PATH = path.join(ROOT, 'truth', 'stat-registry.json');
-const DOC_PATH = path.join(ROOT, '项目手册', '01-游戏机制', '01-游戏机制.md');
 const CHAINS = ['base', 'multA', 'crit', 'cond', 'type', 'dot', 'rotation', 'defense', 'economy'];
 const EVIDENCE = ['指令', '指令+实测', 'SO', '对拍', '推断'];
 const fails = [];
@@ -37,49 +36,13 @@ for (const s of reg.stats) {
 for (let i = 0; i <= 66; i++) if (!byId.has(i)) fails.push('缺编号 ' + i + '（StatType 0–66 必须连续）');
 for (const k of byId.keys()) if (k < 0 || k > 66) fails.push('编号越界: ' + k);
 
-// 01 §2.1：只许摘要 + 指针
-const md = fs.readFileSync(DOC_PATH, 'utf8');
-const start = md.indexOf('## 2.1');
-const end = md.indexOf('## 2.2', start);
-if (start < 0) fails.push('01 里找不到 §2.1');
-if (end < 0) fails.push('01 里找不到 §2.1 的结束边界（## 2.2）');
-const sec = md.slice(start, end);
-if (!sec.includes('truth/stat-registry.json')) fails.push('§2.1 必须指向 truth/stat-registry.json');
-const copied = sec.split(/\r?\n/).filter((l) => /^\|\s*~?\d+(?:\s*[–\-]\s*\d+)?\s*\|/.test(l));
-if (copied.length) fails.push('§2.1 又在复制逐条编号表（' + copied.length + ' 行）：明细只能放 truth/stat-registry.json');
-
-// 链路摘要的编号集合必须与 registry 逐链一致
-for (const chain of CHAINS) {
-  const want = reg.stats.filter((s) => s.chain === chain).map((s) => s.stat).sort((a, b) => a - b);
-  const row = sec.split(/\r?\n/).find((l) => {
-    const cells = l.split('|').map((c) => c.trim());
-    if (!cells[1]) return false;
-    return cells[1].startsWith(reg.meta.chains[chain]);
-  });
-  if (!row) { fails.push('§2.1 链路摘要缺行: ' + chain + '（' + reg.meta.chains[chain] + '）'); continue; }
-  const cells = row.split('|').map((c) => c.trim());
-  const got = (cells[2].match(/\d+/g) || []).map(Number).sort((a, b) => a - b);
-  if (got.length !== want.length || got.some((v, i) => v !== want[i])) {
-    fails.push('链路 ' + chain + ' 的编号集合与 registry 不符：01=' + got.join(',') + ' / registry=' + want.join(','));
-  }
-}
-
-// 01 §2.2：上限表的唯一机器定义是 truth/mechanics.json 的 CAP.* 组
+// 上限表的唯一机器定义是 truth/mechanics.json 的 CAP.* 组
 const mech = JSON.parse(fs.readFileSync(path.join(ROOT, 'truth', 'mechanics.json'), 'utf8'));
 const mIds = new Set((mech.groups || []).flatMap((g) => g.entries.map((e) => e.id)));
 const CAPS = ['CAP.STAT4.CC','CAP.STAT13.CDR','CAP.STAT22.DODGE','CAP.STAT37.COSTRED','CAP.STAT49.POISON_DR',
   'CAP.STAT51.PHYS_DR','CAP.STAT52.FIRE_DR','CAP.STAT53.COLD_DR','CAP.STAT54.LIGHT_DR','CAP.STAT55.ARCANE_DR',
   'CAP.STAT60.CRIT_DR','CAP.STAT64.DR','CAP.OTHER.UNBOUNDED'];
 for (const id of CAPS) if (!mIds.has(id)) fails.push('truth/mechanics.json 缺上限条目 ' + id);
-const s2 = md.indexOf('## 2.2');
-const e2 = md.indexOf('## 2.3', s2);
-if (s2 < 0) fails.push('01 里找不到 §2.2');
-else {
-  const sec2 = md.slice(s2, e2 < 0 ? undefined : e2);
-  if (!sec2.includes('truth/mechanics.json')) fails.push('§2.2 必须指向 truth/mechanics.json 的 CAP.* 组');
-  const dup = sec2.split(/\r?\n/).filter((l) => /^\|\s*\d+(?:\s*[–-]\s*\d+)?\s*\|/.test(l) && /\*\*0\.\d+\*\*/.test(l));
-  if (dup.length) fails.push('§2.2 又在复制上限表（' + dup.length + ' 行）：上限值只能定义在 truth/mechanics.json');
-}
 
 if (fails.length) {
   console.error('FAIL 属性全表（stat-registry）：');
@@ -88,4 +51,4 @@ if (fails.length) {
 }
 const cnt = {};
 for (const s of reg.stats) cnt[s.chain] = (cnt[s.chain] || 0) + 1;
-console.log('OK: StatType 67 项齐全（0–66 连续），链路 ' + CHAINS.length + ' 组 ' + JSON.stringify(cnt) + '，§2.1 只给摘要');
+console.log('OK: StatType 67 项齐全（0–66 连续），链路 ' + CHAINS.length + ' 组 ' + JSON.stringify(cnt) + '，上限真源齐备');

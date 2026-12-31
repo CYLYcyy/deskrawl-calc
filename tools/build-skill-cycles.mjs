@@ -18,7 +18,7 @@
  *      SKILL_GEOM 加进末尾 return 对象（D.SKILL_GEOM[id]）。**data.js 是产物，勿手改**；
  *      唯一定义 = SO dump（L1）→ truth（结构化镜像）→ data.js（运行时投影）。
  *
- * 为什么要有这个文件：01 手册 §3.5.2 的 59 条周期表此前只存在于散文里，
+ * 为什么要有这个文件：01 的 59 条技能周期表此前只存在于散文里，
  * truth/ 没有结构化副本， calculator/前端的 cd/mana 是人工录入、口径有出入。
  * 几何（Targeting/Range/AoERadius/ConeAngle/LineWidth）此前也只存在于 AbilityData.json，
  * 而它是引擎在 cfg.sim.dist 下判「能不能打中」的唯一输入。
@@ -286,7 +286,7 @@ function main() {
     fs.writeFileSync(DATA_PATH, out);
     console.log(`OK: 已从 truth/skill-cycles.json 重灌 data.js SKILL_GEOM 块（${geomIds.length} 个技能 id）并在 return 导出 SKILL_GEOM`);
   }
-  console.log(`  派生/触发技能 ${rows.length - 56} 条，职业技能 56 条（与手册 §3.5.2 口径一致）`);
+  console.log(`  派生/触发技能 ${rows.length - 56} 条，职业技能 56 条（与 01《技能、天赋与时序》「59 条技能周期」口径一致）`);
 }
 
 const isMain = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);

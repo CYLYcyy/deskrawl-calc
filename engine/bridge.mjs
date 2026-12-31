@@ -914,7 +914,7 @@ const METHODS = {
 
   /** 内存导入：直接吃游戏活进程读到的面板（Character 基值 + 7 个属性池 + 属性转换）。
       与 cfgFromSave 的根本区别：存档里是「装备词条」，运行时会被强化/远古/宝石/天赋/符文/巅峰
-      重新聚合成 7 个 Dictionary 池——池才是游戏面板的唯一事实（见 01 §2.3）。
+      重新聚合成 7 个 Dictionary 池——池才是游戏面板的唯一事实（见 01《属性与面板》「面板值：七池 + 三条附加规则」）。
       所以这里只读池重建面板，不把存档词条回灌，也不传 talents / paragon / runes 属性 / legendaries
       （它们的效果已经在池里，再传一次就是双计）。技能等级、符文授予的等级、装备展示仍从
       活内存里同一个 SaveData 读。 */
@@ -964,7 +964,7 @@ const METHODS = {
       会少 100 点法力（08:54 读数：B 档 220 = 100 基值 + 20 天赋 + 100 巅峰；A 档 200）。 */
     base[14] = Number(bases.maxMana) || 0;
 
-    /* 属性转换（01 §2.3.2）：SourceStat 面板值 × Fraction 加到 TargetStat 的平坦层。
+    /* 属性转换（01《属性与面板》「三条附加规则」）：SourceStat 面板值 × Fraction 加到 TargetStat 的平坦层。
        真源表由 truth/memory-map.json 提供（C# 侧嵌入程序集后原样传进来）。
        条件型转换（RequiredStatus 非空）活读判断不了是否生效，跳过并留痕。 */
     /* 活读成功时以 live 为准——「0 天赋」也是合法状态：liveTalents=[] 时若回退到
@@ -980,7 +980,7 @@ const METHODS = {
     if (useLiveEq || live) liveEq.forEach(e => { if (e && e.name) equippedSet[e.name] = true; });
     else (save.EquipmentSlots || []).forEach(s => { if (s && s.ItemName) equippedSet[s.ItemName] = true; });
     const convs = m.conversions || {};
-    /* 棱彩之心（Player.poh，01 §2.3.4）：只乘「五种非物理元素里最高的一项」，物理不参与。
+    /* 棱彩之心（Player.poh，01《属性与面板》「最高元素加成（棱彩之心）」）：只乘「五种非物理元素里最高的一项」，物理不参与。
        这个倍率不在池里（走 Final 出口 Player.boh），所以在这里补上；不传 legendaries 防双计。 */
     const poh = Number(m.pohEleBonus != null ? m.pohEleBonus : m.highestEleBonus) || 0;
     /* 原始模型随导入结果一起返回：桌面端换装对比据此把旧件词条从池里减掉、把候选件加上，
