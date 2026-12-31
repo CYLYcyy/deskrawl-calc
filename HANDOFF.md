@@ -9,9 +9,9 @@
 | 周期 | 任务 | 负责 | 状态 | 写范围 |
 |---|---|---|---|---|
 | C1 | task-19 受击链内核模块 `bqa.js` | spec-bqa | 已完成（`2b206ee`） | `kernel/src/damage/bqa.js`、`tests/bqa.test.js` |
-| C1 | task-21 归档覆盖矩阵与样本缺口 | trace-analyst | 已派 | `docs/recon/readout-coverage.md`、`docs/requests/readout-samples-v2.md` |
+| C1 | task-21 归档覆盖矩阵与样本缺口 | trace-analyst | 已完成（`5c258f2`） | `docs/recon/readout-coverage.md`、`docs/requests/readout-samples-v2.md` |
 | C1 | task-22 内核新构建符号/偏移跟改（U-039/U-043） | dev-children | 已完成（`71e9901`） | `kernel/src/damage/wl.js`、`children.js`、`tests/wl.test.js`、`tests/children.test.js` |
-| C1 | task-24 wl→bqa 串联回放与子函数层对拍 | trace-analyst | 已派（task-21 后） | `tools/replay*.mjs`、`docs/recon/replay-bqa.md` |
+| C1 | task-24 wl→bqa 串联回放与子函数层对拍 | trace-analyst | 已完成（`5c258f2`）：33 通过/8 未决/0 失败 | `tools/replay*.mjs`、`docs/recon/replay-bqa.md` |
 | C1 | task-25 登记 bqa 内核化到三表与 README | register-builder | 已完成（`883b485`） | `docs/01…03`、`README.md` |
 | C1 | task-27 登记 children 新符号与 U-039 状态 | register-builder | 已完成（`7cab434`） | `docs/01…03`、`README.md` |
 | C1 | task-28 wl.js 注释/参数名对齐新构建符号（U-039 收尾） | dev-children | 已完成（`f7a936c`） | `kernel/src/damage/wl.js`、`tests/wl.test.js` |
