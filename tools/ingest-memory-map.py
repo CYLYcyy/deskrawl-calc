@@ -33,6 +33,8 @@ CLASSES = [
     'SaveSystem', 'SaveContainer', 'SaveSlotRecord', 'SaveData',
     'SavedEquipSlot', 'SavedSlot', 'SavedRegistryEntry', 'SavedStatModifier',
     'SavedTalent', 'SavedParagonStat', 'SavedAbility',
+    'SlaveManager', 'SlaveManager.jz', 'SlaveData',
+    'SavedSlaveProgress', 'SavedSlaveEquip',
 ]
 
 # 锚点方法：无参静态 getter，方法体前 96 字节里 RIP 相对寻址的用法槽指向 Il2CppClass*。
@@ -44,6 +46,7 @@ ANCHORS = {
     'Storage': 'Storage$$gnw',
     'EquipmentManager': 'EquipmentManager$$dmk',
     'RuneManager': 'RuneManager$$eqg',
+    'SlaveManager': 'SlaveManager$$fez',
 }
 
 # 静态类锚点：类名混淆（gw/ij），按 script.json 方法名唯一命中；读取时用「类名 + 形状/值域」双重校验。
@@ -73,6 +76,22 @@ LAYOUT = {
     'statModifier': {'size': 0x1C, 'stat': 0, 'type': 4, 'value': 8},
     'generatedItems': {'staticOffset': 0x0},
     'saveSystem': {'itemNameCacheField': 'pgw', 'talentNameCacheField': 'pgy'},
+    'minions': {
+        'singleton': 'SlaveManager',
+        'progressByNameField': 'pld',
+        'progressByNameUnlockedField': 'ple',
+        'unlockedField': 'pky',
+        'activeField': 'pli',
+        'recordLevelField': 'pke',
+        'recordXpField': 'pkf',
+        'recordPassiveLevelsField': 'pkg',
+        'recordAbilityLevelsField': 'pkh',
+        'passiveArrayOffset': 0x20,
+        'abilityArrayOffset': 0x28,
+        'passiveKind': 0,
+        'abilityKind': 1,
+        'borrowedSaveFields': ['BorrowedSlave', 'BorrowedKind', 'BorrowedIndex'],
+    },
 }
 
 # 指针链：第一步从锚点类的 static_fields + offset 取单例，之后每步读 [cur+offset] 并校验类名。
@@ -413,6 +432,11 @@ def build(args):
         ('ItemData', ['Type', 'EquipSlot']), ('GeneratedItemData', ['ItemLevel', 'Rarity', 'Modifiers',
             'UpgradeLevel', 'RuneLevel', 'SocketCount', 'SocketedGemBaseIds', 'IsAncient', 'InstanceId']),
         ('HeroData', ['PrimaryStat', 'Class', 'Abilities']), ('AbilityData', ['AbilityName']),
+        ('SlaveManager', ['pld', 'ple', 'pky', 'pli']),
+        ('SlaveManager.jz', ['pke', 'pkf', 'pkg', 'pkh']),
+        ('SlaveData', ['Abilities', 'Passives']),
+        ('SavedSlaveProgress', ['Slave', 'Level', 'XP', 'Passives', 'Abilities']),
+        ('SavedSlaveEquip', ['BorrowedSlave', 'BorrowedKind', 'BorrowedIndex']),
     ):
         for field in fields:
             if field not in classes[cls]:

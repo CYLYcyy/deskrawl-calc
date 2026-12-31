@@ -123,24 +123,67 @@ function makeOverview(s, sandbox, D, AF) {
     }
     const levelText = Object.keys(levels).map(Number).sort((a, b) => b - a).map(k => 'Lv' + k + ' ×' + levels[k]).join(' · ');
     const isEntries = runes.every(r => r && typeof r === 'object');
-    const firstNames = runes.slice(0, 2).map(r => typeof r === 'string' ? (names.get(r) || r) : (names.get(String(r && r.id)) || clean(r && r.name) || clean(r && r.id))).filter(Boolean);
-    runeCard = { id: 'runes', label: '符文', value: runes.length + ' 个' + (levelText ? ' · ' + levelText : ''), detail: isEntries && firstNames.length ? firstNames.join('、') + (runes.length > firstNames.length ? ' …' : '') : '' };
+    const label = r => typeof r === 'string' ? (names.get(r) || r)
+      : (names.get(String(r && r.id)) || names.get(String(r && r.so)) || clean(r && r.name) || clean(r && r.id) || '未命名符文');
+    const allNames = runes.map(label).filter(Boolean);
+    const firstNames = allNames.slice(0, 2);
+    const lines = runes.map((r, i) => {
+      const lv = Number(r && r.level);
+      return (i + 1) + '. ' + label(r) + ' · ' + (Number.isFinite(lv) && lv > 0 ? 'Lv' + lv : '等级未读到');
+    });
+    runeCard = {
+      id: 'runes', label: '符文', value: runes.length + ' 个' + (levelText ? ' · ' + levelText : ''),
+      detail: isEntries && firstNames.length ? firstNames.join('、') + (runes.length > firstNames.length ? ' …' : '') : '',
+      lines,
+    };
   }
 
   let minionCard;
-  const minions = asArray(s.minions || (s.live && s.live.minions));
-  if (minions.length) {
-    const text = minions.slice(0, 3).map(m => clean(m && (m.name || m.displayName || m.id)) + (m && m.level != null ? ' Lv' + m.level : '')).filter(Boolean);
-    minionCard = { id: 'minions', label: '仆从', value: text.join('、') || '已读到', detail: '' };
+  const rawMinions = s.minions != null ? s.minions : (s.live && s.live.minions);
+  const minionData = Array.isArray(rawMinions) ? { records: rawMinions } : (rawMinions && typeof rawMinions === 'object' ? rawMinions : {});
+  const minionRecords = asArray(minionData.records);
+  const rawActive = minionData.active && typeof minionData.active === 'object' && clean(minionData.active.name) ? minionData.active : null;
+  const activeMinion = rawActive || (clean(s.activeSlave) ? { name: clean(s.activeSlave) } : null);
+  const borrowed = s.slaveEquip && typeof s.slaveEquip === 'object' ? s.slaveEquip : null;
+  const borrowedName = clean(borrowed && borrowed.BorrowedSlave);
+  if (activeMinion || minionRecords.length) {
+    const lines = [];
+    if (activeMinion) {
+      const lv = Number(activeMinion.level);
+      lines.push('出战：' + clean(activeMinion.name) + (Number.isFinite(lv) && lv > 0 ? ' · Lv' + lv : ' · 培养记录未读到'));
+      if (Number.isFinite(Number(activeMinion.xp))) lines.push('经验：' + Number(activeMinion.xp));
+      const passives = asArray(activeMinion.passives);
+      const abilities = asArray(activeMinion.abilities);
+      for (const p of passives) lines.push('被动：' + (clean(p.title) || '技能 ' + (Number(p.index) + 1)) + ' · Lv' + (Number(p.level) || 0));
+      for (const a of abilities) lines.push('主动：' + (clean(a.name) || '技能 ' + (Number(a.index) + 1)) + ' · Lv' + (Number(a.level) || 0));
+      if (!passives.length && !abilities.length && Number.isFinite(lv) && lv > 0) lines.push('暂无已读到的技能培养记录');
+    } else lines.push('未读到出战仆从');
+    if (minionRecords.length > 1) lines.push('已培养记录：' + minionRecords.length + ' 只（' + minionRecords.map(m => clean(m.name) + ' Lv' + (Number(m.level) || 0)).join('、') + '）');
+    if (borrowedName) {
+      const kind = Number(borrowed.BorrowedKind) === 0 ? '被动' : Number(borrowed.BorrowedKind) === 1 ? '主动' : '类型未读到';
+      const slot = Number(borrowed.BorrowedIndex);
+      lines.push('借力技能（副仆从）：' + borrowedName + ' · ' + kind + (Number.isFinite(slot) && slot >= 0 ? ' · 第 ' + (slot + 1) + ' 项' : ''));
+    }
+    minionCard = {
+      id: 'minions', label: '仆从',
+      value: activeMinion ? clean(activeMinion.name) + (Number(activeMinion.level) > 0 ? ' Lv' + Number(activeMinion.level) : '') : '已读到 ' + minionRecords.length + ' 只培养记录',
+      detail: activeMinion ? '技能培养见下方明细' : '',
+      lines,
+    };
   } else {
     minionCard = { id: 'minions', label: '仆从', value: '未读取', detail: '当前采集数据没有仆从信息' };
   }
 
-  let talents = asArray(s.talentList).filter(t => t && Number(t.points) > 0);
+  const talentEntries = asArray(s.talentList);
+  const talents = talentEntries.filter(t => t && Number(t.points) > 0);
   let talentCard;
   if (talents.length) {
-    const shown = talents.slice(0, 3).map(t => clean(t.label || t.name) + ' ' + Number(t.points) + ' 点').filter(Boolean);
-    talentCard = { id: 'talents', label: '天赋', value: talents.length + ' 项', detail: shown.join('、') + (talents.length > shown.length ? ' …' : '') };
+    const total = talents.reduce((sum, t) => sum + (Number(t.points) || 0), 0);
+    const core = talents.filter(t => clean(t.core));
+    const shown = talents.map(t => clean(t.label || t.name) + ' ' + Number(t.points) + ' 点');
+    const lines = ['核心天赋：' + (core.length ? core.map(t => clean(t.label || t.name) + (Number(t.points) > 1 ? '（' + Number(t.points) + ' 点）' : '')).join('、') : '本次已点天赋中没有核心天赋')];
+    for (const t of talents) lines.push(clean(t.label || t.name) + ' · ' + Number(t.points) + ' 点');
+    talentCard = { id: 'talents', label: '天赋', value: '已点 ' + total + ' 点 · ' + talents.length + ' 项', detail: shown.slice(0, 3).join('、') + (talents.length > 3 ? ' …' : ''), lines };
   } else if (s.talentList) talentCard = { id: 'talents', label: '天赋', value: '未加点', detail: '当前引擎读到的天赋点数均为 0' };
   else talentCard = { id: 'talents', label: '天赋', value: '未读取', detail: '当前数据没有天赋列表' };
 
@@ -152,7 +195,7 @@ function makeOverview(s, sandbox, D, AF) {
     character: cls,
     cards: [equipment, runeCard, minionCard, talentCard],
     notices: warnings,
-    missing: minions.length ? [] : ['仆从数据未包含在当前采集快照中'],
+    missing: (activeMinion || minionRecords.length || borrowedName) ? [] : ['未读到仆从或借力技能'],
   };
 }
 

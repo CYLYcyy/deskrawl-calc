@@ -32,6 +32,10 @@
     "RuneManager": {
       "method": "RuneManager$$eqg",
       "rva": 5240032
+    },
+    "SlaveManager": {
+      "method": "SlaveManager$$fez",
+      "rva": 5318704
     }
   },
   "staticAnchors": {
@@ -319,6 +323,26 @@
     "saveSystem": {
       "itemNameCacheField": "pgw",
       "talentNameCacheField": "pgy"
+    },
+    "minions": {
+      "singleton": "SlaveManager",
+      "progressByNameField": "pld",
+      "progressByNameUnlockedField": "ple",
+      "unlockedField": "pky",
+      "activeField": "pli",
+      "recordLevelField": "pke",
+      "recordXpField": "pkf",
+      "recordPassiveLevelsField": "pkg",
+      "recordAbilityLevelsField": "pkh",
+      "passiveArrayOffset": 32,
+      "abilityArrayOffset": 40,
+      "passiveKind": 0,
+      "abilityKind": 1,
+      "borrowedSaveFields": [
+        "BorrowedSlave",
+        "BorrowedKind",
+        "BorrowedIndex"
+      ]
     },
     "equipSlots": {
       "typeById": {
@@ -2552,6 +2576,218 @@
         "XP": {
           "offset": 32,
           "type": "long"
+        }
+      }
+    },
+    "SlaveManager": {
+      "fields": {
+        "SlaveAnchor": {
+          "offset": 32,
+          "type": "Transform"
+        },
+        "DefaultSlave": {
+          "offset": 40,
+          "type": "SlaveData"
+        },
+        "SwapVFXPrefab": {
+          "offset": 48,
+          "type": "GameObject"
+        },
+        "SwapPopDuration": {
+          "offset": 56,
+          "type": "float"
+        },
+        "pkt": {
+          "offset": 64,
+          "type": "Dictionary<string, SlaveData>"
+        },
+        "pku": {
+          "offset": 72,
+          "type": "Dictionary<SlaveData, ItemData>"
+        },
+        "pkv": {
+          "offset": 80,
+          "type": "HashSet<ItemRarity>"
+        },
+        "pkw": {
+          "offset": 88,
+          "type": "Dictionary<SlaveData, SlaveManager.jz>"
+        },
+        "pkx": {
+          "offset": 96,
+          "type": "List<SlaveData>"
+        },
+        "pky": {
+          "offset": 104,
+          "type": "HashSet<string>"
+        },
+        "pkz": {
+          "offset": 112,
+          "type": "SlaveData"
+        },
+        "pla": {
+          "offset": 120,
+          "type": "GameObject"
+        },
+        "plb": {
+          "offset": 128,
+          "type": "GameObject"
+        },
+        "plc": {
+          "offset": 136,
+          "type": "GameObject"
+        },
+        "pld": {
+          "offset": 144,
+          "type": "Dictionary<SlaveData, ValueTuple<int, long>>"
+        },
+        "ple": {
+          "offset": 152,
+          "type": "Dictionary<SlaveData, long>"
+        },
+        "plf": {
+          "offset": 160,
+          "type": "float"
+        },
+        "plh": {
+          "offset": 168,
+          "type": "bool[]"
+        },
+        "pli": {
+          "offset": 176,
+          "type": "SlaveData"
+        },
+        "plj": {
+          "offset": 184,
+          "type": "SlaveSkillKind"
+        },
+        "plk": {
+          "offset": 188,
+          "type": "int"
+        }
+      }
+    },
+    "SlaveManager.jz": {
+      "fields": {
+        "pke": {
+          "offset": 16,
+          "type": "int"
+        },
+        "pkf": {
+          "offset": 24,
+          "type": "long"
+        },
+        "pkg": {
+          "offset": 32,
+          "type": "int[]"
+        },
+        "pkh": {
+          "offset": 40,
+          "type": "int[]"
+        }
+      }
+    },
+    "SlaveData": {
+      "fields": {
+        "Species": {
+          "offset": 24,
+          "type": "SlaveSpecies"
+        },
+        "Rarity": {
+          "offset": 28,
+          "type": "ItemRarity"
+        },
+        "Icon": {
+          "offset": 32,
+          "type": "Sprite"
+        },
+        "IsLockedInDemo": {
+          "offset": 40,
+          "type": "bool"
+        },
+        "Location": {
+          "offset": 48,
+          "type": "string"
+        },
+        "Capacity": {
+          "offset": 56,
+          "type": "int"
+        },
+        "Prefab": {
+          "offset": 64,
+          "type": "GameObject"
+        },
+        "SummonSound": {
+          "offset": 72,
+          "type": "SimpleSound"
+        },
+        "ZoomOutDistance": {
+          "offset": 80,
+          "type": "float"
+        },
+        "RunAnimSpeedMultiplier": {
+          "offset": 84,
+          "type": "float"
+        },
+        "CastAnimSpeedMultiplier": {
+          "offset": 88,
+          "type": "float"
+        },
+        "ReinFreeSkillLevels": {
+          "offset": 92,
+          "type": "bool"
+        },
+        "ExcludeFromMastery": {
+          "offset": 93,
+          "type": "bool"
+        },
+        "Passives": {
+          "offset": 96,
+          "type": "SlavePassive[]"
+        },
+        "Abilities": {
+          "offset": 104,
+          "type": "AbilityData[]"
+        }
+      }
+    },
+    "SavedSlaveProgress": {
+      "fields": {
+        "Slave": {
+          "offset": 16,
+          "type": "string"
+        },
+        "Level": {
+          "offset": 24,
+          "type": "int"
+        },
+        "XP": {
+          "offset": 32,
+          "type": "long"
+        },
+        "Passives": {
+          "offset": 40,
+          "type": "List<int>"
+        },
+        "Abilities": {
+          "offset": 48,
+          "type": "List<int>"
+        }
+      }
+    },
+    "SavedSlaveEquip": {
+      "fields": {
+        "BorrowedSlave": {
+          "offset": 16,
+          "type": "string"
+        },
+        "BorrowedKind": {
+          "offset": 24,
+          "type": "SlaveSkillKind"
+        },
+        "BorrowedIndex": {
+          "offset": 28,
+          "type": "int"
         }
       }
     }

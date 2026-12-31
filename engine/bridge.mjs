@@ -31,12 +31,17 @@ const AF = sandbox.window.AffixMath;
 
 const PRIMARY = { warrior: 'strength', sorcerer: 'intelligence', hunter: 'dexterity', monk: 'dexterity' };
 
-/* 活内存天赋是 SO 名（SorcererTalent10），界面与天赋表节点用中文名 —— 中文名从 truth/talent-structure.json 取。 */
+/* 活内存天赋是 SO 名（SorcererTalent10）；中文名取全量 truth/talents.json，避免只出现在特效表的天赋退成 SO 名。 */
 const TALENT_LABELS = {};
-try {
-  const ts = JSON.parse(fs.readFileSync(path.join(here, '..', 'truth', 'talent-structure.json'), 'utf8'));
-  for (const t of (ts.talents || [])) if (t && t.so) TALENT_LABELS[t.so] = t.name || t.so;
-} catch (e) { /* 缺表时退回 SO 名，不阻断导入 */ }
+const TALENT_CORE = {};
+for (const file of ['talents.json', 'talent-structure.json']) {
+  try {
+    const ts = JSON.parse(fs.readFileSync(path.join(here, '..', 'truth', file), 'utf8'));
+    for (const t of (ts.talents || [])) if (t && t.so && !TALENT_LABELS[t.so]) TALENT_LABELS[t.so] = t.name || t.so;
+    for (const [group, rows] of Object.entries(ts.exclusiveGroups || {}))
+      for (const t of (rows || [])) if (t && t.so && !TALENT_CORE[t.so]) TALENT_CORE[t.so] = group;
+  } catch (e) { /* 缺表时退回 SO 名，不阻断导入 */ }
+}
 
 /* 留痕只走这一个出口：同一键只提示一次，免得每次重算刷屏。
    桌面端看不到引擎内部的静默回退（未知稀有度按传奇算、未知传奇直接跳过），
@@ -1114,7 +1119,8 @@ const METHODS = {
     // 只读活内存的完整配置：装备/背包/仓库/符文/天赋/巅峰/技能，供前端展示与候选对比。
     const pick = (r, keys) => { const o = {}; keys.forEach(k => { if (r && r[k] !== undefined) o[k] = r[k]; }); return o; };
     const talentList = liveTalents.map(t => ({
-      name: t.name || '', label: TALENT_LABELS[t.name] || t.name || '', points: Number(t.points) || 0
+      name: t.name || '', label: TALENT_LABELS[t.name] || t.name || '', points: Number(t.points) || 0,
+      core: TALENT_CORE[t.name] || '',
     }));
     const paragonList = liveParagon.map(p => ({ stat: Number(p.stat) || 0, points: Number(p.points) || 0 }))
       .concat((save.ParagonStats || []).filter(p => !liveParagon.length).map(p => ({ stat: Number(p.Stat) || 0, points: Number(p.Points) || 0 })));
@@ -1130,6 +1136,9 @@ const METHODS = {
       inventory, storage,
       talents: {},
       talentList, paragon: paragonList,
+      minions: (live && live.minions) || null,
+      activeSlave: save.ActiveSlave || '',
+      slaveEquip: save.SlaveEquip || null,
       /* 活内存原始模型：供 compareGear 在换装时把旧件从池里减去、把候选件加上后重算面板。 */
       liveState: rawModel,
       appliedUpgrades, upgradeMax: UPG_MAX,
