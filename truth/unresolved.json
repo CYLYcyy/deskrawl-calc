@@ -16,11 +16,17 @@
       "plan": "关闭路径编号（自由文本，如 A3/B2）；无实测路径写 —",
       "status": "open（完全未知）/ partial（机制已知、剩数值或来源）/ undecidable（已证明当前手段不可解）"
     },
-    "updated": "2026-12-30",
-    "openCount": 1,
+    "updated": "2026-12-31",
+    "openCount": 3,
     "undecidableCount": 0,
     "byArea": {
       "符文与套装": {
+        "total": 1
+      },
+      "仆从": {
+        "total": 1
+      },
+      "装备成长": {
         "total": 1
       }
     }
@@ -35,6 +41,26 @@
       "closeBy": "实测",
       "plan": "—",
       "status": "partial"
+    },
+    {
+      "id": "U19",
+      "area": "仆从",
+      "section": "§11 仆从",
+      "question": "仆从自身稀有度（普通/优秀/稀有/传奇）的档位划分、各档数值/掉落/成长差异，以及它是否影响玩家构筑（目前只知道只按出战哪只处理，不影响装备稀有度模型）均未查清；旧 01 曾把仆从与仆从装备混为一谈",
+      "impact": "不影响 dps 公式；影响仆从选择界面是否要展示稀有度、是否要按稀有度区分仆从池与获取路径；不影响 truth/rarity.json 的装备/符文档位表",
+      "closeBy": "反汇编",
+      "plan": "—",
+      "status": "open"
+    },
+    {
+      "id": "U20",
+      "area": "装备成长",
+      "section": "§8.5 装备成长链",
+      "question": "开光系统的真源未查清：用户口述为“强化 10 级后消耗开光石”的成长系统，但 GameConfig/dump.cs 未见 Enlighten 字段（本地化有 UI.Enlightened=“开光 {0}”与 Mastery.EnlightenTiers [1,2,3]）；开光石来源、每次消耗、对词条/基础的加成公式均未知",
+      "impact": "不影响当前 dps 模型；若开光对最终词条有加成，未计入会低估高强化装备，需实测/反汇编后决定是否进 truth/rarity 或 progression",
+      "closeBy": "反汇编",
+      "plan": "—",
+      "status": "open"
     }
   ],
   "recentlyClosed": []

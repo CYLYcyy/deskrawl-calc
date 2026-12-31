@@ -99,7 +99,8 @@
           改的只是「一件传奇却没有任何属性」这个假身份。 */
   const hasAffix = sl => !!((sl && Array.isArray(sl.main) && sl.main.length) ||
                             (sl && Array.isArray(sl.secondary) && sl.secondary.length));
-  const rarityModelOf = (gb, sl) => ((AF && AF.RARITY_MODEL) || {})[((sl && sl.rarity) || (gb && gb.rarity))] || {};
+  const normRarity = r => (AF && typeof AF.normalizeRarity === 'function' ? AF.normalizeRarity(r) : (r === 'ancient' ? 'ancientLegendary' : r));
+  const rarityModelOf = (gb, sl) => ((AF && AF.RARITY_MODEL) || {})[normRarity((sl && sl.rarity) || (gb && gb.rarity))] || {};
   /* 与引擎同口径：固定词条表稀有度不算「缺词条」 */
   const legHasAffix = (gb, sl) => !!(rarityModelOf(gb, sl).fixed || hasAffix(sl));
   /* 阶段 2 会不会给这件填上随机词条（决定「现在空、但将来有」能不能先写 leg） */
@@ -168,7 +169,7 @@
     const t0 = TRIALS;
     let gb = clone(cfg.gearBuild);
     let curDps = score(withBuild(cfg, gb), dur);
-    const model = (AF.RARITY_MODEL || {})[gb.rarity] || {};
+    const model = (AF.RARITY_MODEL || {})[normRarity(gb.rarity)] || {};
 
     /* --- 阶段 1：传奇身份（等价于界面上"给这一件穿上传奇"） --- */
     const pool = (D.LEGENDARIES || []).filter(L =>
@@ -303,10 +304,12 @@
     const mgModel = (AF && AF.MINION_GEAR) || { rarities: { legendary: { affixes: 3 } } };
     const mgPool = (AF && AF.MINION_POOL) || [];
     const mgCur = cfg.minionGearBuild || null;
-    const mgRar = (mgCur && mgCur.rarity) || 'legendary';
-    const mgCap = ((mgModel.rarities || {})[mgRar] || {}).affixes || 3;
+    const mgRar = normRarity((mgCur && mgCur.rarity) || 'legendary');
+    const mgTier = (mgModel.rarities || {})[mgRar] || {};
+    const mgCap = mgTier.affixes || 3;
     const mgIlvl = (mgCur && mgCur.ilvl) || 700;
-    const mgRoll = (mgCur && mgCur.roll) || (mgRar === 'ancient' ? 1.15 : 1);
+    const mgMaxRoll = (AF.RARITY_SRC && AF.RARITY_SRC.maxRoll) || 1;
+    const mgRoll = (mgCur && mgCur.roll) || (mgTier.roll === 'max' ? mgMaxRoll : 1);
     const mkGear = picked => ({
       name: '仆从装备', minion: true, ilvl: mgIlvl, rarity: mgRar, roll: mgRoll,
       classKey: cfg.classKey, element: cfg.element,
@@ -526,13 +529,14 @@
       if (!sl || sl.none || sl.unequipped) return;
       const list = [].concat(Array.isArray(sl.main) ? sl.main : [], Array.isArray(sl.secondary) ? sl.secondary : []);
       if (!list.length) return;
-      const rarity = sl.rarity || (gb && gb.rarity) || 'legendary';
+      const rarity = normRarity(sl.rarity || (gb && gb.rarity) || 'legendary');
       if (rarity === 'divine' || rarity === 'ancientDivine') return;
       const black = rarity === 'blackMist' || (rarity === 'legendary' && sl.blackMist === true);
-      const ancient = rarity === 'ancient' || sl.ancient === true;
+      const ancient = rarity === 'ancientLegendary' || sl.ancient === true;
       const effRarity = (black || ancient) ? 'legendary' : rarity;
       const ilvl = sl.ilvl != null ? Number(sl.ilvl) : (Number(gb && gb.ilvl) || 700);
-      const roll = sl.roll != null ? sl.roll : ((black || ancient) ? 1.15 : 1.0);
+      const maxRoll = (AF.RARITY_SRC && AF.RARITY_SRC.maxRoll) || 1;
+      const roll = sl.roll != null ? sl.roll : ((black || ancient) ? maxRoll : 1.0);
       list.forEach(st => {
         if (st == null) return;
         const v = (AF && typeof AF.affixValue === 'function') ? AF.affixValue(ilvl, effRarity, st, roll) : 0;

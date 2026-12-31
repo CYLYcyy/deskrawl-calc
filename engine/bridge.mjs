@@ -28,6 +28,44 @@ for (const f of ['data.js', 'affix.js', 'runes.js', 'minion-data.js', 'engine.js
 const E = sandbox.window.Engine;
 const D = sandbox.window.DESKRAWL_DATA;
 const AF = sandbox.window.AffixMath;
+const RARITY = D.RARITY || {};
+const normRarity = AF.normalizeRarity || (r => (r == null ? r : ((RARITY.aliases && RARITY.aliases[String(r)]) || String(r))));
+
+/* ItemRarity 6 枚举（存档/内存原始值）→ 中文基础名；展示档名与远古/黑雾状态一律查 truth/rarity.json 投影，不再手写 RAR 表。 */
+const ITEM_RARITY = (() => {
+  const m = { byCode: {}, byKey: {}, byEnum: {}, keyByCode: {}, keyByEnum: {} };
+  const ir = RARITY.itemRarity || { order: [], values: {} };
+  for (const name of ir.order || []) {
+    const v = ir.values[name];
+    if (!v) continue;
+    m.byCode[String(v.code)] = v.label;
+    m.byKey[v.key] = v.label;
+    m.byEnum[name] = v.label;
+    m.keyByCode[String(v.code)] = v.key;
+    m.keyByEnum[name] = v.key;
+  }
+  return m;
+})();
+function rarityDisplay(item) {
+  const tiers = (RARITY.equipment && RARITY.equipment.tiers) || {};
+  const tierName = k => (tiers[k] && tiers[k].name) || '';
+  const rawR = item.rarityId != null ? String(item.rarityId) : String(item.rarity != null ? item.rarity : '');
+  const rawName = item.rarityName != null ? String(item.rarityName) : '';
+  const baseKey = ITEM_RARITY.keyByCode[rawR] || ITEM_RARITY.keyByEnum[rawR] || (ITEM_RARITY.byKey[rawR] ? rawR : '')
+    || ITEM_RARITY.keyByEnum[rawName] || ITEM_RARITY.keyByCode[rawName] || (ITEM_RARITY.byKey[rawName] ? rawName : '');
+  const baseLabel = ITEM_RARITY.byCode[rawR] || ITEM_RARITY.byKey[rawR] || ITEM_RARITY.byEnum[rawR]
+    || ITEM_RARITY.byEnum[rawName] || ITEM_RARITY.byKey[rawName] || ITEM_RARITY.byCode[rawName]
+    || (rawR && !/^\d+$/.test(rawR) ? rawR : '')
+    || (rawName && !/^\d+$/.test(rawName) ? rawName : '');
+  const nm = String(item.name || '');
+  /* 远古神圣是独立资产（AncientOf，实例 Rarity 仍为 Divine），活内存只给生成名，故名字前缀也认。 */
+  if (item.ancientDivine || rawR === 'ancientDivine' || rawName === 'ancientDivine' || /^AncientDivine/.test(nm) || /^远古神圣/.test(nm))
+    return tierName('ancientDivine') || baseLabel;
+  if (item.blackMist || rawR === 'blackMist') return tierName('blackMist') || baseLabel;
+  if (rawR === 'ancientLegendary') return tierName('ancientLegendary') || baseLabel;
+  if (item.ancient) return tierName(baseKey === 'divine' ? 'ancientDivine' : 'ancientLegendary') || baseLabel;
+  return baseLabel;
+}
 
 const PRIMARY = { warrior: 'strength', sorcerer: 'intelligence', hunter: 'dexterity', monk: 'dexterity' };
 
@@ -56,8 +94,10 @@ function warnOnce(key, msg) {
 /* 未知稀有度只提示、不改行为：真正的回退在 affix.js RARITY_MODEL 查不到时按传奇处理。
    桌面端曾写死 'magic'，结果界面上选「蓝装」实际按传奇 4+1 算，看不出来。 */
 function warnUnknownRarity(rar) {
-  if (!rar || AF.RARITY_MODEL[rar]) return;
-  warnOnce('rarity:' + rar, '[bridge] 未知稀有度 "' + rar + '" 不在 affix.js RARITY_MODEL 里，引擎会按传奇处理');
+  if (!rar) return;
+  const k = normRarity(rar);
+  if (AF.RARITY_MODEL[k]) return;
+  warnOnce('rarity:' + k, '[bridge] 未知稀有度 "' + k + '" 不在 affix.js RARITY_MODEL 里，引擎会按传奇处理');
 }
 
 /* 传奇身份只存在于 gearBuild.slots[].leg（AGENTS.md 禁区 4），真源是 data.js 的 LEGENDARIES。
@@ -180,7 +220,7 @@ function sanitizeGearBuild(raw) {
     const gems = none ? [] : sanitizeSockets(s.gems);
     slots.push({
       key, slot,
-      rarity: s.rarity || 'legendary',
+      rarity: normRarity(s.rarity) || 'legendary',
       divineId: s.divineId || undefined,
       roll: isFinite(Number(s.roll)) ? Number(s.roll) : 1,
       main: nums(s.main),
@@ -193,7 +233,7 @@ function sanitizeGearBuild(raw) {
   return {
     name: typeof raw.name === 'string' ? raw.name : '自定义 12 件',
     ilvl: Math.max(1, Math.min(1000, Number(raw.ilvl) || 700)),
-    rarity: raw.rarity || 'legendary',
+    rarity: normRarity(raw.rarity) || 'legendary',
     roll: isFinite(Number(raw.roll)) ? Number(raw.roll) : 1,
     classKey: raw.classKey || undefined,
     element: raw.element || undefined,
@@ -381,7 +421,7 @@ function buildCfg(p) {
      所以走面板通道（cfg.gear），并把 gearBuild 清空——两者加算，同时给会双计。 */
   const panel = (o.gearPanel && typeof o.gearPanel === 'object') ? o.gearPanel : null;
   const built = panel ? { gearBuild: null }
-    : (given ? { gearBuild: given } : AF.buildFullGear(ilvl, o.rarity || 'legendary', classKey, element, primaryType, 1));
+    : (given ? { gearBuild: given } : AF.buildFullGear(ilvl, normRarity(o.rarity) || 'legendary', classKey, element, primaryType, 1));
   /* 宝石：装备页把宝石存在 slots[].gems（每孔一个），引擎只认 cfg.gems 这个平铺表。
      显式 o.gems 优先（调用方按槽位指定时以它为准），没被覆盖的槽位才用台账里的。
      这里不替引擎删「未穿槽位」——engine.js gemsToMods 的 worn 判定是唯一出口。 */
@@ -1180,12 +1220,7 @@ const METHODS = {
       gem: e.gem, label: gemLabel(e.gem), stat: e.stat, statLabel: statName(e.stat),
       value: e.value, display: fmt(e.stat, e.value)
     }));
-    const RAR = { '0': '普通', '1': '优秀', '2': '稀有', '3': '传奇', '4': '神圣',
-      Common: '普通', Uncommon: '优秀', Rare: '稀有', Legendary: '传奇', Divine: '神圣' };
-    const rawR = item.rarityId != null ? String(item.rarityId) : String(item.rarity != null ? item.rarity : '');
-    let rarityLabel = RAR[rawR] || (item.rarityName && !/^\d+$/.test(String(item.rarityName)) ? (RAR[item.rarityName] || String(item.rarityName)) : '');
-    if (item.ancient) rarityLabel = '远古' + (rarityLabel || '');
-    if (item.blackMist) rarityLabel = '黑雾' + (rarityLabel || '');
+    const rarityLabel = rarityDisplay(item);
     return {
       name: String(item.name || ''), uid: String(item.uid || ''), where: item.where || '',
       slotName: String(item.equipSlotName || item.slotName || item.slotId || ''),

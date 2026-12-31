@@ -1696,8 +1696,11 @@ input[type="checkbox"]:focus-visible, input[type="radio"]:focus-visible { outlin
 .build-slot-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .build-slot-top strong { font-size: 13px; font-weight: 600; color: var(--text); }
 .build-rar { font-size: 11px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line); color: var(--text-3); white-space: nowrap; }
+.build-rar.rar-common { color: #B8C0BD; border-color: rgba(184, 192, 189, 0.3); }
+.build-rar.rar-uncommon { color: #7FE0A0; border-color: rgba(127, 224, 160, 0.35); }
+.build-rar.rar-rare { color: #6FB6FF; border-color: rgba(111, 182, 255, 0.35); }
 .build-rar.rar-legendary { color: var(--primary); border-color: rgba(214, 231, 180, 0.35); }
-.build-rar.rar-ancient { color: #F2C879; border-color: rgba(242, 200, 121, 0.35); }
+.build-rar.rar-ancientLegendary { color: #F2C879; border-color: rgba(242, 200, 121, 0.35); }
 .build-rar.rar-blackMist { color: #C9B6F5; border-color: rgba(201, 182, 245, 0.35); }
 .build-rar.rar-divine, .build-rar.rar-ancientDivine { color: #5FE3F5; border-color: rgba(95, 227, 245, 0.35); }
 .build-slot-mid { font-size: 11px; color: var(--text-3); line-height: 1.5; }

@@ -21,6 +21,16 @@
   const ELEMENTS = Object.keys(D.ELEMENTS || {});
   const TYPES = ['basic', 'strong', 'special'];
   const VS_KEYS = ['elite', 'vulnerable', 'healthy', 'injured', 'slowed', 'immobilized', 'bleeding', 'poisoned', 'burning', 'distant'];
+  /* 稀有度档位从 truth/rarity.json 投影（D.RARITY）派生，不再手写数组 */
+  const RARITY = D.RARITY || {};
+  const EQ_RARITIES = RARITY.equipment.order;
+  const MINION_RARITIES = RARITY.minionGear.order;
+  const normRarity = (v) => {
+    if (v == null) return v;
+    const k = String(v);
+    return (RARITY.aliases && RARITY.aliases[k]) || k;
+  };
+  const MAX_ROLL = RARITY.maxRoll;
   const zeroMap = keys => keys.reduce((o, k) => (o[k] = 0, o), {});
   const sanitizeMap = (v, keys, fallback) => {
     const out = Object.assign({}, fallback || zeroMap(keys));
@@ -209,8 +219,8 @@
     if (!v || typeof v !== 'object') return null;
     const out = JSON.parse(JSON.stringify(v));
     out.ilvl = int(out.ilvl, 700, 100, 1200);
-    out.rarity = pick(out.rarity, ['common', 'uncommon', 'rare', 'legendary', 'divine', 'blackMist', 'ancient', 'ancientDivine'], 'legendary');
-    out.roll = num(out.roll, 1, 0.5, 1.15);
+    out.rarity = pick(normRarity(out.rarity), EQ_RARITIES, 'legendary');
+    out.roll = num(out.roll, 1, 0.5, MAX_ROLL);
     if (Array.isArray(out.slots)) {
       out.slots = out.slots.slice(0, 12).map(s => {
         const item = s && typeof s === 'object' ? s : {};
@@ -220,11 +230,11 @@
           slot: int(item.slot, 1, 1, 11),
           // 卸下：这件不属于角色，数值/特效/宝石都不参与计算
           none: !!item.none,
-          rarity: item.rarity ? pick(item.rarity, ['common', 'uncommon', 'rare', 'legendary', 'divine', 'blackMist', 'ancient', 'ancientDivine'], out.rarity) : out.rarity,
+          rarity: item.rarity ? pick(normRarity(item.rarity), EQ_RARITIES, out.rarity) : out.rarity,
           divineId: typeof item.divineId === 'string' ? item.divineId : '',
           main: arr(item.main).slice(0, 6).map(x => int(x, 0, 0, 70)),
           secondary: arr(item.secondary).slice(0, 4).map(x => int(x, 0, 0, 70)),
-          roll: num(item.roll, out.roll, 0.5, 1.15),
+          roll: num(item.roll, out.roll, 0.5, MAX_ROLL),
           ilvl: item.ilvl != null ? int(item.ilvl, out.ilvl, 100, 1200) : undefined,
           blackMist: !!item.blackMist,
           ancient: !!item.ancient,
@@ -254,14 +264,15 @@
     return Object.keys(o).length ? o : undefined;
   }
 
-  /* 仆从装备：独立单槽、不分部位、没有主词条；只有稀有(2 条) / 传奇(3 条) / 远古(满掷 3 条)。
+  /* 仆从装备：独立单槽、不分部位、没有主词条；只有稀有(2 条) / 传奇(3 条) / 远古传奇(满掷 3 条) / 黑雾(3 槽)。
      旧档的 { slots:[{slot, main, secondary}] } 自动迁移成合并后的 affixes 列表。 */
   function sanitizeMinionGearBuild(v) {
     if (!v || typeof v !== 'object') return null;
     const AF = window.AffixMath;
-    const model = (AF && AF.MINION_GEAR) || { rarities: { rare: { affixes: 2 }, legendary: { affixes: 3 }, ancient: { affixes: 3 } } };
-    const rarity = pick(v.rarity, ['rare', 'legendary', 'ancient'], 'legendary');
-    const cap = (model.rarities[rarity] && model.rarities[rarity].affixes) || 3;
+    const model = (AF && AF.MINION_GEAR) || { rarities: {} };
+    const rarity = pick(normRarity(v.rarity), MINION_RARITIES, 'legendary');
+    const tier = (model.rarities && model.rarities[rarity]) || {};
+    const cap = Number(tier.affixes) || 0;
     let raw = arr(v.affixes);
     if (!raw.length && Array.isArray(v.slots)) {
       // 旧档：把逐部位的主/副词条按顺序合并
@@ -273,7 +284,7 @@
       if (st >= 0 && affixes.indexOf(st) < 0) affixes.push(st);
     });
     const ilvl = int(v.ilvl, 700, 100, 1000);
-    const roll = num(v.roll, rarity === 'ancient' ? 1.15 : 1, 0.5, 1.15);
+    const roll = num(v.roll, tier.roll === 'max' ? MAX_ROLL : 1, 0.5, MAX_ROLL);
     const item = { minion: true, rarity, ilvl, roll, affixes: affixes.slice(0, cap) };
     return {
       name: '仆从装备',

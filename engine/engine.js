@@ -88,7 +88,8 @@ window.Engine = (function () {
      main/secondary 天生为空，不能因此判它「缺词条」，否则神装上的传奇被动会凭空消失。 */
   function _legWithoutAffix(sl, fallbackRarity) {
     const AF = getAffixMath();
-    const rar = (sl && sl.rarity) || fallbackRarity;
+    const rawRar = (sl && sl.rarity) || fallbackRarity;
+    const rar = AF && typeof AF.normalizeRarity === 'function' ? AF.normalizeRarity(rawRar) : rawRar;
     const model = AF && AF.RARITY_MODEL && AF.RARITY_MODEL[rar];
     if (model && model.fixed) return false;
     const m = Array.isArray(sl && sl.main) ? sl.main : [];

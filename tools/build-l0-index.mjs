@@ -30,6 +30,9 @@ const countOf = (rel) => {
   if (j.meta && typeof j.meta.count === 'number' && Array.isArray(j.chapters)) return j.meta.count;
   if (Array.isArray(j.groups)) return j.groups.reduce((a, g) => a + ((g.entries || []).length), 0);
   if (j.classes) return Object.keys(j.classes).length;
+  if (j.equipment && j.equipment.tiers && j.minionGear && j.minionGear.tiers && j.runes && j.runes.tiers) {
+    return Object.keys(j.equipment.tiers).length + Object.keys(j.minionGear.tiers).length + Object.keys(j.runes.tiers).length;
+  }
   return 0;
 };
 
@@ -40,9 +43,9 @@ const DOMAINS = [
   { name: '承伤口径（减伤 / 护盾 / 控制）', sections: ['§3.6'], truth: ['truth/mechanics.json', 'truth/status-effects.json', 'truth/reduction-sources.json'], areas: [] },
   { name: '状态效果与资源叠层', sections: ['§4'], truth: ['truth/mechanics.json'], areas: ['资源'] },
   { name: '职业、天赋与传奇', sections: ['§5', '§6', '§7'], truth: ['truth/ability-pct.json'], areas: [] },
-  { name: '装备、词条与成长链', sections: ['§8', '§8.5'], truth: ['truth/progression.json'], areas: [] },
-  { name: '宝石、符文与消耗品', sections: ['§9', '§10', '§10.5'], truth: [], areas: [] },
-  { name: '仆从', sections: ['§11'], truth: [], areas: [] },
+  { name: '装备、词条与成长链', sections: ['§8', '§8.5', '§8.6'], truth: ['truth/progression.json', 'truth/rarity.json'], areas: ['装备成长'] },
+  { name: '宝石、符文与消耗品', sections: ['§8.6', '§9', '§10', '§10.5'], truth: [], areas: [] },
+  { name: '仆从', sections: ['§11', '§11.3'], truth: [], areas: ['仆从'] },
   { name: '敌人、关卡与档位', sections: ['§12', '§12.5'], truth: ['truth/enemies.json', 'truth/bosses.json', 'truth/maps.json'], areas: ['敌人', '秘境'] },
   { name: '经济与掉落', sections: ['§8.5', '§12.5'], truth: ['truth/progression.json', 'truth/loot.json'], areas: ['掉落'] },
   { name: '版本与证据等级', sections: ['§13'], truth: ['truth/baseline-before.json'], areas: [] },

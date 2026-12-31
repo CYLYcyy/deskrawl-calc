@@ -521,6 +521,67 @@ window.DESKRAWL_DATA = (function () {
     ]
   };
   /* === GENERATED:mechanics-end === */
+  /* === GENERATED:rarity-start — 由 tools/build-rarity.mjs 从 truth/rarity.json 生成，勿手改 === */
+  const RARITY = {
+    aliases: {"ancient":"ancientLegendary"},
+    maxRoll: 1.15,
+    minAffix: 4,
+    maxSecondary: 1,
+    equipment: {
+      order: ["common","uncommon","rare","legendary","ancientLegendary","blackMist","divine","ancientDivine"],
+      tiers: {
+        common: {"order":1,"name":"普通","itemRarity":"Common","bonus":0.2,"main":1,"secondary":0,"roll":"normal","state":null,"fixed":false,"supported":true,"note":"1 主 + 0 副；基础系数 +20%"},
+        uncommon: {"order":2,"name":"优秀","itemRarity":"Uncommon","bonus":0.4,"main":2,"secondary":0,"roll":"normal","state":null,"fixed":false,"supported":true,"note":"2 主 + 0 副；基础系数 +40%"},
+        rare: {"order":3,"name":"稀有","itemRarity":"Rare","bonus":0.5,"main":3,"secondary":1,"roll":"normal","state":null,"fixed":false,"supported":true,"note":"3 主 + 1 副；基础系数 +50%"},
+        legendary: {"order":4,"name":"传奇","itemRarity":"Legendary","bonus":0.6,"main":4,"secondary":1,"roll":"normal","state":null,"fixed":false,"supported":true,"note":"4 主 + 1 副；基础系数 +60%"},
+        ancientLegendary: {"order":5,"name":"远古传奇","itemRarity":"Legendary","bonus":0.6,"main":4,"secondary":1,"roll":"max","state":"IsAncient","fixed":false,"supported":true,"note":"传奇基底 + IsAncient 实例旗标；词条满掷（1.15）；与黑雾互斥；披风不参与"},
+        blackMist: {"order":6,"name":"黑雾","itemRarity":"Legendary","bonus":0.6,"main":4,"secondary":1,"roll":"max","state":"IsBlackMist","fixed":false,"supported":true,"revealSlots":5,"note":"传奇基底 + IsBlackMist；未揭示时只有固有词条，完全揭示后 4 主 + 1 副、满掷（1.15）；仆从装备为合并池 3 槽；与远古互斥；披风不参与"},
+        divine: {"order":7,"name":"神圣","itemRarity":"Divine","bonus":0,"main":4,"secondary":1,"roll":"none","state":null,"fixed":true,"supported":true,"note":"固定词条表（dyo / FixedStats），不是 4+1 随机；实例物品等级 990"},
+        ancientDivine: {"order":8,"name":"远古神圣","itemRarity":"Divine","bonus":0,"main":4,"secondary":1,"roll":"none","state":"AncientOf","fixed":true,"supported":true,"note":"独立 ItemData 资产（AncientOf 指向神圣基底，资产 Rarity=4、ExcludeFromRandomDrops=true）；固定词条走同族神圣表；获得时实例稀有度仍记 Divine"}
+      }
+    },
+    minionGear: {
+      order: ["rare","legendary","ancientLegendary","blackMist"],
+      single: true,
+      mainAffix: false,
+      tiers: {
+        rare: {"order":1,"name":"稀有","itemRarity":"Rare","bonus":0.5,"affixes":2,"roll":"normal","state":null,"support":true,"note":"合并池 2 条（无主副之分）"},
+        legendary: {"order":2,"name":"传奇","itemRarity":"Legendary","bonus":0.6,"affixes":3,"roll":"normal","state":null,"support":true,"note":"合并池 3 条"},
+        ancientLegendary: {"order":3,"name":"远古传奇","itemRarity":"Legendary","bonus":0.6,"affixes":3,"roll":"max","state":"IsAncient","support":true,"note":"传奇基底 + IsAncient；3 条满掷（1.15）"},
+        blackMist: {"order":4,"name":"黑雾","itemRarity":"Legendary","bonus":0.6,"affixes":3,"roll":"max","state":"IsBlackMist","support":true,"revealSlots":3,"note":"传奇基底 + IsBlackMist；合并池 3 个揭示槽，完全揭示后 3 条满掷（1.15）；代码证据 3 槽，尚无实机样本"}
+      }
+    },
+    runes: {
+      order: ["set","grand","gold","blue"],
+      tiers: {
+        blue: {"rank":1,"label":"优秀","groupLabel":"优秀符文","type":"blue","runeRarity":1,"itemRarity":"Uncommon","suffix":"","note":"SO UncommonRune_*；实机标签「优秀 符文」"},
+        gold: {"rank":2,"label":"稀有","groupLabel":"稀有符文","type":"gold","runeRarity":2,"itemRarity":"Rare","suffix":"","note":"SO RareRune_*；实机标签「稀有 符文」"},
+        grand: {"rank":3,"label":"传奇","groupLabel":"传奇符文","type":"grand","runeRarity":3,"itemRarity":"Legendary","suffix":" (宏伟)","note":"SO LegendaryRune_*；物名后缀「 (宏伟)」是传奇符文的命名，不是独立档位；实机标签「传奇 符文」"},
+        set: {"rank":4,"label":"符文套装","groupLabel":"符文套装","type":"set","runeRarity":5,"itemRarity":"RuneSet","suffix":"","note":"SO RuneSet 档；物名带罗马数字 I–VI；实机标签「符文套装 符文」"}
+      }
+    },
+    itemRarity: {
+      order: ["Common","Uncommon","Rare","Legendary","Divine","RuneSet"],
+      values: {
+        Common: {"code":0,"key":"common","label":"普通"},
+        Uncommon: {"code":1,"key":"uncommon","label":"优秀"},
+        Rare: {"code":2,"key":"rare","label":"稀有"},
+        Legendary: {"code":3,"key":"legendary","label":"传奇"},
+        Divine: {"code":4,"key":"divine","label":"神圣"},
+        RuneSet: {"code":5,"key":"set","label":"符文套装"}
+      }
+    },
+    rules: [
+      {"id":"R1","text":"玩家装备按单件记录 12 槽（武器/头盔/肩甲/胸甲/手套/腰带/护腿/靴子/项链/戒指×2/披风），每件有独立稀有度；仆从装备为第 13 槽、独立单槽。"},
+      {"id":"R2","text":"普通/优秀/稀有/传奇/神圣由 ItemRarity 基础枚举决定；远古传奇=传奇基底+IsAncient；黑雾=传奇基底+IsBlackMist；远古神圣=独立 AncientOf 资产。"},
+      {"id":"R3","text":"黑雾与远古互斥（ejj 先判黑雾，命中则 IsAncient=false；否则再判远古）；两者都仅对基础 Rarity=Legendary 且非披风的装备生效。"},
+      {"id":"R4","text":"神圣/远古神圣不走随机词条生成，走固定词条表；实例物品等级 990。"},
+      {"id":"R5","text":"仆从装备只到黑雾：稀有/传奇/远古传奇/黑雾；没有普通与优秀基底，也没有神圣。"},
+      {"id":"R6","text":"符文四档为优秀/稀有/传奇/符文套装；「宏伟」是传奇符文物名后缀而非档位；不存在普通符文。"},
+      {"id":"R7","text":"黑雾揭示槽数：非仆从 4 主 + 1 次 = 5 槽；仆从装备合并池 3 槽。UI 文案「7 条隐藏属性」与实现不符，以 5/3 槽为准（实机与代码一致）。"}
+    ]
+  };
+  /* === GENERATED:rarity-end === */
   /* === GENERATED:talent-structure-start — 由 tools/build-talent-structure.mjs 从 truth/talent-structure.json + tools/talent-map.mjs 生成，勿手改 === */
   const TALENT_STRUCT = {
     double_tap: { so: 'HunterTalent18', name: '双重射击', kind: 'repeatCast', chance: 0.35, delay: 0.1 },
@@ -1223,6 +1284,6 @@ window.DESKRAWL_DATA = (function () {
   };
   /* === GENERATED:skill-geom-end === */
 
-  return { VERSION, ELEMENTS, CLASSES, MINIONS, LEGENDARIES, AFFIXES, ENEMIES, ENCOUNTERS, CLASS_RANGE, PATCHES, MECHANICS, TALENT_STRUCT, SKILL_GEOM, CONSUMABLES,
+  return { VERSION, ELEMENTS, CLASSES, MINIONS, LEGENDARIES, AFFIXES, ENEMIES, ENCOUNTERS, CLASS_RANGE, PATCHES, MECHANICS, TALENT_STRUCT, SKILL_GEOM, CONSUMABLES, RARITY,
     GEMS: { GRADES: GEM_GRADES, FAMILIES: GEM_FAMILIES, SLOT_TYPE: GEM_SLOT_TYPE, SLOT_CAP: GEM_SLOT_CAP, CONFIG: GEM_CONFIG, KEY_TO_SLOT: GEM_KEY_TO_SLOT, name: gemName } };
 })();

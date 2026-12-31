@@ -19,7 +19,23 @@
   var ELEMENT_LABELS = { physical: '物理', fire: '火焰', cold: '冰霜', lightning: '闪电', poison: '毒素', arcane: '奥术' };
   var TYPE_KEYS = ['basic', 'strong', 'special'];
   var TYPE_LABELS = { basic: '普攻', strong: '强力', special: '特殊' };
-  var RARITY_KEYS = ['legendary', 'ancient', 'blackMist', 'divine', 'ancientDivine'];
+  /* 稀缺度档位一律从 truth/rarity.json 投影（D.RARITY）派生；web 不再手写档位表。 */
+  var RARITY = D.RARITY || {};
+  var RARITY_TIERS = (RARITY.equipment && RARITY.equipment.tiers) || {};
+  var RARITY_KEYS = (RARITY.equipment && RARITY.equipment.order) || [];
+  var MINION_RARITY_KEYS = (RARITY.minionGear && RARITY.minionGear.order) || [];
+  var RARITY_ALIASES = RARITY.aliases || {};
+  var RARITY_MAX_ROLL = RARITY.maxRoll;
+  function canonRarity(r) { return (r != null && RARITY_ALIASES[r]) || r; }
+  function rarityTier(r) { return RARITY_TIERS[canonRarity(r)] || null; }
+  function rarityLabel(r) { var t = rarityTier(r); return (t && t.name) || String(r || ''); }
+  function rarityCaps(r) {
+    var t = rarityTier(r) || {};
+    return { main: Number(t.main) || 0, secondary: Number(t.secondary) || 0, fixed: !!t.fixed, roll: t.roll || 'normal' };
+  }
+  function rarityDefaultRoll(r, fallback) {
+    return rarityCaps(r).roll === 'max' ? RARITY_MAX_ROLL : (fallback != null ? fallback : 1);
+  }
   var CLASS_ELEMENT = { warrior: 'physical', sorcerer: 'fire', hunter: 'poison', monk: 'physical' };
   var CLASS_BIT = { warrior: 1, sorcerer: 2, hunter: 4, monk: 8 };
   var MAIN_STAT_BY_CLASS = { warrior: 0, sorcerer: 2, hunter: 1, monk: 1 };
@@ -32,7 +48,7 @@
     { key: 'neck', slot: 8, name: '项链' }, { key: 'ring1', slot: 7, name: '戒指 ①' },
     { key: 'ring2', slot: 7, name: '戒指 ②' }, { key: 'back', slot: 11, name: '披风' }
   ]).map(function (d) { return { key: d.key, slot: d.slot, name: d.name }; });
-  var MIN_AFFIX = 4, MAX_SECONDARY = 1;
+  var MIN_AFFIX = RARITY.equipment && RARITY.equipment.minAffix, MAX_SECONDARY = RARITY.equipment && RARITY.equipment.maxSecondary;
   var RUNE_SLOTS = 6;
   var RUNE_MAX_LEVEL = 6;
 
@@ -75,11 +91,12 @@
   }
   function minionGearInfo(rarity) {
     var AFm = window.AffixMath;
-    var table = (AFm && AFm.MINION_GEAR && AFm.MINION_GEAR.rarities) || { rare: 2, legendary: 3, ancient: 3 };
-    var rar = table[rarity] ? rarity : 'legendary';
+    var table = (AFm && AFm.MINION_GEAR && AFm.MINION_GEAR.rarities) || {};
+    var want = canonRarity(rarity);
+    var rar = table[want] ? want : (MINION_RARITY_KEYS.indexOf('legendary') >= 0 ? 'legendary' : MINION_RARITY_KEYS[0]);
     var e = table[rar];
-    var cap = typeof e === 'number' ? e : ((e && e.affixes) || 3);
-    return { rarity: rar, cap: cap };
+    var cap = typeof e === 'number' ? e : Number(e && e.affixes) || 0;
+    return { rarity: rar, cap: cap, name: (e && e.name) || rarityLabel(rar), roll: (e && e.roll) || 'normal' };
   }
   function cleanMinionAffixes(list, cap) {
     var AFm = window.AffixMath;
@@ -127,7 +144,7 @@
   function gearValue(stat, rarity, ilvl, roll) {
     var AFm = window.AffixMath;
     if (!AFm || typeof AFm.affixValue !== 'function') return 0;
-    var rar = (rarity === 'divine' || rarity === 'ancientDivine') ? 'legendary' : rarity;
+    var rar = canonRarity(rarity) || 'legendary';
     try { return AFm.affixValue(ilvl, rar, stat, roll); } catch (e) { return 0; }
   }
   function legendarySlotsFor(id) {
@@ -194,7 +211,8 @@
   }
   function sanitizeGearBuild(raw, cls, element, primaryType) {
     if (!raw || typeof raw !== 'object' || !Array.isArray(raw.slots) || !raw.slots.length) return null;
-    var baseRar = RARITY_KEYS.indexOf(raw.rarity) >= 0 ? raw.rarity : 'legendary';
+    var rawBase = canonRarity(raw.rarity);
+    var baseRar = RARITY_KEYS.indexOf(rawBase) >= 0 ? rawBase : (raw.blackMist ? 'blackMist' : (raw.ancient ? 'ancientLegendary' : 'legendary'));
     var baseIlvl = clampInt(raw.ilvl, 1, 2000, 700);
     var baseRoll = clampNum(raw.roll, 0.1, 5, 1);
     var slots = [], seen = {};
@@ -205,17 +223,23 @@
       if (!def) return;
       if (seen[def.key]) return;
       seen[def.key] = 1;
-      var rar = RARITY_KEYS.indexOf(s.rarity) >= 0 ? s.rarity : baseRar;
+      /* 旧档可能用 legendary + ancient/blackMist 旗标；归一到 canonical 档位，旗标信息不丢。 */
+      var rawSlot = canonRarity(s.rarity);
+      if (s.blackMist) rawSlot = 'blackMist';
+      else if (s.ancient && (!rawSlot || rawSlot === 'legendary')) rawSlot = 'ancientLegendary';
+      var rar = RARITY_KEYS.indexOf(rawSlot) >= 0 ? rawSlot : baseRar;
+      var caps = rarityCaps(rar);
       var it = {
         key: def.key, slot: def.slot, rarity: rar,
         ilvl: clampInt(s.ilvl, 1, 2000, baseIlvl),
-        roll: clampNum(s.roll, 0.1, 5, baseRoll),
-        main: cleanAffixList(s.main, MIN_AFFIX), secondary: cleanAffixList(s.secondary, MAX_SECONDARY),
+        roll: caps.roll === 'max' ? RARITY_MAX_ROLL : clampNum(s.roll, 0.1, 5, baseRoll),
+        main: cleanAffixList(s.main, caps.main),
+        secondary: cleanAffixList(s.secondary, caps.fixed ? 0 : caps.secondary),
         none: !!s.none
       };
-      if (rar === 'divine' || rar === 'ancientDivine') {
+      if (caps.fixed) {
         if (typeof s.divineId === 'string' && s.divineId) it.divineId = s.divineId;
-        it.main = cleanAffixList(s.main, MIN_AFFIX); it.secondary = [];
+        it.main = cleanAffixList(s.main, caps.main); it.secondary = [];
       } else if (typeof s.divineId === 'string' && s.divineId) {
         it.divineId = s.divineId;
       }
@@ -370,7 +394,8 @@
     return setId;
   }
   function runeTypeLabel(type) {
-    return ({ set: '套装符文', grand: '传奇符文', gold: '稀有符文', blue: '普通符文' })[type] || type || '符文';
+    var tier = RARITY.runes && RARITY.runes.tiers && RARITY.runes.tiers[type];
+    return (tier && (tier.groupLabel || tier.label)) || type || '符文';
   }
   function minionById(id) {
     var list = D.MINIONS || [];
@@ -411,7 +436,7 @@
     if (!sl || typeof sl !== 'object') return null;
     var info = minionGearInfo(raw.rarity || sl.rarity);
     var ilvl = clampInt(sl.ilvl != null ? sl.ilvl : raw.ilvl, 1, 2000, 700);
-    var roll = clampNum(sl.roll != null ? sl.roll : raw.roll, 0.1, 5, 1);
+    var roll = info.roll === 'max' ? RARITY_MAX_ROLL : clampNum(sl.roll != null ? sl.roll : raw.roll, 0.1, 5, 1);
     var affixes = cleanMinionAffixes(sl.affixes || sl.main || raw.affixes, info.cap);
     if (!affixes.length) affixes = defaultMinionAffixes(cls, element, info.rarity);
     return {
@@ -424,7 +449,7 @@
     opts = opts || {};
     var info = minionGearInfo(opts.rarity || (state.minionGearBuild && state.minionGearBuild.rarity));
     var ilvl = clampInt(opts.ilvl != null ? opts.ilvl : (state.minionGearBuild && state.minionGearBuild.ilvl), 1, 2000, 700);
-    var roll = clampNum(opts.roll != null ? opts.roll : (state.minionGearBuild && state.minionGearBuild.roll), 0.1, 5, 1);
+    var roll = info.roll === 'max' ? RARITY_MAX_ROLL : clampNum(opts.roll != null ? opts.roll : (state.minionGearBuild && state.minionGearBuild.roll), 0.1, 5, 1);
     var affixes = Array.isArray(opts.affixes) ? cleanMinionAffixes(opts.affixes, info.cap) : defaultMinionAffixes(state.cls, state.element || elementOf(state.cls), info.rarity);
     if (!affixes.length) affixes = defaultMinionAffixes(state.cls, state.element || elementOf(state.cls), info.rarity);
     state.minionGearBuild = {
@@ -442,11 +467,12 @@
     if (patch.rarity != null) {
       var info = minionGearInfo(patch.rarity);
       it.rarity = info.rarity; g.rarity = info.rarity;
+      if (info.roll === 'max') { it.roll = RARITY_MAX_ROLL; g.roll = RARITY_MAX_ROLL; }
       it.affixes = (it.affixes || []).slice(0, info.cap);
       if (!it.affixes.length) it.affixes = defaultMinionAffixes(state.cls, state.element || elementOf(state.cls), info.rarity);
     }
     if (patch.ilvl != null) { it.ilvl = clampInt(patch.ilvl, 1, 2000, 700); g.ilvl = it.ilvl; }
-    if (patch.roll != null) { it.roll = clampNum(patch.roll, 0.1, 5, 1); g.roll = it.roll; }
+    if (patch.roll != null) { var minfo = minionGearInfo(it.rarity); it.roll = minfo.roll === 'max' ? RARITY_MAX_ROLL : clampNum(patch.roll, 0.1, 5, 1); g.roll = it.roll; }
     if (Array.isArray(patch.affixes)) it.affixes = cleanMinionAffixes(patch.affixes, minionGearInfo(it.rarity).cap);
     if (patch.reroll) it.affixes = defaultMinionAffixes(state.cls, state.element || elementOf(state.cls), it.rarity);
     return g;
@@ -1240,8 +1266,9 @@
     var element = ELEMENT_KEYS.indexOf(opts.element) >= 0 ? opts.element : (ELEMENT_KEYS.indexOf(state.element) >= 0 ? state.element : elementOf(cls));
     var type = TYPE_KEYS.indexOf(opts.primaryType) >= 0 ? opts.primaryType : (TYPE_KEYS.indexOf(state.primaryType) >= 0 ? state.primaryType : 'strong');
     var ilvl = clampInt(opts.ilvl, 1, 2000, 700);
-    var rarity = RARITY_KEYS.indexOf(opts.rarity) >= 0 ? opts.rarity : 'legendary';
-    var roll = clampNum(opts.roll, 0.1, 5, 1);
+    var optRar = canonRarity(opts.rarity);
+    var rarity = RARITY_KEYS.indexOf(optRar) >= 0 ? optRar : 'legendary';
+    var roll = rarityCaps(rarity).roll === 'max' ? RARITY_MAX_ROLL : clampNum(opts.roll, 0.1, 5, 1);
     var gb = makeFullGear(cls, element, type, ilvl, rarity, roll);
     if (!gb) return null;
     gb.name = '整套装备 · ' + ((D.CLASSES[cls] || {}).name || cls);
@@ -1293,16 +1320,19 @@
     var cls = state.cls;
     var element = ELEMENT_KEYS.indexOf(gb.element) >= 0 ? gb.element : elementOf(cls);
     var type = TYPE_KEYS.indexOf(gb.primaryType) >= 0 ? gb.primaryType : 'strong';
-    var fresh = makeFullGear(cls, element, type, next.ilvl, next.rarity, next.roll);
+    var nextRar = canonRarity(next.rarity);
+    if (RARITY_KEYS.indexOf(nextRar) < 0) return false;
+    var nextRoll = rarityCaps(nextRar).roll === 'max' ? RARITY_MAX_ROLL : next.roll;
+    var fresh = makeFullGear(cls, element, type, next.ilvl, nextRar, nextRoll);
     var fs = fresh && fresh.slots.filter(function (s) { return s.key === item.key; })[0];
     if (!fs) return false;
-    item.rarity = next.rarity;
+    item.rarity = nextRar;
     item.ilvl = next.ilvl;
-    item.roll = fs.roll != null ? fs.roll : next.roll;
+    item.roll = fs.roll != null ? fs.roll : nextRoll;
     item.main = (fs.main || []).slice();
     item.secondary = (fs.secondary || []).slice();
     if (fs.divineId) item.divineId = fs.divineId; else delete item.divineId;
-    if (next.rarity === 'divine' || next.rarity === 'ancientDivine' || item.slot === 11) item.leg = '';
+    if (nextRar === 'divine' || nextRar === 'ancientDivine' || item.slot === 11) item.leg = '';
     return true;
   }
   function applyItemBase(item, base) {
@@ -1329,15 +1359,19 @@
     if (!item) return null;
     var curIlvl = item.ilvl != null ? item.ilvl : (gb.ilvl != null ? gb.ilvl : 700);
     var curRoll = item.roll != null ? item.roll : (gb.roll != null ? gb.roll : 1);
-    var rarity = RARITY_KEYS.indexOf(patch.rarity) >= 0 ? patch.rarity : item.rarity;
+    var patchRar = canonRarity(patch.rarity);
+    var rarity = RARITY_KEYS.indexOf(patchRar) >= 0 ? patchRar : canonRarity(item.rarity);
     var ilvl = patch.ilvl != null ? clampInt(patch.ilvl, 1, 2000, curIlvl) : curIlvl;
-    var roll = patch.roll != null ? clampNum(patch.roll, 0.1, 5, curRoll) : curRoll;
+    var caps = rarityCaps(rarity);
+    var roll = caps.roll === 'max' ? RARITY_MAX_ROLL
+      : (patch.roll != null ? clampNum(patch.roll, 0.1, 5, curRoll)
+        : (rarity !== item.rarity ? rarityDefaultRoll(rarity, curRoll) : curRoll));
     var needRebuild = rarity !== item.rarity || ilvl !== curIlvl || roll !== curRoll || !!patch.reroll;
     if (needRebuild) {
       if (!rebuildGearItem(state, item, { rarity: rarity, ilvl: ilvl, roll: roll })) return null;
     }
-    if (Array.isArray(patch.main)) item.main = cleanAffixList(patch.main, MIN_AFFIX);
-    if (Array.isArray(patch.secondary)) item.secondary = cleanAffixList(patch.secondary, MAX_SECONDARY);
+    if (Array.isArray(patch.main)) item.main = cleanAffixList(patch.main, caps.main);
+    if (Array.isArray(patch.secondary)) item.secondary = cleanAffixList(patch.secondary, caps.fixed ? 0 : caps.secondary);
     if (patch.none !== undefined) item.none = !!patch.none;
     if (patch.base !== undefined) applyItemBase(item, patch.base);
     if (patch.leg !== undefined) {
@@ -1379,8 +1413,9 @@
     kind = kind === 'secondary' ? 'secondary' : 'main';
     var arr = kind === 'main' ? item.main : item.secondary;
     if (!Array.isArray(arr)) return false;
-    if (item.rarity === 'divine' || item.rarity === 'ancientDivine') return false;
-    var cap = kind === 'main' ? MIN_AFFIX : MAX_SECONDARY;
+    var caps = rarityCaps(item.rarity);
+    if (caps.fixed) return false;
+    var cap = kind === 'main' ? caps.main : caps.secondary;
     if (arr.length >= cap) return false;
     var st = affixStat(stat);
     if (st == null || arr.indexOf(st) >= 0) return false;
@@ -1515,7 +1550,9 @@
     importPayload: importPayload,
     /* 装备构筑 / 宝石 / 符文 / 仆从 */
     ELEMENT_KEYS: ELEMENT_KEYS, ELEMENT_LABELS: ELEMENT_LABELS, TYPE_KEYS: TYPE_KEYS, TYPE_LABELS: TYPE_LABELS,
-    RARITY_KEYS: RARITY_KEYS, EQ_DEFS: EQ_DEFS, RUNE_SLOTS: RUNE_SLOTS, RUNE_MAX_LEVEL: RUNE_MAX_LEVEL,
+    RARITY_KEYS: RARITY_KEYS, MINION_RARITY_KEYS: MINION_RARITY_KEYS, RARITY_MAX_ROLL: RARITY_MAX_ROLL,
+    canonRarity: canonRarity, rarityTier: rarityTier, rarityLabel: rarityLabel, rarityCaps: rarityCaps, rarityDefaultRoll: rarityDefaultRoll,
+    EQ_DEFS: EQ_DEFS, RUNE_SLOTS: RUNE_SLOTS, RUNE_MAX_LEVEL: RUNE_MAX_LEVEL,
     gearDef: gearDef, gearDefBySlot: gearDefBySlot, elementOf: elementOf,
     gearItem: gearItem, generateGearBuild: generateGearBuild, clearGearBuild: clearGearBuild,
     bareGear: bareGear, panelIsBare: panelIsBare,

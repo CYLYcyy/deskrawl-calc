@@ -14,7 +14,9 @@
 
   var SYS_KEYS = ['skills', 'affix', 'gems', 'minion', 'talents', 'runes'];
   var SYS_LABEL = { skills: '技能配置', affix: '装备与词条', gems: '宝石镶嵌', minion: '仆从配置', talents: '天赋页', runes: '符文页' };
-  var RARITY_CN = { legendary: '传奇', ancient: '远古', blackMist: '黑雾', divine: '神圣', ancientDivine: '远古神圣' };
+  var RARITY_EQ = (D.RARITY && D.RARITY.equipment) || {};
+  var RARITY_CN = {};
+  Object.keys(RARITY_EQ.tiers || {}).forEach(function (k) { RARITY_CN[k] = RARITY_EQ.tiers[k].name || k; });
   var SLOT_NAME = {};
   M.EQ_DEFS.forEach(function (d) { SLOT_NAME[d.key] = d.name; });
 
@@ -199,7 +201,8 @@
       });
       Object.keys(affCount).forEach(function (k) {
         var parts = k.split('|'), key = parts[0], ak = parts[1], cnt = Object.keys(affCount[k]).length;
-        var cap = ak === 'secondary' ? M.MAX_SECONDARY : M.MIN_AFFIX;
+        var capItem = M.gearItem(state, key), capCaps = M.rarityCaps(capItem ? capItem.rarity : 'legendary');
+        var cap = ak === 'secondary' ? capCaps.secondary : capCaps.main;
         if (cnt > cap) bad('装备槽「' + (SLOT_NAME[key] || key) + '」' + (ak === 'secondary' ? '副词条' : '主词条') + '上限 ' + cap + ' 条，已铆定 ' + cnt + ' 条', 'affix-cap');
       });
       var gemCount = {};

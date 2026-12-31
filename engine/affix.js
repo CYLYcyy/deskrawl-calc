@@ -16,21 +16,22 @@
    兼容：浏览器 window.AffixMath / Node vm globalThis.AffixMath。
    ========================================================================== */
 
-const RARITY_BONUS = { common: 0.2, uncommon: 0.4, rare: 0.5, legendary: 0.6, divine: 0, runeSet: 0 };
-
-/* 游戏内官方稀有度名（白色普通 / 蓝色优秀 / 金色稀有 / 橙色传奇 / 绿色神圣）。
-   "金装/蓝装"只是玩家俗称，界面一律显示官方名。
-   supported=false 的稀有度词条数尚无真源，前端禁用，禁止猜数。 */
-const RARITY_MODEL = {
-  common:       { name: '普通', main: 0, secondary: 0, formula: true,  supported: false, note: '待真源' },
-  uncommon:     { name: '优秀', main: null, secondary: null, formula: true, supported: false, note: '蓝装俗称；词条数待真源' },
-  rare:         { name: '稀有', main: null, secondary: null, formula: true, supported: false, note: '金装俗称；词条数待真源' },
-  legendary:    { name: '传奇', main: 4, secondary: 1, formula: true,  supported: true,  note: '4 + 1 条随机词缀' },
-  ancient:      { name: '远古传奇', main: 4, secondary: 1, formula: true, supported: true, note: '4 + 1 条随机词缀；满掷' },
-  blackMist:    { name: '黑雾', main: 4, secondary: 1, formula: true,  supported: true,  note: '可重铸基底；4 + 1 条随机词缀' },
-  divine:       { name: '神圣', fixed: true, supported: true, note: '固定词条表，不是 4 + 1 随机词缀' },
-  ancientDivine:{ name: '远古神圣', fixed: true, supported: true, note: '固定词条表，不是 4 + 1 随机词缀' }
-};
+/* 稀有度真源：truth/rarity.json → tools/build-rarity.mjs 投影到 data.js 的 RARITY。
+   本文件不再手写档位表；词条数、系数、满掷、符文标签、仆从装备档位全部从投影派生。 */
+const RARITY_SRC = (typeof window !== 'undefined' ? window : globalThis).DESKRAWL_DATA.RARITY;
+const RARITY_ALIASES = RARITY_SRC.aliases;
+function normalizeRarity(rarity) {
+  if (rarity == null) return rarity;
+  const k = String(rarity);
+  return RARITY_ALIASES[k] || k;
+}
+const RARITY_BONUS = (function () {
+  const out = {};
+  RARITY_SRC.equipment.order.forEach(k => { out[k] = RARITY_SRC.equipment.tiers[k].bonus; });
+  out.ancient = out.ancientLegendary;   // 旧 cfg 的 'ancient' 别名，affixValue 仍可直调
+  return out;
+})();
+const RARITY_MODEL = RARITY_SRC.equipment.tiers;
 
 /* 12 部位真源顺序：戒指两枚用同一 affix slot 7，披风 slot 11 无词条。
    key 用于界面区分两枚戒指。 */
@@ -168,7 +169,7 @@ const STAT_NAMES = {
 function affixValue(ilvl, rarity, stat, roll) {
   const per = PER_LEVEL[stat];
   if (per == null) return 0;
-  const mul = RARITY_BONUS[rarity] != null ? RARITY_BONUS[rarity] : 0;
+  const mul = RARITY_BONUS[normalizeRarity(rarity)] != null ? RARITY_BONUS[normalizeRarity(rarity)] : 0;
   roll = (roll == null) ? 1.0 : roll;
   let base = Number(ilvl) * per;
   if (stat === 20) base += 5; // WeaponDamage 特例（+5 在 rare 乘区之内）
@@ -239,22 +240,17 @@ const BASE_SLOTS = {
 };
 const BASE_LABEL = { damage: '武器伤害', speed: '武器速度', armor: '护甲' };
 
-/* 仆从装备（真源 ItemData：RareMinionGear1–3 / LegendaryMinionGear1；游戏内 5 档稀有度见 01 §11.3）
+/* 仆从装备（真源 truth/rarity.json → minionGear；独立于玩家 8 档装备体系）
    - 独立单槽，不分部位；
    - **没有主词条**：所有词条同权，从合并池随机（无主/副之分，仅用于计算平伤/回复之类的落桶）；
-   - 词条条数按 rarity（2026-12-11 用户实测）：稀有 2 条（「铁马铠」暴击伤害 +71.2% / 物品发现 +25.8%）、
-     传奇 3 条；远古传奇同为 3 条、roll 更高。词条池含减伤类（如冰霜减伤 stat53，来自胸甲/靴子主池）。
-   合并池 = 全部人物部位的 主池 ∪ 副池（去重）。武器白字 stat20 不是仆从装备词条，排除。 */
-const MINION_GEAR = {
-  single: true,
-  mainAffix: false,
-  rarities: {
-    rare:      { name: '稀有', affixes: 2, support: true, note: '2 条 · 用户实测' },
-    legendary: { name: '传奇', affixes: 3, support: true, note: '3 条 · 用户实测' },
-    ancient:   { name: '远古传奇', affixes: 3, support: true, note: '传奇基底满掷 1.15' }
-  },
-  note: '单槽 · 不分部位 · 无主词条 · 传奇 3 条 / 稀有 2 条'
-};
+   - 档位只到黑雾：稀有 2 条 / 传奇 3 条 / 远古传奇 3 条满掷 / 黑雾 3 个揭示槽；
+   - 合并池 = 全部人物部位的 主池 ∪ 副池（去重）。武器白字 stat20 不是仆从装备词条，排除。 */
+const MINION_GEAR = (function () {
+  const src = RARITY_SRC.minionGear;
+  const rarities = {};
+  src.order.forEach(k => { rarities[k] = src.tiers[k]; });
+  return { single: src.single, mainAffix: src.mainAffix, rarities, note: '单槽 · 不分部位 · 无主词条 · 稀有 2 / 传奇 3 / 远古 3 / 黑雾 3 槽' };
+})();
 const MINION_PRIMARY = (() => {
   const out = [];
   Object.keys(SLOT_POOLS).forEach(k => {
@@ -340,7 +336,7 @@ function buildGear(cfg) {
   out.ele = out.eleBonus[element] || 0;
   out.type = out.typeBonus[primaryType] || 0;
 
-  const baseRarity = gb.blackMist ? "blackMist" : (gb.rarity || "legendary");
+  const baseRarity = gb.blackMist ? "blackMist" : normalizeRarity(gb.rarity || "legendary");
   const baseIlvl = Number(gb.ilvl) || 700;
   const ckey = gb.classKey || (cfg && cfg.classKey) || "";
   const cbit = typeof ckey === "number" ? ckey : (CLASS_BITS[String(ckey).toLowerCase()] || 0);
@@ -386,7 +382,7 @@ function buildGear(cfg) {
     // 未装备：不产生任何数值。卸下不只是不显示，必须真的退出计算。
     if (!sl || sl.none || sl.unequipped) return;
     if (sl.slot == null && !sl.minion) return;
-    const rar = sl.rarity || baseRarity;
+    const rar = normalizeRarity(sl.rarity || baseRarity);
     const ilvl = sl.ilvl != null ? Number(sl.ilvl) : baseIlvl;
     // 神圣：每件独立查固定表，固定词条数按表，绝不是 4+1 随机词缀
     if (rar === "divine" || rar === "ancientDivine") {
@@ -399,9 +395,12 @@ function buildGear(cfg) {
       return;
     }
     const black = rar === "blackMist" || (rar === "legendary" && sl.blackMist === true);
-    const ancient = rar === "ancient" || sl.ancient === true;
+    const ancient = rar === "ancientLegendary" || sl.ancient === true;
     const effRarity = (black || ancient) ? "legendary" : rar;
-    const roll = sl.roll != null ? sl.roll : ((black || ancient) ? 1.15 : 1.0);
+    const tier = RARITY_MODEL[effRarity] || RARITY_MODEL.legendary;
+    // 满掷由「实例稀有度」决定（黑雾/远古传奇），不是由压平后的词条系数档 legendary 决定
+    const rollKey = black ? 'blackMist' : (ancient ? 'ancientLegendary' : rar);
+    const roll = sl.roll != null ? sl.roll : ((RARITY_MODEL[rollKey] || tier).roll === 'max' ? RARITY_SRC.maxRoll : 1.0);
     const addStat = (stat, secondary) => {
       if (stat == null || PER_LEVEL[stat] == null) return;
       if (!secondary && cbit && CLASS_EXCLUDE[stat] && (CLASS_EXCLUDE[stat] & cbit)) return;
@@ -459,7 +458,7 @@ function buildGear(cfg) {
    返回 { gearBuild, parts:[{key,slot,name,main,secondary,values}] }。 */
 function buildFullGear(targetIlvl, rarity, cls, element, primaryType, roll) {
   const ilvl = Number(targetIlvl) || 700;
-  const rar = rarity || 'legendary';
+  const rar = normalizeRarity(rarity || 'legendary');
   const model = RARITY_MODEL[rar] || RARITY_MODEL.legendary;
   const cbit = typeof cls === 'number' ? cls : (CLASS_BITS[String(cls || '').toLowerCase()] || 0);
   const TYPE_STAT = { basic: 33, strong: 34, special: 61, dot: 62 };
@@ -479,8 +478,8 @@ function buildFullGear(targetIlvl, rarity, cls, element, primaryType, roll) {
   const subCount = model.secondary || 0;
   SLOT_ORDER_FULL.forEach(({ key, slot, name }) => {
     const pool = SLOT_POOLS[slot];
-    // 远古/黑雾是满掷基底，掷骰不跟中值走
-    const baseRoll = (rar === 'ancient' || rar === 'blackMist') ? 1.15 : (roll == null ? 1 : roll);
+    // 远古/黑雾是满掷基底，掷骰不跟中值走（由 truth 档位 roll:'max' 决定）
+    const baseRoll = model.roll === 'max' ? RARITY_SRC.maxRoll : (roll == null ? 1 : roll);
     const item = { key, slot, rarity: rar, roll: baseRoll, main: [], secondary: [] };
     if (model.fixed) {
       // 神圣：该部位有固定表才给 divineId，没有固定表的部位留空（不伪造词条）
@@ -506,12 +505,12 @@ function buildFullGear(targetIlvl, rarity, cls, element, primaryType, roll) {
     parts.push({ key, slot, name, rarity: rar, main: item.main, secondary: item.secondary, values });
   });
   // 武器 DPS/速度不写死：由角色页面板（cfg.gear）提供；只有 stat20 到手才覆盖
-  const gearBuild = { name: '默认 12 件 · ' + (model.name || rar), ilvl, rarity: rar, roll: roll == null ? 1 : roll,
+  const gearBuild = { name: '默认 12 件 · ' + (model.name || rar), ilvl, rarity: rar, roll: model.roll === 'max' ? RARITY_SRC.maxRoll : (roll == null ? 1 : roll),
     classKey: cls, element, slots };
   return { gearBuild, parts };
 }
 
-const API = { RARITY_BONUS, RARITY_MODEL, SLOT_ORDER_FULL, PER_LEVEL, PERCENT_STATS, STAT_NAMES, affixValue, CLASS_EXCLUDE, SLOT_POOLS, SLOT_POOLS_DETAIL, DIVINE_FIXED, CLASS_BITS, BASE_SLOTS, BASE_LABEL, buildGear, buildFullGear,
+const API = { RARITY_BONUS, RARITY_MODEL, normalizeRarity, RARITY_SRC, SLOT_ORDER_FULL, PER_LEVEL, PERCENT_STATS, STAT_NAMES, affixValue, CLASS_EXCLUDE, SLOT_POOLS, SLOT_POOLS_DETAIL, DIVINE_FIXED, CLASS_BITS, BASE_SLOTS, BASE_LABEL, buildGear, buildFullGear,
   MINION_GEAR, MINION_POOL, MINION_PRIMARY, MINION_SECONDARY };
 if (typeof window !== "undefined") window.AffixMath = API;
 else globalThis.AffixMath = API;

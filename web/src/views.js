@@ -143,7 +143,11 @@
    * 1b. 方案中心 · 构筑装备（gearBuild / 宝石 / 符文 / 仆从）
    *     数据与合法性全部走 model → AffixMath / RuneData / MinionData。
    * ===================================================================== */
-  var RARITY_VI = { legendary: '传奇', ancient: '远古传奇', blackMist: '黑雾传奇', divine: '神圣', ancientDivine: '远古神圣' };
+  var RARITY = D.RARITY || {};
+  var RARITY_TIERS = (RARITY.equipment && RARITY.equipment.tiers) || {};
+  var RARITY_VI = {};
+  Object.keys(RARITY_TIERS).forEach(function (k) { RARITY_VI[k] = RARITY_TIERS[k].name || k; });
+  var RUNE_ORDER = (RARITY.runes && RARITY.runes.order) || [];
   var BUILD_TABS = [
     { id: 'panel', label: '面板与天赋', icon: 'sliders', hint: '面板值 · 技能槽 · 天赋 · 传奇列表' },
     { id: 'build', label: '构筑装备', icon: 'shield', hint: '12 件装备 · 宝石 · 符文 6 槽 · 仆从' }
@@ -178,7 +182,8 @@
     var primaryType = M.TYPE_KEYS.indexOf(g.primaryType) >= 0 ? g.primaryType : ((gb && M.TYPE_KEYS.indexOf(gb.primaryType) >= 0) ? gb.primaryType : state.primaryType);
     var ilvl = g.ilvl != null && isFinite(g.ilvl) ? g.ilvl : ((gb && gb.ilvl) || 700);
     var rarity = M.RARITY_KEYS.indexOf(g.rarity) >= 0 ? g.rarity : ((gb && M.RARITY_KEYS.indexOf(gb.rarity) >= 0) ? gb.rarity : 'legendary');
-    var roll = g.roll != null && isFinite(g.roll) ? g.roll : ((gb && gb.roll) || 1);
+    var caps = M.rarityCaps ? M.rarityCaps(rarity) : {};
+    var roll = caps.roll === 'max' ? (M.RARITY_MAX_ROLL || 1.15) : (g.roll != null && isFinite(g.roll) ? g.roll : ((gb && gb.roll) || 1));
     return { element: element, primaryType: primaryType, ilvl: ilvl, rarity: rarity, roll: roll };
   }
   function buildIssues(state) {
@@ -194,6 +199,7 @@
   }
   function buildGenBar(state) {
     var gb = state.gearBuild, gen = buildGenState(state);
+    var genMaxRoll = M.rarityCaps && M.rarityCaps(gen.rarity).roll === 'max';
     var elOpts = M.ELEMENT_KEYS.map(function (k) { return '<option value="' + esc(k) + '"' + (k === gen.element ? ' selected' : '') + '>' + esc((M.ELEMENT_LABELS && M.ELEMENT_LABELS[k]) || k) + '</option>'; }).join('');
     var typeOpts = M.TYPE_KEYS.map(function (k) { return '<option value="' + esc(k) + '"' + (k === gen.primaryType ? ' selected' : '') + '>' + esc((M.TYPE_LABELS && M.TYPE_LABELS[k]) || k) + '</option>'; }).join('');
     var rarOpts = M.RARITY_KEYS.map(function (r) { return '<option value="' + esc(r) + '"' + (r === gen.rarity ? ' selected' : '') + '>' + esc(RARITY_VI[r] || r) + '</option>'; }).join('');
@@ -209,7 +215,7 @@
         '<label class="build-field"><span>主技能类型</span><select data-build-gen="primaryType" data-fk="build-gen-type">' + typeOpts + '</select></label>' +
         '<label class="build-field"><span>稀有度</span><select data-build-gen="rarity" data-fk="build-gen-rarity">' + rarOpts + '</select></label>' +
         '<label class="build-field build-field-num"><span>装等</span><input type="number" min="1" max="2000" step="1" value="' + esc(gen.ilvl) + '" data-build-gen="ilvl" data-fk="build-gen-ilvl" aria-label="生成装等"></label>' +
-        '<label class="build-field build-field-num"><span>掷骰系数</span><input type="number" min="0.1" max="5" step="0.05" value="' + esc(gen.roll) + '" data-build-gen="roll" data-fk="build-gen-roll" aria-label="生成掷骰系数"></label>' +
+        '<label class="build-field build-field-num"><span>掷骰系数</span><input type="number" min="0.1" max="5" step="0.05" value="' + esc(gen.roll) + '" data-build-gen="roll" data-fk="build-gen-roll" aria-label="生成掷骰系数"' + (genMaxRoll ? ' disabled title="远古传奇 / 黑雾为满掷，系数固定 1.15"' : '') + '></label>' +
         '<div class="build-gen-btns">' +
           '<button type="button" class="btn btn-primary" data-action="build-generate" data-fk="build-generate">' + icon('spark') + ' ' + (gb ? '重新生成整套' : '一键生成整套装备') + '</button>' +
           (gb ? '<button type="button" class="btn btn-ghost btn-sm" data-action="build-clear" data-fk="build-clear">' + icon('trash') + ' 清空装备</button>' : '') +
@@ -228,7 +234,7 @@
     var active = (App.ui && App.ui.buildKey) === item.key;
     var leg = item.leg ? M.legendaryById(item.leg) : null;
     return '<button type="button" class="build-slot' + (active ? ' is-on' : '') + (item.none ? ' is-none' : '') + '" data-action="build-select" data-key="' + esc(item.key) + '" data-fk="build-slot-' + esc(item.key) + '" aria-pressed="' + (active ? 'true' : 'false') + '">' +
-      '<span class="build-slot-top"><strong>' + esc(def.name || item.key) + '</strong><span class="build-rar rar-' + esc(item.rarity) + '">' + esc(RARITY_VI[item.rarity] || item.rarity) + '</span></span>' +
+      '<span class="build-slot-top"><strong>' + esc(def.name || item.key) + '</strong><span class="build-rar rar-' + esc(item.rarity) + '">' + esc(RARITY_VI[item.rarity] || M.rarityLabel(item.rarity) || item.rarity) + '</span></span>' +
       '<span class="build-slot-mid">装等 ' + esc(item.ilvl != null ? item.ilvl : '—') + ' · 主 ' + ((item.main || []).length) + ' / 副 ' + ((item.secondary || []).length) + (item.none ? ' · 未穿戴' : '') + '</span>' +
       (leg ? '<span class="build-slot-leg">' + icon('star') + ' ' + esc(leg.name) + '</span>' : '') +
       '</button>';
@@ -261,7 +267,8 @@
       '</div>';
   }
   function affixGroupHtml(state, item, kind, list, arr) {
-    var cap = kind === 'main' ? M.MIN_AFFIX : M.MAX_SECONDARY;
+    var caps = M.rarityCaps(item.rarity);
+    var cap = kind === 'main' ? caps.main : caps.secondary;
     var avail = list.filter(function (x) { return arr.indexOf(x) < 0; });
     var addRow = '';
     if (arr.length < cap && avail.length) {
@@ -277,9 +284,11 @@
   }
   function buildItemEditor(state, item) {
     var gb = state.gearBuild, def = M.gearDef(item.key) || {};
-    var isDivine = item.rarity === 'divine' || item.rarity === 'ancientDivine';
+    var caps = M.rarityCaps(item.rarity);
+    var isDivine = caps.fixed === true || item.rarity === 'divine' || item.rarity === 'ancientDivine';
+    var maxRoll = caps.roll === 'max';
     var ilvl = item.ilvl != null ? item.ilvl : (gb && gb.ilvl) || 700;
-    var roll = item.roll != null ? item.roll : (gb && gb.roll) || 1;
+    var roll = maxRoll ? (M.RARITY_MAX_ROLL || 1.15) : (item.roll != null ? item.roll : (gb && gb.roll) || 1);
     var rarOpts = M.RARITY_KEYS.map(function (r) { return '<option value="' + esc(r) + '"' + (r === item.rarity ? ' selected' : '') + '>' + esc(RARITY_VI[r] || r) + '</option>'; }).join('');
     var legList = M.legendariesFor(state.cls).filter(function (L) { return L.slot === def.name && item.slot !== 11; });
     var legOpts = '<option value="">— 无传奇身份 —</option>' + legList.map(function (L) {
@@ -314,7 +323,7 @@
       '<div class="build-ctl-grid">' +
         '<label class="build-field"><span>稀有度</span><select data-build-field="rarity" data-key="' + esc(item.key) + '" data-fk="build-rarity-' + esc(item.key) + '">' + rarOpts + '</select></label>' +
         '<label class="build-field build-field-num"><span>装等</span><input type="number" min="1" max="2000" step="1" value="' + esc(ilvl) + '" data-build-field="ilvl" data-key="' + esc(item.key) + '" data-fk="build-ilvl-' + esc(item.key) + '"></label>' +
-        '<label class="build-field build-field-num"><span>掷骰系数</span><input type="number" min="0.1" max="5" step="0.05" value="' + esc(roll) + '" data-build-field="roll" data-key="' + esc(item.key) + '" data-fk="build-roll-' + esc(item.key) + '"></label>' +
+        '<label class="build-field build-field-num"><span>掷骰系数</span><input type="number" min="0.1" max="5" step="0.05" value="' + esc(roll) + '" data-build-field="roll" data-key="' + esc(item.key) + '" data-fk="build-roll-' + esc(item.key) + '"' + (maxRoll ? ' disabled title="远古传奇 / 黑雾为满掷，系数固定 1.15"' : '') + '></label>' +
         '<label class="build-field build-field-wide"><span>传奇身份' + (item.slot === 11 ? '（披风不承载传奇）' : isDivine ? '（神圣固定词条不承载随机传奇）' : '') + '</span><select data-build-leg="1" data-key="' + esc(item.key) + '" data-fk="build-leg-' + esc(item.key) + '"' + (item.slot === 11 || isDivine ? ' disabled' : '') + '>' + legOpts + '</select></label>' +
       '</div>' + msg + baseHtml + affixes + '</div>';
   }
@@ -368,10 +377,11 @@
   }
   function runesSection(state) {
     var runes = M.classRunes(state.cls) || [];
-    var typeOrder = ['set', 'grand', 'gold', 'blue'];
+    var typeOrder = RUNE_ORDER;
     var groups = {};
     runes.forEach(function (r) { (groups[r.type] = groups[r.type] || []).push(r); });
-    var typeLabel = { set: '套装符文', grand: '宏伟符文', gold: '金色符文', blue: '蓝色符文' };
+    var typeLabel = {};
+    typeOrder.forEach(function (tp) { typeLabel[tp] = M.runeTypeLabel ? M.runeTypeLabel(tp) : tp; });
     var slots = state.runeSlots || [];
     var rows = '';
     for (var i = 0; i < M.RUNE_SLOTS; i++) {
@@ -433,10 +443,12 @@
         '<button type="button" class="btn btn-soft btn-sm" data-action="minion-gear-gen" data-fk="minion-gear-gen">' + icon('spark') + ' 生成仆从装备</button></div>';
     }
     var rarDef = (AF.MINION_GEAR && AF.MINION_GEAR.rarities) || {};
-    var rarKeys = Object.keys(rarDef);
-    if (!rarKeys.length) rarKeys = ['rare', 'legendary', 'ancient'];
+    var rarKeys = (M.MINION_RARITY_KEYS || Object.keys(rarDef)).filter(function (r) { return !!rarDef[r]; });
+    if (!rarKeys.length) rarKeys = Object.keys(rarDef);
     var rarOpts = rarKeys.map(function (r) { return '<option value="' + esc(r) + '"' + (r === mg.rarity ? ' selected' : '') + '>' + esc((rarDef[r] && rarDef[r].name) || r) + '</option>'; }).join('');
     var info = M.minionGearInfo(mg.rarity);
+    var mgMaxRoll = info.roll === 'max';
+    var mgRoll = mgMaxRoll ? (M.RARITY_MAX_ROLL || 1.15) : (mg.roll != null ? mg.roll : 1);
     var arr = mg.affixes || [];
     var rows = arr.map(function (st, i) {
       var used = arr;
@@ -459,7 +471,7 @@
       '<div class="build-ctl-grid">' +
         '<label class="build-field"><span>稀有度</span><select data-minion-field="gear-rarity" data-fk="minion-gear-rarity">' + rarOpts + '</select></label>' +
         '<label class="build-field build-field-num"><span>装等</span><input type="number" min="1" max="2000" step="1" value="' + esc(mg.ilvl != null ? mg.ilvl : 700) + '" data-minion-field="gear-ilvl" data-fk="minion-gear-ilvl"></label>' +
-        '<label class="build-field build-field-num"><span>掷骰系数</span><input type="number" min="0.1" max="5" step="0.05" value="' + esc(mg.roll != null ? mg.roll : 1) + '" data-minion-field="gear-roll" data-fk="minion-gear-roll"></label>' +
+        '<label class="build-field build-field-num"><span>掷骰系数</span><input type="number" min="0.1" max="5" step="0.05" value="' + esc(mgRoll) + '" data-minion-field="gear-roll" data-fk="minion-gear-roll"' + (mgMaxRoll ? ' disabled title="远古传奇 / 黑雾为满掷，系数固定 1.15"' : '') + '></label>' +
         '<div class="build-detail-btns"><button type="button" class="btn btn-sm btn-ghost" data-action="minion-gear-reroll" data-fk="minion-gear-reroll">' + icon('refresh') + ' 重掷词条</button>' +
         '<button type="button" class="btn btn-sm btn-ghost" data-action="minion-gear-clear" data-fk="minion-gear-clear">' + icon('trash') + ' 移除仆从装备</button></div>' +
       '</div>' +
@@ -1481,9 +1493,9 @@
     } else if (kind === 'equip') {
       var gb = target.gearBuild, genRar = u.cmpGenRarity, genIl = u.cmpGenIlvl;
       html = '<div class="cmp-pick-head"><strong>对' + (tm === 'a' ? '基准 A' : '当前 B') + '改整套装备</strong><span class="muted">整套生成 = 12 件装备（词条 / 传奇按生成规则）；已有构筑时重新生成会覆盖该侧全部装备</span></div>' +
-        (gb ? '<div class="cmp-eq-sum">当前已有整套装备：<b>' + ((gb.slots || []).length) + '</b> 件 · 稀有度 <b>' + esc((Dc && Dc.RARITY_CN[gb.rarity]) || gb.rarity || '—') + '</b> · 装分 <b>' + esc(gb.ilvl != null ? gb.ilvl : '—') + '</b>' + (gb.name ? ' · ' + esc(gb.name) : '') + '</div>'
+        (gb ? '<div class="cmp-eq-sum">当前已有整套装备：<b>' + ((gb.slots || []).length) + '</b> 件 · 稀有度 <b>' + esc(RARITY_VI[gb.rarity] || M.rarityLabel(gb.rarity) || gb.rarity || '—') + '</b> · 装分 <b>' + esc(gb.ilvl != null ? gb.ilvl : '—') + '</b>' + (gb.name ? ' · ' + esc(gb.name) : '') + '</div>'
           : '<div class="cmp-pick-empty">' + (tm === 'a' ? '基准 A' : '当前 B') + ' 当前没有装备构筑（gearBuild = null，12 件装备按空槽处理）。先生成一套，再切到「装备」/「词条」标签做单件与单条词条对照。</div>') +
-        '<div class="cmp-eq-row"><label><span>生成稀有度</span><select data-cmp="genRarity" data-fk="cmp-genrar">' + M.RARITY_KEYS.map(function (r) { return '<option value="' + esc(r) + '"' + (r === genRar ? ' selected' : '') + '>' + esc((Dc && Dc.RARITY_CN[r]) || r) + '</option>'; }).join('') + '</select></label>' +
+        '<div class="cmp-eq-row"><label><span>生成稀有度</span><select data-cmp="genRarity" data-fk="cmp-genrar">' + M.RARITY_KEYS.map(function (r) { return '<option value="' + esc(r) + '"' + (r === genRar ? ' selected' : '') + '>' + esc(RARITY_VI[r] || M.rarityLabel(r) || r) + '</option>'; }).join('') + '</select></label>' +
         '<label><span>生成装分（ilvl 1–2000）</span><input type="number" data-cmp="genIlvl" data-fk="cmp-genil" min="1" max="2000" step="10" value="' + esc(genIl) + '"></label>' +
         '<button type="button" class="btn btn-primary" data-action="cmp-equip-gen" data-fk="cmp-eqgen">' + (gb ? '重新生成整套装备' : '生成整套装备') + '</button>' +
         (gb ? '<button type="button" class="btn btn-ghost" data-action="cmp-equip-clear" data-fk="cmp-eqclear">清空整套装备</button>' : '') +
@@ -1498,12 +1510,15 @@
       if (!target.gearBuild) html += '<div class="cmp-pick-empty">该侧没有装备构筑（gearBuild = null）。先切到「整套装备」生成一套，才能逐件编辑。</div>';
       else if (!item) html += '<div class="cmp-pick-empty">整套装备里没有部位「' + esc(gd.name) + '」的记录；可回「整套装备」重新生成。</div>';
       else {
+        var itemCaps = M.rarityCaps(item.rarity);
+        var itemMaxRoll = itemCaps.roll === 'max';
+        var itemRollVal = itemMaxRoll ? (M.RARITY_MAX_ROLL || 1.15) : (item.roll != null ? item.roll : '');
         html += '<div class="cmp-item-card"><div class="cmp-item-head"><b>' + esc(gd.name) + '</b> ' + (item.none ? '<span class="badge badge-warn">已卸下</span>' : '<span class="badge badge-ok">已装备</span>') + ' ' + (Dc ? Dc.pinBtn({ kind: 'item', key: ikey }, '铆定此件') : '') + '<span class="muted">当前主词条 ' + ((item.main || []).length) + ' 条 / 副词条 ' + ((item.secondary || []).length) + ' 条</span></div>' +
           '<div class="cmp-eq-row">' +
             '<button type="button" class="btn btn-sm ' + (item.none ? 'btn-primary' : 'btn-ghost') + '" data-action="cmp-item-none" data-fk="cmp-itemnone">' + (item.none ? '恢复装备' : '卸下这件') + '</button>' +
-            '<label><span>稀有度</span><select data-cmp="itemRarity" data-fk="cmp-itemrar">' + M.RARITY_KEYS.map(function (r) { return '<option value="' + esc(r) + '"' + (r === item.rarity ? ' selected' : '') + '>' + esc((Dc && Dc.RARITY_CN[r]) || r) + '</option>'; }).join('') + '</select></label>' +
+            '<label><span>稀有度</span><select data-cmp="itemRarity" data-fk="cmp-itemrar">' + M.RARITY_KEYS.map(function (r) { return '<option value="' + esc(r) + '"' + (r === item.rarity ? ' selected' : '') + '>' + esc(RARITY_VI[r] || M.rarityLabel(r) || r) + '</option>'; }).join('') + '</select></label>' +
             '<label><span>装分 ilvl</span><input type="number" data-cmp="itemIlvl" data-fk="cmp-itemilvl" min="1" max="2000" step="10" value="' + esc(item.ilvl != null ? item.ilvl : '') + '"></label>' +
-            '<label><span>roll</span><input type="number" data-cmp="itemRoll" data-fk="cmp-itemroll" min="0.1" max="5" step="0.05" value="' + esc(item.roll != null ? item.roll : '') + '"></label>' +
+            '<label><span>roll</span><input type="number" data-cmp="itemRoll" data-fk="cmp-itemroll" min="0.1" max="5" step="0.05" value="' + esc(itemRollVal) + '"' + (itemMaxRoll ? ' disabled title="远古传奇 / 黑雾为满掷，系数固定 1.15"' : '') + '></label>' +
             '<button type="button" class="btn btn-sm btn-ghost" data-action="cmp-item-reroll" data-fk="cmp-itemreroll">重掷词条</button>' +
           '</div>' +
           '<div class="cmp-eq-row"><label><span>传奇身份</span><select data-cmp="itemLeg" data-fk="cmp-itemleg"><option value="">— 无传奇 —</option>' + legList.map(function (l) { return '<option value="' + esc(l.id) + '"' + (item.leg === l.id ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') + '</select></label>' +
@@ -1513,10 +1528,11 @@
       var akey = u.cmpItemSlot, adef = M.EQ_DEFS.filter(function (d) { return d.key === akey; })[0] || M.EQ_DEFS[0];
       akey = adef.key;
       var aitem = M.gearItem(target, akey), ak = u.cmpAffixKind === 'secondary' ? 'secondary' : 'main';
-      var cap = ak === 'secondary' ? 1 : 4, arr = aitem ? ((ak === 'secondary' ? aitem.secondary : aitem.main) || []) : [];
-      html = '<div class="cmp-pick-head"><strong>对' + (tm === 'a' ? '基准 A' : '当前 B') + '改单条词条</strong><span class="muted">选部位与词条类型 → 移除 / 加入单条词条；容量：主词条 ' + 4 + ' 条、副词条 1 条</span></div>' +
+      var acaps = M.rarityCaps(aitem ? aitem.rarity : 'legendary');
+      var cap = ak === 'secondary' ? acaps.secondary : acaps.main, arr = aitem ? ((ak === 'secondary' ? aitem.secondary : aitem.main) || []) : [];
+      html = '<div class="cmp-pick-head"><strong>对' + (tm === 'a' ? '基准 A' : '当前 B') + '改单条词条</strong><span class="muted">选部位与词条类型 → 移除 / 加入单条词条；该件容量：主词条 ' + acaps.main + ' 条、副词条 ' + acaps.secondary + ' 条</span></div>' +
         '<div class="cmp-eq-row"><label><span>装备部位</span><select data-cmp="itemSlot" data-fk="cmp-affslot">' + M.EQ_DEFS.map(function (d) { return '<option value="' + esc(d.key) + '"' + (d.key === akey ? ' selected' : '') + '>' + esc(d.name) + '</option>'; }).join('') + '</select></label>' +
-        '<label><span>词条类型</span><select data-cmp="affixKind" data-fk="cmp-affkind"><option value="main"' + (ak === 'main' ? ' selected' : '') + '>主词条（上限 4）</option><option value="secondary"' + (ak === 'secondary' ? ' selected' : '') + '>副词条（上限 1）</option></select></label></div>';
+        '<label><span>词条类型</span><select data-cmp="affixKind" data-fk="cmp-affkind"><option value="main"' + (ak === 'main' ? ' selected' : '') + '>主词条（上限 ' + acaps.main + '）</option><option value="secondary"' + (ak === 'secondary' ? ' selected' : '') + '>副词条（上限 ' + acaps.secondary + '）</option></select></label></div>';
       if (!target.gearBuild || !aitem) html += '<div class="cmp-pick-empty">该侧没有装备构筑或缺少「' + esc(adef.name) + '」记录；请先到「整套装备」生成。</div>';
       else {
         var pools = M.gearPools(target.cls, akey), allow = ak === 'main' ? (pools.main || []) : (pools.secondary || []);
@@ -1908,11 +1924,12 @@
         var tm = cmpMode(), target = cmpTargetState(), u = cmpUi();
         if (!target) return true;
         var rarity = M.RARITY_KEYS.indexOf(u.cmpGenRarity) >= 0 ? u.cmpGenRarity : 'legendary';
+        var rarityName = RARITY_VI[rarity] || M.rarityLabel(rarity) || rarity;
         var ilvl = Math.max(1, Math.min(2000, Math.round(Number(u.cmpGenIlvl) || 700)));
         var had = !!target.gearBuild;
-        cmpCommit(tm, function (st) { M.generateGearBuild(st, { rarity: rarity, ilvl: ilvl, legs: (st.legendaries || []).slice() }); }, (had ? '重新生成' : '生成') + '整套装备（' + rarity + ' · ilvl ' + ilvl + '）到 ' + (tm === 'a' ? 'A' : 'B'));
+        cmpCommit(tm, function (st) { M.generateGearBuild(st, { rarity: rarity, ilvl: ilvl, legs: (st.legendaries || []).slice() }); }, (had ? '重新生成' : '生成') + '整套装备（' + rarityName + ' · ilvl ' + ilvl + '）到 ' + (tm === 'a' ? 'A' : 'B'));
         cmpRefresh();
-        DL.toast((had ? '已重新生成' : '已生成') + '整套装备（' + rarity + ' · ilvl ' + ilvl + '）', 'ok');
+        DL.toast((had ? '已重新生成' : '已生成') + '整套装备（' + rarityName + ' · ilvl ' + ilvl + '）', 'ok');
         return true;
       },
       'cmp-equip-clear': function () {
@@ -2007,7 +2024,7 @@
       if (!item2) return true;
       if (kind === 'itemRarity') {
         var rv = el.value || item2.rarity;
-        cmpCommit(tm2, function (st) { M.setGearRarity(st, k2, rv); }, '改「' + def2.name + '」稀有度 → ' + ((window.DLDecide && DL.Decide.RARITY_CN[rv]) || rv));
+        cmpCommit(tm2, function (st) { M.setGearRarity(st, k2, rv); }, '改「' + def2.name + '」稀有度 → ' + (RARITY_VI[rv] || M.rarityLabel(rv) || rv));
       } else if (kind === 'itemIlvl') {
         var iv = Math.max(1, Math.min(2000, Math.round(Number(el.value))));
         if (!Number.isFinite(iv) || iv === item2.ilvl) { cmpRefresh(); return true; }
@@ -2036,7 +2053,8 @@
       cmpCommit(tm3, function (st) { okAdd = M.addAffix(st, akey, ak, stat); }, '给「' + def3.name + '」加' + (ak === 'secondary' ? '副' : '主') + '词条「' + M.gearAffixName(stat) + '」');
       if (!okAdd) {
         App.compare.undo = prevUndo;
-        DL.toast('加入失败：该部位词条池不含此词条、已重复或已达容量上限（主 4 / 副 1）', 'warn');
+        var addCaps = M.rarityCaps((M.gearItem(tg3, akey) || {}).rarity);
+        DL.toast('加入失败：该部位词条池不含此词条、已重复或已达容量上限（主 ' + addCaps.main + ' / 副 ' + addCaps.secondary + '）', 'warn');
       }
       cmpRefresh();
       return true;
