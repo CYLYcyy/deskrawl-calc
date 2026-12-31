@@ -16,7 +16,7 @@
 | C1 | task-27 登记 children 新符号与 U-039 状态 | register-builder | 已完成（`7cab434`） | `docs/01…03`、`README.md` |
 | C1 | task-28 wl.js 注释/参数名对齐新构建符号（U-039 收尾） | dev-children | 已完成（`f7a936c`） | `kernel/src/damage/wl.js`、`tests/wl.test.js` |
 | C2 | task-20 数据层扩表（核心表全量生成） | data-scout | 已完成（`f713864`） | `tools/gen-data.mjs`、`kernel/data/generated/**`、`docs/data/README.md` |
-| C2 | task-26 数据层二期：枚举、引用解析与 DamageEffect 交叉自检 | data-scout | 已派 | `tools/gen-data.mjs`、`kernel/data/generated/**`、`docs/data/README.md` |
+| C2 | task-26 数据层二期：枚举、引用解析与 DamageEffect 交叉自检 | data-scout | 已完成（`32a2a28`）：17 产物 | `tools/gen-data.mjs`、`kernel/data/generated/**`、`docs/data/README.md` |
 | C3 | task-23 新构建机制规格闭合 | spec-wl | 已派 | `docs/specs/new-mechanics.md`、`docs/requests/new-mechanics-samples.md` |
 
 lead 下一步：收各 agent 回报 → 审查 diff、跑验收门禁 → 提交 → 更新本页与台账；`register-builder` 在回报后回填 `docs/01…03`。
