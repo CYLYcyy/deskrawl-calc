@@ -1,10 +1,10 @@
-# 交接 · 2026-12-31（第一目标启动：周期化推进）
+﻿# 交接 · 2026-12-31（第一目标启动：周期化推进）
 
-> 结构规则见 `AGENTS.md` §3；本页只写当前周期、任务与会过期基线。
+> 推进规则见 `docs/workflow.md`，结构定位见 `AGENTS.md` §0；本页只写当前周期、任务与会过期基线。
 
 ## 当前周期
 
-**C1 伤害落地闭环** 与 **C2 数据层成型** 已启动；C3 新机制规格提前启动（为样本请求备料）。周期定义与出口见 `AGENTS.md` §3.2。
+**C1 伤害落地闭环** 与 **C2 数据层成型** 已启动；C3 新机制规格提前启动（为样本请求备料）。周期定义与出口见 `docs/workflow.md` §2。
 
 | 周期 | 任务 | 负责 | 状态 | 写范围 |
 |---|---|---|---|---|
@@ -22,7 +22,7 @@ lead 下一步：收各 agent 回报 → 审查 diff、跑验收门禁 → 提�
 1. **1.0.5 内核 / 规格 / 对拍 / 数据（12-30）**：`kernel/src/damage/wl.js#wl`；`children.js` 22 导出；`math.js`；规格 `docs/specs/damage-effect-wl.md`、`wl-children.md`、`character-bqa.md`；对拍 `tools/replay-wl.mjs`；归档分析 `docs/recon/trace-findings.md`、`child-findings.md`；`tools/gen-data.mjs` → `kernel/data/generated/*`；三表 `docs/01`/`02`/`03`（U-001…U-042）；探针请求 `docs/requests/probe-readout-v2.md`。
 2. **新构建影响评估与重锚（12-31，task-11/12/14/15/18）**：游戏更新后 GameAssembly `a70ffe4a…`→`ac597e35…`；新增 Mastery、`EquipmentEffect_DivineRing4`、Hydra 状态组、新常量簇；三份规格全量重锚（语义变化 0，映射见 `docs/recon/rebuild-wl.md` §1、`rebuild-bqa.md` §4/§11）；`gen-data` 按新 SO 重生成；三表回填，新增 U-035…U-044；根 README 更新。
 3. **新构建实机归档验收（12-31，task-14/18）**：新版 Probe 重锚落地，归档 `20261231T032021032Z_Sorcerer-70`（SHA `AC597E35…`，`probe.log` `hooks=9` / `plugin loaded`）。`tools/replay-wl.mjs` 改为「一次 wl 调用多目标逐轮配对」：**31/31 组、41/41 轮通过**；`gen-data.mjs` 修复构建指纹大小写比对与逐轮配对：`--self-check` 判 `[current]`、SO 归属 31/31；`observations.jsonl` 41 行（`direct_effect` 34 / `unknown` 7，`completeness=partial`）；产出 `docs/recon/newbuild-readout-validation.md`；03 U-038 闭合；README 更新。
-4. **定位与周期化（12-31）**：用户定调三阶段目标（第一目标：每个伤害数字都算对）；`AGENTS.md` §0 写入三目标与迁移形态（迁入 `deskrawl-calc` 替代其计算引擎），§3 写入周期 C0…C5 / 角色写范围 / 任务包契约 / session 协议；本轮起按周期派活。
+4. **定位与周期化（12-31）**：用户定调三阶段目标（第一目标：每个伤害数字都算对）；`AGENTS.md` §0 写入三目标与迁移形态（迁入 `deskrawl-calc` 替代其计算引擎）；周期 C0…C5 / 角色写范围 / 任务包契约 / session 协议写入 `docs/workflow.md`（`AGENTS.md` 只留指针）；本轮起按周期派活。
 
 ## 验证基线（12-31，本机）
 
