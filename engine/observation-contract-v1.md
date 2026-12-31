@@ -93,7 +93,7 @@ Source {
 
 ```text
 Binding {
-  kind: "direct_effect" | "dot_tick" | "triggered_effect" | "unknown"
+  kind: "direct_effect" | "non_direct_effect" | "dot_tick" | "triggered_effect" | "unknown"
   effect_instance_id: string | null   // 归档内关联键；可用 wl_seq 等稳定序号
   source_status_instance_id: string | null
   parent_hit_id: string | null        // 只在游戏调用关系/对象已直接绑定时填写
@@ -102,6 +102,7 @@ Binding {
 ```
 
 - `direct_effect` 必须绑定到实际结算的那一次效果调用（当前原生链可用归档内 `wl_seq`）。
+- `non_direct_effect` 是原生事实分类：同一个实际结算的 wl 有绑定身份、不是 DoT，但 `IsDirect=false`。它仍须绑定该 wl 的 `effect_ref`；不要把它写成 `direct_effect`，也不要仅因它不是直伤就推断它由哪一发触发。是否可以计算由消费端按已建模的非直伤段判断。
 - `dot_tick` 必须绑定到施加它的状态实例 `source_status_instance_id`，并附该实例的当前观测。
 - `triggered_effect` 要能绑定到触发它的上一发或触发状态；调用关系未读到时写 `unknown`，不能按时间最接近或技能名相同来补。
 - `effect_instance_id` 只在归档内有意义；十六进制对象地址可放 `evidence` 供复核，不能冒充跨会话身份。
@@ -139,6 +140,8 @@ DirectEffect {
 ```
 
 `observed_scaling` 必须取这一发效果实际用的值，不能用技能等级乘理论表补。不要要求探针先乘 100 或贴“段编号”；保留原生单位并标明来源字段，由引擎换算。`base_damage` 与 `observed_scaling` 各自可为空，但若该技能公式需要而观测不到，记为缺失，不走默认零。
+
+**独立非直伤效果 `non_direct_effect`：** 使用与直伤相同的一套 `Effect` 观测字段（`effect_ref`、`ability_runtime_name`、`damage_type`、`is_direct`、`observed_scaling`、`base_damage` 等），但 `is_direct` 必须为 `false`，且 `binding.effect_ref`/`binding.effect_instance_id` 绑定到实际结算该次伤害的 wl。它是原始事实分类，不声称已经读到触发父子关系；没有调用关系证据时 `parent_hit_id` 仍为 `null`。消费端只能将它匹配到引擎明确标记的非直伤段（当前为唤雷者六件套的三发闪电球），不得仅凭倍率相同借用普通直伤段或别的技能公式；没有已建模段时明确不可计算。
 
 **持续伤害 `dot_tick`：**
 

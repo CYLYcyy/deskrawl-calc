@@ -5,8 +5,11 @@
  *  - 只消费归档里的 obs（manifest.observations / observations.jsonl + manifest.build）。
  *  - 绝不 import / 调用生产者（DeskrawlProbe）代码；引擎只在本进程 sandbox 里跑。
  *  - 不使用旧 probe.mjs 的 inferTargetStates / maxScaling 选段 / skillLevels 反推技能等级。
- *  - 只实现 binding.kind === "direct_effect" 且 effect.is_direct === true 的直伤路径；
- *    其余 kind（dot_tick / triggered_effect / unknown）明确拒绝，不默认 0。
+ *  - 直伤只接受 binding.kind === "direct_effect" 且 effect.is_direct === true；
+ *    另接受由独立 wl effect 绑定、IsDirect=false 的 "non_direct_effect"，但它只能匹配
+ *    Engine.singleShot 明确标为 ball 的已建模段（当前为唤雷者六件套的闪电球脉冲）。
+ *    不把未知的非直伤路径混进直伤，也不凭倍率猜段；dot_tick / triggered_effect /
+ *    unknown 等没有相应证据的 kind 明确拒绝，不默认 0。
  *  - 缺失依赖（state/option）不猜：凡是无法从 effect_call 当次原始读数确定、又会影响
  *    Engine.singleShot 结果的输入，一律返回 ok:false + result:"indeterminate"。
  *
@@ -21,7 +24,7 @@ import { buildProbeEnr } from './probe.mjs';
 
 export const CONTRACT = 'deskrawl-observation/1.0';
 export const OBSERVATIONS_FILE = 'observations.jsonl';
-export const SUPPORTED_BINDING_KINDS = Object.freeze(['direct_effect']);
+export const SUPPORTED_BINDING_KINDS = Object.freeze(['direct_effect', 'non_direct_effect']);
 export const SCALING_TOLERANCE = 1e-4;
 
 /** 目标状态 runtime_name → 引擎 states 键（精确白名单；不做正则近似）。 */
@@ -71,9 +74,11 @@ function makeReject(code, message, details, extra) {
 }
 
 const VERDICT_LABELS = Object.freeze({
-  unsupported_binding_kind: '不支持：仅 direct_effect 直伤',
+  unsupported_binding_kind: '不支持：仅直伤及已建模的非直伤效果',
   unsupported_result_kind: '不支持：非直伤结果',
   not_direct_effect: '不支持：effect.is_direct=false',
+  non_direct_effect_mismatch: '拒绝：non_direct_effect 却标记 effect.is_direct=true',
+  unsupported_non_direct_effect: '不可计算：非直伤效果没有对应的已建模段',
   state_not_effect_call: '拒绝：状态不是 effect_call',
   missing_required_field: '不可计算：缺少必需观测字段',
   unobservable_state: '不可计算：状态无法由当次原始读数确定',
@@ -247,15 +252,16 @@ function prepareObservation(manifest, mv, obs) {
   const missingPaths = ml.paths;
   evidenceBase.completeness = { status: ml.status, missing: missingPaths.slice() };
   const isMissing = (p) => missingPaths.some((m) => p === m || p.startsWith(m + '.') || p.startsWith(m + '['));
-  const missingField = (p) => fail('missing_required_field', `缺少当前直伤路径必需的观测字段: ${p}`, { path: p, missing_in_completeness: isMissing(p) });
+  const missingField = (p) => fail('missing_required_field', `缺少当前观测路径必需的观测字段: ${p}`, { path: p, missing_in_completeness: isMissing(p) });
 
-  // binding.kind：只支持 direct_effect。
+  // binding.kind：直伤 direct_effect，或由独立 wl 绑定但 IsDirect=false 的非直伤效果。
   if (!isObj(obs.binding)) return { rejection: missingField('binding') };
   if (isMissing('binding.kind') || obs.binding.kind == null) return { rejection: missingField('binding.kind') };
-  if (obs.binding.kind !== 'direct_effect') {
-    return { rejection: fail('unsupported_binding_kind', `binding.kind=${JSON.stringify(obs.binding.kind)} 当前不支持；本实现仅支持 direct_effect`, { kind: obs.binding.kind, supported: SUPPORTED_BINDING_KINDS.slice() }) };
-  }
   if (typeof obs.binding.kind !== 'string') return { rejection: fail('invalid_field', 'binding.kind 必须为字符串', { path: 'binding.kind', received: obs.binding.kind }) };
+  if (!SUPPORTED_BINDING_KINDS.includes(obs.binding.kind)) {
+    return { rejection: fail('unsupported_binding_kind', `binding.kind=${JSON.stringify(obs.binding.kind)} 当前不支持；本实现仅支持 ${SUPPORTED_BINDING_KINDS.join(' / ')}`, { kind: obs.binding.kind, supported: SUPPORTED_BINDING_KINDS.slice() }) };
+  }
+  const bindingKind = obs.binding.kind;
 
   // 只接受当次 effect_call 的状态；before_call / after_call / unknown 不充当观测。
   if (!isObj(obs.state)) return { rejection: missingField('state') };
@@ -272,9 +278,12 @@ function prepareObservation(manifest, mv, obs) {
 
   // --- effect 静态字段 ---
   if (isMissing('effect.is_direct') || effect.is_direct == null) return { rejection: missingField('effect.is_direct') };
-  if (effect.is_direct !== true) {
-    if (effect.is_direct === false) return { rejection: fail('not_direct_effect', 'effect.is_direct=false：当前只支持 IsDirect 的直伤 effect', { is_direct: false }) };
-    return { rejection: fail('invalid_field', 'effect.is_direct 必须为布尔值', { path: 'effect.is_direct', received: effect.is_direct }) };
+  if (typeof effect.is_direct !== 'boolean') return { rejection: fail('invalid_field', 'effect.is_direct 必须为布尔值', { path: 'effect.is_direct', received: effect.is_direct }) };
+  if (bindingKind === 'direct_effect' && effect.is_direct !== true) {
+    return { rejection: fail('not_direct_effect', 'effect.is_direct=false：direct_effect 必须绑定 IsDirect 直伤 effect', { is_direct: false }) };
+  }
+  if (bindingKind === 'non_direct_effect' && effect.is_direct !== false) {
+    return { rejection: fail('non_direct_effect_mismatch', 'non_direct_effect 要求 effect.is_direct=false，不能把直伤 effect 当作非直伤规则消费', { is_direct: true, binding_kind: bindingKind }) };
   }
   let canCrit = null;
   if (!isMissing('effect.can_crit') && effect.can_crit != null) {
@@ -647,7 +656,7 @@ function prepareObservation(manifest, mv, obs) {
 
   return {
     ctx: {
-      manifest, mv, obs, hitId, amount, critical, observedScaling, skillId, sourceName, abilityName,
+      manifest, mv, obs, hitId, amount, critical, observedScaling, skillId, sourceName, abilityName, bindingKind,
       effectRef: effect.effect_ref, canCrit, targetId, attackerId, casterId,
       targetActor, attackerActor, missingPaths, missStatus: ml.status,
       derived, stateBasis, det, optBasis, evidenceBase, fail,
@@ -705,7 +714,7 @@ function hasEngineCfgShape(cfg) {
 }
 
 function runEngine(ctx, cfg, Engine, D) {
-  const { manifest, obs, hitId, amount, critical, observedScaling, skillId, derived, stateBasis, det, optBasis, fail, evidenceBase } = ctx;
+  const { manifest, obs, hitId, amount, critical, observedScaling, skillId, bindingKind, derived, stateBasis, det, optBasis, fail, evidenceBase } = ctx;
   const failWith = (code, message, details, evidenceExtra) => fail(code, message, details, { evidence: evidenceExtra });
 
   if (!isObj(cfg) || typeof cfg.classKey !== 'string' || !cfg.classKey) {
@@ -895,7 +904,10 @@ function runEngine(ctx, cfg, Engine, D) {
     if (!shot || !shot.hz || !Array.isArray(shot.hz.parts)) return failWith('engine_error', 'Engine.singleShot 未返回 hz.parts，不能提取范围', { scenario: sc.id }, {});
     const matches = [];
     shot.hz.parts.forEach((p, i) => {
-      if (p && Number.isFinite(p.pct) && Math.abs(p.pct / 100 - observedScaling) <= SCALING_TOLERANCE) matches.push({ index: i, part: p, value: p.value });
+      // binding 与引擎段的角色必须一致：直伤只选普通段，non_direct_effect 只选引擎
+      // 明确标记的 ball 段。相同百分比本身不够，不能用它给未知触发路径借一个公式。
+      const roleMatches = bindingKind === 'non_direct_effect' ? p && p.ball === true : p && !p.ball;
+      if (roleMatches && Number.isFinite(p.pct) && Math.abs(p.pct / 100 - observedScaling) <= SCALING_TOLERANCE) matches.push({ index: i, part: p, value: p.value });
     });
     if (!matches.length) continue;
     matchingScenarios++;
@@ -951,6 +963,9 @@ function runEngine(ctx, cfg, Engine, D) {
   }
 
   if (ref === null) {
+    if (bindingKind === 'non_direct_effect') {
+      return failWith('unsupported_non_direct_effect', `effect.is_direct=false 的观测倍率 ${observedScaling} 没有对应的已建模非直伤段；不能改用直伤段或其它技能公式`, { observed_scaling: observedScaling, skill_id: skillId, tolerance: SCALING_TOLERANCE, base_parts: describeParts(baseShot) }, { base_parts: describeParts(baseShot), base_opts: baseOpts });
+    }
     return failWith('scaling_unmapped', `observed_scaling=${observedScaling} 在 Engine.singleShot(${skillId}) 的任何候选段中都没有 pct/100 匹配（容差 ${SCALING_TOLERANCE}）；不按 maxScaling/等级反推，也不猜技能`, { observed_scaling: observedScaling, skill_id: skillId, tolerance: SCALING_TOLERANCE, base_parts: describeParts(baseShot) }, { base_parts: describeParts(baseShot), base_opts: baseOpts });
   }
 
@@ -990,7 +1005,7 @@ function runEngine(ctx, cfg, Engine, D) {
     contract: CONTRACT,
     archive_id: manifest.archive_id,
     hit_id: hitId,
-    binding_kind: 'direct_effect',
+    binding_kind: bindingKind,
     capture_point: 'effect_call',
     effect_ref: ctx.effectRef,
     ability_runtime_name: ctx.abilityName,
