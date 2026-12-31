@@ -200,6 +200,9 @@ function sanitizeSockets(raw) {
   });
 }
 
+/* 各部位孔位上限：与 truth/itemization.json sockets.bySlot 同源（走 affix.js 投影）。 */
+const G_SOCKETS = Object.assign({}, ((AF && AF.ITEMIZATION_SRC && AF.ITEMIZATION_SRC.sockets) || {}).bySlot || {});
+
 function sanitizeGearBuild(raw) {
   if (!raw || typeof raw !== 'object' || !Array.isArray(raw.slots)) return null;
   if (raw.slots.length !== 12) return null;
@@ -218,13 +221,32 @@ function sanitizeGearBuild(raw) {
     /* 卸下 = 整槽冻结：leg/gems 一律清掉。engine.js 的 deriveLegendaries 与 gemsToMods 都先看
        none/unequipped，但「卸下后残留的传奇身份」不该走到 cfg 里——这里断掉，只有一个出口。 */
     const gems = none ? [] : sanitizeSockets(s.gems);
+    const base = {};
+    if (s.base && typeof s.base === 'object') {
+      ['damage', 'speed', 'armor'].forEach(k => { const n = Number(s.base[k]); if (isFinite(n) && n > 0) base[k] = n; });
+    }
+    const rollsOf = (rawList, count) => {
+      const a = Array.isArray(rawList) ? rawList : [];
+      return a.slice(0, count).map(x => { const n = Number(x); return isFinite(n) ? Math.max(0.5, Math.min(5, n)) : 1; });
+    };
+    const main = nums(s.main), secondary = nums(s.secondary);
+    const capSock = (G_SOCKETS[slot] || 0);
+    const sockets = s.sockets == null ? undefined : Math.max(0, Math.min(capSock, Math.floor(Number(s.sockets) || 0)));
     slots.push({
       key, slot,
+      type: typeof s.type === 'string' ? s.type.slice(0, 16) : '',
       rarity: normRarity(s.rarity) || 'legendary',
       divineId: s.divineId || undefined,
       roll: isFinite(Number(s.roll)) ? Number(s.roll) : 1,
-      main: nums(s.main),
-      secondary: nums(s.secondary),
+      main,
+      secondary,
+      mainRolls: rollsOf(s.mainRolls, main.length),
+      secondaryRolls: rollsOf(s.secondaryRolls, secondary.length),
+      ilvl: s.ilvl != null && isFinite(Number(s.ilvl)) ? Number(s.ilvl) : undefined,
+      blackMist: !!s.blackMist,
+      ancient: !!s.ancient,
+      ...(Object.keys(base).length ? { base } : {}),
+      ...(sockets !== undefined ? { sockets } : {}),
       none,
       ...(leg && !none ? { leg } : {}),
       ...(gems.length ? { gems } : {})
@@ -428,7 +450,7 @@ function buildCfg(p) {
   const gems = {};
   if (built.gearBuild) {
     for (const sl of built.gearBuild.slots) {
-      if (sl.gems && sl.gems.length) gems[sl.slot] = sl.gems.slice();
+      if (sl.gems && sl.gems.length) gems[sl.key || sl.slot] = sl.gems.slice();
     }
   }
   if (o.gems && typeof o.gems === 'object') {
@@ -581,7 +603,7 @@ const METHODS = {
     warnUnknownRarity(o.rarity);
     const built = AF.buildFullGear(
       Math.max(1, Math.min(1000, Number(o.ilvl) || 700)),
-      o.rarity || 'legendary', classKey, element, primaryType, 1
+      o.rarity || 'legendary', classKey, element, primaryType, null
     );
     return { gearBuild: built.gearBuild, parts: built.parts };
   },
@@ -1162,6 +1184,13 @@ const METHODS = {
       name: t.name || '', label: TALENT_LABELS[t.name] || t.name || '', points: Number(t.points) || 0,
       core: TALENT_CORE[t.name] || '',
     }));
+    // Player.pvn 只是运行时仍参与条件/触发计算的条目，不是已分配点数账本：
+    // 已在属性池中结算的静态天赋会被游戏从该字典移除，直接求和会把 70 点读成 37 点。
+    // 构筑展示与伤害计算分开：计算继续用上面的 live talentList，展示用当前存档槽的分配清单。
+    const allocatedTalentList = (save.AllocatedTalents || []).map(t => ({
+      name: t.TalentName || '', label: TALENT_LABELS[t.TalentName] || t.TalentName || '', points: Number(t.Points) || 0,
+      core: TALENT_CORE[t.TalentName] || '',
+    }));
     const paragonList = liveParagon.map(p => ({ stat: Number(p.stat) || 0, points: Number(p.points) || 0 }))
       .concat((save.ParagonStats || []).filter(p => !liveParagon.length).map(p => ({ stat: Number(p.Stat) || 0, points: Number(p.Points) || 0 })));
     return {
@@ -1175,7 +1204,7 @@ const METHODS = {
       equips: equipped,
       inventory, storage,
       talents: {},
-      talentList, paragon: paragonList,
+      talentList, allocatedTalentList, paragon: paragonList,
       minions: (live && live.minions) || null,
       activeSlave: save.ActiveSlave || '',
       slaveEquip: save.SlaveEquip || null,

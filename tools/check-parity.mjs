@@ -150,7 +150,7 @@ if (!fs.existsSync(CSPROJ)) {
   //   外部插件/观测对拍：probe*.mjs、hit-compare.mjs、observation*.mjs、ability-map.mjs（供 tools/ 与探针用，不进 WPF）
   const DESKTOP_UNUSED = [
     'store.js', 'solver.js', 'combo-solver.js', 'combo-worker.js', 'solver-worker.js',
-    'probe.mjs', 'probe-bridge.mjs', 'hit-compare.mjs', 'observation.mjs', 'observation.test.mjs', 'ability-map.mjs',
+    'probe.mjs', 'probe-bridge.mjs', 'hit-compare.mjs', 'observation.mjs', 'observation.test.mjs', 'ability-map.mjs', 'slaves-zh.mjs',
   ];
   if (!m) fail('csproj 里找不到 CoreScripts Include');
   else {
@@ -165,6 +165,30 @@ if (!fs.existsSync(CSPROJ)) {
     }
     notes.push('桌面端随包 ' + listed.length + ' 个引擎文件，与 engine/ 顶层清单吻合');
   }
+}
+
+/* ---------- 4. 探针构筑页：天赋展示取已分配总账，不取运行时子集 ---------- */
+try {
+  const { probeInternals } = await import('../engine/probe.mjs');
+  const rows = [
+    [6, '冰寒惩戒', 1, 'core'], [10, '燎原之火', 8, ''], [42, '风暴精通', 8, ''],
+    [5, '点燃', 1, 'core'], [20, '风暴处决者', 10, ''], [39, '奥术储能', 8, ''],
+    [1, '法力涌流', 8, ''], [4, '灼热之刃', 4, ''], [15, '爆燃', 1, 'core'],
+    [0, '奥术洞察', 10, ''], [3, '奥术延伸', 3, ''], [21, '烈焰守护', 8, ''],
+  ];
+  // 固定回归样本：存档已分配 12 项/70 点，Player.pvn 运行时字典只剩 37 点。
+  const allocatedTalentList = rows.map(([id, label, points, core]) => ({ name: 'T' + id, label, points, core }));
+  const overview = probeInternals.makeOverview(
+    { allocatedTalentList, talentList: [{ name: 'runtime-only', points: 37 }], equipped: [], runes: [], classKey: 'sorcerer' },
+    { window: {} }, {}, {}, {},
+  );
+  const card = overview.cards.find(c => c.id === 'talents');
+  if (!card || card.value !== '已投入 70 点') fail('构筑页天赋展示没有采用已分配总账（应显示已投入 70 点）');
+  else if (card.lines.length !== 12 || !card.lines.every(x => typeof x === 'string')) fail('构筑页天赋展示缺实际效果，或核心行破坏旧版字符串协议');
+  else if (!card.lines.slice(0, 3).every(x => x.startsWith('核心 · ')) || card.lines[3].startsWith('核心 · ')) fail('构筑页天赋展示未把三项核心置顶');
+  else notes.push('探针构筑页回归：已分配 12 项/70 点，不再误取运行时 37 点');
+} catch (e) {
+  fail('探针构筑页回归无法执行: ' + (e && e.message ? e.message : String(e)));
 }
 
 /* ---------- 汇总 ---------- */

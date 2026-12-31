@@ -11,9 +11,30 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { ABILITY_MAP } from './ability-map.mjs';
 import { compareHit } from './hit-compare.mjs';
 import { createObservationConsumer } from './observation.mjs';
+import { SLAVE_ZH } from './slaves-zh.mjs';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const TALENT_SHOWN_TEXT = new Map();
+try {
+  const source = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'truth', 'talents.json'), 'utf8').replace(/^\uFEFF/, ''));
+  for (const t of source.talents || []) if (t && t.so) TALENT_SHOWN_TEXT.set(String(t.so), cleanText(t.text));
+} catch (_) { /* 没有说明表时仍显示名称与已点等级，不把缺少文案伪装成没有天赋。 */ }
+
+function cleanText(v) { return String(v == null ? '' : v).trim(); }
+function slaveNameZh(raw) {
+  const key = cleanText(raw);
+  return SLAVE_ZH[key] || cleanText(raw);
+}
+function line(value, tone) { return tone ? { text: value, tone } : value; }
+function compactNumber(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return cleanText(v);
+  return Number.isInteger(n) ? String(n) : String(Number(n.toFixed(2)));
+}
 
 const ELEMENT_LABEL = {
   physical: '物理', fire: '火焰', cold: '冰霜', lightning: '雷电', poison: '毒素', arcane: '奥术'
@@ -100,15 +121,26 @@ function runeNameMap(sandbox) {
 
 function makeOverview(s, sandbox, D, AF) {
   const cls = classInfo(D, s.classKey, s.hero);
-  const equipped = asArray(s.equipped).filter(e => e && clean(e.name));
+  const allEquipped = asArray(s.equipped).filter(e => e && clean(e.name));
+  const isMinionItem = e => Number(e && (e.equipSlotType != null ? e.equipSlotType : e.slot)) === 12 || /^minion$/i.test(clean(e && (e.slotName || e.slotId)));
+  const minionItem = allEquipped.find(isMinionItem) || null;
+  // EquipSlotId.Minion=12 是仆从的专属装备，不混入玩家的十二件与平均装分。
+  const equipped = allEquipped.filter(e => !isMinionItem(e));
+  const itemAttrs = e => asArray(e && e.modifiers).map(m => {
+    const stat = Number(m && m.stat);
+    const name = (AF && AF.STAT_NAMES || {})[stat] || clean(m && m.name) || ('属性 ' + clean(m && m.stat));
+    const value = Number(m && m.value);
+    if (!Number.isFinite(value)) return name + ' 数值未读到';
+    return name + ' +' + compactNumber(value) + (AF && AF.PERCENT_STATS && AF.PERCENT_STATS.has(stat) ? '%' : '');
+  });
+  const itemText = e => clean(e.name) + ' · ' + (itemAttrs(e).length ? itemAttrs(e).join('，') : '未读到附加属性');
   const ilvls = equipped.map(e => Number(e.ilvl)).filter(v => Number.isFinite(v) && v > 0);
   let equipment;
   if (!equipped.length) equipment = { id: 'equipment', label: '装备', value: '未读到', detail: '当前构筑快照没有装备条目' };
   else if (ilvls.length !== equipped.length) equipment = { id: 'equipment', label: '装备', value: '装分未完整读取', detail: '已读到 ' + equipped.length + ' 件，其中 ' + ilvls.length + ' 件带装分' };
   else {
     const mean = ilvls.reduce((a, b) => a + b, 0) / ilvls.length;
-    // 活内存的 rarityName 可能是旧桥的数字 ordinal；极简概览只报装分与件数，不显示坏标签。
-    equipment = { id: 'equipment', label: '装备', value: '平均装分 ' + ceilInt(mean), detail: equipped.length + ' 件' };
+    equipment = { id: 'equipment', label: '装备', value: '平均装分 ' + ceilInt(mean), detail: '仅统计玩家装备 ' + equipped.length + ' 件', lines: equipped.map(itemText) };
   }
 
   const names = runeNameMap(sandbox);
@@ -133,7 +165,7 @@ function makeOverview(s, sandbox, D, AF) {
     });
     runeCard = {
       id: 'runes', label: '符文', value: runes.length + ' 个' + (levelText ? ' · ' + levelText : ''),
-      detail: isEntries && firstNames.length ? firstNames.join('、') + (runes.length > firstNames.length ? ' …' : '') : '',
+      detail: '',
       lines,
     };
   }
@@ -149,47 +181,74 @@ function makeOverview(s, sandbox, D, AF) {
   if (activeMinion || minionRecords.length) {
     const lines = [];
     if (activeMinion) {
+      const minionName = slaveNameZh(activeMinion.name);
       const lv = Number(activeMinion.level);
-      lines.push('出战：' + clean(activeMinion.name) + (Number.isFinite(lv) && lv > 0 ? ' · Lv' + lv : ' · 培养记录未读到'));
-      if (Number.isFinite(Number(activeMinion.xp))) lines.push('经验：' + Number(activeMinion.xp));
+      const rarity = Number(activeMinion.rarity);
+      lines.push(line('出战：' + minionName + (Number.isFinite(lv) && lv > 0 ? ' · Lv' + lv : ' · 培养记录未读到')));
+      if (Number.isFinite(rarity) && rarity >= 0 && rarity <= 5)
+        lines.push(line('星级：' + (rarity + 1) + ' 星', 'core'));
+      else lines.push(line('星级：当前快照未读到'));
+      if (Number.isFinite(Number(activeMinion.xp))) lines.push(line('经验：' + Number(activeMinion.xp)));
       const passives = asArray(activeMinion.passives);
       const abilities = asArray(activeMinion.abilities);
-      for (const p of passives) lines.push('被动：' + (clean(p.title) || '技能 ' + (Number(p.index) + 1)) + ' · Lv' + (Number(p.level) || 0));
-      for (const a of abilities) lines.push('主动：' + (clean(a.name) || '技能 ' + (Number(a.index) + 1)) + ' · Lv' + (Number(a.level) || 0));
-      if (!passives.length && !abilities.length && Number.isFinite(lv) && lv > 0) lines.push('暂无已读到的技能培养记录');
-    } else lines.push('未读到出战仆从');
-    if (minionRecords.length > 1) lines.push('已培养记录：' + minionRecords.length + ' 只（' + minionRecords.map(m => clean(m.name) + ' Lv' + (Number(m.level) || 0)).join('、') + '）');
+      const tabData = sandbox.window.MinionData || {};
+      lines.push(line('技能培养进度'));
+      if (!passives.length && !abilities.length) lines.push(line('暂无已读到的技能培养记录'));
+      for (const p of passives) {
+        const raw = clean(p.title);
+        const translated = SLAVE_ZH['SlavePassive.' + raw] || raw || ('技能 ' + (Number(p.index) + 1));
+        lines.push(line('被动 · ' + translated + ' · Lv' + (Number(p.level) || 0)));
+      }
+      for (const a of abilities) {
+        const raw = clean(a.name);
+        const hit = asArray(tabData.ABILITIES).find(x => x && (clean(x.skill) === raw || clean(x.zh) === raw));
+        const translated = (hit && clean(hit.zh)) || raw || ('技能 ' + (Number(a.index) + 1));
+        lines.push(line('主动 · ' + translated + ' · Lv' + (Number(a.level) || 0)));
+      }
+      lines.push(line(minionItem ? '仆从装备：' + itemText(minionItem) : '仆从装备：未装备（当前槽位为空）', minionItem ? 'core' : ''));
+    } else lines.push(line('未读到出战仆从'));
+    if (minionRecords.length > 1) lines.push(line('已培养记录：' + minionRecords.length + ' 只（' + minionRecords.map(m => slaveNameZh(m.name) + ' Lv' + (Number(m.level) || 0)).join('、') + '）'));
     if (borrowedName) {
       const kind = Number(borrowed.BorrowedKind) === 0 ? '被动' : Number(borrowed.BorrowedKind) === 1 ? '主动' : '类型未读到';
       const slot = Number(borrowed.BorrowedIndex);
-      lines.push('借力技能（副仆从）：' + borrowedName + ' · ' + kind + (Number.isFinite(slot) && slot >= 0 ? ' · 第 ' + (slot + 1) + ' 项' : ''));
+      lines.push(line('继承技能：' + slaveNameZh(borrowedName) + ' · ' + kind + (Number.isFinite(slot) && slot >= 0 ? ' · 第 ' + (slot + 1) + ' 项' : ''), 'core'));
     }
     minionCard = {
       id: 'minions', label: '仆从',
-      value: activeMinion ? clean(activeMinion.name) + (Number(activeMinion.level) > 0 ? ' Lv' + Number(activeMinion.level) : '') : '已读到 ' + minionRecords.length + ' 只培养记录',
-      detail: activeMinion ? '技能培养见下方明细' : '',
+      value: activeMinion ? slaveNameZh(activeMinion.name) : '已读到 ' + minionRecords.length + ' 只培养记录',
+      detail: '',
       lines,
     };
   } else {
     minionCard = { id: 'minions', label: '仆从', value: '未读取', detail: '当前采集数据没有仆从信息' };
   }
 
-  const talentEntries = asArray(s.talentList);
+  // live.talentList / Player.pvn 只保留仍由运行时逐项处理的触发、条件与转换天赋；
+  // 纯属性天赋已结算进属性池，不在该字典里。引擎构图另有 rawModel.talentPts 负责伤害计算，
+  // 概览显示不能用它求和，否则会把实际 70 点显示成 37 点。新桥的 allocatedTalentList
+  // 来自当前存档槽的已分配清单，是展示口径；旧输入没有此字段时仍兼容原 talentList。
+  const talentEntries = Array.isArray(s.allocatedTalentList) ? s.allocatedTalentList : asArray(s.talentList);
   const talents = talentEntries.filter(t => t && Number(t.points) > 0);
   let talentCard;
   if (talents.length) {
     const total = talents.reduce((sum, t) => sum + (Number(t.points) || 0), 0);
-    const core = talents.filter(t => clean(t.core));
-    const shown = talents.map(t => clean(t.label || t.name) + ' ' + Number(t.points) + ' 点');
-    const lines = ['核心天赋：' + (core.length ? core.map(t => clean(t.label || t.name) + (Number(t.points) > 1 ? '（' + Number(t.points) + ' 点）' : '')).join('、') : '本次已点天赋中没有核心天赋')];
-    for (const t of talents) lines.push(clean(t.label || t.name) + ' · ' + Number(t.points) + ' 点');
-    talentCard = { id: 'talents', label: '天赋', value: '已点 ' + total + ' 点 · ' + talents.length + ' 项', detail: shown.slice(0, 3).join('、') + (talents.length > 3 ? ' …' : ''), lines };
-  } else if (s.talentList) talentCard = { id: 'talents', label: '天赋', value: '未加点', detail: '当前引擎读到的天赋点数均为 0' };
+    // 顺序属于游戏构筑信息：核心先列，组内保留引擎/游戏的读取顺序。
+    const ordered = talents.filter(t => clean(t.core)).concat(talents.filter(t => !clean(t.core)));
+    const lines = ordered.map(t => {
+      const isCore = !!clean(t.core);
+      const name = clean(t.label || t.name);
+      const effect = TALENT_SHOWN_TEXT.get(clean(t.name)) || clean(t.text) || '效果说明未读到';
+      // 概览协议 0.2 的 lines 原本就是字符串；仍在运行旧插件的进程只认识字符串。
+      // 核心行用固定文字前缀交给新版渲染器强调，未重启的旧版也不会漏掉这几条效果。
+      return (isCore ? '核心 · ' : '') + name + ' · ' + Number(t.points) + ' 点：' + effect;
+    });
+    talentCard = { id: 'talents', label: '天赋', value: '已投入 ' + total + ' 点', detail: '', lines };
+  } else if (Array.isArray(s.allocatedTalentList) || s.talentList) talentCard = { id: 'talents', label: '天赋', value: '未加点', detail: '当前引擎读到的天赋点数均为 0' };
   else talentCard = { id: 'talents', label: '天赋', value: '未读取', detail: '当前数据没有天赋列表' };
 
   const warnings = asArray(s.warnings).map(clean).filter(Boolean);
   return {
-    schema: 'deskrawl-probe/engine-overview/0.1',
+    schema: 'deskrawl-probe/engine-overview/0.2',
     source: 'engine',
     title: '当前构筑',
     character: cls,
