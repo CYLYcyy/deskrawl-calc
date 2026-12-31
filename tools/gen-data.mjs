@@ -1,13 +1,15 @@
 #!/usr/bin/env node
 // tools/gen-data.mjs
-// Deskrawl-Kernel 数据生成器 #1：AbilityData（SO dump）→ kernel/data/generated/abilities.json
-// 以及未解析报告 kernel/data/generated/_unresolved.json。
+// Deskrawl-Kernel 数据生成器：SO dump → kernel/data/generated/ 下的数据产物
+//   - AbilityData → abilities.json + _unresolved.json
+//   - 其余核心表 → <table>.json + _unresolved_tables.json（StatusEffectData / TalentData /
+//     TalentEffects / EquipmentEffects / RuneData / RuneSetData / ItemData / GemData / HeroData）
 //
-// 数据源（只读）：C:\Code\Deskrawl-Reverse\data\so_dump\AbilityData.json
+// 数据源（只读）：C:\Code\Deskrawl-Reverse\data\so_dump\*.json
 // 生成物不得手改；只允许由本工具产出。
 //
 // 用法：
-//   node tools/gen-data.mjs                   生成并写出两个产物
+//   node tools/gen-data.mjs                   生成并写出全部产物
 //   node tools/gen-data.mjs --check           确定性自检：重算并与磁盘上的产物逐字节比较（不写）
 //   node tools/gen-data.mjs --self-check      生成 + 对最新 readout 归档做 wl/AbilityData 自校验
 //   node tools/gen-data.mjs --self-check --archive 20261230T005441804Z_Sorcerer-70
@@ -45,7 +47,80 @@ const DEFAULT_READOUT_ROOT =
   'C:/Program Files/Steam/steamapps/common/Deskrawl/BepInEx/config/DeskrawlProbe';
 const DEFAULT_GAME_ASSEMBLY =
   'C:/Program Files/Steam/steamapps/common/Deskrawl/GameAssembly.dll';
-const OUTPUT_FILES = { abilities: 'abilities.json', unresolved: '_unresolved.json' };
+// 本轮扩表：9 张可直接由 so_dump 生成的表。字段只做机械展开（PascalCase→snake_case、
+// ObscuredFloat→value、managed ref→展开、资产引用原样保留 {fileID,pathID}），不加入解释性字段。
+const TABLE_SPECS = [
+  {
+    key: 'status_effects',
+    file: 'status_effects.json',
+    table: 'StatusEffectData',
+    schema: 'deskrawl-kernel/status-effects@1',
+    recordsKey: 'status_effects',
+  },
+  {
+    key: 'talents',
+    file: 'talents.json',
+    table: 'TalentData',
+    schema: 'deskrawl-kernel/talents@1',
+    recordsKey: 'talents',
+  },
+  {
+    key: 'talent_effects',
+    file: 'talent_effects.json',
+    table: 'TalentEffects',
+    schema: 'deskrawl-kernel/talent-effects@1',
+    recordsKey: 'talent_effects',
+  },
+  {
+    key: 'equipment_effects',
+    file: 'equipment_effects.json',
+    table: 'EquipmentEffects',
+    schema: 'deskrawl-kernel/equipment-effects@1',
+    recordsKey: 'equipment_effects',
+  },
+  {
+    key: 'runes',
+    file: 'runes.json',
+    table: 'RuneData',
+    schema: 'deskrawl-kernel/runes@1',
+    recordsKey: 'runes',
+  },
+  {
+    key: 'rune_sets',
+    file: 'rune_sets.json',
+    table: 'RuneSetData',
+    schema: 'deskrawl-kernel/rune-sets@1',
+    recordsKey: 'rune_sets',
+  },
+  {
+    key: 'items',
+    file: 'items.json',
+    table: 'ItemData',
+    schema: 'deskrawl-kernel/items@1',
+    recordsKey: 'items',
+  },
+  {
+    key: 'gems',
+    file: 'gems.json',
+    table: 'GemData',
+    schema: 'deskrawl-kernel/gems@1',
+    recordsKey: 'gems',
+  },
+  {
+    key: 'heroes',
+    file: 'heroes.json',
+    table: 'HeroData',
+    schema: 'deskrawl-kernel/heroes@1',
+    recordsKey: 'heroes',
+  },
+];
+
+const OUTPUT_FILES = {
+  abilities: 'abilities.json',
+  unresolved: '_unresolved.json',
+  ...Object.fromEntries(TABLE_SPECS.map((spec) => [spec.key, spec.file])),
+  unresolvedTables: '_unresolved_tables.json',
+};
 
 const f32 = Math.fround;
 
@@ -66,6 +141,30 @@ const KNOWN_EFFECT_TYPES = new Set([
   'SpawnTransientCharacterEffect',
   'PullEffect',
   'GainManaEffect',
+]);
+
+// 其余表里出现的 managed 类型：原 15 种 AbilityEffect 子类之外，dump.cs 已核对的
+// StatScaledDamageEffect 与 StatusEffectBehavior 子类。新表用这个并集判定 unknown_effect_types。
+const KNOWN_TABLE_MANAGED_TYPES = new Set([
+  ...KNOWN_EFFECT_TYPES,
+  'StatScaledDamageEffect',
+  'AbilityTagDamageMultiplierBehavior',
+  'CCDiminishBehavior',
+  'DamageAmplificationBehavior',
+  'DamageDealtReductionBehavior',
+  'DamageOverTimeBehavior',
+  'DamageReductionBehavior',
+  'DialogueBehavior',
+  'HealOverTimeBehavior',
+  'ImmobilizedBehavior',
+  'ImmuneBehavior',
+  'OnEndEffectBehavior',
+  'PeriodicAreaEffectBehavior',
+  'ShieldBehavior',
+  'SourceCritChanceBonusBehavior',
+  'StatModifierBehavior',
+  'StunnedBehavior',
+  'VulnerableBehavior',
 ]);
 
 // DamageEffect 输出字段优先顺序（其余字段按源顺序追加，例如 ImpactVFXPrefab/ImpactSFX 等）。
@@ -208,6 +307,19 @@ function isPlainObject(v) {
   return v !== null && typeof v === 'object' && !Array.isArray(v);
 }
 
+// 未解析条目的归属字段：AbilityData 保留既有 ability_pathid/ability_name（输出逐字节不变）；
+// 其余表统一用 table/record_pathid/record_name。
+function issueRecordFields(state) {
+  if (state.issueStyle === 'ability') {
+    return { ability_pathid: state.record._pathid, ability_name: state.record._name };
+  }
+  return {
+    table: state.table,
+    record_pathid: state.record._pathid,
+    record_name: state.record._name,
+  };
+}
+
 function isAssetRef(v) {
   if (!isPlainObject(v)) return false;
   const keys = Object.keys(v);
@@ -254,8 +366,7 @@ function decodeObscuredFloat(obj, ctxPath, state) {
     return obj.value;
   }
   state.issues.malformed.push({
-    ability_pathid: state.ability._pathid,
-    ability_name: state.ability._name,
+    ...issueRecordFields(state),
     context: ctxPath,
     field: 'ObscuredFloat',
     detail: '缺少有限数值 value',
@@ -277,10 +388,9 @@ function expandManagedItem(item, ctxPath, stack, state) {
   state.stats.effectNodes++;
   state.stats.byType[typeKey] = (state.stats.byType[typeKey] || 0) + 1;
   if (type === 'DamageEffect') state.stats.damageEffects++;
-  if (type === null || !KNOWN_EFFECT_TYPES.has(type)) {
+  if (type === null || !state.knownTypes.has(type)) {
     state.issues.unknownTypes.push({
-      ability_pathid: state.ability._pathid,
-      ability_name: state.ability._name,
+      ...issueRecordFields(state),
       context: ctxPath,
       hash,
       type,
@@ -309,8 +419,7 @@ function expandManagedItem(item, ctxPath, stack, state) {
     const outKey = toSnake(key);
     if (Object.prototype.hasOwnProperty.call(out, outKey)) {
       state.issues.malformed.push({
-        ability_pathid: state.ability._pathid,
-        ability_name: state.ability._name,
+        ...issueRecordFields(state),
         context: ctxPath,
         field: key,
         detail: `输出字段名冲突 ${outKey}`,
@@ -328,8 +437,7 @@ function resolveManagedRef(ref, ctxPath, stack, state) {
   const item = state.itemsByHash.get(hash);
   if (!item) {
     state.issues.managedRefs.push({
-      ability_pathid: state.ability._pathid,
-      ability_name: state.ability._name,
+      ...issueRecordFields(state),
       context: ctxPath,
       hash,
       reason: 'missing_in_managed_items',
@@ -338,8 +446,7 @@ function resolveManagedRef(ref, ctxPath, stack, state) {
   }
   if (stack.has(hash)) {
     state.issues.managedRefs.push({
-      ability_pathid: state.ability._pathid,
-      ability_name: state.ability._name,
+      ...issueRecordFields(state),
       context: ctxPath,
       hash,
       reason: 'cycle',
@@ -360,8 +467,7 @@ function convertValue(value, ctxPath, stack, state) {
 
   if (isAssetRef(value)) {
     state.issues.assetRefs.push({
-      ability_pathid: state.ability._pathid,
-      ability_name: state.ability._name,
+      ...issueRecordFields(state),
       context: ctxPath,
       fileID: value.fileID,
       pathID: value.pathID,
@@ -403,8 +509,7 @@ function convertValue(value, ctxPath, stack, state) {
     const outKey = toSnake(key);
     if (Object.prototype.hasOwnProperty.call(out, outKey)) {
       state.issues.malformed.push({
-        ability_pathid: state.ability._pathid,
-        ability_name: state.ability._name,
+        ...issueRecordFields(state),
         context: ctxPath,
         field: key,
         detail: `输出字段名冲突 ${outKey}`,
@@ -439,8 +544,7 @@ function validateDamageEffect(out, ctxPath, state) {
   }
   if (bad.length > 0) {
     state.issues.malformed.push({
-      ability_pathid: state.ability._pathid,
-      ability_name: state.ability._name,
+      ...issueRecordFields(state),
       context: ctxPath,
       field: 'DamageEffect',
       detail: `缺少或类型不符: ${bad.join(', ')}`,
@@ -457,7 +561,10 @@ function normalizeAbility(raw, abilityPathIds, stats, issues) {
   stats.managedItems += items.length;
 
   const state = {
-    ability: { _pathid: raw._pathid, _name: raw._name },
+    table: 'AbilityData',
+    record: { _pathid: raw._pathid, _name: raw._name },
+    issueStyle: 'ability',
+    knownTypes: KNOWN_EFFECT_TYPES,
     itemsByHash,
     stats,
     issues,
@@ -470,8 +577,7 @@ function normalizeAbility(raw, abilityPathIds, stats, issues) {
     // InheritsBuffsFrom 指向 AbilityData 自身，表内可判定；当前 AbilityData.json 全为 null。
     if (typeof ref.pathID !== 'number' || !abilityPathIds.has(ref.pathID)) {
       state.issues.assetRefs.push({
-        ability_pathid: raw._pathid,
-        ability_name: raw._name,
+        ...issueRecordFields(state),
         context: 'InheritsBuffsFrom',
         fileID: ref.fileID,
         pathID: ref.pathID,
@@ -611,6 +717,200 @@ function generateAbilityData(raw, rawBuf) {
   };
 
   return { abilitiesDoc, unresolvedDoc, source, counts, serialized };
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 其余核心表 → <table>.json（机械展开，不加入解释性字段）
+// ─────────────────────────────────────────────────────────────────────────────
+
+function normalizeSoRecord(raw, spec, stats, issues) {
+  const items = Array.isArray(raw?._managedRefs?.__items__) ? raw._managedRefs.__items__ : [];
+  const itemsByHash = new Map();
+  for (const item of items) {
+    if (item && typeof item.__hash__ === 'string') itemsByHash.set(item.__hash__, item);
+  }
+  stats.managedItems += items.length;
+
+  const state = {
+    table: spec.table,
+    record: { _pathid: raw._pathid, _name: raw._name },
+    issueStyle: 'table',
+    knownTypes: KNOWN_TABLE_MANAGED_TYPES,
+    itemsByHash,
+    stats,
+    issues,
+  };
+
+  const out = { _pathid: raw._pathid, _name: raw._name };
+  for (const key of Object.keys(raw)) {
+    if (key === '_pathid' || key === '_name' || key === '_file' || key === '_managedRefs') continue;
+    const outKey = toSnake(key);
+    if (Object.prototype.hasOwnProperty.call(out, outKey)) {
+      state.issues.malformed.push({
+        ...issueRecordFields(state),
+        context: '$',
+        field: key,
+        detail: `输出字段名冲突 ${outKey}`,
+      });
+    }
+    out[outKey] = convertValue(raw[key], outKey, new Set(), state);
+  }
+  return out;
+}
+
+function generateSoTable(spec, raw, rawBuf) {
+  const fileName = `${spec.table}.json`;
+  if (!Array.isArray(raw)) throw new Error(`${fileName} 不是数组`);
+  const source = {
+    file: fileName,
+    sha256: sha256Hex(rawBuf),
+    bytes: rawBuf.length,
+    records: raw.length,
+  };
+
+  const pathIds = raw.map((r) => r?._pathid);
+  const badPathId = pathIds.filter((p) => !Number.isInteger(p));
+  if (badPathId.length > 0) {
+    throw new Error(`${spec.table} 记录 _pathid 缺失或不是整数（${badPathId.length} 条）`);
+  }
+  const dupPathIds = pathIds.filter((p, i) => pathIds.indexOf(p) !== i);
+  if (dupPathIds.length > 0) {
+    throw new Error(`${spec.table} 记录 _pathid 重复: ${[...new Set(dupPathIds)].join(', ')}`);
+  }
+
+  const stats = {
+    effectNodes: 0,
+    damageEffects: 0,
+    managedItems: 0,
+    byType: Object.create(null),
+  };
+  const issues = { malformed: [], managedRefs: [], unknownTypes: [], assetRefs: [] };
+
+  const records = raw.map((record) => normalizeSoRecord(record, spec, stats, issues));
+  records.sort((a, b) => a._pathid - b._pathid);
+
+  for (const arr of Object.values(issues)) {
+    arr.sort(
+      (a, b) =>
+        cmp(a.table ?? '', b.table ?? '') ||
+        cmp(a.record_pathid ?? 0, b.record_pathid ?? 0) ||
+        cmp(a.record_name ?? '', b.record_name ?? '') ||
+        cmp(a.context ?? '', b.context ?? '') ||
+        cmp(a.hash ?? '', b.hash ?? '') ||
+        cmp(a.pathID ?? 0, b.pathID ?? 0) ||
+        cmp(a.type ?? '', b.type ?? '') ||
+        cmp(a.field ?? '', b.field ?? ''),
+    );
+  }
+
+  const byType = {};
+  for (const key of Object.keys(stats.byType).sort()) byType[key] = stats.byType[key];
+  const counts = {
+    records: records.length,
+    managed_items: stats.managedItems,
+    effect_nodes: stats.effectNodes,
+    damage_effects: stats.damageEffects,
+    by_type: byType,
+  };
+  const doc = {
+    _schema: spec.schema,
+    _generator: { tool: TOOL, version: GENERATOR_VERSION },
+    _source: source,
+    counts,
+    [spec.recordsKey]: records,
+  };
+  return {
+    spec,
+    source,
+    counts,
+    issues,
+    serialized: JSON.stringify(doc, null, 2) + '\n',
+  };
+}
+
+function buildTablesUnresolvedDoc(tables) {
+  const all = { malformed: [], managedRefs: [], unknownTypes: [], assetRefs: [] };
+  for (const t of tables) {
+    for (const key of Object.keys(all)) all[key].push(...t.issues[key]);
+  }
+  for (const arr of Object.values(all)) {
+    arr.sort(
+      (a, b) =>
+        cmp(a.table ?? '', b.table ?? '') ||
+        cmp(a.record_pathid ?? 0, b.record_pathid ?? 0) ||
+        cmp(a.record_name ?? '', b.record_name ?? '') ||
+        cmp(a.context ?? '', b.context ?? '') ||
+        cmp(a.hash ?? '', b.hash ?? '') ||
+        cmp(a.pathID ?? 0, b.pathID ?? 0) ||
+        cmp(a.type ?? '', b.type ?? '') ||
+        cmp(a.field ?? '', b.field ?? ''),
+    );
+  }
+  const byTable = {};
+  for (const t of tables) {
+    byTable[t.spec.table] = {
+      records: t.counts.records,
+      managed_items: t.counts.managed_items,
+      effect_nodes: t.counts.effect_nodes,
+      damage_effects: t.counts.damage_effects,
+      unresolved_managed_refs: t.issues.managedRefs.length,
+      unknown_effect_types: t.issues.unknownTypes.length,
+      malformed_fields: t.issues.malformed.length,
+      unresolved_asset_refs: t.issues.assetRefs.length,
+    };
+  }
+  const counts = {
+    tables: tables.length,
+    unresolved_managed_refs: all.managedRefs.length,
+    unknown_effect_types: all.unknownTypes.length,
+    malformed_fields: all.malformed.length,
+    unresolved_asset_refs: all.assetRefs.length,
+    total:
+      all.managedRefs.length + all.unknownTypes.length + all.malformed.length + all.assetRefs.length,
+    by_table: byTable,
+  };
+  return {
+    _schema: 'deskrawl-kernel/tables-unresolved@1',
+    _generator: { tool: TOOL, version: GENERATOR_VERSION },
+    _sources: tables.map((t) => t.source),
+    counts,
+    unresolved_managed_refs: all.managedRefs,
+    unknown_effect_types: all.unknownTypes,
+    malformed_fields: all.malformed,
+    unresolved_asset_refs: all.assetRefs,
+    notes: [
+      '范围：本轮生成的 9 张表（StatusEffectData / TalentData / TalentEffects / EquipmentEffects / RuneData / RuneSetData / ItemData / GemData / HeroData），不含 AbilityData（其未解析报告单独在 _unresolved.json）与未纳入的 Enemy/SlaveData 等表。',
+      'unresolved_asset_refs：源记录里的资产引用 {fileID, pathID} 原样保留在生成物中，本工具不做跨表解析，因此全部列入；目标表/资源（Icon、Ability、VFX 等）是否存在于 so_dump 不在本报告判定范围。',
+      'unresolved_managed_refs：Effect 的 __managed_ref_hash__ 在所属记录的 _managedRefs.__items__ 中未命中或成环；命中时展开，不为 0 表示数据缺口。',
+      'unknown_effect_types：__type__ 不在 dump.cs 已核对的 33 种类型（15 种 AbilityEffect 子类 + StatScaledDamageEffect + 17 种 StatusEffectBehavior 子类）内；未知类型仍按通用字段映射展开并保留，不丢弃。',
+      'malformed_fields：DamageEffect 必填字段缺失/类型不符、ObscuredFloat 缺少有限数值 value，或蛇形字段名冲突；当前应为 0。',
+    ],
+  };
+}
+
+function generateAll(soDumpDir) {
+  const abilityPath = join(soDumpDir, 'AbilityData.json');
+  if (!existsSync(abilityPath)) throw new Error(`找不到数据源: ${abilityPath}`);
+  const abilityBuf = readFileSync(abilityPath);
+  const abilityRaw = JSON.parse(abilityBuf.toString('utf8'));
+  const abilities = generateAbilityData(abilityRaw, abilityBuf);
+
+  const tables = [];
+  for (const spec of TABLE_SPECS) {
+    const srcPath = join(soDumpDir, `${spec.table}.json`);
+    if (!existsSync(srcPath)) throw new Error(`找不到数据源: ${srcPath}`);
+    const buf = readFileSync(srcPath);
+    const raw = JSON.parse(buf.toString('utf8'));
+    tables.push(generateSoTable(spec, raw, buf));
+  }
+  const unresolvedTablesDoc = buildTablesUnresolvedDoc(tables);
+  const serialized = {
+    abilities: abilities.serialized.abilities,
+    unresolved: abilities.serialized.unresolved,
+    ...Object.fromEntries(tables.map((t) => [t.spec.key, t.serialized])),
+    unresolvedTables: JSON.stringify(unresolvedTablesDoc, null, 2) + '\n',
+  };
+  return { ...abilities, tables, unresolvedTablesDoc, serialized };
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1690,11 +1990,7 @@ function main() {
 
   const soDumpDir = resolve(opts.soDump);
   const outDir = resolve(opts.outDir);
-  const srcPath = join(soDumpDir, 'AbilityData.json');
-  if (!existsSync(srcPath)) throw new Error(`找不到数据源: ${srcPath}`);
-  const rawBuf = readFileSync(srcPath);
-  const raw = JSON.parse(rawBuf.toString('utf8'));
-  const generated = generateAbilityData(raw, rawBuf);
+  const generated = generateAll(soDumpDir);
 
   if (opts.check) {
     let ok = true;
@@ -1735,12 +2031,21 @@ function main() {
     return 0;
   }
 
-  process.stdout.write(`生成完成: ${basename(srcPath)} sha256=${generated.source.sha256}\n`);
+  process.stdout.write(`生成完成: AbilityData.json sha256=${generated.source.sha256}\n`);
   process.stdout.write(
     `  ${join(outDir, OUTPUT_FILES.abilities)}: abilities=${generated.counts.abilities}, effects=${generated.counts.effect_nodes}, damage_effects=${generated.counts.damage_effects}\n`,
   );
   process.stdout.write(
     `  ${join(outDir, OUTPUT_FILES.unresolved)}: total=${generated.unresolvedDoc.counts.total} (managed_refs=${generated.unresolvedDoc.counts.unresolved_managed_refs}, unknown_types=${generated.unresolvedDoc.counts.unknown_effect_types}, malformed=${generated.unresolvedDoc.counts.malformed_fields}, asset_refs=${generated.unresolvedDoc.counts.unresolved_asset_refs})\n`,
+  );
+  for (const t of generated.tables) {
+    process.stdout.write(
+      `  ${join(outDir, t.spec.file)}: records=${t.counts.records}, managed_items=${t.counts.managed_items}, effect_nodes=${t.counts.effect_nodes}, damage_effects=${t.counts.damage_effects}\n`,
+    );
+  }
+  const ut = generated.unresolvedTablesDoc.counts;
+  process.stdout.write(
+    `  ${join(outDir, OUTPUT_FILES.unresolvedTables)}: tables=${ut.tables}, total=${ut.total} (managed_refs=${ut.unresolved_managed_refs}, unknown_types=${ut.unknown_effect_types}, malformed=${ut.malformed_fields}, asset_refs=${ut.unresolved_asset_refs})\n`,
   );
   if (report) {
     process.stdout.write('\n' + printSelfCheckHuman(report));

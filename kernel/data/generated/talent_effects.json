@@ -1,0 +1,5804 @@
+{
+  "_schema": "deskrawl-kernel/talent-effects@1",
+  "_generator": {
+    "tool": "tools/gen-data.mjs",
+    "version": 1
+  },
+  "_source": {
+    "file": "TalentEffects.json",
+    "sha256": "3dac598cf09041b5685c12ffecf3a4e68c648eb7331ef9591402ccdcc2288bb3",
+    "bytes": 224515,
+    "records": 166
+  },
+  "counts": {
+    "records": 166,
+    "managed_items": 26,
+    "effect_nodes": 26,
+    "damage_effects": 7,
+    "by_type": {
+      "ApplyStatusEffectEffect": 11,
+      "DamageEffect": 7,
+      "GainManaEffect": 8
+    }
+  },
+  "talent_effects": [
+    {
+      "_pathid": 5899,
+      "_name": "Beast Slave Bonus",
+      "_class": "TalentEffect_ActiveSlaveBonus",
+      "required_species": 1,
+      "bonuses": [
+        {
+          "stat": 6,
+          "type": 0,
+          "value": {
+            "base": 0.10000000149011612,
+            "perLevel": 0
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ]
+    },
+    {
+      "_pathid": 5900,
+      "_name": "Demon Slave Bonus",
+      "_class": "TalentEffect_ActiveSlaveBonus",
+      "required_species": 3,
+      "bonuses": [
+        {
+          "stat": 1,
+          "type": 1,
+          "value": {
+            "base": 0.05000000074505806,
+            "perLevel": 0.05000000074505806
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ]
+    },
+    {
+      "_pathid": 5901,
+      "_name": "Dragon Slave Bonus",
+      "_class": "TalentEffect_ActiveSlaveBonus",
+      "required_species": 4,
+      "bonuses": [
+        {
+          "stat": 42,
+          "type": 0,
+          "value": {
+            "base": 0.15000000596046448,
+            "perLevel": 0.15000000596046448
+          },
+          "token": {
+            "name": "maxHealth",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "stat": 22,
+          "type": 0,
+          "value": {
+            "base": 0.029999999329447746,
+            "perLevel": 0.029999999329447746
+          },
+          "token": {
+            "name": "dodge",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ]
+    },
+    {
+      "_pathid": 5902,
+      "_name": "Beast Slave Bonus",
+      "_class": "TalentEffect_ActiveSlaveBonus",
+      "required_species": 1,
+      "bonuses": [
+        {
+          "stat": 17,
+          "type": 0,
+          "value": {
+            "base": 0.30000001192092896,
+            "perLevel": 0
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ]
+    },
+    {
+      "_pathid": 5903,
+      "_name": "Demon Slave Bonus",
+      "_class": "TalentEffect_ActiveSlaveBonus",
+      "required_species": 3,
+      "bonuses": [
+        {
+          "stat": 2,
+          "type": 1,
+          "value": {
+            "base": 0.05000000074505806,
+            "perLevel": 0.05000000074505806
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ]
+    },
+    {
+      "_pathid": 5918,
+      "_name": "Basic Attack Gain Armor",
+      "_class": "TalentEffect_AbilityApplyStatus",
+      "ability": null,
+      "tag": 0,
+      "target": 1,
+      "require_direct_hit": false,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 5892
+      },
+      "scale_status_by_points": false,
+      "chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "stacks_per_cast": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "stacks_per_cast_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 5919,
+      "_name": "Beast Slave Bonus",
+      "_class": "TalentEffect_ActiveSlaveBonus",
+      "required_species": 1,
+      "bonuses": [
+        {
+          "stat": 0,
+          "type": 1,
+          "value": {
+            "base": 0.05000000074505806,
+            "perLevel": 0.05000000074505806
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ]
+    },
+    {
+      "_pathid": 5920,
+      "_name": "Enhance Molten Might Buff",
+      "_class": "TalentEffect_StatusStatBonus",
+      "status": {
+        "fileID": 2,
+        "pathID": 68220
+      },
+      "modifiers": [
+        {
+          "stat": 34,
+          "type": 0,
+          "value": {
+            "base": 0.30000001192092896,
+            "perLevel": 0
+          },
+          "token": {
+            "name": "damage",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "stat": 37,
+          "type": 0,
+          "value": {
+            "base": 0.15000000596046448,
+            "perLevel": 0
+          },
+          "token": {
+            "name": "manaCost",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ]
+    },
+    {
+      "_pathid": 5921,
+      "_name": "Hook Always Crit On Bleeding",
+      "_class": "TalentEffect_ConditionalCritChance",
+      "condition": 5,
+      "ability": {
+        "fileID": 2,
+        "pathID": 67509
+      },
+      "tag": 9999,
+      "specified_status": {
+        "fileID": 2,
+        "pathID": 68137
+      },
+      "bonus_crit_chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "bonus_crit_chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 5922,
+      "_name": "Hook Bonus Damage On Bleeding",
+      "_class": "TalentEffect_ConditionalBonusDamage",
+      "condition": 5,
+      "required_status": {
+        "fileID": 2,
+        "pathID": 68137
+      },
+      "ability": {
+        "fileID": 2,
+        "pathID": 67509
+      },
+      "tag": 9999,
+      "require_on_self": false,
+      "bonus_damage": {
+        "base": 0.5,
+        "perLevel": 0
+      },
+      "bonus_damage_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 5923,
+      "_name": "Human Slave Bonus",
+      "_class": "TalentEffect_ActiveSlaveBonus",
+      "required_species": 0,
+      "bonuses": [
+        {
+          "stat": 32,
+          "type": 0,
+          "value": {
+            "base": 0.15000000596046448,
+            "perLevel": 0.05000000074505806
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ]
+    },
+    {
+      "_pathid": 5924,
+      "_name": "Increase Flame Strike Damage",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67503
+      },
+      "tag": 9999,
+      "stat": 2,
+      "modifier": {
+        "base": 0.15000000596046448,
+        "perLevel": 0.15000000596046448
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 5925,
+      "_name": "Undead Slave Bonus",
+      "_class": "TalentEffect_ActiveSlaveBonus",
+      "required_species": 2,
+      "bonuses": [
+        {
+          "stat": 5,
+          "type": 0,
+          "value": {
+            "base": 0.30000001192092896,
+            "perLevel": 0.05000000074505806
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ]
+    },
+    {
+      "_pathid": 68273,
+      "_name": "Arcane Cast Gain Arcane Charge",
+      "_class": "TalentEffect_AbilityApplyStatus",
+      "ability": null,
+      "tag": 13,
+      "target": 1,
+      "require_direct_hit": false,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68202
+      },
+      "scale_status_by_points": false,
+      "chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "stacks_per_cast": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "stacks_per_cast_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68274,
+      "_name": "Arcane Corrosion Detonation 2 Stacks",
+      "_class": "TalentEffect_StatusStackTriggerEffect",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67457
+      },
+      "tag": 9999,
+      "required_status": {
+        "fileID": 0,
+        "pathID": 68203
+      },
+      "required_stacks": 2,
+      "chance": 1,
+      "apply_chance": 0,
+      "stacks_consumed": 0,
+      "crits_only": false,
+      "triggered_effects": [
+        {
+          "__type__": "DamageEffect",
+          "__hash__": "aa01ec9d8397c266",
+          "base_damage": 0,
+          "attack_scaling": {
+            "base": 7,
+            "perLevel": 0
+          },
+          "damage_type": 5,
+          "can_crit": true,
+          "is_direct": true,
+          "suppress_target_hit_vfx": false,
+          "move_stutter": 0,
+          "source_hit_fraction": 0,
+          "attack_scaling_token": {
+            "name": "damage2",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "base_damage_token": {
+            "name": "",
+            "format": "0",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "source_hit_fraction_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "impact_vfx_prefab": {
+            "fileID": 0,
+            "pathID": 7550
+          },
+          "impact_sfx": {
+            "fileID": 0,
+            "pathID": 5269
+          },
+          "impact_sfx_volume": [
+            0.6000000238418579,
+            0.800000011920929
+          ],
+          "impact_sfx_pitch": [
+            1.2000000476837158,
+            1.2999999523162842
+          ]
+        }
+      ],
+      "trigger_vfx_prefab": null,
+      "trigger_sfx": null,
+      "chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "apply_chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68275,
+      "_name": "Arcane Corrosion Detonation",
+      "_class": "TalentEffect_StatusStackTriggerEffect",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67457
+      },
+      "tag": 9999,
+      "required_status": {
+        "fileID": 0,
+        "pathID": 68203
+      },
+      "required_stacks": 1,
+      "chance": 1,
+      "apply_chance": 0,
+      "stacks_consumed": 0,
+      "crits_only": false,
+      "triggered_effects": [
+        {
+          "__type__": "DamageEffect",
+          "__hash__": "aa01ec9d8397c266",
+          "base_damage": 0,
+          "attack_scaling": {
+            "base": 4,
+            "perLevel": 0
+          },
+          "damage_type": 5,
+          "can_crit": true,
+          "is_direct": true,
+          "suppress_target_hit_vfx": false,
+          "move_stutter": 0,
+          "source_hit_fraction": 0,
+          "attack_scaling_token": {
+            "name": "damage1",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "base_damage_token": {
+            "name": "",
+            "format": "0",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "source_hit_fraction_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "impact_vfx_prefab": {
+            "fileID": 0,
+            "pathID": 7550
+          },
+          "impact_sfx": {
+            "fileID": 0,
+            "pathID": 5269
+          },
+          "impact_sfx_volume": [
+            0.6000000238418579,
+            0.800000011920929
+          ],
+          "impact_sfx_pitch": [
+            1.2000000476837158,
+            1.2999999523162842
+          ]
+        }
+      ],
+      "trigger_vfx_prefab": null,
+      "trigger_sfx": null,
+      "chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "apply_chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68276,
+      "_name": "Arcane Corrosion Multishot Detonation 2 Stacks",
+      "_class": "TalentEffect_StatusStackTriggerEffect",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67461
+      },
+      "tag": 9999,
+      "required_status": {
+        "fileID": 0,
+        "pathID": 68203
+      },
+      "required_stacks": 2,
+      "chance": 1,
+      "apply_chance": 0,
+      "stacks_consumed": 0,
+      "crits_only": false,
+      "triggered_effects": [
+        {
+          "__type__": "DamageEffect",
+          "__hash__": "aa01ec9d8397c266",
+          "base_damage": 0,
+          "attack_scaling": {
+            "base": 7,
+            "perLevel": 0
+          },
+          "damage_type": 5,
+          "can_crit": true,
+          "is_direct": true,
+          "suppress_target_hit_vfx": false,
+          "move_stutter": 0,
+          "source_hit_fraction": 0,
+          "attack_scaling_token": {
+            "name": "damage2",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "base_damage_token": {
+            "name": "",
+            "format": "0",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "source_hit_fraction_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "impact_vfx_prefab": {
+            "fileID": 0,
+            "pathID": 7550
+          },
+          "impact_sfx": {
+            "fileID": 0,
+            "pathID": 5269
+          },
+          "impact_sfx_volume": [
+            0.6000000238418579,
+            0.800000011920929
+          ],
+          "impact_sfx_pitch": [
+            1.2000000476837158,
+            1.2999999523162842
+          ]
+        }
+      ],
+      "trigger_vfx_prefab": null,
+      "trigger_sfx": null,
+      "chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "apply_chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68277,
+      "_name": "Arcane Corrosion Multishot Detonation",
+      "_class": "TalentEffect_StatusStackTriggerEffect",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67461
+      },
+      "tag": 9999,
+      "required_status": {
+        "fileID": 0,
+        "pathID": 68203
+      },
+      "required_stacks": 1,
+      "chance": 1,
+      "apply_chance": 0,
+      "stacks_consumed": 0,
+      "crits_only": false,
+      "triggered_effects": [
+        {
+          "__type__": "DamageEffect",
+          "__hash__": "aa01ec9d8397c266",
+          "base_damage": 0,
+          "attack_scaling": {
+            "base": 4,
+            "perLevel": 0
+          },
+          "damage_type": 5,
+          "can_crit": true,
+          "is_direct": true,
+          "suppress_target_hit_vfx": false,
+          "move_stutter": 0,
+          "source_hit_fraction": 0,
+          "attack_scaling_token": {
+            "name": "damage1",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "base_damage_token": {
+            "name": "",
+            "format": "0",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "source_hit_fraction_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "impact_vfx_prefab": {
+            "fileID": 0,
+            "pathID": 7550
+          },
+          "impact_sfx": {
+            "fileID": 0,
+            "pathID": 5269
+          },
+          "impact_sfx_volume": [
+            0.6000000238418579,
+            0.800000011920929
+          ],
+          "impact_sfx_pitch": [
+            1.2000000476837158,
+            1.2999999523162842
+          ]
+        }
+      ],
+      "trigger_vfx_prefab": null,
+      "trigger_sfx": null,
+      "chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "apply_chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68278,
+      "_name": "Arcane Corrosion",
+      "_class": "TalentEffect_AbilityAoEApplyStatus",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67467
+      },
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68203
+      },
+      "chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "chance_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68279,
+      "_name": "Attack Speed To Physical Damage",
+      "_class": "TalentEffect_StatConversion",
+      "source_stat": 6,
+      "target_stat": 23,
+      "fraction": {
+        "base": 0.125,
+        "perLevel": 0.125
+      },
+      "fraction_token": {
+        "name": "attackSpeedConversion",
+        "format": "0.#%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "required_status": null
+    },
+    {
+      "_pathid": 68280,
+      "_name": "Basic Ability Trigger Twice",
+      "_class": "TalentEffect_TriggerAbilityTwice",
+      "tag": 0,
+      "tracked_ability": null,
+      "chance": {
+        "base": 0.3499999940395355,
+        "perLevel": 0
+      },
+      "chance_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "delay": 0.10000000149011612
+    },
+    {
+      "_pathid": 68281,
+      "_name": "Blinding Shot Cast Mana",
+      "_class": "TalentEffect_CritTriggerEffect",
+      "source": 1,
+      "direct_hits_only": false,
+      "ability": null,
+      "tag": 16,
+      "nearby_enemy_radius": 0,
+      "proc_chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "triggered_effects": [
+        {
+          "__type__": "GainManaEffect",
+          "__hash__": "803a7091f36b4b72",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "base_mana": {
+            "base": 10,
+            "perLevel": 10
+          },
+          "percent_max_mana": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "scaling_stat": 35,
+          "stat_scaling": 0,
+          "show_mana_popup": true,
+          "base_mana_token": {
+            "name": "mana",
+            "format": "0",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "percent_max_mana_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "stat_scaling_token": {
+            "name": "",
+            "format": "0.##",
+            "suffix": "x",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "proc_chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68282,
+      "_name": "Cornered Beast",
+      "_class": "TalentEffect_LowHPTriggerEffect",
+      "hp_threshold": 0.6000000238418579,
+      "radius": 5,
+      "cooldown": 10,
+      "triggered_effects": [
+        {
+          "__type__": "ApplyStatusEffectEffect",
+          "__hash__": "8dd312b25e041770",
+          "impact_vfx_prefab": {
+            "fileID": 0,
+            "pathID": 6497
+          },
+          "impact_sfx": {
+            "fileID": 0,
+            "pathID": 5163
+          },
+          "impact_sfx_volume": [
+            0.6000000238418579,
+            0.800000011920929
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "status_effect": {
+            "fileID": 0,
+            "pathID": 68201
+          },
+          "chance": {
+            "base": 1,
+            "perLevel": 0
+          },
+          "stacks": 1,
+          "override_affinity": false,
+          "affinity_override": 0,
+          "chance_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "hp_threshold_token": {
+        "name": "threshold",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "radius_token": {
+        "name": "radius",
+        "format": "0.#",
+        "suffix": "m",
+        "highlight": true,
+        "floor": false
+      },
+      "cooldown_token": {
+        "name": "cooldown",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68283,
+      "_name": "Critical Injection Stack Limit",
+      "_class": "TalentEffect_StatusPotency",
+      "status": {
+        "fileID": 0,
+        "pathID": 68178
+      },
+      "potency_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "duration_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "flat_duration_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "tick_speed_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "tick_speed_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "max_stacks_bonus": 300,
+      "max_stacks_token": {
+        "name": "maxStacks",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "potency_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "flat_duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68284,
+      "_name": "Critical Injection",
+      "_class": "TalentEffect_CritTriggerEffect",
+      "source": 0,
+      "direct_hits_only": false,
+      "ability": null,
+      "tag": 11,
+      "nearby_enemy_radius": 0,
+      "proc_chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "triggered_effects": [
+        {
+          "__type__": "ApplyStatusEffectEffect",
+          "__hash__": "41737d1315a1d36d",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "status_effect": {
+            "fileID": 0,
+            "pathID": 68178
+          },
+          "chance": {
+            "base": 1,
+            "perLevel": 0
+          },
+          "stacks": 3,
+          "override_affinity": false,
+          "affinity_override": 0,
+          "chance_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "proc_chance_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68285,
+      "_name": "DoT Tick Life On Hit",
+      "_class": "TalentEffect_DotTickLifeOnHit",
+      "required_damage_type": 4,
+      "chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "chance_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68286,
+      "_name": "Empowered Phantom Form",
+      "_class": "TalentEffect_StatusPotency",
+      "status": {
+        "fileID": 0,
+        "pathID": 68179
+      },
+      "potency_bonus": {
+        "base": 0.07999999821186066,
+        "perLevel": 0.07999999821186066
+      },
+      "duration_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "flat_duration_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "tick_speed_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "tick_speed_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "max_stacks_bonus": 0,
+      "max_stacks_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "potency_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "flat_duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68287,
+      "_name": "Extend Vulnerable Duration",
+      "_class": "TalentEffect_StatusPotency",
+      "status": {
+        "fileID": 0,
+        "pathID": 68212
+      },
+      "potency_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "duration_bonus": {
+        "base": 0.05999999865889549,
+        "perLevel": 0.05999999865889549
+      },
+      "flat_duration_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "tick_speed_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "tick_speed_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "max_stacks_bonus": 0,
+      "max_stacks_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "potency_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "flat_duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68288,
+      "_name": "Flare Cooldown Reduction",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67469
+      },
+      "tag": 9999,
+      "stat": 0,
+      "modifier": {
+        "base": 0.05999999865889549,
+        "perLevel": 0.05999999865889549
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68289,
+      "_name": "Higher Crit to Distant",
+      "_class": "TalentEffect_ConditionalCritChance",
+      "condition": 6,
+      "ability": null,
+      "tag": 9999,
+      "specified_status": {
+        "fileID": 0,
+        "pathID": 68177
+      },
+      "bonus_crit_chance": {
+        "base": 0.029999999329447746,
+        "perLevel": 0.029999999329447746
+      },
+      "bonus_crit_chance_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68290,
+      "_name": "Increase Arcane Bomb Splash Radius",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67457
+      },
+      "tag": 9999,
+      "stat": 12,
+      "modifier": {
+        "base": 0.07999999821186066,
+        "perLevel": 0.07999999821186066
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68291,
+      "_name": "Increase Basic Attack Range",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 0,
+      "stat": 4,
+      "modifier": {
+        "base": 0.05000000074505806,
+        "perLevel": 0.05000000074505806
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%;0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68292,
+      "_name": "Increase Knife Barrage Crit Chance",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67458
+      },
+      "tag": 9999,
+      "stat": 5,
+      "modifier": {
+        "base": 0.03999999910593033,
+        "perLevel": 0.03999999910593033
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0.0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68293,
+      "_name": "Increase Knife Barrage Target Count",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67458
+      },
+      "tag": 9999,
+      "stat": 9,
+      "modifier": {
+        "base": 1,
+        "perLevel": 1
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68294,
+      "_name": "Increase Poison Shot Poison Chance",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67456
+      },
+      "tag": 9999,
+      "stat": 7,
+      "modifier": {
+        "base": 0.05000000074505806,
+        "perLevel": 0.05000000074505806
+      },
+      "modifier_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68295,
+      "_name": "Increase Rapid Fire Channel Duration",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67462
+      },
+      "tag": 9999,
+      "stat": 13,
+      "modifier": {
+        "base": 0.05999999865889549,
+        "perLevel": 0.05999999865889549
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68296,
+      "_name": "Increase Rapid Fire Guard Duration",
+      "_class": "TalentEffect_StatusPotency",
+      "status": {
+        "fileID": 0,
+        "pathID": 68170
+      },
+      "potency_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "duration_bonus": {
+        "base": 0.05999999865889549,
+        "perLevel": 0.05999999865889549
+      },
+      "flat_duration_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "tick_speed_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "tick_speed_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "max_stacks_bonus": 0,
+      "max_stacks_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "potency_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "flat_duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68297,
+      "_name": "Increase Strong Attack Range",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 1,
+      "stat": 4,
+      "modifier": {
+        "base": 0.05000000074505806,
+        "perLevel": 0.05000000074505806
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%;0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68298,
+      "_name": "Increase Trap Damage",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 14,
+      "stat": 2,
+      "modifier": {
+        "base": 0.10000000149011612,
+        "perLevel": 0.10000000149011612
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%;0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68299,
+      "_name": "Injured Gain Dodge",
+      "_class": "TalentEffect_ConditionalStat",
+      "condition": 5,
+      "channeling_ability": null,
+      "radius": 6,
+      "modifiers": [
+        {
+          "stat": 22,
+          "type": 0,
+          "value": {
+            "base": 0.029999999329447746,
+            "perLevel": 0.029999999329447746
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ]
+    },
+    {
+      "_pathid": 68300,
+      "_name": "Multishot Knockback",
+      "_class": "TalentEffect_AbilityKnockback",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67461
+      },
+      "tag": 9999,
+      "chance": {
+        "base": 0.03999999910593033,
+        "perLevel": 0.03999999910593033
+      },
+      "chance_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "distance": {
+        "base": 2,
+        "perLevel": 0
+      },
+      "distance_token": {
+        "name": "distance",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68301,
+      "_name": "No Nearby Enemies Attack Speed",
+      "_class": "TalentEffect_ConditionalStat",
+      "condition": 6,
+      "channeling_ability": null,
+      "radius": 6,
+      "modifiers": [
+        {
+          "stat": 6,
+          "type": 0,
+          "value": {
+            "base": 0.800000011920929,
+            "perLevel": 0
+          },
+          "token": {
+            "name": "attackSpeed",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "stat": 23,
+          "type": 0,
+          "value": {
+            "base": 2.4000000953674316,
+            "perLevel": 0
+          },
+          "token": {
+            "name": "physicalDamage",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "stat": 34,
+          "type": 0,
+          "value": {
+            "base": 1.5,
+            "perLevel": 0
+          },
+          "token": {
+            "name": "strongAttack",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ]
+    },
+    {
+      "_pathid": 68302,
+      "_name": "Out of Combat Mana Regen",
+      "_class": "TalentEffect_ConditionalStat",
+      "condition": 3,
+      "channeling_ability": null,
+      "radius": 6,
+      "modifiers": [
+        {
+          "stat": 47,
+          "type": 0,
+          "value": {
+            "base": 3,
+            "perLevel": 3
+          },
+          "token": {
+            "name": "value",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ]
+    },
+    {
+      "_pathid": 68303,
+      "_name": "Physical Crit Damage Increase",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 7,
+      "stat": 6,
+      "modifier": {
+        "base": 0.15000000596046448,
+        "perLevel": 0.15000000596046448
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68304,
+      "_name": "Physical Damage On Vulnerable",
+      "_class": "TalentEffect_ConditionalBonusDamage",
+      "condition": 5,
+      "required_status": {
+        "fileID": 0,
+        "pathID": 68212
+      },
+      "ability": null,
+      "tag": 7,
+      "require_on_self": false,
+      "bonus_damage": {
+        "base": 2.4000000953674316,
+        "perLevel": 0
+      },
+      "bonus_damage_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68305,
+      "_name": "Poison Tick Speed",
+      "_class": "TalentEffect_StatusPotency",
+      "status": {
+        "fileID": 0,
+        "pathID": 68178
+      },
+      "potency_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "duration_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "flat_duration_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "tick_speed_bonus": {
+        "base": 0.5,
+        "perLevel": 0
+      },
+      "tick_speed_token": {
+        "name": "tickSpeed",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "max_stacks_bonus": 0,
+      "max_stacks_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "potency_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "flat_duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68306,
+      "_name": "Reduce Strong Attack Mana Cost",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 1,
+      "stat": 1,
+      "modifier": {
+        "base": -0.25,
+        "perLevel": 0
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%;0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68307,
+      "_name": "Shockwave More Knockback",
+      "_class": "TalentEffect_AbilityKnockback",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67465
+      },
+      "tag": 9999,
+      "chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "chance_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "distance": {
+        "base": 0.5,
+        "perLevel": 0.5
+      },
+      "distance_token": {
+        "name": "distance",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68308,
+      "_name": "Steady Shot Pierce Damage",
+      "_class": "TalentEffect_AbilityProjectilePierceDamage",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67460
+      },
+      "damage_increase": {
+        "base": 0.029999999329447746,
+        "perLevel": 0.029999999329447746
+      },
+      "damage_increase_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68309,
+      "_name": "Strong Attack Reduce Traps CD",
+      "_class": "TalentEffect_TriggerAbilityCooldownReduction",
+      "source": 0,
+      "tag": 1,
+      "tracked_ability": null,
+      "target_ability": null,
+      "target_tag": 14,
+      "exclude_triggering_slot": false,
+      "reduction_seconds": {
+        "base": 2,
+        "perLevel": 0
+      },
+      "reduction_seconds_token": {
+        "name": "value",
+        "format": "0.##",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "proc_chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "proc_chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68310,
+      "_name": "Stronger Poison",
+      "_class": "TalentEffect_StatusPotency",
+      "status": {
+        "fileID": 0,
+        "pathID": 68178
+      },
+      "potency_bonus": {
+        "base": 0.05999999865889549,
+        "perLevel": 0.05999999865889549
+      },
+      "duration_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "flat_duration_bonus": {
+        "base": 0.20000000298023224,
+        "perLevel": 0.20000000298023224
+      },
+      "tick_speed_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "tick_speed_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "max_stacks_bonus": 0,
+      "max_stacks_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "potency_token": {
+        "name": "potency",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "flat_duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68311,
+      "_name": "Trap Critical Damage",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 14,
+      "stat": 6,
+      "modifier": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "modifier_token": {
+        "name": "critdmg",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68312,
+      "_name": "Trap Critical Hit Chance",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 14,
+      "stat": 5,
+      "modifier": {
+        "base": 0.03999999910593033,
+        "perLevel": 0.03999999910593033
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0.0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68313,
+      "_name": "Trap Damage Vs Elite",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 14,
+      "stat": 18,
+      "modifier": {
+        "base": 0.10000000149011612,
+        "perLevel": 0.10000000149011612
+      },
+      "modifier_token": {
+        "name": "eliteDamage",
+        "format": "0%;0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68314,
+      "_name": "Traps Apply Vulnerable",
+      "_class": "TalentEffect_AbilityApplyStatus",
+      "ability": null,
+      "tag": 14,
+      "target": 0,
+      "require_direct_hit": false,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68212
+      },
+      "scale_status_by_points": false,
+      "chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "chance_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "stacks_per_cast": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "stacks_per_cast_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68315,
+      "_name": "Traps Reduce CD",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 14,
+      "stat": 0,
+      "modifier": {
+        "base": 0.05000000074505806,
+        "perLevel": 0.05000000074505806
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%;0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68316,
+      "_name": "Twin Arrows Damage Increase",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67459
+      },
+      "tag": 9999,
+      "stat": 2,
+      "modifier": {
+        "base": 0.05000000074505806,
+        "perLevel": 0.15000000596046448
+      },
+      "modifier_token": {
+        "name": "damage",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68317,
+      "_name": "Twin Arrows Ricochet",
+      "_class": "TalentEffect_AbilityProjectileRicochet",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67459
+      },
+      "ricochets": 1
+    },
+    {
+      "_pathid": 68318,
+      "_name": "Basic Attack Mana Gain",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 0,
+      "stat": 3,
+      "modifier": {
+        "base": 1,
+        "perLevel": 1
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68319,
+      "_name": "Burning Enemy Kill Explode",
+      "_class": "TalentEffect_OnKillTriggerEffect",
+      "source": 1,
+      "ability": null,
+      "tag": 9999,
+      "required_victim_status": {
+        "fileID": 0,
+        "pathID": 68139
+      },
+      "target": 0,
+      "radius": {
+        "base": 2.5,
+        "perLevel": 0
+      },
+      "chance": {
+        "base": 0.3499999940395355,
+        "perLevel": 0
+      },
+      "allow_chain_reactions": false,
+      "scale_payload_by_points": true,
+      "cast_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 24211
+      },
+      "cast_sfx": null,
+      "cast_sfx_volume": [
+        1,
+        1
+      ],
+      "cast_sfx_pitch": [
+        1,
+        1
+      ],
+      "triggered_effects": [
+        {
+          "__type__": "DamageEffect",
+          "__hash__": "9a00d484205d4954",
+          "base_damage": 0,
+          "attack_scaling": {
+            "base": 9,
+            "perLevel": 0.10000000149011612
+          },
+          "damage_type": 1,
+          "can_crit": true,
+          "is_direct": true,
+          "suppress_target_hit_vfx": true,
+          "move_stutter": 0,
+          "source_hit_fraction": 0,
+          "attack_scaling_token": {
+            "name": "damage",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "base_damage_token": {
+            "name": "",
+            "format": "0",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "source_hit_fraction_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "impact_vfx_prefab": {
+            "fileID": 0,
+            "pathID": 12321
+          },
+          "impact_sfx": {
+            "fileID": 0,
+            "pathID": 5141
+          },
+          "impact_sfx_volume": [
+            0.800000011920929,
+            1
+          ],
+          "impact_sfx_pitch": [
+            0.8999999761581421,
+            1.100000023841858
+          ]
+        }
+      ],
+      "radius_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "chance_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68320,
+      "_name": "Chill Might Freeze",
+      "_class": "TalentEffect_StatusApplyStatus",
+      "trigger_status": {
+        "fileID": 0,
+        "pathID": 68141
+      },
+      "result_status": {
+        "fileID": 0,
+        "pathID": 68177
+      },
+      "proc_chance": {
+        "base": 0.14999999105930328,
+        "perLevel": 0
+      },
+      "proc_chance_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68321,
+      "_name": "Crit Apply Burn",
+      "_class": "TalentEffect_CritTriggerEffect",
+      "source": 0,
+      "direct_hits_only": false,
+      "ability": null,
+      "tag": 9999,
+      "nearby_enemy_radius": 0,
+      "proc_chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "triggered_effects": [
+        {
+          "__type__": "ApplyStatusEffectEffect",
+          "__hash__": "0100822234e5db6a",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "status_effect": {
+            "fileID": 0,
+            "pathID": 68139
+          },
+          "chance": {
+            "base": 1,
+            "perLevel": 0
+          },
+          "stacks": 1,
+          "override_affinity": false,
+          "affinity_override": 0,
+          "chance_token": {
+            "name": "chance",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "proc_chance_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68322,
+      "_name": "Electrocute Trigger Lightning Storm",
+      "_class": "TalentEffect_AbilityTriggerAbility",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67486
+      },
+      "tag": 9999,
+      "triggered_ability": {
+        "fileID": 0,
+        "pathID": 67496
+      },
+      "use_talent_level": false,
+      "chance": {
+        "base": 0.30000001192092896,
+        "perLevel": 0
+      },
+      "chance_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68323,
+      "_name": "Electrostatic Death Transfer",
+      "_class": "TalentEffect_OnKillTriggerEffect",
+      "source": 0,
+      "ability": null,
+      "tag": 9999,
+      "required_victim_status": {
+        "fileID": 0,
+        "pathID": 68200
+      },
+      "target": 0,
+      "radius": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "chance": {
+        "base": 0.20000000298023224,
+        "perLevel": 0.20000000298023224
+      },
+      "allow_chain_reactions": false,
+      "scale_payload_by_points": false,
+      "cast_vfx_prefab": null,
+      "cast_sfx": null,
+      "cast_sfx_volume": [
+        1,
+        1
+      ],
+      "cast_sfx_pitch": [
+        1,
+        1
+      ],
+      "triggered_effects": [
+        {
+          "__type__": "ApplyStatusEffectEffect",
+          "__hash__": "290009217152b674",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "status_effect": {
+            "fileID": 0,
+            "pathID": 68200
+          },
+          "chance": {
+            "base": 1,
+            "perLevel": 0
+          },
+          "stacks": 1,
+          "override_affinity": false,
+          "affinity_override": 0,
+          "chance_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "radius_token": {
+        "name": "radius",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "chance_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68324,
+      "_name": "Enhance Electrocute",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67486
+      },
+      "tag": 9999,
+      "stat": 3,
+      "modifier": {
+        "base": 2,
+        "perLevel": 2
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68325,
+      "_name": "Every Fourth Strong Attack Applies Vulnerable",
+      "_class": "TalentEffect_NthAbilityApplyStatus",
+      "tag": 1,
+      "base_cast_interval": 4,
+      "cast_interval_reduction_per_point": 0,
+      "minimum_cast_interval": 4,
+      "cast_interval_token": {
+        "name": "casts",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68212
+      },
+      "require_direct_hit": false,
+      "once_per_target_per_cast": false,
+      "chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "chance_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68326,
+      "_name": "Extend Frozen Duration",
+      "_class": "TalentEffect_StatusPotency",
+      "status": {
+        "fileID": 0,
+        "pathID": 68177
+      },
+      "potency_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "duration_bonus": {
+        "base": 0.07999999821186066,
+        "perLevel": 0.07999999821186066
+      },
+      "flat_duration_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "tick_speed_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "tick_speed_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "max_stacks_bonus": 0,
+      "max_stacks_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "potency_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "flat_duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68327,
+      "_name": "Fire Elemental Attack Speed",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67489
+      },
+      "tag": 9999,
+      "stat": 14,
+      "modifier": {
+        "base": 0.15000000596046448,
+        "perLevel": 0.15000000596046448
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%;0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68328,
+      "_name": "Fire Meteor Cooldown Increase",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67491
+      },
+      "tag": 9999,
+      "stat": 0,
+      "modifier": {
+        "base": -0.019999999552965164,
+        "perLevel": -0.019999999552965164
+      },
+      "modifier_token": {
+        "name": "cooldown",
+        "format": "0%;0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68329,
+      "_name": "Fire Meteor Damage",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67491
+      },
+      "tag": 9999,
+      "stat": 2,
+      "modifier": {
+        "base": 0.15000000596046448,
+        "perLevel": 0.15000000596046448
+      },
+      "modifier_token": {
+        "name": "damage",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68330,
+      "_name": "FireBall Apply Burn",
+      "_class": "TalentEffect_AbilityApplyStatus",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67484
+      },
+      "tag": 0,
+      "target": 0,
+      "require_direct_hit": false,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68139
+      },
+      "scale_status_by_points": false,
+      "chance": {
+        "base": 0.15000000596046448,
+        "perLevel": 0
+      },
+      "chance_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "stacks_per_cast": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "stacks_per_cast_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68331,
+      "_name": "Flame Aura Defense",
+      "_class": "TalentEffect_StatusStatBonus",
+      "status": {
+        "fileID": 0,
+        "pathID": 68181
+      },
+      "modifiers": [
+        {
+          "stat": 44,
+          "type": 0,
+          "value": {
+            "base": 0.10000000149011612,
+            "perLevel": 0.10000000149011612
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "stat": 59,
+          "type": 0,
+          "value": {
+            "base": 0.10000000149011612,
+            "perLevel": 0.10000000149011612
+          },
+          "token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ]
+    },
+    {
+      "_pathid": 68332,
+      "_name": "Flame Breathe Crit Damage",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67494
+      },
+      "tag": 9999,
+      "stat": 6,
+      "modifier": {
+        "base": 0.20000000298023224,
+        "perLevel": 0.20000000298023224
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%;0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68333,
+      "_name": "Flame Lightning Damage On Burn",
+      "_class": "TalentEffect_ConditionalBonusDamage",
+      "condition": 5,
+      "required_status": {
+        "fileID": 0,
+        "pathID": 68139
+      },
+      "ability": {
+        "fileID": 0,
+        "pathID": 67487
+      },
+      "tag": 9999,
+      "require_on_self": false,
+      "bonus_damage": {
+        "base": 0.05999999865889549,
+        "perLevel": 0.05999999865889549
+      },
+      "bonus_damage_token": {
+        "name": "burningDamage",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68334,
+      "_name": "Flame Lightning Damage On Electrostatic",
+      "_class": "TalentEffect_ConditionalBonusDamage",
+      "condition": 5,
+      "required_status": {
+        "fileID": 0,
+        "pathID": 68200
+      },
+      "ability": {
+        "fileID": 0,
+        "pathID": 67487
+      },
+      "tag": 9999,
+      "require_on_self": false,
+      "bonus_damage": {
+        "base": 0.05999999865889549,
+        "perLevel": 0.05999999865889549
+      },
+      "bonus_damage_token": {
+        "name": "electrostaticDamage",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68335,
+      "_name": "Flame Lightning Trigger Lightning Storm",
+      "_class": "TalentEffect_AbilityTriggerAbility",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67487
+      },
+      "tag": 9999,
+      "triggered_ability": {
+        "fileID": 0,
+        "pathID": 67496
+      },
+      "use_talent_level": false,
+      "chance": {
+        "base": 0.30000001192092896,
+        "perLevel": 0
+      },
+      "chance_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68336,
+      "_name": "Frost Abilities Reduce CD",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 9,
+      "stat": 0,
+      "modifier": {
+        "base": 0.03999999910593033,
+        "perLevel": 0.03999999910593033
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%;0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68337,
+      "_name": "Frost Beam Size Increase",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67497
+      },
+      "tag": 9999,
+      "stat": 4,
+      "modifier": {
+        "base": 0.10000000149011612,
+        "perLevel": 0.10000000149011612
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%;0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68338,
+      "_name": "Gain Mana On Being Hit",
+      "_class": "TalentEffect_HitsTakenTriggerEffect",
+      "hit_interval": 1,
+      "melee_only": true,
+      "proc_chance": {
+        "base": 0.03999999910593033,
+        "perLevel": 0.03999999910593033
+      },
+      "target": 1,
+      "scale_payload_by_points": true,
+      "radius": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "hit_interval_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "proc_chance_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "radius_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "cast_vfx_prefab": null,
+      "cast_vfx_scale": [
+        1,
+        1,
+        1
+      ],
+      "cast_sfx": null,
+      "triggered_effects": [
+        {
+          "__type__": "GainManaEffect",
+          "__hash__": "4000822234e5db6a",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "base_mana": {
+            "base": 5,
+            "perLevel": 0
+          },
+          "percent_max_mana": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "scaling_stat": 35,
+          "stat_scaling": 0,
+          "show_mana_popup": false,
+          "base_mana_token": {
+            "name": "mana",
+            "format": "0",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "percent_max_mana_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "stat_scaling_token": {
+            "name": "",
+            "format": "0.##",
+            "suffix": "x",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ]
+    },
+    {
+      "_pathid": 68339,
+      "_name": "Higher Crit Damage to Frozen",
+      "_class": "TalentEffect_ConditionalCritDamage",
+      "condition": 5,
+      "specified_status": {
+        "fileID": 0,
+        "pathID": 68177
+      },
+      "bonus_crit_damage": {
+        "base": 2.5,
+        "perLevel": 0
+      },
+      "bonus_crit_damage_token": {
+        "name": "critDamage",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68340,
+      "_name": "Higher Crit to Frozen",
+      "_class": "TalentEffect_ConditionalCritChance",
+      "condition": 5,
+      "ability": null,
+      "tag": 9999,
+      "specified_status": {
+        "fileID": 0,
+        "pathID": 68177
+      },
+      "bonus_crit_chance": {
+        "base": 0.5,
+        "perLevel": 0
+      },
+      "bonus_crit_chance_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68341,
+      "_name": "Ice Block Recovery",
+      "_class": "TalentEffect_StatConversion",
+      "source_stat": 7,
+      "target_stat": 36,
+      "fraction": {
+        "base": 0.05000000074505806,
+        "perLevel": 0.05000000074505806
+      },
+      "fraction_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "required_status": {
+        "fileID": 0,
+        "pathID": 68180
+      }
+    },
+    {
+      "_pathid": 68342,
+      "_name": "Ice Meteor Less Mana",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67495
+      },
+      "tag": 9999,
+      "stat": 1,
+      "modifier": {
+        "base": -0.03999999910593033,
+        "perLevel": -0.03999999910593033
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%;0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68343,
+      "_name": "Ice Nova Mana Gain",
+      "_class": "TalentEffect_CritTriggerEffect",
+      "source": 1,
+      "direct_hits_only": false,
+      "ability": {
+        "fileID": 0,
+        "pathID": 67488
+      },
+      "tag": 9999,
+      "nearby_enemy_radius": 0,
+      "proc_chance": {
+        "base": 0.125,
+        "perLevel": 0.125
+      },
+      "triggered_effects": [
+        {
+          "__type__": "GainManaEffect",
+          "__hash__": "870f600f22c81875",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "base_mana": {
+            "base": 60,
+            "perLevel": 10
+          },
+          "percent_max_mana": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "scaling_stat": 35,
+          "stat_scaling": 0,
+          "show_mana_popup": true,
+          "base_mana_token": {
+            "name": "value",
+            "format": "0",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "percent_max_mana_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "stat_scaling_token": {
+            "name": "",
+            "format": "0.##",
+            "suffix": "x",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "proc_chance_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68344,
+      "_name": "Increase Basic Attack Crit Chance",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 0,
+      "stat": 5,
+      "modifier": {
+        "base": 0.02500000037252903,
+        "perLevel": 0.02500000037252903
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%;0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68345,
+      "_name": "Increase Basic Attack Range",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 0,
+      "stat": 4,
+      "modifier": {
+        "base": 0.05999999865889549,
+        "perLevel": 0.05999999865889549
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%;0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68346,
+      "_name": "Increase Damage On Burning",
+      "_class": "TalentEffect_ConditionalBonusDamage",
+      "condition": 5,
+      "required_status": {
+        "fileID": 0,
+        "pathID": 68139
+      },
+      "ability": null,
+      "tag": 9999,
+      "require_on_self": false,
+      "bonus_damage": {
+        "base": 0.11999999731779099,
+        "perLevel": 0.11999999731779099
+      },
+      "bonus_damage_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68347,
+      "_name": "Increase Ice Shard Damage",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67485
+      },
+      "tag": 9999,
+      "stat": 2,
+      "modifier": {
+        "base": 0.10000000149011612,
+        "perLevel": 0.10000000149011612
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68348,
+      "_name": "Lightning Ability Apply Static",
+      "_class": "TalentEffect_AbilityApplyStatus",
+      "ability": null,
+      "tag": 10,
+      "target": 0,
+      "require_direct_hit": false,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68200
+      },
+      "scale_status_by_points": false,
+      "chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "chance_token": {
+        "name": "stunChance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "stacks_per_cast": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "stacks_per_cast_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68349,
+      "_name": "Lightning Cloud Ground Zone Duration",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67493
+      },
+      "tag": 9999,
+      "stat": 15,
+      "modifier": {
+        "base": 0.10000000149011612,
+        "perLevel": 0.10000000149011612
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%;0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68350,
+      "_name": "Lightning Crit Damage Increase",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 10,
+      "stat": 6,
+      "modifier": {
+        "base": 0.11999999731779099,
+        "perLevel": 0.11999999731779099
+      },
+      "modifier_token": {
+        "name": "critDamage",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68351,
+      "_name": "Lightning Storm Damage",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67496
+      },
+      "tag": 9999,
+      "stat": 2,
+      "modifier": {
+        "base": 0.5,
+        "perLevel": 0
+      },
+      "modifier_token": {
+        "name": "damage",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68352,
+      "_name": "Lightning Storm Stun",
+      "_class": "TalentEffect_AbilityApplyStatus",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67496
+      },
+      "tag": 9999,
+      "target": 0,
+      "require_direct_hit": false,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68185
+      },
+      "scale_status_by_points": false,
+      "chance": {
+        "base": 0.15000000596046448,
+        "perLevel": 0
+      },
+      "chance_token": {
+        "name": "stunChance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "stacks_per_cast": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "stacks_per_cast_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68353,
+      "_name": "Max Mana To Intelligence",
+      "_class": "TalentEffect_StatConversion",
+      "source_stat": 14,
+      "target_stat": 2,
+      "fraction": {
+        "base": 0.05000000074505806,
+        "perLevel": 0.05000000074505806
+      },
+      "fraction_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "required_status": null
+    },
+    {
+      "_pathid": 68354,
+      "_name": "Melee Attackers Get Chill",
+      "_class": "TalentEffect_HitsTakenTriggerEffect",
+      "hit_interval": 1,
+      "melee_only": true,
+      "proc_chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "target": 2,
+      "scale_payload_by_points": false,
+      "radius": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "hit_interval_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "proc_chance_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "radius_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "cast_vfx_prefab": null,
+      "cast_vfx_scale": [
+        1,
+        1,
+        1
+      ],
+      "cast_sfx": null,
+      "triggered_effects": [
+        {
+          "__type__": "ApplyStatusEffectEffect",
+          "__hash__": "4100822234e5db6a",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "status_effect": {
+            "fileID": 0,
+            "pathID": 68141
+          },
+          "chance": {
+            "base": 1,
+            "perLevel": 0
+          },
+          "stacks": 1,
+          "override_affinity": false,
+          "affinity_override": 0,
+          "chance_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ]
+    },
+    {
+      "_pathid": 68355,
+      "_name": "Special Ability Empowers Basic Attacks",
+      "_class": "TalentEffect_AbilityApplyStatus",
+      "ability": null,
+      "tag": 2,
+      "target": 1,
+      "require_direct_hit": false,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68209
+      },
+      "scale_status_by_points": false,
+      "chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "stacks_per_cast": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "stacks_per_cast_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68356,
+      "_name": "Stronger Chill Status",
+      "_class": "TalentEffect_StatusPotency",
+      "status": {
+        "fileID": 0,
+        "pathID": 68141
+      },
+      "potency_bonus": {
+        "base": 0.05999999865889549,
+        "perLevel": 0.05999999865889549
+      },
+      "duration_bonus": {
+        "base": 0.05999999865889549,
+        "perLevel": 0.05999999865889549
+      },
+      "flat_duration_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "tick_speed_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "tick_speed_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "max_stacks_bonus": 0,
+      "max_stacks_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "potency_token": {
+        "name": "potency",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "flat_duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68398,
+      "_name": "AOE Ability Damage Increase",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 3,
+      "stat": 2,
+      "modifier": {
+        "base": 0.10000000149011612,
+        "perLevel": 0.10000000149011612
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68399,
+      "_name": "Alternating Chi Mana",
+      "_class": "TalentEffect_AlternatingAbilityMana",
+      "tag": 12,
+      "percent_max_mana": {
+        "base": 0.019999999552965164,
+        "perLevel": 0.019999999552965164
+      },
+      "percent_max_mana_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68400,
+      "_name": "Basic Attack Crit Damage Increase",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 0,
+      "stat": 6,
+      "modifier": {
+        "base": 0.20000000298023224,
+        "perLevel": 0.20000000298023224
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68401,
+      "_name": "Basic Attack Damage Increase",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 0,
+      "stat": 2,
+      "modifier": {
+        "base": 0.10000000149011612,
+        "perLevel": 0.10000000149011612
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68402,
+      "_name": "Basic Attack3 Apply Dazed",
+      "_class": "TalentEffect_NthAbilityApplyStatus",
+      "tag": 0,
+      "base_cast_interval": 3,
+      "cast_interval_reduction_per_point": 0,
+      "minimum_cast_interval": 3,
+      "cast_interval_token": {
+        "name": "casts",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68160
+      },
+      "require_direct_hit": true,
+      "once_per_target_per_cast": true,
+      "chance": {
+        "base": 0.800000011920929,
+        "perLevel": 0
+      },
+      "chance_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68403,
+      "_name": "Charge Grant Dodge",
+      "_class": "TalentEffect_AbilityApplyStatus",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67480
+      },
+      "tag": 9999,
+      "target": 1,
+      "require_direct_hit": false,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68207
+      },
+      "scale_status_by_points": true,
+      "chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "stacks_per_cast": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "stacks_per_cast_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68404,
+      "_name": "Cheat Death Full Heal",
+      "_class": "TalentEffect_CheatDeath",
+      "heal_percent": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "heal_percent_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "cooldown": {
+        "base": 20,
+        "perLevel": 0
+      },
+      "cooldown_token": {
+        "name": "cooldown",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "trigger_vfx_prefab": null,
+      "status_after_prevent": {
+        "fileID": 0,
+        "pathID": 68205
+      }
+    },
+    {
+      "_pathid": 68405,
+      "_name": "Chi Bolt Heal Increase",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67473
+      },
+      "tag": 9999,
+      "stat": 16,
+      "modifier": {
+        "base": 0.03999999910593033,
+        "perLevel": 0.03999999910593033
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68406,
+      "_name": "Direct Hit Exposed",
+      "_class": "TalentEffect_DirectHitStackStatus",
+      "stack_status": {
+        "fileID": 0,
+        "pathID": 68176
+      },
+      "result_status": {
+        "fileID": 0,
+        "pathID": 68212
+      },
+      "required_stacks_token": {
+        "name": "stacks",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68407,
+      "_name": "Divine Thunder Damage Increase",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67483
+      },
+      "tag": 9999,
+      "stat": 2,
+      "modifier": {
+        "base": 0.4000000059604645,
+        "perLevel": 0.4000000059604645
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68408,
+      "_name": "Dodge To Critical Damage",
+      "_class": "TalentEffect_StatConversion",
+      "source_stat": 22,
+      "target_stat": 5,
+      "fraction": {
+        "base": 2,
+        "perLevel": 0
+      },
+      "fraction_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "required_status": null
+    },
+    {
+      "_pathid": 68409,
+      "_name": "Gain Mana On Dodge",
+      "_class": "TalentEffect_DodgeTriggerEffect",
+      "proc_chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "triggered_effects": [
+        {
+          "__type__": "GainManaEffect",
+          "__hash__": "b0017ce357db003e",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "base_mana": {
+            "base": 2,
+            "perLevel": 2
+          },
+          "percent_max_mana": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "scaling_stat": 35,
+          "stat_scaling": 0,
+          "show_mana_popup": true,
+          "base_mana_token": {
+            "name": "value",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "percent_max_mana_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "stat_scaling_token": {
+            "name": "",
+            "format": "0.##",
+            "suffix": "x",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "proc_chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68410,
+      "_name": "Gain Physical Damage on Dodge",
+      "_class": "TalentEffect_DodgeTriggerEffect",
+      "proc_chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "triggered_effects": [
+        {
+          "__type__": "ApplyStatusEffectEffect",
+          "__hash__": "9b00442349db003e",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "status_effect": {
+            "fileID": 0,
+            "pathID": 68208
+          },
+          "chance": {
+            "base": 1,
+            "perLevel": 0
+          },
+          "stacks": 1,
+          "override_affinity": false,
+          "affinity_override": 1,
+          "chance_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "proc_chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68411,
+      "_name": "Golden Palms Damage Increase",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67477
+      },
+      "tag": 9999,
+      "stat": 2,
+      "modifier": {
+        "base": 0.10000000149011612,
+        "perLevel": 0.10000000149011612
+      },
+      "modifier_token": {
+        "name": "damage",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68412,
+      "_name": "Golden Palms Mana Reduction",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67477
+      },
+      "tag": 9999,
+      "stat": 1,
+      "modifier": {
+        "base": -0.05000000074505806,
+        "perLevel": -0.05000000074505806
+      },
+      "modifier_token": {
+        "name": "mana",
+        "format": "0%;0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68413,
+      "_name": "Heavy Attack2 Damage Increase",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67475
+      },
+      "tag": 9999,
+      "stat": 2,
+      "modifier": {
+        "base": 0.20000000298023224,
+        "perLevel": 0.20000000298023224
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68414,
+      "_name": "Increase Damage On Dazed",
+      "_class": "TalentEffect_ConditionalBonusDamage",
+      "condition": 5,
+      "required_status": {
+        "fileID": 0,
+        "pathID": 68160
+      },
+      "ability": null,
+      "tag": 9999,
+      "require_on_self": false,
+      "bonus_damage": {
+        "base": 0.15000000596046448,
+        "perLevel": 0.15000000596046448
+      },
+      "bonus_damage_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68415,
+      "_name": "Lightning Ability Crit Chance Increase",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 10,
+      "stat": 5,
+      "modifier": {
+        "base": 0.02500000037252903,
+        "perLevel": 0.02500000037252903
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0.0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68416,
+      "_name": "Lightning Ability Crit Trigger Mana On Kill",
+      "_class": "TalentEffect_CritTriggerEffect",
+      "source": 0,
+      "direct_hits_only": false,
+      "ability": null,
+      "tag": 10,
+      "nearby_enemy_radius": 0,
+      "proc_chance": {
+        "base": 0.30000001192092896,
+        "perLevel": 0
+      },
+      "triggered_effects": [
+        {
+          "__type__": "GainManaEffect",
+          "__hash__": "ae017ce357db003e",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "base_mana": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "percent_max_mana": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "scaling_stat": 35,
+          "stat_scaling": 1,
+          "show_mana_popup": true,
+          "base_mana_token": {
+            "name": "",
+            "format": "0",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "percent_max_mana_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "stat_scaling_token": {
+            "name": "",
+            "format": "0.##",
+            "suffix": "x",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "proc_chance_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68417,
+      "_name": "Periodic Chi Shield",
+      "_class": "TalentEffect_PeriodicStatus",
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68140
+      },
+      "interval": 3,
+      "interval_token": {
+        "name": "interval",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68418,
+      "_name": "Physical Ability Crit Chance Increase",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 7,
+      "stat": 5,
+      "modifier": {
+        "base": 0.02500000037252903,
+        "perLevel": 0.02500000037252903
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0.#%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68419,
+      "_name": "Remaining Mana Strong Damage",
+      "_class": "TalentEffect_RemainingManaDamage",
+      "tag": 1,
+      "damage_per_mana": {
+        "base": 0.009999999776482582,
+        "perLevel": 0
+      },
+      "damage_per_mana_token": {
+        "name": "damagePerMana",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68420,
+      "_name": "Sacred Judgment AoE Stun",
+      "_class": "TalentEffect_AbilityAoEApplyStatus",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67474
+      },
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68201
+      },
+      "chance": {
+        "base": 0.15000000596046448,
+        "perLevel": 0.15000000596046448
+      },
+      "chance_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68421,
+      "_name": "Sacred Orb Speed Increase",
+      "_class": "TalentEffect_AbilityProjectileSpeed",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67478
+      },
+      "speed_increase": {
+        "base": 0.20000000298023224,
+        "perLevel": 0.20000000298023224
+      },
+      "speed_increase_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68422,
+      "_name": "Sacred Orbs Apply Static",
+      "_class": "TalentEffect_AbilityApplyStatus",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67478
+      },
+      "tag": 9999,
+      "target": 0,
+      "require_direct_hit": false,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68200
+      },
+      "scale_status_by_points": false,
+      "chance": {
+        "base": 0.10000000149011612,
+        "perLevel": 0.10000000149011612
+      },
+      "chance_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "stacks_per_cast": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "stacks_per_cast_token": {
+        "name": "stacks",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68423,
+      "_name": "Special Casts Store Strong Damage",
+      "_class": "TalentEffect_CastSequenceDamage",
+      "count_tag": 2,
+      "casts_required": 2,
+      "empower_tag": 1,
+      "bank_charges": true,
+      "direct_damage_only": true,
+      "damage_bonus": {
+        "base": 0.800000011920929,
+        "perLevel": 0
+      },
+      "damage_bonus_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "casts_token": {
+        "name": "casts",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "charge_status": {
+        "fileID": 0,
+        "pathID": 68204
+      }
+    },
+    {
+      "_pathid": 68424,
+      "_name": "Spirit Stream Damage Reduction",
+      "_class": "TalentEffect_CritTriggerEffect",
+      "source": 1,
+      "direct_hits_only": false,
+      "ability": {
+        "fileID": 0,
+        "pathID": 67479
+      },
+      "tag": 9999,
+      "nearby_enemy_radius": 0,
+      "proc_chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "triggered_effects": [
+        {
+          "__type__": "ApplyStatusEffectEffect",
+          "__hash__": "7b00040219f3226b",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "status_effect": {
+            "fileID": 0,
+            "pathID": 68206
+          },
+          "chance": {
+            "base": 1,
+            "perLevel": 0
+          },
+          "stacks": 1,
+          "override_affinity": true,
+          "affinity_override": 1,
+          "chance_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "proc_chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68425,
+      "_name": "Spirit Twin Duration Increase",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67481
+      },
+      "tag": 9999,
+      "stat": 10,
+      "modifier": {
+        "base": 0.05000000074505806,
+        "perLevel": 0.05000000074505806
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68426,
+      "_name": "Static Stack Lightning Strike",
+      "_class": "TalentEffect_StatusStackTriggerEffect",
+      "ability": null,
+      "tag": 10,
+      "required_status": {
+        "fileID": 0,
+        "pathID": 68200
+      },
+      "required_stacks": 1,
+      "chance": 0.5,
+      "apply_chance": 0.5,
+      "stacks_consumed": 1,
+      "crits_only": true,
+      "triggered_effects": [
+        {
+          "__type__": "DamageEffect",
+          "__hash__": "aa01ec9d8397c266",
+          "base_damage": 0,
+          "attack_scaling": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "damage_type": 3,
+          "can_crit": false,
+          "is_direct": true,
+          "suppress_target_hit_vfx": false,
+          "move_stutter": 0,
+          "source_hit_fraction": 3,
+          "attack_scaling_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "base_damage_token": {
+            "name": "",
+            "format": "0",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "source_hit_fraction_token": {
+            "name": "damage",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "impact_vfx_prefab": {
+            "fileID": 0,
+            "pathID": 20961
+          },
+          "impact_sfx": {
+            "fileID": 0,
+            "pathID": 5262
+          },
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ]
+        }
+      ],
+      "trigger_vfx_prefab": null,
+      "trigger_sfx": null,
+      "chance_token": {
+        "name": "chance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "apply_chance_token": {
+        "name": "applyChance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68427,
+      "_name": "Strong Attack Crit Damage Increase",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 1,
+      "stat": 6,
+      "modifier": {
+        "base": 0.20000000298023224,
+        "perLevel": 0.20000000298023224
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68428,
+      "_name": "Third Basic Attack Damage",
+      "_class": "TalentEffect_CastSequenceDamage",
+      "count_tag": 0,
+      "casts_required": 3,
+      "empower_tag": 0,
+      "bank_charges": false,
+      "direct_damage_only": true,
+      "damage_bonus": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "damage_bonus_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "casts_token": {
+        "name": "casts",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "charge_status": null
+    },
+    {
+      "_pathid": 68429,
+      "_name": "Whirlwind Staff Knockback",
+      "_class": "TalentEffect_AbilityKnockback",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67476
+      },
+      "tag": 9999,
+      "chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "distance": {
+        "base": 0.10000000149011612,
+        "perLevel": 0.10000000149011612
+      },
+      "distance_token": {
+        "name": "value",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68517,
+      "_name": "Basic Attack Gain Attack Speed Buff",
+      "_class": "TalentEffect_CritTriggerEffect",
+      "source": 1,
+      "direct_hits_only": false,
+      "ability": null,
+      "tag": 0,
+      "nearby_enemy_radius": 0,
+      "proc_chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "triggered_effects": [
+        {
+          "__type__": "ApplyStatusEffectEffect",
+          "__hash__": "0200822234e5db6a",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "status_effect": {
+            "fileID": 0,
+            "pathID": 68211
+          },
+          "chance": {
+            "base": 1,
+            "perLevel": 0
+          },
+          "stacks": 1,
+          "override_affinity": true,
+          "affinity_override": 1,
+          "chance_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "proc_chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68518,
+      "_name": "Basic Attack Stun",
+      "_class": "TalentEffect_AbilityApplyStatus",
+      "ability": null,
+      "tag": 0,
+      "target": 0,
+      "require_direct_hit": false,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68201
+      },
+      "scale_status_by_points": false,
+      "chance": {
+        "base": 0.029999999329447746,
+        "perLevel": 0.029999999329447746
+      },
+      "chance_token": {
+        "name": "stunChance",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "stacks_per_cast": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "stacks_per_cast_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68519,
+      "_name": "Bleed Execute",
+      "_class": "TalentEffect_AbilityExecute",
+      "ability": null,
+      "tag": 5,
+      "chance": {
+        "base": 0.05000000074505806,
+        "perLevel": 0.05000000074505806
+      },
+      "chance_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "health_threshold": 0.3,
+      "health_threshold_token": {
+        "name": "threshold",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68520,
+      "_name": "Bleed Kill Gain Bloodlust",
+      "_class": "TalentEffect_OnKillTriggerEffect",
+      "source": 0,
+      "ability": null,
+      "tag": 5,
+      "required_victim_status": {
+        "fileID": 0,
+        "pathID": 68137
+      },
+      "target": 1,
+      "radius": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "allow_chain_reactions": false,
+      "scale_payload_by_points": false,
+      "cast_vfx_prefab": null,
+      "cast_sfx": null,
+      "cast_sfx_volume": [
+        1,
+        1
+      ],
+      "cast_sfx_pitch": [
+        1,
+        1
+      ],
+      "triggered_effects": [
+        {
+          "__type__": "ApplyStatusEffectEffect",
+          "__hash__": "3000822234e5db6a",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "status_effect": {
+            "fileID": 0,
+            "pathID": 68213
+          },
+          "chance": {
+            "base": 1,
+            "perLevel": 0
+          },
+          "stacks": 1,
+          "override_affinity": false,
+          "affinity_override": 0,
+          "chance_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "radius_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68521,
+      "_name": "Charged And Ready",
+      "_class": "TalentEffect_AbilityHitStackBuff",
+      "tag": 0,
+      "stack_status": {
+        "fileID": 0,
+        "pathID": 68216
+      },
+      "buff_status": {
+        "fileID": 0,
+        "pathID": 68215
+      },
+      "stacks_token": {
+        "name": "stacks",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68522,
+      "_name": "Counterattack Storm",
+      "_class": "TalentEffect_HitsTakenTriggerEffect",
+      "hit_interval": 5,
+      "melee_only": false,
+      "proc_chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "target": 0,
+      "scale_payload_by_points": true,
+      "radius": {
+        "base": 2,
+        "perLevel": 0
+      },
+      "hit_interval_token": {
+        "name": "hits",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "proc_chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "radius_token": {
+        "name": "radius",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "cast_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 22761
+      },
+      "cast_vfx_scale": [
+        1,
+        1,
+        1
+      ],
+      "cast_sfx": {
+        "fileID": 0,
+        "pathID": 5329
+      },
+      "triggered_effects": [
+        {
+          "__type__": "DamageEffect",
+          "__hash__": "3e00822234e5db6a",
+          "base_damage": 0,
+          "attack_scaling": {
+            "base": 2.5,
+            "perLevel": 0
+          },
+          "damage_type": 0,
+          "can_crit": true,
+          "is_direct": true,
+          "suppress_target_hit_vfx": false,
+          "move_stutter": 0,
+          "source_hit_fraction": 0,
+          "attack_scaling_token": {
+            "name": "damage",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "base_damage_token": {
+            "name": "",
+            "format": "0",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "source_hit_fraction_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ]
+        }
+      ]
+    },
+    {
+      "_pathid": 68523,
+      "_name": "Crit Apply Vulnerable",
+      "_class": "TalentEffect_CritTriggerEffect",
+      "source": 0,
+      "direct_hits_only": true,
+      "ability": null,
+      "tag": 1,
+      "nearby_enemy_radius": 0,
+      "proc_chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "triggered_effects": [
+        {
+          "__type__": "ApplyStatusEffectEffect",
+          "__hash__": "0200822234e5db6a",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "status_effect": {
+            "fileID": 0,
+            "pathID": 68212
+          },
+          "chance": {
+            "base": 1,
+            "perLevel": 0
+          },
+          "stacks": 1,
+          "override_affinity": false,
+          "affinity_override": 0,
+          "chance_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "proc_chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68524,
+      "_name": "Enable Thorn Crit",
+      "_class": "TalentEffect_ThornsCanCrit"
+    },
+    {
+      "_pathid": 68525,
+      "_name": "Enhance Rage Shout Buff",
+      "_class": "TalentEffect_StatusPotency",
+      "status": {
+        "fileID": 0,
+        "pathID": 68221
+      },
+      "potency_bonus": {
+        "base": 0.15000000596046448,
+        "perLevel": 0.15000000596046448
+      },
+      "duration_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "flat_duration_bonus": {
+        "base": 0.5,
+        "perLevel": 0.5
+      },
+      "tick_speed_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "tick_speed_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "max_stacks_bonus": 0,
+      "max_stacks_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "potency_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "flat_duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68526,
+      "_name": "Flame Strike Splash",
+      "_class": "TalentEffect_AbilityTriggerAbility",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67503
+      },
+      "tag": 9999,
+      "triggered_ability": {
+        "fileID": 0,
+        "pathID": 67502
+      },
+      "use_talent_level": true,
+      "chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68527,
+      "_name": "Focused Technique Damage",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 0,
+      "stat": 2,
+      "modifier": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "modifier_token": {
+        "name": "damage",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68528,
+      "_name": "Focused Technique Mana Gain",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 0,
+      "stat": 17,
+      "modifier": {
+        "base": -0.5,
+        "perLevel": 0
+      },
+      "modifier_token": {
+        "name": "manaGain",
+        "format": "0%;0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68529,
+      "_name": "Half Moon Slash Kill Restore Mana",
+      "_class": "TalentEffect_OnKillTriggerEffect",
+      "source": 0,
+      "ability": {
+        "fileID": 0,
+        "pathID": 67504
+      },
+      "tag": 9999,
+      "required_victim_status": null,
+      "target": 1,
+      "radius": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "allow_chain_reactions": false,
+      "scale_payload_by_points": true,
+      "cast_vfx_prefab": null,
+      "cast_sfx": null,
+      "cast_sfx_volume": [
+        1,
+        1
+      ],
+      "cast_sfx_pitch": [
+        1,
+        1
+      ],
+      "triggered_effects": [
+        {
+          "__type__": "GainManaEffect",
+          "__hash__": "2400822234e5db6a",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "base_mana": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "percent_max_mana": {
+            "base": 0.029999999329447746,
+            "perLevel": 0.029999999329447746
+          },
+          "scaling_stat": 35,
+          "stat_scaling": 0,
+          "show_mana_popup": true,
+          "base_mana_token": {
+            "name": "",
+            "format": "0",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "percent_max_mana_token": {
+            "name": "mana",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "stat_scaling_token": {
+            "name": "",
+            "format": "0.##",
+            "suffix": "x",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "radius_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68530,
+      "_name": "Healthy All Damage",
+      "_class": "TalentEffect_ConditionalStat",
+      "condition": 1,
+      "channeling_ability": null,
+      "radius": 6,
+      "modifiers": [
+        {
+          "stat": 23,
+          "type": 0,
+          "value": {
+            "base": 0.15000000596046448,
+            "perLevel": 0.15000000596046448
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "stat": 24,
+          "type": 0,
+          "value": {
+            "base": 0.15000000596046448,
+            "perLevel": 0.15000000596046448
+          },
+          "token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "stat": 25,
+          "type": 0,
+          "value": {
+            "base": 0.15000000596046448,
+            "perLevel": 0.15000000596046448
+          },
+          "token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "stat": 26,
+          "type": 0,
+          "value": {
+            "base": 0.15000000596046448,
+            "perLevel": 0.15000000596046448
+          },
+          "token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "stat": 27,
+          "type": 0,
+          "value": {
+            "base": 0.15000000596046448,
+            "perLevel": 0.15000000596046448
+          },
+          "token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "stat": 28,
+          "type": 0,
+          "value": {
+            "base": 0.15000000596046448,
+            "perLevel": 0.15000000596046448
+          },
+          "token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ]
+    },
+    {
+      "_pathid": 68531,
+      "_name": "Increase Blood Skill Damage",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 5,
+      "stat": 2,
+      "modifier": {
+        "base": 0.05000000074505806,
+        "perLevel": 0.05000000074505806
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68532,
+      "_name": "Increase Damage On Bloodlust",
+      "_class": "TalentEffect_ConditionalBonusDamage",
+      "condition": 5,
+      "required_status": {
+        "fileID": 0,
+        "pathID": 68213
+      },
+      "ability": null,
+      "tag": 9999,
+      "require_on_self": true,
+      "bonus_damage": {
+        "base": 0.5,
+        "perLevel": 0
+      },
+      "bonus_damage_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68533,
+      "_name": "Increase Damage On Stunned",
+      "_class": "TalentEffect_ConditionalBonusDamage",
+      "condition": 1,
+      "required_status": null,
+      "ability": null,
+      "tag": 9999,
+      "require_on_self": false,
+      "bonus_damage": {
+        "base": 0.20000000298023224,
+        "perLevel": 0.20000000298023224
+      },
+      "bonus_damage_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68534,
+      "_name": "Increase Half Moon Slash Damage",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67504
+      },
+      "tag": 9999,
+      "stat": 2,
+      "modifier": {
+        "base": 0.10000000149011612,
+        "perLevel": 0.10000000149011612
+      },
+      "modifier_token": {
+        "name": "damage",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68535,
+      "_name": "Increase Strong Attack Damage",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 1,
+      "stat": 2,
+      "modifier": {
+        "base": 0.15000000596046448,
+        "perLevel": 0.15000000596046448
+      },
+      "modifier_token": {
+        "name": "strongAttackDamage",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68536,
+      "_name": "Increase Strong Attack Mana Cost",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 1,
+      "stat": 1,
+      "modifier": {
+        "base": 0.10000000149011612,
+        "perLevel": 0.10000000149011612
+      },
+      "modifier_token": {
+        "name": "strongAttackManaCost",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68537,
+      "_name": "Increase Valiant Strike Mana Gain",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67498
+      },
+      "tag": 9999,
+      "stat": 3,
+      "modifier": {
+        "base": 2,
+        "perLevel": 2
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68538,
+      "_name": "Increase Valiant Strike Vulnerable Chance",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67498
+      },
+      "tag": 9999,
+      "stat": 7,
+      "modifier": {
+        "base": 0.10000000149011612,
+        "perLevel": 0.10000000149011612
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68539,
+      "_name": "Inner Furnace Upkeep",
+      "_class": "TalentEffect_ManaUpkeepStatus",
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68217
+      },
+      "max_mana_percent": 0.029999999329447746,
+      "interval": 1,
+      "max_mana_percent_token": {
+        "name": "mana",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68540,
+      "_name": "Low HP Heal",
+      "_class": "TalentEffect_LowHPHeal",
+      "heal_percent": {
+        "base": 0.10000000149011612,
+        "perLevel": 0.10000000149011612
+      },
+      "heal_percent_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "hp_threshold": 0.5,
+      "cooldown": 6
+    },
+    {
+      "_pathid": 68541,
+      "_name": "Max HP To Thorns",
+      "_class": "TalentEffect_StatConversion",
+      "source_stat": 7,
+      "target_stat": 39,
+      "fraction": {
+        "base": 0.029999999329447746,
+        "perLevel": 0.029999999329447746
+      },
+      "fraction_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "required_status": null
+    },
+    {
+      "_pathid": 68542,
+      "_name": "Rage Return Mana",
+      "_class": "TalentEffect_HitsTakenTriggerEffect",
+      "hit_interval": 1,
+      "melee_only": false,
+      "proc_chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "target": 1,
+      "scale_payload_by_points": true,
+      "radius": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "hit_interval_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "proc_chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "radius_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "cast_vfx_prefab": null,
+      "cast_vfx_scale": [
+        1,
+        1,
+        1
+      ],
+      "cast_sfx": null,
+      "triggered_effects": [
+        {
+          "__type__": "GainManaEffect",
+          "__hash__": "3f00822234e5db6a",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "base_mana": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "percent_max_mana": {
+            "base": 0.009999999776482582,
+            "perLevel": 0
+          },
+          "scaling_stat": 35,
+          "stat_scaling": 0,
+          "show_mana_popup": false,
+          "base_mana_token": {
+            "name": "",
+            "format": "0",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "percent_max_mana_token": {
+            "name": "mana",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "stat_scaling_token": {
+            "name": "",
+            "format": "0.##",
+            "suffix": "x",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ]
+    },
+    {
+      "_pathid": 68543,
+      "_name": "Rage Shield Gain Mana",
+      "_class": "TalentEffect_CritTriggerEffect",
+      "source": 1,
+      "direct_hits_only": false,
+      "ability": {
+        "fileID": 0,
+        "pathID": 67507
+      },
+      "tag": 9999,
+      "nearby_enemy_radius": 0,
+      "proc_chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "triggered_effects": [
+        {
+          "__type__": "GainManaEffect",
+          "__hash__": "010046f161448862",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "base_mana": {
+            "base": 8,
+            "perLevel": 8
+          },
+          "percent_max_mana": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "scaling_stat": 35,
+          "stat_scaling": 0,
+          "show_mana_popup": true,
+          "base_mana_token": {
+            "name": "value",
+            "format": "0",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "percent_max_mana_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "stat_scaling_token": {
+            "name": "",
+            "format": "0.##",
+            "suffix": "x",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "proc_chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68544,
+      "_name": "Reduce Strong Attack Mana Cost",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 1,
+      "stat": 1,
+      "modifier": {
+        "base": -0.05000000074505806,
+        "perLevel": -0.05000000074505806
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%;0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68545,
+      "_name": "Reduce Warcry Cooldown",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": null,
+      "tag": 4,
+      "stat": 0,
+      "modifier": {
+        "base": 0.05000000074505806,
+        "perLevel": 0.05000000074505806
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68546,
+      "_name": "Rending Onslaught Extra Cuts",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67506
+      },
+      "tag": 9999,
+      "stat": 9,
+      "modifier": {
+        "base": 1,
+        "perLevel": 1
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68547,
+      "_name": "Steady Blow Grants Shield",
+      "_class": "TalentEffect_AbilityApplyStatus",
+      "ability": null,
+      "tag": 0,
+      "target": 1,
+      "require_direct_hit": false,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68219
+      },
+      "scale_status_by_points": false,
+      "chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "stacks_per_cast": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "stacks_per_cast_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68548,
+      "_name": "Stronger Bleeding",
+      "_class": "TalentEffect_StatusPotency",
+      "status": {
+        "fileID": 0,
+        "pathID": 68137
+      },
+      "potency_bonus": {
+        "base": 0.10000000149011612,
+        "perLevel": 0.10000000149011612
+      },
+      "duration_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "flat_duration_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "tick_speed_bonus": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "tick_speed_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "max_stacks_bonus": 0,
+      "max_stacks_token": {
+        "name": "",
+        "format": "0",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "potency_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "flat_duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68549,
+      "_name": "Surrounded Damage Reduction",
+      "_class": "TalentEffect_ConditionalStat",
+      "condition": 5,
+      "channeling_ability": null,
+      "radius": 4,
+      "modifiers": [
+        {
+          "stat": 64,
+          "type": 0,
+          "value": {
+            "base": 0.029999999329447746,
+            "perLevel": 0.029999999329447746
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ]
+    },
+    {
+      "_pathid": 68550,
+      "_name": "Warcry Demoralize",
+      "_class": "TalentEffect_CritTriggerEffect",
+      "source": 1,
+      "direct_hits_only": false,
+      "ability": null,
+      "tag": 4,
+      "nearby_enemy_radius": 5,
+      "proc_chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "triggered_effects": [
+        {
+          "__type__": "ApplyStatusEffectEffect",
+          "__hash__": "0200822234e5db6a",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "status_effect": {
+            "fileID": 0,
+            "pathID": 68210
+          },
+          "chance": {
+            "base": 1,
+            "perLevel": 0
+          },
+          "stacks": 1,
+          "override_affinity": false,
+          "affinity_override": 1,
+          "chance_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "proc_chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68551,
+      "_name": "Warcry Reset Special Cooldowns",
+      "_class": "TalentEffect_TriggerAbilityCooldownReduction",
+      "source": 0,
+      "tag": 4,
+      "tracked_ability": null,
+      "target_ability": null,
+      "target_tag": 2,
+      "exclude_triggering_slot": true,
+      "reduction_seconds": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "reduction_seconds_token": {
+        "name": "value",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "proc_chance": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "proc_chance_token": {
+        "name": "",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68552,
+      "_name": "Whirlwind Channel Speed",
+      "_class": "TalentEffect_AbilityModifier",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67505
+      },
+      "tag": 9999,
+      "stat": 8,
+      "modifier": {
+        "base": 0.10000000149011612,
+        "perLevel": 0.10000000149011612
+      },
+      "modifier_token": {
+        "name": "value",
+        "format": "0%",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      }
+    },
+    {
+      "_pathid": 68553,
+      "_name": "Whirlwind Movement Speed",
+      "_class": "TalentEffect_ConditionalStat",
+      "condition": -1,
+      "channeling_ability": {
+        "fileID": 0,
+        "pathID": 67505
+      },
+      "radius": 6,
+      "modifiers": [
+        {
+          "stat": 57,
+          "type": 0,
+          "value": {
+            "base": 0.05000000074505806,
+            "perLevel": 0.05000000074505806
+          },
+          "token": {
+            "name": "movement",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ]
+    }
+  ]
+}

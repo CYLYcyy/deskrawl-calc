@@ -1,0 +1,4174 @@
+{
+  "_schema": "deskrawl-kernel/equipment-effects@1",
+  "_generator": {
+    "tool": "tools/gen-data.mjs",
+    "version": 1
+  },
+  "_source": {
+    "file": "EquipmentEffects.json",
+    "sha256": "fedacecf006a6658c7a6af06c48e5ab18521592e4e4d6f08eec9ed5b55e8ea56",
+    "bytes": 118985,
+    "records": 164
+  },
+  "counts": {
+    "records": 164,
+    "managed_items": 42,
+    "effect_nodes": 42,
+    "damage_effects": 18,
+    "by_type": {
+      "ApplyStatusEffectEffect": 5,
+      "DamageEffect": 18,
+      "GainManaEffect": 1,
+      "HealEffect": 1,
+      "SpawnBeamEffect": 1,
+      "SpawnGroundZoneEffect": 1,
+      "SpawnParticleAoEEffect": 3,
+      "SpawnProjectileEffect": 9,
+      "StaggeredStrikesEffect": 3
+    }
+  },
+  "equipment_effects": [
+    {
+      "_pathid": 5196,
+      "_name": "AncientDivineBow1_ArcaneAOE",
+      "_class": "EquipmentEffect_TriggerEffectsOnHit",
+      "tag": 9999,
+      "triggered_effects": [
+        {
+          "__type__": "SpawnParticleAoEEffect",
+          "__hash__": "e903000000000000",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "aoe_prefab": {
+            "fileID": 0,
+            "pathID": 1736
+          },
+          "location": 0,
+          "face_cast_direction": false,
+          "spawn_offset": [
+            0,
+            0,
+            0
+          ],
+          "lifetime": 1.5,
+          "rehit_interval": 0.009999999776482582,
+          "splash_radius": 0,
+          "on_hit_effects": [
+            {
+              "__type__": "DamageEffect",
+              "__hash__": "ea03000000000000",
+              "base_damage": 0,
+              "attack_scaling": {
+                "base": 2.75,
+                "perLevel": 0
+              },
+              "damage_type": 5,
+              "can_crit": true,
+              "is_direct": true,
+              "suppress_target_hit_vfx": false,
+              "move_stutter": 0,
+              "source_hit_fraction": 0,
+              "attack_scaling_token": {
+                "name": "damage",
+                "format": "0.#%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "base_damage_token": {
+                "name": "",
+                "format": "0",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "source_hit_fraction_token": {
+                "name": "",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "impact_vfx_prefab": {
+                "fileID": 2,
+                "pathID": 17276
+              },
+              "impact_sfx": {
+                "fileID": 2,
+                "pathID": 5246
+              },
+              "impact_sfx_volume": [
+                0.4000000059604645,
+                0.6000000238418579
+              ],
+              "impact_sfx_pitch": [
+                0.8999999761581421,
+                1.100000023841858
+              ]
+            }
+          ]
+        }
+      ],
+      "chance": 0.30000001192092896,
+      "description_key": "DivineBow1_ArcaneAOE.Desc"
+    },
+    {
+      "_pathid": 5197,
+      "_name": "AncientDivineHelm1_AllStats",
+      "_class": "EquipmentEffect_AllStats",
+      "stat_modifiers": [],
+      "required_status": null,
+      "self_condition": -1,
+      "channeling_ability": null,
+      "bonus": 0.44999998807907104
+    },
+    {
+      "_pathid": 5198,
+      "_name": "AncientDivineHelm2_DamageReduction",
+      "_class": "EquipmentEffect_StatModifier",
+      "stat_modifiers": [
+        {
+          "stat": 64,
+          "type": 0,
+          "value": 0.4000000059604645
+        }
+      ],
+      "required_status": null,
+      "self_condition": -1,
+      "channeling_ability": null
+    },
+    {
+      "_pathid": 5199,
+      "_name": "AncientDivineHelm3_DamageMultiplier",
+      "_class": "EquipmentEffect_DivineHelmet3",
+      "normal_enemy_multiplier": 1.2999999523162842,
+      "elite_enemy_multiplier": 1.600000023841858
+    },
+    {
+      "_pathid": 5200,
+      "_name": "AncientDivineHelm4_XPGain",
+      "_class": "EquipmentEffect_StatModifier",
+      "stat_modifiers": [
+        {
+          "stat": 41,
+          "type": 0,
+          "value": 3
+        }
+      ],
+      "required_status": null,
+      "self_condition": -1,
+      "channeling_ability": null
+    },
+    {
+      "_pathid": 5201,
+      "_name": "AncientDivineMace1_Crit",
+      "_class": "EquipmentEffect_StatModifier",
+      "stat_modifiers": [
+        {
+          "stat": 4,
+          "type": 0,
+          "value": 0.07500000298023224
+        },
+        {
+          "stat": 5,
+          "type": 0,
+          "value": 1.7999999523162842
+        }
+      ],
+      "required_status": null,
+      "self_condition": -1,
+      "channeling_ability": null
+    },
+    {
+      "_pathid": 5202,
+      "_name": "AncientDivineMace2_Reckoning",
+      "_class": "EquipmentEffect_StatusOnCriticalCast",
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 5869
+      }
+    },
+    {
+      "_pathid": 5203,
+      "_name": "AncientDivineRing2_DamageVsHealthy",
+      "_class": "EquipmentEffect_StatModifier",
+      "stat_modifiers": [
+        {
+          "stat": 29,
+          "type": 0,
+          "value": 0.5
+        }
+      ],
+      "required_status": null,
+      "self_condition": -1,
+      "channeling_ability": null
+    },
+    {
+      "_pathid": 5204,
+      "_name": "AncientDivineRing3_BasicAttack",
+      "_class": "EquipmentEffect_StatConversion",
+      "source_stat": 6,
+      "target_stat": 33,
+      "fraction": 1.350000023841858
+    },
+    {
+      "_pathid": 5205,
+      "_name": "AncientDivineRing3_StrongAttack",
+      "_class": "EquipmentEffect_StatConversion",
+      "source_stat": 6,
+      "target_stat": 34,
+      "fraction": 1.350000023841858
+    },
+    {
+      "_pathid": 5206,
+      "_name": "AncientDivineRing4_ControlDamage",
+      "_class": "EquipmentEffect_DivineRing4",
+      "controlled_bonus": 1,
+      "slowed_bonus": 0.5
+    },
+    {
+      "_pathid": 5207,
+      "_name": "AncientDivineSword1_SoulImpact",
+      "_class": "EquipmentEffect_SelfStatusStackTriggerAbility",
+      "required_status": {
+        "fileID": 0,
+        "pathID": 5871
+      },
+      "required_stacks": 17,
+      "triggered_ability": {
+        "fileID": 0,
+        "pathID": 5289
+      },
+      "suppress_knockback": false
+    },
+    {
+      "_pathid": 5208,
+      "_name": "DivineBow1_ArcaneAOE",
+      "_class": "EquipmentEffect_TriggerEffectsOnHit",
+      "tag": 9999,
+      "triggered_effects": [
+        {
+          "__type__": "SpawnParticleAoEEffect",
+          "__hash__": "e903000000000000",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "aoe_prefab": {
+            "fileID": 0,
+            "pathID": 1736
+          },
+          "location": 0,
+          "face_cast_direction": false,
+          "spawn_offset": [
+            0,
+            0,
+            0
+          ],
+          "lifetime": 1.5,
+          "rehit_interval": 0.009999999776482582,
+          "splash_radius": 0,
+          "on_hit_effects": [
+            {
+              "__type__": "DamageEffect",
+              "__hash__": "ea03000000000000",
+              "base_damage": 0,
+              "attack_scaling": {
+                "base": 2.75,
+                "perLevel": 0
+              },
+              "damage_type": 5,
+              "can_crit": true,
+              "is_direct": true,
+              "suppress_target_hit_vfx": false,
+              "move_stutter": 0,
+              "source_hit_fraction": 0,
+              "attack_scaling_token": {
+                "name": "damage",
+                "format": "0.#%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "base_damage_token": {
+                "name": "",
+                "format": "0",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "source_hit_fraction_token": {
+                "name": "",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "impact_vfx_prefab": {
+                "fileID": 2,
+                "pathID": 17276
+              },
+              "impact_sfx": {
+                "fileID": 2,
+                "pathID": 5246
+              },
+              "impact_sfx_volume": [
+                0.4000000059604645,
+                0.6000000238418579
+              ],
+              "impact_sfx_pitch": [
+                0.8999999761581421,
+                1.100000023841858
+              ]
+            }
+          ]
+        }
+      ],
+      "chance": 0.20000000298023224,
+      "description_key": "DivineBow1_ArcaneAOE.Desc"
+    },
+    {
+      "_pathid": 5209,
+      "_name": "DivineHelm1_AllStats",
+      "_class": "EquipmentEffect_AllStats",
+      "stat_modifiers": [],
+      "required_status": null,
+      "self_condition": -1,
+      "channeling_ability": null,
+      "bonus": 0.30000001192092896
+    },
+    {
+      "_pathid": 5210,
+      "_name": "DivineHelm2_DamageReduction",
+      "_class": "EquipmentEffect_StatModifier",
+      "stat_modifiers": [
+        {
+          "stat": 64,
+          "type": 0,
+          "value": 0.30000001192092896
+        }
+      ],
+      "required_status": null,
+      "self_condition": -1,
+      "channeling_ability": null
+    },
+    {
+      "_pathid": 5211,
+      "_name": "DivineHelm3_DamageMultiplier",
+      "_class": "EquipmentEffect_DivineHelmet3",
+      "normal_enemy_multiplier": 1.2000000476837158,
+      "elite_enemy_multiplier": 1.399999976158142
+    },
+    {
+      "_pathid": 5212,
+      "_name": "DivineMace1_Crit",
+      "_class": "EquipmentEffect_StatModifier",
+      "stat_modifiers": [
+        {
+          "stat": 4,
+          "type": 0,
+          "value": 0.05000000074505806
+        },
+        {
+          "stat": 5,
+          "type": 0,
+          "value": 1.2000000476837158
+        }
+      ],
+      "required_status": null,
+      "self_condition": -1,
+      "channeling_ability": null
+    },
+    {
+      "_pathid": 5213,
+      "_name": "DivineMace2_Reckoning",
+      "_class": "EquipmentEffect_StatusOnCriticalCast",
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 5885
+      }
+    },
+    {
+      "_pathid": 5214,
+      "_name": "DivineRing2_AlwaysHealthConditionalDamage",
+      "_class": "EquipmentEffect_AlwaysHealthConditionalDamage"
+    },
+    {
+      "_pathid": 5215,
+      "_name": "DivineRing3_BasicAttack",
+      "_class": "EquipmentEffect_StatConversion",
+      "source_stat": 6,
+      "target_stat": 33,
+      "fraction": 1
+    },
+    {
+      "_pathid": 5216,
+      "_name": "DivineRing3_StrongAttack",
+      "_class": "EquipmentEffect_StatConversion",
+      "source_stat": 6,
+      "target_stat": 34,
+      "fraction": 1
+    },
+    {
+      "_pathid": 5217,
+      "_name": "DivineSword1_SoulHarvest",
+      "_class": "EquipmentEffect_StatusOnHit",
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 5871
+      },
+      "filter_by_tag": false,
+      "tag": 0,
+      "tracked_ability": null,
+      "excluded_ability": {
+        "fileID": 0,
+        "pathID": 5289
+      },
+      "require_direct_hit": true,
+      "chance": 1,
+      "stacks_per_hit": 1,
+      "gain_vfx_prefab": null
+    },
+    {
+      "_pathid": 5218,
+      "_name": "DivineSword1_SoulImpact",
+      "_class": "EquipmentEffect_SelfStatusStackTriggerAbility",
+      "required_status": {
+        "fileID": 0,
+        "pathID": 5871
+      },
+      "required_stacks": 25,
+      "triggered_ability": {
+        "fileID": 0,
+        "pathID": 5289
+      },
+      "suppress_knockback": false
+    },
+    {
+      "_pathid": 5219,
+      "_name": "LegendaryAxe1_Damage",
+      "_class": "EquipmentEffect_TriggerEffectsOnHit",
+      "tag": 0,
+      "triggered_effects": [
+        {
+          "__type__": "DamageEffect",
+          "__hash__": "9400dcc067106a26",
+          "base_damage": 0,
+          "attack_scaling": {
+            "base": 0.5,
+            "perLevel": 0
+          },
+          "damage_type": 2,
+          "can_crit": true,
+          "is_direct": true,
+          "suppress_target_hit_vfx": false,
+          "move_stutter": 0,
+          "source_hit_fraction": 0,
+          "attack_scaling_token": {
+            "name": "",
+            "format": "0.##",
+            "suffix": "x",
+            "highlight": true,
+            "floor": false
+          },
+          "base_damage_token": {
+            "name": "",
+            "format": "0",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "source_hit_fraction_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "impact_vfx_prefab": {
+            "fileID": 2,
+            "pathID": 26154
+          },
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ]
+        }
+      ],
+      "chance": 1,
+      "description_key": ""
+    },
+    {
+      "_pathid": 5220,
+      "_name": "LegendaryAxe1_Freeze",
+      "_class": "EquipmentEffect_AbilityTagApplyStatus",
+      "tag": 0,
+      "required_tag": 9999,
+      "tracked_ability": null,
+      "target": 0,
+      "status_effect": {
+        "fileID": 2,
+        "pathID": 68177
+      },
+      "chance": 0.029999999329447746,
+      "stacks_per_cast": 1,
+      "only_direct_hits": false,
+      "preserve_hit_context": false,
+      "consume_on_cast": false,
+      "damage_bonus_per_stack": 0.20000000298023224
+    },
+    {
+      "_pathid": 5221,
+      "_name": "LegendaryBelt3",
+      "_class": "EquipmentEffect_TriggerEffectsOnPotionUse",
+      "triggered_effects": [
+        {
+          "__type__": "ApplyStatusEffectEffect",
+          "__hash__": "017d34e86cea4f7a",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "status_effect": {
+            "fileID": 0,
+            "pathID": 5875
+          },
+          "chance": {
+            "base": 1,
+            "perLevel": 0
+          },
+          "stacks": 1,
+          "override_affinity": true,
+          "affinity_override": 1,
+          "chance_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "chance": 1
+    },
+    {
+      "_pathid": 5222,
+      "_name": "LegendaryBelt4_Frenzy",
+      "_class": "EquipmentEffect_IronThornFrenzy",
+      "iron_thorn_status": {
+        "fileID": 2,
+        "pathID": 68218
+      },
+      "hits_required": 2,
+      "cooldown": 0.20000000298023224
+    },
+    {
+      "_pathid": 5223,
+      "_name": "LegendaryBelt5_Effect",
+      "_class": "EquipmentEffect_TriggerEffectsOnCrit",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67503
+      },
+      "tag": 9999,
+      "triggered_ability": {
+        "fileID": 0,
+        "pathID": 5290
+      },
+      "only_direct_damage": true,
+      "triggered_effects": [],
+      "chance": 0.6000000238418579,
+      "internal_cooldown": 0
+    },
+    {
+      "_pathid": 5224,
+      "_name": "LegendaryBoots1",
+      "_class": "EquipmentEffect_StatusOnKill",
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 5876
+      },
+      "chance": 1,
+      "elites_only": false
+    },
+    {
+      "_pathid": 5225,
+      "_name": "LegendaryBoots2",
+      "_class": "EquipmentEffect_StatModifier",
+      "stat_modifiers": [
+        {
+          "stat": 6,
+          "type": 0,
+          "value": 0.30000001192092896
+        }
+      ],
+      "required_status": {
+        "fileID": 2,
+        "pathID": 68184
+      },
+      "self_condition": -1,
+      "channeling_ability": null
+    },
+    {
+      "_pathid": 5226,
+      "_name": "LegendaryBoots4",
+      "_class": "EquipmentEffect_PotionDrops",
+      "chance": 0.10000000149011612,
+      "cooldown": 1
+    },
+    {
+      "_pathid": 5227,
+      "_name": "LegendaryBoots5",
+      "_class": "EquipmentEffect_StatusApplyStatus",
+      "trigger_status": {
+        "fileID": 2,
+        "pathID": 68177
+      },
+      "result_status": {
+        "fileID": 0,
+        "pathID": 5890
+      },
+      "proc_chance": 1
+    },
+    {
+      "_pathid": 5228,
+      "_name": "LegendaryBow1",
+      "_class": "EquipmentEffect_AbilityTriggerAbility",
+      "tag": 0,
+      "tracked_ability": null,
+      "triggered_ability": {
+        "fileID": 2,
+        "pathID": 67467
+      },
+      "proc_chance": 0.10000000149011612,
+      "suppress_knockback": false,
+      "counts_as_cast": false,
+      "damage_bonus_per_current_mana": 0,
+      "hit_status": null
+    },
+    {
+      "_pathid": 5229,
+      "_name": "LegendaryBow2",
+      "_class": "EquipmentEffect_AbilityTagApplyStatus",
+      "tag": 11,
+      "required_tag": 9999,
+      "tracked_ability": null,
+      "target": 0,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 5868
+      },
+      "chance": 0.15000000596046448,
+      "stacks_per_cast": 1,
+      "only_direct_hits": false,
+      "preserve_hit_context": false,
+      "consume_on_cast": false,
+      "damage_bonus_per_stack": 0.20000000298023224
+    },
+    {
+      "_pathid": 5230,
+      "_name": "LegendaryBow3",
+      "_class": "EquipmentEffect_AbilityTagApplyStatus",
+      "tag": 1,
+      "required_tag": 7,
+      "tracked_ability": {
+        "fileID": 2,
+        "pathID": 67460
+      },
+      "target": 1,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 5874
+      },
+      "chance": 0.10000000149011612,
+      "stacks_per_cast": 1,
+      "only_direct_hits": false,
+      "preserve_hit_context": false,
+      "consume_on_cast": false,
+      "damage_bonus_per_stack": 0
+    },
+    {
+      "_pathid": 5231,
+      "_name": "LegendaryBow3_RapidFire",
+      "_class": "EquipmentEffect_AbilityTagApplyStatus",
+      "tag": 1,
+      "required_tag": 7,
+      "tracked_ability": {
+        "fileID": 2,
+        "pathID": 67462
+      },
+      "target": 1,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 5874
+      },
+      "chance": 0.25,
+      "stacks_per_cast": 1,
+      "only_direct_hits": false,
+      "preserve_hit_context": false,
+      "consume_on_cast": false,
+      "damage_bonus_per_stack": 0
+    },
+    {
+      "_pathid": 5232,
+      "_name": "LegendaryChest3",
+      "_class": "EquipmentEffect_StatusOnCritTaken",
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 5877
+      },
+      "internal_cooldown": 8,
+      "chance": 1
+    },
+    {
+      "_pathid": 5234,
+      "_name": "LegendaryChestArmor4_Damage",
+      "_class": "EquipmentEffect_DamagePerStatusStack",
+      "status": {
+        "fileID": 2,
+        "pathID": 68183
+      },
+      "damage_per_stack": 2.200000047683716,
+      "tag": 12
+    },
+    {
+      "_pathid": 5235,
+      "_name": "LegendaryChestArmor6",
+      "_class": "EquipmentEffect_StatConversion",
+      "source_stat": 22,
+      "target_stat": 51,
+      "fraction": 0.5
+    },
+    {
+      "_pathid": 5236,
+      "_name": "LegendaryGloves1",
+      "_class": "EquipmentEffect_FreeCast",
+      "tag": 9999,
+      "tracked_ability": {
+        "fileID": 2,
+        "pathID": 67503
+      },
+      "proc_chance": 0.30000001192092896
+    },
+    {
+      "_pathid": 5237,
+      "_name": "LegendaryGloves10_SeekingArrow",
+      "_class": "EquipmentEffect_ProjectileTriggerProjectile",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67462
+      },
+      "proc_chance": 0.25,
+      "projectile": {
+        "impact_vfx_prefab": null,
+        "impact_sfx": {
+          "fileID": 2,
+          "pathID": 5200
+        },
+        "impact_sfx_volume": [
+          0.30000001192092896,
+          0.44999998807907104
+        ],
+        "impact_sfx_pitch": [
+          1,
+          1.149999976158142
+        ],
+        "projectile_prefab": {
+          "fileID": 0,
+          "pathID": 1735
+        },
+        "travel_mode": 4,
+        "speed": 35,
+        "max_lifetime": 2,
+        "is_homing": true,
+        "pierce_targets": false,
+        "max_pierce_count": 0,
+        "spawn_offset": [
+          0,
+          1,
+          1
+        ],
+        "spawn_at_target": false,
+        "size_multiplier": 1,
+        "num_projectiles": 1,
+        "degrees_between_projectiles": 15,
+        "spawn_radius": 0,
+        "orbit_radius": 2,
+        "orbit_angular_speed": 180,
+        "orbit_seek_smooth_time": 0,
+        "wander_strength": 45,
+        "wander_frequency": 1.5,
+        "wander_radius": 0,
+        "wander_center": 0,
+        "wander_seek_turn_radius": 0,
+        "parabola_timing": 0,
+        "arc_max_height": 0.25,
+        "arc_side_offset": 2,
+        "arc_duration": 0.44999998807907104,
+        "only_hit_primary_target": true,
+        "rehit_interval": 0,
+        "hit_all_in_radius": false,
+        "splash_radius": 1.5,
+        "on_hit_effects": [
+          {
+            "__type__": "DamageEffect",
+            "__hash__": "9000cc98938ef521",
+            "base_damage": 0,
+            "attack_scaling": {
+              "base": 2.25,
+              "perLevel": 0.08000000566244125
+            },
+            "damage_type": 0,
+            "can_crit": true,
+            "is_direct": true,
+            "suppress_target_hit_vfx": false,
+            "move_stutter": 0,
+            "source_hit_fraction": 0,
+            "attack_scaling_token": {
+              "name": "weaponDamage",
+              "format": "0%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            },
+            "base_damage_token": {
+              "name": "",
+              "format": "0",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            },
+            "source_hit_fraction_token": {
+              "name": "",
+              "format": "0%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            },
+            "impact_vfx_prefab": {
+              "fileID": 2,
+              "pathID": 6512
+            },
+            "impact_sfx": null,
+            "impact_sfx_volume": [
+              0.3499999940395355,
+              0.44999998807907104
+            ],
+            "impact_sfx_pitch": [
+              0.949999988079071,
+              1.149999976158142
+            ]
+          }
+        ],
+        "on_expire_effects": []
+      }
+    },
+    {
+      "_pathid": 5238,
+      "_name": "LegendaryGloves11_Effect",
+      "_class": "EquipmentEffect_AbilityTargetOverride",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67474
+      },
+      "targeting": 0,
+      "cone_angle": 0,
+      "aoe_radius": 0,
+      "line_width": 0,
+      "animation_trigger": "AttackG",
+      "standing_time_override": 0.800000011920929,
+      "weapon_trail_start_delay_override": 0.11999999731779099,
+      "weapon_trail_length_override": 0.30000001192092896
+    },
+    {
+      "_pathid": 5239,
+      "_name": "LegendaryGloves3",
+      "_class": "EquipmentEffect_AbilityTagCritDamage",
+      "tag": 9999,
+      "ability": {
+        "fileID": 2,
+        "pathID": 67496
+      },
+      "bonus_crit_damage": 1.5
+    },
+    {
+      "_pathid": 5240,
+      "_name": "LegendaryGloves4",
+      "_class": "EquipmentEffect_StatPerStatusStack",
+      "status": {
+        "fileID": 2,
+        "pathID": 68182
+      },
+      "stat": 22,
+      "value_per_stack": 0.01
+    },
+    {
+      "_pathid": 5241,
+      "_name": "LegendaryGloves5_KnifeBarrage",
+      "_class": "EquipmentEffect_AbilityEffectOverride",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67458
+      },
+      "casts_required": 1,
+      "override_effects": [
+        {
+          "__type__": "StaggeredStrikesEffect",
+          "__hash__": "ad0038e0915d4954",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "target_count": 3,
+          "delay_between": 0.05000000074505806,
+          "allow_repeat_when_no_other_targets": false,
+          "on_hit_effects": [
+            {
+              "__type__": "SpawnProjectileEffect",
+              "__hash__": "ae0038e0915d4954",
+              "impact_vfx_prefab": null,
+              "impact_sfx": {
+                "fileID": 2,
+                "pathID": 5207
+              },
+              "impact_sfx_volume": [
+                0.5,
+                0.699999988079071
+              ],
+              "impact_sfx_pitch": [
+                1,
+                1.149999976158142
+              ],
+              "projectile_prefab": {
+                "fileID": 2,
+                "pathID": 12791
+              },
+              "travel_mode": 1,
+              "speed": 17,
+              "max_lifetime": 3,
+              "is_homing": false,
+              "pierce_targets": true,
+              "max_pierce_count": 1,
+              "spawn_offset": [
+                0,
+                1,
+                0.30000001192092896
+              ],
+              "spawn_at_target": false,
+              "size_multiplier": 1,
+              "num_projectiles": 1,
+              "degrees_between_projectiles": 15,
+              "spawn_radius": 0,
+              "orbit_radius": 2,
+              "orbit_angular_speed": 180,
+              "orbit_seek_smooth_time": 0,
+              "wander_strength": 45,
+              "wander_frequency": 1.5,
+              "wander_radius": 0,
+              "wander_center": 0,
+              "wander_seek_turn_radius": 0,
+              "parabola_timing": 0,
+              "arc_max_height": 2,
+              "arc_side_offset": 0,
+              "arc_duration": 0.699999988079071,
+              "only_hit_primary_target": false,
+              "rehit_interval": 0,
+              "hit_all_in_radius": false,
+              "splash_radius": 1.5,
+              "on_hit_effects": [
+                {
+                  "__type__": "DamageEffect",
+                  "__hash__": "af0038e0915d4954",
+                  "base_damage": 0,
+                  "attack_scaling": {
+                    "base": 0.75,
+                    "perLevel": 0.02500000037252903
+                  },
+                  "damage_type": 0,
+                  "can_crit": true,
+                  "is_direct": true,
+                  "suppress_target_hit_vfx": false,
+                  "move_stutter": 0,
+                  "source_hit_fraction": 0,
+                  "attack_scaling_token": {
+                    "name": "weaponDamage",
+                    "format": "0%",
+                    "suffix": "",
+                    "highlight": true,
+                    "floor": false
+                  },
+                  "base_damage_token": {
+                    "name": "",
+                    "format": "0",
+                    "suffix": "",
+                    "highlight": true,
+                    "floor": false
+                  },
+                  "source_hit_fraction_token": {
+                    "name": "",
+                    "format": "0%",
+                    "suffix": "",
+                    "highlight": true,
+                    "floor": false
+                  },
+                  "impact_vfx_prefab": null,
+                  "impact_sfx": null,
+                  "impact_sfx_volume": [
+                    1,
+                    1
+                  ],
+                  "impact_sfx_pitch": [
+                    1,
+                    1
+                  ]
+                }
+              ],
+              "on_expire_effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_pathid": 5242,
+      "_name": "LegendaryGloves5_TwinArrows",
+      "_class": "EquipmentEffect_AbilityEffectOverride",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67459
+      },
+      "casts_required": 1,
+      "override_effects": [
+        {
+          "__type__": "StaggeredStrikesEffect",
+          "__hash__": "52003c8854317310",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "target_count": 2,
+          "delay_between": 0.18000000715255737,
+          "allow_repeat_when_no_other_targets": true,
+          "on_hit_effects": [
+            {
+              "__type__": "SpawnProjectileEffect",
+              "__hash__": "53003c8854317310",
+              "impact_vfx_prefab": null,
+              "impact_sfx": null,
+              "impact_sfx_volume": [
+                0.5,
+                0.699999988079071
+              ],
+              "impact_sfx_pitch": [
+                1,
+                1.149999976158142
+              ],
+              "projectile_prefab": {
+                "fileID": 2,
+                "pathID": 12779
+              },
+              "travel_mode": 0,
+              "speed": 22,
+              "max_lifetime": 3,
+              "is_homing": false,
+              "pierce_targets": true,
+              "max_pierce_count": 1,
+              "spawn_offset": [
+                0,
+                1.399999976158142,
+                1
+              ],
+              "spawn_at_target": false,
+              "size_multiplier": 1,
+              "num_projectiles": 1,
+              "degrees_between_projectiles": 15,
+              "spawn_radius": 0,
+              "orbit_radius": 2,
+              "orbit_angular_speed": 180,
+              "orbit_seek_smooth_time": 0,
+              "wander_strength": 45,
+              "wander_frequency": 1.5,
+              "wander_radius": 0,
+              "wander_center": 0,
+              "wander_seek_turn_radius": 0,
+              "parabola_timing": 1,
+              "arc_max_height": 0,
+              "arc_side_offset": 0,
+              "arc_duration": 0.4000000059604645,
+              "only_hit_primary_target": false,
+              "rehit_interval": 0,
+              "hit_all_in_radius": false,
+              "splash_radius": 1.5,
+              "on_hit_effects": [
+                {
+                  "__type__": "DamageEffect",
+                  "__hash__": "54003c8854317310",
+                  "base_damage": 0,
+                  "attack_scaling": {
+                    "base": 0.699999988079071,
+                    "perLevel": 0.019999999552965164
+                  },
+                  "damage_type": 0,
+                  "can_crit": true,
+                  "is_direct": true,
+                  "suppress_target_hit_vfx": false,
+                  "move_stutter": 0,
+                  "source_hit_fraction": 0,
+                  "attack_scaling_token": {
+                    "name": "weaponDamage",
+                    "format": "0%",
+                    "suffix": "",
+                    "highlight": true,
+                    "floor": false
+                  },
+                  "base_damage_token": {
+                    "name": "",
+                    "format": "0",
+                    "suffix": "",
+                    "highlight": true,
+                    "floor": false
+                  },
+                  "source_hit_fraction_token": {
+                    "name": "",
+                    "format": "0%",
+                    "suffix": "",
+                    "highlight": true,
+                    "floor": false
+                  },
+                  "impact_vfx_prefab": {
+                    "fileID": 2,
+                    "pathID": 27275
+                  },
+                  "impact_sfx": {
+                    "fileID": 2,
+                    "pathID": 5200
+                  },
+                  "impact_sfx_volume": [
+                    0.5,
+                    0.699999988079071
+                  ],
+                  "impact_sfx_pitch": [
+                    1,
+                    1.149999976158142
+                  ]
+                }
+              ],
+              "on_expire_effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_pathid": 5243,
+      "_name": "LegendaryGloves6",
+      "_class": "EquipmentEffect_StatModifier",
+      "stat_modifiers": [
+        {
+          "stat": 62,
+          "type": 0,
+          "value": 0.800000011920929
+        }
+      ],
+      "required_status": null,
+      "self_condition": -1,
+      "channeling_ability": null
+    },
+    {
+      "_pathid": 5244,
+      "_name": "LegendaryGloves7",
+      "_class": "EquipmentEffect_CastSequenceDamage",
+      "tag": 0,
+      "ability": null,
+      "casts_required": 3,
+      "damage_bonus": 1,
+      "guaranteed_crit_bonus_multiplier": 0,
+      "elite_critical_damage_bonus": 0,
+      "execute_chance_per_crit_chance": 0,
+      "cast_vfx_override": null
+    },
+    {
+      "_pathid": 5245,
+      "_name": "LegendaryGloves8_Damage",
+      "_class": "EquipmentEffect_DamagePerStatusStack",
+      "status": {
+        "fileID": 0,
+        "pathID": 5880
+      },
+      "damage_per_stack": 0.07999999821186066,
+      "tag": 9999
+    },
+    {
+      "_pathid": 5246,
+      "_name": "LegendaryGloves8_OnCast",
+      "_class": "EquipmentEffect_AbilityTagApplyStatus",
+      "tag": 0,
+      "required_tag": 9999,
+      "tracked_ability": {
+        "fileID": 2,
+        "pathID": 67480
+      },
+      "target": 1,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 5880
+      },
+      "chance": 1,
+      "stacks_per_cast": 1,
+      "only_direct_hits": false,
+      "preserve_hit_context": false,
+      "consume_on_cast": false,
+      "damage_bonus_per_stack": 0
+    },
+    {
+      "_pathid": 5247,
+      "_name": "LegendaryGloves9",
+      "_class": "EquipmentEffect_AbilityChannelModifier",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67497
+      },
+      "channel_speed_bonus": 0,
+      "additional_channel_duration_seconds": 0,
+      "additional_mana_drain_per_tick": 5,
+      "damage_per_remaining_mana": 0,
+      "growth_interval": 1,
+      "crit_damage_per_growth_step": 1.2000000476837158
+    },
+    {
+      "_pathid": 5248,
+      "_name": "LegendaryHammer1",
+      "_class": "EquipmentEffect_AbilityOnCastCount",
+      "tracked_tag": 0,
+      "tracked_ability": null,
+      "casts_required": 10,
+      "triggered_effects": [
+        {
+          "__type__": "DamageEffect",
+          "__hash__": "9a00f8902f8ef521",
+          "base_damage": 1,
+          "attack_scaling": {
+            "base": 10,
+            "perLevel": 0
+          },
+          "damage_type": 3,
+          "can_crit": true,
+          "is_direct": true,
+          "suppress_target_hit_vfx": false,
+          "move_stutter": 0,
+          "source_hit_fraction": 0,
+          "attack_scaling_token": {
+            "name": "",
+            "format": "0.##",
+            "suffix": "x",
+            "highlight": true,
+            "floor": false
+          },
+          "base_damage_token": {
+            "name": "",
+            "format": "0",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "source_hit_fraction_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "impact_vfx_prefab": {
+            "fileID": 2,
+            "pathID": 20960
+          },
+          "impact_sfx": {
+            "fileID": 2,
+            "pathID": 5262
+          },
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ]
+        }
+      ],
+      "trigger_vfx_prefab": null,
+      "trigger_sfx": {
+        "fileID": 0,
+        "pathID": 804
+      },
+      "trigger_sfx_volume": [
+        1,
+        1
+      ],
+      "trigger_sfx_pitch": [
+        1,
+        1
+      ]
+    },
+    {
+      "_pathid": 5249,
+      "_name": "LegendaryHelm1",
+      "_class": "EquipmentEffect_StatusOnKill",
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 5881
+      },
+      "chance": 1,
+      "elites_only": false
+    },
+    {
+      "_pathid": 5250,
+      "_name": "LegendaryHelm2",
+      "_class": "EquipmentEffect_AbilityTagApplyStatus",
+      "tag": 9999,
+      "required_tag": 9999,
+      "tracked_ability": {
+        "fileID": 2,
+        "pathID": 67505
+      },
+      "target": 0,
+      "status_effect": {
+        "fileID": 2,
+        "pathID": 68137
+      },
+      "chance": 0.30000001192092896,
+      "stacks_per_cast": 1,
+      "only_direct_hits": false,
+      "preserve_hit_context": false,
+      "consume_on_cast": false,
+      "damage_bonus_per_stack": 0.20000000298023224
+    },
+    {
+      "_pathid": 5251,
+      "_name": "LegendaryHelm3_Count",
+      "_class": "EquipmentEffect_AbilityProjectileCount",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67476
+      },
+      "extra_projectiles": 2,
+      "override_degrees_between_projectiles": false,
+      "degrees_between_projectiles": 15
+    },
+    {
+      "_pathid": 5252,
+      "_name": "LegendaryHelm3_Lifetime",
+      "_class": "EquipmentEffect_AbilityProjectileLifetime",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67476
+      },
+      "lifetime_increase": -0.4000000059604645
+    },
+    {
+      "_pathid": 5253,
+      "_name": "LegendaryHelm3_Size",
+      "_class": "EquipmentEffect_AbilityProjectileSize",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67476
+      },
+      "size_increase": -0.25
+    },
+    {
+      "_pathid": 5254,
+      "_name": "LegendaryHelm4",
+      "_class": "EquipmentEffect_AbilityTagApplyStatus",
+      "tag": 0,
+      "required_tag": 9999,
+      "tracked_ability": null,
+      "target": 1,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 5872
+      },
+      "chance": 1,
+      "stacks_per_cast": 1,
+      "only_direct_hits": false,
+      "preserve_hit_context": false,
+      "consume_on_cast": false,
+      "damage_bonus_per_stack": 0.20000000298023224
+    },
+    {
+      "_pathid": 5255,
+      "_name": "LegendaryHelm4_ConsumeFocus",
+      "_class": "EquipmentEffect_AbilityTagApplyStatus",
+      "tag": 1,
+      "required_tag": 9999,
+      "tracked_ability": null,
+      "target": 1,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 5872
+      },
+      "chance": 1,
+      "stacks_per_cast": 1,
+      "only_direct_hits": false,
+      "preserve_hit_context": false,
+      "consume_on_cast": true,
+      "damage_bonus_per_stack": 0.20000000298023224
+    },
+    {
+      "_pathid": 5256,
+      "_name": "LegendaryHelm5",
+      "_class": "EquipmentEffect_StatModifier",
+      "stat_modifiers": [
+        {
+          "stat": 28,
+          "type": 0,
+          "value": 1
+        },
+        {
+          "stat": 27,
+          "type": 0,
+          "value": 1
+        }
+      ],
+      "required_status": {
+        "fileID": 2,
+        "pathID": 68179
+      },
+      "self_condition": -1,
+      "channeling_ability": null
+    },
+    {
+      "_pathid": 5257,
+      "_name": "LegendaryNeck2",
+      "_class": "EquipmentEffect_TriggerDotDetonation",
+      "tag": 4,
+      "tracked_ability": null,
+      "dot_filter": {
+        "fileID": 2,
+        "pathID": 68137
+      },
+      "consume": true,
+      "detonation_can_crit": true,
+      "radius": 5,
+      "chance": 1,
+      "impact_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 2380
+      }
+    },
+    {
+      "_pathid": 5258,
+      "_name": "LegendaryNeck3",
+      "_class": "EquipmentEffect_AbilitySpawnCount",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67489
+      },
+      "extra_spawns": 1
+    },
+    {
+      "_pathid": 5259,
+      "_name": "LegendaryNeck4",
+      "_class": "EquipmentEffect_BeingHitTriggerAbility",
+      "triggered_ability": {
+        "fileID": 2,
+        "pathID": 67487
+      },
+      "proc_chance": 0.30000001192092896,
+      "description_key": "LegendaryNeck4_Retaliation.Desc"
+    },
+    {
+      "_pathid": 5260,
+      "_name": "LegendaryNeck5",
+      "_class": "EquipmentEffect_StatModifier",
+      "stat_modifiers": [
+        {
+          "stat": 65,
+          "type": 0,
+          "value": 0.75
+        }
+      ],
+      "required_status": null,
+      "self_condition": 1,
+      "channeling_ability": null
+    },
+    {
+      "_pathid": 5261,
+      "_name": "LegendaryNeck6_Multishot",
+      "_class": "EquipmentEffect_TriggerAbilityTwice",
+      "tag": 1,
+      "tracked_ability": {
+        "fileID": 2,
+        "pathID": 67461
+      },
+      "proc_chance": 1,
+      "delay": 0.15000000596046448,
+      "suppress_knockback": true
+    },
+    {
+      "_pathid": 5262,
+      "_name": "LegendaryNeck7_Cleave",
+      "_class": "EquipmentEffect_ConditionalDamage",
+      "condition": 1,
+      "status": null,
+      "damage_type": 0,
+      "bonus_damage": 1.5,
+      "ability": {
+        "fileID": 2,
+        "pathID": 67499
+      },
+      "base_bonus_damage": 1.5,
+      "multiplicative": false,
+      "damage_per_negative_status": 0.699999988079071
+    },
+    {
+      "_pathid": 5263,
+      "_name": "LegendaryNeck9_Area",
+      "_class": "EquipmentEffect_AbilityModifier",
+      "tag": 1,
+      "ability": {
+        "fileID": 2,
+        "pathID": 67495
+      },
+      "stat": 19,
+      "modifier": -0.5,
+      "multiply_mana_cost": false
+    },
+    {
+      "_pathid": 5264,
+      "_name": "LegendaryNeck9_Frequency",
+      "_class": "EquipmentEffect_AbilityModifier",
+      "tag": 1,
+      "ability": {
+        "fileID": 2,
+        "pathID": 67495
+      },
+      "stat": 20,
+      "modifier": 0.5,
+      "multiply_mana_cost": false
+    },
+    {
+      "_pathid": 5265,
+      "_name": "LegendaryPants1",
+      "_class": "EquipmentEffect_AbilityTagCritDamage",
+      "tag": 8,
+      "ability": null,
+      "bonus_crit_damage": 1.5
+    },
+    {
+      "_pathid": 5266,
+      "_name": "LegendaryPants1_Arcane",
+      "_class": "EquipmentEffect_AbilityTagCritDamage",
+      "tag": 13,
+      "ability": null,
+      "bonus_crit_damage": 1.5
+    },
+    {
+      "_pathid": 5267,
+      "_name": "LegendaryPants1_Lightning",
+      "_class": "EquipmentEffect_AbilityTagCritDamage",
+      "tag": 10,
+      "ability": null,
+      "bonus_crit_damage": 1.5
+    },
+    {
+      "_pathid": 5268,
+      "_name": "LegendaryPants3",
+      "_class": "EquipmentEffect_StatusOnKill",
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 5882
+      },
+      "chance": 1,
+      "elites_only": false
+    },
+    {
+      "_pathid": 5269,
+      "_name": "LegendaryPants4",
+      "_class": "EquipmentEffect_StatModifier",
+      "stat_modifiers": [
+        {
+          "stat": 66,
+          "type": 0,
+          "value": 300
+        }
+      ],
+      "required_status": null,
+      "self_condition": -1,
+      "channeling_ability": null
+    },
+    {
+      "_pathid": 5270,
+      "_name": "LegendaryRing1",
+      "_class": "EquipmentEffect_AbilityProjectileCount",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67504
+      },
+      "extra_projectiles": 2,
+      "override_degrees_between_projectiles": true,
+      "degrees_between_projectiles": 10
+    },
+    {
+      "_pathid": 5271,
+      "_name": "LegendaryRing10_Effect",
+      "_class": "EquipmentEffect_CastSequenceDamage",
+      "tag": 0,
+      "ability": {
+        "fileID": 2,
+        "pathID": 67470
+      },
+      "casts_required": 3,
+      "damage_bonus": 0,
+      "guaranteed_crit_bonus_multiplier": 0,
+      "elite_critical_damage_bonus": 1,
+      "execute_chance_per_crit_chance": 0.10000000149011612,
+      "cast_vfx_override": null
+    },
+    {
+      "_pathid": 5272,
+      "_name": "LegendaryRing2",
+      "_class": "EquipmentEffect_GainStatusEverySecond",
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 5883
+      },
+      "condition": 2,
+      "interval": 1
+    },
+    {
+      "_pathid": 5273,
+      "_name": "LegendaryRing3",
+      "_class": "EquipmentEffect_AbilityProjectileCount",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67478
+      },
+      "extra_projectiles": 1,
+      "override_degrees_between_projectiles": false,
+      "degrees_between_projectiles": 15
+    },
+    {
+      "_pathid": 5274,
+      "_name": "LegendaryRing4",
+      "_class": "EquipmentEffect_AbilityEffectOverride",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67484
+      },
+      "casts_required": 4,
+      "override_effects": [
+        {
+          "__type__": "SpawnProjectileEffect",
+          "__hash__": "b200acc61d317310",
+          "impact_vfx_prefab": {
+            "fileID": 2,
+            "pathID": 24213
+          },
+          "impact_sfx": {
+            "fileID": 2,
+            "pathID": 5353
+          },
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            0.8999999761581421,
+            1.100000023841858
+          ],
+          "projectile_prefab": {
+            "fileID": 0,
+            "pathID": 1738
+          },
+          "travel_mode": 0,
+          "speed": 14,
+          "max_lifetime": 6,
+          "is_homing": true,
+          "pierce_targets": false,
+          "max_pierce_count": 0,
+          "spawn_offset": [
+            0,
+            1,
+            0.699999988079071
+          ],
+          "spawn_at_target": false,
+          "size_multiplier": 1,
+          "num_projectiles": 1,
+          "degrees_between_projectiles": 15,
+          "spawn_radius": 0,
+          "orbit_radius": 2,
+          "orbit_angular_speed": 180,
+          "orbit_seek_smooth_time": 0,
+          "wander_strength": 45,
+          "wander_frequency": 1.5,
+          "wander_radius": 0,
+          "wander_center": 0,
+          "wander_seek_turn_radius": 0,
+          "parabola_timing": 0,
+          "arc_max_height": 2,
+          "arc_side_offset": 0,
+          "arc_duration": 0.699999988079071,
+          "only_hit_primary_target": false,
+          "rehit_interval": 0,
+          "hit_all_in_radius": true,
+          "splash_radius": 1.5,
+          "on_hit_effects": [
+            {
+              "__type__": "DamageEffect",
+              "__hash__": "b300acc61d317310",
+              "base_damage": 0,
+              "attack_scaling": {
+                "base": 3,
+                "perLevel": 0.10000000149011612
+              },
+              "damage_type": 1,
+              "can_crit": true,
+              "is_direct": true,
+              "suppress_target_hit_vfx": false,
+              "move_stutter": 0,
+              "source_hit_fraction": 0,
+              "attack_scaling_token": {
+                "name": "weaponDamage",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "base_damage_token": {
+                "name": "",
+                "format": "0",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "source_hit_fraction_token": {
+                "name": "",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "impact_vfx_prefab": {
+                "fileID": 2,
+                "pathID": 12321
+              },
+              "impact_sfx": null,
+              "impact_sfx_volume": [
+                1,
+                1
+              ],
+              "impact_sfx_pitch": [
+                1,
+                1
+              ]
+            }
+          ],
+          "on_expire_effects": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5275,
+      "_name": "LegendaryRing6",
+      "_class": "EquipmentEffect_AbilityModifier",
+      "tag": 13,
+      "ability": null,
+      "stat": 5,
+      "modifier": 0.09000000357627869,
+      "multiply_mana_cost": false
+    },
+    {
+      "_pathid": 5276,
+      "_name": "LegendaryRing8",
+      "_class": "EquipmentEffect_AbilityTagApplyStatus",
+      "tag": 1,
+      "required_tag": 9,
+      "tracked_ability": null,
+      "target": 0,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 5861
+      },
+      "chance": 1,
+      "stacks_per_cast": 1,
+      "only_direct_hits": false,
+      "preserve_hit_context": false,
+      "consume_on_cast": false,
+      "damage_bonus_per_stack": 0.20000000298023224
+    },
+    {
+      "_pathid": 5277,
+      "_name": "LegendaryRing8CritDamage",
+      "_class": "EquipmentEffect_ConditionalCritDamage",
+      "condition": 5,
+      "status": {
+        "fileID": 0,
+        "pathID": 5861
+      },
+      "bonus_crit_damage": 0.05000000074505806,
+      "scale_by_status_stacks": true
+    },
+    {
+      "_pathid": 5278,
+      "_name": "LegendaryRing9_Damage",
+      "_class": "EquipmentEffect_AbilityStatusDamage",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67506
+      },
+      "status": {
+        "fileID": 2,
+        "pathID": 68137
+      },
+      "damage_bonus": 2.5
+    },
+    {
+      "_pathid": 5279,
+      "_name": "LegendaryShoulder1",
+      "_class": "EquipmentEffect_StatConversion",
+      "source_stat": 8,
+      "target_stat": 39,
+      "fraction": 0.10000000149011612
+    },
+    {
+      "_pathid": 5280,
+      "_name": "LegendaryShoulder2",
+      "_class": "EquipmentEffect_AbilityTagApplyStatus",
+      "tag": 1,
+      "required_tag": 9999,
+      "tracked_ability": null,
+      "target": 1,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 5884
+      },
+      "chance": 1,
+      "stacks_per_cast": 1,
+      "only_direct_hits": false,
+      "preserve_hit_context": false,
+      "consume_on_cast": false,
+      "damage_bonus_per_stack": 0.20000000298023224
+    },
+    {
+      "_pathid": 5281,
+      "_name": "LegendaryShoulder4",
+      "_class": "EquipmentEffect_ConditionalDamage",
+      "condition": 3,
+      "status": null,
+      "damage_type": 2,
+      "bonus_damage": 0.8999999761581421,
+      "ability": null,
+      "base_bonus_damage": 0,
+      "multiplicative": false,
+      "damage_per_negative_status": 0
+    },
+    {
+      "_pathid": 5282,
+      "_name": "LegendaryShoulder4_Poison",
+      "_class": "EquipmentEffect_ConditionalDamage",
+      "condition": 3,
+      "status": null,
+      "damage_type": 4,
+      "bonus_damage": 0.8999999761581421,
+      "ability": null,
+      "base_bonus_damage": 0,
+      "multiplicative": false,
+      "damage_per_negative_status": 0
+    },
+    {
+      "_pathid": 5283,
+      "_name": "LegendaryShoulder5_Damage",
+      "_class": "EquipmentEffect_DamagePerActiveSummon",
+      "summoning_ability": {
+        "fileID": 2,
+        "pathID": 67481
+      },
+      "damage_per_summon": 0.25
+    },
+    {
+      "_pathid": 5284,
+      "_name": "LegendaryShoulder7",
+      "_class": "EquipmentEffect_TrapBlast",
+      "radius_bonus": 0.30000001192092896,
+      "center_damage_bonus": 1
+    },
+    {
+      "_pathid": 5285,
+      "_name": "LegendaryStaff1",
+      "_class": "EquipmentEffect_AbilityProjectileDeflect",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67485
+      },
+      "deflects": 2,
+      "targeting": 1
+    },
+    {
+      "_pathid": 5286,
+      "_name": "LegendaryStaff2_Immobilized",
+      "_class": "EquipmentEffect_ConditionalCritDamage",
+      "condition": 4,
+      "status": null,
+      "bonus_crit_damage": 1,
+      "scale_by_status_stacks": false
+    },
+    {
+      "_pathid": 5287,
+      "_name": "LegendaryStaff2_Slowed",
+      "_class": "EquipmentEffect_ConditionalCritDamage",
+      "condition": 2,
+      "status": null,
+      "bonus_crit_damage": 1,
+      "scale_by_status_stacks": false
+    },
+    {
+      "_pathid": 5288,
+      "_name": "LegendarySword1",
+      "_class": "EquipmentEffect_ConditionalCritChance",
+      "condition": 0,
+      "bonus_crit_chance": 0.30000001192092896
+    },
+    {
+      "_pathid": 5711,
+      "_name": "HunterSetRune1_Effect2",
+      "_class": "EquipmentEffect_AbilityModifier",
+      "tag": 14,
+      "ability": null,
+      "stat": 2,
+      "modifier": 0.6000000238418579,
+      "multiply_mana_cost": false
+    },
+    {
+      "_pathid": 5712,
+      "_name": "HunterSetRune1_Effect4_CritDamage",
+      "_class": "EquipmentEffect_ConditionalCritDamage",
+      "condition": 5,
+      "status": {
+        "fileID": 0,
+        "pathID": 5870
+      },
+      "bonus_crit_damage": 2.25,
+      "scale_by_status_stacks": false
+    },
+    {
+      "_pathid": 5713,
+      "_name": "HunterSetRune1_Effect4_Mark",
+      "_class": "EquipmentEffect_AbilityTagApplyStatus",
+      "tag": 14,
+      "required_tag": 9999,
+      "tracked_ability": null,
+      "target": 0,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 5870
+      },
+      "chance": 1,
+      "stacks_per_cast": 1,
+      "only_direct_hits": false,
+      "preserve_hit_context": false,
+      "consume_on_cast": false,
+      "damage_bonus_per_stack": 0.20000000298023224
+    },
+    {
+      "_pathid": 5714,
+      "_name": "HunterSetRune1_Effect6_CritDamage",
+      "_class": "EquipmentEffect_AbilityModifier",
+      "tag": 14,
+      "ability": null,
+      "stat": 23,
+      "modifier": 2.799999952316284,
+      "multiply_mana_cost": false
+    },
+    {
+      "_pathid": 5715,
+      "_name": "HunterSetRune1_Effect6_Rearm",
+      "_class": "EquipmentEffect_TrapRearm",
+      "rearm_delay": 0.30000001192092896,
+      "max_rearms": 3
+    },
+    {
+      "_pathid": 5717,
+      "_name": "HunterSetRune2_Effect2",
+      "_class": "EquipmentEffect_AbilityTagApplyStatus",
+      "tag": 1,
+      "required_tag": 9999,
+      "tracked_ability": {
+        "fileID": 2,
+        "pathID": 67462
+      },
+      "target": 1,
+      "status_effect": {
+        "fileID": 2,
+        "pathID": 68170
+      },
+      "chance": 1,
+      "stacks_per_cast": 1,
+      "only_direct_hits": false,
+      "preserve_hit_context": false,
+      "consume_on_cast": false,
+      "damage_bonus_per_stack": 0.20000000298023224
+    },
+    {
+      "_pathid": 5718,
+      "_name": "HunterSetRune2_Effect3",
+      "_class": "EquipmentEffect_AbilityEffectOverride",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67462
+      },
+      "casts_required": 1,
+      "override_effects": [
+        {
+          "__type__": "SpawnProjectileEffect",
+          "__hash__": "8f00cc98938ef521",
+          "impact_vfx_prefab": null,
+          "impact_sfx": {
+            "fileID": 2,
+            "pathID": 5200
+          },
+          "impact_sfx_volume": [
+            0.30000001192092896,
+            0.44999998807907104
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1.149999976158142
+          ],
+          "projectile_prefab": {
+            "fileID": 2,
+            "pathID": 12776
+          },
+          "travel_mode": 0,
+          "speed": 35,
+          "max_lifetime": 1,
+          "is_homing": false,
+          "pierce_targets": true,
+          "max_pierce_count": 3,
+          "spawn_offset": [
+            0,
+            1,
+            1
+          ],
+          "spawn_at_target": false,
+          "size_multiplier": 1,
+          "num_projectiles": 1,
+          "degrees_between_projectiles": 15,
+          "spawn_radius": 0,
+          "orbit_radius": 2,
+          "orbit_angular_speed": 180,
+          "orbit_seek_smooth_time": 0,
+          "wander_strength": 45,
+          "wander_frequency": 1.5,
+          "wander_radius": 0,
+          "wander_center": 0,
+          "wander_seek_turn_radius": 0,
+          "parabola_timing": 0,
+          "arc_max_height": 2,
+          "arc_side_offset": 0,
+          "arc_duration": 0.699999988079071,
+          "only_hit_primary_target": false,
+          "rehit_interval": 0,
+          "hit_all_in_radius": false,
+          "splash_radius": 1.5,
+          "on_hit_effects": [
+            {
+              "__type__": "DamageEffect",
+              "__hash__": "9000cc98938ef521",
+              "base_damage": 0,
+              "attack_scaling": {
+                "base": 0.8999999761581421,
+                "perLevel": 0.03200000151991844
+              },
+              "damage_type": 0,
+              "can_crit": true,
+              "is_direct": true,
+              "suppress_target_hit_vfx": false,
+              "move_stutter": 0,
+              "source_hit_fraction": 0,
+              "attack_scaling_token": {
+                "name": "weaponDamage",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "base_damage_token": {
+                "name": "",
+                "format": "0",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "source_hit_fraction_token": {
+                "name": "",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "impact_vfx_prefab": {
+                "fileID": 2,
+                "pathID": 6512
+              },
+              "impact_sfx": null,
+              "impact_sfx_volume": [
+                0.3499999940395355,
+                0.44999998807907104
+              ],
+              "impact_sfx_pitch": [
+                0.949999988079071,
+                1.149999976158142
+              ]
+            }
+          ],
+          "on_expire_effects": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5719,
+      "_name": "HunterSetRune2_Effect4",
+      "_class": "EquipmentEffect_AbilityChannelModifier",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67462
+      },
+      "channel_speed_bonus": 0.30000001192092896,
+      "additional_channel_duration_seconds": 0,
+      "additional_mana_drain_per_tick": 0,
+      "damage_per_remaining_mana": 0,
+      "growth_interval": 0,
+      "crit_damage_per_growth_step": 0
+    },
+    {
+      "_pathid": 5721,
+      "_name": "HunterSetRune3_Effect4",
+      "_class": "EquipmentEffect_StatusApplyStatus",
+      "trigger_status": {
+        "fileID": 2,
+        "pathID": 68178
+      },
+      "result_status": {
+        "fileID": 0,
+        "pathID": 5873
+      },
+      "proc_chance": 1
+    },
+    {
+      "_pathid": 5722,
+      "_name": "HunterSetRune3_Effect4_Damage",
+      "_class": "EquipmentEffect_ConditionalDamage",
+      "condition": 5,
+      "status": {
+        "fileID": 2,
+        "pathID": 68178
+      },
+      "damage_type": 4,
+      "bonus_damage": 2.4000000953674316,
+      "ability": null,
+      "base_bonus_damage": 0,
+      "multiplicative": true,
+      "damage_per_negative_status": 0
+    },
+    {
+      "_pathid": 5723,
+      "_name": "HunterSetRune3_Effect4_TickSpeed",
+      "_class": "EquipmentEffect_StatusTickSpeed",
+      "status": {
+        "fileID": 2,
+        "pathID": 68178
+      },
+      "tick_speed_bonus": 1
+    },
+    {
+      "_pathid": 5724,
+      "_name": "HunterSetRune3_Effect6",
+      "_class": "EquipmentEffect_AbilityTriggerAbility",
+      "tag": 0,
+      "tracked_ability": {
+        "fileID": 2,
+        "pathID": 67456
+      },
+      "triggered_ability": {
+        "fileID": 0,
+        "pathID": 5725
+      },
+      "proc_chance": 0.8999999761581421,
+      "suppress_knockback": false,
+      "counts_as_cast": false,
+      "damage_bonus_per_current_mana": 0,
+      "hit_status": null
+    },
+    {
+      "_pathid": 5727,
+      "_name": "HunterSetRune4_Effect4",
+      "_class": "EquipmentEffect_AbilityModifier",
+      "tag": 0,
+      "ability": {
+        "fileID": 2,
+        "pathID": 67458
+      },
+      "stat": 21,
+      "modifier": 1.5,
+      "multiply_mana_cost": false
+    },
+    {
+      "_pathid": 5728,
+      "_name": "HunterSetRune4_Effect6",
+      "_class": "EquipmentEffect_StackBurstOnHit",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67458
+      },
+      "status": {
+        "fileID": 0,
+        "pathID": 5887
+      },
+      "burst": {
+        "impact_vfx_prefab": {
+          "fileID": 0,
+          "pathID": 2381
+        },
+        "impact_sfx": null,
+        "impact_sfx_volume": [
+          1,
+          1
+        ],
+        "impact_sfx_pitch": [
+          1,
+          1
+        ],
+        "base_damage": 0,
+        "attack_scaling": {
+          "base": 20,
+          "perLevel": 0
+        },
+        "can_crit": true,
+        "is_direct": true,
+        "suppress_target_hit_vfx": false,
+        "damage_type": 0,
+        "move_stutter": 0,
+        "source_hit_fraction": 0,
+        "attack_scaling_token": {
+          "name": "",
+          "format": "0.##",
+          "suffix": "x",
+          "highlight": true,
+          "floor": false
+        },
+        "base_damage_token": {
+          "name": "",
+          "format": "0",
+          "suffix": "",
+          "highlight": true,
+          "floor": false
+        },
+        "source_hit_fraction_token": {
+          "name": "",
+          "format": "0%",
+          "suffix": "",
+          "highlight": true,
+          "floor": false
+        }
+      }
+    },
+    {
+      "_pathid": 5730,
+      "_name": "HunterSetRune5_Effect4",
+      "_class": "EquipmentEffect_AbilityModifier",
+      "tag": 0,
+      "ability": {
+        "fileID": 2,
+        "pathID": 67461
+      },
+      "stat": 22,
+      "modifier": 2.5999999046325684,
+      "multiply_mana_cost": false
+    },
+    {
+      "_pathid": 5731,
+      "_name": "HunterSetRune5_Effect6",
+      "_class": "EquipmentEffect_CastSequenceDamage",
+      "tag": 0,
+      "ability": {
+        "fileID": 2,
+        "pathID": 67461
+      },
+      "casts_required": 3,
+      "damage_bonus": 0,
+      "guaranteed_crit_bonus_multiplier": 7.199999809265137,
+      "elite_critical_damage_bonus": 0,
+      "execute_chance_per_crit_chance": 0,
+      "cast_vfx_override": {
+        "fileID": 0,
+        "pathID": 2509
+      }
+    },
+    {
+      "_pathid": 5733,
+      "_name": "MonkSetRune1_Effect2",
+      "_class": "EquipmentEffect_StatPerStatusStack",
+      "status": {
+        "fileID": 2,
+        "pathID": 68182
+      },
+      "stat": 23,
+      "value_per_stack": 0.03
+    },
+    {
+      "_pathid": 5734,
+      "_name": "MonkSetRune1_Effect3",
+      "_class": "EquipmentEffect_AbilityTriggerAbility",
+      "tag": 0,
+      "tracked_ability": {
+        "fileID": 2,
+        "pathID": 67471
+      },
+      "triggered_ability": {
+        "fileID": 2,
+        "pathID": 67477
+      },
+      "proc_chance": 0.25,
+      "suppress_knockback": true,
+      "counts_as_cast": true,
+      "damage_bonus_per_current_mana": 0.004999999888241291,
+      "hit_status": {
+        "fileID": 2,
+        "pathID": 68160
+      }
+    },
+    {
+      "_pathid": 5736,
+      "_name": "MonkSetRune2_Effect2",
+      "_class": "EquipmentEffect_AbilityProjectileCount",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67478
+      },
+      "extra_projectiles": 1,
+      "override_degrees_between_projectiles": false,
+      "degrees_between_projectiles": 15
+    },
+    {
+      "_pathid": 5737,
+      "_name": "MonkSetRune2_Effect3",
+      "_class": "EquipmentEffect_AbilityEffectOverride",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67478
+      },
+      "casts_required": 1,
+      "override_effects": [
+        {
+          "__type__": "SpawnProjectileEffect",
+          "__hash__": "0100aa9815fb6870",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "projectile_prefab": {
+            "fileID": 2,
+            "pathID": 12778
+          },
+          "travel_mode": 2,
+          "speed": 10,
+          "max_lifetime": 6,
+          "is_homing": false,
+          "pierce_targets": true,
+          "max_pierce_count": 999,
+          "spawn_offset": [
+            0.5,
+            0.5,
+            0
+          ],
+          "spawn_at_target": false,
+          "size_multiplier": 1,
+          "num_projectiles": 1,
+          "degrees_between_projectiles": 15,
+          "spawn_radius": 0,
+          "orbit_radius": 1.7999999523162842,
+          "orbit_angular_speed": 180,
+          "orbit_seek_smooth_time": 0.30000001192092896,
+          "wander_strength": 45,
+          "wander_frequency": 1.5,
+          "wander_radius": 0,
+          "wander_center": 0,
+          "wander_seek_turn_radius": 0,
+          "parabola_timing": 0,
+          "arc_max_height": 2,
+          "arc_side_offset": 0,
+          "arc_duration": 0.699999988079071,
+          "only_hit_primary_target": false,
+          "rehit_interval": 0.5,
+          "hit_all_in_radius": false,
+          "splash_radius": 1.5,
+          "on_hit_effects": [
+            {
+              "__type__": "DamageEffect",
+              "__hash__": "0200aa9815fb6870",
+              "base_damage": 0,
+              "attack_scaling": {
+                "base": 0.8650000095367432,
+                "perLevel": 0.014999999664723873
+              },
+              "damage_type": 3,
+              "can_crit": true,
+              "is_direct": true,
+              "suppress_target_hit_vfx": false,
+              "move_stutter": 0,
+              "source_hit_fraction": 0,
+              "attack_scaling_token": {
+                "name": "damage",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "base_damage_token": {
+                "name": "",
+                "format": "0",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "source_hit_fraction_token": {
+                "name": "",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "impact_vfx_prefab": null,
+              "impact_sfx": {
+                "fileID": 2,
+                "pathID": 5246
+              },
+              "impact_sfx_volume": [
+                1,
+                1
+              ],
+              "impact_sfx_pitch": [
+                1,
+                1
+              ]
+            }
+          ],
+          "on_expire_effects": [
+            {
+              "__type__": "SpawnProjectileEffect",
+              "__hash__": "0300aa9815fb6870",
+              "impact_vfx_prefab": {
+                "fileID": 0,
+                "pathID": 2029
+              },
+              "impact_sfx": {
+                "fileID": 2,
+                "pathID": 5246
+              },
+              "impact_sfx_volume": [
+                1,
+                1
+              ],
+              "impact_sfx_pitch": [
+                0.800000011920929,
+                0.8999999761581421
+              ],
+              "projectile_prefab": {
+                "fileID": 0,
+                "pathID": 1468
+              },
+              "travel_mode": 0,
+              "speed": 18,
+              "max_lifetime": 2,
+              "is_homing": true,
+              "pierce_targets": false,
+              "max_pierce_count": 0,
+              "spawn_offset": [
+                0,
+                0,
+                0
+              ],
+              "spawn_at_target": false,
+              "size_multiplier": 1.399999976158142,
+              "num_projectiles": 1,
+              "degrees_between_projectiles": 15,
+              "spawn_radius": 0,
+              "orbit_radius": 1.7999999523162842,
+              "orbit_angular_speed": 180,
+              "orbit_seek_smooth_time": 0,
+              "wander_strength": 45,
+              "wander_frequency": 1.5,
+              "wander_radius": 0,
+              "wander_center": 0,
+              "wander_seek_turn_radius": 0,
+              "parabola_timing": 0,
+              "arc_max_height": 2,
+              "arc_side_offset": 0,
+              "arc_duration": 0.699999988079071,
+              "only_hit_primary_target": false,
+              "rehit_interval": 0,
+              "hit_all_in_radius": true,
+              "splash_radius": 3,
+              "on_hit_effects": [
+                {
+                  "__type__": "DamageEffect",
+                  "__hash__": "0400aa9815fb6870",
+                  "base_damage": 0,
+                  "attack_scaling": {
+                    "base": 4.5,
+                    "perLevel": 0.10000000149011612
+                  },
+                  "damage_type": 3,
+                  "can_crit": true,
+                  "is_direct": true,
+                  "suppress_target_hit_vfx": false,
+                  "move_stutter": 0,
+                  "source_hit_fraction": 0,
+                  "attack_scaling_token": {
+                    "name": "",
+                    "format": "0%",
+                    "suffix": "",
+                    "highlight": true,
+                    "floor": false
+                  },
+                  "base_damage_token": {
+                    "name": "",
+                    "format": "0",
+                    "suffix": "",
+                    "highlight": true,
+                    "floor": false
+                  },
+                  "source_hit_fraction_token": {
+                    "name": "",
+                    "format": "0%",
+                    "suffix": "",
+                    "highlight": true,
+                    "floor": false
+                  },
+                  "impact_vfx_prefab": null,
+                  "impact_sfx": null,
+                  "impact_sfx_volume": [
+                    1,
+                    1
+                  ],
+                  "impact_sfx_pitch": [
+                    1,
+                    1
+                  ]
+                },
+                {
+                  "__type__": "ApplyStatusEffectEffect",
+                  "__hash__": "0500aa9815fb6870",
+                  "impact_vfx_prefab": null,
+                  "impact_sfx": null,
+                  "impact_sfx_volume": [
+                    1,
+                    1
+                  ],
+                  "impact_sfx_pitch": [
+                    1,
+                    1
+                  ],
+                  "status_effect": {
+                    "fileID": 2,
+                    "pathID": 68160
+                  },
+                  "chance": {
+                    "base": 1,
+                    "perLevel": 0
+                  },
+                  "stacks": 1,
+                  "override_affinity": false,
+                  "affinity_override": 1,
+                  "chance_token": {
+                    "name": "",
+                    "format": "0%",
+                    "suffix": "",
+                    "highlight": true,
+                    "floor": false
+                  }
+                }
+              ],
+              "on_expire_effects": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_pathid": 5739,
+      "_name": "MonkSetRune3_Effect2",
+      "_class": "EquipmentEffect_AbilityModifier",
+      "tag": 1,
+      "ability": {
+        "fileID": 2,
+        "pathID": 67475
+      },
+      "stat": 1,
+      "modifier": -0.5,
+      "multiply_mana_cost": true
+    },
+    {
+      "_pathid": 5740,
+      "_name": "MonkSetRune3_Effect4",
+      "_class": "EquipmentEffect_AbilityTagApplyStatus",
+      "tag": 1,
+      "required_tag": 9999,
+      "tracked_ability": {
+        "fileID": 2,
+        "pathID": 67475
+      },
+      "target": 0,
+      "status_effect": {
+        "fileID": 2,
+        "pathID": 68212
+      },
+      "chance": 1,
+      "stacks_per_cast": 1,
+      "only_direct_hits": false,
+      "preserve_hit_context": false,
+      "consume_on_cast": false,
+      "damage_bonus_per_stack": 0.20000000298023224
+    },
+    {
+      "_pathid": 5741,
+      "_name": "MonkSetRune3_Effect5",
+      "_class": "EquipmentEffect_AbilityEffectOverride",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67475
+      },
+      "casts_required": 1,
+      "override_effects": [
+        {
+          "__type__": "SpawnProjectileEffect",
+          "__hash__": "01002a36fe9c9717",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "projectile_prefab": {
+            "fileID": 0,
+            "pathID": 1487
+          },
+          "travel_mode": 0,
+          "speed": 20,
+          "max_lifetime": 0.6000000238418579,
+          "is_homing": false,
+          "pierce_targets": true,
+          "max_pierce_count": 9999,
+          "spawn_offset": [
+            0,
+            0.800000011920929,
+            0
+          ],
+          "spawn_at_target": false,
+          "size_multiplier": 1,
+          "num_projectiles": 1,
+          "degrees_between_projectiles": 15,
+          "spawn_radius": 0,
+          "orbit_radius": 2,
+          "orbit_angular_speed": 180,
+          "orbit_seek_smooth_time": 0,
+          "wander_strength": 45,
+          "wander_frequency": 1.5,
+          "wander_radius": 0,
+          "wander_center": 0,
+          "wander_seek_turn_radius": 0,
+          "parabola_timing": 0,
+          "arc_max_height": 2,
+          "arc_side_offset": 0,
+          "arc_duration": 0.699999988079071,
+          "only_hit_primary_target": false,
+          "rehit_interval": 0,
+          "hit_all_in_radius": false,
+          "splash_radius": 1.5,
+          "on_hit_effects": [
+            {
+              "__type__": "DamageEffect",
+              "__hash__": "a100607413db003e",
+              "base_damage": 0,
+              "attack_scaling": {
+                "base": 1.7999999523162842,
+                "perLevel": 0.07000000029802322
+              },
+              "damage_type": 0,
+              "can_crit": true,
+              "is_direct": true,
+              "suppress_target_hit_vfx": false,
+              "move_stutter": 0,
+              "source_hit_fraction": 0,
+              "attack_scaling_token": {
+                "name": "damage",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "base_damage_token": {
+                "name": "",
+                "format": "0",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "source_hit_fraction_token": {
+                "name": "",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "impact_vfx_prefab": null,
+              "impact_sfx": {
+                "fileID": 2,
+                "pathID": 5190
+              },
+              "impact_sfx_volume": [
+                0.699999988079071,
+                0.8500000238418579
+              ],
+              "impact_sfx_pitch": [
+                0.8999999761581421,
+                1
+              ]
+            }
+          ],
+          "on_expire_effects": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5742,
+      "_name": "MonkSetRune3_Effect6",
+      "_class": "EquipmentEffect_TriggerAbilityCooldownReduction",
+      "tag": 1,
+      "tracked_ability": {
+        "fileID": 2,
+        "pathID": 67475
+      },
+      "target_ability": null,
+      "target_tag": 2,
+      "random_single_target": true,
+      "reduction_seconds": 0.5,
+      "proc_chance": 1
+    },
+    {
+      "_pathid": 5744,
+      "_name": "MonkSetRune4_Effect4",
+      "_class": "EquipmentEffect_AbilityChannelModifier",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67483
+      },
+      "channel_speed_bonus": 0.5,
+      "additional_channel_duration_seconds": 0,
+      "additional_mana_drain_per_tick": 0,
+      "damage_per_remaining_mana": 0,
+      "growth_interval": 0,
+      "crit_damage_per_growth_step": 0
+    },
+    {
+      "_pathid": 5745,
+      "_name": "MonkSetRune4_Effect4Defense",
+      "_class": "EquipmentEffect_StatModifier",
+      "stat_modifiers": [
+        {
+          "stat": 64,
+          "type": 0,
+          "value": 0.3499999940395355
+        }
+      ],
+      "required_status": null,
+      "self_condition": -1,
+      "channeling_ability": {
+        "fileID": 2,
+        "pathID": 67483
+      }
+    },
+    {
+      "_pathid": 5746,
+      "_name": "MonkSetRune4_Effect6",
+      "_class": "EquipmentEffect_AbilityChannelModifier",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67483
+      },
+      "channel_speed_bonus": 0,
+      "additional_channel_duration_seconds": 0,
+      "additional_mana_drain_per_tick": 30,
+      "damage_per_remaining_mana": 4,
+      "growth_interval": 0,
+      "crit_damage_per_growth_step": 0
+    },
+    {
+      "_pathid": 5748,
+      "_name": "MonkSetRune5_Effect4",
+      "_class": "EquipmentEffect_ChiHealingGuard",
+      "tag": 12,
+      "status": {
+        "fileID": 0,
+        "pathID": 5888
+      },
+      "healing_fraction": 0.5,
+      "max_health_fraction": 0.4000000059604645
+    },
+    {
+      "_pathid": 5749,
+      "_name": "MonkSetRune5_Effect6",
+      "_class": "EquipmentEffect_ChiBoltResonance",
+      "tag": 12,
+      "ability": {
+        "fileID": 2,
+        "pathID": 67473
+      },
+      "status": {
+        "fileID": 0,
+        "pathID": 5889
+      },
+      "damage_multiplier": 6.5,
+      "projectile_size_multiplier": 1.5,
+      "deflects": 10
+    },
+    {
+      "_pathid": 5751,
+      "_name": "SorcererSetRune1_Effect2",
+      "_class": "EquipmentEffect_AbilitySummonAbility",
+      "summoning_ability": {
+        "fileID": 2,
+        "pathID": 67489
+      },
+      "added_ability": {
+        "fileID": 0,
+        "pathID": 5195
+      }
+    },
+    {
+      "_pathid": 5752,
+      "_name": "SorcererSetRune1_Effect2_Damage",
+      "_class": "EquipmentEffect_DamagePerActiveSummon",
+      "summoning_ability": {
+        "fileID": 2,
+        "pathID": 67489
+      },
+      "damage_per_summon": 1
+    },
+    {
+      "_pathid": 5753,
+      "_name": "SorcererSetRune1_Effect3",
+      "_class": "EquipmentEffect_AbilitySummonAbility",
+      "summoning_ability": {
+        "fileID": 2,
+        "pathID": 67489
+      },
+      "added_ability": {
+        "fileID": 0,
+        "pathID": 5194
+      }
+    },
+    {
+      "_pathid": 5755,
+      "_name": "SorcererSetRune2_Effect2",
+      "_class": "EquipmentEffect_AbilityTagApplyStatus",
+      "tag": 0,
+      "required_tag": 9999,
+      "tracked_ability": {
+        "fileID": 2,
+        "pathID": 67485
+      },
+      "target": 0,
+      "status_effect": {
+        "fileID": 2,
+        "pathID": 68141
+      },
+      "chance": 1,
+      "stacks_per_cast": 1,
+      "only_direct_hits": false,
+      "preserve_hit_context": false,
+      "consume_on_cast": false,
+      "damage_bonus_per_stack": 0.20000000298023224
+    },
+    {
+      "_pathid": 5756,
+      "_name": "SorcererSetRune2_Effect3",
+      "_class": "EquipmentEffect_AbilityProjectileCount",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67485
+      },
+      "extra_projectiles": 4,
+      "override_degrees_between_projectiles": true,
+      "degrees_between_projectiles": 5
+    },
+    {
+      "_pathid": 5757,
+      "_name": "SorcererSetRune2_Pierce",
+      "_class": "EquipmentEffect_AbilityEffectOverride",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67485
+      },
+      "casts_required": 1,
+      "override_effects": [
+        {
+          "__type__": "SpawnProjectileEffect",
+          "__hash__": "4501d4be33090e79",
+          "impact_vfx_prefab": {
+            "fileID": 2,
+            "pathID": 26154
+          },
+          "impact_sfx": {
+            "fileID": 2,
+            "pathID": 5215
+          },
+          "impact_sfx_volume": [
+            0.20000000298023224,
+            0.3499999940395355
+          ],
+          "impact_sfx_pitch": [
+            0.6000000238418579,
+            0.800000011920929
+          ],
+          "projectile_prefab": {
+            "fileID": 2,
+            "pathID": 12792
+          },
+          "travel_mode": 0,
+          "speed": 14,
+          "max_lifetime": 4,
+          "is_homing": false,
+          "pierce_targets": true,
+          "max_pierce_count": 1,
+          "spawn_offset": [
+            0,
+            1,
+            0.699999988079071
+          ],
+          "spawn_at_target": false,
+          "size_multiplier": 1,
+          "num_projectiles": 1,
+          "degrees_between_projectiles": 8,
+          "spawn_radius": 0,
+          "orbit_radius": 2,
+          "orbit_angular_speed": 180,
+          "orbit_seek_smooth_time": 0,
+          "wander_strength": 45,
+          "wander_frequency": 1.5,
+          "wander_radius": 0,
+          "wander_center": 0,
+          "wander_seek_turn_radius": 0,
+          "parabola_timing": 0,
+          "arc_max_height": 2,
+          "arc_side_offset": 0,
+          "arc_duration": 0.699999988079071,
+          "only_hit_primary_target": false,
+          "rehit_interval": 0,
+          "hit_all_in_radius": true,
+          "splash_radius": 2,
+          "on_hit_effects": [
+            {
+              "__type__": "DamageEffect",
+              "__hash__": "4701d4be33090e79",
+              "base_damage": 0,
+              "attack_scaling": {
+                "base": 8,
+                "perLevel": 0.25
+              },
+              "damage_type": 2,
+              "can_crit": true,
+              "is_direct": true,
+              "suppress_target_hit_vfx": false,
+              "move_stutter": 0,
+              "source_hit_fraction": 0,
+              "attack_scaling_token": {
+                "name": "weaponDamage",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "base_damage_token": {
+                "name": "",
+                "format": "0",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "source_hit_fraction_token": {
+                "name": "",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "impact_vfx_prefab": null,
+              "impact_sfx": null,
+              "impact_sfx_volume": [
+                1,
+                1
+              ],
+              "impact_sfx_pitch": [
+                1,
+                1
+              ]
+            }
+          ],
+          "on_expire_effects": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5759,
+      "_name": "SorcererSetRune3_Effect2",
+      "_class": "EquipmentEffect_AbilityStrikeSplash",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67496
+      },
+      "radius": 1
+    },
+    {
+      "_pathid": 5760,
+      "_name": "SorcererSetRune3_Effect3",
+      "_class": "EquipmentEffect_AbilityEffectOverride",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67496
+      },
+      "casts_required": 1,
+      "override_effects": [
+        {
+          "__type__": "StaggeredStrikesEffect",
+          "__hash__": "0100be5306862f73",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "target_count": 3,
+          "delay_between": 0.10000000149011612,
+          "allow_repeat_when_no_other_targets": true,
+          "on_hit_effects": [
+            {
+              "__type__": "DamageEffect",
+              "__hash__": "0200be5306862f73",
+              "base_damage": 0,
+              "attack_scaling": {
+                "base": 1.5,
+                "perLevel": 0.07500000298023224
+              },
+              "damage_type": 3,
+              "can_crit": true,
+              "is_direct": true,
+              "suppress_target_hit_vfx": false,
+              "move_stutter": 0,
+              "source_hit_fraction": 0,
+              "attack_scaling_token": {
+                "name": "weaponDamage",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "base_damage_token": {
+                "name": "",
+                "format": "0",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "source_hit_fraction_token": {
+                "name": "",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "impact_vfx_prefab": {
+                "fileID": 2,
+                "pathID": 25197
+              },
+              "impact_sfx": {
+                "fileID": 2,
+                "pathID": 5275
+              },
+              "impact_sfx_volume": [
+                0.6000000238418579,
+                0.800000011920929
+              ],
+              "impact_sfx_pitch": [
+                0.8999999761581421,
+                1.100000023841858
+              ]
+            },
+            {
+              "__type__": "SpawnGroundZoneEffect",
+              "__hash__": "0300be5306862f73",
+              "impact_vfx_prefab": null,
+              "impact_sfx": null,
+              "impact_sfx_volume": [
+                1,
+                1
+              ],
+              "impact_sfx_pitch": [
+                1,
+                1
+              ],
+              "zone_prefab": {
+                "fileID": 0,
+                "pathID": 2713
+              },
+              "location": 1,
+              "spawn_offset": [
+                0,
+                0,
+                0
+              ],
+              "arm_delay": 0.75,
+              "trigger_on_contact": false,
+              "trigger_count": 3,
+              "trigger_interval": 1,
+              "lifetime": 2.5,
+              "blast_radius": 1.7999999523162842,
+              "throw_duration": 0,
+              "throw_arc_height": 2.5,
+              "throw_offset": [
+                0.5,
+                1.2000000476837158,
+                0
+              ],
+              "on_hit_effects": [
+                {
+                  "__type__": "DamageEffect",
+                  "__hash__": "0400be5306862f73",
+                  "base_damage": 0,
+                  "attack_scaling": {
+                    "base": 0.5,
+                    "perLevel": 0
+                  },
+                  "damage_type": 3,
+                  "can_crit": true,
+                  "is_direct": false,
+                  "suppress_target_hit_vfx": false,
+                  "move_stutter": 0,
+                  "source_hit_fraction": 0,
+                  "attack_scaling_token": {
+                    "name": "weaponDamage",
+                    "format": "0%",
+                    "suffix": "",
+                    "highlight": true,
+                    "floor": false
+                  },
+                  "base_damage_token": {
+                    "name": "",
+                    "format": "0",
+                    "suffix": "",
+                    "highlight": true,
+                    "floor": false
+                  },
+                  "source_hit_fraction_token": {
+                    "name": "",
+                    "format": "0%",
+                    "suffix": "",
+                    "highlight": true,
+                    "floor": false
+                  },
+                  "impact_vfx_prefab": null,
+                  "impact_sfx": null,
+                  "impact_sfx_volume": [
+                    1,
+                    1
+                  ],
+                  "impact_sfx_pitch": [
+                    1,
+                    1
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_pathid": 5762,
+      "_name": "SorcererSetRune4_Effect3",
+      "_class": "EquipmentEffect_AbilityEffectOverride",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67495
+      },
+      "casts_required": 1,
+      "override_effects": [
+        {
+          "__type__": "SpawnParticleAoEEffect",
+          "__hash__": "6e00c41e58090e79",
+          "impact_vfx_prefab": null,
+          "impact_sfx": {
+            "fileID": 2,
+            "pathID": 5250
+          },
+          "impact_sfx_volume": [
+            0.4000000059604645,
+            0.6000000238418579
+          ],
+          "impact_sfx_pitch": [
+            0.8999999761581421,
+            1.2000000476837158
+          ],
+          "aoe_prefab": {
+            "fileID": 0,
+            "pathID": 1734
+          },
+          "location": 0,
+          "face_cast_direction": false,
+          "spawn_offset": [
+            0,
+            0,
+            0
+          ],
+          "lifetime": 3.75,
+          "rehit_interval": 0.30000001192092896,
+          "splash_radius": 2,
+          "on_hit_effects": [
+            {
+              "__type__": "DamageEffect",
+              "__hash__": "6f00c41e58090e79",
+              "base_damage": 0,
+              "attack_scaling": {
+                "base": 1.625,
+                "perLevel": 0.05000000074505806
+              },
+              "damage_type": 2,
+              "can_crit": true,
+              "is_direct": true,
+              "suppress_target_hit_vfx": false,
+              "move_stutter": 0,
+              "source_hit_fraction": 0,
+              "attack_scaling_token": {
+                "name": "weaponDamage",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "base_damage_token": {
+                "name": "",
+                "format": "0",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "source_hit_fraction_token": {
+                "name": "",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "impact_vfx_prefab": null,
+              "impact_sfx": null,
+              "impact_sfx_volume": [
+                0.4000000059604645,
+                0.6000000238418579
+              ],
+              "impact_sfx_pitch": [
+                0.8999999761581421,
+                1.2000000476837158
+              ]
+            },
+            {
+              "__type__": "ApplyStatusEffectEffect",
+              "__hash__": "7000c41e58090e79",
+              "impact_vfx_prefab": null,
+              "impact_sfx": null,
+              "impact_sfx_volume": [
+                1,
+                1
+              ],
+              "impact_sfx_pitch": [
+                1,
+                1
+              ],
+              "status_effect": {
+                "fileID": 2,
+                "pathID": 68141
+              },
+              "chance": {
+                "base": 1,
+                "perLevel": 0
+              },
+              "stacks": 1,
+              "override_affinity": false,
+              "affinity_override": 1,
+              "chance_token": {
+                "name": "",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_pathid": 5764,
+      "_name": "SorcererSetRune5_Effect2",
+      "_class": "EquipmentEffect_AbilityChannelModifier",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67497
+      },
+      "channel_speed_bonus": 0.6499999761581421,
+      "additional_channel_duration_seconds": 0,
+      "additional_mana_drain_per_tick": 0,
+      "damage_per_remaining_mana": 0,
+      "growth_interval": 0,
+      "crit_damage_per_growth_step": 0
+    },
+    {
+      "_pathid": 5765,
+      "_name": "SorcererSetRune5_Effect2Defense",
+      "_class": "EquipmentEffect_StatModifier",
+      "stat_modifiers": [
+        {
+          "stat": 64,
+          "type": 0,
+          "value": 0.25
+        }
+      ],
+      "required_status": null,
+      "self_condition": -1,
+      "channeling_ability": {
+        "fileID": 2,
+        "pathID": 67497
+      }
+    },
+    {
+      "_pathid": 5766,
+      "_name": "SorcererSetRune5_Effect3",
+      "_class": "EquipmentEffect_AbilityEffectOverride",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67497
+      },
+      "casts_required": 1,
+      "override_effects": [
+        {
+          "__type__": "SpawnBeamEffect",
+          "__hash__": "af0000c32d317310",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            0.4000000059604645,
+            0.6000000238418579
+          ],
+          "impact_sfx_pitch": [
+            0.8999999761581421,
+            1.100000023841858
+          ],
+          "beam_prefab": {
+            "fileID": 2,
+            "pathID": 27893
+          },
+          "max_length": 10.5,
+          "width": 0.25,
+          "track_target": true,
+          "turn_speed": 360,
+          "face_beam": true,
+          "fade_out_time": 0,
+          "growth_interval": 0.5,
+          "attack_scaling_per_growth_step": 2,
+          "crit_damage_per_growth_step": 0,
+          "size_per_growth_step": 0.15000000596046448,
+          "on_hit_effects": [
+            {
+              "__type__": "DamageEffect",
+              "__hash__": "0000c8495d090e79",
+              "base_damage": 0,
+              "attack_scaling": {
+                "base": 0.6000000238418579,
+                "perLevel": 0.019999999552965164
+              },
+              "damage_type": 2,
+              "can_crit": true,
+              "is_direct": true,
+              "suppress_target_hit_vfx": false,
+              "move_stutter": 0,
+              "source_hit_fraction": 0,
+              "attack_scaling_token": {
+                "name": "weaponDamage",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "base_damage_token": {
+                "name": "",
+                "format": "0",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "source_hit_fraction_token": {
+                "name": "",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "impact_vfx_prefab": {
+                "fileID": 2,
+                "pathID": 26154
+              },
+              "impact_sfx": null,
+              "impact_sfx_volume": [
+                0.4000000059604645,
+                0.6000000238418579
+              ],
+              "impact_sfx_pitch": [
+                0.8999999761581421,
+                1.100000023841858
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "_pathid": 5768,
+      "_name": "WarriorSetRune1_Effect2",
+      "_class": "EquipmentEffect_TriggerEffectsOnCrit",
+      "ability": null,
+      "tag": 9999,
+      "triggered_ability": null,
+      "only_direct_damage": false,
+      "triggered_effects": [
+        {
+          "__type__": "HealEffect",
+          "__hash__": "9900e0ca38db003e",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "base_heal": 0,
+          "attack_scaling": 0,
+          "mana_spent_scaling": 0,
+          "percent_heal": {
+            "base": 0.05000000074505806,
+            "perLevel": 0
+          },
+          "override_affinity": true,
+          "affinity_override": 1,
+          "base_heal_token": {
+            "name": "",
+            "format": "0",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "attack_scaling_token": {
+            "name": "",
+            "format": "0.##",
+            "suffix": "x",
+            "highlight": true,
+            "floor": false
+          },
+          "mana_spent_scaling_token": {
+            "name": "",
+            "format": "0",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "percent_heal_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "chance": 1,
+      "internal_cooldown": 0
+    },
+    {
+      "_pathid": 5769,
+      "_name": "WarriorSetRune1_Effect3",
+      "_class": "EquipmentEffect_StatModifier",
+      "stat_modifiers": [
+        {
+          "stat": 4,
+          "type": 0,
+          "value": 0.20000000298023224
+        },
+        {
+          "stat": 5,
+          "type": 0,
+          "value": 2.5
+        }
+      ],
+      "required_status": {
+        "fileID": 2,
+        "pathID": 68186
+      },
+      "self_condition": -1,
+      "channeling_ability": null
+    },
+    {
+      "_pathid": 5771,
+      "_name": "WarriorSetRune2_Effect2",
+      "_class": "EquipmentEffect_AbilityChannelModifier",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67505
+      },
+      "channel_speed_bonus": 0.25,
+      "additional_channel_duration_seconds": 3,
+      "additional_mana_drain_per_tick": 0,
+      "damage_per_remaining_mana": 0,
+      "growth_interval": 0,
+      "crit_damage_per_growth_step": 0
+    },
+    {
+      "_pathid": 5772,
+      "_name": "WarriorSetRune2_Effect3",
+      "_class": "EquipmentEffect_ChannelAllowedCastTag",
+      "channel_ability": {
+        "fileID": 2,
+        "pathID": 67505
+      },
+      "allowed_tag": 2
+    },
+    {
+      "_pathid": 5774,
+      "_name": "WarriorSetRune3_Effect2",
+      "_class": "EquipmentEffect_TriggerAbilityCooldownReduction",
+      "tag": 0,
+      "tracked_ability": null,
+      "target_ability": {
+        "fileID": 2,
+        "pathID": 67510
+      },
+      "target_tag": 9999,
+      "random_single_target": false,
+      "reduction_seconds": 1,
+      "proc_chance": 1
+    },
+    {
+      "_pathid": 5776,
+      "_name": "WarriorSetRune3_Effect4",
+      "_class": "EquipmentEffect_ConditionalCritDamage",
+      "condition": 5,
+      "status": {
+        "fileID": 0,
+        "pathID": 5894
+      },
+      "bonus_crit_damage": 3.5,
+      "scale_by_status_stacks": false
+    },
+    {
+      "_pathid": 5778,
+      "_name": "WarriorSetRune4_Effect2",
+      "_class": "EquipmentEffect_StatusOnHit",
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 5893
+      },
+      "filter_by_tag": false,
+      "tag": 0,
+      "tracked_ability": {
+        "fileID": 2,
+        "pathID": 67504
+      },
+      "excluded_ability": null,
+      "require_direct_hit": false,
+      "chance": 1,
+      "stacks_per_hit": 1,
+      "gain_vfx_prefab": null
+    },
+    {
+      "_pathid": 5779,
+      "_name": "WarriorSetRune4_Effect3",
+      "_class": "EquipmentEffect_AbilityEffectOverride",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67504
+      },
+      "casts_required": 1,
+      "override_effects": [
+        {
+          "__type__": "SpawnProjectileEffect",
+          "__hash__": "0200e409cb14b266",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "projectile_prefab": {
+            "fileID": 2,
+            "pathID": 12777
+          },
+          "travel_mode": 3,
+          "speed": 15,
+          "max_lifetime": 3,
+          "is_homing": false,
+          "pierce_targets": true,
+          "max_pierce_count": 999,
+          "spawn_offset": [
+            0,
+            0.699999988079071,
+            0.5
+          ],
+          "spawn_at_target": false,
+          "size_multiplier": 1,
+          "num_projectiles": 1,
+          "degrees_between_projectiles": 15,
+          "spawn_radius": 0,
+          "orbit_radius": 2,
+          "orbit_angular_speed": 180,
+          "orbit_seek_smooth_time": 0,
+          "wander_strength": 45,
+          "wander_frequency": 1.5,
+          "wander_radius": 3,
+          "wander_center": 1,
+          "wander_seek_turn_radius": 1,
+          "parabola_timing": 0,
+          "arc_max_height": 2,
+          "arc_side_offset": 0,
+          "arc_duration": 0.699999988079071,
+          "only_hit_primary_target": false,
+          "rehit_interval": 1.399999976158142,
+          "hit_all_in_radius": false,
+          "splash_radius": 1.5,
+          "on_hit_effects": [
+            {
+              "__type__": "DamageEffect",
+              "__hash__": "0300e409cb14b266",
+              "base_damage": 0,
+              "attack_scaling": {
+                "base": 1.5,
+                "perLevel": 0.07000000029802322
+              },
+              "damage_type": 0,
+              "can_crit": true,
+              "is_direct": true,
+              "suppress_target_hit_vfx": false,
+              "move_stutter": 0,
+              "source_hit_fraction": 0,
+              "attack_scaling_token": {
+                "name": "weaponDamage",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "base_damage_token": {
+                "name": "",
+                "format": "0",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "source_hit_fraction_token": {
+                "name": "",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "impact_vfx_prefab": null,
+              "impact_sfx": {
+                "fileID": 2,
+                "pathID": 5251
+              },
+              "impact_sfx_volume": [
+                1,
+                1
+              ],
+              "impact_sfx_pitch": [
+                1,
+                1
+              ]
+            }
+          ],
+          "on_expire_effects": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5781,
+      "_name": "WarriorSetRune5_Effect2_Burn",
+      "_class": "EquipmentEffect_AbilityTagApplyStatus",
+      "tag": 1,
+      "required_tag": 9999,
+      "tracked_ability": {
+        "fileID": 2,
+        "pathID": 67503
+      },
+      "target": 0,
+      "status_effect": {
+        "fileID": 2,
+        "pathID": 68139
+      },
+      "chance": 1,
+      "stacks_per_cast": 1,
+      "only_direct_hits": true,
+      "preserve_hit_context": true,
+      "consume_on_cast": false,
+      "damage_bonus_per_stack": 0
+    },
+    {
+      "_pathid": 5782,
+      "_name": "WarriorSetRune5_Effect2_Damage",
+      "_class": "EquipmentEffect_ConditionalDamage",
+      "condition": 5,
+      "status": {
+        "fileID": 2,
+        "pathID": 68139
+      },
+      "damage_type": 1,
+      "bonus_damage": 2.5,
+      "ability": {
+        "fileID": 2,
+        "pathID": 67503
+      },
+      "base_bonus_damage": 0,
+      "multiplicative": true,
+      "damage_per_negative_status": 0
+    },
+    {
+      "_pathid": 5783,
+      "_name": "WarriorSetRune5_Effect3",
+      "_class": "EquipmentEffect_AbilityTargetOverride",
+      "ability": {
+        "fileID": 2,
+        "pathID": 67503
+      },
+      "targeting": 3,
+      "cone_angle": 160,
+      "aoe_radius": 0,
+      "line_width": 0,
+      "animation_trigger": "AttackA",
+      "standing_time_override": -1,
+      "weapon_trail_start_delay_override": -1,
+      "weapon_trail_length_override": -1
+    },
+    {
+      "_pathid": 5878,
+      "_name": "LegendaryChestArmor2_HpLoss",
+      "_class": "EquipmentEffect_StatModifier",
+      "stat_modifiers": [
+        {
+          "stat": 42,
+          "type": 0,
+          "value": -0.15000000596046448
+        }
+      ],
+      "required_status": null,
+      "self_condition": -1,
+      "channeling_ability": null
+    },
+    {
+      "_pathid": 5879,
+      "_name": "LegendaryChestArmor2_ThornIncrease",
+      "_class": "EquipmentEffect_StatModifier",
+      "stat_modifiers": [
+        {
+          "stat": 48,
+          "type": 0,
+          "value": 5
+        }
+      ],
+      "required_status": null,
+      "self_condition": -1,
+      "channeling_ability": null
+    },
+    {
+      "_pathid": 67436,
+      "_name": "DivineHelm4_XPGain",
+      "_class": "EquipmentEffect_StatModifier",
+      "stat_modifiers": [
+        {
+          "stat": 41,
+          "type": 0,
+          "value": 2
+        }
+      ],
+      "required_status": null,
+      "self_condition": -1,
+      "channeling_ability": null
+    },
+    {
+      "_pathid": 67437,
+      "_name": "DivineRing4_ControlDamage",
+      "_class": "EquipmentEffect_DivineRing4",
+      "controlled_bonus": 0.699999988079071,
+      "slowed_bonus": 0.3499999940395355
+    },
+    {
+      "_pathid": 67438,
+      "_name": "LegendaryBelt1",
+      "_class": "EquipmentEffect_StatModifier",
+      "stat_modifiers": [
+        {
+          "stat": 38,
+          "type": 0,
+          "value": 4
+        }
+      ],
+      "required_status": null,
+      "self_condition": -1,
+      "channeling_ability": null
+    },
+    {
+      "_pathid": 67439,
+      "_name": "LegendaryBelt2",
+      "_class": "EquipmentEffect_TriggerEffectsOnPotionUse",
+      "triggered_effects": [
+        {
+          "__type__": "GainManaEffect",
+          "__hash__": "9903cb768e41f255",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "base_mana": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "percent_max_mana": {
+            "base": 0.4000000059604645,
+            "perLevel": 0
+          },
+          "scaling_stat": 35,
+          "stat_scaling": 0,
+          "show_mana_popup": true,
+          "base_mana_token": {
+            "name": "",
+            "format": "0",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "percent_max_mana_token": {
+            "name": "mana",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "stat_scaling_token": {
+            "name": "",
+            "format": "0.##",
+            "suffix": "x",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "chance": 1
+    },
+    {
+      "_pathid": 67440,
+      "_name": "LegendaryBoots3",
+      "_class": "EquipmentEffect_GainStatusEverySecond",
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68171
+      },
+      "condition": 1,
+      "interval": 1
+    },
+    {
+      "_pathid": 67441,
+      "_name": "LegendaryChestArmor5",
+      "_class": "EquipmentEffect_StatusOnLowHealth",
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68172
+      },
+      "health_threshold": 0.30000001192092896,
+      "internal_cooldown": 25
+    },
+    {
+      "_pathid": 67442,
+      "_name": "LegendaryGloves12",
+      "_class": "EquipmentEffect_AbilityTagApplyStatus",
+      "tag": 9999,
+      "required_tag": 9999,
+      "tracked_ability": {
+        "fileID": 0,
+        "pathID": 67488
+      },
+      "target": 0,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68187
+      },
+      "chance": 1,
+      "stacks_per_cast": 1,
+      "only_direct_hits": true,
+      "preserve_hit_context": false,
+      "consume_on_cast": false,
+      "damage_bonus_per_stack": 0.20000000298023224
+    },
+    {
+      "_pathid": 67443,
+      "_name": "LegendaryGloves13",
+      "_class": "EquipmentEffect_TriggerEffectsOnCrit",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67478
+      },
+      "tag": 9999,
+      "triggered_ability": null,
+      "only_direct_damage": false,
+      "triggered_effects": [
+        {
+          "__type__": "ApplyStatusEffectEffect",
+          "__hash__": "c100848b98993d49",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "status_effect": {
+            "fileID": 0,
+            "pathID": 68212
+          },
+          "chance": {
+            "base": 1,
+            "perLevel": 0
+          },
+          "stacks": 1,
+          "override_affinity": false,
+          "affinity_override": 1,
+          "chance_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "chance": 1,
+      "internal_cooldown": 0
+    },
+    {
+      "_pathid": 67444,
+      "_name": "LegendaryGloves2",
+      "_class": "EquipmentEffect_StatusOnHit",
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68173
+      },
+      "filter_by_tag": false,
+      "tag": 0,
+      "tracked_ability": null,
+      "excluded_ability": null,
+      "require_direct_hit": false,
+      "chance": 1,
+      "stacks_per_hit": 1,
+      "gain_vfx_prefab": null
+    },
+    {
+      "_pathid": 67445,
+      "_name": "LegendaryNeck1",
+      "_class": "EquipmentEffect_StatusOnResourceConsumed",
+      "resource": 0,
+      "threshold": 100,
+      "status_effect": {
+        "fileID": 0,
+        "pathID": 68174
+      }
+    },
+    {
+      "_pathid": 67446,
+      "_name": "LegendaryNeck8_Elemental",
+      "_class": "EquipmentEffect_HighestElementalDamageBonus",
+      "bonus_increase": 0.25
+    },
+    {
+      "_pathid": 67447,
+      "_name": "LegendaryPants2",
+      "_class": "EquipmentEffect_TriggerEffectsOnPotionUse",
+      "triggered_effects": [
+        {
+          "__type__": "ApplyStatusEffectEffect",
+          "__hash__": "9a03cb768e41f255",
+          "impact_vfx_prefab": null,
+          "impact_sfx": null,
+          "impact_sfx_volume": [
+            1,
+            1
+          ],
+          "impact_sfx_pitch": [
+            1,
+            1
+          ],
+          "status_effect": {
+            "fileID": 0,
+            "pathID": 68175
+          },
+          "chance": {
+            "base": 1,
+            "perLevel": 0
+          },
+          "stacks": 1,
+          "override_affinity": true,
+          "affinity_override": 1,
+          "chance_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "chance": 1
+    },
+    {
+      "_pathid": 67448,
+      "_name": "LegendaryRing11",
+      "_class": "EquipmentEffect_AbilityModifier",
+      "tag": 1,
+      "ability": {
+        "fileID": 0,
+        "pathID": 67503
+      },
+      "stat": 23,
+      "modifier": 2,
+      "multiply_mana_cost": false
+    },
+    {
+      "_pathid": 67449,
+      "_name": "LegendaryRing5",
+      "_class": "EquipmentEffect_DamagePerManaFraction",
+      "max_bonus": 0.5
+    },
+    {
+      "_pathid": 67450,
+      "_name": "LegendaryRing7",
+      "_class": "EquipmentEffect_StatModifier",
+      "stat_modifiers": [
+        {
+          "stat": 6,
+          "type": 0,
+          "value": 0.3499999940395355
+        }
+      ],
+      "required_status": null,
+      "self_condition": 4,
+      "channeling_ability": null
+    },
+    {
+      "_pathid": 67451,
+      "_name": "LegendaryShoulder3",
+      "_class": "EquipmentEffect_TriggerKillEffectsOnHit",
+      "chance": 0.10000000149011612,
+      "cooldown": 0.20000000298023224,
+      "description_key": "LegendaryShoulder3_KillEffects.Desc"
+    },
+    {
+      "_pathid": 67452,
+      "_name": "LegendaryShoulder6_Damage",
+      "_class": "EquipmentEffect_DamagePerNearbyEnemy",
+      "radius": 3,
+      "damage_per_enemy": 0.029999999329447746,
+      "boss_weight": 5
+    },
+    {
+      "_pathid": 67453,
+      "_name": "LegendaryShoulder8_CenterDamage",
+      "_class": "EquipmentEffect_AbilityCenterDamage",
+      "ability": {
+        "fileID": 0,
+        "pathID": 67461
+      },
+      "half_angle": 5,
+      "damage_bonus": 1.7000000476837158
+    }
+  ]
+}

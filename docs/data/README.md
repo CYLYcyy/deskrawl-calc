@@ -2,7 +2,7 @@
 
 > 状态：侦察记录（指针 + 建议）。内容以真源为准；本文不复制 SO 数值，样例值仅用于辨认结构。
 > 真源：`C:\Code\Deskrawl-Reverse`（只读参考仓）、`C:\Code\DeskrawlProbe`、`C:\Code\deskrawl-calc`、游戏目录 readout 归档。
-> 版本口径：本文 §9 的生成物与统计基于 2026-12-31 重导的 SO dump（`AbilityData.json` sha256 `41c091a9…`）；同日游戏目录 `GameAssembly.dll` sha256 为 `ac597e35…`。现有 readout 归档全部记录旧构建程序集指纹 `A70FFE4A…`，只能作旧档对拍，不能当作当前 SO 的验收。指纹、差异与版本口径详见 §9.11。
+> 版本口径：本文 §9–§10 的生成物与统计基于 2026-12-31 重导的 SO dump（能力表 `AbilityData.json` sha256 `41c091a9…`；扩表 10 个源表指纹见 §10.1）；同日游戏目录 `GameAssembly.dll` sha256 为 `ac597e35…`。新构建 readout 归档 `20261231T032021032Z_Sorcerer-70` 记录同一指纹（`--self-check` 判 `current`）；旧构建 `A70FFE4A…` 的归档仅作历史对拍。指纹、差异与版本口径详见 §9.11、§9.12、§10.5。
 
 ## 1. 来源地图与关键指针
 
@@ -149,11 +149,11 @@
 
 **推荐：生成器 + 提交生成物；内核运行期只读 `data/generated/`。**
 
-- `tools/gen-data.mjs`（唯一写入口）只读 `C:\Code\Deskrawl-Reverse\data\so_dump`（默认该绝对路径，支持 `--so-dump <dir>` 覆盖；**只读，不写参考仓**），产出 `kernel/data/generated/*.json`。当前首个生成器产出 `abilities.json` 与 `_unresolved.json`；其余表后续沿用同一目录/同一工具扩展。每个产物顶层自带 `_source`/`_generator` 溯源块，本切片不另设 `_manifest.json`。
+- `tools/gen-data.mjs`（唯一写入口）只读 `C:\Code\Deskrawl-Reverse\data\so_dump`（默认该绝对路径，支持 `--so-dump <dir>` 覆盖；**只读，不写参考仓**），产出 `kernel/data/generated/*.json`。当前生成器覆盖 10 张源表，产出 12 个产物：`abilities.json`、`_unresolved.json`、9 张表产物与 `_unresolved_tables.json`（清单见 §10.1）；其余表（`Enemy`/`SlaveData` 等）后续沿用同一工具扩展。每个产物顶层自带 `_source`/`_generator` 溯源块（`_unresolved_tables.json` 用 `_sources`），不另设 `_manifest.json`。
 - 内核 `src/**` 只按相对路径加载 `kernel/data/generated/*.json`，**不出现 Reverse 绝对路径**；生成物是提交到本仓、可审查、可复现的派生产物。
 - 生成物不得手改；每个产物顶层 `_source` 记录输入 SO 文件名/SHA-256/字节数/记录数，`_generator` 记录工具与版本；输出按 `_pathid` 排序、不含时间戳。工具支持 `--check` 重算并与磁盘逐字节比较（`--out` 可写到 `.audit/` 做试跑，不覆盖正式生成物）。这是少数值得保留的硬约束（可复现与防手改），不要扩散成多余门禁。
-- 生成器做规范化：把 `_managedRefs` 展开为有序 `effects[]`/`behaviors[]` 并保留 `__type__`；把资产引用解析为 `pathId` 并附带未解析清单；厘清 `LeveledFloat` 的结构（保留 `base`/`perLevel`，由内核决定等级取值公式）；保留源 `_name`、`_pathid`、显示名；枚举数值保留真源整数（DamageType/StatType/AbilityTag 的名称表应有单一来源，由生成器从 `dump.cs` 生成或统一维护在 `data/generated/enums.json`，避免内核硬编码与文档多处漂移）。
-- 首个切片若时间紧，可以**首个切片也坚持「内核只读生成物」**，仅把生成器做薄（先覆盖 AbilityData/StatusEffectData/TalentData/TalentEffects/EquipmentEffects/RuneData/RuneSetData/ItemData/GemData 及所需枚举/敌人基础值）；不建议把 direct-read 写进内核运行时——那会让内核依赖参考仓绝对路径与参考仓此刻状态，也无法冻结回归基线。允许在 `.audit/` 的临时探针里直接读 `so_dump`，但不得被内核 import。
+- 生成器做规范化：把 `_managedRefs` 展开为有序 `effects[]`/`behaviors[]` 并保留 `__type__`；资产引用保留 `{fileID, pathID}` 并在未解析报告中登记（本轮不做跨表解析）；`LeveledFloat` 保留 `{base, perLevel}`，由内核决定等级取值公式；保留源字段（`_name`/`_pathid` 及各表自有字段）；枚举数值保留真源整数（`DamageType`/`StatType`/`AbilityTag` 的名称表应有单一来源，由生成器从 `dump.cs` 生成或统一维护在 `data/generated/enums.json`，避免内核硬编码与文档多处漂移）。
+- 本轮已按此落地 10 表（§10）：内核运行期仍只读生成物，不直接读 `so_dump`；`Enemy`/`SlaveData` 等未纳入表（需要 `ObscuredInt`/`Long` 解码）继续列入未决。允许在 `.audit/` 的临时探针里直接读 `so_dump`，但不得被内核 import。
 - 运行时读数（readout）**不进**生成物：归档是带时间戳的验收证据，由验收脚本从配置的游戏目录读取；需要时生成物只记录机制常数/枚举，不复制观测值。
 
 **不推荐的替代**
@@ -169,7 +169,7 @@
 4. **`SuppressVFX` 语义落点**：readout `suppress_vfx` 对应 `AbilityData.SuppressTargetHitVFX` 还是 `DamageEffect.SuppressTargetHitVFX`，或两者取或，需 IL/探针核对。
 5. **`pools`/`conversions` 字段语义**：池名缩写与 `conversions` 细字段目前只知消费方式（`bridge.mjs`），未逐项对照 `dump.cs`；内核数据层不应臆造映射。
 6. **so_dump 的版本来源**：导出物本身未见 buildId 元数据。当前缓解：产物 `_source.sha256` 固定输入 SO 指纹；`--self-check` 的 `build_gate` 用归档 `manifest.game.assembly_sha256` 对比当前 `GameAssembly.dll`，旧构建归档会明确标 `stale_archive`。仍未把 Reverse 仓 commit 写入产物；游戏版本以 `GameAssembly.dll` SHA-256 为准（本轮 `manifest.game.version/patch` 均为 `null`）。
-7. **未解析资产引用**：`RuneSetData`/`TalentData` 等存在少量 `pathID` 未命中，生成器应先输出未解析报告，再决定是数据缺口还是反向导出缺口。AbilityData 首个生成物另有 325 个资产引用未解析，属本切片只加载 AbilityData 的预期口径（见 §9.4）；比上一版多出的 11 条全部来自本轮新增能力（见 §9.11）。
+7. **资产引用未跨表解析**：扩表后 9 张表的资产引用 `{fileID, pathID}` 全部原样保留在产物中并登记到 `_unresolved_tables.json`（2308 条，按输出口径含 managed 节点内嵌套引用；分表见 §10.4）。未判定目标是否存在于 so_dump，不是导出丢失，也不是已解析。`AbilityData` 切片另有 325 条在 `_unresolved.json`（§9.4），口径较窄；后续若要 `pathID → 目标表记录` 的关联，需在生成器内增加跨表解析，并把“目标表缺失”与“尚未解析”分开计数。
 8. **枚举单一来源**：`DamageType` 已由 `dump.cs` L376472 起确认（0..5）；`StatType`/`AbilityTag`/modifier 枚举须决定由生成器从 `dump.cs` 还是从 `02` 文档生成 `enums.json`，禁止内核手抄一份后与文档漂移。
 9. **天赋等级口径**：自校验中 `TalentEffects/68319`（`Burning Enemy Kill Explode`，`TalentData SorcererTalent15@68435`）的 9 用 `live.talents[].points=1` 代入 `bah` 数值吻合；这只是 points 基准的数值一致，天赋 `LeveledFloat` 的等级口径（点数/等级/其他）未在 IL/探针上独立确认。
 10. **覆盖效果的实际执行归属**：`StrongAttack3` 的 3.075 同时匹配自身 `AbilityData/67496` 与激活 6pc 覆盖效果的 `0200…`（同签名、同有效等级数值）；自校验按「激活覆盖优先」归给 `EquipmentEffects/5760`，但每个 `effect_ptr` 实际落入 OverrideEffects 树的哪一项仍需运行时证据；阴影候选不能仅靠数值区分。
@@ -177,14 +177,14 @@
 12. **当前构建的 readout**：新构建 `ac597e35…` 的首份实机归档 `20261231T032021032Z_Sorcerer-70` 已落盘（2026-12-31 11:20 +08）；旧构建 11 个归档已随磁盘清理。`--self-check` 在该档上判 `[current]`、SO 归属 31/31（全部 override `SorcererSetRune3_Effect3`），`wl` 组 31 / 命中轮 41 ↔ 非 DOT 事件 41（逐轮配对；见 [`../recon/newbuild-readout-validation.md`](../recon/newbuild-readout-validation.md) 与 §9.12）。新机制（Mastery/DivineRing4/Hydra）样本仍缺。
 13. **Monk 归档失配**：最新归档 `20261230T102811751Z_Monk-70` 在新 SO 下 38/38 组 `ability_value_mismatch`；用上一版 SO 同样是 38/38 失配，故不是本轮重生成引入。归档 `live.runes` 为空、`save.RuneSlots` 有符文，等级模型口径与旧构建数值均待查，不能把它当作新 SO 的回归失败，也不能声称已解释。
 
-## 9. 首个生成器：`tools/gen-data.mjs`（AbilityData → 内核生成物）
+## 9. 生成器：`tools/gen-data.mjs`（SO dump → 内核生成物）
 
-> 状态：v1 已落地（`_generator.version = 1`；schema `deskrawl-kernel/abilities@1`）。2026-12-31 用重导后的 SO dump 重新生成，schema 未变；本切片仍只覆盖 `AbilityData`，其余表按 §7 逐步追加，生成物不得手改。本轮差异、指纹与版本口径见 §9.11。
+> 状态：v1 已落地（`_generator.version = 1`）。能力切片 schema `deskrawl-kernel/abilities@1`，2026-12-31 用重导后的 SO dump 重新生成，schema 未变；同日扩表新增 9 张表与 `_unresolved_tables.json`（§10），生成物不得手改。§9.1–§9.12 记录能力切片；扩表的表清单、schema、统计、验证与未决见 §10。本轮差异、指纹与版本口径见 §9.11。
 
 ### 9.1 用法
 
 ```powershell
-node tools/gen-data.mjs                 # 读 so_dump，写 kernel/data/generated/abilities.json 与 _unresolved.json
+node tools/gen-data.mjs                 # 读 so_dump，写 kernel/data/generated/ 下全部 12 个产物（能力切片 + §10 扩表）
 node tools/gen-data.mjs --check         # 重算并与磁盘产物逐字节比较（不写盘）
 node tools/gen-data.mjs --self-check --archive 20261230T005441804Z_Sorcerer-70
 node tools/gen-data.mjs --self-check --archive 20261230T005441804Z_Sorcerer-70 --json
@@ -196,8 +196,8 @@ CLI 选项（`--help`）：`--so-dump <dir>`（默认 `C:/Code/Deskrawl-Reverse/
 
 ### 9.2 输入、输出与溯源
 
-- 输入（只读）：`AbilityData.json`（本轮 SHA-256 `41c091a9bc01f746bb06af671e4066e264c278e89e3ae366caddccf2a0861740`，146 条；源指纹记入产物 `_source`）。`--self-check` 额外只读 `RuneData/RuneSetData/EquipmentEffects/TalentData/TalentEffects/StatusEffectData` 等 side table、当前 `GameAssembly.dll`（仅取 SHA-256）及 readout 归档；这些不进入生成物。
-- 输出：`kernel/data/generated/abilities.json`、`kernel/data/generated/_unresolved.json`。工具是唯一写入口；`--check` 通过即磁盘生成物与当前生成器/输入 SO 一致。
+- 输入（只读）：`AbilityData.json`（本轮 SHA-256 `41c091a9bc01f746bb06af671e4066e264c278e89e3ae366caddccf2a0861740`，146 条；源指纹记入产物 `_source`）；扩表另读 9 张源表（§10.1）。`--self-check` 额外只读 `RuneData/RuneSetData/EquipmentEffects/TalentData/TalentEffects/StatusEffectData` 等 side table、当前 `GameAssembly.dll`（仅取 SHA-256）及 readout 归档；这些不进入生成物。
+- 输出：`kernel/data/generated/abilities.json`、`kernel/data/generated/_unresolved.json`（能力切片），以及 §10 的 9 张表产物与 `_unresolved_tables.json`；共 12 个文件。工具是唯一写入口；`--check` 覆盖全部 12 个产物，通过即磁盘生成物与当前生成器/输入 SO 一致。
 - 顶层溯源字段：`_schema`、`_generator {tool, version}`、`_source {file, sha256, bytes, records}`；**不含生成时间戳**，输出按 `_pathid` 升序，Effects 数组保持源记录 `Effects[]` 的顺序、内层数组保持源顺序。
 
 ### 9.3 `abilities.json` schema
@@ -261,8 +261,11 @@ CLI 选项（`--help`）：`--so-dump <dir>`（默认 `C:/Code/Deskrawl-Reverse/
 - 2026-12-31 重生成后，两次独立 `--out .audit/data-scout/det-v2-a` / `det-v2-b` 与正式 `kernel/data/generated` 的两份产物逐字节一致：`abilities.json` SHA-256 `F1EDD8073A1670BCDB1D2B21FAED773F0BEFFAA3B6997B925F920521CA039CD1`，`_unresolved.json` SHA-256 `DCD5043623C555B64136BA18B91FF817B9081B06CFBA3E2A70BDA099C264A8FF`；`node tools/gen-data.mjs --check` 输出两行 `[check] OK`、退出码 0。
 - 留痕（`.audit/` 已 gitignore）：`.audit/data-scout/determinism-and-selfcheck-20261231.txt`（两次运行/正式产物哈希、check 与自校验摘要）、`selfcheck-v2-sorcerer.{txt,json}`、`selfcheck-v2-latest.{txt,json}`（机器可读 JSON 由 `--json` 产出，本轮已转为 UTF-8）、`version-diff-20261231.json`、`source-fingerprints-20261231.json`；上一轮留痕 `determinism-and-selfcheck.txt`、`selfcheck-20261230T005441804Z_Sorcerer-70.*` 仍在；旧产物副本在 `.audit/data-scout/old-66d162b/`（来自 `git show 66d162b:...`），旧 SO 在 `.audit/data-scout/old-105/`。
 - 复现只需 `node tools/gen-data.mjs`；`--check` 通过即磁盘生成物与当前生成器/输入 SO 一致。产物哈希随生成器/输入变化，本节与留痕记录的是 2026-12-31 这轮输入下的快照。
+- 扩表后的确定性验证（12 个产物、两次独立生成与正式产物逐字节一致）见 §10.5。
 
 ### 9.6 本次产物统计
+
+> 本节只记能力切片；扩表后 9 张表与全量未解析统计见 §10.3。
 
 - `abilities.json`（2026-12-31 重生成）：`abilities=146`、`top_level_effects=172`、`effect_nodes=280`、`damage_effects=110`、`managed_items=280`。
 - `by_type`（2026-12-31）：`ApplyStatusEffectEffect 77`、`DamageEffect 110`、`DashEffect 3`、`EveryNthCastEffect 3`、`GainManaEffect 2`、`HealEffect 8`、`KnockbackEffect 3`、`PullEffect 1`、`ReviveAllEffect 1`、`SpawnBeamEffect 3`、`SpawnGroundZoneEffect 6`、`SpawnParticleAoEEffect 10`、`SpawnProjectileEffect 41`、`SpawnTransientCharacterEffect 2`、`StaggeredStrikesEffect 10`。
@@ -388,4 +391,102 @@ node tools/gen-data.mjs --self-check --archive 20261230T005441804Z_Sorcerer-70 -
 - 归档：`20261231T032021032Z_Sorcerer-70`（`manifest.game.assembly_sha256 = AC597E35…`）；`manifest.counts`：`event_lines=43`、`damage_lines=41`、`observation_lines=41`、`dropped*=0`；`native-operands.jsonl`：`wl_enter` 31、`bov_return` 31、`vm_return` 31、`vn_return` 41、`character_bpv_return` 41、`player_bpv_return` 41、`gcr_return` 34、`player_bpz_return` 50、`bpy_return` 50。
 - 生成器口径更新（2026-12-31）：① 构建指纹比对统一小写（此前 `AC…` vs `ac…` 误判 `stale_archive`）；② 归档配对改为「一次 wl 调用可循环多目标」——组内每个 `vn_return` 轮次对应一条非 DOT 事件（旧档 1 轮/组自动兼容）；③ `--self-check` 报告增列 `命中轮`/`配对轮`。
 - `--self-check` 结果：构建匹配=是 `[current]`；`wl 组=31（命中轮=41）, 非 DOT damage 事件=41, DOT=0, 配对组=31, 配对轮=41`；`raw_damage_type` 一致 41/41；`owner 数值一致=31, 不一致=0`（override 24 组 recorded 3.075 + 7 组 recorded 0.5，均归 `SorcererSetRune3_Effect3@5760` 覆盖 `SorcererStrongAttack3@67496`；有效等级 22 = base 10 + 符文授予 12；`AbilityData` 候选在 manifest 等级 70 下命中 0 组、有效等级下 24 组但为被覆盖阴影）。
-- 同步：`node tools/gen-data.mjs --check` 两行 `[check] OK`（生成物未变：`_source sha 41c091a9…`）；`node tools/replay-wl.mjs` 31/31 组、41/41 轮通过（`docs/recon/newbuild-readout-validation.md`）。自校验仍只覆盖 `AbilityData` 切片；新机制数值与其余表（`StatusEffectData`/`TalentEffects`/`EquipmentEffects`）待后续追加数据层与归档样本。
+- 同步：`node tools/gen-data.mjs --check` 两行 `[check] OK`（生成物未变：`_source sha 41c091a9…`）；`node tools/replay-wl.mjs` 31/31 组、41/41 轮通过（`docs/recon/newbuild-readout-validation.md`）。自校验数值仍只覆盖 `AbilityData` 切片；本轮已生成其余 9 表数据（§10），但其参与伤害计算的数值自校验与新机制样本仍待补。
+
+## 10. 扩表生成器：其余核心表（2026-12-31）
+
+> 状态：已落地。`tools/gen-data.mjs` 在能力切片之外读取 9 张源表，产出 9 个表产物与 `_unresolved_tables.json`；连同 §9 的 `abilities.json`、`_unresolved.json`，`kernel/data/generated/` 下共 12 个产物，`--check` 覆盖全部 12 个。`_generator.version` 仍为 1；各表 schema 见 §10.1。生成物不得手改，本章统计与指纹绑定本节所列源文件。
+
+### 10.1 输入表、产物与源指纹
+
+源目录仍为 `C:\Code\Deskrawl-Reverse\data\so_dump`（只读）；连同 §9 的 `AbilityData.json` 共 10 张源表。`_source` 写入每个表产物，`_unresolved_tables.json` 的 `_sources` 记录其中 9 张新表。
+
+| 源表 | 产物（`kernel/data/generated/`） | schema | 源记录数 | 源 SHA-256（字节） | 产物 SHA-256（字节） |
+|---|---|---|---:|---|---|
+| `AbilityData.json` | `abilities.json` | `deskrawl-kernel/abilities@1` | 146 | `41c091a9bc01f746bb06af671e4066e264c278e89e3ae366caddccf2a0861740`（879,932） | `f1edd8073a1670bcdb1d2b21faed773f0beffaa3b6997b925f920521ca039cd1`（371,320） |
+| `StatusEffectData.json` | `status_effects.json` | `deskrawl-kernel/status-effects@1` | 128 | `2faa432993064f09df29d53ef0ae81b6a4af34b25071f8dd02c901fa8d723f57`（294,511） | `777799c6c28fbee3bc0b10c0fc994b611da3ce079b0de2fde2ac5a31c60aad97`（191,806） |
+| `TalentData.json` | `talents.json` | `deskrawl-kernel/talents@1` | 187 | `c7389a9715d89e6ebd3dc938f38ad35e34f1cefb43653e02944f6aedb42e7dae`（103,153） | `2250ee2201e79d82896ff6d1c6c5ce98ff833735b9b329396609d387eb6489f6`（92,688） |
+| `TalentEffects.json` | `talent_effects.json` | `deskrawl-kernel/talent-effects@1` | 166 | `3dac598cf09041b5685c12ffecf3a4e68c648eb7331ef9591402ccdcc2288bb3`（224,515） | `95905d39b7caa0da03782d175f364f513682b3d39266845d911c8f03c4982f6e`（134,450） |
+| `EquipmentEffects.json` | `equipment_effects.json` | `deskrawl-kernel/equipment-effects@1` | 164 | `fedacecf006a6658c7a6af06c48e5ab18521592e4e4d6f08eec9ed5b55e8ea56`（118,985） | `fddd6c8ab1435a108e5093e808f37bca711996187d2be88899187d880a14a2a9`（112,176） |
+| `RuneData.json` | `runes.json` | `deskrawl-kernel/runes@1` | 241 | `27bf316416c4e2f111416f3f4dd4167c1ba6d27d2c783e786b71f0414976fd07`（477,131） | `aa8866c979550a868dc6bdb2cefc9ba537d45bb1d19a3e073d3c5cc580d33565`（454,615） |
+| `RuneSetData.json` | `rune_sets.json` | `deskrawl-kernel/rune-sets@1` | 20 | `b92eaca92653b752fb07e79a3152c420343bd34fe3b2d2aa26b2d925275ee53a`（19,655） | `6081816eab6bda1c00f5104e51788473cb21d886aebd8fcbf6ececf4d1b5a5e2`（18,527） |
+| `ItemData.json` | `items.json` | `deskrawl-kernel/items@1` | 417 | `a496400be234dd360b0c8c66e27fb437a96d35859429cffee7277382d8051ca5`（580,564） | `4152a9720a86cc8bb1092253149b613a2b48e08981304d0577592165565c2679`（648,374） |
+| `GemData.json` | `gems.json` | `deskrawl-kernel/gems@1` | 42 | `f7148c0e21bb1f81359be67f115d447ed3fe472d8f71fb766d15fd9927e23cd9`（67,226） | `bd284c2f4d1adbb365c1871e334e469e26c0bb53c52e84bd2e32deb32331859d`（79,019） |
+| `HeroData.json` | `heroes.json` | `deskrawl-kernel/heroes@1` | 4 | `a1df06e80630b7eff84722085d501daa4f6fb80d245f65de6fb38e822b33edd8`（4,918） | `88b541b7a535a3478144267baec1c2889acd5cc64e4e3d0ac2c0f6a866ee83c4`（6,619） |
+
+- 未解析表：`_unresolved_tables.json`，schema `deskrawl-kernel/tables-unresolved@1`，435,658 B，SHA-256 `a3a6a9831d6627c2feba71b61e60a2426f069858554ecee0fc2a13df3a90c37c`；`_sources` 为上述 9 张新表。
+- 能力切片的 `_unresolved.json`：60,690 B，SHA-256 `dcd5043623c555b64136ba18b91ff817b9081b06cfba3e2a70bda099c264a8ff`；与扩表报告分开，不合并计数。
+
+### 10.2 各表 schema 与转换口径
+
+统一外形：`{ _schema, _generator, _source, counts, <recordsKey>[] }`；记录数组键分别为 `status_effects`、`talents`、`talent_effects`、`equipment_effects`、`runes`、`rune_sets`、`items`、`gems`、`heroes`，与产物文件名一致。`counts` 固定字段为 `records, managed_items, effect_nodes, damage_effects, by_type`。`_unresolved_tables.json` 外形为 `{ _schema, _generator, _sources[], counts{tables, unresolved_managed_refs, unknown_effect_types, malformed_fields, unresolved_asset_refs, total, by_table}, unresolved_managed_refs[], unknown_effect_types[], malformed_fields[], unresolved_asset_refs[], notes[] }`。
+
+记录规范化（与能力切片同一套逻辑，不新增解释性字段）：
+
+- 每条记录为 `{ _pathid, _name, ... }`，字段名转 `snake_case`，按源字段顺序输出；数组顺序保持源顺序；记录按 `_pathid` 升序排序。跳过 `_file` 与 `_managedRefs`。
+- `ObscuredFloat {value, hash, hiddenValue, cryptoKey}` → 解码后的有限数值 `value`；`LeveledFloat {Base, PerLevel}` → `{ base, perLevel }`，由内核决定等级公式。
+- 托管引用按 `_managedRefs.__items__` 展开为内联对象并**保留 `__type__`** 与 `__hash__`，不输出 `__managed_ref_hash__` 占位。资产引用保持 `{ fileID, pathID }` 原样。
+- `DamageEffect` 继续按 §9.3 校验输出：`__type__`、`attack_scaling{base, perLevel}`、`base_damage`、`damage_type`、`can_crit`、`is_direct`、`source_hit_fraction`、`move_stutter`、`suppress_target_hit_vfx` 等；枚举保持真源整数，不翻译成名称。
+- 已知托管类型共 33 种：能力切片的 15 种 AbilityEffect 子类、`StatScaledDamageEffect`、17 种 StatusEffectBehavior 子类；本轮扩表未出现未知 `__type__`。`TalentEffects`/`EquipmentEffects` 的 `_class` 多态类名原样保留。
+
+各表用途与关键结构（字段全集见产物）：
+
+- `status_effects`（`StatusEffectData`）：`duration`、`tick_rate`、`behaviors[]` 等；`behaviors[]` 是多态托管节点（20 种 `__type__`），`DamageEffect` 2 条、`StatScaledDamageEffect` 1 条。
+- `talents`（`TalentData`）：`max_points`、`level_requirement`、`prerequisite`、`exclusive_group`、`is_locked_in_demo`、`stat_modifiers`、`effects` 等，无托管节点。
+- `talent_effects`（`TalentEffects`）：按 `_class` 区分的托管效果树，3 种 `__type__`（`ApplyStatusEffectEffect`、`DamageEffect`、`GainManaEffect`）。
+- `equipment_effects`（`EquipmentEffects`）：按 `_class` 区分的托管效果树（含 `EquipmentEffect_AbilityEffectOverride`、`StaggeredStrikesEffect` 等 9 种 `__type__`）；套装/装备效果通过 `effects` 引用指向这里。
+- `runes`（`RuneData`）：物品字段 + `attributes[]`、`effects[]`（当前 dump 全为空）、`set`、`allow_duplicate_equip`；`ability_levels[].ability.pathID` 等引用保留。
+- `rune_sets`（`RuneSetData`）：`bonuses[] { required_count, modifiers[], effects[], ability_levels[] }`；`modifiers[].stat/type` 为真源整数。
+- `items`（`ItemData`）/ `gems`（`GemData`）：物品基础字段；`gems` 带三类 `bonuses`；`heroes`（`HeroData`）：`hero_name`、`abilities[]`、`starting_weapon`、`icon` 等。
+
+### 10.3 本次扩表统计
+
+| 源表 | records | managed_items | effect_nodes | damage_effects | 未解析资产引用 |
+|---|---:|---:|---:|---:|---:|
+| `StatusEffectData` | 128 | 130 | 130 | 2 | 186 |
+| `TalentData` | 187 | 0 | 0 | 0 | 346 |
+| `TalentEffects` | 166 | 26 | 26 | 7 | 145 |
+| `EquipmentEffects` | 164 | 42 | 42 | 18 | 187 |
+| `RuneData` | 241 | 0 | 0 | 0 | 513 |
+| `RuneSetData` | 20 | 0 | 0 | 0 | 53 |
+| `ItemData` | 417 | 0 | 0 | 0 | 765 |
+| `GemData` | 42 | 0 | 0 | 0 | 42 |
+| `HeroData` | 4 | 0 | 0 | 0 | 71 |
+| **9 表合计** | **1369** | **198** | **198** | **27** | **2308** |
+
+- 扩表新增 `DamageEffect` 共 27 条：`StatusEffectData` 2、`TalentEffects` 7、`EquipmentEffects` 18；另有 `StatusEffectData` 的 `StatScaledDamageEffect` 1 条。9 表所有记录的托管节点均可达（130/130、26/26、42/42），`missing=0`、`orphan=0`。
+- 能力切片保持 §9.6：146 条能力、280 个节点、110 条 `DamageEffect`、未解析 325 条（仅资产引用，managed/unknown/malformed 均为 0）。能力切片与扩表的资产引用分别记录在两个未解析文件中。
+
+### 10.4 未解析口径
+
+- `_unresolved_tables.json`：`total=2308` = `unresolved_managed_refs 0` + `unknown_effect_types 0` + `malformed_fields 0` + `unresolved_asset_refs 2308`。分表资产引用数见 §10.3；`counts.by_table` 同时给出每表 `records/managed_items/effect_nodes/damage_effects` 与四类未解析数。
+- 资产引用按“保留引用、不跨表解析”处理，因此**全部**资产引用都列入 `unresolved_asset_refs`；报告中的数量是生成物实际保留的引用数（含托管节点内的嵌套引用），不是“目标表缺失数”。`ability_pathid`/`record_pathid` 等定位字段与 `context`/`fileID`/`pathID` 用于回查。
+- `unresolved_managed_refs` 只记 `__managed_ref_hash__` 在所属记录 `_managedRefs.__items__` 中未命中或成环；`unknown_effect_types` 只记 `__type__` 不在已核对 33 种类型内；`malformed_fields` 只记 `DamageEffect` 必填字段问题、`ObscuredFloat` 缺有限数值或字段名冲突。三者当前均为 0。
+- 当前 SO 的所有新表字段均只含 `ObscuredFloat`，未发现其他混淆数值类型；`Enemy`/`SlaveData` 尚未纳入本轮（`ObscuredInt`/`Long` 解码不在当前生成器内）。
+
+### 10.5 确定性、验证与版本口径
+
+- **确定性**：2026-12-31 重生成后，两次独立 `--out .audit/data-scout/det-task20-a` / `det-task20-b` 与正式 `kernel/data/generated` 的 12 个产物逐个 SHA-256 一致；`node tools/gen-data.mjs --check` 12 行 `[check] OK`、退出码 0。产物均无时间戳；`abilities.json`、`_unresolved.json` 与扩表前的哈希逐字节相同（`f1edd807…`、`dcd50436…`）。
+- **回归**：`npm test` 全部通过（0 失败）；能力切片自校验结果与 §9.12 一致。
+- **版本口径**：`--self-check` 绑定的归档为 `20261231T032021032Z_Sorcerer-70`（`manifest.game.assembly_sha256 = AC597E35…`），当前 `GameAssembly.dll` 的 SHA-256 为 `ac597e3569650fb4c7f5a00dcdd78c92feefe3c66bacec8981326fc60c24cd2b`，`build_gate.status = current`。若之后游戏再次更新，必须以 `build_gate` 为准；归档若标 `stale_archive`，其数值对拍只是旧构建历史参考，不能当作当前 SO 的验收。`--self-check` 的退出码 0 只表示报告生成成功（失败/失配写在报告里），产物更新门禁是 `--check`。
+- **自校验实测**：`--self-check --json` exit 0；`wl` 组 31（命中轮 41）、非 DOT damage 事件 41、配对组 31 / 配对轮 41、`raw_damage_type` 一致 41/41、`owner` 数值一致 31/31（override 24 组 recorded 3.075 + 7 组 recorded 0.5，全部归 `EquipmentEffects/5760/SorcererSetRune3_Effect3` 覆盖 `SorcererStrongAttack3@67496`；有效等级 22）。SO 侧扫描 `DamageEffect` 共 137 条（AbilityData 110 / EquipmentEffects 18 / TalentEffects 7 / StatusEffectData 2），`so_scan_invalid=[]`。
+- **自校验边界**：数值自校验仍只做能力切片；扩表的 `DamageEffect` 已机械展开和校验字段，但尚未接入 `wl` 回放或数值对拍（见 §10.7）。
+
+### 10.6 用法与复现
+
+```powershell
+node tools/gen-data.mjs                 # 读 so_dump，写全部 12 个产物
+node tools/gen-data.mjs --check         # 重算并逐字节比较 12 个产物（不写盘）
+node tools/gen-data.mjs --self-check    # 生成/检查之外，只读归档与 side table 做能力切片自校验
+node tools/gen-data.mjs --out .audit/data-scout/trial-generated   # 全部产物写到 .audit
+```
+
+`--so-dump <dir>` 可覆盖输入目录（默认只读 `C:/Code/Deskrawl-Reverse/data/so_dump`）；`--check` 对 `--out` 指定的目录同样生效。内核运行时只读 `kernel/data/generated/`，生成器不写参考仓；复现只需 `node tools/gen-data.mjs`。
+
+### 10.7 未决
+
+1. **`Enemy`/`SlaveData` 等表未纳入**：当前生成器只解析 `ObscuredFloat`；要纳入敌人基础值/敌人技能需先按 Probe `Core/ObscuredValue.cs` 实现 `ObscuredInt`/`ObscuredLong` 解码，并确认这些表字段是否在伤害链上被读取。`AffixRollTable` 为对象非数组、`GameConfig` 等配置表不在本轮。
+2. **资产引用未做跨表解析**：9 表 2308 条资产引用全部保留并登记，未判断 `fileID/pathID` 是否命中 so_dump 中的目标记录；`RuneData.Effects` 当前 dump 全为空，不能据此断言没有效果。后续若内核要按引用 join，需要单独的跨表解析层，不能把“保留引用”当成“已解析”。
+3. **未解析报告分片**：能力切片 `_unresolved.json`（325）与扩表 `_unresolved_tables.json`（2308）各自独立；全量合计 2633 条，但当前没有合并报告，内核消费前需决定按表读取还是统一索引。
+4. **非 `AbilityData` 的 `DamageEffect` 尚未对拍**：`StatusEffectData` 2 条、`TalentEffects` 7 条、`EquipmentEffects` 18 条已生成并保留字段，但未接入 `wl` / `bqa` 数值自校验；其等级基准（天赋点数、套装/装备等级、状态层数等）也未验证。
+5. **枚举名与字段语义**：枚举仍为真源整数（`modifiers[].stat/type`、`damage_type` 等），尚无 `enums.json` 或统一名称源；`RuneData.attributes[].value` 等 `LeveledFloat` 的等级基准（符文等级/角色等级/其他）未验证，生成器只保留 `{base, perLevel}`。

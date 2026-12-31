@@ -1,0 +1,363 @@
+{
+  "_schema": "deskrawl-kernel/heroes@1",
+  "_generator": {
+    "tool": "tools/gen-data.mjs",
+    "version": 1
+  },
+  "_source": {
+    "file": "HeroData.json",
+    "sha256": "a1df06e80630b7eff84722085d501daa4f6fb80d245f65de6fb38e822b33edd8",
+    "bytes": 4918,
+    "records": 4
+  },
+  "counts": {
+    "records": 4,
+    "managed_items": 0,
+    "effect_nodes": 0,
+    "damage_effects": 0,
+    "by_type": {}
+  },
+  "heroes": [
+    {
+      "_pathid": 67513,
+      "_name": "BarbarianHero",
+      "hero_name": "Barbarian",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6160
+      },
+      "is_locked_in_demo": false,
+      "primary_stat": 0,
+      "class": 1,
+      "starting_weapon": {
+        "fileID": 0,
+        "pathID": 67583
+      },
+      "character_prefab": {
+        "fileID": 0,
+        "pathID": 10540
+      },
+      "death_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5374
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67498
+        },
+        {
+          "fileID": 0,
+          "pathID": 67499
+        },
+        {
+          "fileID": 0,
+          "pathID": 67500
+        },
+        {
+          "fileID": 0,
+          "pathID": 67501
+        },
+        {
+          "fileID": 0,
+          "pathID": 67503
+        },
+        {
+          "fileID": 0,
+          "pathID": 67504
+        },
+        {
+          "fileID": 0,
+          "pathID": 67505
+        },
+        {
+          "fileID": 0,
+          "pathID": 67506
+        },
+        {
+          "fileID": 0,
+          "pathID": 67508
+        },
+        {
+          "fileID": 0,
+          "pathID": 67507
+        },
+        {
+          "fileID": 0,
+          "pathID": 67509
+        },
+        {
+          "fileID": 0,
+          "pathID": 67510
+        },
+        {
+          "fileID": 0,
+          "pathID": 67511
+        },
+        {
+          "fileID": 0,
+          "pathID": 67512
+        }
+      ]
+    },
+    {
+      "_pathid": 67514,
+      "_name": "HunterHero",
+      "hero_name": "Hunter",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6481
+      },
+      "is_locked_in_demo": true,
+      "primary_stat": 1,
+      "class": 4,
+      "starting_weapon": {
+        "fileID": 0,
+        "pathID": 67584
+      },
+      "character_prefab": {
+        "fileID": 0,
+        "pathID": 29097
+      },
+      "death_sound": {
+        "clip": null,
+        "volume": 1,
+        "pitch": 1
+      },
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67456
+        },
+        {
+          "fileID": 0,
+          "pathID": 67457
+        },
+        {
+          "fileID": 0,
+          "pathID": 67458
+        },
+        {
+          "fileID": 0,
+          "pathID": 67459
+        },
+        {
+          "fileID": 0,
+          "pathID": 67460
+        },
+        {
+          "fileID": 0,
+          "pathID": 67461
+        },
+        {
+          "fileID": 0,
+          "pathID": 67462
+        },
+        {
+          "fileID": 0,
+          "pathID": 67463
+        },
+        {
+          "fileID": 0,
+          "pathID": 67464
+        },
+        {
+          "fileID": 0,
+          "pathID": 67465
+        },
+        {
+          "fileID": 0,
+          "pathID": 67469
+        },
+        {
+          "fileID": 0,
+          "pathID": 67467
+        },
+        {
+          "fileID": 0,
+          "pathID": 67468
+        },
+        {
+          "fileID": 0,
+          "pathID": 67466
+        }
+      ]
+    },
+    {
+      "_pathid": 67515,
+      "_name": "MageHero",
+      "hero_name": "Sorcerer",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6216
+      },
+      "is_locked_in_demo": false,
+      "primary_stat": 2,
+      "class": 2,
+      "starting_weapon": {
+        "fileID": 0,
+        "pathID": 67585
+      },
+      "character_prefab": {
+        "fileID": 0,
+        "pathID": 8060
+      },
+      "death_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5227
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67484
+        },
+        {
+          "fileID": 0,
+          "pathID": 67485
+        },
+        {
+          "fileID": 0,
+          "pathID": 67486
+        },
+        {
+          "fileID": 0,
+          "pathID": 67487
+        },
+        {
+          "fileID": 0,
+          "pathID": 67494
+        },
+        {
+          "fileID": 0,
+          "pathID": 67495
+        },
+        {
+          "fileID": 0,
+          "pathID": 67496
+        },
+        {
+          "fileID": 0,
+          "pathID": 67497
+        },
+        {
+          "fileID": 0,
+          "pathID": 67488
+        },
+        {
+          "fileID": 0,
+          "pathID": 67489
+        },
+        {
+          "fileID": 0,
+          "pathID": 67490
+        },
+        {
+          "fileID": 0,
+          "pathID": 67491
+        },
+        {
+          "fileID": 0,
+          "pathID": 67492
+        },
+        {
+          "fileID": 0,
+          "pathID": 67493
+        }
+      ]
+    },
+    {
+      "_pathid": 67516,
+      "_name": "MonkHero",
+      "hero_name": "Monk",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5912
+      },
+      "is_locked_in_demo": false,
+      "primary_stat": 1,
+      "class": 8,
+      "starting_weapon": {
+        "fileID": 0,
+        "pathID": 67586
+      },
+      "character_prefab": {
+        "fileID": 0,
+        "pathID": 25643
+      },
+      "death_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5157
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67470
+        },
+        {
+          "fileID": 0,
+          "pathID": 67471
+        },
+        {
+          "fileID": 0,
+          "pathID": 67472
+        },
+        {
+          "fileID": 0,
+          "pathID": 67473
+        },
+        {
+          "fileID": 0,
+          "pathID": 67474
+        },
+        {
+          "fileID": 0,
+          "pathID": 67475
+        },
+        {
+          "fileID": 0,
+          "pathID": 67476
+        },
+        {
+          "fileID": 0,
+          "pathID": 67477
+        },
+        {
+          "fileID": 0,
+          "pathID": 67478
+        },
+        {
+          "fileID": 0,
+          "pathID": 67479
+        },
+        {
+          "fileID": 0,
+          "pathID": 67480
+        },
+        {
+          "fileID": 0,
+          "pathID": 67481
+        },
+        {
+          "fileID": 0,
+          "pathID": 67482
+        },
+        {
+          "fileID": 0,
+          "pathID": 67483
+        }
+      ]
+    }
+  ]
+}
