@@ -139,6 +139,7 @@ const OUTPUT_FILES = {
   enums: 'enums.json',
   references: 'references.json',
   damageEffects: 'damage_effects.json',
+  mastery: 'mastery.json',
 };
 
 const f32 = Math.fround;
@@ -1206,26 +1207,35 @@ function buildEnumsDoc(schema, docsDir) {
 
   const enums = [];
   const unresolved = [];
+  const resolved = [];
   for (const name of ENUM_ABSENT_REQUESTED) {
     if (!schemaEnums.has(name) && !docs.rows.has(name)) {
       unresolved.push({
         kind: 'enum_absent',
         name,
-        searched: ['data/schema/dump.cs', 'docs/02-属性系统与枚举.md'],
-        note: 'Reverse docs/02、dump.cs 均无该枚举；不猜测其成员，保留为未决。',
+        searched: [
+          'data/schema/dump.cs',
+          'docs/02-属性系统与枚举.md',
+          'docs/03-核心数据结构.md',
+          'docs/05-配置字段说明.md',
+          'DeskrawlProbe / deskrawl-calc（无命中）',
+        ],
+        note: 'Reverse docs/02/03/05 与 dump.cs 均无该枚举；Probe/calc 搜索 0 命中；不猜测其成员。所需证据：IL2CPP 元数据/程序集或 Reverse docs 新增出处。',
       });
     }
   }
   if (docs.source.stattype_prose_count !== null && docs.rows.has('StatType')) {
     const st = docs.rows.get('StatType');
     if (docs.source.stattype_prose_count !== st.entries.length || docs.source.stattype_prose_count !== schemaEnums.get('StatType')?.values.length) {
-      unresolved.push({
+      resolved.push({
         kind: 'docs_prose_count_mismatch',
         enum: 'StatType',
         docs_claim: docs.source.stattype_prose_count,
         docs_table_rows: st.entries.length,
         schema_values: schemaEnums.get('StatType')?.values.length ?? null,
         note: `docs/02 正文数字（${docs.source.stattype_prose_count} 项）与 §3.1 表格（${st.entries.length} 项）及 dump.cs 实际成员数（${schemaEnums.get('StatType')?.values.length ?? '?'} 项）不一致；以 dump.cs 为准，正文数字不纳入值映射。`,
+        resolution:
+          'docs/02 §3.1 表格与 dump.cs 一致（67 项），正文 70 项判定为文档笔误/过期；值映射已按 dump.cs 完整生成，不需数据变更，闭合。',
       });
     }
   }
@@ -1266,14 +1276,18 @@ function buildEnumsDoc(schema, docsDir) {
       });
     }
     if (docRow && onlyInSchema.length > 0) {
-      unresolved.push({
+      resolved.push({
         kind: 'docs_member_omitted',
         enum: name,
         docs_partial: docRow.partial,
         members: onlyInSchema.map((n) => ({ member: n, schema_value: schemaByName.get(n) })),
+        mode: docRow.partial ? 'docs_ellipsis' : 'docs_unlisted',
         note: docRow.partial
           ? 'docs/02 用 … 省略部分成员；dump.cs 值完整。'
           : 'docs/02 未列出的成员；dump.cs 值完整。',
+        resolution: docRow.partial
+          ? 'schema 完整；docs/02 用 … 明确省略部分成员，缺失成员已由 dump.cs 补齐并纳入值映射，闭合。'
+          : 'schema 完整；docs/02 未列出该成员，已由 dump.cs 补齐并纳入值映射，闭合。',
       });
     }
     enums.push({
@@ -1327,8 +1341,11 @@ function buildEnumsDoc(schema, docsDir) {
       schema_game_range_enum_count: gameRange.length,
       excluded_schema_enums: excluded,
       note: '未选入的 game-range 枚举被视为非伤害相关；纯引擎/UI/音频/任务枚举不在范围内。',
+      resolution_policy:
+        'U-049：docs/02 缺列/省略成员、以及 StatType 正文数字不一致，均可由 dump.cs（并与 docs/02 §3.1 表格一致）直接解释，按证据移入 _resolved；docs 与 schema 均无出处的枚举名保留在 _unresolved。',
     },
     _unresolved: unresolved,
+    _resolved: resolved,
     counts: {
       enums: enums.length,
       schema_enums_total: schema.enums.length,
@@ -1337,6 +1354,7 @@ function buildEnumsDoc(schema, docsDir) {
       docs_section4_enum_rows: docs.source.section4_enum_rows,
       values_total: enums.reduce((n, e) => n + e.values.length, 0),
       unresolved: unresolved.length,
+      resolved: resolved.length,
       docs_mismatch_enums: enums.filter((e) => e.docs_check && (e.docs_check.only_in_docs.length > 0 || e.docs_check.value_mismatches.length > 0)).length,
     },
     enums,
@@ -1899,6 +1917,198 @@ function collectionElementType(type) {
   return { elementType: t, isList: false };
 }
 
+// ─────────────────────────────────────────────────────────────────────────────
+// GameConfig.Mastery → mastery.json
+// 不生成整张 GameConfig（大量无关字段）；只取 Mastery 整对象做机械展开，保留点数配置、
+// 数值与资产引用。U-035 的运行时映射（elz/elk/eme）不在生成物内。
+// ─────────────────────────────────────────────────────────────────────────────
+
+function masteryProblems(mastery) {
+  if (!isPlainObject(mastery)) return ['mastery 不是对象'];
+  const problems = [];
+  for (const key of ['points_per_bonus', 'bonuses', 'bonuses_per_major', 'major_bonuses']) {
+    if (!Object.prototype.hasOwnProperty.call(mastery, key)) problems.push(`缺少 ${key}`);
+  }
+  if (
+    Object.prototype.hasOwnProperty.call(mastery, 'points_per_bonus') &&
+    (!Number.isInteger(mastery.points_per_bonus) || mastery.points_per_bonus <= 0)
+  ) {
+    problems.push('points_per_bonus 不是正整数');
+  }
+  if (
+    Object.prototype.hasOwnProperty.call(mastery, 'bonuses_per_major') &&
+    (!Number.isInteger(mastery.bonuses_per_major) || mastery.bonuses_per_major <= 0)
+  ) {
+    problems.push('bonuses_per_major 不是正整数');
+  }
+  for (const key of ['bonuses', 'major_bonuses']) {
+    if (!Object.prototype.hasOwnProperty.call(mastery, key)) continue;
+    const arr = mastery[key];
+    if (!Array.isArray(arr) || arr.length === 0) {
+      problems.push(`${key} 不是非空数组`);
+      continue;
+    }
+    arr.forEach((b, i) => {
+      if (!isPlainObject(b)) {
+        problems.push(`${key}[${i}] 不是对象`);
+        return;
+      }
+      if (!Number.isInteger(b.stat)) problems.push(`${key}[${i}].stat 不是整数`);
+      if (typeof b.value !== 'number' || !Number.isFinite(b.value)) {
+        problems.push(`${key}[${i}].value 不是有限数值`);
+      }
+    });
+  }
+  return problems;
+}
+
+function masteryMechanicsProjection(mastery) {
+  if (!isPlainObject(mastery)) return null;
+  const pick = (arr) =>
+    Array.isArray(arr)
+      ? arr.map((b) => ({ stat: b?.stat ?? null, value: b?.value ?? null }))
+      : null;
+  return {
+    points_per_bonus: mastery.points_per_bonus ?? null,
+    bonuses: pick(mastery.bonuses),
+    bonuses_per_major: mastery.bonuses_per_major ?? null,
+    major_bonuses: pick(mastery.major_bonuses),
+  };
+}
+
+function generateMastery(soDumpDir) {
+  const file = 'GameConfig.json';
+  const srcPath = join(soDumpDir, file);
+  if (!existsSync(srcPath)) throw new Error(`找不到数据源: ${srcPath}`);
+  const buf = readFileSync(srcPath);
+  const raw = parseSoJson(buf.toString('utf8'));
+  if (!Array.isArray(raw)) throw new Error(`${file} 不是数组`);
+  const source = {
+    file,
+    sha256: sha256Hex(buf),
+    bytes: buf.length,
+    records: raw.length,
+  };
+
+  const assetRefs = [];
+  const unresolved = [];
+  const configs = [];
+  const mechanicsList = [];
+  for (const rec of raw) {
+    const pathid = rec?._pathid;
+    const name = rec?._name;
+    const state = {
+      table: 'GameConfig',
+      record: { _pathid: pathid, _name: name },
+      issueStyle: 'table',
+      issues: { assetRefs: [], malformed: [] },
+      stats: {},
+    };
+    const mastery =
+      rec && rec.Mastery !== undefined
+        ? convertValue(rec.Mastery, '$.mastery', new Set(), state)
+        : null;
+    for (const issue of state.issues.assetRefs) assetRefs.push(issue);
+    for (const issue of state.issues.malformed) {
+      unresolved.push({ kind: 'mastery_malformed', config_pathid: pathid, config_name: name, ...issue });
+    }
+    const problems = masteryProblems(mastery);
+    if (problems.length > 0) {
+      unresolved.push({
+        kind: 'mastery_invalid',
+        config_pathid: pathid,
+        config_name: name,
+        problems,
+        note: 'Mastery 字段缺失或类型不符；整对象仍保留在 configs 中，不丢弃。',
+      });
+    }
+    configs.push({
+      _pathid: pathid,
+      _name: name,
+      _file: rec?._file ?? null,
+      mastery,
+    });
+    mechanicsList.push({ pathid, name, projection: masteryMechanicsProjection(mastery) });
+  }
+  configs.sort((a, b) => a._pathid - b._pathid);
+
+  const canonicalCandidates = configs.filter((c) => c._name === 'GameConfig');
+  let canonicalPathid = null;
+  if (canonicalCandidates.length === 1) {
+    canonicalPathid = canonicalCandidates[0]._pathid;
+  } else {
+    unresolved.push({
+      kind: 'mastery_canonical_config',
+      candidates: canonicalCandidates.map((c) => c._pathid),
+      note: '期望恰有一条 _name=="GameConfig" 的非 Beta 配置；未唯一命中，canonical_pathid=null，消费方需按 configs 自行选择。',
+    });
+  }
+
+  const mechanicsAgree =
+    mechanicsList.length > 0 &&
+    mechanicsList.every(
+      (m) =>
+        m.projection !== null &&
+        JSON.stringify(m.projection) === JSON.stringify(mechanicsList[0].projection),
+    );
+  if (configs.length > 1 && !mechanicsAgree) {
+    unresolved.push({
+      kind: 'mastery_config_mismatch',
+      configs: mechanicsList.map((m) => ({ pathid: m.pathid, name: m.name, mechanics: m.projection })),
+      note: '多份 GameConfig 的 Mastery 数值投影（点数/属性/数值）不一致；未擅自选择，需按构建/配置来源确认。',
+    });
+  }
+
+  assetRefs.sort(
+    (a, b) =>
+      cmp(a.record_pathid ?? 0, b.record_pathid ?? 0) ||
+      cmp(a.context ?? '', b.context ?? '') ||
+      cmp(a.pathID ?? 0, b.pathID ?? 0),
+  );
+  unresolved.sort(
+    (a, b) =>
+      cmp(a.kind ?? '', b.kind ?? '') ||
+      cmp(a.config_pathid ?? 0, b.config_pathid ?? 0) ||
+      cmp(a.config_name ?? '', b.config_name ?? ''),
+  );
+
+  const canonicalConfig = configs.find((c) => c._pathid === canonicalPathid) || configs[0] || null;
+  const canonicalMastery = canonicalConfig?.mastery;
+  const counts = {
+    configs: configs.length,
+    canonical_pathid: canonicalPathid,
+    bonuses: Array.isArray(canonicalMastery?.bonuses) ? canonicalMastery.bonuses.length : null,
+    major_bonuses: Array.isArray(canonicalMastery?.major_bonuses)
+      ? canonicalMastery.major_bonuses.length
+      : null,
+    asset_refs: assetRefs.length,
+    mechanics_agree: mechanicsAgree,
+    unresolved: unresolved.length,
+  };
+  const doc = {
+    _schema: 'deskrawl-kernel/mastery@1',
+    _generator: { tool: TOOL, version: GENERATOR_VERSION },
+    _source: source,
+    _selection: {
+      field: 'Mastery',
+      canonical_name: 'GameConfig',
+      canonical_pathid: canonicalPathid,
+      note: 'GameConfig.json 含 BetaGameConfig 与 GameConfig 两条记录；取非 Beta 的 GameConfig 作为 canonical，两者 Mastery 数值投影见 counts.mechanics_agree。',
+    },
+    counts,
+    configs,
+    _asset_refs: assetRefs,
+    _unresolved: unresolved,
+    notes: [
+      '本产物只取 GameConfig.Mastery 整对象，不含 GameConfig 其余字段；PascalCase→snake_case、资产引用保留 {fileID,pathID}。',
+      'Mastery 整对象中的 points_per_bonus / bonuses / bonuses_per_major / major_bonuses 以及 MinionPoints、MapPoints、FishPoints、MythicPoints、WorldBossPoints、UpgradePoints、EnlightenPoints 等点数配置均原样保留，未做解释或求和。',
+      '存档侧 MasteryState/MasteryCount 的 id→点数映射（elz/elk/emh）及 pvy 注入不在 SO 数据内；本产物不声称能由 SO 独立推出最终总点数，见 docs/specs/new-mechanics.md U-035。',
+      '图标/背景/边框等 {fileID,pathID} 原样保留并登记在 _asset_refs，不解析目标资源；它们不是伤害数值。',
+    ],
+  };
+  return { doc, counts, source, serialized: JSON.stringify(doc, null, 2) + '\n' };
+}
+
 function generateAll(soDumpDir, schemaDir, docsDir) {
   const abilityPath = join(soDumpDir, 'AbilityData.json');
   if (!existsSync(abilityPath)) throw new Error(`找不到数据源: ${abilityPath}`);
@@ -1920,6 +2130,7 @@ function generateAll(soDumpDir, schemaDir, docsDir) {
   const enumsDoc = buildEnumsDoc(schema, docsDir);
   const damageEffectsDoc = buildDamageEffectsIndex(abilities, tables, enumsDoc, schema);
   const referencesDoc = buildReferencesDoc(abilities, tables, schema, damageEffectsDoc);
+  const masteryDoc = generateMastery(soDumpDir);
 
   const serialized = {
     abilities: abilities.serialized.abilities,
@@ -1929,6 +2140,7 @@ function generateAll(soDumpDir, schemaDir, docsDir) {
     enums: JSON.stringify(enumsDoc, null, 2) + '\n',
     references: JSON.stringify(referencesDoc, null, 2) + '\n',
     damageEffects: JSON.stringify(damageEffectsDoc, null, 2) + '\n',
+    mastery: masteryDoc.serialized,
   };
   return {
     ...abilities,
@@ -1938,6 +2150,7 @@ function generateAll(soDumpDir, schemaDir, docsDir) {
     enumsDoc,
     referencesDoc,
     damageEffectsDoc,
+    masteryDoc,
     serialized,
   };
 }
@@ -3080,7 +3293,7 @@ function main() {
   );
   const ec = generated.enumsDoc.counts;
   process.stdout.write(
-    `  ${join(outDir, OUTPUT_FILES.enums)}: enums=${ec.enums}, values=${ec.values_total}, unresolved=${ec.unresolved}, docs_mismatch_enums=${ec.docs_mismatch_enums}\n`,
+    `  ${join(outDir, OUTPUT_FILES.enums)}: enums=${ec.enums}, values=${ec.values_total}, unresolved=${ec.unresolved}, resolved=${ec.resolved}, docs_mismatch_enums=${ec.docs_mismatch_enums}\n`,
   );
   const dc = generated.damageEffectsDoc.counts;
   process.stdout.write(
@@ -3089,6 +3302,10 @@ function main() {
   const rc = generated.referencesDoc.counts;
   process.stdout.write(
     `  ${join(outDir, OUTPUT_FILES.references)}: total=${rc.total}, resolved=${rc.resolved}, unresolved=${rc.unresolved}, rune_set_chains=${JSON.stringify(rc.rune_set_chains)}\n`,
+  );
+  const mc = generated.masteryDoc.counts;
+  process.stdout.write(
+    `  ${join(outDir, OUTPUT_FILES.mastery)}: configs=${mc.configs}, canonical=${mc.canonical_pathid}, bonuses=${mc.bonuses}, major_bonuses=${mc.major_bonuses}, mechanics_agree=${mc.mechanics_agree}, asset_refs=${mc.asset_refs}, unresolved=${mc.unresolved}\n`,
   );
   if (generated.referencesDoc.extraction.unknown_fields.length > 0) {
     process.stdout.write(

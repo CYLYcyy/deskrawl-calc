@@ -93,7 +93,8 @@
         "line": 393102
       }
     ],
-    "note": "未选入的 game-range 枚举被视为非伤害相关；纯引擎/UI/音频/任务枚举不在范围内。"
+    "note": "未选入的 game-range 枚举被视为非伤害相关；纯引擎/UI/音频/任务枚举不在范围内。",
+    "resolution_policy": "U-049：docs/02 缺列/省略成员、以及 StatType 正文数字不一致，均可由 dump.cs（并与 docs/02 §3.1 表格一致）直接解释，按证据移入 _resolved；docs 与 schema 均无出处的枚举名保留在 _unresolved。"
   },
   "_unresolved": [
     {
@@ -101,26 +102,35 @@
       "name": "DamageSourceType",
       "searched": [
         "data/schema/dump.cs",
-        "docs/02-属性系统与枚举.md"
+        "docs/02-属性系统与枚举.md",
+        "docs/03-核心数据结构.md",
+        "docs/05-配置字段说明.md",
+        "DeskrawlProbe / deskrawl-calc（无命中）"
       ],
-      "note": "Reverse docs/02、dump.cs 均无该枚举；不猜测其成员，保留为未决。"
+      "note": "Reverse docs/02/03/05 与 dump.cs 均无该枚举；Probe/calc 搜索 0 命中；不猜测其成员。所需证据：IL2CPP 元数据/程序集或 Reverse docs 新增出处。"
     },
     {
       "kind": "enum_absent",
       "name": "EffectClass",
       "searched": [
         "data/schema/dump.cs",
-        "docs/02-属性系统与枚举.md"
+        "docs/02-属性系统与枚举.md",
+        "docs/03-核心数据结构.md",
+        "docs/05-配置字段说明.md",
+        "DeskrawlProbe / deskrawl-calc（无命中）"
       ],
-      "note": "Reverse docs/02、dump.cs 均无该枚举；不猜测其成员，保留为未决。"
-    },
+      "note": "Reverse docs/02/03/05 与 dump.cs 均无该枚举；Probe/calc 搜索 0 命中；不猜测其成员。所需证据：IL2CPP 元数据/程序集或 Reverse docs 新增出处。"
+    }
+  ],
+  "_resolved": [
     {
       "kind": "docs_prose_count_mismatch",
       "enum": "StatType",
       "docs_claim": 70,
       "docs_table_rows": 67,
       "schema_values": 67,
-      "note": "docs/02 正文数字（70 项）与 §3.1 表格（67 项）及 dump.cs 实际成员数（67 项）不一致；以 dump.cs 为准，正文数字不纳入值映射。"
+      "note": "docs/02 正文数字（70 项）与 §3.1 表格（67 项）及 dump.cs 实际成员数（67 项）不一致；以 dump.cs 为准，正文数字不纳入值映射。",
+      "resolution": "docs/02 §3.1 表格与 dump.cs 一致（67 项），正文 70 项判定为文档笔误/过期；值映射已按 dump.cs 完整生成，不需数据变更，闭合。"
     },
     {
       "kind": "docs_member_omitted",
@@ -132,7 +142,9 @@
           "schema_value": 6
         }
       ],
-      "note": "docs/02 未列出的成员；dump.cs 值完整。"
+      "mode": "docs_unlisted",
+      "note": "docs/02 未列出的成员；dump.cs 值完整。",
+      "resolution": "schema 完整；docs/02 未列出该成员，已由 dump.cs 补齐并纳入值映射，闭合。"
     },
     {
       "kind": "docs_member_omitted",
@@ -144,7 +156,9 @@
           "schema_value": 2
         }
       ],
-      "note": "docs/02 未列出的成员；dump.cs 值完整。"
+      "mode": "docs_unlisted",
+      "note": "docs/02 未列出的成员；dump.cs 值完整。",
+      "resolution": "schema 完整；docs/02 未列出该成员，已由 dump.cs 补齐并纳入值映射，闭合。"
     },
     {
       "kind": "docs_member_omitted",
@@ -156,7 +170,9 @@
           "schema_value": 12
         }
       ],
-      "note": "docs/02 未列出的成员；dump.cs 值完整。"
+      "mode": "docs_unlisted",
+      "note": "docs/02 未列出的成员；dump.cs 值完整。",
+      "resolution": "schema 完整；docs/02 未列出该成员，已由 dump.cs 补齐并纳入值映射，闭合。"
     },
     {
       "kind": "docs_member_omitted",
@@ -188,7 +204,9 @@
           "schema_value": 12
         }
       ],
-      "note": "docs/02 用 … 省略部分成员；dump.cs 值完整。"
+      "mode": "docs_ellipsis",
+      "note": "docs/02 用 … 省略部分成员；dump.cs 值完整。",
+      "resolution": "schema 完整；docs/02 用 … 明确省略部分成员，缺失成员已由 dump.cs 补齐并纳入值映射，闭合。"
     },
     {
       "kind": "docs_member_omitted",
@@ -204,7 +222,9 @@
           "schema_value": 5
         }
       ],
-      "note": "docs/02 未列出的成员；dump.cs 值完整。"
+      "mode": "docs_unlisted",
+      "note": "docs/02 未列出的成员；dump.cs 值完整。",
+      "resolution": "schema 完整；docs/02 未列出该成员，已由 dump.cs 补齐并纳入值映射，闭合。"
     },
     {
       "kind": "docs_member_omitted",
@@ -220,7 +240,9 @@
           "schema_value": 8
         }
       ],
-      "note": "docs/02 未列出的成员；dump.cs 值完整。"
+      "mode": "docs_unlisted",
+      "note": "docs/02 未列出的成员；dump.cs 值完整。",
+      "resolution": "schema 完整；docs/02 未列出该成员，已由 dump.cs 补齐并纳入值映射，闭合。"
     }
   ],
   "counts": {
@@ -230,7 +252,8 @@
     "docs_enum_rows": 34,
     "docs_section4_enum_rows": 33,
     "values_total": 300,
-    "unresolved": 9,
+    "unresolved": 2,
+    "resolved": 7,
     "docs_mismatch_enums": 0
   },
   "enums": [

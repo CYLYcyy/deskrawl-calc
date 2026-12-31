@@ -2,7 +2,7 @@
 
 > 状态：侦察记录（指针 + 建议）。内容以真源为准；本文不复制 SO 数值，样例值仅用于辨认结构。
 > 真源：`C:\Code\Deskrawl-Reverse`（只读参考仓）、`C:\Code\DeskrawlProbe`、`C:\Code\deskrawl-calc`、游戏目录 readout 归档。
-> 版本口径：本文 §9–§10 的生成物与统计基于 2026-12-31 重导的 SO dump（能力表 `AbilityData.json` sha256 `41c091a9…`；扩表 10 个源表指纹见 §10.1）；同日游戏目录 `GameAssembly.dll` sha256 为 `ac597e35…`。新构建 readout 归档 `20261231T032021032Z_Sorcerer-70` 记录同一指纹（`--self-check` 判 `current`）；旧构建 `A70FFE4A…` 的归档仅作历史对拍。指纹、差异与版本口径详见 §9.11、§9.12、§10.5。
+> 版本口径：本文 §9–§10 的生成物与统计基于 2026-12-31 重导的 SO dump（能力表 `AbilityData.json` sha256 `41c091a9…`；扩表 10 个源表指纹见 §10.1）；同日游戏目录 `GameAssembly.dll` sha256 为 `ac597e35…`。新构建 readout 归档 `20261231T032021032Z_Sorcerer-70` 记录同一指纹（`--self-check` 判 `current`）；旧构建 `A70FFE4A…` 的归档仅作历史对拍。指纹、差异与版本口径详见 §9.11、§9.12、§10.5。截至 task-36（§12），产物共 18 个；task-36 时点最新归档为 `20261231T070452310Z_Sorcerer-70`（`--self-check` 判 `current`，8/8 组 owner 命中），§10.5/§11.3/§11.6 中 `20261231T032021032Z_Sorcerer-70` 的 31/31 与相关哈希为 task-26 快照。
 
 ## 1. 来源地图与关键指针
 
@@ -475,15 +475,15 @@ node tools/gen-data.mjs --self-check --archive 20261230T005441804Z_Sorcerer-70 -
 ### 10.6 用法与复现
 
 ```powershell
-node tools/gen-data.mjs                 # 读 so_dump，写全部产物（当前 17 个）
-node tools/gen-data.mjs --check         # 重算并逐字节比较全部产物（当前 17 个；不写盘）
+node tools/gen-data.mjs                 # 读 so_dump，写全部产物（当前 18 个）
+node tools/gen-data.mjs --check         # 重算并逐字节比较全部产物（当前 18 个；不写盘）
 node tools/gen-data.mjs --self-check    # 生成/检查之外，只读归档与 side table 做能力切片自校验
 node tools/gen-data.mjs --out .audit/data-scout/trial-generated   # 全部产物写到 .audit
 ```
 
 `--so-dump <dir>` 可覆盖输入目录（默认只读 `C:/Code/Deskrawl-Reverse/data/so_dump`）；`--check` 对 `--out` 指定的目录同样生效。内核运行时只读 `kernel/data/generated/`，生成器不写参考仓；复现只需 `node tools/gen-data.mjs`。
 
-### 10.7 未决（task-20 口径；task-26 更新见 §11）
+### 10.7 未决（task-20 口径；task-26 更新见 §11、task-36 更新见 §12）
 
 1. **`Enemy`/`SlaveData` 未纳入（已于 §11.5 纳入）**：task-20 时生成器只解析 `ObscuredFloat`；§11 已按 Probe `Core/ObscuredValue.cs` 实现 `ObscuredInt`/`ObscuredLong` 解码并验证，纳入 `enemies.json`（80 条）与 `slaves.json`（70 条）。`AffixRollTable` 为对象非数组、`GameConfig` 等配置表仍不在本轮。
 2. **资产引用未做跨表解析（部分更新见 §11.2/§11.3）**：资产引用仍全部保留并登记；§11 新增 `references.json`，只解析 dump.cs 声明为数据表/effect 基类类型的字段引用（1559 条、1557 条命中），不按 pathID 猜资产目标。`RuneData.Effects` 当前 dump 全为空，不能据此断言没有效果。
@@ -493,18 +493,18 @@ node tools/gen-data.mjs --out .audit/data-scout/trial-generated   # 全部产物
 
 ## 11. 数据层二期：枚举、引用解析与 DamageEffect 交叉自检（2026-12-31，task-26）
 
-> 状态：已落地。`tools/gen-data.mjs` 在原有 12 个产物之外新增 5 个产物：`enums.json`、`references.json`、`damage_effects.json`、`enemies.json`、`slaves.json`；连同原有产物，`kernel/data/generated/` 下当前共 **17** 个产物，`--check` 覆盖全部 17 个。`_generator.version` 仍为 1。生成物不得手改；以下统计与指纹绑定本节所列源文件（2026-12-31 重导的 so_dump）。
+> 状态：已落地。`tools/gen-data.mjs` 在原有 12 个产物之外新增 5 个产物：`enums.json`、`references.json`、`damage_effects.json`、`enemies.json`、`slaves.json`；连同原有产物，`kernel/data/generated/` 下当前共 **17** 个产物，`--check` 覆盖全部 17 个。`_generator.version` 仍为 1。生成物不得手改；以下统计与指纹绑定本节所列源文件（2026-12-31 重导的 so_dump）。**task-36 后在 17 个基础上新增 `mastery.json`（当前 18 个），并更新 `enums.json` 的 `_resolved/_unresolved` 分段；本节其余 17 产物统计为 task-26 快照，最新口径见 §12。**
 
 ### 11.1 `enums.json`：伤害相关枚举
 
-- 产物：`enums.json`，schema `deskrawl-kernel/enums@1`；顶层 `{_schema, _generator, _sources, _scope, _unresolved, counts, enums}`。
+- 产物：`enums.json`，schema `deskrawl-kernel/enums@1`；顶层 `{_schema, _generator, _sources, _scope, _unresolved, _resolved, counts, enums}`（`_resolved` 为 task-36 新增，见 §12.4）。
 - 源与指纹：`data/schema/dump.cs`（`d6bf4b559f62c818ff69baed475cc7ee564708df51cabfe7256da79995f6c9ff`，29,798,525 B，783,390 行）；`docs/02-属性系统与枚举.md`（`7d023e566fa0e40450480de8d046cffa1a21079dc3d131c80755169c6aa62eaf`，10,129 B）。`docs/03-核心数据结构.md`（`5ee3e49f…`）与 `docs/05-配置字段说明.md`（`52f59d3d…`）实际无枚举定义，仅在 `_sources` 登记哈希并标 `searched_no_enum_definitions`。
 - 选取口径（`_scope.selection`）：① docs/02 §4 列出的 33 个枚举；② docs/02 §3.1 的 `StatType`（总表 34 行；schema 中 `StatModifier` / `LeveledStatModifier` 直接引用，正文称 70 项但表格与 schema 均为 67 项）；③ `dump.cs` 中 effect 管线/触发/目标/资源/VFX 直接使用的 14 个枚举（无 docs 对照，来源仅为 dump.cs；如 `DashEffect.DashDirection`、`KnockbackEffect.DisplaceMode`、`SpawnGroundZoneEffect.SpawnLocation`、`TalentEffect_*` 等）。合计 **48 个枚举、300 个值**。`docs_check` 对 34 个 docs 来源枚举逐一比对，`docs_mismatch_enums = 0`。
 - 值映射外形：`values: [{name, value, schema_line}]`；枚举带 `name/is_flags/source{schema:{file,line,end_line,type_def_index}, docs:{file,line,docs_partial}}` 与 `docs_check{docs_members, only_in_schema, only_in_docs, value_mismatches}`。值保持真源整数，不改变产物中的整数字段。
-- 未决 `_unresolved`（9 条）：
-  - `DamageSourceType`、`EffectClass`：`dump.cs` 与 docs/02 均不存在，不猜测成员；
-  - `StatType` 正文写 70 项 vs §3.1 表格 67 项 vs schema 67 项；以 schema 为准，正文数字不进入值映射；
-  - docs/02 缺列 6 个枚举共 13 个成员：`PlayerCondition.AtMostOneNearbyEnemy=6`、`StatusTriggerMode.ExpiredOrReapplied=2`、`EquipSlotType.Minion=12`、`EquipSlotId` 6 个（docs 表本身用 `…` 标 partial）、`CombatMapType.WorldBoss=4,Heroic=5`、`LifeSkillFeature.TalentLoadout2=7,TalentLoadout3=8`；值均取 schema。
+- 未决与已判定（task-36 后口径，见 §12.4）：旧 9 条拆分为 `_resolved` **7 条** + `_unresolved` **2 条**。以下为 task-26 原 9 条清单及判定去向：
+  - `DamageSourceType`、`EffectClass`：`dump.cs` 与 docs/02 均不存在，不猜测成员；**仍为 `_unresolved`（2 条）**；
+  - `StatType` 正文写 70 项 vs §3.1 表格 67 项 vs schema 67 项；以 schema 为准，正文数字不进入值映射；task-36 判定为 `_resolved`（`docs_prose_count_mismatch`）；
+  - docs/02 缺列 6 个枚举共 13 个成员：`PlayerCondition.AtMostOneNearbyEnemy=6`、`StatusTriggerMode.ExpiredOrReapplied=2`、`EquipSlotType.Minion=12`、`EquipSlotId` 6 个（docs 表本身用 `…` 标 partial）、`CombatMapType.WorldBoss=4,Heroic=5`、`LifeSkillFeature.TalentLoadout2=7,TalentLoadout3=8`；值均取 schema；task-36 判定为 `_resolved`（`docs_member_omitted`，13 个成员已进入值映射）。
 - 未选入的 game-range 枚举 9 个（`_scope.excluded_schema_enums`）：`CloudClient.CloudEnv, CubeItemKind, FontRole, PickupSource, GatherMode, GatherableType, AudioClipEnum, GameArea, GameState`；`schema_enums_total=1224`，`schema_game_range_enums=57`（dump.cs TypeDefIndex 5536..6100），未选入者视为非伤害相关。
 
 ### 11.2 `references.json`：表间引用解析
@@ -575,15 +575,151 @@ node tools/gen-data.mjs --out .audit/data-scout/trial-generated   # 全部产物
   | `_unresolved_tables.json`（更新） | 578,551 | `9fd919e7a47c8588133c5670e3b41c1e4a64796ea8a0d6b17d8e5b14ddd5fd75` |
 
 - 不变性（对 HEAD `f713864`）：`abilities.json`（`f1edd807…`，371,320 B）、`_unresolved.json`（`dcd50436…`，60,690 B）、`status_effects.json`、`talents.json`、`talent_effects.json`、`equipment_effects.json`、`runes.json`、`rune_sets.json`、`items.json`、`gems.json`、`heroes.json` 共 11 个逐字节一致；仅 `_unresolved_tables.json` 因加入 Enemy/Slave 表与更新 notes 而变（11 表、资产引用 3,119 = 旧 2,308 + Enemy 565 + Slave 246；managed/unknown/malformed 均 0）。`_unresolved.json` 仍 325 条（只含资产引用，不含新增表）。
+- **task-36 更新（§12）**：`enums.json` 因未决分段更新为 64,925 B / `0e0d0bcf…`；新增 `mastery.json`（40,764 B / `e2de1e3c…`）；其余 16 个产物与本节哈希逐字节一致。`replay-wl` 在本节记录的 31/31 对应 0320 归档；task-36 时点新归档 065054169Z 出现 112 组失败（非生成器改动，见 §12.5）。
 - 确定性：正式生成后 `node tools/gen-data.mjs --check` 两次均 17/17 `[check] OK` 退出 0；另两次 `--out .audit/data-scout/det-task26-a` / `-b` 与正式目录 17 文件 SHA-256 全部一致（0 mismatch）。
 - 回归：`node --check tools/gen-data.mjs` 通过；`npm test` 108/108 通过；`node tools/replay-wl.mjs` 仍通过（31/31 组、41/41 轮，终值 41/41 命中）；`--self-check --json` 退出 0、`build_gate=current`、31/31 组 owner 命中。
 
 ### 11.7 未决与所需证据
 
-1. **`DamageSourceType` / `EffectClass` 未闭合**：Reverse docs/02 与 dump.cs 均无这两个枚举；若下游确需，必须由 Reverse 查清实际类型/命名或从 IL2CPP 元数据补证，不能猜。
-2. **`StatType` 文档数字不一致**：docs/02 §3.1 正文写 70 项，表格与 schema 均 67 项；`enums.json` 以 schema 为准并登记未决，需 Reverse 修正文档或说明缺项。
-3. **2 条引用未解析**：`RuneSetData 5773 WarriorSetRune3.bonuses[2].effects[0] → 5775` 与 `ItemData 5343 LegendaryChestArmor1.equipment_effects[0] → 5233`；`EquipmentEffects.json` 无相应记录，需 Reverse 核对是源数据悬空、导出缺失还是版本错配；在此之前不能断言对应效果不存在。
+1. **`DamageSourceType` / `EffectClass` 未闭合（task-36：保留 2 条）**：Reverse docs/02 与 dump.cs 均无这两个枚举；若下游确需，必须由 Reverse 查清实际类型/命名或从 IL2CPP 元数据补证，不能猜。
+2. **`StatType` 文档数字不一致（task-36：已判定闭合）**：docs/02 §3.1 正文写 70 项，表格与 schema 均 67 项；`enums.json` 以 schema 为准，已移入 `_resolved`（`docs_prose_count_mismatch`），见 §12.4。
+3. **2 条引用未解析（task-36：已定位根因）**：`RuneSetData 5773 WarriorSetRune3.bonuses[2].effects[0] → 5775` 与 `ItemData 5343 LegendaryChestArmor1.equipment_effects[0] → 5233`；已确认是 Reverse 导出器漏导 `TriggerEffectOnStatus`（5233/5775 在 `resources.assets` 存在），当前产物仍未解析，待 Reverse 修复重导；详见 §12.3。
 4. **归档没有字面 owner 字段**：`SorcererSetRune3_Effect3 → 67496` 的验证依赖 startup 配置（6 件 `SorcererSetRune3_*`）、`manifest.dictionaries.sources` 与自校验重建，不是原始归档的 `owner` 记录；需要 Probe 在归档中记录 active override/owner 才能消除这一口径缺口。另：该归档与当前 SO 读取的 `GameAssembly` SHA-256 相同（`build_gate=current`），但它是特定角色/时点的启动配置与读数快照，不覆盖其它能力、套装或敌人表；若后续游戏再更新，旧档只能作历史参考。
 5. **非 AbilityData 的 DamageEffect 未接入回放**：27 条（EquipmentEffects 18 / TalentEffects 7 / StatusEffectData 2）在 `damage_effects.json` 中 `eligible=false`；其中 5760 两条的 owner/等级基准已有归档数值证据（有效等级 22，3.075 / 0.5），其余 25 条等级基准（天赋点数、装备/套装等级、状态层数等）未验。`replay-wl` 仍从归档回推 `attackScaling`，尚未改为读取本索引；接入时需扩展 replay 以加载非 AbilityData 表并确定触发/层数/等级基准。
 6. **134 条 LevelBasis 未验**：110 条 AbilityData 中仅 67496 的等级基准有归档证据；其余 109 条能力的数据可接，但没被当前归档观测。`enemies`/`slaves` 仅完成了 SO 结构与 Obscured 解码校验，尚未接入内核伤害路径或数值回放；`Enemy` 的 `abilities`、`phases`、`starting_status` 等引用已在 `references.json` 中保留但未验证运行时语义。
 7. **引用索引边界**：`references.json` 只解析 dump.cs 声明为数据表/effect 基类类型的字段；资产引用（3,119 条）仍只保留在 `_unresolved_tables.json`，不判断对应资源是否存在；`RuneData.Effects` 当前 dump 全为空，不能据此断言没有效果；`StatScaledDamageEffect`（1 条）未进入 137 索引，其数值语义待后续反汇编确认。
+
+## 12. 数据层三期：新机制数据索引、Mastery 切片与 U-048/U-049 判定（2026-12-31，task-36）
+
+> 状态：已落地。`tools/gen-data.mjs` 新增 `mastery.json`（GameConfig.Mastery 切片；其余新机制记录已在既有生成物），并更新 `enums.json` 的 `_resolved/_unresolved` 分段；当前 18 个产物，`--check` 覆盖 18/18。§12.1 为 U-035…U-041 数据索引，§12.2–§12.6 为 Mastery/U-048/U-049/回归/未决。生成物不得手改；本节为 task-36 时点口径，§11 中旧指纹/统计除注明外作为 task-26 快照保留。
+
+### 12.1 新机制数据索引（U-035…U-041）
+
+- 口径：生成物均在 `kernel/data/generated/`；每条 SO 记录的 `_name`/`_pathid` 为定位键，`ability`/`status`/`status_effect`/`equipment_effects` 等 `{fileID,pathID}` 是生成器原样保留的引用，不是路径字符串。数值为 SO 原始 f32 展开（如 `1.7000000476837158`），不四舍五入。字段名为生成器机械 snake_case；`abilities.json` 顶层沿用 `AbilityData` 的 PascalCase（`Tags`/`Effects`/`AbilityName` 等，见 §9.3），嵌套效果字段为 snake_case。规格见 `docs/specs/new-mechanics.md` §2–§6。
+- 结论：**U-036/U-037/U-040/U-041 的目标 SO 记录与字段已全部在既有生成物中**（`equipment_effects.json`、`status_effects.json`、`talent_effects.json`、`abilities.json`、`items.json`、`rune_sets.json`、`enemies.json`），本期无需为它们新增产物或改字段；唯一缺的切片是 U-035 的 `GameConfig.Mastery`，已落为 `mastery.json`。
+
+**U-035 Mastery（`mastery.json`）**
+
+- `mastery.json` `$.configs[?(@._name=="GameConfig")].mastery`（canonical pathID 67454；Beta pathID 5191 同结构）：`points_per_bonus=10`、`bonuses` 16 项、`bonuses_per_major=10`、`major_bonuses` 7 项；`counts.mechanics_agree=true`（两份配置的 Mastery 数值投影一致，资产引用不参与）。完整字段/边界见 §12.2。
+
+**U-036 DivineRing4（`equipment_effects.json`、`items.json`）**
+
+| `_name`（`_pathid`） | 生成物定位 | 字段=值 |
+|---|---|---|
+| `DivineRing4_ControlDamage`（67437） | `equipment_effects.json` `$.equipment_effects[?(@._name=="DivineRing4_ControlDamage")]` | `_class=EquipmentEffect_DivineRing4`；`controlled_bonus=0.699999988079071`；`slowed_bonus=0.3499999940395355` |
+| `AncientDivineRing4_ControlDamage`（5206） | 同表，`_name=="AncientDivineRing4_ControlDamage"` | `_class=EquipmentEffect_DivineRing4`；`controlled_bonus=1`；`slowed_bonus=0.5` |
+
+- 装备入口：`items.json` `_name=="DivineRing4"`（67576）`equipment_effects=[{fileID:0,pathID:67437}]`，`fixed_stats` 6 条；`AncientDivineRing4`（5455）`equipment_effects=[{fileID:0,pathID:5206}]`，`ancient_of={fileID:2,pathID:67576}`。字段与 `dump.cs` `EquipmentEffect_DivineRing4` 的 `ControlledBonus`/`SlowedBonus` 一致（§3 规格值 0.70/0.35 与 1.0/0.5）。
+
+**U-037 Hydra（`status_effects.json`、`abilities.json`、`enemies.json`、`references.json`、`damage_effects.json`）**
+
+| 记录 | 生成物定位 | 关键字段=值 |
+|---|---|---|
+| `WorldBossHydraVenom`（68223） | `status_effects.json` `$.status_effects[?(@._name=="WorldBossHydraVenom")]` | `stackable=true`；`max_stacks=9`；`duration={base:6,perLevel:0}`；`tick_rate=1`；`behaviors[0]={__type__:"DamageOverTimeBehavior",damage_per_tick:0.05999999865889549,damage_type:4(Poison),can_crit:false,reapply_mode:2}` |
+| `SlaveHydraMireMiasma`（68191） | 同表，`_name=="SlaveHydraMireMiasma"` | `stackable=false`；`max_stacks=1`；`duration={base:6,perLevel:0}`；`tick_rate=0`；`behaviors[0]={__type__:"StatModifierBehavior",modifiers:[{stat:27,type:0,value:{base:0.9599999785423279,perLevel:0.09600000083446503}}]}`；不产生自身 DamageEffect |
+| `WorldBossHydraDialogue`（68222） | 同表，`_name=="WorldBossHydraDialogue"` | `stackable=false`；`max_stacks=1`；`duration={base:9.5,perLevel:0}`；`tick_rate=0`；`behaviors=[{__type__:"ImmuneBehavior"},{__type__:"DialogueBehavior",start_delay:3.5,dialogue_key:"Dialogue.WorldBossHydra"}]` |
+| 技能 `WorldBossHydraVenomSpit`（67427） | `abilities.json` `$.abilities[?(@._name=="WorldBossHydraVenomSpit")]` | `Effects[0]` `StaggeredStrikesEffect` → `SpawnProjectileEffect.on_hit_effects[0]` `DamageEffect`：`attack_scaling={base:0.4000000059604645,perLevel:0}`、`damage_type=4`、`base_damage=0`、`can_crit=true`、`is_direct=true`；`on_hit_effects[1]` `ApplyStatusEffectEffect`：`status_effect={fileID:0,pathID:68223}`、`chance={base:1,perLevel:0}`、`stacks=1` |
+| 技能 `WorldBossHydraToxicBreath`（67426） | `abilities.json` 同表 | `Effects[0]` `DamageEffect`：`attack_scaling={base:0.3199999928474426,perLevel:0}`、`damage_type=4`、`can_crit=true`、`is_direct=true`；`Effects[1]` `ApplyStatusEffectEffect.status_effect={fileID:0,pathID:68223}`、`chance={base:1,perLevel:0}`、`stacks=1` |
+| 技能 `SlaveHydraMireMiasma`（68058） | `abilities.json` 同表 | `Effects[0]` `ApplyStatusEffectEffect`：`status_effect={fileID:0,pathID:68191}`、`chance={base:1,perLevel:0}`、`stacks=1` |
+
+- 敌人挂载：`enemies.json` `_pathid=69337`（该记录 `_name` 为空）`starting_status={fileID:0,pathID:68222}`，`abilities=[{fileID:0,pathID:67424},{fileID:0,pathID:67427}]`，`phases` 引入 67425/67426。`references.json` 中 `abilities/67426`、`abilities/67427` → `status_effects/68223`，`abilities/68058` → `status_effects/68191`，`enemies/69337` → `status_effects/68222`，均 `resolved=true`。
+- `damage_effects.json` 索引：`abilities:67427:$.Effects[0].on_hit_effects[0].on_hit_effects[0]`，`hash=a67a612b88993d49`，`damage_type=4`、`attack_scaling={base:0.4000000059604645,perLevel:0}`、`base_damage=0`、`can_crit=true`、`is_direct=true`；`wl_replay.eligible=true`、`level_basis=ability_level`、`level_basis_verified=false`。注意：**可暴击的是技能直击 DamageEffect；毒状态本体的 `DamageOverTimeBehavior.can_crit=false`**，两者不可混用。
+
+**U-040 `ConditionalDamage`（`equipment_effects.json`；套装链 `rune_sets.json`）**
+
+- 字段映射（`dump.cs` `EquipmentEffect_ConditionalDamage` → 生成物）：`Condition→condition`、`Status→status`、`DamageType→damage_type`、`BonusDamage→bonus_damage`、`Ability→ability`、`BaseBonusDamage→base_bonus_damage`、`Multiplicative→multiplicative`、`DamagePerNegativeStatus→damage_per_negative_status`。`condition` 对应 `TargetStateCondition`（0 Vulnerable / 1 Stunned / 2 Slowed / 3 Elite / 4 Immobilized / 5 SpecificStatus / 6 Distant），`damage_type` 对应 `DamageType`（0 Physical / 1 Fire / 2 Cold / 3 Lightning / 4 Poison / 5 Arcane）。
+
+| `_name`（`_pathid`） | condition | status | damage_type | bonus_damage / base_bonus_damage | ability | multiplicative | damage_per_negative_status |
+|---|---|---|---|---|---|---|---|
+| `LegendaryNeck7_Cleave`（5262） | 1 Stunned | null | 0 Physical | 1.5 / 1.5 | `{fileID:2,pathID:67499}` WarriorBasicAttack2 | false | 0.699999988079071 |
+| `LegendaryShoulder4`（5281） | 3 Elite | null | 2 Cold | 0.8999999761581421 / 0 | null | false | 0 |
+| `LegendaryShoulder4_Poison`（5282） | 3 Elite | null | 4 Poison | 0.8999999761581421 / 0 | null | false | 0 |
+| `HunterSetRune3_Effect4_Damage`（5722） | 5 SpecificStatus | `{fileID:2,pathID:68178}` HunterPoison | 4 Poison | 2.4000000953674316 / 0 | null | **true** | 0 |
+| `WarriorSetRune5_Effect2_Damage`（5782） | 5 SpecificStatus | `{fileID:2,pathID:68139}` Burn | 1 Fire | 2.5 / 0 | `{fileID:2,pathID:67503}` WarriorHeavyAttack1 | **true** | 0 |
+
+- 规格 §5.3 的 `HunterSetRune3_Effect4_Damage` 全字段与上表一致：`Condition=5`、`Status=68178`、`DamageType=4`、`BonusDamage=2.4`、`Ability=null`、`BaseBonusDamage=0`、`Multiplicative=true`、`DamagePerNegativeStatus=0`。5 条 `EquipmentEffect_ConditionalDamage` 中仅 5722 与 5782 为 `multiplicative=true`。
+- 套装链：`rune_sets.json` `HunterSetRune3`（5720）`bonuses[required_count=4].effects=[{0,5721},{0,5723},{0,5722}]`；`references.json` `rune_set_chains` 记录 5720→5721/5723/5722 均 `resolved=true`。其中 5721=`HunterSetRune3_Effect4`（StatusApplyStatus）、5723=`..._TickSpeed`、5722=`..._Damage`（本条）。`DivineRing2_AlwaysHealthConditionalDamage`（5214）不属于此类，见下 U-041。
+
+**U-041 新效果类**
+
+1. `EquipmentEffect_AbilityModifier`：`equipment_effects.json` 9 条，字段与 `dump.cs` `Tag/Ability/Stat/Modifier/MultiplyManaCost` 一致（`tag`/`ability`/`stat`/`modifier`/`multiply_mana_cost`；此处 `modifier` 是标量 f32）。`AbilityTag`：0 BasicAttack、1 StrongAttack、13 Aracane、14 Trap。
+
+| `_name`（`_pathid`） | tag | stat | modifier | ability | multiply_mana_cost |
+|---|---|---|---|---|---|
+| `LegendaryNeck9_Area`（5263） | 1 | 19 | -0.5 | `{2,67495}` SorcererStrongAttack2 | false |
+| `LegendaryNeck9_Frequency`（5264） | 1 | 20 | 0.5 | `{2,67495}` SorcererStrongAttack2 | false |
+| `LegendaryRing6`（5275） | 13 | 5 | 0.09000000357627869 | null | false |
+| `HunterSetRune1_Effect2`（5711） | 14 | 2 | 0.6000000238418579 | null | false |
+| `HunterSetRune1_Effect6_CritDamage`（5714） | 14 | 23 | 2.799999952316284 | null | false |
+| `HunterSetRune4_Effect4`（5727） | 0 | 21 | 1.5 | `{2,67458}` HunterBasicAttack3 | false |
+| `HunterSetRune5_Effect4`（5730） | 0 | 22 | 2.5999999046325684 | `{2,67461}` HunterHeavyAttack2 | false |
+| `MonkSetRune3_Effect2`（5739） | 1 | 1 | -0.5 | `{2,67475}` MonkHeavyAttack2 | true |
+| `LegendaryRing11`（67448） | 1 | 23 | 2 | `{0,67503}` WarriorHeavyAttack1 | false |
+
+- `TalentEffect_AbilityModifier`：`talent_effects.json` 56 条（如 `Increase Flame Strike Damage` 5924：`ability={2,67503}`、`tag=9999(None)`、`stat=2`、`modifier={base:0.15000000596046448,perLevel:0.15000000596046448}`、`modifier_token`）。与装备版差异：talent 的 `modifier` 是 `LeveledFloat` `{base,perLevel}`；累计 18 个不同 `stat`（0–10、12–18），`tag` 覆盖 0/1/3/4/5/7/9/10/14/9999。56 条均含 `ability/tag/stat/modifier/modifier_token`，对应 `dump.cs` 的 5 个字段（`ModifierToken` 也在生成物中）。
+2. `EquipmentEffect_DamagePerActiveSummon`：`equipment_effects.json` 2 条：`LegendaryShoulder5_Damage`（5283）`summoning_ability={2,67481}(MonkSpecial4)`、`damage_per_summon=0.25`；`SorcererSetRune1_Effect2_Damage`（5752）`summoning_ability={2,67489}(SorcererSpecial2)`、`damage_per_summon=1`。字段来自 so_dump 的 `SummoningAbility`/`DamagePerSummon`（与 spec §6.2 一致）；`dump.cs` 该类的这两个字段名为混淆名 `nvm`/`nvn`，不能靠 dump.cs 字段名独立核对（登记为低风险备忘）。
+3. `EquipmentEffect_AbilityCenterDamage`：`equipment_effects.json` 1 条：`LegendaryShoulder8_CenterDamage`（67453）`ability={0,67461}(HunterHeavyAttack2)`、`half_angle=5`、`damage_bonus=1.7000000476837158`。
+4. `EquipmentEffect_AbilityEffectOverride`：`equipment_effects.json` 11 条；每条含 `ability`、`casts_required`、`override_effects[]`（完整树在生成物中）。顶层 `override_effects` 类型：`StaggeredStrikesEffect` 3 条（5241、5242、5760）、`SpawnProjectileEffect` 6 条（5274、5718、5737、5741、5757、5779）、`SpawnParticleAoEEffect` 1 条（5762）、`SpawnBeamEffect` 1 条（5766）。
+
+| `_name`（`_pathid`） | ability | casts_required | override 顶层类型 |
+|---|---|---|---|
+| `LegendaryGloves5_KnifeBarrage`（5241） | `{2,67458}` HunterBasicAttack3 | 1 | StaggeredStrikesEffect |
+| `LegendaryGloves5_TwinArrows`（5242） | `{2,67459}` HunterBasicAttack4 | 1 | StaggeredStrikesEffect |
+| `LegendaryRing4`（5274） | `{2,67484}` SorcererBasicAttack1 | 4 | SpawnProjectileEffect |
+| `HunterSetRune2_Effect3`（5718） | `{2,67462}` HunterHeavyAttack3 | 1 | SpawnProjectileEffect |
+| `MonkSetRune2_Effect3`（5737） | `{2,67478}` MonkSpecial1 | 1 | SpawnProjectileEffect |
+| `MonkSetRune3_Effect5`（5741） | `{2,67475}` MonkHeavyAttack2 | 1 | SpawnProjectileEffect |
+| `SorcererSetRune2_Pierce`（5757） | `{2,67485}` SorcererBasicAttack2 | 1 | SpawnProjectileEffect |
+| `SorcererSetRune3_Effect3`（5760） | `{2,67496}` SorcererStrongAttack3 | 1 | StaggeredStrikesEffect |
+| `SorcererSetRune4_Effect3`（5762） | `{2,67495}` SorcererStrongAttack2 | 1 | SpawnParticleAoEEffect |
+| `SorcererSetRune5_Effect3`（5766） | `{2,67497}` SorcererStrongAttack4 | 1 | SpawnBeamEffect |
+| `WarriorSetRune4_Effect3`（5779） | `{2,67504}` WarriorHeavyAttack2 | 1 | SpawnProjectileEffect |
+
+- `SorcererSetRune2_Pierce`（5757）的覆盖树：`override_effects[0]` 为 `SpawnProjectileEffect`（`hit_all_in_radius=true`、`splash_radius=2`），`on_hit_effects[0]` 为 `DamageEffect`（`attack_scaling={base:8,perLevel:0.25}`、`damage_type=2 Cold`、`can_crit=true`、`is_direct=true`）——与规格 §6.4 的“旧 1.15+0.035/lvl → 8+0.25/lvl”一致；`damage_effects.json` 中对应 `equipment_effects:5757:...`。`SorcererSetRune3_Effect3`（5760）的 override 树与 §11.3 的 3.075 自校验同一条。
+5. `EquipmentEffect_AlwaysHealthConditionalDamage`：`equipment_effects.json` 1 条：`DivineRing2_AlwaysHealthConditionalDamage`（5214），`dump.cs` 该类无字段，生成物也只有基字段，符合规格 §6.5。
+
+### 12.2 `mastery.json`：`GameConfig.Mastery` 数据切片（U-035 数据侧）
+
+- 来源与指纹：`C:\Code\Deskrawl-Reverse\data\so_dump\GameConfig.json`（sha256 `11ca50afb29aed8c94ca5eb46c54aa3cea9701d04ed4f1ae7a37df60499fb7a4`，41,029 B，2 条记录；此前 9 表/12 表清单不含它）。其中 pathID 5191 `BetaGameConfig`（`_file resources.assets`）与 pathID 67454 `GameConfig`（`_file sharedassets0.assets`）各带一个 `Mastery` 对象。
+- 产物：`mastery.json`，schema `deskrawl-kernel/mastery@1`；顶层 `{_schema, _generator, _source, _selection, counts, configs, _asset_refs, _unresolved, notes}`。`configs[] = {_pathid, _name, _file, mastery}`；`mastery` 是 SO `Mastery` 整对象的机械 snake_case 展开（不解释、不求和、不丢字段）：`points_per_bonus`、`bonuses[16]`、`major_bonus_frame`、`bonuses_per_major`、`major_bonuses[7]`、`minion_stars`、`minion_points`、`map_difficulty`、`map_clears`、`treasure_map_clears`、`map_points`、`fish_catches`、`fish_points`、`mythic_tiers`、`mythic_points`、`world_boss_clears`、`world_boss_points`、`item_goals`、`upgrade_slots`、`upgrade_levels`、`upgrade_points`、`enlighten_tiers`、`enlighten_points`。图标/背景/边框等 `{fileID,pathID}` 原样保留在对象内，并登记到 `_asset_refs`（98 条，不解析目标资源，不参与数值）。
+- canonical 与一致性：`_selection` 取非 Beta 的 `GameConfig`（pathID 67454）为 canonical。`counts.mechanics_agree = true` 只比较两个配置的 `points_per_bonus`、`bonuses[].{stat,value}`、`bonuses_per_major`、`major_bonuses[].{stat,value}`；资产引用 `fileID` 差异（Beta=2，正式=0）不参与数值比较，各自保留。`_unresolved = []`（无缺字段、结构异常或两条配置数值不一致）。
+- 统计：`configs=2`、canonical `67454`、`bonuses=16`、`major_bonuses=7`、`asset_refs=98`、`mechanics_agree=true`。
+- 边界：本产物只提供 SO 侧 Mastery 配置，**不**包含存档侧 `MasteryState`/`MasteryCount` 的 id→点数映射（`elz`/`elk`/`emh`）与 `pvy` 注入，不能由 SO 独立推出最终总点数；运行时闭环仍是 `docs/specs/new-mechanics.md` 的 U-035 未决，需 Probe/内核侧证据。
+
+### 12.3 U-048 根因：Reverse 导出器漏导 `TriggerEffectOnStatus`
+
+- 现象（§11.2）：`references.json` 的 2 条 unresolved 指向 `EquipmentEffects.json` 中不存在的 pathID 5775（`RuneSetData 5773 WarriorSetRune3.bonuses[2].effects[0]`）与 5233（`ItemData 5343 LegendaryChestArmor1.equipment_effects[0]`）。
+- 根因（2026-12-31 查证）：两者在游戏资源 `resources.assets` 中**存在** MonoBehaviour 对象（UnityPy 读出 pathID 5233、5775；同文件还有 5774 `WarriorSetRune3_Effect2`、5776 `WarriorSetRune3_Effect4`）。其 `m_Script` 指向 `globalgamemanagers.assets` 的 MonoScript pathID 1477，className=`TriggerEffectOnStatus`，程序集 `Assembly-CSharp`。Reverse 的 `tools/scripts/dump_all2.py` 按类名前缀（`PREFIXES`，仅 `EquipmentEffect_` 等）筛选导出；`TriggerEffectOnStatus` 不匹配任何前缀，因而未被导出到 `EquipmentEffects.json`（`resources.assets` 中该类对象恰好 2 个：5233、5775）。`dump.cs` 中该类存在（TypeDefIndex 5850，字段含 `TriggerStatus`、`Mode`、`Interval`、`TriggeredEffects` 等）。因此不是 dangling reference，也不是版本错配。
+- 用 Reverse 的 `decode_object_ex` 解码（只读）：
+  - **5233 `LegendaryChestArmor1`**：`TriggerStatus = 68186 RageShieldStatus`（`sharedassets0.assets`），`Mode = 1`（WhileActive），`Interval = 3.0`，`TriggeredEffects` 1 条 `SpawnParticleAoEEffect`（`__hash__ 9500b4a55f8ef521`）：`AoEPrefab (fileID 0, pathID 1707)`、`Lifetime 3.0`、`RehitInterval 10.0`、`SplashRadius 0`；其 `OnHitEffects` 1 条 `DamageEffect`（`__hash__ af00003d6897c266`）：`base_damage 1`、`attack_scaling.base 2.0999999046325684`、`perLevel 0`、`can_crit true`、`is_direct true`、`suppress_target_hit_vfx false`、`damage_type 0 Physical`、`move_stutter 0`、`source_hit_fraction 0`。→ 这是一条**伤害效果**；若 Reverse 补导，`damage_effects.json` 将新增 1 条（137→138）、`references.json` 少 1 条 unresolved。当前产物未包含它，本节只登记证据，不手改产物。
+  - **5775 `WarriorSetRune3_Effect3`**：`TriggerStatus = 68201 Stunned`，`Mode = 2`（ExpiredOrReapplied），`Interval = 3.0`，`TriggeredEffects` 1 条 `ApplyStatusEffectEffect`（`__hash__ 01005aac52cf4e65`）：`status = (fileID 0, pathID 5894) WarriorFractured`、`chance 1.0 / perLevel 0`、`stacks 1`、`override_affinity true`、`affinity_override 0`。→ 非伤害；补导后 `references.json` 少 1 条 unresolved（5773→5775），`damage_effects.json` 不增加。
+- 交叉核对：`MapData.Desert1`（`_file sharedassets0.assets`）的 `MusicClip2` 也引用 pathID 5233，但解析为 `sharedassets0.assets` 内 AudioClip `Barren Rumbling Wind, Fine Sand Loop2`；这与 `resources.assets` 的 5233 不是同一资源文件（pathID 只在文件内唯一），不构成冲突，也不支持“5233 是悬空资产”的假设。
+- 当前产物口径：`references.json` 仍为 1,559/1,557/2；`damage_effects.json` 仍为 137（110/18/7/2）；`EquipmentEffects.json` 仍 164 条。未手改。
+- 所需证据/请求（Reverse）：在 `tools/scripts/dump_all2.py` 的导出筛选加入 `TriggerEffectOnStatus`（更稳妥做法是枚举全部 `EquipmentEffectBehavior`/触发效果脚本类，而非仅前缀白名单），重导 `EquipmentEffects.json`；随后重跑本生成器，预期 5773→5775 与 5343→5233 可解析，并新增 5233 的 1 条 `DamageEffect`（base 2.1）与相关引用。`register-builder` 可登记 U-048 根因与后续验收。
+
+### 12.4 U-049 判定：枚举缺口 7 条闭合，2 条保留未决
+
+- 产物结构更新：`enums.json` 顶层新增 `_resolved`；`_unresolved` 从 9 条降为 2 条，`counts` 增 `resolved=7`、`unresolved=2`，`_scope.resolution_policy` 记录判定口径；仍为 48 枚举 / 300 值，`docs_mismatch_enums=0`。
+- `_resolved`（7 条）：
+  - `StatType`：`docs_prose_count_mismatch`（docs/02 正文 70 vs §3.1 表格 67 vs dump.cs 67）。以 dump.cs 为准（值映射完整），判定正文数字为文档笔误/过期，`resolution` 记“已闭合、不需数据变更”。
+  - docs/02 缺列 6 个枚举共 13 个成员（`docs_member_omitted`）：`PlayerCondition.AtMostOneNearbyEnemy=6`、`StatusTriggerMode.ExpiredOrReapplied=2`、`EquipSlotType.Minion=12`、`EquipSlotId` 6 个成员、`CombatMapType.WorldBoss=4,Heroic=5`、`LifeSkillFeature.TalentLoadout2=7,TalentLoadout3=8`。schema 值完整且已进入值映射，判定闭合；Reverse 若要修 docs/02 属文档修正，不阻塞内核使用。
+- `_unresolved`（2 条，均为 `enum_absent`）：`DamageSourceType`、`EffectClass`。在 `dump.cs`、Reverse `docs/02/03/05` 及 Probe/calc 中均无定义/命中，当前不猜成员；所需证据为 IL2CPP 元数据/程序集或 Reverse 文档新增出处。
+- 口径：`enums.json` 的整数映射仍来自 `dump.cs`；`_resolved` 只是对“文档未列/数字不一致”的判定记录，不表示 Reverse 文档已被修改（本任务不改参考仓）。
+
+### 12.5 指纹、确定性与回归（task-36）
+
+- 源指纹：so_dump 既有 12 表与 task-26 相同（见 §11.6）；新增读取 `GameConfig.json` `11ca50af…`（41,029 B）。`dump.cs` `d6bf4b55…`；`docs/02` `7d023e56…`；当前游戏目录 `GameAssembly.dll` sha256 `ac597e3569650fb4c7f5a00dcdd78c92feefe3c66bacec8981326fc60c24cd2b`（与 task-26 相同）。最新 readout 归档 `20261231T070452310Z_Sorcerer-70` 的 `manifest.game.assembly_sha256` 归一同为 `AC597E35…`。
+- 产物（18 个；新增/变更部分）：`mastery.json` 40,764 B / `e2de1e3ca604549c4b63f0c898d3388f13e58334fe7616566c2cbccb7b152ab1`；`enums.json` 64,925 B / `0e0d0bcfdad5d7d7881b1f6e618d53e8a8ed68cb081a7ea5ee6eef1272bbcd1a`。其余 16 个与 HEAD `f713864`（§11.6）逐字节一致：`abilities.json` `f1edd807…`（371,320 B）、`_unresolved.json` `dcd50436…`、`status_effects.json`、`talents.json`、`talent_effects.json`、`equipment_effects.json`、`runes.json`、`rune_sets.json`、`items.json`、`gems.json`、`heroes.json`、`references.json` `af9b96fd…`、`damage_effects.json` `575de40d…`、`enemies.json`、`slaves.json`、`_unresolved_tables.json` `9fd919e7…`。
+- 确定性与门禁：`node --check tools/gen-data.mjs` 通过；正式生成后 `node tools/gen-data.mjs --check` 18/18 `[check] OK`、退出码 0；两次独立 `--out .audit/data-scout/det-task36-a`/`-b` 与正式目录 18 文件 SHA-256 全部一致（0 mismatch）；task-36 验证时点既有 `npm test` 108 条全部通过（后续工作区另有在途测试新增失败，见 §12.6）。
+- 自校验（最新归档 `20261231T070452310Z_Sorcerer-70`）：`--self-check --json` 退出 0、`build_gate.status=current`；`wl` 组 8（回放 8，命中 11 轮），`effect_checks.summary`：`groups_total=8`、`groups_by_owner={"override":8}`、`owner_value_match_groups=8`、`mismatch=0`。记录 3.075 → `EquipmentEffects/5760/SorcererSetRune3_Effect3/0200be5306862f73`，有效等级 22；同签名阴影 `AbilityData/67496` 也匹配但被 override。`abilitydata_candidate_matches_at_manifest_level=0`、`...effective_level=8`。旧 0320 归档仍为 31/31（§11.3），该档为 task-26 快照。
+- `replay-wl` 状态（非本任务验收硬项）：当前 `node tools/replay-wl.mjs` 退出 1，遍历到新归档 `20261231T065054169Z_Sorcerer-70` 时 183 组中 112 组失败（样例 `bpy 记录=2/3，调用=1`、`bov 记录=2，调用=1`；0320 档 31/31、0704 档 8/8 通过）。该新归档是任务期间新出现的 readout，非生成器改动引起；旧 0320 档在本任务前后均通过。若需将其纳入回归，应另行排查该归档的 wl 事件消耗口径，不在本次数据层改动范围内。
+
+### 12.6 未决与交付
+
+- U-048 已定位为 Reverse 导出器 `TriggerEffectOnStatus` 漏导；等待 Reverse 修复并重导 `EquipmentEffects.json`。之后再重生成，预期 `references.json` 2→0 unresolved、`damage_effects.json` 137→138（新增 5233 的 2.1 base DamageEffect）。当前产物保持真实未解析状态，不手改。
+- U-049：`DamageSourceType`/`EffectClass` 2 条未决保留，待 Reverse/IL2CPP 证据；其余 7 条已判定闭合。`register-builder` 可把 U-049 标为部分闭合（7/9）；U-048 根因已定位但待 Reverse 修复。
+- U-035：`mastery.json` 只提供 SO 侧 2 份 `Mastery` 配置（canonical 67454）；存档侧 `MasteryState`/`MasteryCount` 与 `pvy` 注入仍未闭合。
+- U-036/U-037/U-040/U-041 的数据侧已齐（§12.1），但归档 `20261231T070452310Z_Sorcerer-70` 与 0320 档都不含 Mastery、DivineRing4 控制/减速、Hydra 毒状态、HunterSetRune3+HunterPoison 对照、HunterSetRune1+Trap 暴击、Sorcerer 召唤梯度、CenterDamage 角度等实机样本；运行时验收仍待 Probe 新归档，数据齐不等于机制已验证。
+- `EquipmentEffect_DamagePerActiveSummon` 的 `summoning_ability`/`damage_per_summon` 字段名取自 so_dump（`SummoningAbility`/`DamagePerSummon`）与规格 §6.2，`dump.cs` 对应该类字段是混淆名 `nvm`/`nvn`；不影响当前生成物读取，但 schema 侧独立字段语义证据待补。
+- 验证时点备注：task-36 收尾复核时，工作区中另一在途任务新增的 `kernel/src/damage/new-mechanics.js` 与 `tests/new-mechanics.test.js`（未跟踪）使完整 `npm test` 失败（如缺少 `rt.bqk` 回调、trace 多一次 `isCharacterValid`）；排除该在途测试文件后既有 108 条全部通过。本任务只改数据层文档/生成器，未触碰该模块。
+- 其余 §11.7 未决（134 条 LevelBasis、非 AbilityData 回放接入、归档无字面 owner、`StatScaledDamageEffect` 等）继续有效。
