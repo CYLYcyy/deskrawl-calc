@@ -3,6 +3,8 @@
 《Deskrawl》伤害计算层的确定性内核：按游戏原代码（`GameAssembly.dll` 反汇编）逐函数 1:1 重实现，
 用真实游戏归档（readout 的算子记录与伤害事件）做逐操作数对齐。定位与边界见 [`AGENTS.md`](AGENTS.md)。
 
+> **后期目标（2026-12-31 用户明确）**：内核与数据层成熟后**迁入 `deskrawl-calc` 仓，替代其计算引擎**（calc 侧保留界面 / 配装求解 / 知识库 / 交付形态）。`deskrawl-calc` 现有 `engine/` 是**推测成果**（文档、社区数据与实测拟合的手工乘区），只作语义对照，不是真源、不作验收基准；本仓的唯一真源是反汇编、SO 生成物与探针归档，冲突时以它们为准。
+
 > **版本口径（2026-12-31）**：游戏已从 1.0.5（`a70ffe4a…`）更新到 `ac597e35…`。三份规格与 `01/02/03` 已按新构建重锚（函数名/新 RVA 见 [`docs/recon/rebuild-wl.md`](docs/recon/rebuild-wl.md)、[`rebuild-bqa.md`](docs/recon/rebuild-bqa.md)；语义变化 0）；`kernel/src` 仍用旧符号/旧字段偏移（跟改清单见 `rebuild-wl §4`，U-039）。新版 Probe 已重锚落地：新构建归档 `20261231T032021032Z_Sorcerer-70` 已落盘，`wl` 对拍 31 组 / 41 轮全部通过（`observations` 41 行，见 [`docs/recon/newbuild-readout-validation.md`](docs/recon/newbuild-readout-validation.md)；U-038 已闭合）；新机制（Mastery/DivineRing4/Hydra/DOT）尚无实机样本，对应 U-035/U-036/U-037/U-022 保持 open。
 
 ## 当前状态

@@ -10,6 +10,8 @@
 从属性账本到出手（`DamageEffect.wl`）、受击（`Character.bqa`）、状态行为、DOT/引爆/处决/荆棘/仆从；
 全职业、全技能、全天赋、全符文套装/装备效果各有**明确落点**，并与游戏内读数**逐操作数**对齐。
 
+**后期目标**：本仓内核与数据层成熟后**迁入 `deskrawl-calc` 仓，替代其计算引擎**（calc 的界面 / 配装求解 / 知识库 / 交付形态保留）。calc 现有引擎是**推测成果**（文档、社区数据与实测拟合的手工乘区），只作语义对照，**不是真源、不可作为验收基准**；冲突时以反汇编、SO 与归档为准。
+
 **边界（只做 L1 计算层）**
 
 | 做 | 不做 |
@@ -25,7 +27,7 @@
 |---|---|---|
 | **Deskrawl-Reverse** | `C:\Code\Deskrawl-Reverse` | `data/so_dump/*.json`（AbilityData / StatusEffectData / TalentEffects / EquipmentEffects / RuneData / RuneSetData / ItemData / GemData …）、`data/schema/{dump.cs,script.json,aliases.json,stringliteral.json}`、`docs/02/03/05`（StatType、DamageType、字段结构） |
 | **DeskrawlProbe** | `C:\Code\DeskrawlProbe` | `docs/research/FORWARD-DAMAGE.md`（伤害链规格蓝本，§15 为最新校正）、`docs/SCHEMA.md`（归档格式）、`Core/NativeOperandTrace.cs`（算子钩子）、`Core/ObscuredValue.cs`（混淆值解码 + 测试向量）、`tools/forward/il2cpp_audit.py`；readout 归档在游戏目录 `BepInEx\config\DeskrawlProbe\readout\` |
-| **deskrawl-calc** | `C:\Code\deskrawl-calc` | 旧引擎 `engine/engine.js`（语义对照）、`engine/bridge.mjs`（读数→cfg 的坑）、`engine/data.js`、`truth/*.json`、`.audit/team/readout-all.mjs`（对拍脚本原型） |
+| **deskrawl-calc** | `C:\Code\deskrawl-calc` | 旧引擎 `engine/engine.js`（**推测成果**，语义对照，非真源）、`engine/bridge.mjs`（读数→cfg 的坑）、`engine/data.js`、`truth/*.json`、`.audit/team/readout-all.mjs`（对拍脚本原型）；**后期迁移目标仓** |
 
 - 要新证据（新反汇编、新探针字段、新归档）：写成请求交给对应仓的 agent；**本仓不直接改这三个仓**。
 - **不搬 calc 的乘区实现**（`hitZones`/`vsMultiplier`/`critDamage` 那套手工拼接）——那是被本仓替换的对象。
