@@ -12,7 +12,7 @@
 | C1 | task-21 归档覆盖矩阵与样本缺口 | trace-analyst | 已派 | `docs/recon/readout-coverage.md`、`docs/requests/readout-samples-v2.md` |
 | C1 | task-22 内核新构建符号/偏移跟改（U-039/U-043） | dev-children | 已派 | `kernel/src/damage/wl.js`、`children.js`、`tests/wl.test.js`、`tests/children.test.js` |
 | C1 | task-24 wl→bqa 串联回放与子函数层对拍 | trace-analyst | 已派（task-21 后） | `tools/replay*.mjs`、`docs/recon/replay-bqa.md` |
-| C1 | task-25 登记 bqa 内核化到三表与 README | register-builder | 已派 | `docs/01…03`、`README.md` |
+| C1 | task-25 登记 bqa 内核化到三表与 README | register-builder | 已完成（`883b485`） | `docs/01…03`、`README.md` |
 | C2 | task-20 数据层扩表（核心表全量生成） | data-scout | 已完成（`f713864`） | `tools/gen-data.mjs`、`kernel/data/generated/**`、`docs/data/README.md` |
 | C2 | task-26 数据层二期：枚举、引用解析与 DamageEffect 交叉自检 | data-scout | 已派 | `tools/gen-data.mjs`、`kernel/data/generated/**`、`docs/data/README.md` |
 | C3 | task-23 新构建机制规格闭合 | spec-wl | 已派 | `docs/specs/new-mechanics.md`、`docs/requests/new-mechanics-samples.md` |
