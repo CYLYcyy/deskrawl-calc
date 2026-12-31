@@ -9,6 +9,9 @@
 //   · 归档只记录了目标 HP 当前值/状态、没有目标的属性（闪避 stat22、减伤 stat8/9/51..55/49/40/42/60、
 //     maxHP 等）。本脚本只在「目标未记录属性 = 0、maxHp = 命中前 HP」的中性假设下实跑，
 //     无法用归档输入复现的分支（如 returned=false 的闪避）记为 unresolved，绝不改写为通过。
+//   · 目标 HP 在 1e17 量级时超过 binary64 精确整数范围（2^53），快照 HP 的 ULP=16；
+//     默认把 |replayHpAfter - hpAfter| <= 1 ULP 单独记作 passWithinDoubleUlp（不混同 exact），
+//     --strict-hp 可要求逐位精确。低于 2^53 的 HP 仍要求严格相等。
 //
 // 用法：
 //   node tools/replay-bqa.mjs
@@ -31,18 +34,20 @@ function usage() {
     '  --root <目录>          readout 根目录（默认: 游戏 BepInEx/config/DeskrawlProbe）',
     '  --archive <名称|目录>  指定归档；可重复。缺省时扫描根目录下含 events/snapshots/observations 的归档',
     '  --verbose              打印未决/失败样例',
+    '  --strict-hp            目标 HP 要求严格相等（不允许 binary64 1 ULP 容差）',
     '  --json                 输出 JSON 报告',
     '  -h, --help             显示本帮助',
   ].join('\n');
 }
 
 function parseArgs(argv) {
-  const opts = { root: DEFAULT_READOUT_ROOT, archives: [], verbose: false, json: false };
+  const opts = { root: DEFAULT_READOUT_ROOT, archives: [], verbose: false, json: false, strictHp: false };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
     if (a === '--root') opts.root = argv[++i];
     else if (a === '--archive') opts.archives.push(argv[++i]);
     else if (a === '--verbose') opts.verbose = true;
+    else if (a === '--strict-hp') opts.strictHp = true;
     else if (a === '--json') opts.json = true;
     else if (a === '-h' || a === '--help') { console.log(usage()); process.exit(0); }
     else if (!a.startsWith('-')) opts.archives.push(a);
@@ -78,6 +83,22 @@ function resolveArchives(opts) {
 
 class MissingInput extends Error {}
 
+function ulpOf(x) {
+  const m = Math.abs(x);
+  if (!(m > 0) || !Number.isFinite(m)) return 0;
+  return 2 ** (Math.floor(Math.log2(m)) - 52);
+}
+
+/**
+ * 仅在值超过 binary64 精确整数范围（2^53）时允许 1 ULP 的表示差。
+ * reference 用于取共同量级，避免拿差值本身当量级。
+ */
+function withinOneBinary64Ulp(a, b, reference = null) {
+  const m = Math.max(Math.abs(a), Math.abs(b), Math.abs(reference ?? 0));
+  if (!(m > Number.MAX_SAFE_INTEGER)) return false;
+  return Math.abs(a - b) <= ulpOf(m);
+}
+
 function sameResult(a, b) {
   return a?.result?.amount === b.amount &&
     !!a?.result?.critical === !!b.crit &&
@@ -105,13 +126,15 @@ function safeOptional(obj, fn) {
  */
 function buildPlans(env, snapshots, observations) {
   const snapById = new Map(snapshots.map((s) => [s.snapshot_id, s]));
+  const snapIndex = new Map(snapshots.map((s, i) => [s.snapshot_id, i]));
   const plans = [];
   const checks = {
     beforeSnapshotFound: 0, afterSnapshotFound: 0,
     targetBeforeFound: 0, targetAfterFound: 0,
     targetStatusesKnown: 0, targetFlagsKnown: 0,
     observationUnique: 0, observationAny: 0,
-    hpDeltaMatches: 0, returnedHpConsistent: 0,
+    hpDeltaMatches: 0, hpDeltaWithinDoubleUlp: 0,
+    snapshotPairOrder: 0, returnedHpConsistent: 0,
     wlSeqKnown: 0,
   };
 
@@ -120,6 +143,10 @@ function buildPlans(env, snapshots, observations) {
     const after = snapById.get(ev.snapshot_after_id);
     if (before) checks.beforeSnapshotFound++;
     if (after) checks.afterSnapshotFound++;
+    if (before && after && before.stage === 'before' && after.stage === 'after' &&
+      snapIndex.get(ev.snapshot_before_id) < snapIndex.get(ev.snapshot_after_id)) {
+      checks.snapshotPairOrder++;
+    }
     const tb = before?.readings?.find((r) => r.actor_id === ev.target_id);
     const ta = after?.readings?.find((r) => r.actor_id === ev.target_id);
     if (tb) checks.targetBeforeFound++;
@@ -138,8 +165,12 @@ function buildPlans(env, snapshots, observations) {
     const statusesKnown = Array.isArray(tb?.statuses);
     if (statusesKnown) checks.targetStatusesKnown++;
     const statusNames = statusesKnown ? tb.statuses.map((s) => s?.name).filter(Boolean) : [];
-    if (healthBefore != null && healthAfter != null && ev.hp_delta === healthBefore - healthAfter) {
-      checks.hpDeltaMatches++;
+    if (healthBefore != null && healthAfter != null) {
+      const hpDeltaExact = ev.hp_delta === healthBefore - healthAfter;
+      if (hpDeltaExact) checks.hpDeltaMatches++;
+      else if (withinOneBinary64Ulp(healthBefore - healthAfter, ev.hp_delta, healthBefore)) {
+        checks.hpDeltaWithinDoubleUlp++;
+      }
     }
     const retFalse = ev.returned === false;
     if (healthBefore != null && healthAfter != null) {
@@ -211,7 +242,7 @@ function makeTargetAndRt(plan) {
   return { target, rt };
 }
 
-function classifyReplay(plan, hit, replayReturned, error, target) {
+function classifyReplay(plan, hit, replayReturned, error, target, opts = {}) {
   const observedReturned = plan.event.returned === true;
   if (plan.healthBefore == null || plan.healthAfter == null) {
     return { status: 'unresolved', reason: 'missing_snapshot_target_health', targetHp: target?.hp ?? null };
@@ -233,16 +264,31 @@ function classifyReplay(plan, hit, replayReturned, error, target) {
       replayReturned,
     };
   }
-  const hpOk = target.hp === plan.healthAfter;
+  const hpExact = target.hp === plan.healthAfter;
+  const hpWithinUlp = !hpExact &&
+    withinOneBinary64Ulp(target.hp, plan.healthAfter, plan.healthBefore);
+  const hpOk = hpExact || (hpWithinUlp && opts.strictHp !== true);
   const deadOk = !!target.dead === (plan.healthAfter === 0);
   if (replayReturned === true && hpOk && deadOk) {
-    return { status: 'pass', reason: 'neutral_target_stats=0; maxHp assumed=before health', targetHp: target.hp };
+    return {
+      status: 'pass',
+      reason: hpExact
+        ? 'neutral_target_stats=0; maxHp assumed=before health'
+        : `hp_within_binary64_ulp: delta=${target.hp - plan.healthAfter} (<=1 ULP)`,
+      targetHp: target.hp,
+      hpExact,
+      hpWithinUlp,
+      hpDelta: target.hp - plan.healthAfter,
+    };
   }
   return {
     status: 'fail',
-    reason: `mismatch replay returned=${replayReturned} hp=${target.hp} dead=${target.dead}; observed returned=${observedReturned} hp=${plan.healthAfter}`,
+    reason: `mismatch replay returned=${replayReturned} hp=${target.hp} dead=${target.dead}; observed returned=${observedReturned} hp=${plan.healthAfter} (delta=${target.hp - plan.healthAfter}, exact=${hpExact}, within1Ulp=${hpWithinUlp})`,
     targetHp: target.hp,
     replayReturned,
+    hpExact,
+    hpWithinUlp,
+    hpDelta: target.hp - plan.healthAfter,
   };
 }
 
@@ -281,7 +327,7 @@ function runArchive(dir, opts) {
     } catch (e) {
       error = e;
     }
-    const cls = classifyReplay(plan, hitForBqa, replayReturned, error, target);
+    const cls = classifyReplay(plan, hitForBqa, replayReturned, error, target, opts);
     bqaResults.push({
       index: plan.index,
       seq: plan.event.seq,
@@ -299,6 +345,9 @@ function runArchive(dir, opts) {
       hpRatioCallback: plan.hpRatioCallback ?? null,
       status: cls.status,
       reason: cls.reason,
+      hpExact: cls.hpExact ?? null,
+      hpWithinUlp: cls.hpWithinUlp ?? null,
+      hpDelta: cls.hpDelta ?? null,
       wlAmount: hit?.damage ?? null,
       eventAmount: plan.event.amount,
       wlCrit: hit?.crit ?? null,
@@ -353,22 +402,30 @@ function runArchive(dir, opts) {
       afterSnapshotFound: `${checks.afterSnapshotFound}/${env.events.length}`,
       targetBeforeFound: `${checks.targetBeforeFound}/${env.events.length}`,
       targetAfterFound: `${checks.targetAfterFound}/${env.events.length}`,
+      snapshotPairOrder: `${checks.snapshotPairOrder}/${env.events.length}`,
       targetStatusesKnown: `${checks.targetStatusesKnown}/${env.events.length}`,
       targetFlagsKnown: `${checks.targetFlagsKnown}/${env.events.length}`,
       observationUnique: `${checks.observationUnique}/${env.events.length}`,
       observationAny: `${checks.observationAny}/${env.events.length}`,
       hpDeltaMatches: `${checks.hpDeltaMatches}/${env.events.length}`,
+      hpDeltaWithinDoubleUlp: `${checks.hpDeltaWithinDoubleUlp}/${env.events.length}`,
       returnedHpConsistent: `${checks.returnedHpConsistent}/${env.events.length}`,
       wlSeqKnown: `${checks.wlSeqKnown}/${env.events.length}`,
     },
     bqa: {
       total: bqaResults.length,
       pass: counts.pass ?? 0,
+      passExact: passes.filter((r) => r.hpExact).length,
+      passWithinDoubleUlp: passes.filter((r) => !r.hpExact).length,
       unresolved: counts.unresolved ?? 0,
       fail: counts.fail ?? 0,
       passDirect: passes.filter((r) => r.isDirect).length,
       passNonDirect: passes.filter((r) => !r.isDirect).length,
       passLethalHp0: passes.filter((r) => r.replayHpAfter === 0 && r.hpAfter === 0).length,
+      hpTolerance: {
+        strictHp: !!opts.strictHp,
+        scope: 'HP magnitude > 2^53 (binary64 1 ULP); below that exact only',
+      },
       breakdown: counts,
       reasons,
       unresolvedEvents: unresolved.map((r) => ({
@@ -382,9 +439,10 @@ function runArchive(dir, opts) {
       })),
     },
     gaps: [
+      '目标 HP 在 1e17 量级（>2^53）超过 binary64 精确整数范围：快照 HP 被量化到 16 的倍数，逐位比较会把恰好 1 ULP 的差值记为失败；默认把这一层单列为 passWithinDoubleUlp，不混同 exact，--strict-hp 可要求逐位相等。低于 2^53 的档仍严格相等。',
       'state.actors[target].attributes 为空：target dodge(stat22)/减伤(stat8/9/49/51/52/53/54/55)/critReduction(stat60) 未记录，回放只能按 0 中性假设',
       'state.actors[target].resources.health.max 为 null：目标 maxHp 未记录，回放由命中前 HP 代理，仅影响非致死分支的 hpRatioCallback（该回调值也未记录）',
-      'events.can_dodge 只是形参；returned=false 的 8 条需要 target.stat(22) 与 Random.value，归档未记录，无法复现闪避',
+      'events.can_dodge 只是形参；returned=false 的条目需要 target.stat(22) 与 Random.value，归档未记录，无法复现闪避',
       'StaticElectricity（+10% 闪电伤害，目标状态）等状态行为走 blv/blu/bma，未闭合；Vulnerable 由快照状态名映射 controller.vulnerable，其余状态层用 identity/no-absorb 中性假设',
       'Enemy.bqq 的 linkedCharacter（+0x1F8）未记录：回放按 dead=false 代理；若 linkedCharacter.dead=true，lethal 结果会回拉 HP=1',
       '命中 level 未归档：沿用 replay-wl 的 manifest.build.level=70；在目标减伤 stat=0 的当前档不影响 bqa 输出',
@@ -394,6 +452,7 @@ function runArchive(dir, opts) {
       statusLayers: 'blv/blu identity; bma no absorption; boa=false; immune=false',
       linkedCharacter: '{dead:false} (observed lethal after-HP=0 implies bqq did not pull HP back to 1)',
       hitLevel: manifest?.build?.level ?? null,
+      hpRounding: 'binary64 snapshot HP; passWithinDoubleUlp allows |replay-observed| <= 1 ULP only above 2^53; strict mode disables',
     },
   };
   return { summary, bqaResults, replayResults };
@@ -403,8 +462,8 @@ function printReport(summary, bqaResults, opts) {
   const L = [];
   L.push(`== ${summary.archive}`);
   L.push(`   wl 基线: 组 ${summary.wlReplay.passedGroups}/${summary.wlReplay.replayedGroups}，轮次 ${summary.wlReplay.rounds}，amount ${summary.wlReplay.amountOk}，crit ${summary.wlReplay.critOk}，damageType ${summary.wlReplay.damageTypeOk}`);
-  L.push(`   配对: before/after 快照 ${summary.pairing.beforeSnapshotFound}/${summary.pairing.afterSnapshotFound}，目标读数 ${summary.pairing.targetBeforeFound}/${summary.pairing.targetAfterFound}，observations 唯一 ${summary.pairing.observationUnique}，hp_delta 一致 ${summary.pairing.hpDeltaMatches}，returned↔HP 一致 ${summary.pairing.returnedHpConsistent}`);
-  L.push(`   bqa 实跑（中性目标属性假设）: 总 ${summary.bqa.total}，通过 ${summary.bqa.pass}（直接 ${summary.bqa.passDirect} / 非直接 ${summary.bqa.passNonDirect}，致死 HP=0 ${summary.bqa.passLethalHp0}），未决 ${summary.bqa.unresolved}，失败 ${summary.bqa.fail}`);
+  L.push(`   配对: before/after 快照 ${summary.pairing.beforeSnapshotFound}/${summary.pairing.afterSnapshotFound}，前后序 ${summary.pairing.snapshotPairOrder}，目标读数 ${summary.pairing.targetBeforeFound}/${summary.pairing.targetAfterFound}，observations 唯一 ${summary.pairing.observationUnique}，hp_delta 精确 ${summary.pairing.hpDeltaMatches} / 1-ULP ${summary.pairing.hpDeltaWithinDoubleUlp}，returned↔HP 一致 ${summary.pairing.returnedHpConsistent}`);
+  L.push(`   bqa 实跑（中性目标属性假设${summary.bqa.hpTolerance.strictHp ? '；--strict-hp' : ''}）: 总 ${summary.bqa.total}，通过 ${summary.bqa.pass}（exact ${summary.bqa.passExact} + 1-ULP ${summary.bqa.passWithinDoubleUlp}；直接 ${summary.bqa.passDirect} / 非直接 ${summary.bqa.passNonDirect}，致死 HP=0 ${summary.bqa.passLethalHp0}），未决 ${summary.bqa.unresolved}，失败 ${summary.bqa.fail}`);
   for (const [reason, n] of Object.entries(summary.bqa.reasons)) L.push(`     未决/失败原因 ×${n}: ${reason}`);
   if (opts.verbose) {
     for (const r of summary.bqa.unresolvedEvents) {

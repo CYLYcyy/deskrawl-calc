@@ -13,6 +13,10 @@
 //   · 组内每个 vn_return 轮次对应一个目标、一条非 DOT damage 事件；
 //   · 组间、轮次按出现顺序与事件顺序一一对齐，每轮独立校验目标指针、
 //     算子入参、隐含随机系数与最终 amount/crit/damageType。
+//   · 每个目标轮次只取第一组
+//     character_bpv→player_bpv→player_bpz→bpy→[gcr] 作为 wl 主闭式；
+//     其后额外 (player_bpz,bpy) 对按「与主对逐位相同」校验并单列为嵌套旁路；
+//     组尾第二个 bov(scaling=0.3) 是 B2，与 B1 做同隐藏 W 区间检验，不喂给 wl。
 //   旧归档（一 wl 一事件）同样满足该规则（组内 1 轮）。
 //
 // 用法：
@@ -133,6 +137,133 @@ function assert(cond, message) {
 
 const F32_09 = f32(0.9);
 const F32_11 = f32(1.1);
+const F32_03 = f32(0.3);
+
+const GROUP_KINDS = new Set([
+  'wl_enter', 'bov_return', 'vm_return', 'vn_return',
+  'character_bpv_return', 'player_bpv_return', 'player_bpz_return',
+  'bpy_return', 'gcr_return',
+]);
+
+/**
+ * 一个 wl 组的记录只按 seq 排列，按语法还原为：
+ *   主 B1 → 主 vm → 每个 vn 启一轮（cbpv/pbpv/bpz/bpy/[gcr]）→ 额外 (bpz,bpy) 对 → B2。
+ * 不假设 wl_seq 递增，也不把额外 bpy 当作下一目标轮次。
+ * @returns {{b1:object|null, vm:object|null, b2:object|null, rounds:object[], extras:object[],
+ *   primaryPbpvs:object[], primaryBpys:object[], primaryGcrs:object[], orderErrors:string[]}}
+ */
+function partitionGroup(group) {
+  const orderErrors = [];
+  const wlEnters = group.filter((o) => o.kind === 'wl_enter');
+  if (wlEnters.length !== 1) orderErrors.push(`wl_enter 记录数=${wlEnters.length}（应为 1）`);
+  if (group[0]?.kind !== 'wl_enter') orderErrors.push('组首不是 wl_enter');
+
+  const b1s = [];
+  const extraBovs = [];
+  const vms = [];
+  const rounds = [];
+  let cur = null;
+  for (let idx = 0; idx < group.length; idx++) {
+    const o = group[idx];
+    if (idx === 0 && o.kind === 'wl_enter') continue;
+    if (!GROUP_KINDS.has(o.kind)) {
+      orderErrors.push(`组内未知 kind=${o.kind}（seq=${o.seq}）`);
+      continue;
+    }
+    if (o.kind === 'wl_enter') continue; // 重复 wl_enter 已在上面计数
+    if (o.kind === 'bov_return') {
+      if (b1s.length === 0) b1s.push(o);
+      else extraBovs.push(o);
+      continue;
+    }
+    if (o.kind === 'vm_return') { vms.push(o); continue; }
+    if (o.kind === 'vn_return') {
+      cur = { vn: o, cbpv: [], pbpv: [], bpz: [], bpy: [], gcr: [] };
+      rounds.push(cur);
+      continue;
+    }
+    if (cur == null) {
+      orderErrors.push(`${o.kind}（seq=${o.seq}）出现在首个 vn 之前`);
+      continue;
+    }
+    if (o.kind === 'character_bpv_return') cur.cbpv.push(o);
+    else if (o.kind === 'player_bpv_return') cur.pbpv.push(o);
+    else if (o.kind === 'player_bpz_return') cur.bpz.push(o);
+    else if (o.kind === 'bpy_return') cur.bpy.push(o);
+    else if (o.kind === 'gcr_return') cur.gcr.push(o);
+  }
+
+  const b1 = b1s[0] ?? null;
+  const vm = vms[0] ?? null;
+  const b2 = extraBovs[0] ?? null;
+  if (b1s.length !== 1) orderErrors.push(`组内主 bov 记录数=${b1s.length}（应为 1）`);
+  if (vms.length !== 1) orderErrors.push(`组内 vm 记录数=${vms.length}（应为 1）`);
+  if (extraBovs.length > 1) orderErrors.push(`组内额外 bov 记录数=${extraBovs.length}（至多 1 个 B2）`);
+  if (b1 && vm && !(b1.seq < vm.seq)) orderErrors.push('主 bov 不在 vm 之前');
+  if (vm && rounds.length && !(vm.seq < rounds[0].vn.seq)) orderErrors.push('vm 不在首个 vn 之前');
+  if (b2 && b2.seq !== group[group.length - 1]?.seq) orderErrors.push('B2 不是组内最后一条记录');
+  if (rounds.length === 0) orderErrors.push('组内没有 vn_return');
+
+  const extras = [];
+  const primaryPbpvs = [];
+  const primaryBpys = [];
+  const primaryGcrs = [];
+  for (let i = 0; i < rounds.length; i++) {
+    const r = rounds[i];
+    const nextSeq = i + 1 < rounds.length ? rounds[i + 1].vn.seq : (b2 ? b2.seq : Infinity);
+    const c = r.cbpv[0] ?? null;
+    const p = r.pbpv[0] ?? null;
+    const z0 = r.bpz[0] ?? null;
+    const y0 = r.bpy[0] ?? null;
+    if (r.cbpv.length !== 1) orderErrors.push(`第 ${i + 1} 轮 character_bpv 记录数=${r.cbpv.length}（应为 1）`);
+    if (r.pbpv.length !== 1) orderErrors.push(`第 ${i + 1} 轮 player_bpv 记录数=${r.pbpv.length}（应为 1）`);
+    if (r.gcr.length > 1) orderErrors.push(`第 ${i + 1} 轮 gcr 记录数=${r.gcr.length}（至多 1）`);
+    if (!z0 || !y0) {
+      orderErrors.push(`第 ${i + 1} 轮缺少 player_bpz/bpy 主记录`);
+      continue;
+    }
+    if (r.bpz.length !== r.bpy.length) {
+      orderErrors.push(`第 ${i + 1} 轮 player_bpz=${r.bpz.length} 与 bpy=${r.bpy.length} 数量不等`);
+    }
+    if (!(r.vn.seq < (c?.seq ?? Infinity) && (c?.seq ?? Infinity) < (p?.seq ?? Infinity) &&
+      (p?.seq ?? Infinity) < z0.seq && z0.seq < y0.seq)) {
+      orderErrors.push(`第 ${i + 1} 轮主序列应满足 vn<cbpv<pbpv<bpz<bpy`);
+    }
+    const g = r.gcr[0] ?? null;
+    if (g && !(y0.seq < g.seq)) orderErrors.push(`第 ${i + 1} 轮 gcr 不在主 bpy 之后`);
+    if (g && !(g.seq < nextSeq)) orderErrors.push(`第 ${i + 1} 轮 gcr 越到下一轮/B2`);
+    const pairCount = Math.min(r.bpz.length, r.bpy.length);
+    for (let j = 1; j < pairCount; j++) {
+      const zp = r.bpz[j];
+      const yp = r.bpy[j];
+      if (!(zp.seq < yp.seq)) orderErrors.push(`第 ${i + 1} 轮额外 pair #${j} 的 bpz 不在 bpy 之前`);
+      if (!(y0.seq < zp.seq)) orderErrors.push(`第 ${i + 1} 轮额外 pair #${j} 不在主 pair 之后`);
+      if (g && !(g.seq < zp.seq)) {
+        orderErrors.push(`第 ${i + 1} 轮额外 pair #${j} 不在 gcr 之后（direct 组应为 gcr 后旁路）`);
+      }
+      if (!(yp.seq < nextSeq)) orderErrors.push(`第 ${i + 1} 轮额外 pair #${j} 越到下一轮/B2`);
+      extras.push({ round: i + 1, bpz: zp, bpy: yp, primaryBpz: z0, primaryBpy: y0 });
+    }
+    primaryPbpvs.push(p);
+    primaryBpys.push(y0);
+    if (g) primaryGcrs.push(g);
+  }
+  return { b1, vm, b2, extraBovs, rounds, extras, primaryPbpvs, primaryBpys, primaryGcrs, orderErrors };
+}
+
+/** B1=floor(W*s1)、B2=floor(Wf32(0.3))：由两条记录各自反推 W 区间，区间相交才算同隐藏 W。 */
+function hiddenWInterval(rec) {
+  const s = f32(rec.scaling);
+  if (!(s > 0)) return null;
+  return [rec.result / s, (rec.result + 1) / s];
+}
+
+function sameHiddenWindow(b1, b2) {
+  const a = b1 ? hiddenWInterval(b1) : null;
+  const b = b2 ? hiddenWInterval(b2) : null;
+  if (!a || !b) return false;
+  return Math.max(a[0], b[0]) < Math.min(a[1], b[1]);
+}
 
 /**
  * 回放一个 wl 组：一次 wl 调用可循环多个目标，组内每个 vn_return 轮次 = 一次命中 = 一条事件。
@@ -155,23 +286,28 @@ function replayOne(env, group, events, hooks = {}) {
     critOk: 0, critTotal: 0,
     dtOk: 0, dtTotal: 0,
     bqaOk: 0,
+    extraPairs: 0, extraPairBpzOk: 0, extraPairBpyOk: 0,
+    b2Count: 0, b2ScalingOk: 0, b2SameWOk: 0, b2SameWTotal: 0,
     leftoverBov: 0, leftoverBpy: 0, leftoverBpv: 0, leftoverGcr: 0, leftoverVn: 0,
     bpyCalls: 0, bovCalls: 0, gcrCalls: 0,
   };
   const fail = (msg) => failures.push(msg);
 
+  const part = partitionGroup(group);
   const wlEnter = group[0];
   if (!wlEnter || wlEnter.kind !== 'wl_enter') {
     return { ok: false, failures: [`组首不是 wl_enter（实际 ${wlEnter?.kind}）`], hits: [], rs: [], stats };
   }
+  if (part.orderErrors.length > 0) {
+    return { ok: false, failures: part.orderErrors, hits: [], rs: [], stats };
+  }
 
-  const recs = (kind) => group.filter((o) => o.kind === kind);
-  const bovs = recs('bov_return');
-  const vms = recs('vm_return');
-  const vns = recs('vn_return');
-  const pbpvs = recs('player_bpv_return');
-  const bpys = recs('bpy_return');
-  const gcrs = recs('gcr_return');
+  const bovs = part.b1 ? [part.b1] : [];
+  const vms = part.vm ? [part.vm] : [];
+  const vns = part.rounds.map((r) => r.vn);
+  const pbpvs = part.primaryPbpvs;
+  const bpys = part.primaryBpys;
+  const gcrs = part.primaryGcrs;
   const rounds = vns.length;
   stats.rounds = rounds;
   if (rounds === 0) {
@@ -222,6 +358,29 @@ function replayOne(env, group, events, hooks = {}) {
   // 仅用作校验与喂给 randomRange；它不是记录值，落点见模块头注释。
   // gcr 门控（E.IsDirect && caster is Player）与 wl 一致；无 gcr 记录时按 1 计。
   const gcrExpected = eff.isDirect && attackerIsPlayer === true;
+  if (gcrExpected) {
+    const missing = part.rounds.findIndex((r) => !r.gcr[0]);
+    if (missing >= 0) {
+      return { ok: false, failures: [`第 ${missing + 1} 轮缺少 gcr_return（direct 组应有 1 条）`], hits: [], rs: [], stats };
+    }
+  }
+  for (const ex of part.extras) {
+    stats.extraPairs++;
+    const zOk = ex.bpz.result === ex.primaryBpz.result;
+    const yOk = ex.bpy.result === ex.primaryBpy.result;
+    if (zOk) stats.extraPairBpzOk++;
+    else fail(`第 ${ex.round} 轮额外 player_bpz=${ex.bpz.result} 与主 pair=${ex.primaryBpz.result} 不一致`);
+    if (yOk) stats.extraPairBpyOk++;
+    else fail(`第 ${ex.round} 轮额外 bpy=${ex.bpy.result} 与主 pair=${ex.primaryBpy.result} 不一致`);
+  }
+  stats.b2Count = part.extraBovs.length;
+  if (part.b2) {
+    stats.b2SameWTotal++;
+    if (f32(part.b2.scaling) === F32_03) stats.b2ScalingOk++;
+    else fail(`B2 scaling=${part.b2.scaling}，不是 f32(0.3)`);
+    if (part.b1 && sameHiddenWindow(part.b1, part.b2)) stats.b2SameWOk++;
+    else fail(`B2 与 B1 不共享同一隐藏 W 区间: B1=${part.b1?.result}@${part.b1?.scaling}, B2=${part.b2.result}@${part.b2.scaling}`);
+  }
   const fwk = f32(msv * 1);
   const rs = [];
   for (let i = 0; i < rounds; i++) {
@@ -421,6 +580,8 @@ function summarize(env, results, limit) {
     vnFlagsOk: 0, vnFlagsTotal: 0, bpvOk: 0, bpvTotal: 0, bpyOk: 0, bpyTotal: 0,
     gcrCallOk: 0, gcrCallTotal: 0, gcrValueOk: 0, gcrValueTotal: 0, rInRange: 0, rTotal: 0,
     amountOk: 0, amountTotal: 0, critOk: 0, critTotal: 0, dtOk: 0, dtTotal: 0, bqaOk: 0,
+    extraPairs: 0, extraPairBpzOk: 0, extraPairBpyOk: 0,
+    b2Count: 0, b2ScalingOk: 0, b2SameWOk: 0, b2SameWTotal: 0,
     bpyCalls: 0, bovCalls: 0, gcrCalls: 0,
   };
   const rs = [];
@@ -454,6 +615,14 @@ function summarize(env, results, limit) {
       damageType: `${agg.dtOk}/${agg.dtTotal}`,
       bqa: `${agg.bqaOk}/${agg.amountTotal}`,
     },
+    nested: {
+      extraPairs: agg.extraPairs,
+      extraPairBpz: `${agg.extraPairBpzOk}/${agg.extraPairs}`,
+      extraPairBpy: `${agg.extraPairBpyOk}/${agg.extraPairs}`,
+      b2: agg.b2Count,
+      b2Scaling: `${agg.b2ScalingOk}/${agg.b2Count}`,
+      b2SameW: `${agg.b2SameWOk}/${agg.b2SameWTotal}`,
+    },
     random: { n: fin.length, min: fin[0] ?? null, q1: q(0.25), median: q(0.5), q3: q(0.75), max: fin[fin.length - 1] ?? null },
     calls: { bov: agg.bovCalls, bpy: agg.bpyCalls, gcr: agg.gcrCalls },
     leftovers: results.reduce((o, x) => ({
@@ -483,6 +652,8 @@ function printReport(env, summary, results, verbose) {
     L.push(`   隐含随机系数 r: min ${r.min.toFixed(6)}，q1 ${r.q1.toFixed(6)}，中位 ${r.median.toFixed(6)}，q3 ${r.q3.toFixed(6)}，max ${r.max.toFixed(6)}；r∈[0.9f,1.1f] 内 ${o.rInRange}`);
   }
   L.push(`   终值比对: Math.Round 命中 amount ${o.amount}，crit ${o.crit}，damageType ${o.damageType}，bqa 收到同值 ${o.bqa}`);
+  const n = summary.nested;
+  L.push(`   嵌套旁路: extra pair ${n.extraPairs}（bpz 同主对 ${n.extraPairBpz}，bpy 同主对 ${n.extraPairBpy}），B2 ${n.b2}（scaling ${n.b2Scaling}，同隐藏 W ${n.b2SameW}）`);
   const lo = summary.leftovers;
   L.push(`   记录消耗: bov 调用 ${summary.calls.bov} 次，bpy 调用 ${summary.calls.bpy} 次，gcr 调用 ${summary.calls.gcr} 次；剩余记录 bov ${lo.bov}，bpy ${lo.bpy}，player_bpv ${lo.bpv}，gcr ${lo.gcr}，vn ${lo.vn}`);
   const osk = Object.entries(summary.outsideWl).map(([k, v]) => `${k} ${v}`).join('，');
@@ -540,4 +711,4 @@ const invokedDirectly =
   path.resolve(process.argv[1]).toLowerCase() === fileURLToPath(import.meta.url).toLowerCase();
 if (invokedDirectly) main();
 
-export { CheckFailure, loadArchive, main, parseArgs, readJsonl, replayOne, resolveArchives, summarize };
+export { CheckFailure, loadArchive, main, parseArgs, partitionGroup, readJsonl, replayOne, resolveArchives, sameHiddenWindow, summarize };
