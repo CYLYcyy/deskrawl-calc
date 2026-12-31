@@ -7,7 +7,7 @@
 >
 > **迁移形态**：内核与数据层成熟后**迁入 `deskrawl-calc` 仓，替代其计算引擎**（calc 侧保留界面 / 配装求解 / 知识库 / 交付形态）。`deskrawl-calc` 现有 `engine/` 是**推测成果**（文档、社区数据与实测拟合的手工乘区），只作语义对照，不是真源、不作验收基准；本仓的唯一真源是反汇编、SO 生成物与探针归档，冲突时以它们为准。
 
-> **版本口径（2026-12-31）**：游戏已从 1.0.5（`a70ffe4a…`）更新到 `ac597e35…`。三份规格与 `01/02/03` 已按新构建重锚（函数名/新 RVA 见 [`docs/recon/rebuild-wl.md`](docs/recon/rebuild-wl.md)、[`rebuild-bqa.md`](docs/recon/rebuild-bqa.md)；语义变化 0）；`kernel/src` 的 `wl.js`/`children.js`/`math.js` 仍用旧符号/旧字段偏移（跟改清单见 `rebuild-wl §4`，U-039），受击链 `bqa.js` 于 2026-12-31 新建落地。新版 Probe 已重锚落地：新构建归档 `20261231T032021032Z_Sorcerer-70` 已落盘，`wl` 对拍 31 组 / 41 轮全部通过（`observations` 41 行，见 [`docs/recon/newbuild-readout-validation.md`](docs/recon/newbuild-readout-validation.md)；U-038 已闭合）；新机制（Mastery/DivineRing4/Hydra/DOT）尚无实机样本，对应 U-035/U-036/U-037/U-022 保持 open。
+> **版本口径（2026-12-31）**：游戏已从 1.0.5（`a70ffe4a…`）更新到 `ac597e35…`。三份规格与 `01/02/03` 已按新构建重锚（函数名/新 RVA 见 [`docs/recon/rebuild-wl.md`](docs/recon/rebuild-wl.md)、[`rebuild-bqa.md`](docs/recon/rebuild-bqa.md)；语义变化 0）；`kernel/src` 的 `children.js` 已按新构建符号/偏移/RVA 全量重锚（task-22，22 导出均为新构建名，旧名仅注释历史对照），`bqa.js` 于 2026-12-31 新建落地且已改用 `children.js` 的 `bau`（无过渡别名 `baf`）；`wl.js` 已按新构建符号/RVA 对齐（task-28 / f7a936c），导出名 `wl` 与 `rt` 键名沿用旧名（`rebuild-wl §4.5`：协议名不随函数改名），`math.js` 无符号变化。新版 Probe 已重锚落地：新构建归档 `20261231T032021032Z_Sorcerer-70` 已落盘，`wl` 对拍 31 组 / 41 轮全部通过（`observations` 41 行，见 [`docs/recon/newbuild-readout-validation.md`](docs/recon/newbuild-readout-validation.md)；U-038 已闭合）；新机制（Mastery/DivineRing4/Hydra/DOT）尚无实机样本，对应 U-035/U-036/U-037/U-022 保持 open。
 
 ## 当前状态
 
@@ -15,9 +15,9 @@
 
 - `kernel/src/math.js`：`f32` / `truncTowardZero` / `roundHalfEven`（C# `Math.Round` 五成双）。
 - `kernel/src/damage/wl.js#wl`：出手入口 `DamageEffect.wl`（新名 `xa@0x4a6c90`）—— 从 `AttackScaling` 到 `bqa` 的首发算术链，以及 `bqa` 之后的同步调用点（`msj` 去重 → 死亡回调 → `c.va` → 荆棘第二发 → `bqf/wp/gdu` → `ged/ve`），后者以 `rt` 可选钩子接入，对拍不提供即 no-op。
-- `kernel/src/damage/children.js`：wl 首发闭式子函数 22 个导出（`bad/baf/bpuIndex/bpu/boq/fxd/fwk/bov/vb/vi/vj/vf/vh/vq/vm/gcu/playerBpz/bpz/bpy/bpr/bpf/vn`；均为旧名，新名对照见 01），含暴击乘区、目标侧 `bpy/bpz/gcu`、属性/护盾/标签表式；`gby/gcw/gcr/bli/blh/bpv` 与 `Player.gdq/gcd/gbh/bps/fvh`、`Character.bov` 未闭合，经 `rt` 回调（缺必需回调抛 `TypeError`，不伪造）。
+- `kernel/src/damage/children.js`：wl 首发闭式子函数 22 个导出（新构建名：`bas/bau/bpuIndex/bqj/bpg/gbd/gak/bpl/vq/vx/vy/vu/vw/wf/wb/ggy/playerBpz/bqo/bqn/bqg/bpu/wc`；旧名仅在注释/括注作历史对照，task-22 重锚），含暴击乘区、目标侧 `bqn/bqo/ggy`、属性/护盾/标签表式；`rt` 键名同步新名（`rt.bpu/bqh/blw/blx/fzh/gak/gfk/ggb/ggg/ghu/wc/ws/...`）。未闭合/未导出项（`ggb/ggv/blw/blx` 等）仍经 `rt` 回调，缺必需回调抛 `TypeError`，不伪造。
 - `kernel/src/damage/bqa.js`：受击链内核（`Character.bqa` 新名 `bqp`，13 导出、50 单测）：总分派 `bqp`（旧 `bqa`，供 `wl.js` 的 `rt.bqa` 挂接）、`characterBqp`/`playerBqp`/`enemyBqp`（旧 `Character/Player/Enemy.bqa` 主流程），以及新构建名直接导出的 `bqb`（旧 `bpm` 免伤门）、`bpi`（旧 `bos` 闪避判定）、`bqs`（旧 `bqd` 护甲/魔抗）、`bqt`（旧 `bqe` 四项减伤）、`bqq` 三实现（`characterBqq`/`playerBqq`/`enemyBqq`，旧 `bqb`）、`bqr`（旧 `bqc`）、`bre`（旧 `bqp` 死亡处理）。状态层（`rt.blv/blu/bma`）、属性（`rt.stat` 等）、事件（`rt.ocl/ocm/ocq/oct/git`）与表现（可选，缺省 no-op）经 `rt` 回调注入，缺必需回调抛 `TypeError`（契约见 `bqa.js` 文件头与 01 §3）。
-- 单测：`tests/math.test.js`、`tests/wl.test.js`、`tests/children.test.js`、`tests/bqa.test.js`（**105 pass / 0 fail**；bqa 50 条）。
+- 单测：`tests/math.test.js`、`tests/wl.test.js`、`tests/children.test.js`、`tests/bqa.test.js`（**108 pass / 0 fail**；bqa 50 条；children 已按新导出/新 `rt` 键断言 22 个新导出）。
 
 **规格与实现边界**
 
@@ -31,7 +31,7 @@
 
 **新版本影响评估（2026-12-31 重导）**
 
-- [`docs/recon/new-mechanics-impact.md`](docs/recon/new-mechanics-impact.md)：新版本对伤害/受击/属性账本的影响——`Mastery` 精通（`GameConfig.Mastery` 16 小 + 7 大，注入点未定，U-035）、`EquipmentEffect_DivineRing4`（ControlledBonus/SlowedBonus 条件增伤，U-036）、Hydra 状态组（`SlaveHydraMireMiasma`/`WorldBossHydraDialogue`/`WorldBossHydraVenom`，U-037）、`ConditionalDamage.Multiplicative`（U-040）、新效果类（`AbilityModifier` Tag=14 等，U-041）、新常量簇/旧 RVA 清理（U-039）。`docs/02` 已登记 D-29…D-32。
+- [`docs/recon/new-mechanics-impact.md`](docs/recon/new-mechanics-impact.md)：新版本对伤害/受击/属性账本的影响——`Mastery` 精通（`GameConfig.Mastery` 16 小 + 7 大，注入点未定，U-035）、`EquipmentEffect_DivineRing4`（ControlledBonus/SlowedBonus 条件增伤，U-036）、Hydra 状态组（`SlaveHydraMireMiasma`/`WorldBossHydraDialogue`/`WorldBossHydraVenom`，U-037）、`ConditionalDamage.Multiplicative`（U-040）、新效果类（`AbilityModifier` Tag=14 等，U-041）、新常量簇/旧 RVA 清理（U-039，已闭合）。`docs/02` 已登记 D-29…D-32。
 
 **对拍与探针**
 
@@ -41,9 +41,9 @@
 - [`docs/recon/observation-capability.md`](docs/recon/observation-capability.md)：新版本 Probe 的 `ObservationRecorder/observations` 观测能力评估（与旧 `NativeOperandTrace` 的关系、可覆盖字段、缺口）。
 - [`docs/requests/probe-newbuild-reanchor.md`](docs/requests/probe-newbuild-reanchor.md)：新构建下 Probe 0.1.0 `NOT READY` 的根因（HP 字段名 `<nei>/<nej>/<nel>`→`<nku>/<nkv>/<nkx>` 偏移不变、9 个 native observation 钩子 not found、memory-map 绑旧 SHA）与重锚请求（新 RVA/字段名清单见 §4）——**已落地**（2026-12-31 新档，见上）。
 
-**未闭合面（详见 [`docs/03-unresolved.md`](docs/03-unresolved.md)；open 34 / closed 10，编号 U-001…U-044）**
+**未闭合面（详见 [`docs/03-unresolved.md`](docs/03-unresolved.md)；open 33 / closed 11，编号 U-001…U-044）**
 
-- 新构建收尾：**U-039** kernel/docs 旧 RVA/符号清理（规格与三表已重锚，kernel 跟改待做）；**U-043** 新构建未映射/仅调用点映射项（旧 `bpz` 槽、`boa/bnz`、`bkn`、`bow【推】`、`Math.Round`、`Character.bpu` 基类、`Enemy.cxa` 口径等）；U-038（新构建实机归档/observations）已闭合，残余见 `newbuild-readout-validation §5`。
+- 新构建收尾：**U-043** 新构建未映射/仅调用点映射项（旧 `bpz` 槽、`boa/bnz`、`bkn`、`bow【推】`、`Math.Round`、`Character.bpu` 基类、`Enemy.cxa` 口径等）；U-039（`children.js`/`wl.js`/`bqa.js` 符号与 RVA 重锚）已闭合，`rt` 键/导出名沿用旧名为协议约定；U-038（新构建实机归档/observations）已闭合，残余见 `newbuild-readout-validation §5`。
 - 新版本机制：**U-035** Mastery 注入点、**U-036** DivineRing4 公式/触发、**U-037** Hydra 状态组、**U-040** `ConditionalDamage.Multiplicative`、**U-041** 新效果类（上述新机制在新构建归档中均无样本，实机数值仍待补采）；**U-044** Monk 归档 38/38 自校验失配。
 - 数值来源：`Player.bqk` 覆写与 `pbpv` 固定 `f32(1.6)` 乘数（U-004）、`ggb/bqo/gha` 表项与写入者（U-009）、属性合成/虚属性与 Mastery 注入（U-030/U-035）、暴击链 `ghu/bqh/bcv/ggg` 与 aura 组 1 ULP（U-006/U-007/U-008/U-028/U-033）。
 - 状态层：`blv/blu/bma/bla` 逐行为覆写与标志字节（U-012/U-021）；受击链 `bqa.js` 已实现并接 `rt.blv/blu/bma` 回调，状态层本体待实现；Hydra 状态组（U-037）。
@@ -60,8 +60,8 @@
 | `AGENTS.md` | 定位、边界、纪律（唯一结构性文档） |
 | `HANDOFF.md` | 交接一页（做了什么 / 验证基线 / 未决 / 下一步） |
 | `kernel/src/math.js` | f32 / 截断 / 五成双舍入 |
-| `kernel/src/damage/wl.js` | `wl(req, rt)`：首发 + 荆棘第二发 + `bqa` 后同步调用点（旧名，待跟改） |
-| `kernel/src/damage/children.js` | wl 首发闭式子函数（22 导出，旧名；新名对照见 01） |
+| `kernel/src/damage/wl.js` | `wl(req, rt)`：首发 + 荆棘第二发 + `bqa` 后同步调用点（已按新构建符号/RVA 对齐，task-28 / f7a936c；`rt` 键名沿用旧名属协议约定） |
+| `kernel/src/damage/children.js` | wl 首发闭式子函数（22 导出，新构建名；旧名仅历史对照；task-22 重锚） |
 | `kernel/src/damage/bqa.js` | 受击链内核（13 导出：`bqp/characterBqp/playerBqp/enemyBqp` + 新构建名 `bqb/bpi/bqs/bqt/bqq/playerBqq/enemyBqq/bqr/bre`；状态/属性/事件/表现经 `rt` 回调） |
 | `kernel/data/generated/` | `tools/gen-data.mjs` 生成物（12 个：能力切片 `abilities.json`/`_unresolved.json` + 扩表 9 表 `status_effects/talents/talent_effects/equipment_effects/runes/rune_sets/items/gems/heroes.json` + `_unresolved_tables.json`；勿手改；已按新 SO 重生成；口径见 `docs/data/README.md` §9/§10） |
 | `tests/` | `node:test` 单测（math / wl / children / bqa） |
@@ -87,7 +87,7 @@
 ## 快速开始
 
 ```powershell
-node --test tests/                # 单测（math + wl + children + bqa）：105 pass
+node --test tests/                # 单测（math + wl + children + bqa）：108 pass
 node tools/gen-data.mjs --check   # 校验 12 个生成物与 so_dump 一致（新 SO，_source sha 41c091a9…）
 node tools/gen-data.mjs --self-check  # 用归档自校验生成物（当前新构建归档 → build_gate=current；SO 归属 31/31）
 node tools/replay-wl.mjs          # 对拍：扫描游戏 BepInEx/config/DeskrawlProbe 下含算子记录的归档
@@ -101,7 +101,7 @@ node tools/replay-wl.mjs --root <readout 根目录> --limit 50 --json
 
 - **记录只提供跨函数操作数**：`bov/vm/vn/player_bpv/bpy/gcr` 的返回值与入参由 `native-operands.jsonl` 喂给内核；控制流、算术顺序、float/double 落点与取整全在 `kernel/src/damage/wl.js`（新名对照见 `rebuild-wl §1`；trace 事件名 `character_bpv_return` 等为探针协议名，不随函数改名）。受击链在 `kernel/src/damage/bqa.js`，当前不经 replay 对拍（见下）。
 - **校验点**：
-  1. `base = mst + AttackScaling.bah(level)` 与记录中的 `bov.scaling` 一致；
+  1. `base = mst + AttackScaling.baw(level)`（旧 `bah`）与记录中的 `bov.scaling` 一致；
   2. `vn.input == Math.Trunc(bov.result * vm.result)`（double 截断，`vn.input` 为记录值）；
   3. `vm.damageType`、`vn` 的 `canCrit/isDirect` 与 `wl_enter` 一致；`bpv/bpy/gcr` 的 caster/target/ability/damageType 与记录一致；
   4. `gcr` 调用次数与 `gcr_return` 记录一一对应（`IsDirect && caster 非空且 isPlayer` 时调用）；
