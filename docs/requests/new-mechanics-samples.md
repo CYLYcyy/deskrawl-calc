@@ -19,10 +19,10 @@
 | `player_bqk_cond`（pxl 循环内每条命中/未命中） | `0x572cf8`–`0x572ea7` | 条目 index；`Condition/Status/DamageType/Bonus/BaseBonus/Multiplicative`；`e.Ability`；`curAbility/curType`；`typeMatch`、`abilityMatch`（`ggz` 结果）、`predicateHit`、`value`；累加器 `xmm7/xmm9` 更新前后 | U-040 完整闭式；`ggz`/`ggj`/谓词对照 |
 | `player_bqk_mid`（pxd/pxe 循环） | `0x573122`–`0x57340b` | 每项 `(Ability,PerSummon)` / `(Status,PerStack,Tag)`；`pxc` 查表结果与 `count`；`bam`/`bmz` 结果；因子乘前/乘后 | U-041 DamagePerActiveSummon；pxe 公式 |
 | `player_bpv_auto`（或复用 `player_bqk_factors` 的返回） | `0x572840` | 同 wl 调用点 `0x4a72e2` 的 `ggv` 返回；`Player.bqk` 返回 double | U-036/U-040/U-041 端到端 |
-| `ggv_return` | `0x5722a0` | `(player, ctx, target)`；`ctx.msa` 指针；pxh 命中项 `(halfAngle, bonus)`；helper `0x4ecfe0` 输出角度与单位；返回 double | U-041 AbilityCenterDamage |
+| `ggv_return` | `0x5722a0` | `(player, ctx, target)`；`ctx.msa` 指针；pxh 命中项 `(halfAngle, bonus)`；helper `0x4ecfe0` 输出角度（度）；返回 double | U-041 AbilityCenterDamage |
 | `vn_ggb`（`c.wc` 暴击段） | `0x4a18c0` 附近 | `c.vi()` 指针、`c.msa`；`Player.ggb(vi, 23, c.msa)` 返回 f32；进入/离开的 `base`（double） | U-041 AbilityModifier（CritDamage 类） |
-| `gga_return` | `0x56f910` | `(player, stat, ability, tag, modifier, isPercent)`；`pql/pqm` 写前/写后键与值；写入字典（pql 或 pqm） | U-041 AbilityModifier 注入 |
-| `ggb_return` | `0x56fdd0` | `(player, stat, ability)`；`pql` 命中值；`pqm` 各命中 tag/值；求和返回 | U-041 AbilityModifier 查询 |
+| `gga_return` | `0x56f910` | `(player, stat, ability, tag, modifier, isPercent)`；`pza/pzb`（旧名 pql/pqm）写前/写后键与值；写入字典（pza 或 pzb） | U-041 AbilityModifier 注入 |
+| `ggb_return` | `0x56fdd0` | `(player, stat, ability)`；`pza` 命中值；`pzb` 各命中 tag/值；求和返回 | U-041 AbilityModifier 查询 |
 
 ### 1.2 DivineRing4（U-036）
 
@@ -36,7 +36,7 @@
 
 | 事件 | RVA | 字段 |
 |---|---|---|
-| `dot_apply`（`DamageOverTimeBehavior.bcf` 入口+分支后） | `0x4bc500` | `this`（DamagePerTick/DamageType/CanCrit/ReapplyMode）、`bo` 指针；`ctx.msa/ctx.msg/ctx.msq`；`ctx.msg.bpy(ability)` f32；`newDmg`（bck 返回 double）；`dur`（bld 返回 f32）；`mode`；进入前 `bo+0x60/0x34/0x38/0x18/0x28/0x54`；分支后全部同字段；`bo+0x40` caster、`bo+0x10` StatusEffectData |
+| `dot_apply`（`DamageOverTimeBehavior.bcf` 入口+分支后） | `0x4bc500` | `this`（DamagePerTick/DamageType/CanCrit/ReapplyMode）、`bo` 指针；`ctx.msa/ctx.msg/ctx.msq`；`ctx.msg.bpy(ability)`（double）；`newDmg`（bck 返回 double）；`dur`（bld 返回 f32）；`mode`；进入前 `bo+0x60/0x34/0x38/0x18/0x28/0x54`；分支后全部同字段；`bo+0x40` caster、`bo+0x10` StatusEffectData |
 | `dot_bck` | `0x4bd4d0` | `caster`、`this.DamagePerTick`；`bovRaw(int64)`（`caster.bov(0, DamagePerTick)`）、`typeBonus`（`Character.bqj` double）、`s62`（`min(stat62,cap62)` double）、`msqBpy`；返回 double |
 | `dot_tick`（`bcg` 入口+返回） | `0x4bc8e0` | `bo+0x60/0x34/0x3C`；`target`；`bpv(target,null,Poison)` 返回 double；`cnt`；`critOut/critFactor`；`Math.Round` 前后；`dmgInt`；`bqa` 实际参数；bqa 返回；`caster` 等级（`ObscuredInt.lqj`）；`target` HP 前后 |
 | `dot_crit` | `0x4bd240` | `CanCrit`、`d`、`Random.value`、`bqg(caster,target,null)` 返回、`crit`；`stat5`、`Player.ggg`（若 caster 为 Player）返回、`stat60`、`mult`、返回值 |
@@ -48,10 +48,11 @@
 
 | 事件 | RVA | 字段 |
 |---|---|---|
-| `char_bpu`（Elite） | `0x6a0a20` / `Enemy.bpu 0x7ed8f0` | `Enemy+0x1CC EncounterType`；返回 bool |
+| `char_bpu`（Elite） | `Character.bpu` 虚槽 / `Enemy.bpu 0x7ed8f0` | `Enemy+0x1CC EncounterType`（`Elite=1, Boss=2` 均为 true）；返回 bool |
 | `char_bpv`/`char_bpx`/`char_bpz`/`char_bqf` | `0x6a0ed0/0x6a1090/0x6a1330/0x6a1990` | 各谓词返回 bool；所需 ctrl 字段（`+0x68..+0x6A`、`njc/njd/nje[MoveSpeed]`） |
-| `char_bqj`（DOT 类型修正） | `0x6a1d20` | 入参 `(caster, damageType)`；返回值；若可能，分母/乘数分解（该函数 370 insn 未展开，是 U-037 最大闭式缺口） |
-| `player_ggj`/`ggz`/`gga`/`ggb` | `0x570e40`/`0x574130`/`0x56f910`/`0x56fdd0` | 入参/返回；`ggj` 的 `ctrl.bmw(status,false)` 结果；`ggz` 的 `bam`/`InheritsBuffsFrom` 结果；`gga` 写的字典键；`ggb` 的 `pql/pqm` 命中 |
+| `char_bqj`（DOT 类型修正） | `0x6a1d20` | 入参 `(caster, damageType)`；返回值。公式已闭合：`stat(23+type)+1+stat(65)`（type=0..5 对应 Stat 23..28；越界取 23）；样本用于核对 `bqj` 与 `bck` 的组成 |
+| `player_gha`（Elite 附加） | `0x574390` | `(player, ability)`；`pxy` 命中的 tag/值、`pyq[ability]`、`ggy(18)`、`ggb(18)` 各段与返回 f32；用于核对 `Player.bqk` 的 `S0 += gha`（仅 `target.bpu()` 为真时） |
+| `player_ggj`/`ggz`/`gga`/`ggb` | `0x570e40`/`0x574130`/`0x56f910`/`0x56fdd0` | 入参/返回；`ggj` 的 `ctrl.bmw(status,false)` 结果；`ggz` 的 `bam`/`InheritsBuffsFrom` 结果；`gga` 写的字典键；`ggb` 的 `pza/pzb` 命中 |
 
 ### 1.5 `bqa` 入口（DOT 路径尤其需要）
 
@@ -105,7 +106,7 @@
 ### S4. U-041 AbilityModifier（HunterSetRune1_Effect6_CritDamage）（1–2 个归档）
 
 - 装备：`HunterSetRune1`（2/4/6 件套激活 `HunterSetRune1_Effect6_CritDamage`，Tag=14 Trap，Stat=23，Modifier=2.8）；技能：一个带 `Trap(14)` tag 的攻击技能（如陷阱/爆炸类）与一个不带 Trap 的技能；保证有暴击（高暴击率或多次出手）。
-- 验收：`gga_return` 的 `pqm[(23,14)] = +2.8`；`vn_ggb` 的 `ggb(vi, 23, ability)`：Trap 技能返回 2.8、非 Trap 返回 0（或按其 tag 的其它条目）；`vn_return` 暴击结果比 = `3.8`（1+2.8）对 `1.0`；非暴击不受影响。
+- 验收：`gga_return` 的 `pzb[(23,14)] = +2.8`（旧名 pqm）；`vn_ggb` 的 `ggb(vi, 23, ability)`：Trap 技能返回 2.8、非 Trap 返回 0（或按其 tag 的其它条目）；`vn_return` 暴击结果比 = `3.8`（1+2.8）对 `1.0`；非暴击不受影响。
 - 注意：需要同时记录 `ability_ptr` 是否为 `vi` 中所持的同一 AbilityData（规格 §9-2 的继承问题）。
 
 ### S5. U-041 DamagePerActiveSummon（1 个归档，含 0/1/2/3 召唤梯度）
@@ -118,7 +119,7 @@
 
 - 装备：`LegendaryShoulder8`（Ability=67461 HunterHeavyAttack2，HalfAngle=5，DamageBonus=1.7）。
 - 动作：用 HunterHeavyAttack2 命中假人**正前方、侧向、背后**（或至少两个角度），重复 3 次；记录目标/施法者位置和朝向。
-- 验收：`ggv_return` 的 angle（helper 0x4ecfe0 输出）与 `HalfAngle=5` 比较；边界内 `×(1+1.7)=2.7`，边界外 `×1.0`；由此确定 HalfAngle 单位（度/弧度）与 helper 语义。
+- 验收：`ggv_return` 的 angle（helper 0x4ecfe0 输出，单位度）与 `HalfAngle=5` 比较；`angle<=5°` 时 `×(1+1.7)=2.7`，`angle>5°` 时 `×1.0`；同时核对 `A=ctx+0x40` 向量与 `delta=(target.x-ctx[0x28],0,target.z-ctx[0x30])` 的数值。
 
 ### S7. U-041 AbilityEffectOverride（1 个归档；成本最高，若技能可及）
 
@@ -143,9 +144,9 @@
   5. 毒跳期间让目标受击/上其他易伤（可选）。
   至少捕获 3 跳不同层数的完整 `bqa` 伤害 + `bcg`/`bcj`/`bck` 中间值。
 - 验收：
-  - `bcf`：`newDmg`（`bck`）与 `bo+0x60` 取大；`bo+0x34` 递增至 9；`bo+0x38=level`；`bo+0x18=dur`。
-  - `bcg`：`dmg = bo+0x60 × bpv(target,null,Poison) × (cnt!=1?cnt:1) × nhy`；`× bcj`；`round`；`bqa` 参数与 target HP 差一致。
-  - `bck`：`(bqj(caster,Poison)+min(stat62,cap62)) × (trunc(bov(0,0.06)) × (msq×bpy))`。
+  - `bcf`：mode2 下 `newDmg`（`bck`）与 `bo+0x60` 取大（`newDmg=NaN` 保留旧值）；`bo+0x34` 递增至 9；`bo+0x38=level`；`bo+0x18=f64(dur)`；`bo+0x28=f32(dur)`。
+  - `bcg`：`dmg = bo+0x60 × bpv(target,null,Poison) × (cnt>1?cnt:1) × nhy`；`× bcj`；`round`；`bqa` 参数与 target HP 差一致。
+  - `bck`：`(bqj(caster,Poison)+min(stat62,cap62)) × (bov(0,0.06) × (msq×bpy))`；`bov` 为 int64 不截断，`bpy` 为 double。
   - `bcj`：`CanCrit=false` 时 `critOut=false`、返回 1.0；若观测到暴击，记录 `bqg(...,null)` 与 `ggg`。
   - `statmod_bcw`：若拿到 Miasma 状态，核对 `StatModifier{27, Flat, 0.96+(L-1)*0.096}` 与层数/`nhy` 乘子。
 - 注意：DOT 不经过 `wl_enter`；其伤害以 `bqa` 事件单独出现（来源 `StatusEffectData`）。若一次样本中毒跳与玩家攻击同帧，需要按 `bqa` 的 `caster/source/isDirect` 区分。
@@ -155,7 +156,7 @@
 ## 3. 对照/回归与旧机制的关系
 
 - 以上字段全部是**增量**；`Player.bqk` 的既有因子（`Character.bqk`、`gha`、`pxf`、`pxg` 等）仍按旧规格 `docs/specs/damage-effect-wl.md`/`wl-children.md` 验证。采集新样本时请同时保留旧链完整事件，避免新机制因子干扰对既有 wl 的回归。
-- 新构建 `vn` 在暴击段多了 `× (1 + Player.ggb(vi, 23, c.msa))`；**实现者在任何暴击样本**（不限于 HunterSetRune1）都可能看到这一因子（`pqm` 空时 ggb=0→×1）。请对 `vn_return` 保留 `crit` 与 `result`，并采 `vn_ggb` 以确认该因子在总结果中的位置。
+- 新构建 `vn` 在暴击段多了 `× (1 + Player.ggb(vi, 23, c.msa))`；**实现者在任何暴击样本**（不限于 HunterSetRune1）都可能看到这一因子（`pza/pzb` 空时 ggb=0→×1）。请对 `vn_return` 保留 `crit` 与 `result`，并采 `vn_ggb` 以确认该因子在总结果中的位置。
 - DOT 的 `bqa` 调用参数 `isDirect=false`，不会进 `msj`（命中集合），也不会触发 `c.va`/`Player.ged`（这些要求首发 `crit&&success`/`IsDirect`）——但会走 `bqa` 的减伤、状态 proc、死亡判定，故必须记录 `bqa_enter/return` 与目标 HP 变化。
 
 ---
@@ -164,15 +165,16 @@
 
 按关闭收益排序：
 
-1. `Player.bqk` 的 `Player+0x588` 条件列表循环（`0x572ee4`–`0x5730df`，旧 `prf` 对应，可向 `xmm7` 加算）与 `pxf/pxg` 循环（`0x5732ce–0x5739` 段）未完整读；用于补齐 U-040 之外的条件增伤/减伤条目与 `S0` 之后的全部因子。
-2. `Character.bqj@0x6a1d20`（370 insn，DOT 的 `typeBonus`）——U-037 最大闭式缺口。
-3. `bld@0x4e7700` / `ble` / `blf` / `bla` / `bkm` / `bkn`（DOT 时长/层数上限/计时器）与 `bo` 的创建/初始化（状态施加路径，U-021）。
-4. `Player.bqk` 的 `Player.ggg@0x5705b0(target)`（DOT 暴击加值）与 `bqg(ability=null)` 的空 ability 行为。
-5. `Ak` 角度 helper `0x4ecfe0` 与 `ctx+0x40/+0x48` 字段语义（U-041 CenterDamage）。
-6. `AbilityModifier` 的 stat 6/8/13/1 分支（`ght/ghq/gek/gel`）与 `AbilityData.InheritsBuffsFrom`（`ggz`）。
-7. `Player+0x310` 的消费端（U-041 AbilityEffectOverride）——可能是 `AbilityData`/施放管线读取；需在 cast 入口附近找 `[Player+0x310]` 引用。
-8. `StatModifier` 列表的应用端（Miasma）：`bcw` 把列表追加到何处、谁调用 `bcw`（StatusEffect 结算/属性聚合）。
-9. `MasteryState` ↔ `GameConfig.Mastery` 的 id 映射（`elk`/`emh`/`elz`）与 `SavedStash+0x60`/`CloudClient+0xA0` 的读写；`fzq` 的逐 Stat 顺序。
+1. `Player.bqk` 的 `Player+0x588`（`pzu`，旧 `prf` 对应，`0x572ee4`–`0x5730df`）条件列表循环与 `pxf/pxg` 循环（含 `DamagePerNegativeStatus` 的 `0x5735e1`–`0x5737c8`）未完整读；用于补齐 U-040 之外的条件增伤/减伤条目与 `S0` 之后的全部因子。
+2. `Player.gga/ggb` 的**运行时表写入者**与 `ggb` 在 `c.wc` 暴击段之外的调用者（`Player+0x4E8/+0x4F0` 现命名为 `pza/pzb`）——`AbilityModifier` 的其余 stat 6/8/13/1 分支（`ght/ghq/gek/gel`，`0x574?`/`0x56?`/`0x57?`）未展开。`ggz`/`bam`/`ggj` 已闭合。
+3. `bla@0x4e5cc0` / `bkm@0x4e5ab0` / `bkn@0x4e5ba0`（DOT 当前时间/时长字段）与 `bo` 的创建/初始化（状态施加路径，U-021）；`bld/ble/blf` 与 `Character.bqj` 公式已闭合。
+4. `bqg(caster,target,ability=null)` 的空 ability 行为（`bcj` 暴击路径；当前 Hydra `CanCrit=false` 时不可达，若后续可暴击需补）。
+5. `Player.gha` 依赖的 `pxy`（tag 和字典）、`pyq`（ability 字典）写入者，以及 `ggv` 所读 `ctx+0x40` / `ctx+0x28` 两向量的字段语义（公式及 helper 0x4ecfe0 已闭合，输出为度数）。
+6. `Player.pwy/pwz`（`+0x344/+0x348`）与 `pxa/pxb` 的 `Player.ggn/ggo` 无直接 xref；其调用者/动态装备脚本未定位；当前按常量 1.0 / `cer` 累加处理。
+7. `Player+0x310` 的消费端（U-041 AbilityEffectOverride）——`Player.gdf/gdi` 是写/读函数；需在 cast 入口附近找调用者与替换/追加语义。
+8. `StatModifier` 列表的应用端（Miasma）：`bcw` 的输出列表由谁消费、何时重算（StatusEffect 结算/属性聚合）。
+9. `MasteryState` ↔ `GameConfig.Mastery` 的 id 映射（`elk` 字典、`emh`、`elz` 数据源）与 `SavedStash+0x60`/`CloudClient+0xA0` 的读写；`fzq` 的逐 Stat 顺序。
+10. **新 `c.vm`（`c.wb`）的 Arcane 分支**：`stat22` 为 `AbilityModifier.ModifiedStat.ArcaneBonusScaling`，用 `baf(28)`（`DamageArcane`）权重；需要样本验证 `c.wb` 返回值与 `Character.bov` 的交互。`c.vn` 的新 `Player.ggb(vi,23,ability)` 也需采样。
 
 ---
 
