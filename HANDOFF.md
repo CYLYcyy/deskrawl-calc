@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | C1 | task-19 受击链内核模块 `bqa.js` | spec-bqa | 已完成（`2b206ee`） | `kernel/src/damage/bqa.js`、`tests/bqa.test.js` |
 | C1 | task-21 归档覆盖矩阵与样本缺口 | trace-analyst | 已派 | `docs/recon/readout-coverage.md`、`docs/requests/readout-samples-v2.md` |
-| C1 | task-22 内核新构建符号/偏移跟改（U-039/U-043） | dev-children | 已派 | `kernel/src/damage/wl.js`、`children.js`、`tests/wl.test.js`、`tests/children.test.js` |
+| C1 | task-22 内核新构建符号/偏移跟改（U-039/U-043） | dev-children | 已完成（`71e9901`） | `kernel/src/damage/wl.js`、`children.js`、`tests/wl.test.js`、`tests/children.test.js` |
 | C1 | task-24 wl→bqa 串联回放与子函数层对拍 | trace-analyst | 已派（task-21 后） | `tools/replay*.mjs`、`docs/recon/replay-bqa.md` |
 | C1 | task-25 登记 bqa 内核化到三表与 README | register-builder | 已完成（`883b485`） | `docs/01…03`、`README.md` |
 | C2 | task-20 数据层扩表（核心表全量生成） | data-scout | 已完成（`f713864`） | `tools/gen-data.mjs`、`kernel/data/generated/**`、`docs/data/README.md` |
@@ -28,7 +28,7 @@ lead 下一步：收各 agent 回报 → 审查 diff、跑验收门禁 → 提�
 
 ## 验证基线（12-31，本机）
 
-- `node --test tests/` → **105 pass / 0 fail**（`math` + `wl` + `children` + `bqa`；闭式单测不依赖归档）。
+- `node --test tests/` → **108 pass / 0 fail**（`math` + `wl` + `children` + `bqa`；闭式单测不依赖归档）。
 - `node tools/replay-wl.mjs`（当前本机唯一归档，新构建 `20261231T032021032Z_Sorcerer-70`）：**wl 组 31（回放 31，共 41 轮命中），通过 31 组，失败 0 组**；`amount`/`crit`/`raw_damage_type`/`bqa` 41/41，`r∈[0.9f,1.1f]` 41/41，剩余记录 0。
 - `node tools/gen-data.mjs --check` → 12 个产物 `[check] OK`（新 SO）；`--self-check` → 构建匹配=是 `[current]`，`wl 组=31（命中轮=41）↔ 非 DOT 事件 41`，`raw_damage_type` 41/41，`owner 数值一致=31`（全部 override `SorcererSetRune3_Effect3`）；旧档 Sorcerer 2505/2505、Monk 38/38 为历史基线（旧归档已随磁盘清理，Monk 失配仍归 U-044）。
 - 新构建验收边界：`wl` 首发链已实机通过；新机制（Mastery/DivineRing4/Hydra）、DOT、SHF>0 在新档无样本；`observations` 缺 `attributes`/`max`/`is_elite` 等（`completeness=partial`），子函数级观测仍缺；`bqa.js` 于本轮才开工（目前回放只验到 `bqa` 字段记录）。
