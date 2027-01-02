@@ -56,10 +56,10 @@ MageHero                            Lv.70
 手动入口（仓库绝对路径无关，可在任意目录双击或调用）：
 
 ```bat
-mod\build.cmd [debug|release] [GameDir] [deploy]
+mod\build.cmd [debug|release] [GameDir]
 ```
 
-- 默认 `release`；`GameDir` 缺省取环境变量 `DESKRAWL_GAME_DIR`，再缺省为 `C://Program Files\Steam\steamapps\common\Deskrawl`；带 `deploy` 时构建后把 DLL 拷到 `<GameDir>\BepInEx\plugins\`。
+- 默认 `release`；`GameDir` 缺省取环境变量 `DESKRAWL_GAME_DIR`，再缺省为 `C://Program Files\Steam\steamapps\common\Deskrawl`。它只用于引用 BepInEx / Il2Cpp 程序集，脚本不向游戏目录写文件。
 - 找不到 SDK 退出码 2（跳过）；找不到游戏目录或 BepInEx 时直接报出缺失路径，不进入编译。
 - 等价的直接命令（在仓库根目录执行）：
 
