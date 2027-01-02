@@ -28,8 +28,8 @@ function findDump() {
   }
   const cands = [
     process.env.REVERSE_DUMP,
-    'C:/Code/Deskrawl-Reverse/data/so_dump',
-    path.resolve(ROOT, '../Deskrawl-Reverse/data/so_dump'),
+    path.resolve(ROOT, 'ground/data/so_dump'),
+    path.resolve(ROOT, path.resolve(ROOT, 'ground/data/so_dump')),
   ].filter(Boolean);
   return cands.find((x) => fs.existsSync(path.join(x, 'Enemy.json'))) || null;
 }

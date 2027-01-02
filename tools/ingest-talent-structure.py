@@ -7,8 +7,8 @@
 只读天赋文案会漏掉一半。把结构抄进 data.js 之前先有一份机器可读的真源。
 
 用法：
-  python tools/ingest-talent-structure.py --dump C:/Code/Deskrawl-Reverse/data/so_dump \
-      --loc C:/Code/Deskrawl-Reverse/data/loc --out truth/talent-structure.json
+  python tools/ingest-talent-structure.py --dump ground/data/so_dump \
+      --loc ground/data/loc --out truth/talent-structure.json
   python tools/ingest-talent-structure.py ... --check   # 只比对，不写
 """
 import argparse, json, os, sys
@@ -262,7 +262,7 @@ def main():
     a = ap.parse_args()
     if not a.dump:
         here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        a.dump = os.environ.get('REVERSE_DUMP') or os.path.join(os.path.dirname(here), 'Deskrawl-Reverse', 'data', 'so_dump')
+        a.dump = os.environ.get('REVERSE_DUMP') or os.path.join(here, 'ground', 'data', 'so_dump')
     if not a.loc:
         a.loc = os.path.join(os.path.dirname(a.dump.rstrip('/\\')), 'loc')
     data = build(a.dump, a.loc)

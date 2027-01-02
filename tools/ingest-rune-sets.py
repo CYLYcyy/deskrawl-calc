@@ -7,7 +7,7 @@
 一部分，这份文件是「SO 到底给了几条效果」的机器真源，门禁与界面都对着它数。
 
 用法：
-  python tools/ingest-rune-sets.py --dump C:/Code/Deskrawl-Reverse/data/so_dump --out truth/rune-sets.json
+  python tools/ingest-rune-sets.py --dump ground/data/so_dump --out truth/rune-sets.json
   python tools/ingest-rune-sets.py ... --check
 """
 import argparse, json, os, sys

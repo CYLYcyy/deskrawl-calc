@@ -59,15 +59,15 @@ function findDump() {
   const cands = [
     argvDump,
     process.env.REVERSE_DUMP,
-    '/workspace/Deskrawl-Reverse/data/so_dump',
-    path.resolve(ROOT, '../Deskrawl-Reverse/data/so_dump'),
-    'C:/Code/Deskrawl-Reverse/data/so_dump'
+    path.resolve(ROOT, 'ground/data/so_dump'),
+    path.resolve(ROOT, path.resolve(ROOT, 'ground/data/so_dump')),
+    path.resolve(ROOT, 'ground/data/so_dump')
   ].filter(Boolean);
   for (const c of cands) if (fs.existsSync(path.join(c, 'StatusEffectData.json'))) return c;
   return null;
 }
 const dump = SO_MODE ? findDump() : null;
-if (SO_MODE && !dump) fail('--so 需要 SO dump（设 REVERSE_DUMP 或把 Deskrawl-Reverse 放同级目录）');
+if (SO_MODE && !dump) fail('--so 需要 SO dump（设 REVERSE_DUMP 或初始化 ground/ 子模组）');
 let soChecked = 0;
 if (dump) {
   const read = (f) => JSON.parse(fs.readFileSync(path.join(dump, f), 'utf8'));

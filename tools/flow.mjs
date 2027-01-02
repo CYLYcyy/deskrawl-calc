@@ -34,8 +34,8 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 function findDump() {
   const cands = [
     process.env.REVERSE_DUMP,
-    'C:/Code/Deskrawl-Reverse/data/so_dump',
-    path.resolve(ROOT, '../Deskrawl-Reverse/data/so_dump'),
+    path.resolve(ROOT, 'ground/data/so_dump'),
+    path.resolve(ROOT, path.resolve(ROOT, 'ground/data/so_dump')),
   ].filter(Boolean);
   for (const c of cands) {
     try { if (fs.statSync(c).isDirectory()) return c; } catch {}
@@ -59,7 +59,7 @@ function findGame() {
 function findPy() {
   const cands = [
     process.env.REVERSE_PY,
-    'C:/Code/Deskrawl-Reverse/.venv/Scripts/python.exe',
+    path.resolve(ROOT, 'ground/.venv/Scripts/python.exe'),
   ].filter(Boolean);
   for (const c of cands) {
     try { if (fs.statSync(c).isFile()) return c; } catch {}
@@ -156,7 +156,7 @@ function main() {
 
   for (const step of plan) {
     if (step.stage === 'ingest' && !day) {
-      skips.push({ id: step.id, reason: 'SO dump 不存在（设 REVERSE_DUMP 或克隆 Deskrawl-Reverse 到同级目录）' });
+      skips.push({ id: step.id, reason: 'SO dump 不存在（设 REVERSE_DUMP 或初始化 ground/ 子模组）' });
       if (!json) console.log('  - ' + step.id.padEnd(20) + ' 跳过：' + skips[skips.length - 1].reason);
       continue;
     }

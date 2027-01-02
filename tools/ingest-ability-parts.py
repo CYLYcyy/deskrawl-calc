@@ -7,8 +7,8 @@
 把结构抄进 data.js 之前，先有一份机器可读的真源，避免「只取一个数」的老错误。
 
 用法：
-  python tools/ingest-ability-parts.py --dump C:/Code/Deskrawl-Reverse/data/so_dump \
-      --loc C:/Code/Deskrawl-Reverse/data/loc --out truth/ability-parts.json
+  python tools/ingest-ability-parts.py --dump ground/data/so_dump \
+      --loc ground/data/loc --out truth/ability-parts.json
   python tools/ingest-ability-parts.py ... --check   # 只比对，不写
 """
 import argparse, json, os, sys
@@ -151,7 +151,7 @@ def main():
     # 默认路径与 flow 的 findDump 同口径：环境变量优先，其次同级 Deskrawl-Reverse
     if not a.dump:
         here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        a.dump = os.environ.get('REVERSE_DUMP') or os.path.join(os.path.dirname(here), 'Deskrawl-Reverse', 'data', 'so_dump')
+        a.dump = os.environ.get('REVERSE_DUMP') or os.path.join(here, 'ground', 'data', 'so_dump')
     if not a.loc:
         a.loc = os.path.join(os.path.dirname(a.dump.rstrip('/\\')), 'loc')
     data = build(a.dump, a.loc)

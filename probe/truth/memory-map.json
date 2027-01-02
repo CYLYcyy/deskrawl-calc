@@ -1,0 +1,2795 @@
+{
+  "schema": "deskrawl-memory-map/1",
+  "game": {
+    "unityVersion": "6000.3.6f1",
+    "assembly": {
+      "name": "GameAssembly.dll",
+      "sha256": "AC597E3569650FB4C7F5A00DCDD78C92FEEFE3C66BACEC8981326FC60C24CD2B",
+      "size": 67225088
+    }
+  },
+  "anchors": {
+    "GameManager": {
+      "method": "GameManager$$dtn",
+      "rva": 8546176
+    },
+    "SaveSystem": {
+      "method": "SaveSystem$$euk",
+      "rva": 8799680
+    },
+    "Inventory": {
+      "method": "Inventory$$fxu",
+      "rva": 5601824
+    },
+    "Storage": {
+      "method": "Storage$$gnw",
+      "rva": 5813440
+    },
+    "EquipmentManager": {
+      "method": "EquipmentManager$$dmk",
+      "rva": 8511632
+    },
+    "RuneManager": {
+      "method": "RuneManager$$eqg",
+      "rva": 5240032
+    },
+    "SlaveManager": {
+      "method": "SlaveManager$$fez",
+      "rva": 5318704
+    }
+  },
+  "staticAnchors": {
+    "GeneratedItems": {
+      "klass": "gx",
+      "method": "gx$$dzj",
+      "rva": 8646480
+    },
+    "Paragon": {
+      "klass": "iq",
+      "methods": [
+        {
+          "method": "iq$$eoj",
+          "rva": 5219552
+        },
+        {
+          "method": "iq$$eoi",
+          "rva": 5218976
+        },
+        {
+          "method": "iq$$eog",
+          "rva": 5218688
+        }
+      ],
+      "layout": {
+        "staticDict": 64,
+        "entries": 24,
+        "count": 32,
+        "data": 32,
+        "stride": 16,
+        "key": 8,
+        "value": 12
+      },
+      "statRange": [
+        0,
+        66
+      ],
+      "maxCount": 80,
+      "maxPoints": 999
+    }
+  },
+  "statNames": {
+    "0": "Strength",
+    "1": "Dexterity",
+    "2": "Intelligence",
+    "3": "Damage",
+    "4": "CritChance",
+    "5": "CritDamage",
+    "6": "AttackSpeed",
+    "7": "MaxHealth",
+    "8": "Armor",
+    "9": "MagicResist",
+    "10": "MoveSpeed",
+    "11": "LifeOnHit",
+    "12": "LifeOnKill",
+    "13": "CooldownReduction",
+    "14": "MaxMana",
+    "15": "GoldFind",
+    "16": "MagicFind",
+    "17": "HpPotionFind",
+    "18": "Capacity",
+    "19": "MaterialFind",
+    "20": "WeaponDamage",
+    "21": "WeaponSpeed",
+    "22": "Dodge",
+    "23": "DamagePhysical",
+    "24": "DamageFire",
+    "25": "DamageCold",
+    "26": "DamageLightning",
+    "27": "DamagePoison",
+    "28": "DamageArcane",
+    "29": "DamageVsHealthy",
+    "30": "DamageVsInjured",
+    "31": "DamageVsSlowed",
+    "32": "DamageVsElite",
+    "33": "BasicAttackDamage",
+    "34": "StrongAttackDamage",
+    "35": "ManaOnKill",
+    "36": "LifeRegen",
+    "37": "ManaCostReduction",
+    "38": "PotionCharges",
+    "39": "Thorns",
+    "40": "VulnerableDamage",
+    "41": "XPGain",
+    "42": "MaxHealthPercent",
+    "43": "DamageVsImmobilized",
+    "44": "ArmorPercent",
+    "45": "DamageVsBleeding",
+    "46": "DamageVsPoisoned",
+    "47": "ManaRegen",
+    "48": "ThornsDamagePercent",
+    "49": "PoisonDamageReduction",
+    "50": "GemSlots",
+    "51": "PhysicalDamageReduction",
+    "52": "FireDamageReduction",
+    "53": "ColdDamageReduction",
+    "54": "LightningDamageReduction",
+    "55": "ArcaneDamageReduction",
+    "56": "HealingReceivedBonus",
+    "57": "MoveSpeedPercent",
+    "58": "DamageVsDistant",
+    "59": "MagicResistPercent",
+    "60": "CritDamageReduction",
+    "61": "SpecialAbilityDamage",
+    "62": "DamageOverTime",
+    "63": "DamageVsBurned",
+    "64": "DamageReduction",
+    "65": "DamagePercent",
+    "66": "FinalDamageReduction"
+  },
+  "pools": {
+    "flat": [
+      "pvh",
+      "pvl",
+      "pvv",
+      "pvx"
+    ],
+    "percentAdd": [
+      "pvi",
+      "pvm",
+      "pvw"
+    ],
+    "economy": []
+  },
+  "highestElementalBonusField": {
+    "class": "Player",
+    "field": "pwv"
+  },
+  "conversions": {
+    "talents": [
+      {
+        "talent": "HunterTalent37",
+        "maxPoints": 8,
+        "effect": "Attack Speed To Physical Damage",
+        "effectPathId": 68279,
+        "source": 6,
+        "target": 23,
+        "sourceName": "AttackSpeed",
+        "targetName": "DamagePhysical",
+        "base": 0.125,
+        "perLevel": 0.125,
+        "requiredStatus": null
+      },
+      {
+        "talent": "MonkTalent36",
+        "maxPoints": 1,
+        "effect": "Dodge To Critical Damage",
+        "effectPathId": 68408,
+        "source": 22,
+        "target": 5,
+        "sourceName": "Dodge",
+        "targetName": "CritDamage",
+        "base": 2.0,
+        "perLevel": 0.0,
+        "requiredStatus": null
+      },
+      {
+        "talent": "SorcererTalent33",
+        "maxPoints": 5,
+        "effect": "Ice Block Recovery",
+        "effectPathId": 68341,
+        "source": 7,
+        "target": 36,
+        "sourceName": "MaxHealth",
+        "targetName": "LifeRegen",
+        "base": 0.05000000074505806,
+        "perLevel": 0.05000000074505806,
+        "requiredStatus": "IceBlock"
+      },
+      {
+        "talent": "SorcererTalent39",
+        "maxPoints": 8,
+        "effect": "Max Mana To Intelligence",
+        "effectPathId": 68353,
+        "source": 14,
+        "target": 2,
+        "sourceName": "MaxMana",
+        "targetName": "Intelligence",
+        "base": 0.05000000074505806,
+        "perLevel": 0.05000000074505806,
+        "requiredStatus": null
+      },
+      {
+        "talent": "WarriorTalent60",
+        "maxPoints": 10,
+        "effect": "Max HP To Thorns",
+        "effectPathId": 68541,
+        "source": 7,
+        "target": 39,
+        "sourceName": "MaxHealth",
+        "targetName": "Thorns",
+        "base": 0.029999999329447746,
+        "perLevel": 0.029999999329447746,
+        "requiredStatus": null
+      }
+    ],
+    "equipment": [
+      {
+        "item": "AncientDivineRing3",
+        "effect": "AncientDivineRing3_BasicAttack",
+        "effectPathId": 5204,
+        "source": 6,
+        "target": 33,
+        "sourceName": "AttackSpeed",
+        "targetName": "BasicAttackDamage",
+        "fraction": 1.350000023841858
+      },
+      {
+        "item": "AncientDivineRing3",
+        "effect": "AncientDivineRing3_StrongAttack",
+        "effectPathId": 5205,
+        "source": 6,
+        "target": 34,
+        "sourceName": "AttackSpeed",
+        "targetName": "StrongAttackDamage",
+        "fraction": 1.350000023841858
+      },
+      {
+        "item": "DivineRing3",
+        "effect": "DivineRing3_BasicAttack",
+        "effectPathId": 5215,
+        "source": 6,
+        "target": 33,
+        "sourceName": "AttackSpeed",
+        "targetName": "BasicAttackDamage",
+        "fraction": 1.0
+      },
+      {
+        "item": "DivineRing3",
+        "effect": "DivineRing3_StrongAttack",
+        "effectPathId": 5216,
+        "source": 6,
+        "target": 34,
+        "sourceName": "AttackSpeed",
+        "targetName": "StrongAttackDamage",
+        "fraction": 1.0
+      },
+      {
+        "item": "LegendaryChestArmor6",
+        "effect": "LegendaryChestArmor6",
+        "effectPathId": 5235,
+        "source": 22,
+        "target": 51,
+        "sourceName": "Dodge",
+        "targetName": "PhysicalDamageReduction",
+        "fraction": 0.5
+      },
+      {
+        "item": "LegendaryShoulder1",
+        "effect": "LegendaryShoulder1",
+        "effectPathId": 5279,
+        "source": 8,
+        "target": 39,
+        "sourceName": "Armor",
+        "targetName": "Thorns",
+        "fraction": 0.10000000149011612
+      }
+    ]
+  },
+  "layout": {
+    "il2cpp": {
+      "staticFields": 184,
+      "klassName": 16,
+      "stringLength": 16,
+      "stringChars": 20,
+      "arrayLength": 24,
+      "arrayData": 32,
+      "listItems": 16,
+      "listSize": 24,
+      "dictEntries": 24,
+      "dictCount": 32,
+      "entryKey": 8,
+      "entryValue": 16,
+      "entryStridePtr": 24
+    },
+    "statModifier": {
+      "size": 28,
+      "stat": 0,
+      "type": 4,
+      "value": 8
+    },
+    "generatedItems": {
+      "staticOffset": 0
+    },
+    "saveSystem": {
+      "itemNameCacheField": "pgw",
+      "talentNameCacheField": "pgy"
+    },
+    "minions": {
+      "singleton": "SlaveManager",
+      "progressByNameField": "pld",
+      "progressByNameUnlockedField": "ple",
+      "unlockedField": "pky",
+      "activeField": "pli",
+      "recordLevelField": "pke",
+      "recordXpField": "pkf",
+      "recordPassiveLevelsField": "pkg",
+      "recordAbilityLevelsField": "pkh",
+      "passiveArrayOffset": 32,
+      "abilityArrayOffset": 40,
+      "passiveKind": 0,
+      "abilityKind": 1,
+      "borrowedSaveFields": [
+        "BorrowedSlave",
+        "BorrowedKind",
+        "BorrowedIndex"
+      ]
+    },
+    "equipSlots": {
+      "typeById": {
+        "0": 1,
+        "1": 2,
+        "2": 3,
+        "3": 4,
+        "4": 5,
+        "5": 6,
+        "6": 7,
+        "7": 7,
+        "8": 8,
+        "9": 10,
+        "10": 9,
+        "11": 11
+      },
+      "names": {
+        "0": "Weapon",
+        "1": "Helm",
+        "2": "Chest",
+        "3": "Pants",
+        "4": "Boots",
+        "5": "Belt",
+        "6": "Ring1",
+        "7": "Ring2",
+        "8": "Necklace",
+        "9": "Shoulder",
+        "10": "Gloves",
+        "11": "Back",
+        "12": "Minion"
+      }
+    }
+  },
+  "chains": {
+    "player": [
+      {
+        "kind": "staticInstance",
+        "anchor": "GameManager",
+        "offset": 0
+      },
+      {
+        "kind": "field",
+        "class": "GameManager",
+        "field": "PlayerCombatController",
+        "offset": 72
+      },
+      {
+        "kind": "field",
+        "class": "PlayerCombatController",
+        "field": "Player",
+        "offset": 32
+      }
+    ],
+    "saveSlots": [
+      {
+        "kind": "staticInstance",
+        "anchor": "SaveSystem",
+        "offset": 0
+      },
+      {
+        "kind": "field",
+        "class": "SaveSystem",
+        "field": "pgb",
+        "offset": 40,
+        "note": "private SaveContainer（混淆名）"
+      },
+      {
+        "kind": "list",
+        "class": "SaveContainer",
+        "field": "LocalSlots",
+        "offset": 24,
+        "element": "SaveSlotRecord"
+      }
+    ]
+  },
+  "classes": {
+    "Character": {
+      "fields": {
+        "_level": {
+          "offset": 32,
+          "type": "ObscuredInt"
+        },
+        "BaseMaxHealth": {
+          "offset": 48,
+          "type": "ObscuredLong"
+        },
+        "BaseDamage": {
+          "offset": 80,
+          "type": "ObscuredLong"
+        },
+        "BaseMoveSpeed": {
+          "offset": 112,
+          "type": "ObscuredFloat"
+        },
+        "BaseCritChance": {
+          "offset": 132,
+          "type": "ObscuredFloat"
+        },
+        "BaseCritDamage": {
+          "offset": 152,
+          "type": "ObscuredFloat"
+        },
+        "BaseAttackSpeed": {
+          "offset": 172,
+          "type": "ObscuredFloat"
+        },
+        "BaseDodgeChance": {
+          "offset": 192,
+          "type": "ObscuredFloat"
+        },
+        "BaseMaxMana": {
+          "offset": 216,
+          "type": "ObscuredLong"
+        },
+        "SizeRadius": {
+          "offset": 248,
+          "type": "float"
+        },
+        "OnHitVFXPrefab": {
+          "offset": 256,
+          "type": "GameObject"
+        },
+        "nks": {
+          "offset": 264,
+          "type": "Transform"
+        },
+        "nkt": {
+          "offset": 272,
+          "type": "Transform"
+        },
+        "nku": {
+          "offset": 280,
+          "type": "long"
+        },
+        "nkv": {
+          "offset": 288,
+          "type": "long"
+        },
+        "nkw": {
+          "offset": 296,
+          "type": "bool"
+        },
+        "nkx": {
+          "offset": 304,
+          "type": "StatusEffectController"
+        },
+        "Animator": {
+          "offset": 312,
+          "type": "Animator"
+        },
+        "nky": {
+          "offset": 320,
+          "type": "Collider"
+        },
+        "nkz": {
+          "offset": 328,
+          "type": "float"
+        },
+        "nla": {
+          "offset": 336,
+          "type": "HitFlash"
+        },
+        "nlb": {
+          "offset": 344,
+          "type": "float"
+        },
+        "nlj": {
+          "offset": 348,
+          "type": "bool"
+        },
+        "nlk": {
+          "offset": 352,
+          "type": "float"
+        },
+        "nll": {
+          "offset": 356,
+          "type": "float"
+        },
+        "StatusesAtDeath": {
+          "offset": 360,
+          "type": "List<StatusEffectData>"
+        }
+      }
+    },
+    "Player": {
+      "fields": {
+        "CurrentXP": {
+          "offset": 368,
+          "type": "ObscuredLong"
+        },
+        "BasePrimaryStat": {
+          "offset": 400,
+          "type": "ObscuredFloat"
+        },
+        "BaseLifeOnHit": {
+          "offset": 420,
+          "type": "ObscuredFloat"
+        },
+        "BaseLifeOnKill": {
+          "offset": 440,
+          "type": "ObscuredFloat"
+        },
+        "BaseCooldownReduction": {
+          "offset": 460,
+          "type": "ObscuredFloat"
+        },
+        "HealthPerLevel": {
+          "offset": 480,
+          "type": "long"
+        },
+        "PrimaryStatPerLevel": {
+          "offset": 488,
+          "type": "float"
+        },
+        "DamagePerLevel": {
+          "offset": 496,
+          "type": "long"
+        },
+        "MountAnimator": {
+          "offset": 504,
+          "type": "Animator"
+        },
+        "LevelUpVFXPrefab": {
+          "offset": 512,
+          "type": "GameObject"
+        },
+        "pvh": {
+          "offset": 520,
+          "type": "Dictionary<StatType, ObscuredDouble>"
+        },
+        "pvi": {
+          "offset": 528,
+          "type": "Dictionary<StatType, ObscuredDouble>"
+        },
+        "pvj": {
+          "offset": 536,
+          "type": "Dictionary<AbilityTag, float>"
+        },
+        "pvk": {
+          "offset": 544,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pvl": {
+          "offset": 552,
+          "type": "Dictionary<StatType, ObscuredDouble>"
+        },
+        "pvm": {
+          "offset": 560,
+          "type": "Dictionary<StatType, ObscuredDouble>"
+        },
+        "pvn": {
+          "offset": 568,
+          "type": "Dictionary<TalentData, int>"
+        },
+        "pvo": {
+          "offset": 576,
+          "type": "List<EquipmentEffectBehavior>"
+        },
+        "pvp": {
+          "offset": 584,
+          "type": "EquipmentEffect_TrapBlast"
+        },
+        "pvq": {
+          "offset": 592,
+          "type": "List<EquipmentEffectBehavior>"
+        },
+        "pvr": {
+          "offset": 600,
+          "type": "Dictionary<LifeSkillNodeData, int>"
+        },
+        "pvs": {
+          "offset": 608,
+          "type": "HashSet<LifeSkillFeature>"
+        },
+        "pvt": {
+          "offset": 616,
+          "type": "int"
+        },
+        "pvu": {
+          "offset": 624,
+          "type": "HashSet<BuffCategory>"
+        },
+        "pvv": {
+          "offset": 632,
+          "type": "Dictionary<StatType, ObscuredDouble>"
+        },
+        "pvw": {
+          "offset": 640,
+          "type": "Dictionary<StatType, ObscuredDouble>"
+        },
+        "pvx": {
+          "offset": 648,
+          "type": "Dictionary<StatType, ObscuredDouble>"
+        },
+        "pvy": {
+          "offset": 656,
+          "type": "Dictionary<StatType, ObscuredDouble>"
+        },
+        "pvz": {
+          "offset": 664,
+          "type": "float"
+        },
+        "pwa": {
+          "offset": 668,
+          "type": "float"
+        },
+        "pwb": {
+          "offset": 672,
+          "type": "Dictionary<ItemData, int>"
+        },
+        "pwc": {
+          "offset": 680,
+          "type": "double"
+        },
+        "pwd": {
+          "offset": 688,
+          "type": "double"
+        },
+        "pwe": {
+          "offset": 696,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pwf": {
+          "offset": 704,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pwg": {
+          "offset": 712,
+          "type": "Dictionary<AbilityData, int>"
+        },
+        "pwh": {
+          "offset": 720,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pwi": {
+          "offset": 728,
+          "type": "Dictionary<AbilityData, int>"
+        },
+        "pwj": {
+          "offset": 736,
+          "type": "Dictionary<AbilityData, List<AbilityData>>"
+        },
+        "pwk": {
+          "offset": 744,
+          "type": "Dictionary<AbilityData, int>"
+        },
+        "pwl": {
+          "offset": 752,
+          "type": "Dictionary<AbilityData, DeflectTargeting>"
+        },
+        "pwm": {
+          "offset": 760,
+          "type": "Dictionary<AbilityData, int>"
+        },
+        "pwn": {
+          "offset": 768,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pwo": {
+          "offset": 776,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pwp": {
+          "offset": 784,
+          "type": "Dictionary<AbilityData, List<AbilityEffect>>"
+        },
+        "pwq": {
+          "offset": 792,
+          "type": "Dictionary<AbilityData, EquipmentEffect_AbilityTargetOverride>"
+        },
+        "pwr": {
+          "offset": 800,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pws": {
+          "offset": 808,
+          "type": "Dictionary<ValueTuple<AbilityData, StatusEffectData>, float>"
+        },
+        "pwt": {
+          "offset": 816,
+          "type": "List<ValueTuple<StatType, StatType, double, StatusEffectData>>"
+        },
+        "pwu": {
+          "offset": 824,
+          "type": "float"
+        },
+        "pwv": {
+          "offset": 828,
+          "type": "float"
+        },
+        "pww": {
+          "offset": 832,
+          "type": "bool"
+        },
+        "pwy": {
+          "offset": 836,
+          "type": "float"
+        },
+        "pwz": {
+          "offset": 840,
+          "type": "float"
+        },
+        "pxa": {
+          "offset": 844,
+          "type": "float"
+        },
+        "pxb": {
+          "offset": 848,
+          "type": "float"
+        },
+        "pxc": {
+          "offset": 856,
+          "type": "Dictionary<AbilityData, int>"
+        },
+        "pxd": {
+          "offset": 864,
+          "type": "List<ValueTuple<AbilityData, float>>"
+        },
+        "pxe": {
+          "offset": 872,
+          "type": "List<ValueTuple<StatusEffectData, float, AbilityTag>>"
+        },
+        "pxf": {
+          "offset": 880,
+          "type": "List<ValueTuple<float, float, int>>"
+        },
+        "pxg": {
+          "offset": 888,
+          "type": "List<ValueTuple<AbilityData, DamageType, float>>"
+        },
+        "pxh": {
+          "offset": 896,
+          "type": "List<ValueTuple<AbilityData, float, float>>"
+        },
+        "pxi": {
+          "offset": 904,
+          "type": "List<ValueTuple<StatType, StatType, double, StatusEffectData>>"
+        },
+        "pxj": {
+          "offset": 912,
+          "type": "List<ValueTuple<StatusEffectData, StatType, double>>"
+        },
+        "pxk": {
+          "offset": 920,
+          "type": "List<ValueTuple<TargetStateCondition, float>>"
+        },
+        "pxl": {
+          "offset": 928,
+          "type": "List<ValueTuple<TargetStateCondition, StatusEffectData, DamageType, float, AbilityData, float, bool>>"
+        },
+        "pxm": {
+          "offset": 936,
+          "type": "List<ValueTuple<TargetStateCondition, StatusEffectData, float, bool>>"
+        },
+        "pxn": {
+          "offset": 944,
+          "type": "List<ValueTuple<TargetStateCondition, StatusEffectData, float, AbilityData, AbilityTag>>"
+        },
+        "pxo": {
+          "offset": 952,
+          "type": "List<ValueTuple<TargetStateCondition, StatusEffectData, float>>"
+        },
+        "pxp": {
+          "offset": 960,
+          "type": "List<ValueTuple<PlayerCondition, float, StatType, ModifierType, double, AbilityData>>"
+        },
+        "pxq": {
+          "offset": 968,
+          "type": "List<ValueTuple<PlayerCondition, StatusEffectData, StatType, ModifierType, double, AbilityData>>"
+        },
+        "pxr": {
+          "offset": 976,
+          "type": "bool"
+        },
+        "pxs": {
+          "offset": 984,
+          "type": "List<ValueTuple<StatusEffectData, StatType, ModifierType, double>>"
+        },
+        "pxt": {
+          "offset": 992,
+          "type": "List<Func<bool>>"
+        },
+        "pxu": {
+          "offset": 1000,
+          "type": "HashSet<StatType>"
+        },
+        "pxv": {
+          "offset": 1008,
+          "type": "Dictionary<AbilityTag, float>"
+        },
+        "pxw": {
+          "offset": 1016,
+          "type": "Dictionary<AbilityTag, float>"
+        },
+        "pxx": {
+          "offset": 1024,
+          "type": "Dictionary<AbilityTag, float>"
+        },
+        "pxy": {
+          "offset": 1032,
+          "type": "Dictionary<AbilityTag, float>"
+        },
+        "pxz": {
+          "offset": 1040,
+          "type": "Dictionary<AbilityTag, float>"
+        },
+        "pya": {
+          "offset": 1048,
+          "type": "Dictionary<AbilityTag, float>"
+        },
+        "pyb": {
+          "offset": 1056,
+          "type": "Dictionary<AbilityTag, float>"
+        },
+        "pyc": {
+          "offset": 1064,
+          "type": "Dictionary<AbilityTag, float>"
+        },
+        "pyd": {
+          "offset": 1072,
+          "type": "Dictionary<AbilityTag, float>"
+        },
+        "pye": {
+          "offset": 1080,
+          "type": "Dictionary<AbilityTag, float>"
+        },
+        "pyf": {
+          "offset": 1088,
+          "type": "Dictionary<AbilityTag, float>"
+        },
+        "pyg": {
+          "offset": 1096,
+          "type": "Dictionary<AbilityTag, float>"
+        },
+        "pyh": {
+          "offset": 1104,
+          "type": "Dictionary<AbilityTag, float>"
+        },
+        "pyi": {
+          "offset": 1112,
+          "type": "Dictionary<AbilityTag, float>"
+        },
+        "pyj": {
+          "offset": 1120,
+          "type": "Dictionary<AbilityTag, float>"
+        },
+        "pyk": {
+          "offset": 1128,
+          "type": "Dictionary<AbilityTag, float>"
+        },
+        "pyl": {
+          "offset": 1136,
+          "type": "Dictionary<AbilityTag, float>"
+        },
+        "pym": {
+          "offset": 1144,
+          "type": "Dictionary<AbilityTag, float>"
+        },
+        "pyn": {
+          "offset": 1152,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pyo": {
+          "offset": 1160,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pyp": {
+          "offset": 1168,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pyq": {
+          "offset": 1176,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pyr": {
+          "offset": 1184,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pys": {
+          "offset": 1192,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pyt": {
+          "offset": 1200,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pyu": {
+          "offset": 1208,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pyv": {
+          "offset": 1216,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pyw": {
+          "offset": 1224,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pyx": {
+          "offset": 1232,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pyy": {
+          "offset": 1240,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pyz": {
+          "offset": 1248,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pza": {
+          "offset": 1256,
+          "type": "Dictionary<ValueTuple<TalentEffect_AbilityModifier.ModifiedStat, AbilityData>, float>"
+        },
+        "pzb": {
+          "offset": 1264,
+          "type": "Dictionary<ValueTuple<TalentEffect_AbilityModifier.ModifiedStat, AbilityTag>, float>"
+        },
+        "pzc": {
+          "offset": 1272,
+          "type": "List<ValueTuple<AbilityData, AbilityTag, float>>"
+        },
+        "pzd": {
+          "offset": 1280,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pze": {
+          "offset": 1288,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pzf": {
+          "offset": 1296,
+          "type": "Dictionary<AbilityData, ValueTuple<long, float>>"
+        },
+        "pzg": {
+          "offset": 1304,
+          "type": "List<ValueTuple<AbilityData, float, float>>"
+        },
+        "pzh": {
+          "offset": 1312,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pzi": {
+          "offset": 1320,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pzj": {
+          "offset": 1328,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pzk": {
+          "offset": 1336,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pzl": {
+          "offset": 1344,
+          "type": "Dictionary<AbilityData, float>"
+        },
+        "pzm": {
+          "offset": 1352,
+          "type": "Dictionary<AbilityData, int>"
+        },
+        "pzn": {
+          "offset": 1360,
+          "type": "int"
+        },
+        "pzo": {
+          "offset": 1368,
+          "type": "Dictionary<StatusEffectData, float>"
+        },
+        "pzp": {
+          "offset": 1376,
+          "type": "Dictionary<StatusEffectData, float>"
+        },
+        "pzq": {
+          "offset": 1384,
+          "type": "Dictionary<StatusEffectData, float>"
+        },
+        "pzr": {
+          "offset": 1392,
+          "type": "Dictionary<StatusEffectData, int>"
+        },
+        "pzs": {
+          "offset": 1400,
+          "type": "Dictionary<StatusEffectData, float>"
+        },
+        "pzt": {
+          "offset": 1408,
+          "type": "Dictionary<StatusEffectData, float>"
+        },
+        "pzu": {
+          "offset": 1416,
+          "type": "List<ValueTuple<TargetStateCondition, StatusEffectData, bool, float, AbilityData, AbilityTag>>"
+        },
+        "pzv": {
+          "offset": 1424,
+          "type": "PlayerAbilityController"
+        },
+        "pzw": {
+          "offset": 1432,
+          "type": "int"
+        },
+        "pzx": {
+          "offset": 1440,
+          "type": "long"
+        },
+        "pzy": {
+          "offset": 1448,
+          "type": "long"
+        },
+        "pzz": {
+          "offset": 1456,
+          "type": "long"
+        },
+        "qaa": {
+          "offset": 1464,
+          "type": "float"
+        },
+        "qae": {
+          "offset": 1468,
+          "type": "bool"
+        },
+        "qag": {
+          "offset": 1472,
+          "type": "List<StatModifier>"
+        },
+        "qah": {
+          "offset": 1480,
+          "type": "List<EquipmentEffectBehavior>"
+        },
+        "qai": {
+          "offset": 1488,
+          "type": "List<AbilityLevelGrant>"
+        },
+        "qaj": {
+          "offset": 1496,
+          "type": "List<StatModifier>"
+        },
+        "qak": {
+          "offset": 1504,
+          "type": "float"
+        },
+        "qal": {
+          "offset": 1508,
+          "type": "float"
+        },
+        "qam": {
+          "offset": 1512,
+          "type": "float"
+        },
+        "qan": {
+          "offset": 1516,
+          "type": "float"
+        },
+        "qao": {
+          "offset": 1520,
+          "type": "float"
+        },
+        "qap": {
+          "offset": 1524,
+          "type": "float"
+        },
+        "qaq": {
+          "offset": 1528,
+          "type": "bool"
+        }
+      }
+    },
+    "GameManager": {
+      "fields": {
+        "Config": {
+          "offset": 32,
+          "type": "GameConfig"
+        },
+        "Graphics": {
+          "offset": 40,
+          "type": "GraphicsConfig"
+        },
+        "AvailableHeroes": {
+          "offset": 48,
+          "type": "List<HeroData>"
+        },
+        "oqn": {
+          "offset": 56,
+          "type": "HeroData"
+        },
+        "oqo": {
+          "offset": 64,
+          "type": "bool"
+        },
+        "PlayerCombatController": {
+          "offset": 72,
+          "type": "PlayerCombatController"
+        },
+        "PlayerTownController": {
+          "offset": 80,
+          "type": "PlayerTownController"
+        },
+        "PlayerFishingController": {
+          "offset": 88,
+          "type": "PlayerFishingController"
+        },
+        "HorseCarriage": {
+          "offset": 96,
+          "type": "HorseCarriage"
+        },
+        "Spawner": {
+          "offset": 104,
+          "type": "EnemySpawner"
+        },
+        "WaveManager": {
+          "offset": 112,
+          "type": "WaveManager"
+        },
+        "ActiveMap": {
+          "offset": 120,
+          "type": "MapData"
+        },
+        "oqp": {
+          "offset": 128,
+          "type": "RunPlan"
+        },
+        "oqq": {
+          "offset": 136,
+          "type": "Nullable<int>"
+        },
+        "oqr": {
+          "offset": 144,
+          "type": "Dictionary<string, string>"
+        },
+        "oqs": {
+          "offset": 152,
+          "type": "int"
+        },
+        "oqt": {
+          "offset": 160,
+          "type": "long"
+        },
+        "DeathUIDelay": {
+          "offset": 168,
+          "type": "float"
+        },
+        "NewGameCutscene": {
+          "offset": 176,
+          "type": "Cutscene"
+        },
+        "oqu": {
+          "offset": 184,
+          "type": "GameState"
+        },
+        "oqv": {
+          "offset": 188,
+          "type": "bool"
+        },
+        "oqw": {
+          "offset": 192,
+          "type": "float"
+        },
+        "oqx": {
+          "offset": 196,
+          "type": "bool"
+        },
+        "oqy": {
+          "offset": 200,
+          "type": "float"
+        },
+        "oqz": {
+          "offset": 204,
+          "type": "float"
+        },
+        "ora": {
+          "offset": 208,
+          "type": "List<Enemy>"
+        },
+        "orb": {
+          "offset": 216,
+          "type": "Action"
+        },
+        "orc": {
+          "offset": 224,
+          "type": "List<Gatherable>"
+        },
+        "ord": {
+          "offset": 232,
+          "type": "List<LootDrop>"
+        },
+        "ore": {
+          "offset": 240,
+          "type": "List<StatusDialogueUI>"
+        },
+        "orf": {
+          "offset": 248,
+          "type": "bool"
+        },
+        "org": {
+          "offset": 256,
+          "type": "HashSet<string>"
+        },
+        "orh": {
+          "offset": 264,
+          "type": "HashSet<string>"
+        },
+        "ori": {
+          "offset": 272,
+          "type": "Dictionary<string, int>"
+        },
+        "orj": {
+          "offset": 280,
+          "type": "int"
+        },
+        "ork": {
+          "offset": 284,
+          "type": "bool"
+        },
+        "orl": {
+          "offset": 285,
+          "type": "bool"
+        },
+        "orm": {
+          "offset": 288,
+          "type": "GameManager.fs"
+        },
+        "oro": {
+          "offset": 296,
+          "type": "bool"
+        }
+      }
+    },
+    "PlayerCombatController": {
+      "fields": {
+        "Player": {
+          "offset": 32,
+          "type": "Player"
+        },
+        "EnemyLayer": {
+          "offset": 40,
+          "type": "LayerMask"
+        },
+        "AimRotationSpeed": {
+          "offset": 44,
+          "type": "float"
+        },
+        "qar": {
+          "offset": 48,
+          "type": "PlayerState"
+        },
+        "qas": {
+          "offset": 52,
+          "type": "bool"
+        },
+        "qav": {
+          "offset": 56,
+          "type": "Enemy"
+        },
+        "qaw": {
+          "offset": 64,
+          "type": "Enemy"
+        },
+        "qax": {
+          "offset": 72,
+          "type": "float"
+        },
+        "qay": {
+          "offset": 76,
+          "type": "int"
+        },
+        "qaz": {
+          "offset": 80,
+          "type": "bool"
+        },
+        "qba": {
+          "offset": 88,
+          "type": "GameObject"
+        },
+        "_weaponVisual": {
+          "offset": 96,
+          "type": "WeaponVisualController"
+        },
+        "_backVisual": {
+          "offset": 104,
+          "type": "BackVisualController"
+        },
+        "qbb": {
+          "offset": 112,
+          "type": "PlayerAbilityController"
+        }
+      }
+    },
+    "HeroData": {
+      "fields": {
+        "HeroName": {
+          "offset": 24,
+          "type": "string"
+        },
+        "Icon": {
+          "offset": 32,
+          "type": "Sprite"
+        },
+        "IsLockedInDemo": {
+          "offset": 40,
+          "type": "bool"
+        },
+        "PrimaryStat": {
+          "offset": 44,
+          "type": "PrimaryStat"
+        },
+        "Class": {
+          "offset": 48,
+          "type": "HeroClass"
+        },
+        "StartingWeapon": {
+          "offset": 56,
+          "type": "ItemData"
+        },
+        "CharacterPrefab": {
+          "offset": 64,
+          "type": "GameObject"
+        },
+        "DeathSound": {
+          "offset": 72,
+          "type": "SimpleSound"
+        },
+        "Abilities": {
+          "offset": 80,
+          "type": "List<AbilityData>"
+        }
+      }
+    },
+    "AbilityData": {
+      "fields": {
+        "AbilityName": {
+          "offset": 24,
+          "type": "string"
+        },
+        "Icon": {
+          "offset": 32,
+          "type": "Sprite"
+        },
+        "Tags": {
+          "offset": 40,
+          "type": "List<AbilityTag>"
+        },
+        "InheritsBuffsFrom": {
+          "offset": 48,
+          "type": "AbilityData"
+        },
+        "LevelRequirement": {
+          "offset": 56,
+          "type": "int"
+        },
+        "IsLockedInDemo": {
+          "offset": 60,
+          "type": "bool"
+        },
+        "Targeting": {
+          "offset": 64,
+          "type": "TargetingShape"
+        },
+        "Affinity": {
+          "offset": 68,
+          "type": "TargetAffinity"
+        },
+        "Range": {
+          "offset": 72,
+          "type": "LeveledFloat"
+        },
+        "TargetsFarthest": {
+          "offset": 112,
+          "type": "bool"
+        },
+        "AoERadius": {
+          "offset": 116,
+          "type": "float"
+        },
+        "ConeAngle": {
+          "offset": 120,
+          "type": "float"
+        },
+        "LineWidth": {
+          "offset": 124,
+          "type": "float"
+        },
+        "TargetCount": {
+          "offset": 128,
+          "type": "int"
+        },
+        "ManaGain": {
+          "offset": 132,
+          "type": "float"
+        },
+        "ManaCost": {
+          "offset": 136,
+          "type": "LeveledFloat"
+        },
+        "Cooldown": {
+          "offset": 176,
+          "type": "LeveledFloat"
+        },
+        "CastOutOfCombat": {
+          "offset": 216,
+          "type": "bool"
+        },
+        "ChannelDuration": {
+          "offset": 220,
+          "type": "float"
+        },
+        "ChannelTickRate": {
+          "offset": 224,
+          "type": "float"
+        },
+        "ChannelManaCost": {
+          "offset": 228,
+          "type": "LeveledFloat"
+        },
+        "ChannelMoveForward": {
+          "offset": 268,
+          "type": "bool"
+        },
+        "ChannelLoopAnimBool": {
+          "offset": 272,
+          "type": "string"
+        },
+        "ChannelAllowedCastTags": {
+          "offset": 280,
+          "type": "List<AbilityTag>"
+        },
+        "IsStandingUponCasting": {
+          "offset": 288,
+          "type": "bool"
+        },
+        "StandingTime": {
+          "offset": 292,
+          "type": "float"
+        },
+        "Trigger": {
+          "offset": 296,
+          "type": "TriggerType"
+        },
+        "ChannelWindup": {
+          "offset": 300,
+          "type": "float"
+        },
+        "ChannelRecovery": {
+          "offset": 304,
+          "type": "float"
+        },
+        "SelfStatusOnCast": {
+          "offset": 312,
+          "type": "StatusEffectData"
+        },
+        "AnimationTrigger": {
+          "offset": 320,
+          "type": "string"
+        },
+        "AnimationVariants": {
+          "offset": 328,
+          "type": "List<string>"
+        },
+        "StowWeaponOnBack": {
+          "offset": 336,
+          "type": "bool"
+        },
+        "Effects": {
+          "offset": 344,
+          "type": "List<AbilityEffect>"
+        },
+        "SuppressTargetHitVFX": {
+          "offset": 352,
+          "type": "bool"
+        },
+        "CastVFXPrefab": {
+          "offset": 360,
+          "type": "GameObject"
+        },
+        "CastVFXFacesForward": {
+          "offset": 368,
+          "type": "bool"
+        },
+        "CastVFXDelay": {
+          "offset": 372,
+          "type": "float"
+        },
+        "CastSFX": {
+          "offset": 376,
+          "type": "AudioClip"
+        },
+        "CastSFXVolume": {
+          "offset": 384,
+          "type": "Vector2"
+        },
+        "CastSFXPitch": {
+          "offset": 392,
+          "type": "Vector2"
+        },
+        "CastSFXDelay": {
+          "offset": 400,
+          "type": "float"
+        },
+        "ChannelLoopSFX": {
+          "offset": 404,
+          "type": "bool"
+        },
+        "ChannelSFXFadeOut": {
+          "offset": 408,
+          "type": "float"
+        },
+        "UseWeaponTrail": {
+          "offset": 412,
+          "type": "bool"
+        },
+        "WeaponTrailLength": {
+          "offset": 416,
+          "type": "float"
+        },
+        "WeaponTrailStartDelay": {
+          "offset": 420,
+          "type": "float"
+        },
+        "WeaponTrailOffset": {
+          "offset": 424,
+          "type": "float"
+        },
+        "WeaponTrailWidth": {
+          "offset": 428,
+          "type": "float"
+        },
+        "WeaponTrailPrefab": {
+          "offset": 432,
+          "type": "GameObject"
+        }
+      }
+    },
+    "Inventory": {
+      "fields": {
+        "Capacity": {
+          "offset": 32,
+          "type": "int"
+        },
+        "pvd": {
+          "offset": 40,
+          "type": "Action"
+        },
+        "pve": {
+          "offset": 48,
+          "type": "Action"
+        },
+        "pvf": {
+          "offset": 56,
+          "type": "InventorySlot[]"
+        },
+        "pvg": {
+          "offset": 64,
+          "type": "Dictionary<ItemData, int>"
+        }
+      }
+    },
+    "InventorySlot": {
+      "fields": {
+        "Item": {
+          "offset": 16,
+          "type": "ItemData"
+        },
+        "Count": {
+          "offset": 24,
+          "type": "int"
+        },
+        "ItemUid": {
+          "offset": 32,
+          "type": "string"
+        },
+        "Locked": {
+          "offset": 40,
+          "type": "bool"
+        }
+      }
+    },
+    "Storage": {
+      "fields": {
+        "qch": {
+          "offset": 32,
+          "type": "int"
+        },
+        "qci": {
+          "offset": 40,
+          "type": "Action"
+        },
+        "qcj": {
+          "offset": 48,
+          "type": "InventorySlot[]"
+        }
+      }
+    },
+    "EquipmentManager": {
+      "fields": {
+        "okk": {
+          "offset": 32,
+          "type": "Action"
+        },
+        "okl": {
+          "offset": 40,
+          "type": "Dictionary<EquipSlotId, ItemData>"
+        },
+        "okm": {
+          "offset": 48,
+          "type": "Dictionary<EquipSlotId, string>"
+        }
+      }
+    },
+    "RuneManager": {
+      "fields": {
+        "pca": {
+          "offset": 32,
+          "type": "Action"
+        },
+        "pcb": {
+          "offset": 40,
+          "type": "Action<int>"
+        },
+        "pcc": {
+          "offset": 48,
+          "type": "RuneData[]"
+        },
+        "pcd": {
+          "offset": 56,
+          "type": "string[]"
+        },
+        "pce": {
+          "offset": 64,
+          "type": "Dictionary<RuneSetData, int>"
+        }
+      }
+    },
+    "RuneData": {
+      "fields": {
+        "Attributes": {
+          "offset": 248,
+          "type": "RuneData.RuneAttribute[]"
+        },
+        "Effects": {
+          "offset": 256,
+          "type": "EquipmentEffectBehavior[]"
+        },
+        "Set": {
+          "offset": 264,
+          "type": "RuneSetData"
+        },
+        "AllowDuplicateEquip": {
+          "offset": 272,
+          "type": "bool"
+        }
+      }
+    },
+    "ItemData": {
+      "fields": {
+        "Icon": {
+          "offset": 24,
+          "type": "Sprite"
+        },
+        "Type": {
+          "offset": 32,
+          "type": "ItemType"
+        },
+        "Rarity": {
+          "offset": 36,
+          "type": "ItemRarity"
+        },
+        "SellPrice": {
+          "offset": 40,
+          "type": "int"
+        },
+        "MinDropLevel": {
+          "offset": 44,
+          "type": "int"
+        },
+        "MaxDropLevel": {
+          "offset": 48,
+          "type": "int"
+        },
+        "ExcludeFromRandomDrops": {
+          "offset": 52,
+          "type": "bool"
+        },
+        "Effect": {
+          "offset": 56,
+          "type": "ItemEffect"
+        },
+        "SlaveToUnlock": {
+          "offset": 64,
+          "type": "SlaveData"
+        },
+        "BuffEffect": {
+          "offset": 72,
+          "type": "StatusEffectData"
+        },
+        "BuffCategory": {
+          "offset": 80,
+          "type": "BuffCategory"
+        },
+        "ChestRunesOnly": {
+          "offset": 84,
+          "type": "bool"
+        },
+        "ChestRuneWeights": {
+          "offset": 88,
+          "type": "LootConfig.RuneRarityVector"
+        },
+        "ChestMinDrops": {
+          "offset": 96,
+          "type": "int"
+        },
+        "ChestMaxDrops": {
+          "offset": 100,
+          "type": "int"
+        },
+        "ChestCommonChance": {
+          "offset": 104,
+          "type": "float"
+        },
+        "ChestUncommonChance": {
+          "offset": 108,
+          "type": "float"
+        },
+        "ChestRareChance": {
+          "offset": 112,
+          "type": "float"
+        },
+        "ChestLegendaryChance": {
+          "offset": 116,
+          "type": "float"
+        },
+        "ChestDivineChance": {
+          "offset": 120,
+          "type": "float"
+        },
+        "ChestGemChance": {
+          "offset": 124,
+          "type": "float"
+        },
+        "ChestSpecialDrops": {
+          "offset": 128,
+          "type": "EnemySpecialDropEntry[]"
+        },
+        "ChestGoldMin": {
+          "offset": 136,
+          "type": "int"
+        },
+        "ChestGoldMax": {
+          "offset": 140,
+          "type": "int"
+        },
+        "UseVfxPrefab": {
+          "offset": 144,
+          "type": "GameObject"
+        },
+        "HasUseSfx": {
+          "offset": 152,
+          "type": "bool"
+        },
+        "UseSfx": {
+          "offset": 156,
+          "type": "AudioClipEnum"
+        },
+        "MaxStackSize": {
+          "offset": 160,
+          "type": "int"
+        },
+        "MaxCarry": {
+          "offset": 164,
+          "type": "int"
+        },
+        "EquipSlot": {
+          "offset": 168,
+          "type": "EquipSlotType"
+        },
+        "NotUpgradable": {
+          "offset": 172,
+          "type": "bool"
+        },
+        "NoLevelRequirement": {
+          "offset": 173,
+          "type": "bool"
+        },
+        "UsableClasses": {
+          "offset": 176,
+          "type": "HeroClass"
+        },
+        "WeaponModelPrefab": {
+          "offset": 184,
+          "type": "GameObject"
+        },
+        "BackModelPrefab": {
+          "offset": 192,
+          "type": "GameObject"
+        },
+        "EquipmentEffects": {
+          "offset": 200,
+          "type": "EquipmentEffectBehavior[]"
+        },
+        "AbilityLevels": {
+          "offset": 208,
+          "type": "AbilityLevelGrant[]"
+        },
+        "AncientOf": {
+          "offset": 216,
+          "type": "ItemData"
+        },
+        "FixedStats": {
+          "offset": 224,
+          "type": "StatModifier[]"
+        },
+        "SteamItemDefId": {
+          "offset": 232,
+          "type": "int"
+        },
+        "SteamRetired": {
+          "offset": 236,
+          "type": "bool"
+        },
+        "BlackMistSteamItemDefId": {
+          "offset": 240,
+          "type": "int"
+        }
+      }
+    },
+    "GeneratedItemData": {
+      "fields": {
+        "ItemLevel": {
+          "offset": 16,
+          "type": "int"
+        },
+        "Rarity": {
+          "offset": 20,
+          "type": "ItemRarity"
+        },
+        "Modifiers": {
+          "offset": 24,
+          "type": "StatModifier[]"
+        },
+        "UpgradeLevel": {
+          "offset": 32,
+          "type": "int"
+        },
+        "UpgradeAttempts": {
+          "offset": 36,
+          "type": "int"
+        },
+        "RuneLevel": {
+          "offset": 40,
+          "type": "int"
+        },
+        "RuneXP": {
+          "offset": 48,
+          "type": "long"
+        },
+        "SocketCount": {
+          "offset": 56,
+          "type": "int"
+        },
+        "SocketedGemBaseIds": {
+          "offset": 64,
+          "type": "string[]"
+        },
+        "IsAncient": {
+          "offset": 72,
+          "type": "bool"
+        },
+        "Locked": {
+          "offset": 73,
+          "type": "bool"
+        },
+        "InstanceId": {
+          "offset": 80,
+          "type": "string"
+        },
+        "ChestContents": {
+          "offset": 88,
+          "type": "ChestContent[]"
+        },
+        "ChestGold": {
+          "offset": 96,
+          "type": "int"
+        },
+        "SourceMapMinEnemyLevel": {
+          "offset": 100,
+          "type": "int"
+        },
+        "SourceIsMythic": {
+          "offset": 104,
+          "type": "bool"
+        },
+        "IsBlackMist": {
+          "offset": 105,
+          "type": "bool"
+        },
+        "BlackMistReveal": {
+          "offset": 112,
+          "type": "BlackMistRevealState"
+        },
+        "Bound": {
+          "offset": 120,
+          "type": "bool"
+        }
+      }
+    },
+    "StatModifier": {
+      "fields": {
+        "Stat": {
+          "offset": 0,
+          "type": "StatType"
+        },
+        "Type": {
+          "offset": 4,
+          "type": "ModifierType"
+        },
+        "Value": {
+          "offset": 8,
+          "type": "ObscuredFloat"
+        }
+      }
+    },
+    "SaveSystem": {
+      "fields": {
+        "pfx": {
+          "offset": 32,
+          "type": "CharacterMode"
+        },
+        "pfy": {
+          "offset": 36,
+          "type": "int"
+        },
+        "pgb": {
+          "offset": 40,
+          "type": "SaveContainer"
+        },
+        "pgc": {
+          "offset": 48,
+          "type": "string"
+        },
+        "pgd": {
+          "offset": 56,
+          "type": "string"
+        },
+        "pge": {
+          "offset": 64,
+          "type": "LedgerEntry[]"
+        },
+        "pgf": {
+          "offset": 72,
+          "type": "List<string>"
+        },
+        "pgg": {
+          "offset": 80,
+          "type": "GambleSlotStock[]"
+        },
+        "TownAutosaveInterval": {
+          "offset": 88,
+          "type": "float"
+        },
+        "pgi": {
+          "offset": 92,
+          "type": "bool"
+        },
+        "pgj": {
+          "offset": 96,
+          "type": "float"
+        },
+        "pgk": {
+          "offset": 100,
+          "type": "bool"
+        },
+        "pgl": {
+          "offset": 104,
+          "type": "int"
+        },
+        "pgw": {
+          "offset": 112,
+          "type": "Dictionary<string, ItemData>"
+        },
+        "pgx": {
+          "offset": 120,
+          "type": "HashSet<StatusEffectData>"
+        },
+        "pgy": {
+          "offset": 128,
+          "type": "Dictionary<string, TalentData>"
+        },
+        "pgz": {
+          "offset": 136,
+          "type": "Dictionary<string, StatusEffectData>"
+        },
+        "pha": {
+          "offset": 144,
+          "type": "Dictionary<string, LifeSkillNodeData>"
+        },
+        "phh": {
+          "offset": 152,
+          "type": "MapData"
+        },
+        "phi": {
+          "offset": 160,
+          "type": "bool"
+        },
+        "phj": {
+          "offset": 168,
+          "type": "TownData"
+        },
+        "phk": {
+          "offset": 176,
+          "type": "long"
+        },
+        "phs": {
+          "offset": 184,
+          "type": "Task<bool>"
+        },
+        "pht": {
+          "offset": 192,
+          "type": "long"
+        },
+        "phx": {
+          "offset": 200,
+          "type": "bool"
+        },
+        "phz": {
+          "offset": 201,
+          "type": "bool"
+        },
+        "pia": {
+          "offset": 202,
+          "type": "bool"
+        },
+        "pib": {
+          "offset": 208,
+          "type": "CubeRecipe[]"
+        },
+        "pic": {
+          "offset": 216,
+          "type": "bool"
+        },
+        "pid": {
+          "offset": 224,
+          "type": "Dictionary<uint, bool>"
+        },
+        "pie": {
+          "offset": 232,
+          "type": "Callback<LicensesUpdated_t>"
+        },
+        "pif": {
+          "offset": 240,
+          "type": "List<string>"
+        },
+        "pig": {
+          "offset": 248,
+          "type": "LocalDlcEntitlement"
+        },
+        "pih": {
+          "offset": 256,
+          "type": "LocalDlcEntitlement"
+        },
+        "pii": {
+          "offset": 264,
+          "type": "string"
+        }
+      }
+    },
+    "SaveContainer": {
+      "fields": {
+        "Version": {
+          "offset": 16,
+          "type": "int"
+        },
+        "LocalSlots": {
+          "offset": 24,
+          "type": "List<SaveSlotRecord>"
+        },
+        "OnlineSlots": {
+          "offset": 32,
+          "type": "List<SaveSlotRecord>"
+        },
+        "LocalStash": {
+          "offset": 40,
+          "type": "SavedStash"
+        },
+        "WorldBossEntries": {
+          "offset": 48,
+          "type": "WorldBossEntryState"
+        },
+        "DlcEntitlements": {
+          "offset": 56,
+          "type": "List<LocalDlcEntitlement>"
+        }
+      }
+    },
+    "SaveSlotRecord": {
+      "fields": {
+        "Mode": {
+          "offset": 16,
+          "type": "CharacterMode"
+        },
+        "ProfileId": {
+          "offset": 24,
+          "type": "string"
+        },
+        "PlayerName": {
+          "offset": 32,
+          "type": "string"
+        },
+        "Level": {
+          "offset": 40,
+          "type": "int"
+        },
+        "HeroName": {
+          "offset": 48,
+          "type": "string"
+        },
+        "Data": {
+          "offset": 56,
+          "type": "SaveData"
+        },
+        "SnapshotMythicRun": {
+          "offset": 64,
+          "type": "RunPlan"
+        }
+      }
+    },
+    "SaveData": {
+      "fields": {
+        "Level": {
+          "offset": 16,
+          "type": "int"
+        },
+        "CurrentXP": {
+          "offset": 24,
+          "type": "long"
+        },
+        "BaseMaxHealth": {
+          "offset": 32,
+          "type": "long"
+        },
+        "BaseDamage": {
+          "offset": 40,
+          "type": "long"
+        },
+        "CurrentHP": {
+          "offset": 48,
+          "type": "long"
+        },
+        "BaseMaxMana": {
+          "offset": 56,
+          "type": "long"
+        },
+        "CurrentMana": {
+          "offset": 64,
+          "type": "long"
+        },
+        "BasePrimaryStat": {
+          "offset": 72,
+          "type": "float"
+        },
+        "InventorySlots": {
+          "offset": 80,
+          "type": "List<SavedSlot>"
+        },
+        "EquipmentSlots": {
+          "offset": 88,
+          "type": "List<SavedEquipSlot>"
+        },
+        "CarriageSlots": {
+          "offset": 96,
+          "type": "List<SavedSlot>"
+        },
+        "ItemRegistryEntries": {
+          "offset": 104,
+          "type": "List<SavedRegistryEntry>"
+        },
+        "ActiveMapName": {
+          "offset": 112,
+          "type": "string"
+        },
+        "ActiveArea": {
+          "offset": 120,
+          "type": "string"
+        },
+        "ActiveTownName": {
+          "offset": 128,
+          "type": "string"
+        },
+        "ActiveSlave": {
+          "offset": 136,
+          "type": "string"
+        },
+        "SlaveEquip": {
+          "offset": 144,
+          "type": "SavedSlaveEquip"
+        },
+        "ClaimedDlc": {
+          "offset": 152,
+          "type": "List<string>"
+        },
+        "TalentOutstandingPoints": {
+          "offset": 160,
+          "type": "int"
+        },
+        "AllocatedTalents": {
+          "offset": 168,
+          "type": "List<SavedTalent>"
+        },
+        "ActiveTalentLoadout": {
+          "offset": 176,
+          "type": "int"
+        },
+        "TalentLoadouts": {
+          "offset": 184,
+          "type": "List<SavedTalentLoadout>"
+        },
+        "ParagonStats": {
+          "offset": 192,
+          "type": "List<SavedParagonStat>"
+        },
+        "CarriageRarityActions": {
+          "offset": 200,
+          "type": "List<SavedRarityAction>"
+        },
+        "CarriageLegendarySlotActions": {
+          "offset": 208,
+          "type": "List<SavedSlotAction>"
+        },
+        "CarriageAutoSellRuneRarities": {
+          "offset": 216,
+          "type": "List<string>"
+        },
+        "CarriageFilterReins": {
+          "offset": 224,
+          "type": "bool"
+        },
+        "CarriageCollectChests": {
+          "offset": 225,
+          "type": "bool"
+        },
+        "CarriageCollectResourceNodes": {
+          "offset": 226,
+          "type": "bool"
+        },
+        "HealthPotionAutoUseThreshold": {
+          "offset": 228,
+          "type": "float"
+        },
+        "ConsumableSlots": {
+          "offset": 232,
+          "type": "List<string>"
+        },
+        "RuneSlots": {
+          "offset": 240,
+          "type": "List<SavedSlot>"
+        },
+        "RunesTabOpened": {
+          "offset": 248,
+          "type": "bool"
+        },
+        "LearnedAbilities": {
+          "offset": 256,
+          "type": "List<SavedAbility>"
+        },
+        "EquippedBasicAttack": {
+          "offset": 264,
+          "type": "string"
+        },
+        "EquippedStrongAttack": {
+          "offset": 272,
+          "type": "string"
+        },
+        "EquippedSpecial1": {
+          "offset": 280,
+          "type": "string"
+        },
+        "EquippedSpecial2": {
+          "offset": 288,
+          "type": "string"
+        },
+        "SelectedHero": {
+          "offset": 296,
+          "type": "string"
+        },
+        "PlayerName": {
+          "offset": 304,
+          "type": "string"
+        },
+        "UnlockedObjects": {
+          "offset": 312,
+          "type": "List<string>"
+        },
+        "CompletedQuests": {
+          "offset": 320,
+          "type": "List<string>"
+        },
+        "VisitedMaps": {
+          "offset": 328,
+          "type": "List<string>"
+        },
+        "CompletedMaps": {
+          "offset": 336,
+          "type": "List<string>"
+        },
+        "SeenStories": {
+          "offset": 344,
+          "type": "List<string>"
+        },
+        "MythicBestTimes": {
+          "offset": 352,
+          "type": "List<SavedMythicBest>"
+        },
+        "WorldDifficulty": {
+          "offset": 360,
+          "type": "string"
+        },
+        "HighestDifficulty": {
+          "offset": 368,
+          "type": "string"
+        },
+        "ClearedDifficulty": {
+          "offset": 376,
+          "type": "string"
+        },
+        "PotionUpgradeLevel": {
+          "offset": 384,
+          "type": "int"
+        },
+        "ActiveBuffs": {
+          "offset": 392,
+          "type": "List<SavedActiveBuff>"
+        },
+        "TotalGameTime": {
+          "offset": 400,
+          "type": "double"
+        },
+        "TotalEarnedGold": {
+          "offset": 408,
+          "type": "long"
+        },
+        "TotalEarnedExp": {
+          "offset": 416,
+          "type": "long"
+        },
+        "TotalDeaths": {
+          "offset": 424,
+          "type": "int"
+        },
+        "LootCountsByRarity": {
+          "offset": 432,
+          "type": "int[]"
+        },
+        "LastSessionEndUnix": {
+          "offset": 440,
+          "type": "long"
+        }
+      }
+    },
+    "SavedEquipSlot": {
+      "fields": {
+        "SlotId": {
+          "offset": 16,
+          "type": "string"
+        },
+        "ItemName": {
+          "offset": 24,
+          "type": "string"
+        },
+        "ItemUid": {
+          "offset": 32,
+          "type": "string"
+        }
+      }
+    },
+    "SavedSlot": {
+      "fields": {
+        "Idx": {
+          "offset": 16,
+          "type": "int"
+        },
+        "ItemName": {
+          "offset": 24,
+          "type": "string"
+        },
+        "Count": {
+          "offset": 32,
+          "type": "int"
+        },
+        "ItemUid": {
+          "offset": 40,
+          "type": "string"
+        },
+        "Locked": {
+          "offset": 48,
+          "type": "bool"
+        }
+      }
+    },
+    "SavedRegistryEntry": {
+      "fields": {
+        "Uid": {
+          "offset": 16,
+          "type": "string"
+        },
+        "ItemLevel": {
+          "offset": 24,
+          "type": "int"
+        },
+        "Rarity": {
+          "offset": 32,
+          "type": "string"
+        },
+        "Modifiers": {
+          "offset": 40,
+          "type": "List<SavedStatModifier>"
+        },
+        "UpgradeLevel": {
+          "offset": 48,
+          "type": "int"
+        },
+        "UpgradeAttempts": {
+          "offset": 52,
+          "type": "int"
+        },
+        "IsAncient": {
+          "offset": 56,
+          "type": "bool"
+        },
+        "Locked": {
+          "offset": 57,
+          "type": "bool"
+        },
+        "RuneLevel": {
+          "offset": 60,
+          "type": "int"
+        },
+        "RuneXP": {
+          "offset": 64,
+          "type": "long"
+        },
+        "SocketCount": {
+          "offset": 72,
+          "type": "int"
+        },
+        "SocketedGemBaseIds": {
+          "offset": 80,
+          "type": "List<string>"
+        },
+        "InstanceId": {
+          "offset": 88,
+          "type": "string"
+        },
+        "ChestContents": {
+          "offset": 96,
+          "type": "List<SavedChestContent>"
+        },
+        "ChestGold": {
+          "offset": 104,
+          "type": "int"
+        },
+        "SourceMapMinEnemyLevel": {
+          "offset": 108,
+          "type": "int"
+        },
+        "SourceIsMythic": {
+          "offset": 112,
+          "type": "bool"
+        },
+        "IsBlackMist": {
+          "offset": 113,
+          "type": "bool"
+        },
+        "BlackMistReveal": {
+          "offset": 120,
+          "type": "SavedBlackMistReveal"
+        },
+        "Bound": {
+          "offset": 128,
+          "type": "bool"
+        }
+      }
+    },
+    "SavedStatModifier": {
+      "fields": {
+        "Stat": {
+          "offset": 16,
+          "type": "string"
+        },
+        "Type": {
+          "offset": 24,
+          "type": "string"
+        },
+        "Value": {
+          "offset": 32,
+          "type": "float"
+        }
+      }
+    },
+    "SavedTalent": {
+      "fields": {
+        "TalentName": {
+          "offset": 16,
+          "type": "string"
+        },
+        "Points": {
+          "offset": 24,
+          "type": "int"
+        }
+      }
+    },
+    "SavedParagonStat": {
+      "fields": {
+        "Stat": {
+          "offset": 16,
+          "type": "string"
+        },
+        "Points": {
+          "offset": 24,
+          "type": "int"
+        }
+      }
+    },
+    "SavedAbility": {
+      "fields": {
+        "AbilityName": {
+          "offset": 16,
+          "type": "string"
+        },
+        "Level": {
+          "offset": 24,
+          "type": "int"
+        },
+        "XP": {
+          "offset": 32,
+          "type": "long"
+        }
+      }
+    },
+    "SlaveManager": {
+      "fields": {
+        "SlaveAnchor": {
+          "offset": 32,
+          "type": "Transform"
+        },
+        "DefaultSlave": {
+          "offset": 40,
+          "type": "SlaveData"
+        },
+        "SwapVFXPrefab": {
+          "offset": 48,
+          "type": "GameObject"
+        },
+        "SwapPopDuration": {
+          "offset": 56,
+          "type": "float"
+        },
+        "pkt": {
+          "offset": 64,
+          "type": "Dictionary<string, SlaveData>"
+        },
+        "pku": {
+          "offset": 72,
+          "type": "Dictionary<SlaveData, ItemData>"
+        },
+        "pkv": {
+          "offset": 80,
+          "type": "HashSet<ItemRarity>"
+        },
+        "pkw": {
+          "offset": 88,
+          "type": "Dictionary<SlaveData, SlaveManager.jz>"
+        },
+        "pkx": {
+          "offset": 96,
+          "type": "List<SlaveData>"
+        },
+        "pky": {
+          "offset": 104,
+          "type": "HashSet<string>"
+        },
+        "pkz": {
+          "offset": 112,
+          "type": "SlaveData"
+        },
+        "pla": {
+          "offset": 120,
+          "type": "GameObject"
+        },
+        "plb": {
+          "offset": 128,
+          "type": "GameObject"
+        },
+        "plc": {
+          "offset": 136,
+          "type": "GameObject"
+        },
+        "pld": {
+          "offset": 144,
+          "type": "Dictionary<SlaveData, ValueTuple<int, long>>"
+        },
+        "ple": {
+          "offset": 152,
+          "type": "Dictionary<SlaveData, long>"
+        },
+        "plf": {
+          "offset": 160,
+          "type": "float"
+        },
+        "plh": {
+          "offset": 168,
+          "type": "bool[]"
+        },
+        "pli": {
+          "offset": 176,
+          "type": "SlaveData"
+        },
+        "plj": {
+          "offset": 184,
+          "type": "SlaveSkillKind"
+        },
+        "plk": {
+          "offset": 188,
+          "type": "int"
+        }
+      }
+    },
+    "SlaveManager.jz": {
+      "fields": {
+        "pke": {
+          "offset": 16,
+          "type": "int"
+        },
+        "pkf": {
+          "offset": 24,
+          "type": "long"
+        },
+        "pkg": {
+          "offset": 32,
+          "type": "int[]"
+        },
+        "pkh": {
+          "offset": 40,
+          "type": "int[]"
+        }
+      }
+    },
+    "SlaveData": {
+      "fields": {
+        "Species": {
+          "offset": 24,
+          "type": "SlaveSpecies"
+        },
+        "Rarity": {
+          "offset": 28,
+          "type": "ItemRarity"
+        },
+        "Icon": {
+          "offset": 32,
+          "type": "Sprite"
+        },
+        "IsLockedInDemo": {
+          "offset": 40,
+          "type": "bool"
+        },
+        "Location": {
+          "offset": 48,
+          "type": "string"
+        },
+        "Capacity": {
+          "offset": 56,
+          "type": "int"
+        },
+        "Prefab": {
+          "offset": 64,
+          "type": "GameObject"
+        },
+        "SummonSound": {
+          "offset": 72,
+          "type": "SimpleSound"
+        },
+        "ZoomOutDistance": {
+          "offset": 80,
+          "type": "float"
+        },
+        "RunAnimSpeedMultiplier": {
+          "offset": 84,
+          "type": "float"
+        },
+        "CastAnimSpeedMultiplier": {
+          "offset": 88,
+          "type": "float"
+        },
+        "ReinFreeSkillLevels": {
+          "offset": 92,
+          "type": "bool"
+        },
+        "ExcludeFromMastery": {
+          "offset": 93,
+          "type": "bool"
+        },
+        "Passives": {
+          "offset": 96,
+          "type": "SlavePassive[]"
+        },
+        "Abilities": {
+          "offset": 104,
+          "type": "AbilityData[]"
+        }
+      }
+    },
+    "SavedSlaveProgress": {
+      "fields": {
+        "Slave": {
+          "offset": 16,
+          "type": "string"
+        },
+        "Level": {
+          "offset": 24,
+          "type": "int"
+        },
+        "XP": {
+          "offset": 32,
+          "type": "long"
+        },
+        "Passives": {
+          "offset": 40,
+          "type": "List<int>"
+        },
+        "Abilities": {
+          "offset": 48,
+          "type": "List<int>"
+        }
+      }
+    },
+    "SavedSlaveEquip": {
+      "fields": {
+        "BorrowedSlave": {
+          "offset": 16,
+          "type": "string"
+        },
+        "BorrowedKind": {
+          "offset": 24,
+          "type": "SlaveSkillKind"
+        },
+        "BorrowedIndex": {
+          "offset": 28,
+          "type": "int"
+        }
+      }
+    }
+  }
+}

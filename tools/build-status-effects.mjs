@@ -24,10 +24,10 @@ const CHECK = process.argv.includes("--check");
 function findDump() {
   if (process.env.REVERSE_DUMP) return process.env.REVERSE_DUMP;
   const cands = [
-    "/workspace/Deskrawl-Reverse/data/so_dump",
-    "/root/.codebuddy/artifact/2f8a7d30-9c21-4f0b-1d91-e341e01bc000/Deskrawl-Reverse/data/so_dump",
-    path.resolve(ROOT, "../Deskrawl-Reverse/data/so_dump"),
-    "C:/Code/Deskrawl-Reverse/data/so_dump",
+    path.resolve(ROOT, 'ground/data/so_dump'),
+    path.resolve(ROOT, 'ground/data/so_dump'),
+    path.resolve(ROOT, path.resolve(ROOT, 'ground/data/so_dump')),
+    path.resolve(ROOT, 'ground/data/so_dump'),
   ];
   for (const c of cands) if (fs.existsSync(path.join(c, "StatusEffectData.json"))) return c;
   return null;
