@@ -1,6 +1,6 @@
 # Deskrawl 整仓 · 结构一页
 
-> 本仓库唯一的结构性文档（系统自动注入 AI 上下文）。
+> 本页是结构、依赖与边界；**做事的顺序、事件动作链、新结论的传播矩阵见 [`WORKFLOW.md`](WORKFLOW.md)**，当前该做什么见 [`项目手册/核查/交接/工作队列.md`](项目手册/核查/交接/工作队列.md)。
 > 回答：目标与能力、各部分职责与依赖规则、在哪干活、什么不该存在。
 > 不含数值（在 `truth/`），不含口径（在 01），不含需求（在 02）。
 
@@ -153,7 +153,7 @@ node tools/flow.mjs ingest             # ground 更新后从 SO 表重抽 truth/
 node tools/flow.mjs ship               # 提交前：build + verify + 生成物与 HEAD 逐字节比对
 node tools/flow.mjs fresh              # 只判产物新鲜度（内容哈希，不靠 git status）
 node tools/flow.mjs visual             # 设计图视觉回归（需 Chrome，默认不进 verify）
-node --test kernel/tests/              # 精确内核单测（在 kernel/ 内执行）
+(cd kernel && node --test)             # 精确内核单测（须在 kernel/ 内执行）
 dotnet build mod/DeskrawlProbe.csproj -c Release   # 游戏内模组（Windows + 游戏目录 BepInEx）
 ```
 
@@ -181,6 +181,8 @@ dotnet build mod/DeskrawlProbe.csproj -c Release   # 游戏内模组（Windows +
 | 文件 | 身份 |
 |---|---|
 | `AGENTS.md`（本页） | 整仓结构、目标与能力、依赖规则、纪律 |
+| `WORKFLOW.md` | 开发流程：工作项来源、排序、事件动作链、结论传播矩阵、分工与出口 |
+| `项目手册/核查/交接/工作队列.md` | 当前工作项（唯一可变台账；开工取项、收尾划项） |
 | `README.md` | 对外导览：目标、能力、四端、仓库地图、口径边界 |
 | `ground/README.md` · `ground/AGENTS.md`（子模组） | 共享基底：内容清单、补丁流程、校验规矩与改动规则 |
 | `kernel/AGENTS.md` · `kernel/README.md` | 精确内核的结构、边界与运行方式 |
@@ -193,9 +195,9 @@ dotnet build mod/DeskrawlProbe.csproj -c Release   # 游戏内模组（Windows +
 | `SKILL.md` | 对外交付的 skill 源（产物在 `dist/skill/`） |
 | `COVERAGE.md` / `VERIFICATION.md` | 生成报告（变更历史看 `git log`） |
 
-## 9. 开发范式与改动范围
+## 9. 改动边界与规则
 
-先定位改动类型，再按对应范围与规则动手；同一改动跨多类时，每一类规则都要满足。
+先定位改动类型，再按对应范围动手；同一改动跨多类时，每一类都要满足。本节是**边界**（不许怎样），不是流程（先做什么、后续传到哪）；流程与传播见 `WORKFLOW.md`。
 
 | 开发范式 | 典型改动范围 | 规则 |
 |---|---|---|
@@ -216,3 +218,14 @@ dotnet build mod/DeskrawlProbe.csproj -c Release   # 游戏内模组（Windows +
 | 补丁日联调 | `ground/` → 内核数据生成 → 探针偏移 → truth ingest → engine | 锚点只在 ground 产一次；其余机械消费；新机制只做一次分诊（事实、规格、实现）；拟合引擎只做热修并标 L1；双引擎差分按是否翻转建议排序 |
 | 验算与实测回流 | `probe` 采集、`engine` 观测判定、`kernel` replay、`truth` claims / unresolved、tests | 每发区分 exact、区间判定、不可判定（并报缺失字段）；不可判定不得记为通过；每次修正至少令一发由 fail 转 pass 且不破坏已通过项；差异只经 claims evidence、unresolved 与内核未决回流 |
 | 试验与临时文件 | `.audit/**` | 探针、日志、截图、实验脚本只放 `.audit/`（gitignore）；不入产品目录与版本库；结论转为规则须经 claims / unresolved / truth |
+
+## 10. 开工与收尾
+
+一次开发的固定动作，细节与事件表见 `WORKFLOW.md`：
+
+1. **取项**：从工作队列按 P0→P4 取一项；确认它来自哪个来源（T1 验算缺口 / T2 双引擎差分 / T3 补丁 / T4 能力缺口 / T5 工程阻塞）。无来源、无判据的工作不做。
+2. **定界**：写清目标（改完哪个判据变绿）、范围（文件与目录）、验收命令、阻塞；对应 `WORKFLOW.md` §2 的事件类型与 §4 的 owner。
+3. **改唯一入口**：先改结论出生地，再按 §3 传播到投影、台账、文档与回归资产；同一提交只含一个口径层。
+4. **验**：跑该 owner 的验证（`flow verify` / 内核测试与回放 / C# 构建与自测），并按判据自证。
+5. **收尾**：更新台账（claims / unresolved / U 编号 / 三表）→ 划掉队列该项并写入新缺口 → `flow build` 后 `verify`、看 `fresh` → 交接一页（做到哪 / 验证基线 / 未决 / 下一步）。
+6. **阻塞**：缺证据、缺样本、缺权限时写请求或登记未决并停下；不靠猜推进，不把不可判定记为通过。

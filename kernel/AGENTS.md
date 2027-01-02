@@ -46,6 +46,7 @@
 - 文档只写两类数字：带真源出处的机制结论；指向真源的指针。不写过程元数字。
 - 能不写门禁就不写门禁：门禁只留会反复出错的硬约束，写作纪律能守住的不加校验脚本。
 - 临时探针、日志、截图放 `.audit/`（gitignore）。
+- 事件动作链与新结论传播按仓库根 `WORKFLOW.md` §2–§3：内核事实先落 `docs/specs` 与 `src`，再同步单测、三表、`truth/claims` 的证据指针与未决状态；不直接改 `../probe/`、`../mod/`、`../ground/`、`../engine/`。
 - 交接：一页 `HANDOFF.md`（做了什么 / 验证基线 / 未决项 / 下一步）；旧交接删除，历史在 git log。
 - 验证入口（在本目录内）：`node --test tests/`；`node tools/replay-wl.mjs`、`node tools/replay-bqa.mjs` 对真实归档回放；`node tools/gen-data.mjs --check` 校验生成物。
 

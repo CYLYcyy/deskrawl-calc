@@ -64,4 +64,4 @@
 
 ## 开发与验证
 
-新 clone 先 `git submodule update --init` 拉取 `ground/`。改完运行 `node tools/flow.mjs verify`，改数据或真源后先运行 `node tools/flow.mjs build`；完整工作流与红线见 [`AGENTS.md`](<AGENTS.md>)，内核、探针、模组与桌面端分别见 [`kernel/README.md`](<kernel/README.md>)、[`probe/README.md`](<probe/README.md>)、[`mod/README.md`](<mod/README.md>)、[`desktop/README.md`](<desktop/README.md>)。
+新 clone 先 `git submodule update --init` 拉取 `ground/`。改完运行 `node tools/flow.mjs verify`，改数据或真源后先运行 `node tools/flow.mjs build`；完整工作流与红线见 [`AGENTS.md`](<AGENTS.md>)，开发流程（事件动作链、新结论传播、分工）见 [`WORKFLOW.md`](<WORKFLOW.md>)，当前该做什么见 [`工作队列`](<项目手册/核查/交接/工作队列.md>)，内核、探针、模组与桌面端分别见 [`kernel/README.md`](<kernel/README.md>)、[`probe/README.md`](<probe/README.md>)、[`mod/README.md`](<mod/README.md>)、[`desktop/README.md`](<desktop/README.md>)。

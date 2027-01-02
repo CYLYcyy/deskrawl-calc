@@ -180,4 +180,4 @@ mod/                        游戏内模组（第四端，BepInEx 插件）
 ```
 
 - 归档协议 `deskrawl-probe/0.3` 与观测契约 `deskrawl-observation/1.0` 由 `probe/` 定义；`mod/`、`engine/`、`kernel/` 只消费、不重新定义。
-- 桥接脚本路径由配置 `Engine.BridgeScript` 指定，默认取环境变量 `DESKRAWL_REPO`（缺省 `C://Code//deskrawl-calc`）下的 `engine/probe-bridge.mjs`。
+- 桥接脚本路径由配置 `Engine.BridgeScript` 指定，默认取环境变量 `DESKRAWL_REPO`（缺省 `C:\Code\deskrawl-calc`）下的 `engine/probe-bridge.mjs`。
