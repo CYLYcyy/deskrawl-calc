@@ -209,7 +209,7 @@ if (fs.existsSync(DIST)) {
 // 事故（2026-12-13）：仓库从 src\Desktop 搬到 desktop\ 后，desktop\build.cmd 里还写着
 // src\Desktop\DeskrawlLab.sln，一点就 MSB1009「项目文件不存在」——按钮在那儿，但早就坏了。
 // 第二个坑：.cmd 必须是 CRLF；LF-only 的批处理在 goto/循环里会错位，报「'SK' 不是内部或外部命令」。
-const CMDS = ['build.cmd', 'desktop/build.cmd', 'desktop/run.cmd', 'desktop/publish.cmd'];
+const CMDS = ['build.cmd', 'desktop/build.cmd', 'desktop/run.cmd', 'desktop/publish.cmd', 'mod/build.cmd'];
 for (const c of CMDS) {
   const abs = path.join(ROOT, c);
   if (!fs.existsSync(abs)) { fail('缺构建入口: ' + c); continue; }

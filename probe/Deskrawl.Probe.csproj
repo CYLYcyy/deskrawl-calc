@@ -12,7 +12,7 @@
     <DebugType>none</DebugType>
     <DebugSymbols>false</DebugSymbols>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
-    <GameDir Condition="'$(GameDir)' == ''">C://Program Files\Steam\steamapps\common\Deskrawl</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files\Steam\steamapps\common\Deskrawl</GameDir>
   </PropertyGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="DeskrawlProbe" />

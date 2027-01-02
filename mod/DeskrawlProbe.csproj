@@ -14,7 +14,7 @@
     <DebugSymbols>false</DebugSymbols>
     <GenerateDocumentationFile>false</GenerateDocumentationFile>
     <ReleaseDistDir>$(MSBuildThisFileDirectory)dist\</ReleaseDistDir>
-    <GameDir Condition="'$(GameDir)' == ''">C://Program Files\Steam\steamapps\common\Deskrawl</GameDir>
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files\Steam\steamapps\common\Deskrawl</GameDir>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\probe\Deskrawl.Probe.csproj" />
