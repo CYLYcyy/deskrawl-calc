@@ -4,7 +4,7 @@ description: Deskrawl（桌面破坏神 / Deskrawl Idle ARPG）伤害与配装�
 agent_created: true
 ---
 
-# Deskrawl 伤害实验室 · 协作技能
+# 破晓之眼 · Deskrawl Oracle · 协作技能
 
 这个技能是**算数字 + 裁来源 + 给实测步骤**，不是查资料。每个结论都要能落到"哪个乘区、当前多少、所以收益多少"，并说明证据等级。
 

@@ -76,7 +76,7 @@ namespace DeskrawlProbe
                     Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "nodejs", "node.exe"),
                     "Node.js 可执行文件路径。");
                 var bridgeEntry = Config.Bind("Engine", "BridgeScript",
-                    @"C:\Code\deskrawl-calc\engine\probe-bridge.mjs",
+                    Path.Combine(Environment.GetEnvironmentVariable("DESKRAWL_REPO") ?? @"C:/Code/deskrawl-calc", "engine", "probe-bridge.mjs"),
                     "引擎只读视图桥接脚本（probe-bridge.mjs）的路径；插件不包含伤害公式。");
                 _enginePanel = new EnginePanelController(_outputDirectory, nodeEntry.Value, bridgeEntry.Value, Toggle);
                 _panelRenderer = new PanelRenderer(OnPanelPositionCommitted, OnEntryPositionCommitted, _enginePanel);

@@ -2,7 +2,7 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
-        Title="Deskrawl 伤害实验室" Height="900" Width="1440" MinHeight="640" MinWidth="1040"
+        Title="破晓之眼 · Deskrawl Oracle" Height="900" Width="1440" MinHeight="640" MinWidth="1040"
         Background="{StaticResource bg}" Foreground="{StaticResource text}"
         WindowStartupLocation="CenterScreen" UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Ideal">
