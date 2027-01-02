@@ -1,5 +1,6 @@
 /* Deskrawl Lab Web 2.0 · views.js
- * 六个平级能力域的渲染与交互：方案中心 / 诊断台 / 取舍台 / 配点台 / 最优台 / 验算台。
+ * 前端界面入口的渲染与交互：方案中心 / 诊断台 / 取舍台 / 配点台 / 最优台 / 验算台。
+ * 玩家能力模型（评估 / 求优 / 验算 + 四端接入）见仓库根 README.md。
  * 纯字符串拼装 + 由 app.js 做事件委托与局部 patch；所有数字只来自 Engine。
  */
 (function () {
@@ -2834,7 +2835,7 @@
     if (mech.paragon) extra.push(['巅峰 paragon', '<pre class="json-mini">' + esc(JSON.stringify(mech.paragon, null, 2)) + '</pre>']);
     var extraHtml = '<div class="ver-extra">' + extra.map(function (x) { return '<details class="ver-extra-item"><summary>' + esc(x[0]) + '</summary>' + x[1] + '</details>'; }).join('') + '</div>';
 
-    /* 数据流：真源 → 投影 → 数据层 → 计算层 → 三端 */
+    /* 数据流：真源 → 投影 → 数据层 → 计算层 → 四端 */
     var chainSteps = [
       ['真源', 'truth/mechanics.json', '机制标量唯一可编辑定义（caps / 状态 / 等级 / 周期 / 浮动 / 巅峰 / rotation / zones）'],
       ['投影生成', 'tools/build-mechanics.mjs', '把 truth 投影进 engine/data.js 的 GENERATED:mechanics 块；产物不手改，verify:mechanics --check 守'],
@@ -2874,7 +2875,7 @@
       '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('shield') + ' 关键上限 <span class="muted">caps</span></h2><span class="muted">只读自 D.MECHANICS.caps</span></div>' + capHtml + '</section>' +
       '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('spark') + ' 本版新机制 <span class="muted">1.0.5 几何 / GCD / 施法锁 / 槽序 / 诊断字段</span></h2><span class="muted">几何读自 D.SKILL_GEOM · 节奏读自 rotation</span></div>' + newMech + geomHtml + '</section>' +
       '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('layers') + ' 其他机制读数 <span class="muted">D.MECHANICS 其余字段</span></h2><span class="muted">原样展示，便于对照</span></div>' + extraHtml + '</section>' +
-      '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('swap') + ' 数据流 <span class="muted">真源 → 投影 → 数据层 → 计算层 → 三端</span></h2><span class="muted">一条数据链，不双写</span></div>' + chainHtml + '</section>' +
+      '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('swap') + ' 数据流 <span class="muted">真源 → 投影 → 数据层 → 计算层 → 四端</span></h2><span class="muted">一条数据链，不双写</span></div>' + chainHtml + '</section>' +
       '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('list') + ' 数据更新日志 <span class="muted">D.PATCHES ' + patches.length + ' 条</span></h2><span class="muted">游戏版本变更记录</span></div>' + patchHtml + '</section>' +
       '<p class="ver-foot">' + icon('info') + ' 本页只读数据层常量与当前引擎结果（<code>App.res</code>），不发起计算、不修改任何方案；直接提问只引用 <code>D.MECHANICS</code> / <code>D.SKILL_GEOM</code> / <code>D.VERSION</code> / <code>D.PATCHES</code> 与 <code>App.res</code>，并逐条给出真源出处。若与 01 机制全解不一致，以 truth 与门禁输出为准。</p>' +
       '</div>';

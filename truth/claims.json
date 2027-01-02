@@ -613,7 +613,7 @@
       "site": "desktop/DeskrawlLab.App/MainWindow.xaml.cs CoreWebView2Environment + web/src/native-bridge.js stateFromCfg",
       "l1": "structural",
       "l1Note": "架构断言：桌面端页面与网页端是同一份 dist 单文件，数值只由 engine 得出；由 verify:delivery（tools/check-parity.mjs 与 tools/check-desktop-assets.mjs：WebView2 壳 + 同源单文件 + native-bridge 接线）守，本身不产生数字",
-      "coveredBy": "verify:delivery（tools/check-parity.mjs：三端拷贝与源逐字节一致，UI 侧不许出现公式实现；tools/check-desktop-assets.mjs：WebView2 壳 + 同源单文件 + native-bridge 接线）"
+      "coveredBy": "verify:delivery（tools/check-parity.mjs：四端拷贝与源逐字节一致，UI 侧不许出现公式实现；tools/check-desktop-assets.mjs：WebView2 壳 + 同源单文件 + native-bridge 接线）"
     },
     {
       "id": "M02",

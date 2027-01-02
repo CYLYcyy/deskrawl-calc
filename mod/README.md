@@ -4,7 +4,7 @@ Deskrawl 的独立只读游戏内模组（第四端）。只读探测能力在 [
 
 游戏内名称为 **破晓之眼 · DESKRAWL ORACLE**。
 
-**当前发布：`0.1.0原始读数版`**（Git 标签指向本次发布提交）。当前源码的程序集版本为 `0.1.0`，运行环境为 Windows / .NET `net6.0` / BepInEx IL2CPP，归档协议为 `deskrawl-probe/0.3`。更早的 `0.01内测版` 标签保留为历史基线。
+程序集名 `DeskrawlProbe`，运行环境为 Windows / .NET `net6.0` / BepInEx IL2CPP，归档协议 `deskrawl-probe/0.3`。
 
 本目录是第四端（显示 / 交互 / 采集会话 / 引擎桥），只读探测能力在 [`../probe/`](../probe/)，引擎桥接脚本是 `../engine/probe-bridge.mjs`；不自带公式与求解。模组不修改伤害、治疗、属性或存档，不自动操作游戏。设计边界见 [设计说明](DESIGN.md)，安装后的验证步骤与已知限制见 [内测验证说明](NOTES.md)，归档字段见 [归档格式说明](../probe/docs/SCHEMA.md)，当前构建的直击伤害公式见 [正向还原记录](../probe/docs/research/FORWARD-DAMAGE.md)，直接函数只读观测的可行性边界见 [原生挂钩研究](../probe/docs/research/OBSERVATION-HOOKS.md)。
 
@@ -101,7 +101,7 @@ dotnet build .\mod\DeskrawlProbe.csproj -c Release -p:GameDir="D:\Games\Deskrawl
 
 ### 查看引擎对拍
 
-在配置中启用 `[Experimental] NativeOperandTrace=true` 并重新启动游戏；只收集普通伤害读数时保持默认 `false` 即可。采集并封存后，在面板点 **查看复盘**，选择技能并点一条实际伤害的数字。若该发有 `deskrawl-observation/1.0` 的直伤观测，或原生 `IsDirect=false` 的非直伤效果已被引擎建模（例如唤雷者六件套的闪电球脉冲），详情会显示引擎给出的区间判定、实测值、预测值与比值；缺少必要证据或属于尚未支持的伤害路径时仍显示不可判定。
+在配置中启用 `[Experimental] NativeOperandTrace=true` 并重新启动游戏；只收集普通伤害读数时保持默认 `false` 即可。采集并封存后，在面板点 **查看复盘**，选择技能并点一条实际伤害的数字。若该发有 `deskrawl-observation/1.0` 的直伤观测，或原生 `IsDirect=false` 的非直伤效果已被引擎建模，详情会显示引擎给出的区间判定、实测值、预测值与比值；缺少必要证据或属于未建模的伤害路径时显示不可判定。
 
 新观测需要本次版本采集，不会补写旧归档。判定由 `../engine/` 消费端完成，模组只显示引擎返回的字段，不自行计算区间或伤害。
 
@@ -149,20 +149,20 @@ dotnet build .\mod\DeskrawlProbe.csproj -c Release -p:GameDir="D:\Games\Deskrawl
 以下测试不加载 BepInEx，不启动或操作游戏：
 
 ```powershell
-# 面板内容、状态色、过期边界、失败保留与恢复、缩放、位置换算、点击穿透与拖动收尾：120 个断言（在仓库根目录执行）
+# 面板内容、状态色、过期边界、失败保留与恢复、缩放、位置换算、点击穿透与拖动收尾（在仓库根目录执行）
 dotnet run --project .\mod\tests\PanelSelfTest\PanelSelfTest.csproj -c Release
 
 # 归档：字典增量落盘、前后快照关联、伤害归因、状态与独立施伤者序列化（含实例原始值）与 null/[] 语义、多流计数、封存幂等与 UTF-8 JSONL
 dotnet run --project .\probe\tests\ArchiveSelfTest\ArchiveSelfTest.csproj -c Release -- .\.tmp\selftest-archives
 
-# 混淆数值与等级化属性行为：float/long 解码、位型保留、binary32 舍入、栈数与倍率：30 项
+# 混淆数值与等级化属性行为：float/long 解码、位型保留、binary32 舍入、栈数与倍率
 dotnet run --project .\probe\tests\ValueSelfTest\ValueSelfTest.csproj -c Release
 
-# 实验性原生只读观测的记录与 JSONL 转义、绑定分类：22 项
+# 原生只读观测的记录与 JSONL 转义、绑定分类
 dotnet run --project .\probe\tests\NativeOperandSelfTest\NativeOperandSelfTest.csproj -c Release
 ```
 
-当前源码已通过 Release 编译（0 警告、0 错误）；上述探针离线自测与消费端 `observation.test.mjs` 的观测契约回归通过。消费端回归以新版实机归档为夹具，并把其中一条原始非直伤记录按新版生产者将输出的绑定字段做离线合成；不等于实机验收此版观测或判定。`NativeOperandTrace` 的挂钩默认关闭，运行期 ABI、原生 trampoline 与崩溃风险尚未实机确认；首次验证请按 [内测验证说明](NOTES.md) 手动操作游戏，核对新归档的观测行与面板提示。
+自测不加载 BepInEx、不启动游戏，离线自测不等于实机验收。`NativeOperandTrace` 默认关闭；启用后的运行期 ABI、原生 trampoline 与崩溃风险按 [内测验证说明](NOTES.md) 手动验收，核对新归档的观测行与面板提示。
 
 ## 项目结构
 

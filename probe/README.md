@@ -1,6 +1,6 @@
 # probe/ · 只读探测能力库
 
-DeskrawlProbe 拆出的**能力层**：如何只读地读到游戏运行时并原样记下来。不做解释、不算公式、不碰 UI。
+**只读探测能力层**：只读读取游戏运行时并原样记录，不做解释、不算公式、不碰 UI。
 
 - 钩子与读点：`DamageRecorder`（受击链）、`NativeOperandTrace` / `NativeOperandRecord` / `Il2CppHooks`（wl / c.wc 操作数）、`StatusProbeReader`（活动状态实例）
 - 只读模型：`MemoryReader`（角色基值 / 属性池 / 装备 / 天赋 / 技能，偏移取自 `truth/memory-map.json`）、`ObscuredValue`（混淆值解码）

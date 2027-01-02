@@ -77,7 +77,7 @@ dist/deskrawl-lab.html           # flow build 产物（桌面端与网页端共�
 
 **不含算法**：界面与全部计算逻辑都在页面 JS 里：`dist/deskrawl-lab.html` 原样内联了 `engine/`（`data / affix / runes / minion-data / engine / solver / combo-solver`），WebView2 里的页面直接调用与网页端同一份 `engine/` 函数计算，数字逐位一致。原生侧只做「读进程内存 / 读存档文件 → 用 node 子进程跑 `core\bridge.mjs` 的 `cfgFromMemory` / `cfgFromSave` 整成 cfg」，再经 host bridge 交给页面，由 `web/src/native-bridge.js` 用 `M.stateFromCfg` 写回与手动编辑完全相同的状态模型，随后 `App.touch() / App.flush()` 走同一引擎重算与自动保存。C# 不算伤害、不维护数值表。
 
-**架构迁移（2026-12-29）**：旧版是原生 WPF 六页（单跳计算 / 全技能单发 / 装备 / 符文 / 天赋 / 关于，各自调 bridge 的 `calc` / `allSkills`），与网页端是两套实现，能力长期落后。现在 `MainWindow` = WebView2 填满 + 过渡 Shell。旧 WPF `Views/*`、只为它们存在的 `Res.cs` 与旧对话框样式已删除；`Services/LabSession.cs`、`BuildStore.cs`、`Models/*` 仍被 `App.xaml.cs` 的 `--save-test` / `--mem-test` 自检链使用，保留随工程编译。要清理它们，须同时迁移 `App.xaml.cs` 的自检。
+**架构约定**：`MainWindow` = WebView2（填满）+ 过渡 Shell；不维护第二套页面、样式或数字逻辑。`Services/LabSession.cs`、`BuildStore.cs`、`Models/*` 由 `App.xaml.cs` 的 `--save-test` / `--mem-test` 自检链使用；清理这些代码须同时迁移 `App.xaml.cs` 的自检。
 
 **随包清单**（`DeskrawlLab.App.csproj`）：
 
@@ -180,7 +180,7 @@ node tools\flow.mjs visual                               :: web + wpf 全量，�
 
 **页面能力**（新页面、新交互、新计算）只改 `web/` 与 `engine/`，`flow build` 后桌面端自动获得——不要为新页面加 WPF 控件。
 
-**新增原生能力**（例如新增一种导入格式）：
+**新增原生能力**（新增一种导入格式时）：
 
 1. C# `MainWindow.HandleCommandAsync` 加一个 `cmd` 分支（必要时加 `Services/*` 解析器）；
 2. `web/src/native-bridge.js` 的 `api` 加同名方法并在面板里加按钮/结果展示；
@@ -205,9 +205,9 @@ node tools\flow.mjs visual                               :: web + wpf 全量，�
 | `--probe` 没生成 / gate 超时 | 页面卡启动或壳层弹错 | 看 exe 目录 `deskrawl-webview.log`（或在 `--udf` 下的日志）；用 `--route=plan` 单路由排查 |
 | exe 能运行但不能构建 | 未安装 .NET 8 SDK | 安装 .NET 8 SDK，或使用 `%LOCALAPPDATA%\dotnet\dotnet.exe` |
 
-## 已知限制（截至 2026-12-31）
+## 已知限制
 
-- **真游戏运行中内存读取**：`--fixture=memory` 已验证「无游戏进程 → `no-process`」路径（`MemoryReader.TryFindProcess` 的 Toolhelp 枚举、错误经 `ClassifyFailure` 文案/提示落到页面）；真进程成功路径的最后一跳（`MemoryReader.Read()` 成功 + `cfgFromMemory` 全字段）尚未实机实测。已有成功链路证据是 `--fixture-file` 把真实内存 cfg 经 host bridge 发给页面：`stateFromCfg → 引擎重算 → 面板展示` 全通。真游戏内验证按 `--fixture=memory` 同路径复验。
+- **真游戏运行中内存读取**：`--fixture=memory` 覆盖「无游戏进程 → `no-process`」路径（`MemoryReader.TryFindProcess` 的 Toolhelp 枚举、错误经 `ClassifyFailure` 文案/提示落到页面）；`--fixture-file` 覆盖真实内存 cfg 经 host bridge 到页面重算展示的链路；对运行中游戏的成功读取须按 `--fixture=memory` 同路径在实机复验，失败必须可见并可回退。
 - **存档读取**：`--fixture=save` 用真实解密存档（临时夹具不入库）走通「文件对话框路径以外的全链路」（`SaveReader.LoadDecrypted → cfgFromSave → stateFromCfg → 重算`）；系统文件对话框本身是 WPF 标准 `OpenFileDialog`，自动化不点它。
 - **自检链**：`LabSession.cs`、`BuildStore.cs`、`Models/*` 仅被 `App.xaml.cs` 的 `--save-test` / `--mem-test` 使用，仍随工程编译（见上文架构迁移）。`App.xaml` 已裁剪到壳与启动过渡层实际用到的资源。
 - **发布**：`publish.cmd` 已通过隔离目录发布验证单文件产物含 `web\deskrawl-lab.html`（`ExcludeFromSingleFile`），并从发布目录启动拷出的 exe 实跑通过（`--route=diagnose/overview`，无控制台错误、原生桥注入）。单文件运行时若 `%TEMP%` 不可写，需把 `DOTNET_BUNDLE_EXTRACT_BASE_DIR` 指向可写目录以解包自带运行时。默认输出目录仍是 `dist\`，发布前确认不会覆盖仓库 `dist` 生成物。
