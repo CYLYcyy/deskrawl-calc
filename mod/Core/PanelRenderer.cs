@@ -533,7 +533,10 @@ namespace DeskrawlProbe.Core
             Scrollbar(sc, viewTop, viewBottom, viewH, sc.ContentHeight, Hit, Fill);
             PaintTopBase(state, 94f, Txt, Fill);
             Button(18, 62, 106, 26, "← 技能列表", () => { _view.OpenGroupKey = null; _view.ReviewScroll.Reset(); }, false);
-            Txt(138, 62, Width - 156, 27, open.Label + " · " + open.Summary, _head);
+            var openHead = open.Label + " · " + open.Summary;
+            if (!string.IsNullOrEmpty(open.CritRateText) || !string.IsNullOrEmpty(open.PassRateText))
+                openHead += "  ·  暴击率 " + open.CritRateText + "  ·  通过率 " + open.PassRateText;
+            Txt(138, 62, Width - 156, 27, openHead, _head);
         }
 
         /* ---------------- 单发详情 ---------------- */

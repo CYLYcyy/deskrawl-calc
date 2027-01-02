@@ -41,6 +41,8 @@ namespace DeskrawlProbe.Core
         public string Key = "";
         public string Label = "";
         public string Summary = "";
+        public string CritRateText = "";
+        public string PassRateText = "";
         public List<ProbeValue> Values = new List<ProbeValue>();
     }
 
@@ -440,6 +442,11 @@ namespace DeskrawlProbe.Core
                                 // 组摘要优先使用引擎按事件类别给出的 summary（直伤/持续伤害/触发），缺省再退回旧格式。
                                 var kindSummary = Text(gr, "summary");
                                 var g = new ProbeGroup { Key = Text(gr, "key"), Label = Text(gr, "label"), Summary = kindSummary };
+                                if (gr.TryGetProperty("stats", out var stt))
+                                {
+                                    g.CritRateText = Text(stt, "critRateText");
+                                    g.PassRateText = Text(stt, "passRateText");
+                                }
                                 if (string.IsNullOrEmpty(kindSummary))
                                 {
                                     g.Summary = Text(gr, "groupLabel");

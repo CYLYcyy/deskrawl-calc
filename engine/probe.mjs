@@ -800,7 +800,23 @@ function makeReview(dir, D, index, context) {
   const skillSort = k => { const v = index.order.get(k); return v == null ? 1e9 : v; };
   const skills = [...skillGroups.values()].sort((a, b) => skillSort(a.key) - skillSort(b.key));
   const others = [...otherGroups.values()].sort((a, b) => (a.kind === b.kind ? a.label.localeCompare(b.label, 'zh-CN') : a.kind === 'ability' ? -1 : 1));
-  const groups = skills.concat(others).map(g => ({ ...g, count: g.events.length, summary: groupKindSummary(g) }));
+  // 组级统计：暴击率（按该组全部实际伤害条数）与通过率（已判定 = pass + fail，不含不可判定 na）。
+  const rateText = (n, d) => d > 0 ? String(Number((n / d * 100).toFixed(1))) + '%' : '—';
+  const groupStats = g => {
+    let crit = 0, pass = 0, fail = 0, na = 0;
+    for (const ev of g.events) {
+      if (ev.crit) crit++;
+      if (ev.ratioState === 'pass') pass++;
+      else if (ev.ratioState === 'fail') fail++;
+      else na++;
+    }
+    const total = g.events.length, judged = pass + fail;
+    return {
+      total, crit, critRateText: rateText(crit, total),
+      judged, pass, fail, na, passRateText: rateText(pass, judged),
+    };
+  };
+  const groups = skills.concat(others).map(g => ({ ...g, count: g.events.length, summary: groupKindSummary(g), stats: groupStats(g) }));
   return {
     schema: 'deskrawl-probe/engine-review/0.1',
     source: 'engine',
