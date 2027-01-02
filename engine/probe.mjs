@@ -618,6 +618,50 @@ function detectReviewTriggers(dir, index, context) {
   return out;
 }
 
+/** 复盘事件行用的判定比值：实测 / 引擎理论值，三位小数；通过（带内）/ 不通过（带外）/ 不可判定。 */
+function buildReviewRatios(dir, index, manifest, context) {
+  const out = new Map();
+  const ctx = context || {};
+  const D = ctx.D;
+  const AF = ctx.AF || (ctx.sandbox && ctx.sandbox.window && ctx.sandbox.window.AffixMath);
+  if (!manifest || !ctx.Engine || !ctx.sandbox || typeof ctx.cfgFromMemory !== "function") return out;
+  let rows;
+  try {
+    rows = fs.readFileSync(path.join(dir, "observations.jsonl"), "utf8").split(/\r?\n/).filter(Boolean)
+      .map(l => { try { return JSON.parse(l); } catch (_) { return null; } }).filter(Boolean);
+  } catch (_) { return out; }
+  if (!rows.length) return out;
+  // 同一归档所有观测共用一份构筑 cfg；判定会对同一技能/选项反复调用 Engine.singleShot，
+  // 这里按 (cfg, 技能, 选项) 记忆化只读结果，避免每条事件重算一次。
+  const perCfg = new WeakMap();
+  const cachedEngine = Object.create(ctx.Engine);
+  cachedEngine.singleShot = function (cfg, skillId, opts) {
+    let memo = perCfg.get(cfg);
+    if (!memo) { memo = new Map(); perCfg.set(cfg, memo); }
+    const key = String(skillId) + "|" + (opts ? JSON.stringify(opts) : "{}");
+    if (memo.has(key)) return memo.get(key);
+    const shot = ctx.Engine.singleShot(cfg, skillId, opts);
+    memo.set(key, shot);
+    return shot;
+  };
+  const reviewSandbox = Object.create(ctx.sandbox);
+  reviewSandbox.Engine = cachedEngine;
+  let consumer;
+  try { consumer = createObservationConsumer(reviewSandbox, D, AF, ctx.cfgFromMemory); } catch (_) { return out; }
+  for (const o of rows) {
+    const hitId = clean(o && o.hit_id);
+    if (!hitId) continue;
+    let r = null;
+    try { r = consumer.evaluate({ manifest, observation: o }); } catch (_) { r = null; }
+    if (r && r.ok === true && r.evidence && Number.isFinite(Number(r.evidence.ratio))) {
+      out.set(hitId, { ratioText: Number(r.evidence.ratio).toFixed(3), ratioState: r.result === "in_range" ? "pass" : "fail" });
+    } else {
+      out.set(hitId, { ratioText: "", ratioState: "na" });
+    }
+  }
+  return out;
+}
+
 function groupKindSummary(g) {
   let direct = 0, dot = 0;
   const trig = new Map();
@@ -638,6 +682,7 @@ function makeReview(dir, D, index, context) {
   const m = a.manifest || {};
   const sources = (m.dictionaries && m.dictionaries.sources) || {};
   const triggerByCall = detectReviewTriggers(dir, index, context);
+  const ratiosByHit = buildReviewRatios(dir, index, m, Object.assign({ D: D }, context || {}));
   const skillGroups = new Map();
   const otherGroups = new Map();
   const damage = a.events.filter(e => e && e.kind === 'damage');
@@ -669,9 +714,11 @@ function makeReview(dir, D, index, context) {
       store = otherGroups;
     }
     const trig = e.is_dot === true ? null : (triggerByCall.get(String(e.call_id != null ? e.call_id : '')) || null);
+    const observationHitId = e.call_id != null ? 'hit-' + e.call_id : null;
+    const judged = observationHitId ? (ratiosByHit.get(observationHitId) || null) : null;
     group.events.push({
       eventRef: String(e.seq != null ? e.seq : e.call_id),
-      observationHitId: e.call_id != null ? 'hit-' + e.call_id : null,
+      observationHitId: observationHitId,
       amount: e.amount,
       amountText: String(e.amount),
       crit: e.crit === true,
@@ -683,6 +730,8 @@ function makeReview(dir, D, index, context) {
       typeText: ELEMENT_LABEL[clean(e.damage_type)] || clean(e.damage_type) || '未知元素',
       rawType: e.raw_damage_type,
       returned: e.returned,
+      ratioText: judged ? judged.ratioText : '',
+      ratioState: judged ? judged.ratioState : 'na',
     });
   }
   const skillSort = k => { const v = index.order.get(k); return v == null ? 1e9 : v; };
@@ -798,8 +847,11 @@ export function buildProbeEnr(D, sandbox, mf, cfg) {
     equippedSets.push({ setId, count });
   }
   const legendaries = asArray(cfg.equipped).map(e => clean(e && e.legendId)).filter(Boolean);
+  // 只把引擎计算要用的字段交给 singleShot；背包/仓库/装备原表/导入信息不参与伤害计算，
+  // 留在 cfg 里只会让每次 singleShot 的深拷贝变大（storage 单字段就有数十 KB）。
+  const { storage, equips, equipped, inventory, talentList, allocatedTalentList, importInfo, ...leanCfg } = cfg;
   return {
-    ...cfg,
+    ...leanCfg,
     enemy: { hp: 1e17, armor: 0, mr: 0, count: 1, elite: false, distant: false },
     vulnUptime: 0,
     sim: { dist: 3, enemySize: 0.5, playerSize: 0.5 },
@@ -1425,7 +1477,7 @@ export function createProbe(sandbox, D, AF, cfgFromMemory) {
       } else {
         dir = latestArchive(explicit || root);
       }
-      const res = makeReview(dir, D, index, { Engine, cfgFromMemory, sandbox, D, cache: hitCache });
+      const res = makeReview(dir, D, index, { Engine, cfgFromMemory, sandbox, D, AF, cache: hitCache });
       const list = scanArchives(root || (explicit ? path.dirname(explicit) : '')) || [];
       const resolved = path.resolve(dir);
       res.archives = list;

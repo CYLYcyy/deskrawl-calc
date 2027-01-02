@@ -831,7 +831,8 @@ function castIndexRelevance(D, cfg, skillId) {
  * 只有形态已完整时才跳过 adapter，避免对已转换过的 cfg 二次扣减符文套装。
  */
 function hasEngineCfgShape(cfg) {
-  return isObj(cfg) && isObj(cfg.skills) && Array.isArray(cfg.legendaries) && isObj(cfg.talents) && isObj(cfg.enemy) && Array.isArray(cfg.equippedSets);
+  // skills 在 bridge 输出里是数组、在部分 engine-ready 输入里是 {basic, strong, ...} 对象；两种都算已转换形态。
+  return isObj(cfg) && (isObj(cfg.skills) || Array.isArray(cfg.skills)) && Array.isArray(cfg.legendaries) && isObj(cfg.talents) && isObj(cfg.enemy) && Array.isArray(cfg.equippedSets);
 }
 
 function pickDotCarrier(D, cfg, ele) {
@@ -1355,6 +1356,9 @@ export function createObservationConsumer(sandbox, D, AF, cfgFromMemory) {
   if (!Engine || typeof Engine.singleShot !== 'function') throw new Error('createObservationConsumer: sandbox 中缺少 Engine.singleShot');
   if (typeof cfgFromMemory !== 'function') throw new Error('createObservationConsumer: 需要 cfgFromMemory 函数');
   const cfgCache = new WeakMap();
+  // raw build → engine-ready cfg 的转换结果按 manifest.build 缓存：同一归档内多条观测共用同一份
+  // enr（buildProbeEnr 只做形态转换，不修改入参），既避免重复转换也避免重复扣减符文套装。
+  const convertedCfgCache = new WeakMap();
 
   function loadCfg(manifest) {
     const build = manifest.build;
@@ -1394,7 +1398,13 @@ export function createObservationConsumer(sandbox, D, AF, cfgFromMemory) {
           equippedSets: Array.isArray(cfg.equippedSets) ? 'array' : typeof cfg.equippedSets,
         };
         try {
-          cfg = buildProbeEnr(DATA, sandbox, manifest, cfg);
+          const shapeKey = isObj(manifest.build) ? manifest.build : null;
+          let converted = shapeKey ? convertedCfgCache.get(shapeKey) : null;
+          if (!converted) {
+            converted = buildProbeEnr(DATA, sandbox, manifest, cfg);
+            if (shapeKey) convertedCfgCache.set(shapeKey, converted);
+          }
+          cfg = converted;
           ctx.cfgBuild = {
             source: 'cfgFromMemory 原始构筑 cfg',
             adapter: 'probe.mjs#buildProbeEnr（同一份唯一映射，未复制）',

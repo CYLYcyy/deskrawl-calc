@@ -32,6 +32,8 @@ namespace DeskrawlProbe.Core
         public string Text = "";
         public string CritText = "";
         public string KindText = "";
+        public string RatioText = "";
+        public string RatioState = "";
     }
 
     internal sealed class ProbeGroup
@@ -445,7 +447,7 @@ namespace DeskrawlProbe.Core
                                 }
                                 if (gr.TryGetProperty("events", out var es))
                                     foreach (var e in es.EnumerateArray())
-                                        g.Values.Add(new ProbeValue { Ref = Text(e, "eventRef"), ObservationHitId = Text(e, "observationHitId"), Text = Text(e, "amountText"), CritText = Text(e, "critText"), KindText = Text(e, "kindText") });
+                                        g.Values.Add(new ProbeValue { Ref = Text(e, "eventRef"), ObservationHitId = Text(e, "observationHitId"), Text = Text(e, "amountText"), CritText = Text(e, "critText"), KindText = Text(e, "kindText"), RatioText = Text(e, "ratioText"), RatioState = Text(e, "ratioState") });
                                 s.Groups.Add(g);
                             }
                         if (r.TryGetProperty("notices", out var ns))

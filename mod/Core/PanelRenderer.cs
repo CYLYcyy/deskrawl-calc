@@ -29,6 +29,7 @@ namespace DeskrawlProbe.Core
         private static readonly Color Primary = new Color(0.955f, 0.973f, 0.992f, 1f);
         private static readonly Color Secondary = new Color(0.69f, 0.76f, 0.86f, 1f);
         private static readonly Color Red = new Color(1f, 0.48f, 0.44f, 1f);
+        private static readonly Color Good = new Color(0.42f, 0.86f, 0.55f, 1f);
         private static readonly Color Gold = new Color(1f, 0.77f, 0.42f, 1f);
 
         private sealed class Click { public Rect Rect; public Action Action; }
@@ -46,7 +47,7 @@ namespace DeskrawlProbe.Core
         private float _entryX = PanelPlacement.DefaultEntryNormalizedX, _entryY = PanelPlacement.DefaultEntryNormalizedY;
         private bool _entryDragging, _entryMoved, _collapsed;
         private float _entryDx, _entryDy, _entryDownX, _entryDownY;
-        private GUIStyle _fill, _row, _button, _buttonOn, _gold, _title, _head, _value, _body, _bodyWrap, _small, _smallWrap, _wrap, _core, _error, _entry, _inherit;
+        private GUIStyle _fill, _row, _button, _buttonOn, _gold, _title, _head, _value, _body, _bodyWrap, _small, _smallWrap, _wrap, _core, _error, _entry, _inherit, _ok, _bad;
 
         private ScrollState _activeScroll;
         private float _viewTop, _viewBottom;
@@ -515,7 +516,10 @@ namespace DeskrawlProbe.Core
                     var y = viewTop + eys[i] - sc.Offset;
                     RF(16, y, Width - 32, 35, _row);
                     RT(30, y, 330, 35, v.Text, _value);
-                    RT(350, y, 295, 35, "#" + v.Ref + "  ·  " + v.KindText + "  ·  " + v.CritText, _small);
+                    RT(350, y, 245, 35, "#" + v.Ref + "  ·  " + v.KindText + "  ·  " + v.CritText, _small);
+                    var ratioText = string.IsNullOrEmpty(v.RatioText) && v.RatioState == "na" ? "—" : v.RatioText;
+                    if (!string.IsNullOrEmpty(ratioText))
+                        RT(598, y, 78, 35, ratioText, v.RatioState == "pass" ? _ok : v.RatioState == "fail" ? _bad : _small);
                     RT(Width - 60, y, 34, 35, "›", _value);
                     var vv = v;
                     RowHit(16, y, Width - 32, 35, () =>
@@ -756,6 +760,8 @@ namespace DeskrawlProbe.Core
             _core = TextStyle(14, FontStyle.Bold, Gold, scale);
             _core.wordWrap = true;
             _error = TextStyle(16, FontStyle.Normal, Red, scale);
+            _ok = TextStyle(14, FontStyle.Bold, Good, scale);
+            _bad = TextStyle(14, FontStyle.Bold, Red, scale);
             _entry = TextStyle(15, FontStyle.Bold, Primary, scale);
             _entry.alignment = TextAnchor.MiddleCenter;
         }
