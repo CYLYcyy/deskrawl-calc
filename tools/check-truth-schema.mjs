@@ -199,6 +199,36 @@ section('progression', () => {
   check(Array.isArray(eq.get('EQ.CUBE.RECIPES')) && eq.get('EQ.CUBE.RECIPES').length > 0, 'progression: EQ.CUBE.RECIPES 应为非空数组');
 });
 
+/* ---------- memory-map：Player 属性池归类 ---------- */
+section('memory-map 属性池', () => {
+  const mm = readJson('memory-map.json');
+  const pools = mm.pools || {};
+  const FLAT = new Set();
+  const seen = new Map();
+  for (const role of ['flat', 'percentAdd', 'economy']) {
+    check(Array.isArray(pools[role]), 'memory-map: pools.' + role + ' 应为数组');
+    for (const n of pools[role] || []) {
+      check(str(n) && !seen.has(n), 'memory-map: 池字段缺失或重复归类 ' + n);
+      seen.set(n, role);
+      if (role === 'flat') FLAT.add(n);
+    }
+  }
+  check(FLAT.size > 0, 'memory-map: flat 池不能为空');
+  check((pools.percentAdd || []).length > 0, 'memory-map: percentAdd 池不能为空');
+  const pf = (mm.classes && mm.classes.Player && mm.classes.Player.fields) || {};
+  check(Object.keys(pf).length > 0, 'memory-map: 缺 Player 字段表');
+  for (const [n, f] of Object.entries(pf)) {
+    const ty = (f && f.type) || '';
+    if (ty.includes('Dictionary<StatType') && ty.includes('ObscuredDouble')) {
+      check(seen.has(n), 'memory-map: Player.' + n + ' 是 StatType 属性池但未列入 pools（flat/percentAdd/economy）');
+      check(typeof f.offset === 'number' && f.offset > 0, 'memory-map: Player.' + n + ' 缺偏移');
+    }
+  }
+  for (const n of seen.keys()) {
+    check(pf[n] && typeof pf[n].offset === 'number', 'memory-map: pools 引用的 Player.' + n + ' 不在 Player 字段表');
+  }
+});
+
 /* ---------- 证据等级（清单唯一来源：claims.meta.grades） ---------- */
 section('证据等级', () => {
   const cl = readJson('claims.json');

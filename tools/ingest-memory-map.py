@@ -109,10 +109,11 @@ CHAINS = {
     ],
 }
 
-# 池字段角色（活内存实测 + 01《属性与面板》「面板值：七池 + 三条附加规则」）：flat 相加池 / percentAdd 乘池 / 经济池（不进面板）。
+# 池字段角色（活内存实测 + 01《属性与面板》「面板值：八池 + 三条附加规则」）：flat 相加池 / percentAdd 乘池 / 经济池（不进面板）。
 # 字段名是混淆名，用 dump.cs 的当前名称；不是硬编码偏移。
+# 覆盖范围守死：Player 里所有 Dictionary<StatType, ObscuredDouble> 字段都必须落在上面三类之一（缺一类即 die）。
 POOL_FIELDS = {
-    'flat': ['pvh', 'pvl', 'pvv', 'pvx'],
+    'flat': ['pvh', 'pvl', 'pvv', 'pvx', 'pvy'],
     'percentAdd': ['pvi', 'pvm', 'pvw'],
     'economy': [],
 }
@@ -416,10 +417,17 @@ def build(args):
         for st in steps:
             if st['kind'] == 'field' and st['field'] not in classes[st['class']]:
                 die('链 %s 引用的字段 %s.%s 不在 dump.cs 里' % (ch_name, st['class'], st['field']))
+    listed_pools = set()
     for role, names in POOL_FIELDS.items():
         for n in names:
             if n not in classes['Player']:
                 die('池字段 Player.%s（%s）不在 dump.cs 里' % (n, role))
+            if n in listed_pools:
+                die('池字段 Player.%s 在 POOL_FIELDS 里重复归类' % n)
+            listed_pools.add(n)
+    for n, f in classes['Player'].items():
+        if 'Dictionary<StatType' in f.get('type', '') and 'ObscuredDouble' in f.get('type', '') and n not in listed_pools:
+            die('Player.%s 是属性池（%s）但未列入 POOL_FIELDS：新版本可能新增了池，先定其角色再 ingest' % (n, f.get('type')))
     if HIGHEST_ELE_FIELD['field'] not in classes[HIGHEST_ELE_FIELD['class']]:
         die('字段 %s.%s 不在 dump.cs 里' % (HIGHEST_ELE_FIELD['class'], HIGHEST_ELE_FIELD['field']))
     for cls, field in (('SaveSystem', LAYOUT['saveSystem']['itemNameCacheField']),
