@@ -3,7 +3,7 @@
 > 这份文件由 `node tools/reconcile.mjs --write` 生成，**不要手改**。
 > 真相源是 `truth/claims.json`；改判定请改那个 JSON 再重跑。
 
-最后核对：2026-12-31　|　共 95 条：✅ 一致 95　⚠️ 冲突 0　❌ 缺口 0　❔ 未验证 0
+最后核对：2026-12-31　|　共 96 条：✅ 一致 96　⚠️ 冲突 0　❌ 缺口 0　❔ 未验证 0
 
 **证据等级**：只表示该结论被哪类证据确认，无高低次序——`反汇编`（指令 / 字段布局 / dump.cs、script.json 元数据）、`SO`（静态表字段直出）、`实测`（面板 / 木桩 / 读档读内存 / 实机归档），组合表示两类都有；`口径` 行是口径定义或工程约束，不产生游戏事实断言。官方文案、社区资料、推断只作线索，不是证据。
 
@@ -106,6 +106,7 @@
 | S33 | 状态栏buff | 状态栏「绿色双竖条」= 魔能护腿（`LegendaryPants3`）：击杀敌人后获得 +15 法力回复（`Stat 47 ManaRegen` Flat 15.0），持续 4 秒、不可叠层；只影响回蓝→法力充盈（进而充能指环 `bpz` 的 `fill` 项：bpz += 50×充盈度，进 bpy 类型伤括号），没有直接伤害乘区 | engine/data.js LEGENDARIES.manapants（fx.killEffectHot: +15/s×4s）；simulate killEffect() / hotUntil | 已建模：`engine/data.js` 护腿段新增 `manapants`（魔能护腿，base `LegendaryPants3`，`fx.killEffectHot:{manaRegen:15,dur:4}`）；`engine/engine.js` 的 `simulate` 消费它——收割者护肩 `reaperpauldrons` 直接命中按 10% / 0.2s ICD 触发「击杀效果」（真击杀也触发）→ `agg.manaOnKill`（37，武器 19+腰带 18）+ 护腿 HoT（+15/s×4s，刷新不叠层）；HoT 期间回蓝 = `agg.manaRegen + 15`；`simulate` 返回新增诊断 `killProcs` / `directHits` / `hotUptime`。`manaflowgreaves`（法力涌流护胫 Lv25，`fx.manaRegen:7`）仍是另一件。不再需要 kills/s 手填 | 2026-12-27 用户实机状态栏识别（绿色双竖条 = 裤子 = 魔能护腿）+ SO 反查：`LegendaryPants3`（魔能护腿，加 86 智力/9.0% 闪避/35.8% 生命/17.8% 蓝耗/34.2% 金币；Desc「击杀敌人后，获得15点法力恢复，持续4秒。」）→ EquipmentEffects 5241 `EquipmentEffect_StatusOnKill` → StatusEffect 5849 `_name LegendaryPants3`：`StatModifierBehavior Stat 47 ManaRegen, Type 0(Flat), Base 15.0, Duration 4.0, MaxStacks 1, Stackable false`, Icon pathID 1179。 | SO+实测 | ✅ |  |  |
 | S34 | 传奇乘区 | 魔翼之锤「清算」（AncientReckoning，上限 50 层，3s）每层使武器白字线性 +1.25%（远古版 ancientdivinemace2；基础版 divinemace2 为 +1%），平伤不乘：总乘子 =（白字×(1+1.25%×层数) + 平伤）÷（白字 + 平伤） | engine/engine.js wdOf() / aggregate() 的 weaponDamageMult | engine/engine.js：wdOf(agg) = agg.weaponDamage × (agg.weaponDamageMult \|\| 1) + agg.flatDmg；applyLegendary 的 fx.weaponDamagePerStack 线性累进 s.weaponDamageMult（不再 (1.0125)^n 乘算）；singleShot 的 reckoningStacks 选项走同一路径。 | 2026-12-30 读数实测（全装读数 + native-operands）：Player.bpz 含清算层数项 = 0.0125 × 层数（逐条与快照层数核对；另有法力项 0.5 × 法力/最大法力，见 S29），bpy = 1 + 类型伤 1.52 + bpz（层数项 + 法力项）；2505/2505 条直击闭合；按层数分桶 大雷白/暴、闪电球白/暴、爆燃白/暴 同形 → 清算对全部直接伤害同乘；线性加算（非乘算）：n=40 时 球/主 与白/暴同用 (473×1.5+107.9)/(473+107.9)=1.407，实测 1.405。本项只讲层数项；法力项见 S29。 | 反汇编+实测 | ✅ | ✓ | 124389/175023/187683 |
 | S35 | 传奇乘区 | 唤雷者 6 件套（SorcererSetRune3，6/6）：闪电风暴每次施放额外产生 3 个「闪电球」，每个 = 50% 武器白字（闪电），与主击段同一套乘区、独立跳字独立暴击；Lv22 主击 307% 时 球/主 = 50/307 = 0.1629 | engine/engine.js hitZones() 的 set_set_lightning_ball_pulse50x3 分支 | engine/engine.js hitZones()：agg.flags.set_set_lightning_ball_pulse50x3 时给 s_storm 追加 3 段 {ele:"lightning", pct:50, ball:true}（parts 4 段、hits 3）；总伤 ×(307+150)/307（相对 2 件套）。4 件套 set_lightning_splash 未建模（U18）。 | 2026-12-30 读数实测（全装 + 唤雷者 6 件，A/B 两档）：闪电风暴每发 3 条大击（vn.input 73593–85057，B 档 ~139k）之外另见约 3 条小雷（input 12190–14024 / B 档 23351），比 0.1629 = 50/307；小雷与主击吃同一套 vm/pb/bpy/crit。每发大击 3 跳 + 球 3 跳 = 6 跳。 | SO+实测 | ✅ |  |  |
+| S36 | 观测判定 | 首领（EncounterType=2 / IsEncounterBoss）在条件伤口径里按精英计入（对精英类词条对首领生效） | engine/observation.mjs | engine/observation.mjs 的目标状态推导：bossAsElite = is_encounter_boss===true \|\| encounter_type_raw===2；elite = is_elite===true \|\| bossAsElite | 玩家游戏经验（世界首领按精英类敌人处理） + 实测对拍：Hydra 战 1835 条 direct 命中按精英计后由全部带外变为绝大多数落入 ±10% 带 | 口径 | ✅ |  |  |
 
 ## 逐条说明（只列有话说得清的）
 

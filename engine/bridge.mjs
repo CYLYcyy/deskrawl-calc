@@ -873,8 +873,8 @@ const METHODS = {
       const id = resolveAbility(a.AbilityName);
       if (!id) { warnings.push(`技能「${a.AbilityName}」没有对应到计算器里的技能，已跳过`); return; }
       const lv = Number(a.Level) || 1;
-      // 引擎以 10 级为基准，存档里可能是 9 级（未满）——原样传，不许补成 10
-      if (lv !== 10) skillLevels[id] = lv;
+      // 显式写出每个已学技能的等级（含 10）：缺失只表示没读到，不能拿“缺省=10”冒充观测。
+      skillLevels[id] = lv;
       skillsSeen.push({ id, level: lv, raw: a.AbilityName });
     });
     const skillLevelsBase = Object.assign({}, skillLevels);
@@ -1052,7 +1052,7 @@ const METHODS = {
       const id = resolveAbility(a.AbilityName);
       if (!id) { warnings.push('技能「' + a.AbilityName + '」没有对应到计算器里的技能，已跳过'); return; }
       const lv = Number(a.Level) || 1;
-      if (lv !== 10) skillLevels[id] = lv;
+      skillLevels[id] = lv;
       skillsSeen.push({ id, level: lv, raw: a.AbilityName });
     });
     // 存档学到的等级先留一份：符文会在下面继续加授予等级，

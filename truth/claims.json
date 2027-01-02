@@ -1701,6 +1701,18 @@
       },
       "coveredBy": "tools/invariants.mjs 第 33 组（唤雷者 6 件闪电球 6 条断言）",
       "l1": "computed"
+    },
+    {
+      "id": "S36",
+      "area": "观测判定",
+      "kind": "rule",
+      "claim": "首领（EncounterType=2 / IsEncounterBoss）在条件伤口径里按精英计入（对精英类词条对首领生效）",
+      "ours": "engine/observation.mjs 的目标状态推导：bossAsElite = is_encounter_boss===true || encounter_type_raw===2；elite = is_elite===true || bossAsElite",
+      "truth": "玩家游戏经验（世界首领按精英类敌人处理） + 实测对拍：Hydra 战 1835 条 direct 命中按精英计后由全部带外变为绝大多数落入 ±10% 带",
+      "status": "aligned",
+      "l1": "structural",
+      "l1Note": "观测消费端的状态映射口径（不产生数值）；实现见 engine/observation.mjs 的 target flags→states 推导",
+      "site": "engine/observation.mjs"
     }
   ]
 }

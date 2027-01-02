@@ -378,7 +378,12 @@ namespace DeskrawlProbe.Core
                     actors.Add(MakeActor(a.ActorId, roles, a.Health, a.Mana, a.MaxHealth, a.MaxMana, a.Statuses, a.RuntimeType, a.RuntimeName,
                         a.EncounterType, a.IsEncounterBoss, a.Warnings, missing));
                 }
-                if (!rolesByPointer.ContainsKey(frame.Target))
+                // 判断依据必须是 draft.Actors 里实际有没有捕获到本次受击者（frame.Target），
+                // 不能查 rolesByPointer —— frame.Target 刚被 AddRole 加进去，ContainsKey 恒真。
+                var targetCaptured = false;
+                foreach (var a in draft.Actors)
+                    if (a.Pointer == frame.Target) { targetCaptured = true; break; }
+                if (!targetCaptured)
                 {
                     // The actual TakeDamage target was not the primary target captured at xa entry.
                     // Keep the real target boundary observations, but never label them effect-call state.
@@ -388,6 +393,10 @@ namespace DeskrawlProbe.Core
             }
 
             var appended = new HashSet<string>();
+            foreach (var a in actors)
+            {
+                if (a.TryGetValue("actor_id", out var existingId) && existingId is string sid && !string.IsNullOrEmpty(sid)) appended.Add(sid);
+            }
             if (draft == null || capturedPoint != "effect_call")
             {
                 // Fallback uses only DamageRecorder's own before-call hook snapshot. It is explicitly
@@ -395,8 +404,20 @@ namespace DeskrawlProbe.Core
                 if (!string.IsNullOrEmpty(frame.Before.TargetActorId) && appended.Add(frame.Before.TargetActorId))
                 {
                     var roles = new List<string> { "target" };
+                    // 目标运行时类型与敌人标志仍从 frame.Target 指针只读取得（Fallback 之前把它们传成 null，
+                    // 会让首领/精英口径不可观测；DoT 与次目标回退都依赖这些原始字段）。
+                    string tgtType = null, tgtName = null;
+                    int? tgtEnc = null;
+                    bool? tgtBoss = null;
+                    if (frame.Target != IntPtr.Zero)
+                    {
+                        tgtType = Il2CppHooks.ClassName(frame.Target);
+                        tgtName = DamageRecorder.CleanName(Il2CppHooks.ObjName(frame.Target));
+                        tgtEnc = EnemyEncounterType(frame.Target);
+                        tgtBoss = EnemyEncounterBoss(frame.Target);
+                    }
                     actors.Add(MakeActor(frame.Before.TargetActorId, roles, frame.Before.TargetHealth, null, null, null,
-                        frame.Before.TargetStatuses, null, null, null, null, frame.Before.Warnings, missing));
+                        frame.Before.TargetStatuses, tgtType, tgtName, tgtEnc, tgtBoss, frame.Before.Warnings, missing));
                 }
                 if (!string.IsNullOrEmpty(frame.Before.AttackerActorId) && appended.Add(frame.Before.AttackerActorId))
                 {
@@ -427,13 +448,27 @@ namespace DeskrawlProbe.Core
             // 非直伤 wl（IsDirect=0）仍是这一个 wl 实际结算的效果，保留 wl 引用与原始参数；
             // 它是否对应引擎已建模的某一段（例如唤雷者六件套闪电球）由消费端判断。
             bool hasBoundEffect = ObservationBinding.HasBoundEffect(draft != null, isDot);
-            var kind = ObservationBinding.Kind(draft != null, isDot, draft != null && draft.IsDirect != 0);
+            string dotStatusInstanceId = null;
+            if (isDot && !string.IsNullOrEmpty(sourceRuntimeName) && frame.Before.TargetStatuses != null)
+            {
+                // DoT 跳数绑定到施加它的状态实例：当次目标状态列表里同名实例（如 Burn）的 instance_id。
+                foreach (var st in frame.Before.TargetStatuses)
+                {
+                    if (st != null && st.Name == sourceRuntimeName && !string.IsNullOrEmpty(st.InstanceId))
+                    { dotStatusInstanceId = st.InstanceId; break; }
+                }
+            }
+            var kind = isDot
+                ? (dotStatusInstanceId != null ? "dot_tick" : "unknown")
+                : ObservationBinding.Kind(draft != null, false, draft != null && draft.IsDirect != 0);
             string effectRef = hasBoundEffect ? "wl-" + draft.Seq.ToString(Inv) : null;
-            if (draft == null)
+            if (isDot)
+            {
+                if (dotStatusInstanceId == null)
+                    Miss(missing, "binding.kind", "dot_tick_without_source_status_instance_binding", "path-specific binding");
+            }
+            else if (draft == null)
                 Miss(missing, "binding.effect_instance_id", "no_bound_wl_effect_for_this_hit", "direct_effect binding");
-            else if (!hasBoundEffect)
-                Miss(missing, "binding.kind", "dot_tick_without_source_status_instance_binding",
-                    "path-specific binding");
 
             if (string.IsNullOrEmpty(targetId) || actors.Count == 0)
                 Miss(missing, "actors.target_ids", "target_identity_unavailable", "target selection and conditions");
@@ -547,7 +582,7 @@ namespace DeskrawlProbe.Core
                 {
                     ["kind"] = kind,
                     ["effect_instance_id"] = effectRef,
-                    ["source_status_instance_id"] = null,
+                    ["source_status_instance_id"] = isDot && kind == "dot_tick" ? dotStatusInstanceId : null,
                     ["parent_hit_id"] = parentHit,
                     ["parent_evidence"] = parentHit != null ? "nested Enemy.bqp call observed on DamageRecorder hook stack" : null
                 },

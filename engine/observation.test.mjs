@@ -171,14 +171,16 @@ check('non_direct_effect 缺 effect_ref → missing_required_field，不能凭 b
   const r = consumer.evaluate({ manifest: mf, observation: o });
   assert.equal(r.ok, false); assert.equal(r.error.code, 'missing_required_field'); assert.equal(r.error.details.path, 'effect.effect_ref');
 });
-check('其它未支持 kind（dot_tick / triggered_effect / unknown）继续明确拒绝', () => {
-  for (const kind of ['dot_tick', 'triggered_effect', 'unknown', 'bleed']) {
+check('未支持 kind（unknown / bleed）继续明确拒绝', () => {
+  for (const kind of ['unknown', 'bleed']) {
     const o = ball(); o.binding.kind = kind;
     const r = consumer.evaluate({ manifest: mf, observation: o });
     assert.equal(r.ok, false, kind); assert.equal(r.error.code, 'unsupported_binding_kind', kind); assert.equal(r.result, 'indeterminate', kind);
   }
 });
-check('DoT 结果 is_dot=true → unsupported_result_kind（即使 kind 为 non_direct_effect）', () => {
+check('dot_tick 绑定非 DoT 结果 / DoT 结果仍绑 non_direct_effect → unsupported_result_kind', () => {
+  const a = ball(); a.binding.kind = 'dot_tick';
+  assert.equal(consumer.evaluate({ manifest: mf, observation: a }).error.code, 'unsupported_result_kind');
   const o = ball(); o.result.is_dot = true;
   const r = consumer.evaluate({ manifest: mf, observation: o });
   assert.equal(r.ok, false); assert.equal(r.error.code, 'unsupported_result_kind');

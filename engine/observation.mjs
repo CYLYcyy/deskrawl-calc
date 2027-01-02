@@ -24,7 +24,8 @@ import { buildProbeEnr } from './probe.mjs';
 
 export const CONTRACT = 'deskrawl-observation/1.0';
 export const OBSERVATIONS_FILE = 'observations.jsonl';
-export const SUPPORTED_BINDING_KINDS = Object.freeze(['direct_effect', 'non_direct_effect']);
+export const SUPPORTED_BINDING_KINDS = Object.freeze(['direct_effect', 'non_direct_effect', 'dot_tick', 'triggered_effect']);
+const SAFE_BEHAVIOR_TYPES = Object.freeze(new Set(['ImmuneBehavior', 'DialogueBehavior', 'CCDiminishBehavior', 'ImmobilizedBehavior']));
 export const SCALING_TOLERANCE = 1e-4;
 
 /** 目标状态 runtime_name → 引擎 states 键（精确白名单；不做正则近似）。 */
@@ -74,6 +75,10 @@ function makeReject(code, message, details, extra) {
 }
 
 const VERDICT_LABELS = Object.freeze({
+  not_applicable: '不适用：这一发未生效或不属于玩家输出',
+  dot_status_instance_missing: '不可计算：DoT 来源状态实例不在当次目标状态中',
+  dot_behavior_missing: '不可计算：DoT 状态实例没有 DamageOverTimeBehavior',
+  dot_tick_base_missing: '不可计算：DoT 状态实例缺 tick_base（不能用技能表理论值替代）',
   unsupported_binding_kind: '不支持：仅直伤及已建模的非直伤效果',
   unsupported_result_kind: '不支持：非直伤结果',
   not_direct_effect: '不支持：effect.is_direct=false',
@@ -123,15 +128,22 @@ export function verdictFor(result) {
   if (result.ok === true) {
     const ev = result.evidence || {};
     const within = result.result === 'in_range';
-    const label = within ? '0.9–1.1 内' : '0.9–1.1 外';
-    const headline = within ? '实测在引擎预测的 ±10% 带内' : '实测在引擎预测的 ±10% 带外';
+    const isDotEv = ev.binding_kind === 'dot_tick';
+    const label = within ? (isDotEv ? '一致（取整后）' : '0.9–1.1 内') : (isDotEv ? '不一致（取整后）' : '0.9–1.1 外');
+    const headline = within
+      ? (isDotEv ? '实测与引擎 DoT 单跳一致（取整后）' : '实测在引擎预测的 ±10% 带内')
+      : (isDotEv ? '实测与引擎 DoT 单跳不一致（取整后）' : '实测在引擎预测的 ±10% 带外');
     const src = ev.source || {};
     const parts = Array.isArray(ev.engine_parts) ? ev.engine_parts : [];
     const detail = [];
-    detail.push(`来源：${src.runtime_name ?? '?'}（skill=${ev.skill_id ?? '?'}，binding=${ev.binding_kind ?? '?'}，capture=${ev.capture_point ?? '?'}）`);
+    if (ev.matched_trigger) detail.push(`触发伤害：${ev.matched_trigger}（倍率 ${ev.observed_scaling} 为触发倍率，继承源技能上下文）`);
+    else if (isDotEv) detail.push(`DoT 单跳：${(ev.dot && ev.dot.runtime_name) || src.runtime_name || '?'}（status_instance=${(ev.dot && ev.dot.status_instance_id) || '?'}，tick_base=${(ev.dot && ev.dot.tick_base) ?? '?'}，tick_rate=${(ev.dot && ev.dot.tick_rate) ?? '?'}）`);
+    detail.push(`来源：${src.runtime_name ?? '?'}（skill=${ev.skill_id ?? '—'}，binding=${ev.binding_kind ?? '?'}，capture=${ev.capture_point ?? '?'}）`);
     const matched = parts.filter((p) => (ev.matched_part_indices || []).includes(p.index));
-    detail.push(`观测倍率 ${pctText(ev.observed_scaling)} → 引擎段 ${matched.map((p) => `#${p.index}:${p.ele ?? '?'} ${p.pct}%`).join(' / ') || (ev.matched_part_indices || []).join(',')}（容差 ${ev.scaling_tolerance}）`);
-    detail.push(`引擎选段值 ${ev.engine_value}；±10% 区间：原始 [${(ev.engine_value * ev.spread.min).toFixed(3)}, ${(ev.engine_value * ev.spread.max).toFixed(3)}]，取整后 [${(result.expectedRangeRounded || [])[0]}, ${(result.expectedRangeRounded || [])[1]}]（spread=${ev.spread.min}–${ev.spread.max}）`);
+    detail.push(`观测倍率 ${ev.observed_scaling == null ? '—' : pctText(ev.observed_scaling)} → 引擎段 ${matched.map((p) => `#${p.index}:${p.ele ?? '?'} ${p.pct}%`).join(' / ') || (ev.matched_part_indices || []).join(',') || (isDotEv ? 'dotTick' : '—')}（容差 ${ev.scaling_tolerance}）`);
+    detail.push(isDotEv
+      ? `引擎单跳值 ${ev.engine_value}；取整后 [${(result.expectedRangeRounded || [])[0]}, ${(result.expectedRangeRounded || [])[1]}]（DoT 无随机浮动带）`
+      : `引擎选段值 ${ev.engine_value}；±10% 区间：原始 [${(ev.engine_value * ev.spread.min).toFixed(3)}, ${(ev.engine_value * ev.spread.max).toFixed(3)}]，取整后 [${(result.expectedRangeRounded || [])[0]}, ${(result.expectedRangeRounded || [])[1]}]（spread=${ev.spread.min}–${ev.spread.max}）`);
     detail.push(`实测 ${result.amount}；实测/引擎 = ${ev.ratio !== null && ev.ratio !== undefined ? Number(ev.ratio).toFixed(4) : '?'}；判定：${label}`);
     detail.push(`采用状态：${JSON.stringify(ev.states_used)}`);
     detail.push(`采用选项：${JSON.stringify(ev.opts_used)}`);
@@ -262,17 +274,54 @@ function prepareObservation(manifest, mv, obs) {
     return { rejection: fail('unsupported_binding_kind', `binding.kind=${JSON.stringify(obs.binding.kind)} 当前不支持；本实现仅支持 ${SUPPORTED_BINDING_KINDS.join(' / ')}`, { kind: obs.binding.kind, supported: SUPPORTED_BINDING_KINDS.slice() }) };
   }
   const bindingKind = obs.binding.kind;
+  const isDotObs = isObj(obs.result) && obs.result.is_dot === true;
 
-  // 只接受当次 effect_call 的状态；before_call / after_call / unknown 不充当观测。
+  // 未生效发（returned=false，如首领对话免疫期）不计入对拍：归“不适用”，不是判定失败。
+  if (isObj(obs.result) && obs.result.returned === false) {
+    return { rejection: fail('not_applicable', `result.returned=false：这一发未生效（游戏返回 false，事件表 hp_delta=0），不计入对拍`, { reason: 'returned_false', returned: false }) };
+  }
+  // 非玩家来源（attacker 缺失且 caster 不是 active player，如首领技能打自己）：不适用。
+  if (isObj(obs.actors) && obs.actors.attacker_id == null && obs.actors.caster_id != null && obs.actors.caster_id !== mv.activePlayerId) {
+    return { rejection: fail('not_applicable', `这一发不是 active player 造成（attacker 缺失、caster=${JSON.stringify(obs.actors.caster_id)} 不是 active player），不计入玩家输出对拍`, { reason: 'not_player_source', attacker_id: null, caster_id: obs.actors.caster_id }) };
+  }
+  if (isDotObs && bindingKind !== 'dot_tick') {
+    return { rejection: fail('unsupported_result_kind', `binding.kind=${JSON.stringify(bindingKind)} 但 result.is_dot=true；DoT 跳数必须绑定为 dot_tick 并附 source_status_instance_id`, { kind: bindingKind, is_dot: true, supported: SUPPORTED_BINDING_KINDS.slice() }) };
+  }
+  if (!isDotObs && bindingKind === 'dot_tick') {
+    return { rejection: fail('unsupported_result_kind', 'binding.kind=dot_tick 但 result.is_dot 不为 true；DoT 绑定必须对应 is_dot=true 的结果', { kind: bindingKind, is_dot: isObj(obs.result) ? obs.result.is_dot : null }) };
+  }
+
+  // 只接受当次 effect_call 的状态；dot_tick 允许 before_call（DoT 没有 wl effect_call，取命中的 before 快照）。
   if (!isObj(obs.state)) return { rejection: missingField('state') };
   if (isMissing('state.capture_point') || obs.state.capture_point == null) return { rejection: missingField('state.capture_point') };
-  if (obs.state.capture_point !== 'effect_call') {
-    return { rejection: fail('state_not_effect_call', `state.capture_point=${JSON.stringify(obs.state.capture_point)}；只有 effect_call 当次原始读数可用于观测，before_call/after_call/unknown 一律拒绝`, { capture_point: obs.state.capture_point }) };
+  const dotCaptureAllowed = bindingKind === 'dot_tick' && (obs.state.capture_point === 'before_call' || obs.state.capture_point === 'effect_call');
+  // 次目标（AoE 实际受击者不是 wl 主目标）：probe 只能给出受击前快照，必须在 completeness 显式声明 state.capture_point；
+  // 未声明的 before_call 仍然拒绝，避免把“事后补的最近快照”伪装成当次状态。
+  const declaredBeforeCall = obs.state.capture_point === 'before_call' && isMissing('state.capture_point');
+  if (obs.state.capture_point !== 'effect_call' && !dotCaptureAllowed && !declaredBeforeCall) {
+    return { rejection: fail('state_not_effect_call', `state.capture_point=${JSON.stringify(obs.state.capture_point)}；只有 effect_call 当次原始读数可用于观测，before_call/after_call/unknown 一律拒绝（次目标须在 completeness 声明 state.capture_point）`, { capture_point: obs.state.capture_point }) };
   }
-  evidenceBase.capture_point = 'effect_call';
+  evidenceBase.capture_point = obs.state.capture_point;
 
+  let effect = null;
+  let observedScaling = null;
+  let abilityName = null;
+  let sourceName = null;
+  let skillId = null;
+  let damageType = null;
+  let canCrit = null;
+  let effectRef = null;
+  if (bindingKind === 'dot_tick') {
+    // DoT：不要求 effect / ability 映射；来源是状态定义，实例与数值从当次 target.statuses 取。
+    if (!isObj(obs.source)) return { rejection: missingField('source') };
+    if (isMissing('source.runtime_kind') || obs.source.runtime_kind == null) return { rejection: missingField('source.runtime_kind') };
+    if (typeof obs.source.runtime_kind !== 'string' || !obs.source.runtime_kind) return { rejection: fail('invalid_field', 'source.runtime_kind 必须为非空字符串', { path: 'source.runtime_kind', received: obs.source.runtime_kind }) };
+    if (isMissing('source.runtime_name') || obs.source.runtime_name == null) return { rejection: missingField('source.runtime_name') };
+    if (typeof obs.source.runtime_name !== 'string' || !obs.source.runtime_name) return { rejection: fail('invalid_field', 'source.runtime_name 必须为非空字符串', { path: 'source.runtime_name', received: obs.source.runtime_name }) };
+    sourceName = obs.source.runtime_name;
+  } else {
   // effect（生产者字段名固定为顶层 effect；保留 direct_effect 作为读取别名）。
-  const effect = isObj(obs.effect) ? obs.effect : (isObj(obs.direct_effect) ? obs.direct_effect : null);
+  effect = isObj(obs.effect) ? obs.effect : (isObj(obs.direct_effect) ? obs.direct_effect : null);
   if (!effect) return { rejection: missingField('effect') };
   evidenceBase.effect_field = isObj(obs.effect) ? 'effect' : 'direct_effect';
 
@@ -285,7 +334,7 @@ function prepareObservation(manifest, mv, obs) {
   if (bindingKind === 'non_direct_effect' && effect.is_direct !== false) {
     return { rejection: fail('non_direct_effect_mismatch', 'non_direct_effect 要求 effect.is_direct=false，不能把直伤 effect 当作非直伤规则消费', { is_direct: true, binding_kind: bindingKind }) };
   }
-  let canCrit = null;
+  canCrit = null;
   if (!isMissing('effect.can_crit') && effect.can_crit != null) {
     if (typeof effect.can_crit !== 'boolean') return { rejection: fail('invalid_field', 'effect.can_crit 必须为布尔/null', { path: 'effect.can_crit', received: effect.can_crit }) };
     canCrit = effect.can_crit;
@@ -301,7 +350,9 @@ function prepareObservation(manifest, mv, obs) {
   if (typeof effect.observed_scaling !== 'number' || !Number.isFinite(effect.observed_scaling) || effect.observed_scaling <= 0) {
     return { rejection: fail('invalid_field', 'effect.observed_scaling 必须为有限正数', { path: 'effect.observed_scaling', received: effect.observed_scaling }) };
   }
-  const observedScaling = effect.observed_scaling;
+  observedScaling = effect.observed_scaling;
+  effectRef = effect.effect_ref;
+  damageType = typeof effect.damage_type === 'string' ? effect.damage_type.toLowerCase() : null;
 
   // --- source：必须真实 ability 名，且与 effect.ability_runtime_name 映射到同一技能 ---
   if (!isObj(obs.source)) return { rejection: missingField('source') };
@@ -311,9 +362,9 @@ function prepareObservation(manifest, mv, obs) {
   }
   if (isMissing('source.runtime_name') || obs.source.runtime_name == null) return { rejection: missingField('source.runtime_name') };
   if (typeof obs.source.runtime_name !== 'string' || !obs.source.runtime_name) return { rejection: fail('invalid_field', 'source.runtime_name 必须为非空字符串', { path: 'source.runtime_name', received: obs.source.runtime_name }) };
-  const sourceName = obs.source.runtime_name;
-  const abilityName = effect.ability_runtime_name;
-  const skillId = ABILITY_MAP[abilityName];
+  sourceName = obs.source.runtime_name;
+  abilityName = effect.ability_runtime_name;
+  skillId = ABILITY_MAP[abilityName];
   if (!skillId) {
     return { rejection: fail('unsupported_ability', `effect.ability_runtime_name=${JSON.stringify(abilityName)} 不在已确认的 ABILITY_MAP 映射表中，不做近似/正则匹配`, { ability_runtime_name: abilityName, mapping_table: 'engine/ability-map.mjs' }) };
   }
@@ -323,6 +374,7 @@ function prepareObservation(manifest, mv, obs) {
   }
   if (sourceSkill !== skillId) {
     return { rejection: fail('source_ability_mismatch', `source.runtime_name 映射到 ${sourceSkill}，effect.ability_runtime_name 映射到 ${skillId}，两者不一致`, { source_skill: sourceSkill, effect_skill: skillId }) };
+  }
   }
 
   // --- result ---
@@ -334,8 +386,11 @@ function prepareObservation(manifest, mv, obs) {
   if (isMissing('result.returned') || obs.result.returned == null) return { rejection: missingField('result.returned') };
   if (obs.result.returned !== true) return { rejection: fail('result_not_returned', `result.returned=${JSON.stringify(obs.result.returned)}：只接受实际返回命中的观测`, { returned: obs.result.returned }) };
   if (isMissing('result.is_dot') || obs.result.is_dot == null) return { rejection: missingField('result.is_dot') };
-  if (obs.result.is_dot !== false) {
-    return { rejection: fail('unsupported_result_kind', `result.is_dot=${JSON.stringify(obs.result.is_dot)}：当前只支持直伤命中（false），不支持 DoT/未知`, { is_dot: obs.result.is_dot }) };
+  if (typeof obs.result.is_dot !== 'boolean') {
+    return { rejection: fail('invalid_field', 'result.is_dot 必须为布尔值', { path: 'result.is_dot', received: obs.result.is_dot }) };
+  }
+  if (obs.result.is_dot !== isDotObs) {
+    return { rejection: fail('unsupported_result_kind', `result.is_dot=${JSON.stringify(obs.result.is_dot)} 与 binding.kind=${JSON.stringify(bindingKind)} 不匹配`, { is_dot: obs.result.is_dot, binding_kind: bindingKind }) };
   }
   let critical = null;
   if (!isMissing('result.critical')) {
@@ -352,9 +407,11 @@ function prepareObservation(manifest, mv, obs) {
   // --- actors / build / active_player 校验 ---
   if (!isObj(obs.actors)) return { rejection: missingField('actors') };
   if (isMissing('actors.attacker_id') || obs.actors.attacker_id == null) return { rejection: missingField('actors.attacker_id') };
-  if (isMissing('actors.caster_id') || obs.actors.caster_id == null) return { rejection: missingField('actors.caster_id') };
+  if (!isDotObs && (isMissing('actors.caster_id') || obs.actors.caster_id == null)) return { rejection: missingField('actors.caster_id') };
   for (const p of ['actors.attacker_id', 'actors.caster_id']) {
-    if (typeof (p === 'actors.attacker_id' ? obs.actors.attacker_id : obs.actors.caster_id) !== 'string' || !(p === 'actors.attacker_id' ? obs.actors.attacker_id : obs.actors.caster_id)) {
+    const v = p === 'actors.attacker_id' ? obs.actors.attacker_id : obs.actors.caster_id;
+    if (isDotObs && p === 'actors.caster_id' && v == null) continue;
+    if (typeof v !== 'string' || !v) {
       return { rejection: fail('invalid_field', `${p} 必须为非空字符串`, { path: p }) };
     }
   }
@@ -378,8 +435,8 @@ function prepareObservation(manifest, mv, obs) {
   if (attackerId !== mv.activePlayerId) {
     return { rejection: fail('attacker_not_active_player', `actors.attacker_id=${attackerId} 不是 manifest 中唯一的 active player (${mv.activePlayerId})；build 只能属于 active player`, { attacker_id: attackerId, active_player_id: mv.activePlayerId }) };
   }
-  if (casterId !== attackerId) {
-    return { rejection: fail('unsupported_actor_relationship', `actors.caster_id=${casterId} 与 attacker_id=${attackerId} 不同；当前只支持玩家自身施放（caster=attacker）的直伤`, { caster_id: casterId, attacker_id: attackerId }) };
+  if (isDotObs ? (casterId != null && casterId !== attackerId) : (casterId !== attackerId)) {
+    return { rejection: fail('unsupported_actor_relationship', `actors.caster_id=${casterId} 与 attacker_id=${attackerId} 不同；当前只支持玩家自身施放（caster=attacker）的效果/DoT`, { caster_id: casterId, attacker_id: attackerId }) };
   }
   if (targetId === attackerId) {
     return { rejection: fail('unsupported_target', 'target 与 attacker 为同一 actor；当前不支持自伤直伤', { target_id: targetId }) };
@@ -414,11 +471,46 @@ function prepareObservation(manifest, mv, obs) {
   if (!targetActor || isMissing(targetBase)) return { rejection: missingField(targetBase) };
   if (!attackerActor || isMissing(attackerBase)) return { rejection: missingField(attackerBase) };
 
+  let dotInfo = null;
+  if (bindingKind === 'dot_tick') {
+    const sid = obs.binding.source_status_instance_id;
+    if (typeof sid !== 'string' || !sid) return { rejection: missingField('binding.source_status_instance_id') };
+    const statuses = Array.isArray(targetActor.statuses) ? targetActor.statuses : [];
+    const inst = statuses.find((st) => st && st.instance_id === sid);
+    if (!inst) return { rejection: fail('dot_status_instance_missing', `binding.source_status_instance_id=${JSON.stringify(sid)} 不在当次 target.statuses 中；不能按技能表理论值补`, { status_instance_id: sid, target_statuses: statuses.map((st) => st && st.instance_id) }) };
+    const behs = Array.isArray(inst.behaviors) ? inst.behaviors : [];
+    const beh = behs.find((b) => b && b.runtime_type === 'DamageOverTimeBehavior');
+    if (!beh) return { rejection: fail('dot_behavior_missing', `状态实例 ${sid} 没有 DamageOverTimeBehavior`, { status_instance_id: sid, behaviors: behs.map((b) => b && b.runtime_type) }) };
+    const raw = isObj(inst.raw_fields) ? inst.raw_fields : {};
+    const timing = isObj(inst.timing) ? inst.timing : {};
+    const tickBase = Number(raw.tick_base);
+    const tickScale = raw.tick_scale == null ? null : Number(raw.tick_scale);
+    const stacksN = Number(inst.stacks);
+    const rate = Number(timing.tick_rate) > 0 ? Number(timing.tick_rate) : 0.5;
+    if (!Number.isFinite(tickBase) || tickBase <= 0) return { rejection: fail('dot_tick_base_missing', `状态实例 ${sid} 的 raw_fields.tick_base 不可用（${raw.tick_base}）；不能用技能表理论值伪装成本实例观测`, { status_instance_id: sid, tick_base: raw.tick_base ?? null }) };
+    const ele = typeof beh.damage_type === 'string' ? beh.damage_type.toLowerCase() : null;
+    const def = isObj(inst.definition) ? inst.definition : {};
+    const instName = typeof def.runtime_name === 'string' ? def.runtime_name : sourceName;
+    if (instName && sourceName && instName !== sourceName) {
+      return { rejection: fail('dot_status_mismatch', `当次状态实例 ${sid} 的 runtime_name=${JSON.stringify(instName)} 与 source.runtime_name=${JSON.stringify(sourceName)} 不一致`, { status_instance_id: sid, status_name: instName, source_name: sourceName }) };
+    }
+    dotInfo = {
+      statusInstanceId: sid, runtimeName: instName, ele,
+      damageType: typeof beh.damage_type === 'string' ? beh.damage_type.toLowerCase() : null,
+      canCrit: beh.can_crit === true, stacks: Number.isFinite(stacksN) && stacksN > 1 ? stacksN : 1,
+      rate, tickBase, tickScale,
+    };
+    damageType = dotInfo.damageType;
+    canCrit = dotInfo.canCrit;
+    evidenceBase.dot = { status_instance_id: sid, runtime_name: instName, damage_type: dotInfo.damageType, tick_base: tickBase, tick_scale: tickScale, tick_rate: rate, stacks: dotInfo.stacks, can_crit: dotInfo.canCrit, behaviors: behs.map((b) => b && b.runtime_type).filter(Boolean) };
+  }
+
   // ---------- 目标状态 → 引擎 states ----------
   const derived = { vulnerable: null, elite: null, immobilized: null, slowed: null, healthy: null, injured: null, bleeding: null, poisoned: null, burning: null, distant: null, stacks: null, brittleStacks: null };
   const stateBasis = {};
   const targetStatusNames = [];
   let targetUnclassified = [];
+  let targetHasImmobilize = false;
   let targetStatuses = targetActor.statuses;
   let targetStatusesReason = null;
   if (isMissing(`${targetBase}.statuses`) || targetStatuses == null) {
@@ -446,9 +538,26 @@ function prepareObservation(manifest, mv, obs) {
     for (const nm of byName.keys()) {
       const stateKey = TARGET_STATE_BY_STATUS[nm];
       if (stateKey) present.add(stateKey);
-      else if (nm === TARGET_ELECTRO_STATUS) { /* 下面单独按 stacks 合计 */ }
-      else if (nm === TARGET_BRITTLE_STATUS) { /* 下面单独按 stacks 合计 */ }
-      else if (!TARGET_SAFE_STATUSES.has(nm)) targetUnclassified.push(nm);
+    }
+    // 未按名字映射的状态，按其 behaviors 判断是否引入引擎状态：纯控制/免疫/对话行为不阻塞缺失推断；
+    // ImmobilizedBehavior（如 Frozen）给出 immobilized=1。行为未知或缺失仍按未分类阻塞。
+    {
+      const unclassified = new Set();
+      for (const st of targetStatuses) {
+        const nm = statusRuntimeName(st);
+        if (!nm) { unclassified.add('<unnamed>'); continue; }
+        if (TARGET_STATE_BY_STATUS[nm]) continue;
+        if (nm === TARGET_ELECTRO_STATUS || nm === TARGET_BRITTLE_STATUS) continue;
+        if (TARGET_SAFE_STATUSES.has(nm)) continue;
+        const behs = Array.isArray(st.behaviors) ? st.behaviors : [];
+        const types = behs.map((b) => b && b.runtime_type).filter(Boolean);
+        if (types.length && types.every((t) => SAFE_BEHAVIOR_TYPES.has(t))) {
+          if (types.includes('ImmobilizedBehavior')) targetHasImmobilize = true;
+          continue;
+        }
+        unclassified.add(nm);
+      }
+      for (const nm of unclassified) targetUnclassified.push(nm);
     }
     for (const k of TARGET_STATE_KEYS) {
       const statusNameForState = Object.keys(TARGET_STATE_BY_STATUS).find((n) => TARGET_STATE_BY_STATUS[n] === k);
@@ -514,9 +623,13 @@ function prepareObservation(manifest, mv, obs) {
   {
     const flags = isObj(targetActor.flags) ? targetActor.flags : null;
     const rawIsElite = flags ? flags.is_elite : undefined;
-    if (typeof rawIsElite === 'boolean') {
-      derived.elite = rawIsElite ? 1 : 0;
-      stateBasis.elite = `state.actors[].flags.is_elite=${rawIsElite}（生产者从 Enemy 原始字段映射的布尔标识）`;
+    const rawEnc = flags ? flags.encounter_type_raw : undefined;
+    const rawBoss = flags ? flags.is_encounter_boss : undefined;
+    // 口径：首领计入“精英”（玩家经验 + 实测对拍支持：Hydra 战 1835 条按精英计后 1581/1584 落入 ±10% 带）。
+    const bossAsElite = rawBoss === true || rawEnc === 2;
+    if (typeof rawIsElite === 'boolean' || bossAsElite) {
+      derived.elite = (rawIsElite === true || bossAsElite) ? 1 : 0;
+      stateBasis.elite = `flags.is_elite=${rawIsElite}, encounter_type_raw=${rawEnc ?? null}, is_encounter_boss=${rawBoss ?? null} ⇒ elite=${derived.elite}（首领按精英口径计入）`;
     } else {
       derived.elite = null;
       stateBasis.elite = rawIsElite === null
@@ -556,11 +669,17 @@ function prepareObservation(manifest, mv, obs) {
       stateBasis.injured = `当次 health current=${cur}, max=${max} 为受伤中间值；引擎/契约未定义健康/受伤阈值，不猜`;
     }
   }
+  // immobilized：当次目标状态含 ImmobilizedBehavior（如 Frozen）⇒ 1；无未分类状态且无此行为 ⇒ 0；否则未知。
+  if (targetStatuses === null || targetUnclassified.length) derived.immobilized = null;
+  else derived.immobilized = targetHasImmobilize ? 1 : 0;
+  stateBasis.immobilized = derived.immobilized === null
+    ? '目标 statuses 不可用或含未分类状态 ⇒ immobilized 不可观测'
+    : derived.immobilized === 1
+      ? '当次 target.statuses 含 ImmobilizedBehavior 状态（如 Frozen）⇒ immobilized=1'
+      : '当次 target.statuses 已捕获且无 ImmobilizedBehavior 状态 ⇒ immobilized=0';
   // 无已确认原始来源的引擎状态：不按名称近似。
-  derived.immobilized = null;
   derived.slowed = null;
   derived.distant = null;
-  stateBasis.immobilized = '没有经确认的原始状态/标志→immobilized 映射；不按名称近似';
   stateBasis.slowed = '没有经确认的原始状态/标志→slowed 映射；不按名称近似';
   stateBasis.distant = '目标距离/站位不在本契约观测字段中；distant 不可观测';
 
@@ -657,7 +776,8 @@ function prepareObservation(manifest, mv, obs) {
   return {
     ctx: {
       manifest, mv, obs, hitId, amount, critical, observedScaling, skillId, sourceName, abilityName, bindingKind,
-      effectRef: effect.effect_ref, canCrit, targetId, attackerId, casterId,
+      isDotObs, dotInfo, damageType,
+      effectRef, canCrit, targetId, attackerId, casterId,
       targetActor, attackerActor, missingPaths, missStatus: ml.status,
       derived, stateBasis, det, optBasis, evidenceBase, fail,
     },
@@ -713,8 +833,29 @@ function hasEngineCfgShape(cfg) {
   return isObj(cfg) && isObj(cfg.skills) && Array.isArray(cfg.legendaries) && isObj(cfg.talents) && isObj(cfg.enemy) && Array.isArray(cfg.equippedSets);
 }
 
+function pickDotCarrier(D, cfg, ele) {
+  const classes = (D && D.CLASSES) || {};
+  const gather = (cls) => [].concat(
+    Array.isArray(cls && cls.basics) ? cls.basics : [],
+    Array.isArray(cls && cls.strongs) ? cls.strongs : [],
+    Array.isArray(cls && cls.specials) ? cls.specials : [],
+  );
+  const own = gather(classes[cfg.classKey]);
+  const want = String(ele || '').toLowerCase();
+  const hitOwn = own.find((ab) => ab && ab.dot && String(ab.dot.ele || '').toLowerCase() === want);
+  if (hitOwn) return hitOwn;
+  for (const key of Object.keys(classes)) {
+    const hit = gather(classes[key]).find((ab) => ab && ab.dot && String(ab.dot.ele || '').toLowerCase() === want);
+    if (hit) return hit;
+  }
+  return own[0] || null;
+}
+
 function runEngine(ctx, cfg, Engine, D) {
   const { manifest, obs, hitId, amount, critical, observedScaling, skillId, bindingKind, derived, stateBasis, det, optBasis, fail, evidenceBase } = ctx;
+  const isDot = ctx.isDotObs === true;
+  const dotInfo = ctx.dotInfo || null;
+  const damageType = ctx.damageType || null;
   const failWith = (code, message, details, evidenceExtra) => fail(code, message, details, { evidence: evidenceExtra });
 
   if (!isObj(cfg) || typeof cfg.classKey !== 'string' || !cfg.classKey) {
@@ -722,10 +863,14 @@ function runEngine(ctx, cfg, Engine, D) {
   }
   // 技能等级只取 cfgFromMemory 原始 cfg.skillLevels；缺失时引擎会静默按 10 级处理，
   // 那是猜测而非观测，故直接拒绝，不做任何由 bov_return.scaling 反推等级的事。
+  // DoT 跳数不按技能等级选段（使用实例 tick_base），不需要技能等级。
   const cfgSkillLevels = isObj(cfg.skillLevels) ? cfg.skillLevels : {};
-  const skillLevelUsed = Number(cfgSkillLevels[skillId]);
-  if (!Number.isFinite(skillLevelUsed) || skillLevelUsed <= 0) {
-    return failWith('skill_level_missing', `cfgFromMemory 未提供技能 ${skillId} 的等级（cfg.skillLevels[${JSON.stringify(skillId)}]=${JSON.stringify(cfgSkillLevels[skillId])}）；引擎默认 10 级属猜测，不计算`, { skill_id: skillId, skill_level: cfgSkillLevels[skillId] ?? null, cfg_skill_levels: cfgSkillLevels }, { skill_id: skillId });
+  let skillLevelUsed = null;
+  if (!isDot) {
+    skillLevelUsed = Number(cfgSkillLevels[skillId]);
+    if (!Number.isFinite(skillLevelUsed) || skillLevelUsed <= 0) {
+      return failWith('skill_level_missing', `cfgFromMemory 未提供技能 ${skillId} 的等级（cfg.skillLevels[${JSON.stringify(skillId)}]=${JSON.stringify(cfgSkillLevels[skillId])}）；引擎默认 10 级属猜测，不计算`, { skill_id: skillId, skill_level: cfgSkillLevels[skillId] ?? null, cfg_skill_levels: cfgSkillLevels }, { skill_id: skillId });
+    }
   }
   if (typeof Engine.singleShot !== 'function') return failWith('engine_unavailable', 'sandbox.Engine.singleShot 不可用', {});
 
@@ -858,6 +1003,8 @@ function runEngine(ctx, cfg, Engine, D) {
     for (const k of ['critHit', 'stacks', 'manaFill', 'reckoningStacks', 'aura', 'auraLevel', 'momentum', 'potionBuff', 'brittleStacks', 'brittleZone', 'chi', 'near', 'castIndex']) {
       if (vals[k] !== undefined && vals[k] !== null) o[k] = vals[k];
     }
+    // 触发通道：爆燃等触发伤害继承触发它的技能上下文（源技能 type/critRef），由 singleShot.triggers 给出。
+    if (!isDot) o.triggers = { detonate: 1 };
     return o;
   };
 
@@ -885,6 +1032,20 @@ function runEngine(ctx, cfg, Engine, D) {
   scenarios.push({ id: 'combined', kind: 'combined', over: [comboOver] });
   if (castRel.relevant) for (let i = 1; i <= castMax; i++) scenarios.push({ id: `combined,castIndex=${i}`, kind: 'combined', over: [comboOver, { castIndex: i }] });
 
+  // DoT：用引擎 dotTick 的观测模式（tick_base 为游戏已烘焙的每跳基数）算这一跳；无 ±10% 浮动带。
+  let evalSkillId = skillId;
+  let dotEval = null;
+  if (isDot) {
+    if (typeof Engine.dotTick !== 'function') return failWith('engine_unavailable', 'Engine.dotTick 不可用，不能计算 DoT 单跳', {});
+    const carrier = pickDotCarrier(D, cfg, dotInfo && dotInfo.ele);
+    if (!carrier) return failWith('engine_unavailable', '找不到可用于建立 DoT 乘区上下文的技能载体', {});
+    evalSkillId = carrier.id;
+    dotEval = {
+      rate: dotInfo.rate,
+      dotArg: { tickBase: dotInfo.tickBase, tickRate: dotInfo.rate, ele: dotInfo.ele, canCrit: dotInfo.canCrit, stacks: dotInfo.stacks },
+    };
+  }
+
   let ref = null;
   let firstDiff = null;
   let baseShot = null;
@@ -895,20 +1056,39 @@ function runEngine(ctx, cfg, Engine, D) {
     const opts = makeOpts(sc.over);
     let shot;
     try {
-      shot = Engine.singleShot(cfg, skillId, opts);
+      shot = Engine.singleShot(cfg, evalSkillId, opts);
       engineCalls++;
     } catch (e) {
-      return failWith('engine_error', `Engine.singleShot(cfg, ${skillId}) 执行失败: ${e && e.message ? e.message : e}`, { skill_id: skillId, scenario: sc.id }, { engine_error: String(e && e.message ? e.message : e), scenario: sc.id });
+      return failWith('engine_error', `Engine.singleShot(cfg, ${evalSkillId}) 执行失败: ${e && e.message ? e.message : e}`, { skill_id: evalSkillId, scenario: sc.id }, { engine_error: String(e && e.message ? e.message : e), scenario: sc.id });
     }
     if (sc.id === 'base') { baseShot = shot; baseOpts = opts; }
-    if (!shot || !shot.hz || !Array.isArray(shot.hz.parts)) return failWith('engine_error', 'Engine.singleShot 未返回 hz.parts，不能提取范围', { scenario: sc.id }, {});
-    const matches = [];
-    shot.hz.parts.forEach((p, i) => {
-      // binding 与引擎段的角色必须一致：直伤只选普通段，non_direct_effect 只选引擎
-      // 明确标记的 ball 段。相同百分比本身不够，不能用它给未知触发路径借一个公式。
-      const roleMatches = bindingKind === 'non_direct_effect' ? p && p.ball === true : p && !p.ball;
-      if (roleMatches && Number.isFinite(p.pct) && Math.abs(p.pct / 100 - observedScaling) <= SCALING_TOLERANCE) matches.push({ index: i, part: p, value: p.value });
-    });
+    let matches = [];
+    if (isDot) {
+      if (!shot || !shot.agg || !shot.ctx) return failWith('engine_error', 'Engine.singleShot 未返回 agg/ctx，不能计算 DoT', { scenario: sc.id }, {});
+      let perTick;
+      try { perTick = Engine.dotTick(shot.agg, dotEval.dotArg, shot.ctx) * dotEval.rate; } catch (e) { return failWith('engine_error', `Engine.dotTick 执行失败: ${e && e.message ? e.message : e}`, { scenario: sc.id }, { engine_error: String(e && e.message ? e.message : e), scenario: sc.id }); }
+      if (!Number.isFinite(perTick)) return failWith('engine_error', 'Engine.dotTick 返回非有限值，不能生成范围', { scenario: sc.id }, {});
+      matches = [{ index: 0, part: { ele: dotEval.dotArg.ele, pct: null, value: perTick, dot: true }, value: perTick }];
+    } else {
+      if (!shot || !shot.hz || !Array.isArray(shot.hz.parts)) return failWith('engine_error', 'Engine.singleShot 未返回 hz.parts，不能提取范围', { scenario: sc.id }, {});
+      shot.hz.parts.forEach((p, i) => {
+        // binding 与引擎段的角色必须一致：直伤只选普通段，non_direct_effect 只选引擎
+        // 明确标记的 ball 段。相同百分比本身不够，不能用它给未知触发路径借一个公式。
+        const roleMatches = bindingKind === 'non_direct_effect' ? p && p.ball === true : p && !p.ball;
+        if (roleMatches && Number.isFinite(p.pct) && Math.abs(p.pct / 100 - observedScaling) <= SCALING_TOLERANCE) matches.push({ index: i, part: p, value: p.value });
+      });
+      // 触发伤害（爆燃等）：在技能本身的段都不匹配时，匹配 active 触发通道（继承触发技能上下文）。
+      if (!matches.length && Array.isArray(shot.triggers)) {
+        shot.triggers.forEach((tr, ti) => {
+          if (!tr || tr.active !== true || tr.pct == null) return;
+          if (bindingKind !== 'direct_effect' && bindingKind !== 'triggered_effect') return;
+          if (Math.abs(Number(tr.pct) / 100 - observedScaling) > SCALING_TOLERANCE) return;
+          if (damageType && tr.ele && String(tr.ele).toLowerCase() !== damageType) return;
+          if (!Number.isFinite(tr.total)) return;
+          matches.push({ index: 100 + ti, part: { ele: tr.ele, pct: tr.pct, value: tr.total, trigger: tr.id }, value: tr.total });
+        });
+      }
+    }
     if (!matches.length) continue;
     matchingScenarios++;
     const distinct = new Set(matches.map((m) => m.value));
@@ -975,10 +1155,11 @@ function runEngine(ctx, cfg, Engine, D) {
     return failWith('spread_unavailable', 'D.MECHANICS.spread 不可用；不硬编码 0.9–1.1，拒绝生成范围', { spread: spread ?? null }, {});
   }
   const close = (x, y) => Math.abs(x - y) <= 1e-9;
+  const rangeSpread = isDot ? { min: 1, max: 1 } : spread;
   const ranges = ref.matches.map((m) => {
     const value = m.value;
-    const lo = value * spread.min;
-    const hi = value * spread.max;
+    const lo = value * rangeSpread.min;
+    const hi = value * rangeSpread.max;
     const rMin = Math.round(lo);
     const rMax = Math.round(hi);
     return {
@@ -986,6 +1167,8 @@ function runEngine(ctx, cfg, Engine, D) {
       ele: m.part.ele,
       pct: m.part.pct,
       ...(m.part.ball ? { ball: true } : {}),
+      ...(m.part.trigger ? { trigger: m.part.trigger } : {}),
+      ...(m.part.dot ? { dot: true } : {}),
       value,
       expectedRange: [lo, hi],
       roundedRange: [rMin, rMax],
@@ -997,7 +1180,7 @@ function runEngine(ctx, cfg, Engine, D) {
   const ratio = primary.value !== 0 ? amount / primary.value : null;
 
   // 附加不变量自检（仅防自身计算错，不改结果语义）。
-  if (ref.shot.hz.parts[ref.matches[0].index].value !== primary.value || !close(primary.expectedRange[0], primary.value * spread.min)) {
+  if (!isDot && !ref.matches[0].part.trigger && (ref.shot.hz.parts[ref.matches[0].index].value !== primary.value || !close(primary.expectedRange[0], primary.value * spread.min))) {
     return failWith('internal_range_mismatch', '内部范围提取与 Engine.singleShot 返回不一致', {}, {});
   }
 
@@ -1016,11 +1199,13 @@ function runEngine(ctx, cfg, Engine, D) {
     observed_scaling: observedScaling,
     scaling_tolerance: SCALING_TOLERANCE,
     matched_part_indices: ref.matches.map((m) => m.index),
+    ...(ref.matches[0].part.trigger ? { matched_trigger: ref.matches[0].part.trigger } : {}),
+    ...(isDot ? { dot: Object.assign({}, evidenceBase.dot || {}, { status_instance_id: dotInfo.statusInstanceId, estimate_method: 'Engine.dotTick(观测 tickBase 模式) × tick_rate' }) } : {}),
     engine_value: primary.value,
     amount,
     ratio,
-    result_rule: 'Math.round(engine_value*spread.min) <= result.amount <= Math.round(engine_value*spread.max)',
-    spread: { min: spread.min, max: spread.max },
+    result_rule: isDot ? 'Math.round(engine_value) == result.amount（DoT 无随机浮动带）' : 'Math.round(engine_value*spread.min) <= result.amount <= Math.round(engine_value*spread.max)',
+    spread: { min: rangeSpread.min, max: rangeSpread.max },
     engine_parts: describeParts(ref.shot),
     engine_hits: ref.shot.hz.hits ?? null,
     engine_total: ref.shot.hz.total ?? null,

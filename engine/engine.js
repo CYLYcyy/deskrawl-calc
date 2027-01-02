@@ -2366,6 +2366,7 @@ window.Engine = (function () {
     detonate: {
       kind: 'talent', flag: 'detonate',
       name: '爆燃 · 烈焰爆炸',
+      pct: 900,
       needs: 'status', status: 'burning', chance: 0.35,
       why: '技能命中处于灼烧状态的敌人时 35% 引发烈焰爆炸：半径 2.5 内 900% 武器伤害（火，可暴击）',
       dur: 0, ticks: 1, ele: 'fire',
@@ -2462,6 +2463,7 @@ window.Engine = (function () {
         active: fired,
         reason: fired ? '' : (condReason || '你还没确认这一次触发了'),
         dur: t.dur, ticks: t.ticks, ele: t.ele,
+        ...(t.pct != null ? { pct: t.pct } : {}),
         total: fired ? t.total(hz, Object.assign({}, prep, { ab: ab })) : 0
       };
       if (fired && typeof t.zones === 'function') {
