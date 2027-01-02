@@ -17,6 +17,6 @@
 - 交互、布局、文案与视觉服从 `项目手册/02-产品需求/`；用户可见行为变更同步更新该契约与 `docs/USER-STORIES.md`。
 - 路径不硬编码：桥接脚本由 `DESKRAWL_REPO` 或配置 `Engine.BridgeScript` 给出；游戏目录由 `GameDir` 给出。
 - 新增游戏内判断或建议时，逻辑归 `../engine/`（或内核），本目录只负责调用、时机与展示。
-- 触发放到游戏内前先在 `../engine/` 闭合判定与字段；游戏内新能力按仓库根 `WORKFLOW.md` §2 E8 走"先写 02 契约、再实现、四端同源复验"。
+- 游戏内新能力：先写 02 契约，再在 `../engine/` 实现，四端同源复验。
 - 改动范围：`Plugin.cs`、`Core/`（面板、交互、引擎桥、日志）、`tests/PanelSelfTest/`、`docs/`、文档与 csproj。
 - 验证：`dotnet build mod/DeskrawlProbe.csproj -c Release`；`mod/tests/PanelSelfTest`；实机验收按 `NOTES.md`。

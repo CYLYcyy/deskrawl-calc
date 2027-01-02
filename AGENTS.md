@@ -1,6 +1,6 @@
 # Deskrawl 整仓 · 结构一页
 
-> 本页是结构、依赖与边界；**做事的顺序、事件动作链、新结论的传播矩阵见 [`WORKFLOW.md`](WORKFLOW.md)**，当前该做什么见 [`项目手册/核查/交接/工作队列.md`](项目手册/核查/交接/工作队列.md)。
+> 本页是结构、依赖、边界与最简工作约定；当前工作项见 [`项目手册/核查/交接/工作队列.md`](项目手册/核查/交接/工作队列.md)。
 > 回答：目标与能力、各部分职责与依赖规则、在哪干活、什么不该存在。
 > 不含数值（在 `truth/`），不含口径（在 01），不含需求（在 02）。
 
@@ -171,7 +171,7 @@ dotnet build mod/DeskrawlProbe.csproj -c Release   # 游戏内模组（Windows +
 - 桌面端：`bridge.mjs` 与 C# 不实现算法；桌面壳改动以「能编译 + 能截图 + 算数与 web / `calc` 对得上」为准。
 - 模组：显示与交互由引擎返回的字段驱动，缺数据时显式降级，不自行计算；探针只读，不改游戏状态。
 - 不确定不写成结论：给出真源路径（truth 条目或 RVA），或标红进 `truth/unresolved.json` / 内核未决。
-- **文档只写两类数字**：① 带真源出处的机制结论；② 指向真源的指针。禁止写过程元数字（计数、基线、耗时等）：会过期，要写就写去哪查。
+- 文档写数值只写两类：带真源出处的机制结论、指向真源的指针；过程数字（计数、耗时等）写去哪查。文档是当前认知，可随实测与反汇编更新而重写。
 - 临时探针 / 日志 / 截图放 `.audit/`（gitignore），不进产品目录。
 - 交接写进 `项目手册/核查/`（按日期 + 主题一页）：做了什么、验证基线、未决项、下一步；内核用 `kernel/HANDOFF.md`。
 - 02 里的口径与自检项靠实现者遵守，不是会变的量；不为已根治的旧值新增禁令条目。
@@ -181,7 +181,6 @@ dotnet build mod/DeskrawlProbe.csproj -c Release   # 游戏内模组（Windows +
 | 文件 | 身份 |
 |---|---|
 | `AGENTS.md`（本页） | 整仓结构、目标与能力、依赖规则、纪律 |
-| `WORKFLOW.md` | 开发流程：工作项来源、排序、事件动作链、结论传播矩阵、分工与出口 |
 | `项目手册/核查/交接/工作队列.md` | 当前工作项（唯一可变台账；开工取项、收尾划项） |
 | `README.md` | 对外导览：目标、能力、四端、仓库地图、口径边界 |
 | `ground/README.md` · `ground/AGENTS.md`（子模组） | 共享基底：内容清单、补丁流程、校验规矩与改动规则 |
@@ -195,37 +194,26 @@ dotnet build mod/DeskrawlProbe.csproj -c Release   # 游戏内模组（Windows +
 | `SKILL.md` | 对外交付的 skill 源（产物在 `dist/skill/`） |
 | `COVERAGE.md` / `VERIFICATION.md` | 生成报告（变更历史看 `git log`） |
 
-## 9. 改动边界与规则
+## 9. 改动落点
 
-先定位改动类型，再按对应范围动手；同一改动跨多类时，每一类都要满足。本节是**边界**（不许怎样），不是流程（先做什么、后续传到哪）；流程与传播见 `WORKFLOW.md`。
-
-| 开发范式 | 典型改动范围 | 规则 |
+| 改动 | 先改这里 | 随之必做 |
 |---|---|---|
-| 逆向取数与补丁适配 | `ground/tools/**` `ground/data/**` `ground/builds/**` | 只在 `ground/` 演进；每构建新建 `builds/<sha>/` 并更新 manifest 与哈希，不改旧构建；产物只由工具生成；大 schema 与缓存不入库；不写结论与产品逻辑 |
-| 机制事实与口径修正 | `truth/*.json`、`项目手册/01-游戏机制/**`、`项目手册/核查/证据/**` | 实测与反汇编结论只落 `truth/claims.json` 的 evidence 或 `unresolved.json`；01 不做断言，只引 truth id 与内核规格；未验证不进公式；不得以改散文代替证据 |
-| 机制标量与表数据变更 | `truth/mechanics.json` 等 → `engine/data.js` 生成块 | 只改 truth，再 `flow build` 重生成；不手改 GENERATED 块；`build-*.mjs --check` 必须过 |
-| 评分引擎改动 | `engine/*.js` `engine/*.mjs`（solver、观测另列） | 只从 truth、投影与 ground 取事实；不新增无证据的伤害链猜测（热修标 L1 并回流内核认证）；不依赖内核内部实现，只经评分适配层；跑 `verify:engine` |
-| 求解器改动 | `engine/solver.js` `engine/combo-solver.js` `engine/*-worker.js`、web 最优台 | 只经 `score(cfg) = simulate(cfg).dps` 黑盒消费评分；约束优先；结果标「高质量近似，非严格全局最优」；输出含起始 / 优化后 / 提升、逐系统逐件贡献、轮次与复现；可应用可撤销；求解前做可行性检查 |
-| 精确内核改动 | `kernel/src/**` `kernel/tests/**` `kernel/tools/**` `kernel/data/**` `kernel/docs/**` | 只读 ground 与实机归档；不 import engine；规格与结论只引反汇编、RVA、归档；无证据进 `docs/03-unresolved.md`；生成物只由 `gen-data` 产出；跑 `node --test`、`gen-data --check` 与 `replay-*` |
-| 探测能力改动 | `probe/**` | 只读、只记录：不改游戏状态与返回值，采集异常不得影响游戏；不算公式、不碰 UI；归档与观测 schema 归本层；偏移取自 ground 与 truth 锚点；跨模块共享用 `InternalsVisibleTo` |
-| 游戏内模组改动 | `mod/**` | 不算公式、不求解；只经 `engine/probe-bridge.mjs` 向引擎要数与判定；采集逻辑引用 `probe/`；缺数据显式降级，不回退自算；桥路径不硬编码；交互与视觉服从 02 |
-| 端改动 | `web/**`、`desktop/**`、`SKILL.md`、`mod/**` | 只经 engine 拿数；不解析 01 散文、不实现算法；web 与 desktop 共用同一份 `dist/deskrawl-lab.html`；桌面原生能力只经 host bridge；skill 包自洽不依赖 cwd；四端同一份数；生成物不手改 |
-| 产品需求与视觉改动 | `项目手册/02-产品需求/**`、`设计参考/**`、`tools/visual/**` | 02 是四端共享的唯一呈现契约（含好用、好看），手艺活不加门禁；改界面同步 02 与设计参考基线；不复写 01 口径，不写实现细节 |
-| 文档与台账改动 | `**/*.md`、`项目手册/核查/**` | 只写规定、指针与带出处的结论；不写日期、易变现状、过程元数字与举例式表述；交接一页（做了什么 / 验证基线 / 未决 / 下一步）；移动代码同步更新路径指针 |
-| 构建与生成物改动 | `tools/flow*.mjs` `tools/build-*.mjs` `tools/kb/**` `knowledge/**` `dist/**` `COVERAGE.md` `VERIFICATION.md` | 唯一入口 `flow`；生成物只由 `flow build` 产出；生成期自检（语法、kb 无未解析值、skill 自洽、报告写出）；新鲜度看 `flow fresh` 的内容哈希，不看 `git status`；verify 只读 |
-| 门禁改动 | `tools/check-*.mjs` `tools/flow-steps.mjs` `.github/workflows/**` | 只守会反复出错的硬约束与不变量（claims 落点、证据路径、未决、产物新鲜、包自洽、视觉基线、引擎行为、四端同数）；不抄 truth 字面量、不管散文措辞与写作纪律、不做过程性白名单；环境依赖检查放 ingest 或独立命令，缺失显式失败或明确跳过，不打印成功；断言行为不测内部结构名；CI 只调 flow |
-| 跨部分治理 | `AGENTS.md`、`.gitmodules`、`ground/` 指针、目录移动 | 依赖方向不可破：只读 ground；kernel 不读 engine；probe 不算公式；mod 不求解；engine 唯一评分门面；一个事实一个可写入口；移动路径全仓搜引用并在全新 clone 复验；`flow build → verify → fresh` |
-| 补丁日联调 | `ground/` → 内核数据生成 → 探针偏移 → truth ingest → engine | 锚点只在 ground 产一次；其余机械消费；新机制只做一次分诊（事实、规格、实现）；拟合引擎只做热修并标 L1；双引擎差分按是否翻转建议排序 |
-| 验算与实测回流 | `probe` 采集、`engine` 观测判定、`kernel` replay、`truth` claims / unresolved、tests | 每发区分 exact、区间判定、不可判定（并报缺失字段）；不可判定不得记为通过；每次修正至少令一发由 fail 转 pass 且不破坏已通过项；差异只经 claims evidence、unresolved 与内核未决回流 |
-| 试验与临时文件 | `.audit/**` | 探针、日志、截图、实验脚本只放 `.audit/`（gitignore）；不入产品目录与版本库；结论转为规则须经 claims / unresolved / truth |
+| 逆向事实（补丁 / 新表 / 重锚） | `ground/tools` → `ground/builds/<sha>/` | 更新 manifest 与哈希；calc bump `ground/` 指针 → `flow ingest`；kernel `gen-data` 重生成与 `replay-*`；probe 偏移对齐 |
+| 机制事实与数值 | `truth/*.json`（或 `flow ingest` 从 ground 重抽） | `flow build` 重生成投影与 knowledge；`flow verify`；01 只引 truth id 不写数值 |
+| 伤害链函数级事实 | `kernel/docs/specs` + `kernel/src` + `tests` | 三表登记；`truth/claims` 证据指针；engine 消费侧（热修标 L1） |
+| 运行时读点 / 归档字段 | `probe/docs/SCHEMA.md` + `probe/Core` | 消费侧 `engine/observation*`、`kernel` 读取适配、`mod` 展示字段；升版本号 |
+| 评分 / 求解 / 端能力 | `engine/`（`simulate` 是唯一评分门面） | 四端同源复验；约束进求解、可应用可撤销；玩家可见变化同步 02 |
+| 产品契约与视觉 | `项目手册/02-产品需求/**` | 同步 `设计参考/` 基线与 `tools/visual/baselines.mjs` → `web/` → `desktop/` 同页 |
+| 构建 / 门禁 / 生成物 | `tools/flow*`、`tools/build-*`、`tools/check-*` | 生成物只由 `flow build` 产出；verify 只读；门禁不抄 truth 字面量、不管散文、不测内部结构名 |
+| 跨部分 / 目录 / 依赖 | `AGENTS.md`、`.gitmodules`、`ground/` 指针 | 依赖规则不破；全仓搜旧引用；全新 clone 复验 |
+| 临时探索 | `.audit/**` | 不进产品目录与版本库；结论经 claims / unresolved / truth 回流 |
+
+硬规则见 §0、§5、§7；各部分的专属规则只写在该目录的 README / AGENTS，不在此重复。
 
 ## 10. 开工与收尾
 
-一次开发的固定动作，细节与事件表见 `WORKFLOW.md`：
-
-1. **取项**：从工作队列按 P0→P4 取一项；确认它来自哪个来源（T1 验算缺口 / T2 双引擎差分 / T3 补丁 / T4 能力缺口 / T5 工程阻塞）。无来源、无判据的工作不做。
-2. **定界**：写清目标（改完哪个判据变绿）、范围（文件与目录）、验收命令、阻塞；对应 `WORKFLOW.md` §2 的事件类型与 §4 的 owner。
-3. **改唯一入口**：先改结论出生地，再按 §3 传播到投影、台账、文档与回归资产；同一提交只含一个口径层。
-4. **验**：跑该 owner 的验证（`flow verify` / 内核测试与回放 / C# 构建与自测），并按判据自证。
-5. **收尾**：更新台账（claims / unresolved / U 编号 / 三表）→ 划掉队列该项并写入新缺口 → `flow build` 后 `verify`、看 `fresh` → 交接一页（做到哪 / 验证基线 / 未决 / 下一步）。
-6. **阻塞**：缺证据、缺样本、缺权限时写请求或登记未决并停下；不靠猜推进，不把不可判定记为通过。
+1. 工作项来自：验算缺口、双引擎差异、游戏补丁、用户目标（当前清单见工作队列）。写清目标（改完哪个判据变绿）、范围、验收再动手；同一时刻只做一条闭环。
+2. 先改唯一入口，再让投影、台账、文档、回归跟着变；同一提交只含一个口径层。
+3. 验：`flow verify`；kernel 另跑 `node --test`、`replay-*`、`gen-data --check`；C# 跑构建与离线自测。
+4. 收尾：更新台账（claims / unresolved / U 编号）→ 划掉队列项并补新缺口 → `flow build`、`verify`、看 `fresh` → 交接一页（做到哪 / 验证基线 / 未决 / 下一步）。
+5. 缺证据、缺样本、缺权限：写请求或登记未决并停下；不靠猜推进，不把不可判定记为通过。
