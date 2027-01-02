@@ -9,14 +9,14 @@
  *
  * 输出：
  *   1) truth/skill-cycles.json —— 四职业 59 条技能周期 + 几何/施法字段，直接取自
- *      Deskrawl-Reverse/data/so_dump/AbilityData.json（SO 直出，证据等级 L1），
+ *      Deskrawl-Reverse/data/so_dump/AbilityData.json（SO 直出，证据等级 SO），
  *      不是从 01 手册抄写（抄写=双写=漂移源）。每条带 _pathid 供追溯。
  *      旧字段（cdBase/standing/manaCost/...）保持向后兼容；2026-12-29 新增：
  *      targeting / range / aoe / cone / lineW / targetCount / standingUponCast /
  *      targetsFarthest / levelRequirement / affinity / tags。
  *   2) engine/data.js 的 GENERATED:skill-geom 块（const SKILL_GEOM = {...}），并把
  *      SKILL_GEOM 加进末尾 return 对象（D.SKILL_GEOM[id]）。**data.js 是产物，勿手改**；
- *      唯一定义 = SO dump（L1）→ truth（结构化镜像）→ data.js（运行时投影）。
+ *      唯一定义 = SO dump（证据等级 SO）→ truth（结构化镜像）→ data.js（运行时投影）。
  *
  * 为什么要有这个文件：01 的 59 条技能周期表此前只存在于散文里，
  * truth/ 没有结构化副本， calculator/前端的 cd/mana 是人工录入、口径有出入。
@@ -114,7 +114,7 @@ export function buildRows(skills) {
       levelRequirement: num(s.LevelRequirement),
       affinity: num(s.Affinity),
       tags: Array.isArray(s.Tags) ? s.Tags.map(Number) : [],
-      evidence: 'L1', // SO 直出
+      evidence: 'SO', // SO 字段直出
       source: `AbilityData.json _pathid=${s._pathid}`,
     };
   }).sort((a, b) => a.so.localeCompare(b.so));
@@ -127,7 +127,7 @@ export function buildDoc(rows, dumpName) {
       title: '四职业技能周期真源（SO 直出）',
       generatedBy: 'tools/build-skill-cycles.mjs',
       source: `${dumpName}/AbilityData.json`,
-      evidenceNote: 'L1 = SO 字段直出；周期@CDR0 由消费方按 cd/(1−CDR) 与 1/aps 规则计算，不在此表重复定义。几何字段 targeting/range/aoe/cone/lineW/targetCount/standingUponCast 语义见 .audit/team/REPORT-geom.md 与 truth/mechanics.json 的 RO.TARGET.*（命中半径 1.1×(半径+SizeRadius)）',
+      evidenceNote: '证据等级 SO = SO 字段直出；周期@CDR0 由消费方按 cd/(1−CDR) 与 1/aps 规则计算，不在此表重复定义。几何字段 targeting/range/aoe/cone/lineW/targetCount/standingUponCast 语义见 .audit/team/REPORT-geom.md 与 truth/mechanics.json 的 RO.TARGET.*（命中半径 1.1×(半径+SizeRadius)）',
       groupCount: 1,
       rowCount: rows.length,
     },
@@ -261,7 +261,7 @@ function main() {
   let truthChanged = false;
   if (curTruth !== truthText) { fs.writeFileSync(OUT, truthText, 'utf8'); truthChanged = true; }
   console.log(`${truthChanged ? '写入' : '未变'} ${OUT}`);
-  console.log(`  四职业技能 ${rows.length} 条（SO 直出 L1，来源 ${path.basename(dump || '')}/AbilityData.json）；几何字段 ${GEOM_FIELDS.length} 个`);
+  console.log(`  四职业技能 ${rows.length} 条（SO 直出，来源 ${path.basename(dump || '')}/AbilityData.json）；几何字段 ${GEOM_FIELDS.length} 个`);
 
   // ---- 3) 写 data.js 生成块 + return 导出 ----
   const s = dataJs.indexOf(START);

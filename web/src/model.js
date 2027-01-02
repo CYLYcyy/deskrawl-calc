@@ -788,7 +788,7 @@
   /* ============ 场景字段 ============ */
   var SCENARIO_FIELDS = [
     { path: 'dist', label: '距离', unit: 'm', min: 0, max: 15, step: 0.5, kind: 'range', hint: '玩家 ↔ 敌人 XZ 距离，驱动技能几何门控（射程 / 半径）；关闭「距离门控」后不参与判定' },
-    { path: 'distGate', label: '距离门控', kind: 'toggle', hint: '开：按 1.0.5 几何门控判定每次施放是否命中（1.1×射程 / 半径）；关：旧口径，不含距离与范围门控（不产生 noTarget）' },
+    { path: 'distGate', label: '距离门控', kind: 'toggle', hint: '开：按几何门控判定每次施放是否命中（1.1×射程 / 半径）；关：旧口径，不含距离与范围门控（不产生 noTarget）' },
     { path: 'enemyCount', label: '敌人数', unit: '个', min: 1, max: 10, step: 1, kind: 'number', hint: '场上敌人数；自身 AoE 技能按命中数结算' },
     { path: 'enemyHp', label: '敌人 HP', min: 1000, max: 100000000000, step: 1000, kind: 'number', hint: '击杀时间与击杀回蓝依赖它；极高值 ≈ 木桩' },
     { path: 'duration', label: '模拟时长', unit: 's', min: 10, max: 120, step: 1, kind: 'number', hint: '周期模拟总时长；含起手 1 秒' },

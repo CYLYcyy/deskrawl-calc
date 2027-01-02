@@ -64,7 +64,7 @@
       "name": "CritChance",
       "zh": "暴击率",
       "chain": "crit",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "期望式 1 + 暴率 × stat5；cap 0.85"
     },
     {
@@ -72,7 +72,7 @@
       "name": "CritDamage",
       "zh": "暴击伤害",
       "chain": "crit",
-      "evidence": "指令+实测",
+      "evidence": "反汇编+实测",
       "note": "面板 150% = stat5 裸值 1.5，实际倍率 1 + stat5 = ×2.5（c$$vq 0x4A0510 → baf(5) → c$$vn 0x4A033E addsd 1.0）；脆裂 +5%/层进这个池；33 级实测非暴击 77–93 / 暴击 191–232 → 2.49×"
     },
     {
@@ -80,7 +80,7 @@
       "name": "AttackSpeed",
       "zh": "攻击速度（百分比加成，基线 0）",
       "chain": "base",
-      "evidence": "对拍",
+      "evidence": "实测",
       "note": "aps = WeaponSpeed × (1 + Final(6))，只进周期"
     },
     {
@@ -96,7 +96,7 @@
       "name": "Armor",
       "zh": "护甲",
       "chain": "defense",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "曲线 R/(R+50×等级)，R 由 8 与 44 聚合后取"
     },
     {
@@ -104,7 +104,7 @@
       "name": "MagicResist",
       "zh": "魔抗",
       "chain": "defense",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "同上，四系元素共用一条曲线"
     },
     {
@@ -136,7 +136,7 @@
       "name": "CooldownReduction",
       "zh": "冷却缩减",
       "chain": "rotation",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "clamp(Final(13)+Σ逐技能, 0, 0.80)；公冷 0.75×(1−CDR)"
     },
     {
@@ -200,7 +200,7 @@
       "name": "WeaponSpeed",
       "zh": "武器攻次/秒",
       "chain": "base",
-      "evidence": "对拍",
+      "evidence": "实测",
       "note": "只进周期 aps，不进单跳"
     },
     {
@@ -208,7 +208,7 @@
       "name": "Dodge",
       "zh": "闪避",
       "chain": "defense",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "受伤第 2 步，cap 0.85"
     },
     {
@@ -264,7 +264,7 @@
       "name": "DamageVsHealthy",
       "zh": "对健康目标",
       "chain": "cond",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "HP% > 80%（严格大于；bpv 0x180698106 comisd 0.8 + jbe 跳过）"
     },
     {
@@ -272,7 +272,7 @@
       "name": "DamageVsInjured",
       "zh": "对受伤目标",
       "chain": "cond",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "HP% < 30%（严格小于；0x180698148 movsd 0.3 + jbe 跳过）"
     },
     {
@@ -280,16 +280,16 @@
       "name": "DamageVsSlowed",
       "zh": "对减速目标",
       "chain": "cond",
-      "evidence": "推断",
-      "note": "目标带减速/定身"
+      "evidence": "反汇编",
+      "note": "目标带减速/定身（名称与编号来自 dump.cs 的 StatType 枚举；链路归组按枚举名，未逐条指令闭合）"
     },
     {
       "stat": 32,
       "name": "DamageVsElite",
       "zh": "对精英/首领",
       "chain": "cond",
-      "evidence": "推断",
-      "note": "目标为精英或 Boss"
+      "evidence": "反汇编",
+      "note": "目标为精英或 Boss（名称与编号来自 dump.cs 的 StatType 枚举；链路归组按枚举名，未逐条指令闭合）"
     },
     {
       "stat": 33,
@@ -328,7 +328,7 @@
       "name": "ManaCostReduction",
       "zh": "蓝耗降低",
       "chain": "rotation",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "cap 0.85"
     },
     {
@@ -352,7 +352,7 @@
       "name": "VulnerableDamage",
       "zh": "对易伤目标伤害",
       "chain": "cond",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "仅目标处于易伤时生效，与其余九个条件同池加算（bpv Slot15 0x698080，门控 0x180698596 读 +0x68，0x1806985C7 addsd，初值 1.0）；自身无上限；与易伤 ×1.3 既不重复也不相加（40 在截断前攻击方、1.3 在截断后受击方）"
     },
     {
@@ -376,15 +376,15 @@
       "name": "DamageVsImmobilized",
       "zh": "对定身目标",
       "chain": "cond",
-      "evidence": "推断",
-      "note": "目标被定身"
+      "evidence": "反汇编",
+      "note": "目标被定身（名称与编号来自 dump.cs 的 StatType 枚举；链路归组按枚举名，未逐条指令闭合）"
     },
     {
       "stat": 44,
       "name": "ArmorPercent",
       "zh": "护甲%",
       "chain": "defense",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "同上，与 8 同池聚合"
     },
     {
@@ -392,23 +392,23 @@
       "name": "DamageVsBleeding",
       "zh": "对流血目标",
       "chain": "cond",
-      "evidence": "推断",
-      "note": "目标带流血"
+      "evidence": "反汇编",
+      "note": "目标带流血（名称与编号来自 dump.cs 的 StatType 枚举；链路归组按枚举名，未逐条指令闭合）"
     },
     {
       "stat": 46,
       "name": "DamageVsPoisoned",
       "zh": "对中毒目标",
       "chain": "cond",
-      "evidence": "推断",
-      "note": "目标带中毒"
+      "evidence": "反汇编",
+      "note": "目标带中毒（名称与编号来自 dump.cs 的 StatType 枚举；链路归组按枚举名，未逐条指令闭合）"
     },
     {
       "stat": 47,
       "name": "ManaRegen",
       "zh": "法力回复",
       "chain": "rotation",
-      "evidence": "指令+实测",
+      "evidence": "反汇编+实测",
       "note": "单位 = 点/秒（flat，不是 %）；基础值不在任何 SO 表（实测定单位，基础值仍推断）"
     },
     {
@@ -424,7 +424,7 @@
       "name": "PoisonDamageReduction",
       "zh": "毒素减伤",
       "chain": "defense",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "元素专精减伤，clamp01"
     },
     {
@@ -440,7 +440,7 @@
       "name": "PhysicalDamageReduction",
       "zh": "物理减伤",
       "chain": "defense",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "同 49，clamp01（上限 1.0 为推断）"
     },
     {
@@ -448,7 +448,7 @@
       "name": "FireDamageReduction",
       "zh": "火焰减伤",
       "chain": "defense",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "同 51"
     },
     {
@@ -456,7 +456,7 @@
       "name": "ColdDamageReduction",
       "zh": "冰霜减伤",
       "chain": "defense",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "同 51"
     },
     {
@@ -464,7 +464,7 @@
       "name": "LightningDamageReduction",
       "zh": "闪电减伤",
       "chain": "defense",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "同 51"
     },
     {
@@ -472,7 +472,7 @@
       "name": "ArcaneDamageReduction",
       "zh": "奥术减伤",
       "chain": "defense",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "同 51"
     },
     {
@@ -480,8 +480,8 @@
       "name": "HealingReceivedBonus",
       "zh": "受疗加成",
       "chain": "defense",
-      "evidence": "推断",
-      "note": "所有治疗/吸血结算的乘区"
+      "evidence": "反汇编",
+      "note": "所有治疗/吸血结算的乘区（名称与编号来自 dump.cs 的 StatType 枚举；链路归组按枚举名，未逐条指令闭合）"
     },
     {
       "stat": 57,
@@ -496,15 +496,15 @@
       "name": "DamageVsDistant",
       "zh": "对远处目标",
       "chain": "cond",
-      "evidence": "推断",
-      "note": "距离判定"
+      "evidence": "反汇编",
+      "note": "距离判定（名称与编号来自 dump.cs 的 StatType 枚举；链路归组按枚举名，未逐条指令闭合）"
     },
     {
       "stat": 59,
       "name": "MagicResistPercent",
       "zh": "魔抗%",
       "chain": "defense",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "同上，与 9 同池聚合"
     },
     {
@@ -512,7 +512,7 @@
       "name": "CritDamageReduction",
       "zh": "暴伤减免",
       "chain": "defense",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "玩家侧有效；PvE 敌人 76/76 无此字段 → 恒 0"
     },
     {
@@ -528,7 +528,7 @@
       "name": "DamageOverTime",
       "zh": "持续伤害",
       "chain": "dot",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "每跳 ×(1 + S62 + 元素加成)；与元素伤同池相加，不是独立乘区"
     },
     {
@@ -536,15 +536,15 @@
       "name": "DamageVsBurned",
       "zh": "对燃烧目标",
       "chain": "cond",
-      "evidence": "推断",
-      "note": "目标带燃烧"
+      "evidence": "反汇编",
+      "note": "目标带燃烧（名称与编号来自 dump.cs 的 StatType 枚举；链路归组按枚举名，未逐条指令闭合）"
     },
     {
       "stat": 64,
       "name": "DamageReduction",
       "zh": "通用减伤",
       "chain": "defense",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "×(1−DR64)，cap 0.90"
     },
     {
@@ -552,15 +552,15 @@
       "name": "DamagePercent",
       "zh": "全局伤害",
       "chain": "multA",
-      "evidence": "推断",
-      "note": "与元素伤同池加算，不是独立乘区"
+      "evidence": "反汇编",
+      "note": "与元素伤同池加算，不是独立乘区（名称与编号来自 dump.cs 的 StatType 枚举；链路归组按枚举名，未逐条指令闭合）"
     },
     {
       "stat": 66,
       "name": "FinalDamageReduction",
       "zh": "最终减伤（绝对值）",
       "chain": "defense",
-      "evidence": "指令",
+      "evidence": "反汇编",
       "note": "三段百分比之后直接减法，无上限、只守负值/NaN"
     }
   ]

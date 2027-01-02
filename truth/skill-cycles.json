@@ -4,7 +4,7 @@
   "title": "四职业技能周期真源（SO 直出）",
   "generatedBy": "tools/build-skill-cycles.mjs",
   "source": "so_dump/AbilityData.json",
-  "evidenceNote": "L1 = SO 字段直出；周期@CDR0 由消费方按 cd/(1−CDR) 与 1/aps 规则计算，不在此表重复定义。几何字段 targeting/range/aoe/cone/lineW/targetCount/standingUponCast 语义见 .audit/team/REPORT-geom.md 与 truth/mechanics.json 的 RO.TARGET.*（命中半径 1.1×(半径+SizeRadius)）",
+  "evidenceNote": "证据等级 SO = SO 字段直出；周期@CDR0 由消费方按 cd/(1−CDR) 与 1/aps 规则计算，不在此表重复定义。几何字段 targeting/range/aoe/cone/lineW/targetCount/standingUponCast 语义见 .audit/team/REPORT-geom.md 与 truth/mechanics.json 的 RO.TARGET.*（命中半径 1.1×(半径+SizeRadius)）",
   "groupCount": 1,
   "rowCount": 59
  },
@@ -41,7 +41,7 @@
       0,
       11
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67456"
     },
     {
@@ -72,7 +72,7 @@
       0,
       13
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67457"
     },
     {
@@ -103,7 +103,7 @@
       0,
       7
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67458"
     },
     {
@@ -134,7 +134,7 @@
       0,
       7
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67459"
     },
     {
@@ -165,7 +165,7 @@
       1,
       7
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67460"
     },
     {
@@ -196,7 +196,7 @@
       1,
       13
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67461"
     },
     {
@@ -227,7 +227,7 @@
       1,
       7
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67462"
     },
     {
@@ -258,7 +258,7 @@
       1,
       11
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67463"
     },
     {
@@ -289,7 +289,7 @@
       0,
       11
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=5725"
     },
     {
@@ -321,7 +321,7 @@
       14,
       11
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67464"
     },
     {
@@ -352,7 +352,7 @@
       2,
       16
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67465"
     },
     {
@@ -384,7 +384,7 @@
       14,
       13
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67466"
     },
     {
@@ -415,7 +415,7 @@
       2,
       13
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67467"
     },
     {
@@ -445,7 +445,7 @@
      "tags": [
       2
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67468"
     },
     {
@@ -476,7 +476,7 @@
       2,
       16
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67469"
     },
     {
@@ -507,7 +507,7 @@
       0,
       7
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67470"
     },
     {
@@ -538,7 +538,7 @@
       0,
       7
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67471"
     },
     {
@@ -570,7 +570,7 @@
       3,
       7
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67472"
     },
     {
@@ -602,7 +602,7 @@
       7,
       12
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67473"
     },
     {
@@ -633,7 +633,7 @@
       1,
       10
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67474"
     },
     {
@@ -665,7 +665,7 @@
       3,
       7
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67475"
     },
     {
@@ -697,7 +697,7 @@
       7,
       12
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67476"
     },
     {
@@ -730,7 +730,7 @@
       7,
       12
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67477"
     },
     {
@@ -761,7 +761,7 @@
       2,
       10
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67478"
     },
     {
@@ -792,7 +792,7 @@
       2,
       12
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67479"
     },
     {
@@ -823,7 +823,7 @@
       2,
       7
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67480"
     },
     {
@@ -855,7 +855,7 @@
       15,
       12
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67481"
     },
     {
@@ -886,7 +886,7 @@
       2,
       12
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67482"
     },
     {
@@ -918,7 +918,7 @@
       3,
       10
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67483"
     },
     {
@@ -949,7 +949,7 @@
       0,
       8
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67484"
     },
     {
@@ -980,7 +980,7 @@
       0,
       9
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67485"
     },
     {
@@ -1011,7 +1011,7 @@
       0,
       10
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67486"
     },
     {
@@ -1043,7 +1043,7 @@
       8,
       10
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67487"
     },
     {
@@ -1074,7 +1074,7 @@
       2,
       9
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67488"
     },
     {
@@ -1105,7 +1105,7 @@
       2,
       15
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67489"
     },
     {
@@ -1136,7 +1136,7 @@
       2,
       9
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67490"
     },
     {
@@ -1167,7 +1167,7 @@
       2,
       8
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67491"
     },
     {
@@ -1197,7 +1197,7 @@
      "tags": [
       2
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67492"
     },
     {
@@ -1228,7 +1228,7 @@
       2,
       10
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67493"
     },
     {
@@ -1259,7 +1259,7 @@
       1,
       8
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67494"
     },
     {
@@ -1290,7 +1290,7 @@
       1,
       9
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67495"
     },
     {
@@ -1321,7 +1321,7 @@
       1,
       10
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67496"
     },
     {
@@ -1352,7 +1352,7 @@
       1,
       9
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67497"
     },
     {
@@ -1383,7 +1383,7 @@
       0,
       7
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67498"
     },
     {
@@ -1415,7 +1415,7 @@
       3,
       7
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67499"
     },
     {
@@ -1447,7 +1447,7 @@
       5,
       7
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67500"
     },
     {
@@ -1478,7 +1478,7 @@
       0,
       7
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67501"
     },
     {
@@ -1510,7 +1510,7 @@
       3,
       1
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=5290"
     },
     {
@@ -1542,7 +1542,7 @@
       3,
       1
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67502"
     },
     {
@@ -1573,7 +1573,7 @@
       1,
       8
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67503"
     },
     {
@@ -1605,7 +1605,7 @@
       3,
       7
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67504"
     },
     {
@@ -1637,7 +1637,7 @@
       3,
       7
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67505"
     },
     {
@@ -1668,7 +1668,7 @@
       1,
       5
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67506"
     },
     {
@@ -1699,7 +1699,7 @@
       2,
       4
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67507"
     },
     {
@@ -1730,7 +1730,7 @@
       2,
       4
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67508"
     },
     {
@@ -1761,7 +1761,7 @@
       2,
       7
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67509"
     },
     {
@@ -1793,7 +1793,7 @@
       3,
       7
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67510"
     },
     {
@@ -1825,7 +1825,7 @@
       7,
       3
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67511"
     },
     {
@@ -1857,7 +1857,7 @@
       8,
       4
      ],
-     "evidence": "L1",
+     "evidence": "SO",
      "source": "AbilityData.json _pathid=67512"
     }
    ]

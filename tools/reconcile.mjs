@@ -137,14 +137,14 @@ function md() {
   L.push(`最后核对：${data.meta.lastReview}　|　共 ${rows.length} 条：` +
     `✅ 一致 ${count('aligned')}　⚠️ 冲突 ${count('conflict')}　❌ 缺口 ${count('gap')}　❔ 未验证 ${count('unverified')}`);
   L.push('');
-  L.push('**证据等级**：官方 > 逆向 SO 直出 > 社区数据库 > 推断 > 未验证。标「推断」的数字可能对，但不要对外当结论。');
+  L.push('**证据等级**：只表示该结论被哪类证据确认，无高低次序——`反汇编`（指令 / 字段布局 / dump.cs、script.json 元数据）、`SO`（静态表字段直出）、`实测`（面板 / 木桩 / 读档读内存 / 实机归档），组合表示两类都有；`口径` 行是口径定义或工程约束，不产生游戏事实断言。官方文案、社区资料、推断只作线索，不是证据。');
   L.push('');
   L.push('「引擎探针」一列是脚本真跑一遍引擎读出来的值；**✗ 表示代码已经和这条记录不一致**（要么代码退化了，要么记录过期了）。');
   L.push('');
   L.push('| # | 环节 | 结论 | 落点（规则在哪实现） | 我们怎么算 | 游戏事实 | 证据 | 状态 | 探针 | 实际值 |');
   L.push('| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |');
   for (const r of show) {
-    L.push(`| ${r.id} | ${r.area} | ${esc(r.claim)} | ${esc(siteStr(r.site) || '—')} | ${esc(r.ours)} | ${esc(r.truth)} | ${r.grade} | ${ICON[r.status] || r.status} | ${PROBE(r.probeOk)} | ${esc(r.actual || '')} |`);
+    L.push(`| ${r.id} | ${r.area} | ${esc(r.claim)} | ${esc(siteStr(r.site) || '—')} | ${esc(r.ours)} | ${esc(r.truth)} | ${r.kind === 'rule' ? '口径' : (r.grade || '—')} | ${ICON[r.status] || r.status} | ${PROBE(r.probeOk)} | ${esc(r.actual || '')} |`);
   }
   const notes = show.filter(r => r.note);
   if (notes.length) {

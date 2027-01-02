@@ -63,7 +63,7 @@ const dropSettings = SETTINGS.map(([id, field, cn]) => ({
   id, 中文: cn, 字段: field,
   值: plain(live[field]),
   来源: 'LootConfig(_pathid=' + live._pathid + ').' + field,
-  证据等级: 'L1',
+  证据等级: 'SO',
 }));
 
 const GLOBALS = [
@@ -71,9 +71,9 @@ const GLOBALS = [
   'AncientChance', 'BlackMistChance', 'OfflineTradableDropMultiplier',
   'MinBlackMistDifficulty', 'MinDivineDifficulty', 'MinSetDifficulty',
 ];
-const globals = GLOBALS.map((k) => ({ id: 'LOOT.' + k, 字段: k, 值: plain(live[k]), 来源: 'LootConfig(_pathid=' + live._pathid + ').' + k, 证据等级: 'L1' }));
-globals.push({ id: 'LOOT.RuneDrops', 字段: 'RuneDrops', 值: plain(live.RuneDrops), 来源: 'LootConfig(_pathid=' + live._pathid + ').RuneDrops', 证据等级: 'L1' });
-globals.push({ id: 'LOOT.RandomEquipmentLootVector', 字段: 'RandomEquipmentLootVector', 值: plain(live.RandomEquipmentLootVector), 来源: 'LootConfig(_pathid=' + live._pathid + ').RandomEquipmentLootVector', 证据等级: 'L1' });
+const globals = GLOBALS.map((k) => ({ id: 'LOOT.' + k, 字段: k, 值: plain(live[k]), 来源: 'LootConfig(_pathid=' + live._pathid + ').' + k, 证据等级: 'SO' }));
+globals.push({ id: 'LOOT.RuneDrops', 字段: 'RuneDrops', 值: plain(live.RuneDrops), 来源: 'LootConfig(_pathid=' + live._pathid + ').RuneDrops', 证据等级: 'SO' });
+globals.push({ id: 'LOOT.RandomEquipmentLootVector', 字段: 'RandomEquipmentLootVector', 值: plain(live.RandomEquipmentLootVector), 来源: 'LootConfig(_pathid=' + live._pathid + ').RandomEquipmentLootVector', 证据等级: 'SO' });
 
 // 两份实例的差异（只记数值字段；引用差异 fileID 无关）
 const betaDiff = [];

@@ -1,11 +1,11 @@
 /* ==========================================================================
    符文数据模块 · 241 条符文 + 20 套 2/4/6 件效果 + 等级授予公式
-   数据证据等级：A（1.0.4 SO 直出 + 指令级逆向）；套装效果文本取 SO 本地化
+   数据依据：SO（RuneData / RuneSetData 字段直出）+ 反汇编（等级授予公式）；套装效果文本取 SO 本地化
    来源：
-     - limbo947/Deskrawl-Reverse data/so_dump/RuneData.json （241 条：9 蓝 + 56 金 + 56 大金 + 120 套装件）
-     - limbo947/Deskrawl-Reverse data/so_dump/RuneSetData.json （20 套 Bonuses 2/4/6）
-     - limbo947/Deskrawl-Reverse data/loc/equipments_zh.json（符文中文名 + 效果文本 Effect1/2/3.Desc）
-     - tools/deskrawl_calc/gamedata.py（rune_modifiers / runeset_modifiers，LeveledFloat unwrap）
+     - ground/data/so_dump/RuneData.json （241 条：9 蓝 + 56 金 + 56 大金 + 120 套装件）
+     - ground/data/so_dump/RuneSetData.json （20 套 Bonuses 2/4/6）
+     - ground/data/loc/equipments_zh.json（符文中文名 + 效果文本 Effect1/2/3.Desc）
+     - truth/rune-sets.json 与 truth/rune-*.json（机器可查的本仓账本）
    属性口径：所有 stat 数值已转「游戏显示单位」（百分比类 ×100）；
      1 级 = base，N 级 = base + (N-1)×per（SO LeveledFloat 线性）。
    TODO(D)：符文 2-5 级游戏内实测缺失，按 SO LeveledFloat 线性公式外推（社区亦标注待确认）；属于外推假设，不是实测值。

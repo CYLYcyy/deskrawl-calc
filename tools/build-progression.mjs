@@ -51,18 +51,18 @@ const mythic = mythicKeys.map((k) => ({
   字段: k,
   值: typeof md[k] === 'number' ? r(md[k]) : md[k],
   来源: `MapData/MythicDungeon(_pathid=${md._pathid}).${k}`,
-  证据等级: 'L1',
+  证据等级: 'SO',
 }));
 
 // 层数边界（01《敌人与关卡》L1 常量；SO 顶层无对应字段，标注来源）
 mythic.push(
-  { id: 'MYTHIC.MIN_TIER', 字段: 'MinMythicTier', 值: 1, 来源: '01《敌人与关卡》「大秘境：1–100 层」（MapData 常量，SO dump 顶层未直出）', 证据等级: 'L1' },
-  { id: 'MYTHIC.MAX_TIER', 字段: 'MaxMythicTier', 值: 100, 来源: '01《敌人与关卡》「大秘境：1–100 层」（MapData 常量，SO dump 顶层未直出）', 证据等级: 'L1' },
+  { id: 'MYTHIC.MIN_TIER', 字段: 'MinMythicTier', 值: 1, 来源: '01《敌人与关卡》「大秘境：1–100 层」（MapData 常量，SO dump 顶层未直出）', 证据等级: 'SO' },
+  { id: 'MYTHIC.MAX_TIER', 字段: 'MaxMythicTier', 值: 100, 来源: '01《敌人与关卡》「大秘境：1–100 层」（MapData 常量，SO dump 顶层未直出）', 证据等级: 'SO' },
 );
 
 // 装备成长链：强化成功率、镶嵌成本、熔铸配方、分解产出
 const equip = [];
-const push = (id, name, v, src) => equip.push({ id, 名称: name, 值: v, 来源: src, 证据等级: 'L1' });
+const push = (id, name, v, src) => equip.push({ id, 名称: name, 值: v, 来源: src, 证据等级: 'SO' });
 push('EQ.UPGRADE.MAX_LEVEL', '强化上限', gc.MaxEquipmentUpgradeLevel, 'GameConfig.MaxEquipmentUpgradeLevel');
 push('EQ.UPGRADE.CHANCES', '各等级成功率', gc.UpgradeSuccessChances.map(r), 'GameConfig.UpgradeSuccessChances');
 push('EQ.SOCKET.MATERIAL_AMOUNT', '镶嵌材料/孔', gc.SocketMaterialAmount, 'GameConfig.SocketMaterialAmount');

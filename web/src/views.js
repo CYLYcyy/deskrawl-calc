@@ -639,7 +639,7 @@
   function simGeomOn(res) { var sim = res && res.r && res.r.sim; return !!(sim && sim.active); }
   function diagCaliberNote(res) {
     if (!res || !res.r || simGeomOn(res)) return '';
-    return '<div class="oldcal-banner" role="status" data-oldcal="1">' + icon('alert') + '<div><strong>旧口径 · 不含距离与范围门控</strong><span>当前场景未启用距离门控（或 dist 为空）：DPS 与技能轴不应用 1.0.5 几何判定，也不产生 noTarget /「需再近」归因。打开场景中的「距离与范围门控」可查看超射程停施放的真实结果。</span></div></div>';
+    return '<div class="oldcal-banner" role="status" data-oldcal="1">' + icon('alert') + '<div><strong>旧口径 · 不含距离与范围门控</strong><span>当前场景未启用距离门控（或 dist 为空）：DPS 与技能轴不应用几何判定，也不产生 noTarget /「需再近」归因。打开场景中的「距离与范围门控」可查看超射程停施放的真实结果。</span></div></div>';
   }
   /* 按 engine 的几何门控口径反推「需再近多少米」：T0/5 单半径；T2 用施放半径；T3/4 双半径含我r；T9 线宽 +0.5。 */
   function skillGeomHint(state, id, res) {
@@ -870,7 +870,7 @@
       var desc = casts === 0
         ? '窗口内没有产生任何施放记录：检查技能槽、施法条件（起手 / 循环）与场景时长。'
         : (noT > 0
-          ? '共 ' + casts + ' 次施放，其中 ' + noT + ' 次因距离 / 体型不满足 1.0.5 几何门控被拒绝（不产生事件与伤害）：' + Object.keys(r.noTarget).map(function (k) { return friendly(state, k) + ' ' + r.noTarget[k] + ' 次'; }).join(' · ') + '。把「距离」拉近或恢复默认场景即可看到对照。'
+          ? '共 ' + casts + ' 次施放，其中 ' + noT + ' 次因距离 / 体型不满足几何门控被拒绝（不产生事件与伤害）：' + Object.keys(r.noTarget).map(function (k) { return friendly(state, k) + ' ' + r.noTarget[k] + ' 次'; }).join(' · ') + '。把「距离」拉近或恢复默认场景即可看到对照。'
           : '有施放但没有任何伤害落地：检查技能是否被条件跳过、目标是否已被击杀，或场景假设。');
       return ui.empty({ icon: 'alert', title: title, desc: desc, actions: '<button type="button" class="btn btn-sm btn-primary" data-action="focus-scn" data-fk="focus-scn">去场景调距离</button> <button type="button" class="btn btn-sm" data-action="goto" data-href="#/plan" data-fk="go-plan">回配装调技能</button> <button type="button" class="btn btn-sm" data-action="scn-reset" data-fk="scn-reset-empty">恢复默认场景</button>' });
     }
@@ -929,7 +929,7 @@
     var noTxt = noT ? Object.keys(r.noTarget || {}).map(function (k) { var h = skillGeomHint(state, k, App.res); return friendly(state, k) + ' ' + r.noTarget[k] + ' 次' + (h ? '（' + h + '）' : ''); }).join(' · ') : '全部施放命中（无几何门控损失）';
     var noTRow = geomOn
       ? '<div><dt>未命中施放（noTarget）</dt><dd><strong class="' + (noT ? 'warn-text' : '') + '">' + DL.fmtInt(noT) + ' 次</strong><em>' + esc(noTxt) + '</em></dd></div>'
-      : '<div><dt>距离门控</dt><dd><strong>旧口径</strong><em>不含距离与范围门控（未应用 1.0.5 几何判定，noTarget 不启用）</em></dd></div>';
+      : '<div><dt>距离门控</dt><dd><strong>旧口径</strong><em>不含距离与范围门控（未应用几何判定，noTarget 不启用）</em></dd></div>';
     var mkMana = Number(r.agg && r.agg.manaOnKill) || 0;
     var killManaTxt = mkMana > 0
       ? (r.kills > 0 ? '已触发 ' + r.kills + ' 次（理论上限 ' + DL.fmtInt(r.kills * mkMana) + '，实际受法力上限截断）；首次击杀 ' + DL.fmtSec(r.killTime) : '未触发：窗口内 kills=0（killTime=' + (r.killTime != null ? DL.fmtSec(r.killTime) : 'null') + '），killEffect() 未被调用 → manaGained 不含击杀回蓝')
@@ -949,9 +949,9 @@
         '<li><b>周期口径 DPS</b> = 周期总伤 ÷ 模拟时长；每轮伤害 = 一个技能循环的期望伤害，两者不可直接混用。</li>' +
         '<li><b>易伤模型 / 实测</b>：模型进「对敌乘区」的目标受伤增加；实测是本次模拟里由技能 / 天赋实际施加的覆盖时长占比。s_nova 等技能在几何门控下全部未命中时，模型仍按场景输入计，实测会掉到 0。</li>' +
         (geomOn
-          ? '<li><b>未命中</b>来自 1.0.5 几何门控（dist / 体型）：需目标技能在门控失败时不产生伤害与事件，只记入 noTarget；本次模拟距离 <b>' + esc(DL.fmtDist(state.scenario.dist)) + '</b>、敌 r <b>' + DL.fmtNum(state.scenario.enemySize != null ? state.scenario.enemySize : 0.5, 2) + 'm</b>、我 r <b>' + DL.fmtNum(state.scenario.playerSize != null ? state.scenario.playerSize : 0.5, 2) + 'm</b>。</li>' +
+          ? '<li><b>未命中</b>来自几何门控（dist / 体型）：需目标技能在门控失败时不产生伤害与事件，只记入 noTarget；本次模拟距离 <b>' + esc(DL.fmtDist(state.scenario.dist)) + '</b>、敌 r <b>' + DL.fmtNum(state.scenario.enemySize != null ? state.scenario.enemySize : 0.5, 2) + 'm</b>、我 r <b>' + DL.fmtNum(state.scenario.playerSize != null ? state.scenario.playerSize : 0.5, 2) + 'm</b>。</li>' +
             (noT ? '<li class="warn-text">距离 / 体型不满足导致 ' + DL.fmtInt(noT) + ' 次施放未命中；把「距离」拉回 0m 可看到对照。</li>' : '')
-          : '<li class="warn-text"><b>旧口径 · 不含距离与范围门控</b>：当前场景未启用几何门控（或 dist 为空），本次 DPS 不应用 1.0.5 几何判定，也不产生 noTarget /「需再近」归因。</li>') +
+          : '<li class="warn-text"><b>旧口径 · 不含距离与范围门控</b>：当前场景未启用几何门控（或 dist 为空），本次 DPS 不应用几何判定，也不产生 noTarget /「需再近」归因。</li>') +
       '</ul></div></div>';
   }
 
@@ -2463,27 +2463,27 @@
   /* 验算台回答的元信息：证据等级 / 复算追踪（读的 r 字段与推导）/ 游戏内确认步骤 */
   var VER_META = {
     buff: {
-      lv: 'L2 反汇编（addBuff / buffUptime 聚合）+ 引擎模拟复算；覆盖率为模拟值，非实机计时',
+      lv: '反汇编（addBuff / buffUptime 聚合）+ 引擎模拟复算；覆盖率为模拟值，非实测',
       trace: function (state, r) { var bu = (r && r.buffUptime) || {}, ks = Object.keys(bu); return ['读取 <code>r.buffUptime</code>（' + ks.length + ' 个来源）：' + (ks.length ? ks.map(function (k) { return esc(friendly(state, k)) + '=' + DL.fmtNum(bu[k], 2) + '×'; }).join('，') : '空'), '读取 <code>r.buffAvg</code>：' + ((r && r.buffAvg && Object.keys(r.buffAvg).length) || 0) + ' 个来源；窗口 = ' + state.scenario.duration + 's', '推导：buffUptime[src] = Σ(每个实例生效段时长) ÷ 窗口 → 平均同时生效实例数；>1 即同源叠加']; },
       steps: ['总览 → 增益覆盖：对照每个来源的 buffUptime 与加权均值', '状态轴：看同源重叠区间（独立行 = 层数），手算 Σ 段长 ÷ 窗口 与 buffUptime 对照', '游戏内：同一技能连续触发/刷新 buff，观察游戏是否叠加层数（引擎按同源叠加计）']
     },
     single: {
-      lv: 'L2 反汇编乘区链 + 引擎单发复算（非实机单发实测）',
+      lv: '反汇编乘区链 + 引擎单发复算（非实测单发）',
       trace: function (state, r) { var ss = App.single && App.single.result, hz = ss && ss.hz; return ['单发：<code>E.singleShot</code> → <code>hz.total</code>=' + (hz ? DL.fmtInt(hz.total) : '未算') + '（perHit ' + (hz ? DL.fmtInt(hz.perHit) + ' × hits ' + hz.hits : '—') + '）', '周期：<code>App.res.r.total</code>=' + (r ? DL.fmtInt(r.total) + '，dps=' + DL.fmtInt(r.dps) : '未算'), '两者分别来自不同引擎入口（E.singleShot vs E.simulate），不存在换算公式']; },
       steps: ['诊断台 → 单发验算：看逐区乘区链、暴击/状态假设、条件触发', '验算台 → 单发 vs 周期：切换口径看当前值（下方口径选择）', '游戏内：同一发命中跳字对照「暴击 / 未暴击」两档（单跳值）']
     },
     geom: {
-      lv: 'L2 反汇编（指令级几何判定）+ L3 体型半径假设（默认 0.5m，真源未读出）',
+      lv: '反汇编（指令级几何判定）+ 体型半径假设（默认 0.5m，未验证）',
       trace: function (state, r, res) { var sc = state.scenario || {}, nt = (r && r.noTarget) || {}, ns = Object.keys(nt).filter(function (k) { return nt[k] > 0; }); return ['读取 <code>cfg.sim.dist</code>=' + (simGeomOn(res) ? DL.fmtDist(sc.dist) : 'null') + ' → <code>r.sim.active</code>=' + (simGeomOn(res) ? 'true' : 'false'), '读取 <code>r.noTarget</code>：' + (ns.length ? ns.map(function (k) { return k + '=' + nt[k]; }).join('，') : '空'), '逐技能：上限 = 1.1×(Range|AOE + 敌r [+ 我r])，与当前距离 ' + DL.fmtDist(sc.dist) + ' 相减得差距']; },
       steps: ['诊断台 → 时间轴：看 noTarget 条与「需再近」提示', '诊断台 → 总览：看射程/范围瓶颈票，点「拉近 0.5m」同方案复跑', '游戏内：与木桩拉开固定距离施放，超出上限时观察是否不耗蓝/不进 CD']
     },
     rotation: {
-      lv: 'L2 反汇编（GCD / 施法锁 / 槽序）+ 引擎时间轴模拟',
+      lv: '反汇编（GCD / 施法锁 / 槽序）+ 引擎时间轴模拟',
       trace: function (state, r) { var ev = (r && r.events) || [], c = {}; ev.forEach(function (e) { c[e.kind] = (c[e.kind] || 0) + 1; }); return ['读取 <code>r.events</code>：' + ev.length + ' 条（' + Object.keys(c).map(function (k) { return k + '=' + c[k]; }).join('，') + '）', '读取 <code>D.MECHANICS.rotation</code>：gcdBase=' + ((D.MECHANICS.rotation || {}).gcdBase) + 's', '施放时刻来自时间轴排布，不是固定循环']; },
       steps: ['诊断台 → 时间轴：看施放时刻与空窗（含 2s 阈值提示）', '状态轴：看 cast 与 buff 区间', '游戏内：用实测插件采集 60s 各技能施放次数，对照时间轴次数（随机触发除外）']
     },
     caps: {
-      lv: 'L1/L2 机制标量（truth/mechanics.json，出处见 01 机制全解与 claims）',
+      lv: '机制标量（反汇编 / SO / 实测，见 truth/mechanics.json 与 claims）',
       trace: function () { var caps = D.MECHANICS.caps || {}; return ['读取 <code>D.MECHANICS.caps</code>：' + Object.keys(caps).map(function (k) { return k + '=' + caps[k]; }).join('，')]; },
       steps: ['验算台 → 关键上限：逐项对照', '配装页把对应词条堆过上限，看面板/引擎是否按上限夹取', '与 01 机制全解对应章节、truth/mechanics.json 对照']
     },
@@ -2493,7 +2493,7 @@
       steps: ['诊断台 → 总览：伤害构成、瓶颈卡、提升票', '时间轴：施放时刻与空窗；状态轴：增益覆盖', '游戏内：训练假人同装备打 60s，与模拟 DPS 抽检对照（样本少，允许浮动）']
     },
     version: {
-      lv: 'L0 官方公告 / 补丁日志转录（D.VERSION / D.PATCHES）',
+      lv: '官方公告 / 补丁日志（线索，非证据；D.VERSION / D.PATCHES）',
       trace: function () { var p0 = (D.PATCHES || [])[0] || {}; return ['读取 <code>D.VERSION</code>：game=' + esc((D.VERSION || {}).game || '—') + '，patch=' + esc((D.VERSION || {}).patch || '—'), '读取 <code>D.PATCHES[0]</code>（' + esc(p0.v || '') + '）：' + ((p0.items || []).length) + ' 条改动']; },
       steps: ['验算台 → 数据更新日志（D.PATCHES 全量）', '与 01 机制全解对应章节和官方公告对照', '游戏内：按改动条目逐项试一次']
     },
@@ -2508,7 +2508,7 @@
       steps: ['诊断台 → 总览 → 资源卡：看平均剩余法力、蓝耗/回蓝、法力曲线', '时间轴：看空蓝导致的施放空窗', '游戏内：长战斗记录蓝条轨迹，与 avgMana 对照']
     },
     autobuff: {
-      lv: 'L2 反汇编（addBuff 只在 simulate 循环中调用）+ 引擎模拟字段 r.buffUptime',
+      lv: '反汇编（addBuff 只在 simulate 循环中调用）+ 引擎模拟字段 r.buffUptime',
       trace: function (state, r) { var bu = (r && r.buffUptime) || {}, stl = (r && r.stateTimeline) || []; var nb = stl.filter(function (e) { return e.kind === 'buff'; }).length; return ['读取 <code>r.buffUptime</code>：' + Object.keys(bu).length + ' 个来源' + (Object.keys(bu).length ? '（' + Object.keys(bu).map(function (k) { return k + '=' + DL.fmtNum(bu[k], 2) + '×'; }).join('，') + '）' : ''), '读取 <code>r.stateTimeline</code>：buff 类事件 ' + nb + ' 条', '单发 <code>E.singleShot</code> 路径不调用 addBuff → 单发页的状态复选框是手动假设，不是循环增益']; },
       steps: ['诊断台 → 单发验算：底部「自动循环中的增益」与状态复选框对照', '总览 → 增益覆盖 / 状态轴：看实际来源与覆盖', '游戏内：只放循环增益技能，观察增益是否只在自动施放后出现']
     }
@@ -2577,7 +2577,7 @@
     } else if (has(['距离', '命中', '射程', '门控', '未命中', 'notarget', '体型', '远', '需再近'])) {
       title = '几何门控：施放未命中 / 需再近多少米'; kind = 'geom';
       if (!res) body = '<p>当前还没有模拟结果（可能正在计算或输入有误）。</p>';
-      else if (!simGeomOn(res)) body = '<p>当前场景是<b>旧口径 · 不含距离与范围门控</b>（<code>cfg.sim.dist = null</code>，<code>r.sim.active = false</code>）：不应用 1.0.5 几何判定，也不产生 <code>noTarget</code> /「需再近」归因。到场景打开「距离与范围门控」并给出距离后再看真实结果。</p>';
+      else if (!simGeomOn(res)) body = '<p>当前场景是<b>旧口径 · 不含距离与范围门控</b>（<code>cfg.sim.dist = null</code>，<code>r.sim.active = false</code>）：不应用几何判定，也不产生 <code>noTarget</code> /「需再近」归因。到场景打开「距离与范围门控」并给出距离后再看真实结果。</p>';
       else {
         var noT = r.noTarget || {}, nkeys = Object.keys(noT).filter(function (k) { return noT[k] > 0; });
         var sc = state.scenario, dist = Number(sc.dist) || 0;
@@ -2809,7 +2809,7 @@
       return '<div class="cap-card"><span>' + esc(cm[0]) + ' <code class="code-sm">' + esc(k) + '</code></span><strong>' + DL.fmtNum(caps[k], 1) + '<em>' + esc(cm[1]) + '</em></strong><div class="bar"><i style="width:' + Math.min(100, caps[k]) + '%"></i></div></div>';
     }).join('') + '</div><p class="card-note">' + icon('info') + ' 上限值只读自 <code>D.MECHANICS.caps</code>；面板输入在超限时按引擎夹取规则生效。冷却缩减上限 ' + DL.fmtNum(caps.cdr, 0) + '%，耗蓝减少上限 ' + DL.fmtNum(caps.costRed, 0) + '%。</p>';
 
-    /* 1.0.5 新机制 */
+    /* 新机制 */
     var newMech = '<div class="newmech-grid">' +
       '<div class="newmech"><h4>' + icon('target') + ' 几何门控（SKILL_GEOM）</h4><p>只有当 <code>cfg.sim.dist</code> 是数值（<code>sim.active</code>）时，才按指令级几何决定每次施放是否命中 / 命中几个目标；关闭或旧口径（<code>sim.dist = null</code>）不应用判定、不产生 <code>noTarget</code>。默认敌 / 我半径各 0.5 m（场景可改）：</p><ul><li>索敌型（Targeting 0 / 5）：<code>d ≤ 1.1 × (Range + 敌r)</code> 才命中 1 个，否则 <code>noTarget</code>；</li><li>范围型（2）：<code>d ≤ 1.1 × (Range + 敌r)</code> 才施放（否则 <code>noTarget</code>）；施放后命中数由 <code>1.1 × (AoE + 敌r)</code> 决定（0 则 <code>noTarget</code>）；</li><li>自身型（1）：固定 1 个，带 AoERadius 且 Affinity=Enemies 时结算 AoE；</li><li>目标型（3）/ 区域型（4）：<code>d ≤ 1.1 × (Range|AoE + 敌r + 我r)</code> 才命中，范围随体型缩放；</li><li>线形（9）：<code>d ≤ 1.1 × ((Range + 0.5) + 敌r)</code> 才命中；6 / 8 / 10 等不受距离门控；<code>SKILL_GEOM</code> 当前 ' + Object.keys(D.SKILL_GEOM || {}).length + ' 条技能几何；</li><li>需要目标但超出上限 → 本次尝试失败：记 <code>noTarget</code>，<b>不耗蓝、不进 CD/GCD、不产生事件</b>；诊断台给出「需再近 X m」。</li></ul><p class="newmech-src">真源：<code>engine/engine.js:1337–1373 geomTargets()</code> · <code>D.SKILL_GEOM</code> · <code>truth/mechanics.json</code></p></div>' +
       '<div class="newmech"><h4>' + icon('clock') + ' GCD 与施法锁</h4><p><code>D.MECHANICS.rotation</code>：</p><ul><li>GCD = <code>gcdBase × (1 − CDR)</code> = <b>' + DL.fmtNum(rot.gcdBase != null ? rot.gcdBase : 0.75, 2) + 's</b>；作用域 <code>' + esc(rot.gcdScope || '—') + '</code>（含普攻的四槽全部受 GCD 约束）；</li><li>基础普攻间隔 = <code>' + esc(rot.basicInterval || '1/aps') + '</code>；</li><li>施法锁：<code>IsStandingUponCasting</code> 时写入 StandingTime——普攻取 <code>StandingTime / aps</code>，引导技取引导时长，非普攻取 StandingTime；无几何数据才退回旧占位。</li></ul></div>' +
@@ -2873,7 +2873,7 @@
       askChainHtml +
       '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('zap') + ' 十区乘区链 <span class="muted">zones.order ' + order.length + ' 项 · 按此顺序连乘</span></h2><span class="muted">只读自 D.MECHANICS.zones</span></div>' + zoneHtml + '<p class="card-note">' + icon('info') + ' 单发验算页的每一段即按此顺序展开，并逐行给出「本乘区 × 上一行累计 = 本行累计」；<code>crit</code> 区在暴击假设下为 0 / 1 二值。条件伤内部加算后再整体相乘（additive-then-multiply）；类型伤独立；对敌乘区相乘。护甲 / 魔抗的常数式见上表。</p></section>' +
       '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('shield') + ' 关键上限 <span class="muted">caps</span></h2><span class="muted">只读自 D.MECHANICS.caps</span></div>' + capHtml + '</section>' +
-      '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('spark') + ' 本版新机制 <span class="muted">1.0.5 几何 / GCD / 施法锁 / 槽序 / 诊断字段</span></h2><span class="muted">几何读自 D.SKILL_GEOM · 节奏读自 rotation</span></div>' + newMech + geomHtml + '</section>' +
+      '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('spark') + ' 本版新机制 <span class="muted">几何 / GCD / 施法锁 / 槽序 / 诊断字段</span></h2><span class="muted">几何读自 D.SKILL_GEOM · 节奏读自 rotation</span></div>' + newMech + geomHtml + '</section>' +
       '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('layers') + ' 其他机制读数 <span class="muted">D.MECHANICS 其余字段</span></h2><span class="muted">原样展示，便于对照</span></div>' + extraHtml + '</section>' +
       '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('swap') + ' 数据流 <span class="muted">真源 → 投影 → 数据层 → 计算层 → 四端</span></h2><span class="muted">一条数据链，不双写</span></div>' + chainHtml + '</section>' +
       '<section class="glass ver-block"><div class="cmp-sec-head"><h2>' + icon('list') + ' 数据更新日志 <span class="muted">D.PATCHES ' + patches.length + ' 条</span></h2><span class="muted">游戏版本变更记录</span></div>' + patchHtml + '</section>' +
@@ -2884,7 +2884,7 @@
     id: 'verify', label: '验算台', short: '验算台', icon: 'book', kicker: 'REFERENCE & AUDIT',
     render: function (state) {
       return '<div class="view view-verify" data-view="verify">' +
-        pageHead('REFERENCE & AUDIT · 验算台', '验算台', '机制与公式口径：当前版本关键改动、十区乘区链、上限、1.0.5 新机制（几何门控 / GCD 0.75 / 施法锁 / 槽序 / 诊断字段）、单跳 vs 周期的口径选择与隔离、直接提问（附证据等级 / 复算追踪 / 游戏内确认步骤）与乘区链展开（当前技能逐区数值 + 同池加算边际）、数据流。', '<button type="button" class="btn btn-ghost" data-action="goto" data-href="#/diagnose/single" data-fk="ver-go-single">' + icon('spark') + ' 去单发验算核对 →</button>') +
+        pageHead('REFERENCE & AUDIT · 验算台', '验算台', '机制与公式口径：当前版本关键改动、十区乘区链、上限、新机制（几何门控 / GCD 0.75 / 施法锁 / 槽序 / 诊断字段）、单跳 vs 周期的口径选择与隔离、直接提问（附证据等级 / 复算追踪 / 游戏内确认步骤）与乘区链展开（当前技能逐区数值 + 同池加算边际）、数据流。', '<button type="button" class="btn btn-ghost" data-action="goto" data-href="#/diagnose/single" data-fk="ver-go-single">' + icon('spark') + ' 去单发验算核对 →</button>') +
         '<div data-live="ver-body">' + verifyBody(state || App.state) + '</div></div>';
     },
     mounted: function () { },

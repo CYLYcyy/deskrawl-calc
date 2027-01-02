@@ -220,7 +220,7 @@
       var v = M.getScenarioValue(state, f.path);
       var id = 'scn-' + f.path;
       return '<div class="scn-field">' +
-        '<div class="scn-label"><label for="' + id + '">' + esc(f.label) + '</label>' + ((f.path === 'enemySize' || f.path === 'playerSize') ? '<span class="mini-tag" title="体型半径：单位 m，用于 1.0.5 几何命中判定；属于待实测假设，不是真源读数">假设（真源未读出）</span>' : '') + '</div>' +
+        '<div class="scn-label"><label for="' + id + '">' + esc(f.label) + '</label>' + ((f.path === 'enemySize' || f.path === 'playerSize') ? '<span class="mini-tag" title="体型半径：单位 m，用于 几何命中判定；属于待实测假设，不是真源读数">假设（真源未读出）</span>' : '') + '</div>' +
         '<div class="scn-ctl"><input class="num scn-num scn-num-wide" id="' + id + '" type="number" inputmode="decimal" min="' + f.min + '" max="' + f.max + '" step="' + f.step + '" value="' + esc(v) + '" data-scn="' + f.path + '" data-fk="' + id + '">' +
         (f.unit ? '<span class="scn-unit">' + esc(f.unit) + '</span>' : '') + '</div>' +
         '<p class="scn-hint">' + esc(f.hint || '') + '</p></div>';
@@ -244,7 +244,7 @@
       '</div>' +
       '<div class="scn-toggle-row">' +
         '<label class="switch"><input type="checkbox" data-scn="distGate" data-fk="scn-distGate"' + (s.distGate !== false ? ' checked' : '') + '><span class="switch-ui" aria-hidden="true"></span><span>距离与范围门控（几何）</span></label>' +
-        '<span class="scn-toggle-hint">开：按 1.0.5 几何判定命中，超射程记 noTarget；关：<b>旧口径 · 不含距离与范围门控</b>，锁定当前距离输入。</span>' +
+        '<span class="scn-toggle-hint">开：按几何判定命中，超射程记 noTarget；关：<b>旧口径 · 不含距离与范围门控</b>，锁定当前距离输入。</span>' +
       '</div>' +
       '<div class="scn-toggle-row">' +
         '<label class="switch"><input type="checkbox" data-scn="enemyElite" data-fk="scn-enemyElite"' + (s.enemyElite ? ' checked' : '') + '><span class="switch-ui" aria-hidden="true"></span><span>精英 / Boss</span></label>' +

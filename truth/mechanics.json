@@ -3,13 +3,13 @@
     "id": "deskrawl-mechanics",
     "version": "1.0.0",
     "title": "Deskrawl 机制数值单一真源",
-    "description": "同一个机制数值只在这里定义一次。文档(01 主题册)、data.js、claims.json/知识库全部对本文件断言。证据等级：L0 官方 / L1 SO直出(pathid) / L2 反汇编(RVA) / L3 推断 / L4 实测。",
+    "description": "同一个机制数值只在这里定义一次。文档(01 主题册)、data.js、claims.json/知识库全部对本文件断言。证据等级见 evidence：反汇编 / SO / 实测（可组合），无高低次序，只表示被哪类证据确认。",
     "evidence": {
-      "L0": "官方",
-      "L1": "SO直出(pathid)",
-      "L2": "反汇编(RVA)",
-      "L3": "推断",
-      "L4": "实测"
+      "反汇编": "反汇编（RVA / 函数体 / 字段布局 / dump.cs、script.json 元数据）",
+      "SO": "SO（静态数据表字段直出，带 pathid 或表名）",
+      "实测": "实测（游戏内面板 / 木桩 / 读档读内存 / 实机归档）",
+      "反汇编+实测": "反汇编与实测都有",
+      "SO+实测": "SO 与实测都有"
     },
     "source_files": [
       "engine/data.js",
@@ -27,7 +27,7 @@
           "id": "LC.LV70.HP_COEF",
           "值": 399.87,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "反汇编",
           "出处": "GameConfig$$ciq RVA 0x79D290（1.12²⁹×1.08²⁰×1.06²⁰）+ Enemy$$boi 0x7DE510（stat7 走 HP 三段成长）",
           "被谁引用": "data.js ENEMIES(6000×399.87)、claims.json E03/E04/E07、敌人与关卡.md「大秘境：1–100 层」"
         },
@@ -35,7 +35,7 @@
           "id": "LC.LV70.DMG_COEF",
           "值": 62.78,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "反汇编",
           "出处": "GameConfig$$ciq RVA 0x79D290（1.10²⁹×1.04²⁰×1.03²⁰）+ Enemy$$boi 0x7DE510（stat3 走伤害三段成长）",
           "被谁引用": "敌人与关卡.md「大秘境：1–100 层」 小怪/首领伤害、claims.json E03"
         },
@@ -43,7 +43,7 @@
           "id": "LC.GROWTH.HP.0_30",
           "值": 0.12,
           "单位": "每级加成",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.json(IsDemo=false) Growth.Health 段1；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "LC.LV70.HP_COEF 推导式、敌人与关卡.md"
         },
@@ -51,7 +51,7 @@
           "id": "LC.GROWTH.HP.31_50",
           "值": 0.08,
           "单位": "每级加成",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.json(IsDemo=false) Growth.Health 段2；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "LC.LV70.HP_COEF 推导式、敌人与关卡.md"
         },
@@ -59,7 +59,7 @@
           "id": "LC.GROWTH.HP.51_70",
           "值": 0.06,
           "单位": "每级加成",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.json(IsDemo=false) Growth.Health 段3；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "LC.LV70.HP_COEF 推导式、敌人与关卡.md"
         },
@@ -67,7 +67,7 @@
           "id": "LC.GROWTH.DMG.0_30",
           "值": 0.1,
           "单位": "每级加成",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "敌人与关卡.md「伤害 +10%/+4%/+3%」（GameConfig 分段成长反推）",
           "被谁引用": "LC.LV70.DMG_COEF 推导式、敌人与关卡.md「大秘境：1–100 层」"
         },
@@ -75,7 +75,7 @@
           "id": "LC.GROWTH.DMG.31_50",
           "值": 0.04,
           "单位": "每级加成",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "敌人与关卡.md「伤害 +10%/+4%/+3%」",
           "被谁引用": "LC.LV70.DMG_COEF 推导式"
         },
@@ -83,7 +83,7 @@
           "id": "LC.GROWTH.DMG.51_70",
           "值": 0.03,
           "单位": "每级加成",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "敌人与关卡.md「伤害 +10%/+4%/+3%」",
           "被谁引用": "LC.LV70.DMG_COEF 推导式"
         },
@@ -91,31 +91,31 @@
           "id": "LC.SEG.0_30",
           "值": "1–30级（滚29次）",
           "单位": "区间",
-          "证据等级": "L3",
-          "出处": "敌人与关卡.md 分段说明",
+          "证据等级": "反汇编",
+          "出处": "敌人与关卡.md 分段说明；GameConfig$$ciq 0x79D290 分段（level−1 分段钳制）",
           "被谁引用": "LC.LV70.HP_COEF / LC.LV70.DMG_COEF"
         },
         {
           "id": "LC.SEG.31_50",
           "值": "31–50级（滚20次）",
           "单位": "区间",
-          "证据等级": "L3",
-          "出处": "敌人与关卡.md 分段说明",
+          "证据等级": "反汇编",
+          "出处": "敌人与关卡.md 分段说明；GameConfig$$ciq 0x79D290 分段（level−1 分段钳制）",
           "被谁引用": "LC.LV70.HP_COEF / LC.LV70.DMG_COEF"
         },
         {
           "id": "LC.SEG.51_70",
           "值": "51–70级（滚20次）",
           "单位": "区间",
-          "证据等级": "L3",
-          "出处": "敌人与关卡.md 分段说明",
+          "证据等级": "反汇编",
+          "出处": "敌人与关卡.md 分段说明；GameConfig$$ciq 0x79D290 分段（level−1 分段钳制）",
           "被谁引用": "LC.LV70.HP_COEF / LC.LV70.DMG_COEF"
         },
         {
           "id": "LC.HP.EXP.0_30",
           "值": 29,
           "单位": "指数",
-          "证据等级": "L1",
+          "证据等级": "反汇编",
           "出处": "GameConfig$$ciq 0x79D2E2：esi=clamp(level−1,0,29)",
           "被谁引用": "LC.LV70.HP_COEF"
         },
@@ -123,23 +123,23 @@
           "id": "LC.HP.EXP.31_50",
           "值": 20,
           "单位": "指数",
-          "证据等级": "L3",
-          "出处": "敌人与关卡.md 1.08²⁰",
+          "证据等级": "反汇编",
+          "出处": "敌人与关卡.md 1.08²⁰；GameConfig$$ciq 0x79D290 分段（level−1 分段钳制）",
           "被谁引用": "LC.LV70.HP_COEF"
         },
         {
           "id": "LC.HP.EXP.51_70",
           "值": 20,
           "单位": "指数",
-          "证据等级": "L3",
-          "出处": "敌人与关卡.md 1.06²⁰",
+          "证据等级": "反汇编",
+          "出处": "敌人与关卡.md 1.06²⁰；GameConfig$$ciq 0x79D290 分段（level−1 分段钳制）",
           "被谁引用": "LC.LV70.HP_COEF"
         },
         {
           "id": "LC.DMG.EXP.0_30",
           "值": 29,
           "单位": "指数",
-          "证据等级": "L1",
+          "证据等级": "反汇编",
           "出处": "GameConfig$$ciq 0x79D2E2：esi=clamp(level−1,0,29)",
           "被谁引用": "LC.LV70.DMG_COEF"
         },
@@ -147,23 +147,23 @@
           "id": "LC.DMG.EXP.31_50",
           "值": 20,
           "单位": "指数",
-          "证据等级": "L3",
-          "出处": "敌人与关卡.md 1.04²⁰",
+          "证据等级": "反汇编",
+          "出处": "敌人与关卡.md 1.04²⁰；GameConfig$$ciq 0x79D290 分段（level−1 分段钳制）",
           "被谁引用": "LC.LV70.DMG_COEF"
         },
         {
           "id": "LC.DMG.EXP.51_70",
           "值": 20,
           "单位": "指数",
-          "证据等级": "L3",
-          "出处": "敌人与关卡.md 1.03²⁰",
+          "证据等级": "反汇编",
+          "出处": "敌人与关卡.md 1.03²⁰；GameConfig$$ciq 0x79D290 分段（level−1 分段钳制）",
           "被谁引用": "LC.LV70.DMG_COEF"
         },
         {
           "id": "LC.MAXLV",
           "值": 70,
           "单位": "级",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.json(IsDemo=false) MaxPlayerLevel；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "GC.ACTIVE.MAXLV、data.js MECHANICS.playerLevel"
         },
@@ -171,7 +171,7 @@
           "id": "LC.DIFF.NORMAL.HP",
           "值": 1,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "knowledge/08-enemies-patches.md；敌人与关卡.md",
           "被谁引用": "敌人与关卡.md 难度系数表"
         },
@@ -179,7 +179,7 @@
           "id": "LC.DIFF.NIGHTMARE.HP",
           "值": 3.5,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.json(IsDemo=false) 噩梦；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "GC.ACTIVE.NM.HP、敌人与关卡.md"
         },
@@ -187,7 +187,7 @@
           "id": "LC.DIFF.NIGHTMARE.DMG",
           "值": 1.35,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.json(IsDemo=false) 噩梦；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "GC.ACTIVE.NM.DMG、敌人与关卡.md"
         },
@@ -195,7 +195,7 @@
           "id": "LC.DIFF.HELL.HP",
           "值": 6,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "knowledge/08-enemies-patches.md；敌人与关卡.md",
           "被谁引用": "敌人与关卡.md 难度系数表"
         },
@@ -203,7 +203,7 @@
           "id": "LC.DIFF.HELL.DMG",
           "值": 1.8,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "knowledge/08-enemies-patches.md；敌人与关卡.md",
           "被谁引用": "敌人与关卡.md 难度系数表"
         },
@@ -211,7 +211,7 @@
           "id": "LC.ELITE.HP",
           "值": 3,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "knowledge/08-enemies-patches.md；敌人与关卡.md",
           "被谁引用": "data.js ENCOUNTERS note、敌人与关卡.md"
         },
@@ -219,7 +219,7 @@
           "id": "LC.ELITE.DMG",
           "值": 1.5,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "knowledge/08-enemies-patches.md；敌人与关卡.md",
           "被谁引用": "data.js ENCOUNTERS note"
         },
@@ -227,7 +227,7 @@
           "id": "LC.PACK.L70.HP",
           "值": 55000,
           "单位": "生命",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "敌人与关卡.md 预设表",
           "被谁引用": "敌人与关卡.md 敌人预设"
         },
@@ -235,7 +235,7 @@
           "id": "LC.ELITE.L70.HP",
           "值": 165000,
           "单位": "生命",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "敌人与关卡.md 预设表（小怪×3）；claims.json E02",
           "被谁引用": "data.js ENEMIES.elite.hp"
         },
@@ -243,7 +243,7 @@
           "id": "LC.REGION_BOSS.BASE",
           "值": 6000,
           "单位": "生命基数",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "新版 Enemy.json pathid 69356 (BigTreant) BaseMaxHealth；truth/bosses.json CorruptForest7",
           "被谁引用": "LC.REGION_BOSS.HP"
         },
@@ -251,7 +251,7 @@
           "id": "LC.REGION_BOSS.HP",
           "值": 2399220,
           "单位": "生命",
-          "证据等级": "L1",
+          "证据等级": "反汇编",
           "出处": "6000 × 399.87（Enemy$$boi 0x7DE510 的 stat7 分支）",
           "被谁引用": "data.js ENEMIES.boss、claims E07"
         },
@@ -259,7 +259,7 @@
           "id": "LC.WORLD.BASE.HP",
           "值": 150000,
           "单位": "生命基数",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "新版 Enemy.json pathid 69337/69353/69304 BaseMaxHealth 均为150000；truth/bosses.json；claims E03",
           "被谁引用": "LC.WORLD.HYDRA.HP / LC.WORLD.PUMPKIN.HP / LC.WORLD.LEVIATHAN.HP"
         },
@@ -267,7 +267,7 @@
           "id": "LC.WORLD.PUMPKIN.HP",
           "值": 59980500,
           "单位": "生命",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "150000 × 399.87 × 1（2026-12-31 MapData.WorldBossPumpkin 普通倍率）；claims E03",
           "被谁引用": "data.js ENEMIES.world.hp"
         },
@@ -275,7 +275,7 @@
           "id": "LC.WORLD.LEVIATHAN.HP",
           "值": 65978550,
           "单位": "生命",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "150000 × 399.87 × 1.1（2026-12-31 MapData.WorldBossLeviathan 普通倍率）；claims E03",
           "被谁引用": "data.js ENEMIES.world_leviathan.hp"
         },
@@ -283,7 +283,7 @@
           "id": "LC.WORLD.PUMPKIN.N",
           "值": 1,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "2026-12-31 MapData.WorldBossPumpkin 普通；truth/bosses.json；claims E06",
           "被谁引用": "LC.WORLD.PUMPKIN.HP"
         },
@@ -291,7 +291,7 @@
           "id": "LC.WORLD.PUMPKIN.NM",
           "值": 6,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "2026-12-31 MapData.WorldBossPumpkin 噩梦；truth/bosses.json；claims E06",
           "被谁引用": "敌人与关卡.md 世界首领难度表"
         },
@@ -299,7 +299,7 @@
           "id": "LC.WORLD.PUMPKIN.H",
           "值": 40,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "2026-12-31 MapData.WorldBossPumpkin 地狱；truth/bosses.json；claims E06",
           "被谁引用": "敌人与关卡.md 世界首领难度表"
         },
@@ -307,7 +307,7 @@
           "id": "LC.WORLD.LEVIATHAN.N",
           "值": 1.1,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "2026-12-31 MapData.WorldBossLeviathan 普通；truth/bosses.json；claims E03/E06",
           "被谁引用": "LC.WORLD.LEVIATHAN.HP"
         },
@@ -315,7 +315,7 @@
           "id": "LC.WORLD.LEVIATHAN.NM",
           "值": 6.6,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "2026-12-31 MapData.WorldBossLeviathan 噩梦；truth/bosses.json；claims E06",
           "被谁引用": "敌人与关卡.md 世界首领难度表"
         },
@@ -323,7 +323,7 @@
           "id": "LC.WORLD.LEVIATHAN.H",
           "值": 44,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "2026-12-31 MapData.WorldBossLeviathan 地狱；truth/bosses.json；claims E06",
           "被谁引用": "敌人与关卡.md 世界首领难度表"
         },
@@ -331,7 +331,7 @@
           "id": "LC.MYTHIC.VOID.HP",
           "值": 15994800,
           "单位": "生命",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "40,000 × 399.87（旧版口径；新版秘境实机值未确认，仅无方案兜底）；归属见 claims E04",
           "被谁引用": "claims.json E04；敌人与关卡.md「大秘境：1–100 层」"
         },
@@ -339,33 +339,15 @@
           "id": "LC.MYTHIC.BASE.HP",
           "值": 40000,
           "单位": "生命基数",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "旧版逆向参照：40,000 曾是旧 Enemy pid67512/67529 的 BaseMaxHealth；新版 truth/enemies.json 仍有 40,000 基数（Heroic pid69321/69347/69364），但秘境实际基数与出生覆盖未重测；仅保留兜底",
           "被谁引用": "claims.json E04 note"
-        },
-        {
-          "id": "LC.OLD.HP_COEF",
-          "值": 447.85,
-          "单位": "倍",
-          "证据等级": "L3",
-          "出处": "已证伪：1.12³⁰×1.08²⁰×1.06²⁰，指数多滚一级（真值 399.87）",
-          "被谁引用": "不得写回；保留仅作回归对照",
-          "status": "证伪"
-        },
-        {
-          "id": "LC.OLD.DMG_COEF",
-          "值": 69.05,
-          "单位": "倍",
-          "证据等级": "L3",
-          "出处": "已证伪：1.10³⁰×1.04²⁰×1.03²⁰，指数多滚一级（真值 62.78）",
-          "被谁引用": "不得写回；保留仅作回归对照",
-          "status": "证伪"
         },
         {
           "id": "LC.DEMO.HP_COEF",
           "值": 2489.3,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "取错 BetaGameConfig（IsDemo=true、MaxLv35、三段成长全 0.12）的后果：1.12⁶⁹",
           "被谁引用": "不得写回；仅作取数红线反例",
           "status": "证伪"
@@ -380,7 +362,7 @@
           "id": "GC.ACTIVE.SOURCE",
           "值": "GameConfig (IsDemo=false)",
           "单位": "标识",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "版本与边界.md「红线一：哪份 GameConfig 算数」「唯一有效」；GameConfig 资产 IsDemo=false 实例",
           "被谁引用": "本组全部条目取数前提"
         },
@@ -388,7 +370,7 @@
           "id": "GC.ACTIVE.ISDEMO",
           "值": false,
           "单位": "布尔",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.json IsDemo；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "取数红线判定"
         },
@@ -396,7 +378,7 @@
           "id": "GC.ACTIVE.MAXLV",
           "值": 70,
           "单位": "级",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.json MaxPlayerLevel；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "LC.MAXLV、data.js MECHANICS.playerLevel"
         },
@@ -404,7 +386,7 @@
           "id": "GC.ACTIVE.NM.HP",
           "值": 3.5,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.json 噩梦生命；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "LC.DIFF.NIGHTMARE.HP"
         },
@@ -412,7 +394,7 @@
           "id": "GC.ACTIVE.NM.DMG",
           "值": 1.35,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.json 噩梦伤害；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "LC.DIFF.NIGHTMARE.DMG"
         },
@@ -420,7 +402,7 @@
           "id": "GC.ACTIVE.GROWTH.1",
           "值": 0.12,
           "单位": "每级加成",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.json 分段成长段1(0–30)；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "LC.GROWTH.HP.0_30"
         },
@@ -428,7 +410,7 @@
           "id": "GC.ACTIVE.GROWTH.2",
           "值": 0.08,
           "单位": "每级加成",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.json 分段成长段2(31–50)；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "LC.GROWTH.HP.31_50"
         },
@@ -436,7 +418,7 @@
           "id": "GC.ACTIVE.GROWTH.3",
           "值": 0.06,
           "单位": "每级加成",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.json 分段成长段3(51–70)；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "LC.GROWTH.HP.51_70"
         },
@@ -444,7 +426,7 @@
           "id": "GC.ACTIVE.RUNE.1",
           "值": 40,
           "单位": "级",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.json 符文槽解锁；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "装备与成长.md「符文与套装」 符文槽"
         },
@@ -452,7 +434,7 @@
           "id": "GC.ACTIVE.RUNE.2",
           "值": 45,
           "单位": "级",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.json 符文槽解锁；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "装备与成长.md「符文与套装」 符文槽"
         },
@@ -460,7 +442,7 @@
           "id": "GC.ACTIVE.RUNE.3",
           "值": 50,
           "单位": "级",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.json 符文槽解锁；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "装备与成长.md「符文与套装」 符文槽"
         },
@@ -468,7 +450,7 @@
           "id": "GC.ACTIVE.RUNE.4",
           "值": 55,
           "单位": "级",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.json 符文槽解锁；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "装备与成长.md「符文与套装」 符文槽"
         },
@@ -476,7 +458,7 @@
           "id": "GC.ACTIVE.RUNE.5",
           "值": 60,
           "单位": "级",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.json 符文槽解锁；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "装备与成长.md「符文与套装」 符文槽"
         },
@@ -484,7 +466,7 @@
           "id": "GC.ACTIVE.RUNE.6",
           "值": 65,
           "单位": "级",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.json 符文槽解锁；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "装备与成长.md「符文与套装」 符文槽"
         },
@@ -492,7 +474,7 @@
           "id": "GC.DEMO.ISDEMO",
           "值": true,
           "单位": "布尔",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "BetaGameConfig.json IsDemo；版本与边界.md「红线一：哪份 GameConfig 算数」 禁用于数值",
           "被谁引用": "取数红线反例",
           "status": "禁用"
@@ -501,7 +483,7 @@
           "id": "GC.DEMO.MAXLV",
           "值": 35,
           "单位": "级",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "BetaGameConfig.json MaxPlayerLevel；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "取数红线反例",
           "status": "禁用"
@@ -510,7 +492,7 @@
           "id": "GC.DEMO.NM.HP",
           "值": 2,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "BetaGameConfig.json 噩梦生命；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "取数红线反例",
           "status": "禁用"
@@ -519,7 +501,7 @@
           "id": "GC.DEMO.NM.DMG",
           "值": 1.25,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "BetaGameConfig.json 噩梦伤害；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "取数红线反例",
           "status": "禁用"
@@ -528,7 +510,7 @@
           "id": "GC.DEMO.GROWTH",
           "值": "0.12/0.12/0.12",
           "单位": "每级加成",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "BetaGameConfig.json 分段成长；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "取数红线反例（会导致 2787.8）",
           "status": "禁用"
@@ -537,7 +519,7 @@
           "id": "GC.DEMO.RUNE",
           "值": "30/35/40/45/50/55",
           "单位": "级",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "BetaGameConfig.json 符文槽；版本与边界.md「红线一：哪份 GameConfig 算数」",
           "被谁引用": "取数红线反例（整体提前10级）",
           "status": "禁用"
@@ -546,7 +528,7 @@
           "id": "GC.GEMSLOTS",
           "值": "3/2/2/1",
           "单位": "孔",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "ItemData.json 固定孔位；装备与成长.md「宝石」（Stat50 零引用）",
           "被谁引用": "装备与成长.md「宝石」 宝石孔位"
         }
@@ -560,7 +542,7 @@
           "id": "CAP.STAT4.CC",
           "值": 0.85,
           "单位": "上限比例",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "bj.bad GetCap RVA 0x4B81C0；属性与面板.md「属性上限（StatCap）」；claims.json C03",
           "被谁引用": "engine.js critChance()、data.js MECHANICS.caps.cc"
         },
@@ -568,7 +550,7 @@
           "id": "CAP.STAT13.CDR",
           "值": 0.8,
           "单位": "上限比例",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "bj.bad RVA 0x4B81C0；属性与面板.md「属性上限（StatCap）」；claims.json C04",
           "被谁引用": "data.js MECHANICS.caps.cdr、属性与面板.md「属性上限（StatCap）」"
         },
@@ -576,7 +558,7 @@
           "id": "CAP.STAT22.DODGE",
           "值": 0.85,
           "单位": "上限比例",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "bj.bad RVA 0x4B81C0；属性与面板.md「属性上限（StatCap）」；claims.json C04",
           "被谁引用": "data.js MECHANICS.caps.dodge"
         },
@@ -584,7 +566,7 @@
           "id": "CAP.STAT37.COSTRED",
           "值": 0.85,
           "单位": "上限比例",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "bj.bad RVA 0x4B81C0；属性与面板.md「属性上限（StatCap）」；claims.json C04",
           "被谁引用": "data.js MECHANICS.caps.costRed"
         },
@@ -592,7 +574,7 @@
           "id": "CAP.STAT49.POISON_DR",
           "值": 0.9,
           "单位": "上限比例",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "bj.bad 12项跳转表 RVA 0x4B8230；属性与面板.md「属性上限（StatCap）」",
           "被谁引用": "伤害、承伤与状态.md「减伤四段」 元素专精减伤"
         },
@@ -600,7 +582,7 @@
           "id": "CAP.STAT51.PHYS_DR",
           "值": 0.9,
           "单位": "上限比例",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "bj.bad 跳转表 0x4B8230 共用返回 0x1804B81FA；属性与面板.md「属性上限（StatCap）」",
           "被谁引用": "伤害、承伤与状态.md「减伤四段」"
         },
@@ -608,7 +590,7 @@
           "id": "CAP.STAT52.FIRE_DR",
           "值": 0.9,
           "单位": "上限比例",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "bj.bad 跳转表 0x4B8230 共用返回；属性与面板.md「属性上限（StatCap）」",
           "被谁引用": "伤害、承伤与状态.md「减伤四段」"
         },
@@ -616,7 +598,7 @@
           "id": "CAP.STAT53.COLD_DR",
           "值": 0.9,
           "单位": "上限比例",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "bj.bad 跳转表 0x4B8230 共用返回；属性与面板.md「属性上限（StatCap）」",
           "被谁引用": "伤害、承伤与状态.md「减伤四段」"
         },
@@ -624,7 +606,7 @@
           "id": "CAP.STAT54.LIGHT_DR",
           "值": 0.9,
           "单位": "上限比例",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "bj.bad 跳转表 0x4B8230 共用返回；属性与面板.md「属性上限（StatCap）」",
           "被谁引用": "伤害、承伤与状态.md「减伤四段」"
         },
@@ -632,7 +614,7 @@
           "id": "CAP.STAT55.ARCANE_DR",
           "值": 0.9,
           "单位": "上限比例",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "bj.bad 跳转表 0x4B8230 共用返回；属性与面板.md「属性上限（StatCap）」",
           "被谁引用": "伤害、承伤与状态.md「减伤四段」"
         },
@@ -640,7 +622,7 @@
           "id": "CAP.STAT60.CRIT_DR",
           "值": 1,
           "单位": "上限比例",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "bj.bad RVA 0x4B81C0 常量 0x18373C8F0；属性与面板.md「属性上限（StatCap）」",
           "被谁引用": "engine.js critTotal() critDR"
         },
@@ -648,7 +630,7 @@
           "id": "CAP.STAT64.DR",
           "值": 0.9,
           "单位": "上限比例",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "bj.bad 跳转表 0x4B8230 常量 0x18373C8D8；属性与面板.md「属性上限（StatCap）」；claims.json C04",
           "被谁引用": "data.js MECHANICS.caps.dr、伤害、承伤与状态.md「减伤四段」"
         },
@@ -656,7 +638,7 @@
           "id": "CAP.OTHER.UNBOUNDED",
           "值": "+∞（其余 55 项无上限）",
           "单位": "上限",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "bj.bad 常量 0x1804B821B(+∞)；属性与面板.md「属性上限（StatCap）」",
           "被谁引用": "属性与面板.md「属性上限（StatCap）」、StatCap 全表"
         },
@@ -664,7 +646,7 @@
           "id": "CAP.RVA.GETCAP",
           "值": "0x4B81C0",
           "单位": "RVA",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "属性与面板.md「属性上限（StatCap）」 实现表 bj.bad",
           "被谁引用": "反汇编校验、claims C03/C04"
         },
@@ -672,7 +654,7 @@
           "id": "CAP.RVA.CLAMP",
           "值": "0x4B8290",
           "单位": "RVA",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "属性与面板.md「属性上限（StatCap）」 实现表 bj.baf (Math.Min)",
           "被谁引用": "属性终值夹取"
         },
@@ -680,7 +662,7 @@
           "id": "CAP.RVA.JUMPTABLE",
           "值": "0x4B8230",
           "单位": "RVA",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "属性与面板.md「属性上限（StatCap）」（12项相对跳转表，基址 0x180000000）",
           "被谁引用": "StatType 49–60 上限判定"
         },
@@ -688,7 +670,7 @@
           "id": "CAP.RVA.CHAR_BOF",
           "值": "0x6968A0",
           "单位": "RVA",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "属性与面板.md「属性上限（StatCap）」 Character.bof（200处消费点）",
           "被谁引用": "属性终值取用"
         },
@@ -696,7 +678,7 @@
           "id": "CAP.CONST.085",
           "值": "0x18373C8D0",
           "单位": "地址",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "属性与面板.md「属性上限（StatCap）」 .rdata 常量 = 0.85",
           "被谁引用": "CAP.STAT4/22/37"
         },
@@ -704,7 +686,7 @@
           "id": "CAP.CONST.080",
           "值": "0x18373C8C8",
           "单位": "地址",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "属性与面板.md「属性上限（StatCap）」 .rdata 常量 = 0.80",
           "被谁引用": "CAP.STAT13.CDR"
         },
@@ -712,7 +694,7 @@
           "id": "CAP.CONST.090",
           "值": "0x18373C8D8",
           "单位": "地址",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "属性与面板.md「属性上限（StatCap）」 .rdata 常量 = 0.90",
           "被谁引用": "CAP.STAT49/51-55/64"
         },
@@ -720,7 +702,7 @@
           "id": "CAP.CONST.100",
           "值": "0x18373C8F0",
           "单位": "地址",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "属性与面板.md「属性上限（StatCap）」 .rdata 常量 = 1.00",
           "被谁引用": "CAP.STAT60.CRIT_DR"
         },
@@ -728,7 +710,7 @@
           "id": "CAP.DATA.CAPS",
           "值": "85/80/90/85/85",
           "单位": "百分数",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "data.js:561 MECHANICS.caps {cc,cdr,dr,costRed,dodge}；claims.json C03/C04/A04",
           "被谁引用": "engine.js 聚合末尾统一钳制"
         }
@@ -742,7 +724,7 @@
           "id": "DC.CRIT.BASE",
           "值": "1 + stat5",
           "单位": "公式",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "c$$vn RVA 0x4A033E addsd 1.0；伤害、承伤与状态.md「单跳公式与十个乘区」/属性与面板.md「属性编号与登记纪律」 stat5",
           "被谁引用": "engine.js hitZones() 暴击段、claims.json C02"
         },
@@ -750,7 +732,7 @@
           "id": "DC.CRIT.STAT5",
           "值": 1.5,
           "单位": "裸加成",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "ctor 播种 1.5 @0x18373C840；属性与面板.md「属性编号与登记纪律」 stat5；claims.json C02",
           "被谁引用": "DC.CRIT.BASE / DC.CRIT.MULT"
         },
@@ -758,7 +740,7 @@
           "id": "DC.CRIT.MULT",
           "值": 2.5,
           "单位": "倍",
-          "证据等级": "L4",
+          "证据等级": "反汇编+实测",
           "出处": "伤害、承伤与状态.md「单跳公式与十个乘区」/同文「证据等级」 实测2.49× + 反汇编7链；claims.json C02",
           "被谁引用": "engine.js critTotal、claims C02/C05/C07",
           "note": "2026-12-02 曾误写 ×1.5，已撤销"
@@ -767,7 +749,7 @@
           "id": "DC.CRIT.EXPECTED",
           "值": "1 + 暴率 × stat5",
           "单位": "公式",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "属性与面板.md「属性编号与登记纪律」 stat4 / 伤害、承伤与状态.md「单跳公式与十个乘区」 关键口径；claims.json C07",
           "被谁引用": "engine.js critExpected()"
         },
@@ -775,7 +757,7 @@
           "id": "DC.CRIT.CAP",
           "值": 0.85,
           "单位": "上限比例",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "属性与面板.md「属性上限（StatCap）」；claims.json C03",
           "被谁引用": "CAP.STAT4.CC、engine.js critChance()"
         },
@@ -783,7 +765,7 @@
           "id": "DC.CRIT.RVA.ADD1",
           "值": "0x4A033E",
           "单位": "RVA",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "属性与面板.md「属性编号与登记纪律」 stat5 反汇编 addsd 1.0",
           "被谁引用": "DC.CRIT.BASE"
         },
@@ -791,7 +773,7 @@
           "id": "DC.SPREAD.MIN",
           "值": 0.9,
           "单位": "倍",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "DamageEffect.wl RVA 0x4A57B0 常量 0.9f；伤害、承伤与状态.md「单跳公式与十个乘区」 R01",
           "被谁引用": "data.js MECHANICS.spread.min、claims.json R01"
         },
@@ -799,7 +781,7 @@
           "id": "DC.SPREAD.MAX",
           "值": 1.1,
           "单位": "倍",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "DamageEffect.wl RVA 0x4A57B0 常量 1.1f；伤害、承伤与状态.md「单跳公式与十个乘区」 R01",
           "被谁引用": "data.js MECHANICS.spread.max、claims.json R01"
         },
@@ -807,7 +789,7 @@
           "id": "DC.SPREAD.DIST",
           "值": "U(0.9, 1.1)",
           "单位": "分布",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "伤害、承伤与状态.md「单跳公式与十个乘区」「Uniform(0.9, 1.1)」R01；claims.json R01/R02",
           "被谁引用": "伤害、承伤与状态.md「单跳公式与十个乘区」 浮动口径、tools/anchor-e2e.mjs"
         },
@@ -815,7 +797,7 @@
           "id": "DC.SPREAD.MINMAX",
           "值": 1.222,
           "单位": "比值",
-          "证据等级": "L3",
+          "证据等级": "反汇编",
           "出处": "伤害、承伤与状态.md「单跳公式与十个乘区」「max/min ≈ 1.222 = 1.1/0.9」",
           "被谁引用": "伤害、承伤与状态.md「单跳公式与十个乘区」 对拍说明"
         },
@@ -823,7 +805,7 @@
           "id": "DC.SPREAD.RVA",
           "值": "0x4A57B0",
           "单位": "RVA",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "伤害、承伤与状态.md「单跳公式与十个乘区」 R01 DamageEffect.wl Slot4",
           "被谁引用": "DC.SPREAD.MIN/MAX"
         },
@@ -831,7 +813,7 @@
           "id": "DC.VULN.MULT",
           "值": 1.3,
           "单位": "倍",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "data.js MECHANICS.status.vulnerable.taken=30；claims.json V03；伤害、承伤与状态.md「单跳公式与十个乘区」",
           "被谁引用": "engine.js takenMultiplier()、claims V01/V03"
         },
@@ -839,7 +821,7 @@
           "id": "DC.VULN.DUR",
           "值": 3,
           "单位": "秒",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "伤害、承伤与状态.md「单跳公式与十个乘区」「持续3秒」；claims.json V02；data.js vulnerable.dur",
           "被谁引用": "engine.js takenMultiplier()"
         },
@@ -847,7 +829,7 @@
           "id": "DC.ELEC.PER",
           "值": 0.1,
           "单位": "每层加成",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "StaticElectricity pathid；DamageAmplificationBehavior.AmplificationPercent=0.10；claims.json E01",
           "被谁引用": "data.js MECHANICS.status.electrostatic.perStack"
         },
@@ -855,7 +837,7 @@
           "id": "DC.ELEC.MAX",
           "值": 10,
           "单位": "层",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "伤害、承伤与状态.md「单跳公式与十个乘区」 静电最多10层；claims.json E01",
           "被谁引用": "data.js electrostatic.max"
         },
@@ -863,7 +845,7 @@
           "id": "DC.ELEC.DUR",
           "值": 4,
           "单位": "秒",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "伤害、承伤与状态.md「单跳公式与十个乘区」 静电4秒；data.js electrostatic.dur",
           "被谁引用": "data.js MECHANICS.status.electrostatic"
         },
@@ -871,7 +853,7 @@
           "id": "DC.BRITTLE.PER",
           "值": 0.05,
           "单位": "每层暴伤加成",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "LegendaryRing8CritDamage pathid 5184 + 官方文案 abilities_zh.json；claims.json B01",
           "被谁引用": "data.js brittle.perStackCD、engine.js 暴伤池"
         },
@@ -879,7 +861,7 @@
           "id": "DC.ARMOR.FACTOR",
           "值": 50,
           "单位": "分母系数",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "ArmorCurve R/(R+50×max(1,攻击方等级))；伤害、承伤与状态.md「减伤四段」；claims.json A01/A05",
           "被谁引用": "engine.js mitigation()、data.js:564 注"
         },
@@ -887,7 +869,7 @@
           "id": "DC.ARMOR.FLOOR",
           "值": 1,
           "单位": "等级下限",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "max(1, 攻击方等级)；伤害、承伤与状态.md「减伤四段」",
           "被谁引用": "DC.ARMOR.FACTOR、engine.js mitigation()"
         },
@@ -895,7 +877,7 @@
           "id": "DC.ARMOR.HALF",
           "值": 3500,
           "单位": "护甲",
-          "证据等级": "L4",
+          "证据等级": "反汇编",
           "出处": "claims.json A05 expect 0.500（50×70=3500 时减半）",
           "被谁引用": "伤害、承伤与状态.md「减伤四段」 算例"
         },
@@ -903,7 +885,7 @@
           "id": "DC.DOT.INTERVAL",
           "值": "TickRate / max(0.01, 1 + 加速)",
           "单位": "公式",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "StatusEffectController.bkq RVA 0x4E6470 [data+0x58]÷加速；伤害、承伤与状态.md「DoT 口径」",
           "被谁引用": "engine.js DoT 每跳、伤害、承伤与状态.md「DoT 口径」"
         },
@@ -911,7 +893,7 @@
           "id": "DC.DOT.ACCEL_FLOOR",
           "值": 0.01,
           "单位": "下限",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "bkq RVA 0x4E6470 下限 0.01；伤害、承伤与状态.md「DoT 口径」",
           "被谁引用": "DC.DOT.INTERVAL"
         },
@@ -919,7 +901,7 @@
           "id": "DC.DOT.RVA",
           "值": "0x4E6470",
           "单位": "RVA",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "伤害、承伤与状态.md「DoT 口径」 StatusEffectController.bkq",
           "被谁引用": "DC.DOT.INTERVAL / DC.DOT.ACCEL_FLOOR"
         },
@@ -927,7 +909,7 @@
           "id": "DC.BURN.TICK",
           "值": 0.5,
           "单位": "秒",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "StatusEffectData Burn 66328 TickRate；伤害、承伤与状态.md「DoT 口径」",
           "被谁引用": "DC.BURN.HITS、data.js 技能 s_breath dot"
         },
@@ -935,7 +917,7 @@
           "id": "DC.BURN.DUR",
           "值": 4,
           "单位": "秒",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "伤害、承伤与状态.md「DoT 口径」 Burn 4.0s",
           "被谁引用": "DC.BURN.HITS"
         },
@@ -943,7 +925,7 @@
           "id": "DC.BURN.HITS",
           "值": 8,
           "单位": "跳",
-          "证据等级": "L3",
+          "证据等级": "SO",
           "出处": "伤害、承伤与状态.md「DoT 口径」「4s内共8跳」",
           "被谁引用": "data.js 技能 s_breath dot 240%"
         },
@@ -951,7 +933,7 @@
           "id": "DC.BLEED.TICK",
           "值": 1,
           "单位": "秒",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "StatusEffectData Bleeding 66326 TickRate；伤害、承伤与状态.md「DoT 口径」",
           "被谁引用": "data.js MECHANICS.status.bleeding.tick"
         },
@@ -959,7 +941,7 @@
           "id": "DC.BLEED.DUR",
           "值": 5,
           "单位": "秒",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "伤害、承伤与状态.md「DoT 口径」 Bleeding 5s",
           "被谁引用": "data.js 技能 w_blood/w_rend dot"
         },
@@ -967,7 +949,7 @@
           "id": "DC.POISON.TICK",
           "值": 2,
           "单位": "秒",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "StatusEffectData HunterPoison 66367 TickRate；claims.json D04",
           "被谁引用": "data.js MECHANICS.status.poisoned.tick"
         },
@@ -975,7 +957,7 @@
           "id": "DC.POISON.DUR",
           "值": 6,
           "单位": "秒",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "伤害、承伤与状态.md「DoT 口径」/claims.json D04 HunterPoison 6s",
           "被谁引用": "data.js 技能 h_poison dot"
         },
@@ -983,7 +965,7 @@
           "id": "DC.POISON.HITS",
           "值": 3,
           "单位": "跳",
-          "证据等级": "L3",
+          "证据等级": "SO",
           "出处": "claims.json D04「共3跳=300%」",
           "被谁引用": "data.js 技能 h_poison/h_venom dot"
         },
@@ -991,7 +973,7 @@
           "id": "DC.TRUNC",
           "值": "cvttsd2si (double→int64 截断)",
           "单位": "取整",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "DamageEffect.wl RVA 0x1804A5F71；伤害、承伤与状态.md「单跳公式与十个乘区」 取整位置",
           "被谁引用": "伤害、承伤与状态.md「单跳公式与十个乘区」 条件伤吃小数/易伤吃整数"
         },
@@ -999,7 +981,7 @@
           "id": "DC.ZONE.ORDER",
           "值": "base>ability>attr>element>crit>vs>type>abilityMod>taken>mitigation",
           "单位": "乘区顺序",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "data.js:505 MECHANICS.zones.order；claims.json Z01",
           "被谁引用": "engine.js hitZones()、claims Z01"
         },
@@ -1007,7 +989,7 @@
           "id": "DC.ALLDMG.MODE",
           "值": "additive",
           "单位": "合并方式",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "data.js:507 allDamage；伤害、承伤与状态.md「单跳公式与十个乘区」 乘区A；claims.json S02",
           "被谁引用": "engine.js 元素/全伤同池"
         },
@@ -1015,7 +997,7 @@
           "id": "DC.CONDHIT.MODE",
           "值": "additive-then-multiply",
           "单位": "合并方式",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "data.js:509 vs；伤害、承伤与状态.md「单跳公式与十个乘区」 乘区C；claims.json Z09",
           "被谁引用": "engine.js vs 通道"
         },
@@ -1023,7 +1005,7 @@
           "id": "DC.TAKEN.MODE",
           "值": "multiplicative",
           "单位": "合并方式",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "data.js:515 taken；claims.json V03；伤害、承伤与状态.md「单跳公式与十个乘区」",
           "被谁引用": "engine.js takenMultiplier()"
         },
@@ -1031,7 +1013,7 @@
           "id": "DC.ELEC.VULN.MODE",
           "值": "multiplicative",
           "单位": "合并方式",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "claims.json V03（易伤与静电相乘）；伤害、承伤与状态.md「单跳公式与十个乘区」",
           "被谁引用": "engine.js takenMultiplier()"
         },
@@ -1039,7 +1021,7 @@
           "id": "DC.STAT40.UNBOUNDED",
           "值": "+∞（无上限）",
           "单位": "上限",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "属性与面板.md「属性编号与登记纪律」 stat40「bj.baf(40) 返回 +∞」；claims.json 40号定论",
           "被谁引用": "engine.js vs.vulnerable、属性与面板.md「属性编号与登记纪律」"
         },
@@ -1047,7 +1029,7 @@
           "id": "DC.STAT66.MODE",
           "值": "absolute-subtract (无上限)",
           "单位": "计算方式",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "伤害、承伤与状态.md「减伤四段」 Stat66 绝对值减法；claims.json Z10",
           "被谁引用": "engine.js bqe、伤害、承伤与状态.md「减伤四段」"
         },
@@ -1055,7 +1037,7 @@
           "id": "DC.PRIMARY.DIV",
           "值": 100,
           "单位": "除数",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "伤害、承伤与状态.md「单跳公式与十个乘区」「×(1 + 主属性/100)」",
           "被谁引用": "engine.js attr 段"
         },
@@ -1063,7 +1045,7 @@
           "id": "DC.DOT.NOCRIT",
           "值": true,
           "单位": "布尔",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "data.js 各 dot canCrit=false；claims.json D01/S11",
           "被谁引用": "engine.js DoT 路径"
         },
@@ -1071,7 +1053,7 @@
           "id": "DC.CRIT.FLOAT_INDEP",
           "值": true,
           "单位": "布尔",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "伤害、承伤与状态.md「单跳公式与十个乘区」 R01 推论1「暴击和浮动两颗独立随机」",
           "被谁引用": "tools/anchor-e2e.mjs"
         },
@@ -1079,7 +1061,7 @@
           "id": "DC.VULN.AFTER_TRUNC",
           "值": true,
           "单位": "布尔",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "伤害、承伤与状态.md「单跳公式与十个乘区」 取整位置「易伤吃整数」",
           "被谁引用": "engine.js taken 段顺序"
         },
@@ -1087,7 +1069,7 @@
           "id": "DC.MITIGATION.FORMULA",
           "值": "R/(R+50×max(1,攻击方等级))",
           "单位": "公式",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "伤害、承伤与状态.md「减伤四段」；claims.json A01；data.js:564",
           "被谁引用": "engine.js mitigation()"
         },
@@ -1095,7 +1077,7 @@
           "id": "DC.CRITDR.FORMULA",
           "值": "1 + 暴伤×(1−critDR)",
           "单位": "公式",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "claims.json C05；engine.js hitZones() 暴击段",
           "被谁引用": "engine.js critTotal()"
         }
@@ -1109,7 +1091,7 @@
           "id": "RO.BASIC.INTERVAL",
           "值": "1/aps",
           "单位": "秒",
-          "证据等级": "L1",
+          "证据等级": "反汇编",
           "出处": "PlayerAbilityController$bhd RVA 0x4D7A00（BasicAttack tag 直接 1.0/Player$fwo，无 maxss、不读 Cooldown）",
           "被谁引用": "engine.js simulate 普攻间隔、技能、天赋与时序.md「三条周期公式」(A)"
         },
@@ -1117,7 +1099,7 @@
           "id": "RO.BASIC.CDR",
           "值": "不吃 CDR",
           "单位": "口径",
-          "证据等级": "L1",
+          "证据等级": "反汇编",
           "出处": "PlayerAbilityController$bhd RVA 0x4D7A00（BasicAttack 分支不读 stat13）",
           "被谁引用": "技能、天赋与时序.md「三条周期公式」(A)"
         },
@@ -1125,7 +1107,7 @@
           "id": "RO.GCD.BASE",
           "值": 0.75,
           "单位": "秒",
-          "证据等级": "L1",
+          "证据等级": "反汇编",
           "出处": "PlayerAbilityController ctor @0x4DF810：0x4DF8D4 mov dword [rdi+0x40], 0x3F400000 = 0.75f（IEEE754 精确；旧注 1.5f 系误读——1.5f 是 0x3FC00000）；bhr 0x4D915A 读 [rbx+0x40]",
           "被谁引用": "data.js MECHANICS.rotation.gcdBase、engine.js castSpecial/castStrong、技能、天赋与时序.md「三条周期公式」(A′)"
         },
@@ -1133,7 +1115,7 @@
           "id": "RO.GCD.FORMULA",
           "值": "0.75×(1−CDR)",
           "单位": "公式",
-          "证据等级": "L1",
+          "证据等级": "反汇编",
           "出处": "bhr 0x4D915A–0x4D91AD：mzv = [rbx+0x40] × (1 − max(0, Final(13))) = 0.75 × (1−CDR)",
           "被谁引用": "engine.js st.gcd、技能、天赋与时序.md「三条周期公式」(A′)"
         },
@@ -1141,7 +1123,7 @@
           "id": "RO.GCD.SCOPE",
           "值": "全部 4 槽（含普攻）",
           "单位": "口径",
-          "证据等级": "L1",
+          "证据等级": "反汇编",
           "出处": "bhl RVA 0x4D8474 闸门（mzv>0 先于任何 tag 判断）；Update 四槽循环 3→0 同构；一帧最多一次施放（0x4D8147 bhr 后结束本帧）",
           "被谁引用": "engine.js simulate、技能、天赋与时序.md「三条周期公式」(A′)"
         },
@@ -1149,7 +1131,7 @@
           "id": "RO.CASTLOOP.ORDER",
           "值": "特殊2→特殊1→强击→普攻（槽 3→2→1→0，每帧一帧最多一次）",
           "单位": "口径",
-          "证据等级": "L1",
+          "证据等级": "反汇编",
           "出处": "PlayerAbilityController$$Update RVA 0x4D7CF0（0x4D8013 esi=3 递减循环：biq 预检→bhl 闸门→biu 施放→bhr 结算，随后本帧结束）；无任何 UI/输入调用点（rev-gate Q1）",
           "被谁引用": "engine.js simulate 槽循环、01《技能、天赋与时序》「自动施放循环与施放门控」"
         },
@@ -1157,7 +1139,7 @@
           "id": "RO.CASTLOCK.BASIC",
           "值": "StandingTime/aps",
           "单位": "秒",
-          "证据等级": "L1",
+          "证据等级": "反汇编",
           "出处": "bhr 0x4D9071：IsStandingUponCasting=true 时，带 BasicAttack 标签的槽 castLock = StandingTime ÷ aps（0x4D90B0 Player.fwo）；写入 Combat.castLock(+0x48)",
           "被谁引用": "engine.js simulate castLock、01《技能、天赋与时序》「自动施放循环与施放门控」"
         },
@@ -1165,7 +1147,7 @@
           "id": "RO.CASTLOCK.SKILL",
           "值": "StandingTime",
           "单位": "秒",
-          "证据等级": "L1",
+          "证据等级": "反汇编",
           "出处": "bhr 0x4D9071：IsStandingUponCasting=true 的非普攻技能 castLock = StandingTime（引导技取引导时长）；写入 Combat.castLock(+0x48)",
           "被谁引用": "engine.js simulate castLock、01《技能、天赋与时序》「自动施放循环与施放门控」"
         },
@@ -1173,7 +1155,7 @@
           "id": "RO.CASTLOCK.NONE",
           "值": "不写（0）",
           "单位": "口径",
-          "证据等级": "L1",
+          "证据等级": "反汇编",
           "出处": "bhr 0x4D9071：IsStandingUponCasting=false 或 StandingTime=0 → 不写 Combat.castLock(+0x48)（保持既有值）",
           "被谁引用": "engine.js simulate castLock、01《技能、天赋与时序》「自动施放循环与施放门控」"
         },
@@ -1181,7 +1163,7 @@
           "id": "RO.CASTLOCK.SCOPE",
           "值": "4 槽全挡（bhl 闸门第一步先判 Combat.castLock(+0x48) > 0 → 拒，早于槽冷却/GCD/标签判断）；取 max 叠加",
           "单位": "口径",
-          "证据等级": "L1",
+          "证据等级": "反汇编",
           "出处": "bhl RVA 0x4D8400：0x4D8465 前读 Combat.psi(+0x48) > 0 即拒（rev-gate §2.2）；bhr 写 [Combat+0x48]=max(旧, 新)。普攻自身 castLock=StandingTime/aps（通常 < 1/aps），但会被其它站立技能的后摇锁挡住",
           "被谁引用": "engine.js simulate castLock（4 槽都判）、01《技能、天赋与时序》「自动施放循环与施放门控」"
         },
@@ -1189,7 +1171,7 @@
           "id": "RO.TARGET.HIT",
           "值": "单目标(0)/随机单目标(5)/点AoE(2)/线形(9) 用单半径 dXZ ≤ 1.1×(半径 + 目标 SizeRadius)；自身半径(4) 与玩家扇形(3) 用双半径 dXZ ≤ 1.1×(半径 + 目标 SizeRadius + 施法者 SizeRadius)",
           "单位": "公式",
-          "证据等级": "L1",
+          "证据等级": "反汇编",
           "出处": "bck/biv(单目标) 0x77ABD0 单半径；bco/bcl(点AoE) 单半径；bcn(线形) 单半径；bix(AllInRadius) 0x77A9D0 双半径；biy(玩家扇形) 0x77A9D0 双半径（01《技能、天赋与时序》「目标几何：命中数怎么定」 / AbilityData 真源；rev-target.md 旧文把玩家扇形/单目标半径写混，以本节为准）",
           "被谁引用": "engine.js simulate 几何命中、01《技能、天赋与时序》「目标几何：命中数怎么定」"
         },
@@ -1197,7 +1179,7 @@
           "id": "RO.TARGET.CONE",
           "值": "玩家扇形(3) biy：dXZ ≤ 1.1×(Range+目标SizeRadius+施法者SizeRadius) 且 XZ 平面 Vector3.Angle(forward,toEnemy) ≤ ConeAngle/2",
           "单位": "公式",
-          "证据等级": "L1",
+          "证据等级": "反汇编",
           "出处": "biy RVA 0x4D6D40：0x77A9D0(双半径) + 纯 XZ Angle ≤ ConeAngle/2；敌方扇形 bcm 3D 夹角另论（01《技能、天赋与时序》「目标几何：命中数怎么定」）",
           "被谁引用": "engine.js simulate 扇形命中、01《技能、天赋与时序》「目标几何：命中数怎么定」"
         },
@@ -1205,7 +1187,7 @@
           "id": "RO.TARGET.LINE",
           "值": "投影 t ≤ 1.1×((Range+0.5)+目标SizeRadius) 且垂距 ≤ 1.1×(LineWidth/2+目标SizeRadius)",
           "单位": "公式",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "bcn：t ≤ 1.1×((Range+0.5)+R) 且 perp ≤ 1.1×(LineWidth/2+R)（rev-target.md）",
           "被谁引用": "engine.js simulate 线形命中、01《技能、天赋与时序》「目标几何：命中数怎么定」"
         },
@@ -1213,7 +1195,7 @@
           "id": "RO.TARGET.SHAPES",
           "值": "0 最近单目标 / 1 自身 / 2 点AoE / 3 扇形 / 4 自身半径 / 5 范围内随机 / 6 无 / 7 玩家(目标=玩家) / 8 死亡友军 / 9 线形 / 10 随机友军",
           "单位": "枚举",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "AbilityData.Targeting 全库 140 条分布 {0:72,1:23,2:3,3:10,4:10,5:6,7:10,8:1,9:3,10:2}；玩家 59 条 {0:28,1:11,2:2,3:5,4:7,5:4,9:2}，无 7（7 均为敌方技能，目标=玩家）；bco 分派（01《技能、天赋与时序》「目标几何：命中数怎么定」）",
           "被谁引用": "engine.js simulate 目标选择、01《技能、天赋与时序》「目标几何：命中数怎么定」"
         }
@@ -1227,7 +1209,7 @@
           "id": "PA.COUNT",
           "值": 15,
           "单位": "条",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.ParagonStats 条目数（两份 GameConfig 相同）",
           "被谁引用": "属性与面板.md「巅峰点数（Paragon）」、engine/data.js paragon.stats"
         },
@@ -1235,7 +1217,7 @@
           "id": "PA.POINTS.PER_LEVEL",
           "值": 1,
           "单位": "点/巅峰等级",
-          "证据等级": "L4",
+          "证据等级": "反汇编+实测",
           "出处": "用户实测 2026-12-11：巅峰 0/90 → 投入 40/90 → 90/90 与等级 1:1；重置免费",
           "被谁引用": "engine/data.js paragon.pointsPerLevel、属性与面板.md「面板值：七池 + 三条附加规则」"
         },
@@ -1243,7 +1225,7 @@
           "id": "PA.STAT.0",
           "值": 1,
           "单位": "点/点",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.ParagonStats Stat0（力量）ValuePerPoint=1，MaxPoints=0；SO dump 两份 GameConfig 逐位相同，引擎字段 str",
           "上限": "不封顶（MaxPoints=0）",
           "被谁引用": "engine/data.js paragon.stats、属性与面板.md「面板值：七池 + 三条附加规则」"
@@ -1252,7 +1234,7 @@
           "id": "PA.STAT.1",
           "值": 1,
           "单位": "点/点",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.ParagonStats Stat1（敏捷）ValuePerPoint=1，MaxPoints=0；SO dump 两份 GameConfig 逐位相同，引擎字段 dex",
           "上限": "不封顶（MaxPoints=0）",
           "被谁引用": "engine/data.js paragon.stats、属性与面板.md「面板值：七池 + 三条附加规则」"
@@ -1261,7 +1243,7 @@
           "id": "PA.STAT.2",
           "值": 1,
           "单位": "点/点",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.ParagonStats Stat2（智力）ValuePerPoint=1，MaxPoints=0；SO dump 两份 GameConfig 逐位相同，引擎字段 int",
           "上限": "不封顶（MaxPoints=0）",
           "被谁引用": "engine/data.js paragon.stats、属性与面板.md「面板值：七池 + 三条附加规则」"
@@ -1270,7 +1252,7 @@
           "id": "PA.STAT.57",
           "值": 0.005,
           "单位": "点/点",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.ParagonStats Stat57（移动速度）ValuePerPoint=0.005，MaxPoints=50；SO dump 两份 GameConfig 逐位相同",
           "上限": "50",
           "被谁引用": "engine/data.js paragon.stats、属性与面板.md「面板值：七池 + 三条附加规则」"
@@ -1279,7 +1261,7 @@
           "id": "PA.STAT.14",
           "值": 2,
           "单位": "点/点",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.ParagonStats Stat14（最大法力）ValuePerPoint=2，MaxPoints=50；SO dump 两份 GameConfig 逐位相同，引擎字段 manaMax",
           "上限": "50",
           "被谁引用": "engine/data.js paragon.stats、属性与面板.md「面板值：七池 + 三条附加规则」"
@@ -1288,7 +1270,7 @@
           "id": "PA.STAT.4",
           "值": 0.001,
           "单位": "点/点",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.ParagonStats Stat4（暴击几率）ValuePerPoint=0.001，MaxPoints=50；SO dump 两份 GameConfig 逐位相同，引擎字段 cc",
           "上限": "50",
           "被谁引用": "engine/data.js paragon.stats、属性与面板.md「面板值：七池 + 三条附加规则」"
@@ -1297,7 +1279,7 @@
           "id": "PA.STAT.5",
           "值": 0.02,
           "单位": "点/点",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.ParagonStats Stat5（暴击伤害）ValuePerPoint=0.02，MaxPoints=50；SO dump 两份 GameConfig 逐位相同，引擎字段 cd",
           "上限": "50",
           "被谁引用": "engine/data.js paragon.stats、属性与面板.md「面板值：七池 + 三条附加规则」"
@@ -1306,7 +1288,7 @@
           "id": "PA.STAT.6",
           "值": 0.004,
           "单位": "点/点",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.ParagonStats Stat6（攻击速度）ValuePerPoint=0.004，MaxPoints=50；SO dump 两份 GameConfig 逐位相同，引擎字段 as",
           "上限": "50",
           "被谁引用": "engine/data.js paragon.stats、属性与面板.md「面板值：七池 + 三条附加规则」"
@@ -1315,7 +1297,7 @@
           "id": "PA.STAT.13",
           "值": 0.002,
           "单位": "点/点",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.ParagonStats Stat13（冷却缩减）ValuePerPoint=0.002，MaxPoints=50；SO dump 两份 GameConfig 逐位相同，引擎字段 cdr",
           "上限": "50",
           "被谁引用": "engine/data.js paragon.stats、属性与面板.md「面板值：七池 + 三条附加规则」"
@@ -1324,7 +1306,7 @@
           "id": "PA.STAT.44",
           "值": 0.01,
           "单位": "点/点",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.ParagonStats Stat44（护甲）ValuePerPoint=0.01，MaxPoints=50；SO dump 两份 GameConfig 逐位相同",
           "上限": "50",
           "被谁引用": "engine/data.js paragon.stats、属性与面板.md「面板值：七池 + 三条附加规则」"
@@ -1333,7 +1315,7 @@
           "id": "PA.STAT.59",
           "值": 0.01,
           "单位": "点/点",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.ParagonStats Stat59（魔法抗性）ValuePerPoint=0.01，MaxPoints=50；SO dump 两份 GameConfig 逐位相同",
           "上限": "50",
           "被谁引用": "engine/data.js paragon.stats、属性与面板.md「面板值：七池 + 三条附加规则」"
@@ -1342,7 +1324,7 @@
           "id": "PA.STAT.42",
           "值": 0.005,
           "单位": "点/点",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.ParagonStats Stat42（最大生命）ValuePerPoint=0.005，MaxPoints=50；SO dump 两份 GameConfig 逐位相同",
           "上限": "50",
           "被谁引用": "engine/data.js paragon.stats、属性与面板.md「面板值：七池 + 三条附加规则」"
@@ -1351,7 +1333,7 @@
           "id": "PA.STAT.36",
           "值": 4,
           "单位": "点/点",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.ParagonStats Stat36（生命回复）ValuePerPoint=4，MaxPoints=50；SO dump 两份 GameConfig 逐位相同",
           "上限": "50",
           "被谁引用": "engine/data.js paragon.stats、属性与面板.md「面板值：七池 + 三条附加规则」"
@@ -1360,7 +1342,7 @@
           "id": "PA.STAT.11",
           "值": 5,
           "单位": "点/点",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.ParagonStats Stat11（击中回复）ValuePerPoint=5，MaxPoints=25；SO dump 两份 GameConfig 逐位相同",
           "上限": "25",
           "被谁引用": "engine/data.js paragon.stats、属性与面板.md「面板值：七池 + 三条附加规则」"
@@ -1369,7 +1351,7 @@
           "id": "PA.STAT.17",
           "值": 0.05,
           "单位": "点/点",
-          "证据等级": "L1",
+          "证据等级": "SO",
           "出处": "GameConfig.ParagonStats Stat17（药水发现）ValuePerPoint=0.05，MaxPoints=0；SO dump 两份 GameConfig 逐位相同",
           "上限": "不封顶（MaxPoints=0）",
           "被谁引用": "engine/data.js paragon.stats、属性与面板.md「面板值：七池 + 三条附加规则」"
@@ -1384,7 +1366,7 @@
           "id": "PS.ATTACK.FORM",
           "值": "(trunc(Stat20)+Stat3)×(1+主属性/100)×(武器速度×(1+Stat6/100))×(1+Stat4×Stat5)×(1+ΣW1)×(1+ΣW2)×(1+ΣW3)",
           "单位": "公式",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.gzx RVA 0x5CCB20：白字 cvttsd2si 截断、三组权重各自 (1+Σ) 后连乘；主属性因子 Player$$fwk 0x556BC0、攻速因子 Player$$fwo 0x556D40；每个 stat 取值前过 bj$$baf 0x4B8290",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、truth/claims.json S18"
         },
@@ -1392,7 +1374,7 @@
           "id": "PS.ATTACK.NOTDPS",
           "值": "面板攻击力≠单跳伤害≠DPS",
           "单位": "口径",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "gzx 把对健康/对受伤/对精英/对减速等互斥条件全部计入同一个乘子；与 DamageEffect.wl 0x4A57B0 的单跳链无任何共享代码",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、truth/claims.json S18"
         },
@@ -1400,7 +1382,7 @@
           "id": "PS.W1.65",
           "值": 1,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qcs[0] = (StatType 65全伤害, 1)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         },
@@ -1408,7 +1390,7 @@
           "id": "PS.W1.23",
           "值": 0.4,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qcs[1] = (StatType 23物理, 0.4)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         },
@@ -1416,7 +1398,7 @@
           "id": "PS.W1.24",
           "值": 0.4,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qcs[2] = (StatType 24火焰, 0.4)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         },
@@ -1424,7 +1406,7 @@
           "id": "PS.W1.25",
           "值": 0.4,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qcs[3] = (StatType 25冰霜, 0.4)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         },
@@ -1432,7 +1414,7 @@
           "id": "PS.W1.26",
           "值": 0.4,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qcs[4] = (StatType 26闪电, 0.4)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         },
@@ -1440,7 +1422,7 @@
           "id": "PS.W1.27",
           "值": 0.4,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qcs[5] = (StatType 27毒素, 0.4)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         },
@@ -1448,7 +1430,7 @@
           "id": "PS.W1.28",
           "值": 0.4,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qcs[6] = (StatType 28奥术, 0.4)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         },
@@ -1456,7 +1438,7 @@
           "id": "PS.W1.62",
           "值": 0.25,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qcs[7] = (StatType 62持续伤害, 0.25)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         },
@@ -1464,7 +1446,7 @@
           "id": "PS.W2.29",
           "值": 0.35,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qct[0] = (StatType 29对健康, 0.35)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         },
@@ -1472,7 +1454,7 @@
           "id": "PS.W2.30",
           "值": 0.2,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qct[1] = (StatType 30对受伤, 0.2)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         },
@@ -1480,7 +1462,7 @@
           "id": "PS.W2.32",
           "值": 0.25,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qct[2] = (StatType 32对精英, 0.25)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         },
@@ -1488,7 +1470,7 @@
           "id": "PS.W2.58",
           "值": 0.5,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qct[3] = (StatType 58对远处, 0.5)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         },
@@ -1496,7 +1478,7 @@
           "id": "PS.W2.31",
           "值": 0.25,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qct[4] = (StatType 31对减速, 0.25)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         },
@@ -1504,7 +1486,7 @@
           "id": "PS.W2.43",
           "值": 0.15,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qct[5] = (StatType 43对定身, 0.15)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         },
@@ -1512,7 +1494,7 @@
           "id": "PS.W2.45",
           "值": 0.25,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qct[6] = (StatType 45对流血, 0.25)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         },
@@ -1520,7 +1502,7 @@
           "id": "PS.W2.46",
           "值": 0.25,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qct[7] = (StatType 46对中毒, 0.25)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         },
@@ -1528,7 +1510,7 @@
           "id": "PS.W2.63",
           "值": 0.25,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qct[8] = (StatType 63对燃烧, 0.25)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         },
@@ -1536,7 +1518,7 @@
           "id": "PS.W2.40",
           "值": 0.25,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qct[9] = (StatType 40对易伤, 0.25)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         },
@@ -1544,7 +1526,7 @@
           "id": "PS.W3.33",
           "值": 0.5,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qcu[0] = (StatType 33基础攻击伤, 0.5)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         },
@@ -1552,7 +1534,7 @@
           "id": "PS.W3.34",
           "值": 0.25,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qcu[1] = (StatType 34强力攻击伤, 0.25)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         },
@@ -1560,7 +1542,7 @@
           "id": "PS.W3.61",
           "值": 0.25,
           "单位": "权重",
-          "证据等级": "L2",
+          "证据等级": "反汇编",
           "出处": "EquipmentUI$$.cctor RVA 0x5CE640（qcu[2] = (StatType 61特殊技能伤, 0.25)）",
           "被谁引用": "属性与面板.md「面板“攻击力”是展示评分」、项目手册/核查/证据/面板评分-攻击力公式.md；引擎不实现（展示评分，不进伤害链）"
         }

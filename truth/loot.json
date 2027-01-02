@@ -47,7 +47,7 @@
         "GemDropChance": 0.01
       },
       "来源": "LootConfig(_pathid=67880).NormalDropSettings",
-      "证据等级": "L1"
+      "证据等级": "SO"
     },
     {
       "id": "elite",
@@ -76,7 +76,7 @@
         "GemDropChance": 0.06
       },
       "来源": "LootConfig(_pathid=67880).EliteDropSettings",
-      "证据等级": "L1"
+      "证据等级": "SO"
     },
     {
       "id": "miniBoss",
@@ -105,7 +105,7 @@
         "GemDropChance": 0.1
       },
       "来源": "LootConfig(_pathid=67880).MiniBossDropSettings",
-      "证据等级": "L1"
+      "证据等级": "SO"
     },
     {
       "id": "boss",
@@ -134,7 +134,7 @@
         "GemDropChance": 0.12
       },
       "来源": "LootConfig(_pathid=67880).BossDropSettings",
-      "证据等级": "L1"
+      "证据等级": "SO"
     },
     {
       "id": "mythicBoss",
@@ -186,7 +186,7 @@
         "ItemFindBonusPerTier": 0.01
       },
       "来源": "LootConfig(_pathid=67880).MythicBossDropSettings",
-      "证据等级": "L1"
+      "证据等级": "SO"
     }
   ],
   "globals": [
@@ -195,63 +195,63 @@
       "字段": "BossMaterialLevelsPerUnit",
       "值": 10,
       "来源": "LootConfig(_pathid=67880).BossMaterialLevelsPerUnit",
-      "证据等级": "L1"
+      "证据等级": "SO"
     },
     {
       "id": "LOOT.TreasureNodeMaterialChance",
       "字段": "TreasureNodeMaterialChance",
       "值": 0.0005,
       "来源": "LootConfig(_pathid=67880).TreasureNodeMaterialChance",
-      "证据等级": "L1"
+      "证据等级": "SO"
     },
     {
       "id": "LOOT.MinLegendaryLevel",
       "字段": "MinLegendaryLevel",
       "值": 10,
       "来源": "LootConfig(_pathid=67880).MinLegendaryLevel",
-      "证据等级": "L1"
+      "证据等级": "SO"
     },
     {
       "id": "LOOT.AncientChance",
       "字段": "AncientChance",
       "值": 0.1,
       "来源": "LootConfig(_pathid=67880).AncientChance",
-      "证据等级": "L1"
+      "证据等级": "SO"
     },
     {
       "id": "LOOT.BlackMistChance",
       "字段": "BlackMistChance",
       "值": 0.0042,
       "来源": "LootConfig(_pathid=67880).BlackMistChance",
-      "证据等级": "L1"
+      "证据等级": "SO"
     },
     {
       "id": "LOOT.OfflineTradableDropMultiplier",
       "字段": "OfflineTradableDropMultiplier",
       "值": 4,
       "来源": "LootConfig(_pathid=67880).OfflineTradableDropMultiplier",
-      "证据等级": "L1"
+      "证据等级": "SO"
     },
     {
       "id": "LOOT.MinBlackMistDifficulty",
       "字段": "MinBlackMistDifficulty",
       "值": 1,
       "来源": "LootConfig(_pathid=67880).MinBlackMistDifficulty",
-      "证据等级": "L1"
+      "证据等级": "SO"
     },
     {
       "id": "LOOT.MinDivineDifficulty",
       "字段": "MinDivineDifficulty",
       "值": 2,
       "来源": "LootConfig(_pathid=67880).MinDivineDifficulty",
-      "证据等级": "L1"
+      "证据等级": "SO"
     },
     {
       "id": "LOOT.MinSetDifficulty",
       "字段": "MinSetDifficulty",
       "值": 2,
       "来源": "LootConfig(_pathid=67880).MinSetDifficulty",
-      "证据等级": "L1"
+      "证据等级": "SO"
     },
     {
       "id": "LOOT.RuneDrops",
@@ -270,7 +270,7 @@
         }
       },
       "来源": "LootConfig(_pathid=67880).RuneDrops",
-      "证据等级": "L1"
+      "证据等级": "SO"
     },
     {
       "id": "LOOT.RandomEquipmentLootVector",
@@ -283,7 +283,7 @@
         "DivineChance": 0.000105
       },
       "来源": "LootConfig(_pathid=67880).RandomEquipmentLootVector",
-      "证据等级": "L1"
+      "证据等级": "SO"
     }
   ],
   "betaDiff": [

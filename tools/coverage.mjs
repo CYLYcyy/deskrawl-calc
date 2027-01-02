@@ -262,7 +262,7 @@ if (process.argv.includes('--md')) {
   md.push('');
   md.push(`共 **${legRows.length}** 件：参与计算 **${out.legendaries.state['参与计算']}**、文案级 **${out.legendaries.state['文案级'] || 0}**、死数据 ${out.legendaries.state['死数据'] || 0}。`);
   md.push('');
-  md.push('| 证据等级 | 件数 | 含义 |');
+  md.push('| 建模状态 | 件数 | 含义 |');
   md.push('| --- | --- | --- |');
   const confMean = { modeled: '机制已建模，进计算', official: '只有官方文案，未建模', mechanism: '机制已知但未接线', none: '连文案都没有' };
   for (const [k, v] of Object.entries(out.legendaries.byConf)) md.push(`| ${k} | ${v} | ${confMean[k] || ''} |`);
@@ -332,7 +332,7 @@ line(`Deskrawl ${out.version.game} / 内部 ${out.version.patch} · 覆盖度总
 line('');
 line('== 传奇 ==');
 line(`  共 ${legRows.length} 件：参与计算 ${out.legendaries.state['参与计算']}、死数据 ${out.legendaries.state['死数据'] || 0}、文案级 ${out.legendaries.state['文案级'] || 0}`);
-line(`  证据等级：${Object.entries(out.legendaries.byConf).map(([k, v]) => `${k} ${v}`).join(' · ')}`);
+line(`  建模状态：${Object.entries(out.legendaries.byConf).map(([k, v]) => `${k} ${v}`).join(' · ')}`);
 for (const [k, v] of Object.entries(byClass)) line(`  ${k.padEnd(8)} 参与 ${v['参与计算']} / 死 ${v['死数据']} / 文案 ${v['文案级']}`);
 if (out.legendaries.dead.length) {
   line('  -- 死数据（有 fx 但引擎不读这些键）--');

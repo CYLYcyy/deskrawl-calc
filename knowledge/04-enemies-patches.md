@@ -14,11 +14,11 @@
 | id | 名称 | 生命 | 精英 | 数量 | 口径说明 |
 | --- | --- | --- | --- | --- | --- |
 | mob | 普通怪群 (L70) | 55000 | 否 | 6 | 成堆小怪，AOE 收益最高 |
-| elite | 精英怪 (L70) | 165000 | 是 | 1 | 真源 EliteHealthMultiplier=3.0，与 55000×3 吻合（证据：逆向 SO 直出） |
-| boss | 区域首领 (L70) | 2399220 | 是 | 1 | 远古橡木树精 BigTreant：新版 Enemy.json pathid 69356 BaseMaxHealth=6000（SO 直出），× Lv70 系数 399.87 = 2,399,220。身份与血量来自 truth/map-enemies.json 的 CorruptForest7 首领槽位，数值与 truth/bosses.json、truth/enemies.json 对拍。证据等级：逆向 SO 直出 |
-| world_hydra | 世界首领 · 许德拉 | 35988300 | 是 | 1 | 2026-12-31 补丁世界首领（普通难度）。= 150,000 × 399.87（Lv70 系数）× 0.6（MapData 生命倍率 0.6/3.6/24）。新版 Enemy.json pathid 69337，Abilities 反查确认 WorldBossHydra；证据等级：基数、等级系数、难度系数均来自真源（claims E03） |
-| world | 世界首领 · 南瓜王 | 59980500 | 是 | 1 | 过往世界首领回放（普通难度）。新版真源 = 150,000 × 399.87（Lv70 系数）× 1.0（2026-12-31 MapData 生命倍率 1/6/40）。基数 150,000 是 SO 直出（新版 Enemy.json pid69353，Abilities 反查 WorldBossPumpkin）。证据等级：基数与难度系数均逆向 SO 直出（claims E06） |
-| world_leviathan | 世界首领 · 深渊利维坦 | 65978550 | 是 | 1 | 过往世界首领回放（普通难度）。新版真源 = 150,000 × 399.87 × 1.1（2026-12-31 MapData 生命倍率 1.1/6.6/44）。基数 150,000 是 SO 直出（新版 Enemy.json pid69304，技能反查确认 WorldBossLeviathan）。证据等级：基数与难度系数均逆向 SO 直出（claims E06） |
+| elite | 精英怪 (L70) | 165000 | 是 | 1 | 真源 EliteHealthMultiplier=3.0，与 55000×3 吻合（依据：SO 直出） |
+| boss | 区域首领 (L70) | 2399220 | 是 | 1 | 远古橡木树精 BigTreant：新版 Enemy.json pathid 69356 BaseMaxHealth=6000（SO 直出），× Lv70 系数 399.87 = 2,399,220。身份与血量来自 truth/map-enemies.json 的 CorruptForest7 首领槽位，数值与 truth/bosses.json、truth/enemies.json 对拍。依据：SO 直出 |
+| world_hydra | 世界首领 · 许德拉 | 35988300 | 是 | 1 | 2026-12-31 补丁世界首领（普通难度）。= 150,000 × 399.87（Lv70 系数）× 0.6（MapData 生命倍率 0.6/3.6/24）。新版 Enemy.json pathid 69337，Abilities 反查确认 WorldBossHydra；依据：基数、等级系数、难度系数均来自 SO / 真源（claims E03） |
+| world | 世界首领 · 南瓜王 | 59980500 | 是 | 1 | 过往世界首领回放（普通难度）。新版真源 = 150,000 × 399.87（Lv70 系数）× 1.0（2026-12-31 MapData 生命倍率 1/6/40）。基数 150,000 是 SO 直出（新版 Enemy.json pid69353，Abilities 反查 WorldBossPumpkin）。依据：基数与难度系数均 SO 直出（claims E06） |
+| world_leviathan | 世界首领 · 深渊利维坦 | 65978550 | 是 | 1 | 过往世界首领回放（普通难度）。新版真源 = 150,000 × 399.87 × 1.1（2026-12-31 MapData 生命倍率 1.1/6.6/44）。基数 150,000 是 SO 直出（新版 Enemy.json pid69304，技能反查确认 WorldBossLeviathan）。依据：基数与难度系数均 SO 直出（claims E06） |
 | rift | 秘境首领 (高层) | 15994800 | 是 | 1 | = 40,000 × 399.87（Lv70 系数 = 1.12²⁹×1.08²⁰×1.06²⁰）≈ 16.0M；秘境出生时该值会被 MythicBossBaseHP 5000 覆盖，此处仅为无 run plan 兜底（G-08） |
 
 ## 2. 敌人基数表（`truth/enemies.json`，80 条）

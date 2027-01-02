@@ -1,6 +1,6 @@
 /* ==========================================================================
    装备数值模块 · 物品等级（装分）× 稀有度 -> 基础数值 / 独立掷骰词条 / 孔位 / 职业池 / 神圣固定表
-   数据证据等级：A（游戏本体字节级反编译 + 存档逐件验算）
+   数据依据：反汇编 + 实测（truth/itemization.json、truth/rarity.json 为唯一可写定义）
    真源：
      - truth/itemization.json  → tools/build-itemization.mjs → data.js 的 ITEMIZATION 投影
      - truth/rarity.json       → tools/build-rarity.mjs     → data.js 的 RARITY 投影

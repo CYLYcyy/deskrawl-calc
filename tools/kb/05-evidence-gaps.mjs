@@ -3,13 +3,11 @@ import { header, table, bullets } from './lib.mjs';
 export const file = '05-evidence-gaps.md';
 
 const GRADE_INFO = {
-  官方: ['游戏内文案、官方公告', '可用；留意后续补丁改动'],
-  逆向SO: ['SO dump / 反汇编直出', '主证据，可直接当事实'],
-  '逆向SO+实测': ['SO 直出与实机实测互相印证', '可用'],
-  实测: ['游戏内实测 / 对拍读数', '可用；注明测试口径'],
-  社区: ['社区资料 / 玩家整理', '可参考；注明来源'],
-  推断: ['由既有证据或数值间接反推，未直接证实', '使用时必须标注「推断」'],
-  未验证: ['尚未在游戏内或 SO 中确认', '给数时必须提醒「未验证」'],
+  反汇编: '指令 / 函数体 / RVA / 字段布局 / dump.cs、script.json 元数据',
+  SO: '静态数据表字段直出（带 pathid 或表名）',
+  实测: '游戏内面板 / 木桩 / 读档读内存 / 实机归档',
+  '反汇编+实测': '反汇编与实测都确认',
+  'SO+实测': 'SO 字段与实测都确认',
 };
 
 const STATUS_INFO = { aligned: '一致', conflict: '冲突', gap: '缺口', unverified: '未验证' };
@@ -31,7 +29,9 @@ export function render({ D, truth }) {
   const unresolvedDoc = truth('unresolved.json');
   const unresolved = unresolvedDoc.items ?? [];
   const meta = claimsDoc.meta ?? {};
-  const grades = tally(claims, 'grade');
+  const factClaims = claims.filter((c) => c.kind !== 'rule');
+  const ruleClaims = claims.filter((c) => c.kind === 'rule');
+  const grades = tally(factClaims, 'grade');
   const statuses = tally(claims, 'status');
   const l1 = tally(claims, 'l1');
   const probeCount = claims.filter((c) => c.probe).length;
@@ -49,17 +49,22 @@ export function render({ D, truth }) {
 
 本仓的事实只有两种合法状态：**有值 + 证据等级**（\`truth/mechanics.json\` 与各表 json、\`truth/claims.json\`），或在 \`truth/unresolved.json\` 里；不存在第三种状态。
 
-\`truth/claims.json\` 是「算法 vs 游戏事实」的唯一对账表：每条 claim 记录 \`ours\`（我们怎么算）、\`truth\`（游戏事实或最佳证据）、\`grade\`（证据等级）、\`status\`（当前状态）；带 \`probe\` 的条目由对账脚本实际跑引擎核对。最近复核：${meta.lastReview ?? '—'}；台账更新：${meta.updated ?? '—'}。
+证据等级只表示这条事实**被哪类证据确认**，没有高低次序、不是可信度打分。只有两类来源算证据：
 
-${table(['证据等级', '来源 / 含义', '使用要求', '台账条目数'], gradeKeys.map((g) => {
-  const info = GRADE_INFO[g] ?? ['—', '—'];
-  return [g, info[0], info[1], grades[g] ?? 0];
-}))}
+| 证据等级 | 含义 | 台账条目数 |
+|---|---|---|
+${gradeKeys.map((g) => `| ${g} | ${GRADE_INFO[g] ?? '—'} | ${grades[g] ?? 0} |`).join('\n')}
+
+官方文案 / 公告、社区资料、推断**不是证据**，只能作线索；没有逆向或实测支撑的假设只能登记进 \`truth/unresolved.json\`。口径定义与工程约束（\`kind: rule\`，${ruleClaims.length} 条）不产生游戏事实断言，不挂证据等级。
+
+\`truth/claims.json\` 是「算法 vs 游戏事实」的唯一对账表：每条 claim 记录 \`ours\`（我们怎么算）、\`truth\`（游戏事实或依据）、\`grade\`（证据等级；rule 行无此字段）、\`status\`（当前状态）；带 \`probe\` 的条目由对账脚本实际跑引擎核对。最近复核：${meta.lastReview ?? '—'}；台账更新：${meta.updated ?? '—'}。
+
 ${metaGradeMissing.length ? `> 口径提示：\`truth/claims.json\` 的 \`meta.grades\` 未列 ${metaGradeMissing.map((g) => `「${g}」`).join('、')}，但实际台账已使用；上表与计数按实际条目生成。\n` : ''}
 ### 台账状态与证据分布
 
 - 对账：${statusKeys.map((s) => `${STATUS_INFO[s] ?? s} ${statuses[s] ?? 0}`).join(' · ')}（\`meta.statuses\`：${(meta.statuses ?? []).join(' / ') || '—'}）。
-- 证据等级：${gradeKeys.map((g) => `${g} ${grades[g] ?? 0}`).join(' · ')}。
+- 证据等级（事实条目）：${gradeKeys.map((g) => `${g} ${grades[g] ?? 0}`).join(' · ')}。
+- 口径 / 工程约束（\`kind: rule\`，无证据等级）：${ruleClaims.length} 条。
 - 带可执行 \`probe\` 的条目：${probeCount} / ${claims.length}。
 
 ### L1 对齐状态（\`meta.l1\`）
@@ -99,8 +104,8 @@ ${(unresolvedDoc.recentlyClosed ?? []).length ? `### 最近关闭\n\n${table(['�
 ## 4. 证据等级使用约定
 
 ${bullets([
-  '写数值结论时同时给真源路径与证据等级；没有真源的推断必须注明「推断」，未实测的注明「未验证」。',
-  '官方/逆向SO/实测/逆向SO+实测可以当事实用；推断与未验证只能作为假设，不能落成公式。',
+  '写数值结论时同时给真源路径与证据等级（反汇编 / SO / 实测，组合表示两类证据都有）；等级不分高低，只说明被什么确认。',
+  '官方文案、社区资料、推断只作线索，不能当证据，也不能落成公式；缺证据的结论写进 `truth/unresolved.json`。',
   '实测或反汇编发现新事实时，走唯一窄通道：写入 `truth/claims.json` 的 evidence 或新增 `truth/unresolved.json` 条目，再回到 truth/生成链。',
 ])}`;
 

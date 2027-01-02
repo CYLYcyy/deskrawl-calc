@@ -1,10 +1,9 @@
 /* ==========================================================================
    桌面破坏神 · 伤害计算专家  —  数据集
    游戏版本: 1.2.0 (2026-12-31 Steam 补丁)   数据校对: 2026-12-31
-   数据来源: Deskrawl-Reverse 3c5d4c2（SO dump，Steam buildid 27797180）+ 官方补丁公告
+   数据来源: ground/（DeskrawlGround 的 SO 表，Steam buildid 27797180）+ 官方补丁公告（线索）
    说明: 技能数值为技能等级 10/10、角色 70 级。2026-12-31 对齐新版真源：
          该次 Steam 补丁没有可靠公开的内部版本号，以构建号和程序集指纹标识。
-         标注 approx 的为社区推算值（真源未覆盖部分）。
    更新方式: 表数据（技能/传奇/仆从/敌人）改本文件；机制标量见下方真源边界。
    真源边界: 机制标量（caps/状态/等级/周期/浮动/巅峰，项数看 truth/mechanics.json）的唯一可编辑定义是
              truth/mechanics.json；本文件的 GENERATED:mechanics 块是它的投影产物，
@@ -1427,7 +1426,7 @@ window.DESKRAWL_DATA = (function () {
       // 目标"受到伤害增加"通道：默认相乘（易伤、静电各归独立乘区——用户 2026-11-21 木桩实测裁决，
       // 对应 truth/claims.json V03）；takenMode:'additive' 只作敏感性对照。
       taken: 'multiplicative',
-      source: 'truth/claims.json V03/E01（逆向 SO 1.0.5 + 实测裁决）；口径见 01《伤害、承伤与状态》「DoT 口径」'
+      source: 'truth/claims.json V03/E01（SO + 实测）；口径见 01《伤害、承伤与状态》「DoT 口径」'
     },
 
     /* 状态效果（真源 = truth/claims.json；口径见 01《伤害、承伤与状态》「DoT 口径」）
@@ -1953,21 +1952,21 @@ window.DESKRAWL_DATA = (function () {
   const ENEMIES = [
     { id: 'mob', name: '普通怪群 (L70)', hp: 55000, elite: false, count: 6, note: '成堆小怪，AOE 收益最高' },
     { id: 'elite', name: '精英怪 (L70)', hp: 165000, elite: true, count: 1,
-      note: '真源 EliteHealthMultiplier=3.0，与 55000×3 吻合（证据：逆向 SO 直出）' },
+      note: '真源 EliteHealthMultiplier=3.0，与 55000×3 吻合（依据：SO 直出）' },
     { id: 'boss', name: '区域首领 (L70)', hp: 2399220, elite: true, count: 1,
       note: '远古橡木树精 BigTreant：新版 Enemy.json pathid 69356 BaseMaxHealth=6000（SO 直出），× Lv70 系数 399.87 = 2,399,220。' +
-        '身份与血量来自 truth/map-enemies.json 的 CorruptForest7 首领槽位，数值与 truth/bosses.json、truth/enemies.json 对拍。证据等级：逆向 SO 直出' },
+        '身份与血量来自 truth/map-enemies.json 的 CorruptForest7 首领槽位，数值与 truth/bosses.json、truth/enemies.json 对拍。依据：SO 直出' },
     { id: 'world_hydra', name: '世界首领 · 许德拉', hp: 35988300, elite: true, count: 1,
       note: '2026-12-31 补丁世界首领（普通难度）。= 150,000 × 399.87（Lv70 系数）× 0.6（MapData 生命倍率 0.6/3.6/24）。' +
-        '新版 Enemy.json pathid 69337，Abilities 反查确认 WorldBossHydra；证据等级：基数、等级系数、难度系数均来自真源（claims E03）' },
+        '新版 Enemy.json pathid 69337，Abilities 反查确认 WorldBossHydra；依据：基数、等级系数、难度系数均来自 SO / 真源（claims E03）' },
     { id: 'world', name: '世界首领 · 南瓜王', hp: 59980500, elite: true, count: 1,
       note: '过往世界首领回放（普通难度）。新版真源 = 150,000 × 399.87（Lv70 系数）× 1.0（2026-12-31 MapData 生命倍率 1/6/40）。' +
         '基数 150,000 是 SO 直出（新版 Enemy.json pid69353，Abilities 反查 WorldBossPumpkin）。' +
-        '证据等级：基数与难度系数均逆向 SO 直出（claims E06）' },
+        '依据：基数与难度系数均 SO 直出（claims E06）' },
     { id: 'world_leviathan', name: '世界首领 · 深渊利维坦', hp: 65978550, elite: true, count: 1,
       note: '过往世界首领回放（普通难度）。新版真源 = 150,000 × 399.87 × 1.1（2026-12-31 MapData 生命倍率 1.1/6.6/44）。' +
         '基数 150,000 是 SO 直出（新版 Enemy.json pid69304，技能反查确认 WorldBossLeviathan）。' +
-        '证据等级：基数与难度系数均逆向 SO 直出（claims E06）' },
+        '依据：基数与难度系数均 SO 直出（claims E06）' },
     { id: 'rift', name: '秘境首领 (高层)', hp: 15994800, elite: true, count: 1,
       note: '= 40,000 × 399.87（Lv70 系数 = 1.12²⁹×1.08²⁰×1.06²⁰）≈ 16.0M；秘境出生时该值会被 MythicBossBaseHP 5000 覆盖，此处仅为无 run plan 兜底（G-08）' }
   ];

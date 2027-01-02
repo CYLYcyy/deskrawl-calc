@@ -32,7 +32,7 @@ section('stat-registry / mechanics', () => {
   check(Array.isArray(reg.stats) && reg.stats.length > 0, 'stat-registry: stats 为空');
   check(reg.meta && reg.meta.count === reg.stats.length, 'stat-registry: meta.count 应等于 stats.length');
   const CHAINS = ['base', 'multA', 'crit', 'cond', 'type', 'dot', 'rotation', 'defense', 'economy'];
-  const EVIDENCE = ['指令', '指令+实测', 'SO', '对拍', '推断'];
+  const EVIDENCE = ['反汇编', 'SO', '实测', '反汇编+实测', 'SO+实测'];
   const seen = new Set();
   for (const s of reg.stats || []) {
     for (const k of ['stat', 'name', 'zh', 'chain', 'evidence', 'note']) check(s[k] !== undefined && s[k] !== '', 'stat-registry: 编号 ' + s.stat + ' 缺字段 ' + k);
@@ -198,10 +198,41 @@ section('progression', () => {
   check(Array.isArray(eq.get('EQ.CUBE.RECIPES')) && eq.get('EQ.CUBE.RECIPES').length > 0, 'progression: EQ.CUBE.RECIPES 应为非空数组');
 });
 
+/* ---------- 证据等级（全仓统一五态） ---------- */
+section('证据等级', () => {
+  const GRADES = ['反汇编', 'SO', '实测', '反汇编+实测', 'SO+实测'];
+  const cl = readJson('claims.json');
+  check(Array.isArray(cl.meta && cl.meta.grades) && cl.meta.grades.length === GRADES.length && GRADES.every((g) => cl.meta.grades.includes(g)), 'claims: meta.grades 必须是五态 ' + GRADES.join('/'));
+  const seen = new Set();
+  for (const c of cl.claims || []) {
+    check(str(c.id) && !seen.has(c.id), 'claims: 编号缺失或重复 ' + c.id);
+    seen.add(c.id);
+    if (c.kind === 'rule') check(c.grade === undefined, 'claims: ' + c.id + ' 是 rule，不应有证据等级');
+    else check(GRADES.includes(c.grade), 'claims: ' + c.id + ' 证据等级非法：' + c.grade);
+  }
+  const mech = readJson('mechanics.json');
+  for (const g of mech.groups || []) for (const e of g.entries || []) check(GRADES.includes(e['证据等级']), 'mechanics: ' + e.id + ' 证据等级非法：' + e['证据等级']);
+  for (const f of ['loot.json', 'progression.json']) {
+    const j = readJson(f);
+    const walk = (o) => {
+      if (Array.isArray(o)) return o.forEach(walk);
+      if (o && typeof o === 'object') {
+        for (const [k, v] of Object.entries(o)) {
+          if (k === '证据等级') check(GRADES.includes(v), f + ' 证据等级非法：' + v);
+          else if (v && typeof v === 'object') walk(v);
+        }
+      }
+    };
+    walk(j);
+  }
+  const sc = readJson('skill-cycles.json');
+  for (const r of sc.rows || sc.items || []) if (r && r.evidence !== undefined) check(GRADES.includes(r.evidence), 'skill-cycles: 证据等级非法：' + r.evidence);
+});
+
 if (errors.length) {
   console.error('FAIL: truth 结构校验未通过（' + errors.length + ' 处）：');
   for (const e of errors.slice(0, 40)) console.error('  - ' + e);
   if (errors.length > 40) console.error('  …还有 ' + (errors.length - 40) + ' 处');
   process.exit(1);
 }
-console.log('OK: truth 结构自洽（stat-registry / mechanics / loot / status-effects / reduction-sources / maps / map-enemies / progression）');
+console.log('OK: truth 结构自洽（stat-registry / mechanics / loot / status-effects / reduction-sources / maps / map-enemies / progression / claims / 证据等级五态）');
