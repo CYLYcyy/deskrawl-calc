@@ -1,0 +1,6293 @@
+{
+  "_schema": "deskrawl-kernel/enemies@1",
+  "_generator": {
+    "tool": "tools/gen-data.mjs",
+    "version": 1
+  },
+  "_source": {
+    "file": "Enemy.json",
+    "sha256": "3494eea32c35a387568cb3f0759a31c3bdd533e5c952c10e3a674744115a9a3f",
+    "bytes": 252071,
+    "records": 80
+  },
+  "counts": {
+    "records": 80,
+    "managed_items": 0,
+    "effect_nodes": 0,
+    "damage_effects": 0,
+    "by_type": {}
+  },
+  "enemies": [
+    {
+      "_pathid": 68627,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 250,
+      "base_damage": 10,
+      "base_move_speed": 1.7000000476837158,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1.5,
+      "base_dodge_chance": 0.30000001192092896,
+      "base_max_mana": 100,
+      "size_radius": 0.699999988079071,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67387
+        },
+        {
+          "fileID": 0,
+          "pathID": 67386
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5208
+        },
+        "volume": 0.699999988079071,
+        "pitch": 2
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67702
+          },
+          "chance": 0.0020000000949949026,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 68628,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 250,
+      "base_damage": 10,
+      "base_move_speed": 1.7000000476837158,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1.5,
+      "base_dodge_chance": 0.30000001192092896,
+      "base_max_mana": 100,
+      "size_radius": 0.699999988079071,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67387
+        },
+        {
+          "fileID": 0,
+          "pathID": 67385
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5208
+        },
+        "volume": 0.699999988079071,
+        "pitch": 2
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67702
+          },
+          "chance": 0.0020000000949949026,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 68630,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 300,
+      "base_damage": 16,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.75,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.8999999761581421,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5140
+        },
+        "volume": 0.8999999761581421,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67697
+          },
+          "chance": 0.0020000000949949026,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 68647,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 350,
+      "base_damage": 14,
+      "base_move_speed": 1.399999976158142,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.75,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5149
+        },
+        "volume": 0.5,
+        "pitch": 0.800000011920929
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67699
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 68658,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 6400,
+      "base_damage": 26,
+      "base_move_speed": 1.5,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 0.75,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1.600000023841858,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 7500,
+      "high_difficulty_dmg_override": 38,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67381
+        },
+        {
+          "fileID": 0,
+          "pathID": 67383
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5276
+        },
+        "volume": 1,
+        "pitch": 0.800000011920929
+      },
+      "ability_sound_chance": 0.5,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67661
+          },
+          "chance": 1,
+          "difficulties": 1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67663
+          },
+          "chance": 1,
+          "difficulties": 2,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67662
+          },
+          "chance": 1,
+          "difficulties": 4,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67536
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67700
+          },
+          "chance": 0.0008999999845400453,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 68659,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 6400,
+      "base_damage": 26,
+      "base_move_speed": 1.5,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 0.75,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1.600000023841858,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 7500,
+      "high_difficulty_dmg_override": 38,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67382
+        },
+        {
+          "fileID": 0,
+          "pathID": 67383
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5276
+        },
+        "volume": 1,
+        "pitch": 0.800000011920929
+      },
+      "ability_sound_chance": 0.5,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67661
+          },
+          "chance": 1,
+          "difficulties": 1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67663
+          },
+          "chance": 1,
+          "difficulties": 2,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67662
+          },
+          "chance": 1,
+          "difficulties": 4,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67536
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67700
+          },
+          "chance": 0.0008999999845400453,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 68689,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 6000,
+      "base_damage": 36,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 0.75,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 2.5999999046325684,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 6500,
+      "high_difficulty_dmg_override": 38,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        },
+        {
+          "fileID": 0,
+          "pathID": 67378
+        }
+      ],
+      "phases": [
+        {
+          "min_hp_fraction": 0.5,
+          "abilities": [
+            {
+              "fileID": 0,
+              "pathID": 67389
+            },
+            {
+              "fileID": 0,
+              "pathID": 67378
+            }
+          ]
+        },
+        {
+          "min_hp_fraction": 0,
+          "abilities": [
+            {
+              "fileID": 0,
+              "pathID": 67389
+            },
+            {
+              "fileID": 0,
+              "pathID": 67378
+            },
+            {
+              "fileID": 0,
+              "pathID": 67379
+            }
+          ]
+        }
+      ],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5384
+        },
+        "volume": 1,
+        "pitch": 0.8999999761581421
+      },
+      "ability_sound_chance": 0.5,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67537
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67698
+          },
+          "chance": 0.0006000000284984708,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67655
+          },
+          "chance": 0.20000000298023224,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67579
+          },
+          "chance": 0.004999999888241291,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67518
+          },
+          "chance": 0.000699999975040555,
+          "difficulties": 4,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 68690,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 6000,
+      "base_damage": 36,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 0.75,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 2.5999999046325684,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 6500,
+      "high_difficulty_dmg_override": 38,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        },
+        {
+          "fileID": 0,
+          "pathID": 67378
+        }
+      ],
+      "phases": [
+        {
+          "min_hp_fraction": 0.5,
+          "abilities": [
+            {
+              "fileID": 0,
+              "pathID": 67389
+            },
+            {
+              "fileID": 0,
+              "pathID": 67378
+            }
+          ]
+        },
+        {
+          "min_hp_fraction": 0,
+          "abilities": [
+            {
+              "fileID": 0,
+              "pathID": 67389
+            },
+            {
+              "fileID": 0,
+              "pathID": 67378
+            },
+            {
+              "fileID": 0,
+              "pathID": 67380
+            }
+          ]
+        }
+      ],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5384
+        },
+        "volume": 1,
+        "pitch": 0.8999999761581421
+      },
+      "ability_sound_chance": 0.5,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67537
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67698
+          },
+          "chance": 0.00039999998989515007,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67655
+          },
+          "chance": 0.20000000298023224,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67579
+          },
+          "chance": 0.004999999888241291,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67518
+          },
+          "chance": 0.000699999975040555,
+          "difficulties": 4,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 68696,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 700,
+      "base_damage": 18,
+      "base_move_speed": 1.2999999523162842,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6000000238418579,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1.600000023841858,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61173
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5351
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67744
+          },
+          "chance": 0.0020000000949949026,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 68708,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 250,
+      "base_damage": 14,
+      "base_move_speed": 1.850000023841858,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1.25,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.8999999761581421,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        },
+        {
+          "fileID": 0,
+          "pathID": 67384
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5242
+        },
+        "volume": 0.699999988079071,
+        "pitch": 0.699999988079071
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67701
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69185,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 6000,
+      "base_damage": 30,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 0.6000000238418579,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1.600000023841858,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61185
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 7000,
+      "high_difficulty_dmg_override": 34,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67419
+        },
+        {
+          "fileID": 0,
+          "pathID": 67420
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5384
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67661
+          },
+          "chance": 1,
+          "difficulties": 1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67663
+          },
+          "chance": 1,
+          "difficulties": 2,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67662
+          },
+          "chance": 1,
+          "difficulties": 4,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67536
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67741
+          },
+          "chance": 0.00044999999227002263,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69302,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 130,
+      "base_damage": 12,
+      "base_move_speed": 1.7999999523162842,
+      "base_crit_chance": 0,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.5,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6511
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61159
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5379
+        },
+        "volume": 0.800000011920929,
+        "pitch": 0.8999999761581421
+      },
+      "ability_sound_chance": 0.4000000059604645,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67713
+          },
+          "chance": 0.0020000000949949026,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69303,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 6000,
+      "base_damage": 30,
+      "base_move_speed": 1,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.800000011920929,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6511
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61279
+      },
+      "min_enemy_spacing": 0.699999988079071,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        },
+        {
+          "fileID": 0,
+          "pathID": 67393
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5351
+        },
+        "volume": 1,
+        "pitch": 0.6000000238418579
+      },
+      "ability_sound_chance": 0.5,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67691
+          },
+          "chance": 0.00039999998989515007,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67537
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67654
+          },
+          "chance": 0.20000000298023224,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67553
+          },
+          "chance": 0.004999999888241291,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67518
+          },
+          "chance": 0.000699999975040555,
+          "difficulties": 4,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69304,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 150000,
+      "base_damage": 21,
+      "base_move_speed": 2,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 2.200000047683716,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6511
+      },
+      "animator": null,
+      "min_enemy_spacing": 0.699999988079071,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": {
+        "fileID": 0,
+        "pathID": 68224
+      },
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        },
+        {
+          "fileID": 0,
+          "pathID": 67429
+        },
+        {
+          "fileID": 0,
+          "pathID": 67431
+        }
+      ],
+      "phases": [
+        {
+          "min_hp_fraction": 0.5,
+          "abilities": [
+            {
+              "fileID": 0,
+              "pathID": 67389
+            },
+            {
+              "fileID": 0,
+              "pathID": 67429
+            },
+            {
+              "fileID": 0,
+              "pathID": 67431
+            }
+          ]
+        },
+        {
+          "min_hp_fraction": 0,
+          "abilities": [
+            {
+              "fileID": 0,
+              "pathID": 67389
+            },
+            {
+              "fileID": 0,
+              "pathID": 67430
+            },
+            {
+              "fileID": 0,
+              "pathID": 67428
+            },
+            {
+              "fileID": 0,
+              "pathID": 67432
+            }
+          ]
+        }
+      ],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5274
+        },
+        "volume": 1,
+        "pitch": 0.699999988079071
+      },
+      "ability_sound_chance": 0.5,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67544
+          },
+          "chance": 1,
+          "difficulties": -7,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67543
+          },
+          "chance": 1,
+          "difficulties": -6,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67542
+          },
+          "chance": 1,
+          "difficulties": -4,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69305,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 30,
+      "base_damage": 1,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1.5,
+      "base_dodge_chance": 0.15000000596046448,
+      "base_max_mana": 100,
+      "size_radius": 0.699999988079071,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6508
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5148
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69306,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 7000,
+      "base_damage": 26,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 0.75,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1.5,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 6000,
+      "high_difficulty_dmg_override": 30,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67410
+        },
+        {
+          "fileID": 0,
+          "pathID": 67409
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5330
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67730
+          },
+          "chance": 0.0006000000284984708,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67664
+          },
+          "chance": 0.20000000298023224,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67580
+          },
+          "chance": 0.004999999888241291,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67537
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67518
+          },
+          "chance": 0.000699999975040555,
+          "difficulties": 4,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69307,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 30,
+      "base_damage": 4,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.4000000059604645,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61254
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5146
+        },
+        "volume": 0.800000011920929,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67751
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69308,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 12000000,
+      "base_damage": 50,
+      "base_move_speed": 1,
+      "base_crit_chance": 0,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 2,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6511
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61349
+      },
+      "min_enemy_spacing": 0.699999988079071,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67394
+        },
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": null,
+        "volume": 1,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.25,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67537
+          },
+          "chance": 1,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69309,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 140,
+      "base_damage": 10,
+      "base_move_speed": 1.399999976158142,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6499999761581421,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.6000000238418579,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61278
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67401
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5148
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67718
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69310,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 300,
+      "base_damage": 1,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1.5,
+      "base_dodge_chance": 0.15000000596046448,
+      "base_max_mana": 100,
+      "size_radius": 0.699999988079071,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6508
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5148
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67533
+          },
+          "chance": 1,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67537
+          },
+          "chance": 1,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67537
+          },
+          "chance": 1,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67604
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67611
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67618
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67625
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67632
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67639
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69311,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 300,
+      "base_damage": 1,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1.5,
+      "base_dodge_chance": 0.15000000596046448,
+      "base_max_mana": 100,
+      "size_radius": 2,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6508
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5148
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67534
+          },
+          "chance": 1,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67534
+          },
+          "chance": 1,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67605
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67612
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67619
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67626
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67633
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67640
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69312,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 30,
+      "base_damage": 1,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1.5,
+      "base_dodge_chance": 0.15000000596046448,
+      "base_max_mana": 100,
+      "size_radius": 0.699999988079071,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6508
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5148
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69313,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 6000,
+      "base_damage": 36,
+      "base_move_speed": 1,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1.2999999523162842,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6511
+      },
+      "animator": null,
+      "min_enemy_spacing": 0.699999988079071,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        },
+        {
+          "fileID": 0,
+          "pathID": 67374
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5351
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.5,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67537
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67685
+          },
+          "chance": 0.0006000000284984708,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67653
+          },
+          "chance": 0.20000000298023224,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67562
+          },
+          "chance": 0.004999999888241291,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67518
+          },
+          "chance": 0.000699999975040555,
+          "difficulties": 4,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69314,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 300,
+      "base_damage": 18,
+      "base_move_speed": 2,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1.25,
+      "base_dodge_chance": 0.15000000596046448,
+      "base_max_mana": 100,
+      "size_radius": 0.6000000238418579,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61297
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5198
+        },
+        "volume": 0.5,
+        "pitch": 1.2000000476837158
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67703
+          },
+          "chance": 0.0020000000949949026,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69315,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 350,
+      "base_damage": 18,
+      "base_move_speed": 1.5,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.44999998807907104,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6511
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67375
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5131
+        },
+        "volume": 0.5,
+        "pitch": 1.2000000476837158
+      },
+      "ability_sound_chance": 0.20000000298023224,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67688
+          },
+          "chance": 0.0020000000949949026,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69316,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 7000,
+      "base_damage": 40,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 1,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1.399999976158142,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61336
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        },
+        {
+          "fileID": 0,
+          "pathID": 67400
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5284
+        },
+        "volume": 0.6000000238418579,
+        "pitch": 0.75
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67661
+          },
+          "chance": 1,
+          "difficulties": 1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67663
+          },
+          "chance": 1,
+          "difficulties": 2,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67662
+          },
+          "chance": 1,
+          "difficulties": 4,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67536
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67726
+          },
+          "chance": 0.0008999999845400453,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69317,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 300,
+      "base_damage": 15,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6000000238418579,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.8999999761581421,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67390
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5140
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67735
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69318,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 50,
+      "base_damage": 6,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.05000000074505806,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.4000000059604645,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61286
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5372
+        },
+        "volume": 0.800000011920929,
+        "pitch": 0.8999999761581421
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67694
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69319,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 300,
+      "base_damage": 1,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1.5,
+      "base_dodge_chance": 0.15000000596046448,
+      "base_max_mana": 100,
+      "size_radius": 0.699999988079071,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6508
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5148
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67533
+          },
+          "chance": 1,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67533
+          },
+          "chance": 1,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67537
+          },
+          "chance": 1,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67605
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67612
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67619
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67626
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67633
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67640
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69320,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 500,
+      "base_damage": 20,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6000000238418579,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        },
+        {
+          "fileID": 0,
+          "pathID": 67413
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5149
+        },
+        "volume": 0.5,
+        "pitch": 0.8500000238418579
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67732
+          },
+          "chance": 0.0020000000949949026,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69321,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 40000,
+      "base_damage": 32,
+      "base_move_speed": 1.399999976158142,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 1.25,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1.2000000476837158,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        },
+        {
+          "fileID": 0,
+          "pathID": 67412
+        },
+        {
+          "fileID": 0,
+          "pathID": 67411
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5149
+        },
+        "volume": 0.5,
+        "pitch": 0.8500000238418579
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67731
+          },
+          "chance": 0.0008999999845400453,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69322,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 50000,
+      "base_damage": 63,
+      "base_move_speed": 2.200000047683716,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1.7999999523162842,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61251
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67402
+        },
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5149
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.6000000238418579,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67707
+          },
+          "chance": 0.0006000000284984708,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67531
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67656
+          },
+          "chance": 0.20000000298023224,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67552
+          },
+          "chance": 0.004999999888241291,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67518
+          },
+          "chance": 0.000699999975040555,
+          "difficulties": 4,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69323,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 90,
+      "base_damage": 7,
+      "base_move_speed": 1.5,
+      "base_crit_chance": 0,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.8299999833106995,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.4000000059604645,
+      "on_hit_vfx_prefab": null,
+      "animator": {
+        "fileID": 0,
+        "pathID": 61321
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67396
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5276
+        },
+        "volume": 0.6000000238418579,
+        "pitch": 1.2000000476837158
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67728
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69324,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 50000,
+      "base_damage": 60,
+      "base_move_speed": 2.5,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.800000011920929,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6511
+      },
+      "animator": null,
+      "min_enemy_spacing": 0.699999988079071,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67422
+        },
+        {
+          "fileID": 0,
+          "pathID": 67423
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5351
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.5,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67745
+          },
+          "chance": 0.0006000000284984708,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67531
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67670
+          },
+          "chance": 0.20000000298023224,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67554
+          },
+          "chance": 0.004999999888241291,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67518
+          },
+          "chance": 0.000699999975040555,
+          "difficulties": 4,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69325,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 280,
+      "base_damage": 24,
+      "base_move_speed": 1.399999976158142,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1.600000023841858,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61203
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5148
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67719
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69326,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 200,
+      "base_damage": 8,
+      "base_move_speed": 1.2000000476837158,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.30000001192092896,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6509
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 1,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5218
+        },
+        "volume": 0.5,
+        "pitch": 0.699999988079071
+      },
+      "ability_sound_chance": 0.20000000298023224,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67686
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69327,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 3200,
+      "base_damage": 18,
+      "base_move_speed": 2,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6511
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61294
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67399
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5341
+        },
+        "volume": 0.5,
+        "pitch": 1.2999999523162842
+      },
+      "ability_sound_chance": 0.5,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67661
+          },
+          "chance": 1,
+          "difficulties": 1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67663
+          },
+          "chance": 1,
+          "difficulties": 2,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67662
+          },
+          "chance": 1,
+          "difficulties": 4,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67536
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67704
+          },
+          "chance": 0.0008999999845400453,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69328,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 260,
+      "base_damage": 16,
+      "base_move_speed": 1.5,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.75,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61357
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67407
+        },
+        {
+          "fileID": 0,
+          "pathID": 67392
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5212
+        },
+        "volume": 0.5,
+        "pitch": 0.8500000238418579
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67725
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69329,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 4000,
+      "base_damage": 25,
+      "base_move_speed": 1,
+      "base_crit_chance": 0.20000000298023224,
+      "base_crit_damage": 2,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.8999999761581421,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6511
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61167
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5291
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.25,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67712
+          },
+          "chance": 0.0006000000284984708,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67537
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67658
+          },
+          "chance": 0.20000000298023224,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67558
+          },
+          "chance": 0.004999999888241291,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67518
+          },
+          "chance": 0.000699999975040555,
+          "difficulties": 4,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69330,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 120,
+      "base_damage": 13,
+      "base_move_speed": 1.25,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.4000000059604645,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61169
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 1,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5287
+        },
+        "volume": 0.5,
+        "pitch": 1.7999999523162842
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67737
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69331,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 160,
+      "base_damage": 15,
+      "base_move_speed": 1.2999999523162842,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1.25,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.4000000059604645,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61266
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5151
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67750
+          },
+          "chance": 0.0020000000949949026,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69332,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 160,
+      "base_damage": 12,
+      "base_move_speed": 1.399999976158142,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1.5,
+      "base_dodge_chance": 0.15000000596046448,
+      "base_max_mana": 100,
+      "size_radius": 0.699999988079071,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61331
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5148
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67720
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69333,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 50000,
+      "base_damage": 60,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 0.75,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1.5,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67410
+        },
+        {
+          "fileID": 0,
+          "pathID": 67409
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5330
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67730
+          },
+          "chance": 0.0006000000284984708,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67664
+          },
+          "chance": 0.20000000298023224,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67580
+          },
+          "chance": 0.004999999888241291,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67531
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67518
+          },
+          "chance": 0.000699999975040555,
+          "difficulties": 4,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69334,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 900,
+      "base_damage": 20,
+      "base_move_speed": 1.7999999523162842,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.5,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6511
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61193
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 4000,
+      "high_difficulty_dmg_override": 26,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67388
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5279
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.5,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67661
+          },
+          "chance": 1,
+          "difficulties": 1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67663
+          },
+          "chance": 1,
+          "difficulties": 2,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67662
+          },
+          "chance": 1,
+          "difficulties": 4,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67696
+          },
+          "chance": 0.0008999999845400453,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67536
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69335,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 120,
+      "base_damage": 14,
+      "base_move_speed": 1.5,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.30000001192092896,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61274
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 1,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67421
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5242
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67708
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69336,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 4000,
+      "base_damage": 24,
+      "base_move_speed": 1.25,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.25,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6510
+      },
+      "animator": null,
+      "min_enemy_spacing": 0.699999988079071,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67415
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5232
+        },
+        "volume": 0.6000000238418579,
+        "pitch": 1.399999976158142
+      },
+      "ability_sound_chance": 0.20000000298023224,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67661
+          },
+          "chance": 1,
+          "difficulties": 1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67663
+          },
+          "chance": 1,
+          "difficulties": 2,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67662
+          },
+          "chance": 1,
+          "difficulties": 4,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67536
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67710
+          },
+          "chance": 0.0008999999845400453,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69337,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 150000,
+      "base_damage": 21,
+      "base_move_speed": 2,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 2.5,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6511
+      },
+      "animator": null,
+      "min_enemy_spacing": 0.699999988079071,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": {
+        "fileID": 0,
+        "pathID": 68222
+      },
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67424
+        },
+        {
+          "fileID": 0,
+          "pathID": 67427
+        }
+      ],
+      "phases": [
+        {
+          "min_hp_fraction": 0.5,
+          "abilities": [
+            {
+              "fileID": 0,
+              "pathID": 67424
+            },
+            {
+              "fileID": 0,
+              "pathID": 67427
+            }
+          ]
+        },
+        {
+          "min_hp_fraction": 0,
+          "abilities": [
+            {
+              "fileID": 0,
+              "pathID": 67425
+            },
+            {
+              "fileID": 0,
+              "pathID": 67426
+            }
+          ]
+        }
+      ],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5149
+        },
+        "volume": 1,
+        "pitch": 0.800000011920929
+      },
+      "ability_sound_chance": 0.4000000059604645,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67541
+          },
+          "chance": 1,
+          "difficulties": -7,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67540
+          },
+          "chance": 1,
+          "difficulties": -6,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67539
+          },
+          "chance": 1,
+          "difficulties": -4,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69338,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 160,
+      "base_damage": 10,
+      "base_move_speed": 1.2000000476837158,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.30000001192092896,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6509
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 1,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5218
+        },
+        "volume": 0.5,
+        "pitch": 0.699999988079071
+      },
+      "ability_sound_chance": 0.20000000298023224,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67686
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69339,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 350,
+      "base_damage": 14,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67414
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5158
+        },
+        "volume": 0.5,
+        "pitch": 0.8500000238418579
+      },
+      "ability_sound_chance": 0.20000000298023224,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67734
+          },
+          "chance": 0.0020000000949949026,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69340,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 220,
+      "base_damage": 16,
+      "base_move_speed": 3,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1.25,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61317
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5161
+        },
+        "volume": 0.5,
+        "pitch": 1.149999976158142
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67727
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69341,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 280,
+      "base_damage": 14,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.75,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61249
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5149
+        },
+        "volume": 0.5,
+        "pitch": 0.8500000238418579
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67722
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69342,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 50,
+      "base_damage": 5,
+      "base_move_speed": 1.5,
+      "base_crit_chance": 0,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.4000000059604645,
+      "on_hit_vfx_prefab": null,
+      "animator": {
+        "fileID": 0,
+        "pathID": 61322
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5276
+        },
+        "volume": 0.6000000238418579,
+        "pitch": 1.2000000476837158
+      },
+      "ability_sound_chance": 0.25,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67729
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69343,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 7500,
+      "base_damage": 32,
+      "base_move_speed": 0.800000011920929,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 0.4000000059604645,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1.2999999523162842,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6511
+      },
+      "animator": null,
+      "min_enemy_spacing": 0.699999988079071,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        },
+        {
+          "fileID": 0,
+          "pathID": 67377
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5228
+        },
+        "volume": 1,
+        "pitch": 0.8999999761581421
+      },
+      "ability_sound_chance": 0.5,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67661
+          },
+          "chance": 1,
+          "difficulties": 1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67663
+          },
+          "chance": 1,
+          "difficulties": 2,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67662
+          },
+          "chance": 1,
+          "difficulties": 4,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67536
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67690
+          },
+          "chance": 0.0008999999845400453,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69344,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 600,
+      "base_damage": 18,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61260
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 4000,
+      "high_difficulty_dmg_override": 24,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        },
+        {
+          "fileID": 0,
+          "pathID": 67403
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": null,
+        "volume": 1,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.25,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67715
+          },
+          "chance": 0.0008999999845400453,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67661
+          },
+          "chance": 1,
+          "difficulties": 1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67663
+          },
+          "chance": 1,
+          "difficulties": 2,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67662
+          },
+          "chance": 1,
+          "difficulties": 4,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67536
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69345,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 6000,
+      "base_damage": 36,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 1,
+      "base_dodge_chance": 0.15000000596046448,
+      "base_max_mana": 100,
+      "size_radius": 2,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61168
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        },
+        {
+          "fileID": 0,
+          "pathID": 67373
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5148
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67716
+          },
+          "chance": 0.0006000000284984708,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67537
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67659
+          },
+          "chance": 0.20000000298023224,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67578
+          },
+          "chance": 0.004999999888241291,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67518
+          },
+          "chance": 0.000699999975040555,
+          "difficulties": 4,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69346,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 6500,
+      "base_damage": 36,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 0.75,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1.600000023841858,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67404
+        },
+        {
+          "fileID": 0,
+          "pathID": 67406
+        },
+        {
+          "fileID": 0,
+          "pathID": 67405
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5206
+        },
+        "volume": 0.800000011920929,
+        "pitch": 0.75
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67723
+          },
+          "chance": 0.0006000000284984708,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67537
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67660
+          },
+          "chance": 0.20000000298023224,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67555
+          },
+          "chance": 0.004999999888241291,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67518
+          },
+          "chance": 0.000699999975040555,
+          "difficulties": 4,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69347,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 40000,
+      "base_damage": 58,
+      "base_move_speed": 2,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6511
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61295
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67399
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5341
+        },
+        "volume": 0.5,
+        "pitch": 1.2999999523162842
+      },
+      "ability_sound_chance": 0.5,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67704
+          },
+          "chance": 0.0008999999845400453,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69348,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 15,
+      "base_damage": 3,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.05000000074505806,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.20000000298023224,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 0.699999988079071,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 1,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5232
+        },
+        "volume": 0.6000000238418579,
+        "pitch": 1.399999976158142
+      },
+      "ability_sound_chance": 0.20000000298023224,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67736
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69349,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 6000,
+      "base_damage": 14,
+      "base_move_speed": 2.200000047683716,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1.7999999523162842,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61252
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67402
+        },
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5149
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.6000000238418579,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67707
+          },
+          "chance": 0.0006000000284984708,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67537
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67656
+          },
+          "chance": 0.20000000298023224,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67552
+          },
+          "chance": 0.004999999888241291,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67518
+          },
+          "chance": 0.000699999975040555,
+          "difficulties": 4,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69350,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 280,
+      "base_damage": 16,
+      "base_move_speed": 1.399999976158142,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.44999998807907104,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6511
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5131
+        },
+        "volume": 0.5,
+        "pitch": 1.2000000476837158
+      },
+      "ability_sound_chance": 0.20000000298023224,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67687
+          },
+          "chance": 0.0020000000949949026,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69351,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 300,
+      "base_damage": 1,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1.5,
+      "base_dodge_chance": 0.15000000596046448,
+      "base_max_mana": 100,
+      "size_radius": 0.699999988079071,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6508
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5148
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67536
+          },
+          "chance": 1,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67537
+          },
+          "chance": 1,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67537
+          },
+          "chance": 1,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67603
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67610
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67617
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67624
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67631
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67638
+          },
+          "chance": 0.699999988079071,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69352,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 200,
+      "base_damage": 15,
+      "base_move_speed": 1.2000000476837158,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.30000001192092896,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        },
+        {
+          "fileID": 0,
+          "pathID": 67376
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5216
+        },
+        "volume": 0.5,
+        "pitch": 0.800000011920929
+      },
+      "ability_sound_chance": 0.20000000298023224,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67689
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69353,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 150000,
+      "base_damage": 21,
+      "base_move_speed": 2,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1.600000023841858,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6511
+      },
+      "animator": null,
+      "min_enemy_spacing": 0.699999988079071,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": {
+        "fileID": 0,
+        "pathID": 68228
+      },
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67435
+        }
+      ],
+      "phases": [
+        {
+          "min_hp_fraction": 0.699999988079071,
+          "abilities": [
+            {
+              "fileID": 0,
+              "pathID": 67435
+            }
+          ]
+        },
+        {
+          "min_hp_fraction": 0.3499999940395355,
+          "abilities": [
+            {
+              "fileID": 0,
+              "pathID": 67389
+            },
+            {
+              "fileID": 0,
+              "pathID": 67433
+            }
+          ]
+        },
+        {
+          "min_hp_fraction": 0,
+          "abilities": [
+            {
+              "fileID": 0,
+              "pathID": 67389
+            },
+            {
+              "fileID": 0,
+              "pathID": 67434
+            }
+          ]
+        }
+      ],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5259
+        },
+        "volume": 1,
+        "pitch": 0.699999988079071
+      },
+      "ability_sound_chance": 0.5,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67547
+          },
+          "chance": 1,
+          "difficulties": -7,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67546
+          },
+          "chance": 1,
+          "difficulties": -6,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67545
+          },
+          "chance": 1,
+          "difficulties": -4,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69355,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 70,
+      "base_damage": 6,
+      "base_move_speed": 2,
+      "base_crit_chance": 0,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.30000001192092896,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61310
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 1,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5284
+        },
+        "volume": 0.699999988079071,
+        "pitch": 1.2000000476837158
+      },
+      "ability_sound_chance": 0.25,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67711
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69356,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 6000,
+      "base_damage": 30,
+      "base_move_speed": 1,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.800000011920929,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6511
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61281
+      },
+      "min_enemy_spacing": 0.699999988079071,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        },
+        {
+          "fileID": 0,
+          "pathID": 67392
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5351
+        },
+        "volume": 1,
+        "pitch": 0.6000000238418579
+      },
+      "ability_sound_chance": 0.5,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67691
+          },
+          "chance": 0.0006000000284984708,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67537
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67654
+          },
+          "chance": 0.20000000298023224,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67553
+          },
+          "chance": 0.004999999888241291,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67518
+          },
+          "chance": 0.000699999975040555,
+          "difficulties": 4,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69357,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 900,
+      "base_damage": 21,
+      "base_move_speed": 2,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.800000011920929,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6511
+      },
+      "animator": null,
+      "min_enemy_spacing": 0.699999988079071,
+      "high_difficulty_hp_override": 4400,
+      "high_difficulty_dmg_override": 28,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        },
+        {
+          "fileID": 0,
+          "pathID": 67395
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5351
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.5,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67745
+          },
+          "chance": 0.0006000000284984708,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67537
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67670
+          },
+          "chance": 0.20000000298023224,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67554
+          },
+          "chance": 0.004999999888241291,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67518
+          },
+          "chance": 0.000699999975040555,
+          "difficulties": 4,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69358,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 300,
+      "base_damage": 10,
+      "base_move_speed": 1.2999999523162842,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1.25,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.6000000238418579,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61179
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5336
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67706
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69359,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 100,
+      "base_damage": 11,
+      "base_move_speed": 1.25,
+      "base_crit_chance": 0.05000000074505806,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.25,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6510
+      },
+      "animator": null,
+      "min_enemy_spacing": 0.699999988079071,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 1,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67415
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5232
+        },
+        "volume": 0.6000000238418579,
+        "pitch": 1.399999976158142
+      },
+      "ability_sound_chance": 0.20000000298023224,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67714
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69360,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 25,
+      "base_damage": 1,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1.5,
+      "base_dodge_chance": 0.15000000596046448,
+      "base_max_mana": 100,
+      "size_radius": 0.699999988079071,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6508
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5148
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69361,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 200,
+      "base_damage": 18,
+      "base_move_speed": 1.5,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1.25,
+      "base_dodge_chance": 0.15000000596046448,
+      "base_max_mana": 100,
+      "size_radius": 0.800000011920929,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61190
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5148
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67717
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69362,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 5700,
+      "base_damage": 20,
+      "base_move_speed": 1.399999976158142,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 1.25,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1.2000000476837158,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        },
+        {
+          "fileID": 0,
+          "pathID": 67412
+        },
+        {
+          "fileID": 0,
+          "pathID": 67411
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5149
+        },
+        "volume": 0.5,
+        "pitch": 0.8500000238418579
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67661
+          },
+          "chance": 1,
+          "difficulties": 1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67663
+          },
+          "chance": 1,
+          "difficulties": 2,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67662
+          },
+          "chance": 1,
+          "difficulties": 4,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67536
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67731
+          },
+          "chance": 0.0008999999845400453,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69363,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 130,
+      "base_damage": 10,
+      "base_move_speed": 1.399999976158142,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.6000000238418579,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61271
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67397
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5252
+        },
+        "volume": 0.5,
+        "pitch": 2
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67724
+          },
+          "chance": 0.0020000000949949026,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69364,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 40000,
+      "base_damage": 55,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 0.6700000166893005,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61261
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        },
+        {
+          "fileID": 0,
+          "pathID": 67403
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": null,
+        "volume": 1,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.25,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67715
+          },
+          "chance": 0.0008999999845400453,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69365,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 160,
+      "base_damage": 12,
+      "base_move_speed": 1.2000000476837158,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.75,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 1,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5149
+        },
+        "volume": 0.5,
+        "pitch": 0.8500000238418579
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67733
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69366,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 150,
+      "base_damage": 14,
+      "base_move_speed": 1.5,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1.25,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 0.6000000238418579,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61305
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5336
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67705
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69367,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 3000,
+      "base_damage": 30,
+      "base_move_speed": 2,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 1.25,
+      "base_dodge_chance": 0.20000000298023224,
+      "base_max_mana": 100,
+      "size_radius": 3,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61296
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67408
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5380
+        },
+        "volume": 0.5,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.5,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67661
+          },
+          "chance": 1,
+          "difficulties": 1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67663
+          },
+          "chance": 1,
+          "difficulties": 2,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67662
+          },
+          "chance": 1,
+          "difficulties": 4,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67536
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67721
+          },
+          "chance": 0.0008999999845400453,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69602,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 350,
+      "base_damage": 20,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.75,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61220
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5208
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67743
+          },
+          "chance": 0.0020000000949949026,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 69802,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 10000,
+      "base_damage": 35,
+      "base_move_speed": 1.600000023841858,
+      "base_crit_chance": 0.15000000596046448,
+      "base_crit_damage": 2,
+      "base_attack_speed": 0.75,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1.600000023841858,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": null,
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 11000,
+      "high_difficulty_dmg_override": 38,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        },
+        {
+          "fileID": 0,
+          "pathID": 67418
+        }
+      ],
+      "phases": [
+        {
+          "min_hp_fraction": 0.699999988079071,
+          "abilities": [
+            {
+              "fileID": 0,
+              "pathID": 67389
+            },
+            {
+              "fileID": 0,
+              "pathID": 67418
+            }
+          ]
+        },
+        {
+          "min_hp_fraction": 0.3499999940395355,
+          "abilities": [
+            {
+              "fileID": 0,
+              "pathID": 67389
+            },
+            {
+              "fileID": 0,
+              "pathID": 67416
+            }
+          ]
+        },
+        {
+          "min_hp_fraction": 0,
+          "abilities": [
+            {
+              "fileID": 0,
+              "pathID": 67389
+            },
+            {
+              "fileID": 0,
+              "pathID": 67418
+            },
+            {
+              "fileID": 0,
+              "pathID": 67417
+            }
+          ]
+        }
+      ],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5356
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67537
+          },
+          "chance": 0.05000000074505806,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67740
+          },
+          "chance": 0.0003000000142492354,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67669
+          },
+          "chance": 0.20000000298023224,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67549
+          },
+          "chance": 0.000029999999242136255,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67560
+          },
+          "chance": 0.004999999888241291,
+          "difficulties": -1,
+          "is_black_mist": false
+        },
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67518
+          },
+          "chance": 0.000699999975040555,
+          "difficulties": 4,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 70185,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 200,
+      "base_damage": 15,
+      "base_move_speed": 1.899999976158142,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 1.25,
+      "base_dodge_chance": 0.20000000298023224,
+      "base_max_mana": 100,
+      "size_radius": 0.800000011920929,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61188
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 2,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67389
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5252
+        },
+        "volume": 1,
+        "pitch": 2
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67742
+          },
+          "chance": 0.0024999999441206455,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    },
+    {
+      "_pathid": 70240,
+      "_name": "",
+      "_level": 1,
+      "base_max_health": 200,
+      "base_damage": 18,
+      "base_move_speed": 1.5,
+      "base_crit_chance": 0.10000000149011612,
+      "base_crit_damage": 1.5,
+      "base_attack_speed": 0.75,
+      "base_dodge_chance": 0,
+      "base_max_mana": 100,
+      "size_radius": 1,
+      "on_hit_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6512
+      },
+      "animator": {
+        "fileID": 0,
+        "pathID": 61150
+      },
+      "min_enemy_spacing": 1,
+      "high_difficulty_hp_override": 0,
+      "high_difficulty_dmg_override": 0,
+      "mythic_size": 3,
+      "starting_status": null,
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 67391
+        }
+      ],
+      "phases": [],
+      "ability_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5366
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "ability_sound_chance": 0.30000001192092896,
+      "drops_loot": true,
+      "special_drops": [
+        {
+          "item": {
+            "fileID": 0,
+            "pathID": 67739
+          },
+          "chance": 0.0020000000949949026,
+          "difficulties": -1,
+          "is_black_mist": false
+        }
+      ],
+      "planned_xp": 0,
+      "encounter_type": 0,
+      "is_encounter_boss": false,
+      "lane": 0,
+      "lane_z_positions": []
+    }
+  ]
+}

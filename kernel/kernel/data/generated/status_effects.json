@@ -1,0 +1,7990 @@
+{
+  "_schema": "deskrawl-kernel/status-effects@1",
+  "_generator": {
+    "tool": "tools/gen-data.mjs",
+    "version": 1
+  },
+  "_source": {
+    "file": "StatusEffectData.json",
+    "sha256": "2faa432993064f09df29d53ef0ae81b6a4af34b25071f8dd02c901fa8d723f57",
+    "bytes": 294511,
+    "records": 128
+  },
+  "counts": {
+    "records": 128,
+    "managed_items": 130,
+    "effect_nodes": 130,
+    "damage_effects": 2,
+    "by_type": {
+      "AbilityTagDamageMultiplierBehavior": 2,
+      "ApplyStatusEffectEffect": 1,
+      "CCDiminishBehavior": 1,
+      "DamageAmplificationBehavior": 2,
+      "DamageDealtReductionBehavior": 2,
+      "DamageEffect": 2,
+      "DamageOverTimeBehavior": 9,
+      "DamageReductionBehavior": 4,
+      "DialogueBehavior": 3,
+      "HealOverTimeBehavior": 4,
+      "ImmobilizedBehavior": 3,
+      "ImmuneBehavior": 6,
+      "OnEndEffectBehavior": 2,
+      "PeriodicAreaEffectBehavior": 2,
+      "ShieldBehavior": 9,
+      "SourceCritChanceBonusBehavior": 1,
+      "StatModifierBehavior": 71,
+      "StatScaledDamageEffect": 1,
+      "StunnedBehavior": 4,
+      "VulnerableBehavior": 1
+    }
+  },
+  "status_effects": [
+    {
+      "_pathid": 5861,
+      "_name": "Brittle",
+      "icon": {
+        "fileID": 2,
+        "pathID": 6337
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": true,
+      "max_stacks": 100,
+      "duration": {
+        "base": 6,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5862,
+      "_name": "BasicAttackPotion1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 1042
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 172800,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 6,
+              "type": 0,
+              "value": {
+                "base": 0.3499999940395355,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5863,
+      "_name": "EliteDamagePotion1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 1106
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 172800,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 32,
+              "type": 0,
+              "value": {
+                "base": 0.699999988079071,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5864,
+      "_name": "ExpPotion2",
+      "icon": {
+        "fileID": 0,
+        "pathID": 905
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 172800,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 41,
+              "type": 0,
+              "value": {
+                "base": 0.4000000059604645,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5865,
+      "_name": "GoldPotion2",
+      "icon": {
+        "fileID": 0,
+        "pathID": 1165
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 172800,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 15,
+              "type": 0,
+              "value": {
+                "base": 0.5,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5866,
+      "_name": "MagicFindPotion1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 911
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 172800,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 16,
+              "type": 0,
+              "value": {
+                "base": 0.5,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5867,
+      "_name": "StrongAttackPotion1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 1257
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 172800,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 34,
+              "type": 0,
+              "value": {
+                "base": 0.800000011920929,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5868,
+      "_name": "CrowAttack",
+      "icon": {
+        "fileID": 0,
+        "pathID": 1072
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0.25,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "DamageOverTimeBehavior",
+          "__hash__": "8700fcbf8c69614a",
+          "damage_per_tick": 0.6000000238418579,
+          "damage_type": 4,
+          "can_crit": true,
+          "reapply_mode": 0,
+          "damage_per_tick_token": {
+            "name": "weaponDamage",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 2720
+      },
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.09671224653720856,
+        0.6657681465148926,
+        0,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5869,
+      "_name": "AncientReckoning",
+      "icon": {
+        "fileID": 0,
+        "pathID": 893
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": true,
+      "max_stacks": 50,
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "950080299dfee829",
+          "modifiers": [
+            {
+              "stat": 20,
+              "type": 2,
+              "value": {
+                "base": 0.012500000186264515,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "damage",
+                "format": "0.##%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5870,
+      "_name": "DeathMark",
+      "icon": {
+        "fileID": 2,
+        "pathID": 5998
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3.5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "SourceCritChanceBonusBehavior",
+          "__hash__": "e903000000000000",
+          "bonus_crit_chance": 0.30000001192092896,
+          "bonus_crit_chance_token": {
+            "name": "critChance",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 2491
+      },
+      "persistent_vfx_anchor": 2,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5871,
+      "_name": "DivineSword1_HarvestOfSouls",
+      "icon": {
+        "fileID": 0,
+        "pathID": 975
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": true,
+      "max_stacks": 25,
+      "duration": {
+        "base": 120,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5872,
+      "_name": "Focus",
+      "icon": {
+        "fileID": 0,
+        "pathID": 1153
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": true,
+      "max_stacks": 5,
+      "duration": {
+        "base": 10,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5873,
+      "_name": "HunterSetRune3_VenomSlow",
+      "icon": {
+        "fileID": 2,
+        "pathID": 5635
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "51015c5f8377ac12",
+          "modifiers": [
+            {
+              "stat": 10,
+              "type": 2,
+              "value": {
+                "base": -0.25,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "moveSpeed",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            },
+            {
+              "stat": 6,
+              "type": 2,
+              "value": {
+                "base": -0.20000000298023224,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "attackSpeed",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.37061989307403564,
+        0.7318117022514343,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5874,
+      "_name": "KillingFocus",
+      "icon": {
+        "fileID": 0,
+        "pathID": 953
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "950080299dfee829",
+          "modifiers": [
+            {
+              "stat": 23,
+              "type": 0,
+              "value": {
+                "base": 3,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5875,
+      "_name": "LegendaryBelt3",
+      "icon": {
+        "fileID": 0,
+        "pathID": 951
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 6,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "82e41f2aecab2d1f",
+          "modifiers": [
+            {
+              "stat": 65,
+              "type": 0,
+              "value": {
+                "base": 0.3499999940395355,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5876,
+      "_name": "LegendaryBoots1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 899
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 4,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "950080299dfee829",
+          "modifiers": [
+            {
+              "stat": 57,
+              "type": 0,
+              "value": {
+                "base": 0.5,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5877,
+      "_name": "LegendaryChest3",
+      "icon": {
+        "fileID": 0,
+        "pathID": 1174
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 8,
+        "perLevel": 0.10000000149011612
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "ShieldBehavior",
+          "__hash__": "9a00cc5f62106a26",
+          "max_hp_percent": {
+            "base": 0.20000000298023224,
+            "perLevel": 0
+          },
+          "max_mana_percent": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "add_on_reapply": false,
+          "max_hp_percent_token": {
+            "name": "shield",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "max_mana_percent_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 1524
+      },
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5880,
+      "_name": "LegendaryGloves8Status",
+      "icon": {
+        "fileID": 0,
+        "pathID": 1110
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": true,
+      "max_stacks": 20,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5881,
+      "_name": "LegendaryHelm1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 969
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "950080299dfee829",
+          "modifiers": [
+            {
+              "stat": 6,
+              "type": 0,
+              "value": {
+                "base": 0.30000001192092896,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 2,
+        "pathID": 14982
+      },
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5882,
+      "_name": "LegendaryPants3",
+      "icon": {
+        "fileID": 0,
+        "pathID": 1173
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 4,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "4db306e6df06954c",
+          "modifiers": [
+            {
+              "stat": 47,
+              "type": 0,
+              "value": {
+                "base": 15,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5883,
+      "_name": "LegendaryRing2",
+      "icon": {
+        "fileID": 0,
+        "pathID": 945
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": true,
+      "max_stacks": 20,
+      "duration": {
+        "base": 2,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "950080299dfee829",
+          "modifiers": [
+            {
+              "stat": 33,
+              "type": 0,
+              "value": {
+                "base": 0.10000000149011612,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5884,
+      "_name": "LegendaryShoulder2",
+      "icon": {
+        "fileID": 0,
+        "pathID": 898
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": true,
+      "max_stacks": 5,
+      "duration": {
+        "base": 6,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "950080299dfee829",
+          "modifiers": [
+            {
+              "stat": 24,
+              "type": 0,
+              "value": {
+                "base": 0.20000000298023224,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            },
+            {
+              "stat": 26,
+              "type": 0,
+              "value": {
+                "base": 0.20000000298023224,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            },
+            {
+              "stat": 28,
+              "type": 0,
+              "value": {
+                "base": 0.20000000298023224,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5885,
+      "_name": "Reckoning",
+      "icon": {
+        "fileID": 0,
+        "pathID": 893
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": true,
+      "max_stacks": 50,
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "950080299dfee829",
+          "modifiers": [
+            {
+              "stat": 20,
+              "type": 2,
+              "value": {
+                "base": 0.009999999776482582,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "damage",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5886,
+      "_name": "FrozenLong",
+      "icon": {
+        "fileID": 2,
+        "pathID": 6026
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 1,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "ImmobilizedBehavior",
+          "__hash__": "9a002870135d4954"
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 2,
+        "pathID": 6498
+      },
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.37061989307403564,
+        0.7318117022514343,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5887,
+      "_name": "InternalWound",
+      "icon": {
+        "fileID": 2,
+        "pathID": 6094
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": true,
+      "max_stacks": 10,
+      "duration": {
+        "base": 8,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5888,
+      "_name": "MonkSetRune5_Effect4Status",
+      "icon": {
+        "fileID": 0,
+        "pathID": 933
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "ShieldBehavior",
+          "__hash__": "2d00c5710b7a466b",
+          "max_hp_percent": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "max_mana_percent": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "add_on_reapply": false,
+          "max_hp_percent_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "max_mana_percent_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5889,
+      "_name": "MonkSetRune5_Effect6Status",
+      "icon": {
+        "fileID": 2,
+        "pathID": 6388
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3.4028234663852886e+38,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5890,
+      "_name": "NumbingCold",
+      "icon": {
+        "fileID": 0,
+        "pathID": 854
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "DamageDealtReductionBehavior",
+          "__hash__": "880064e978fee829",
+          "reduction_percent": {
+            "base": 0.30000001192092896,
+            "perLevel": 0
+          },
+          "reduction_token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.37061989307403564,
+        0.7318117022514343,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5891,
+      "_name": "MonkTalent12",
+      "icon": {
+        "fileID": 2,
+        "pathID": 6228
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "51015c5f8377ac12",
+          "modifiers": [
+            {
+              "stat": 4,
+              "type": 0,
+              "value": {
+                "base": 0.15000000596046448,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.37061989307403564,
+        0.7318117022514343,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5892,
+      "_name": "WarriorTalent20",
+      "icon": {
+        "fileID": 2,
+        "pathID": 6304
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "51015c5f8377ac12",
+          "modifiers": [
+            {
+              "stat": 8,
+              "type": 1,
+              "value": {
+                "base": 0.019999999552965164,
+                "perLevel": 0.019999999552965164
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.37061989307403564,
+        0.7318117022514343,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5893,
+      "_name": "WarriorCrescentMomentum",
+      "icon": {
+        "fileID": 0,
+        "pathID": 1235
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": true,
+      "max_stacks": 20,
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "0100e409cb14b266",
+          "modifiers": [
+            {
+              "stat": 47,
+              "type": 0,
+              "value": {
+                "base": 1,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "manaRegen",
+                "format": "0",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            },
+            {
+              "stat": 4,
+              "type": 0,
+              "value": {
+                "base": 0.009999999776482582,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "crit",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 5894,
+      "_name": "WarriorFractured",
+      "icon": {
+        "fileID": 0,
+        "pathID": 1210
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 8,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68136,
+      "_name": "ArcaneGrip",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5885
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 1,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "ImmobilizedBehavior",
+          "__hash__": "9a002870135d4954"
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 29173
+      },
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.37061989307403564,
+        0.7318117022514343,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68137,
+      "_name": "Bleeding",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5940
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 100,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 1,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "DamageOverTimeBehavior",
+          "__hash__": "8700fcbf8c69614a",
+          "damage_per_tick": 0.5,
+          "damage_type": 0,
+          "can_crit": false,
+          "reapply_mode": 1,
+          "damage_per_tick_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": true,
+      "tint_color": [
+        1,
+        0.057052336633205414,
+        0,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68138,
+      "_name": "BossTenacity",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6381
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "CCDiminishBehavior",
+          "__hash__": "aa0a3182a5126031",
+          "duration_multiplier": 0.5,
+          "reset_time": 12
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68139,
+      "_name": "Burn",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5758
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 100,
+      "duration": {
+        "base": 4,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0.5,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "DamageOverTimeBehavior",
+          "__hash__": "8700fcbf8c69614a",
+          "damage_per_tick": 0.30000001192092896,
+          "damage_type": 1,
+          "can_crit": false,
+          "reapply_mode": 0,
+          "damage_per_tick_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 28857
+      },
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        0.057052336633205414,
+        0,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68140,
+      "_name": "ChiWardShield",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6405
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 6,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "ShieldBehavior",
+          "__hash__": "2d00c5710b7a466b",
+          "max_hp_percent": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "max_mana_percent": {
+            "base": 5,
+            "perLevel": 0
+          },
+          "add_on_reapply": false,
+          "max_hp_percent_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "max_mana_percent_token": {
+            "name": "shield",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68141,
+      "_name": "Chill",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5890
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 4,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "51015c5f8377ac12",
+          "modifiers": [
+            {
+              "stat": 10,
+              "type": 2,
+              "value": {
+                "base": -0.3499999940395355,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "moveSpeed",
+                "format": "0%;0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            },
+            {
+              "stat": 6,
+              "type": 2,
+              "value": {
+                "base": -0.25,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "attackSpeed",
+                "format": "0%;0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": true,
+      "tint_color": [
+        0.37061989307403564,
+        0.7318117022514343,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68142,
+      "_name": "ArmorPotion1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5898
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3600,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 44,
+              "type": 0,
+              "value": {
+                "base": 0.20000000298023224,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68143,
+      "_name": "AttackSpeedPotion1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6168
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3600,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 6,
+              "type": 0,
+              "value": {
+                "base": 0.10000000149011612,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68144,
+      "_name": "AttackSpeedPotion2",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6183
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3600,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "0140bf09dee71651",
+          "modifiers": [
+            {
+              "stat": 6,
+              "type": 0,
+              "value": {
+                "base": 0.20000000298023224,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68145,
+      "_name": "CinderbloodPotion",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5807
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3600,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 42,
+              "type": 0,
+              "value": {
+                "base": 0.15000000596046448,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68146,
+      "_name": "CrimsonHuntPotion",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6237
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3600,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 32,
+              "type": 0,
+              "value": {
+                "base": 0.20000000298023224,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68147,
+      "_name": "CritPotion1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6326
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3600,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 4,
+              "type": 0,
+              "value": {
+                "base": 0.05000000074505806,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68148,
+      "_name": "CritPotion2",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5865
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3600,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 4,
+              "type": 0,
+              "value": {
+                "base": 0.10000000149011612,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68149,
+      "_name": "DodgePotion1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5646
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3600,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 22,
+              "type": 0,
+              "value": {
+                "base": 0.05000000074505806,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68150,
+      "_name": "ExpPotion1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6252
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3600,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 41,
+              "type": 0,
+              "value": {
+                "base": 0.15000000596046448,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68151,
+      "_name": "FrostmindPotion",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5662
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3600,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 13,
+              "type": 0,
+              "value": {
+                "base": 0.10000000149011612,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68152,
+      "_name": "GoldPotion1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6321
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3600,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 15,
+              "type": 0,
+              "value": {
+                "base": 0.15000000596046448,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68153,
+      "_name": "MovementPotion1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5614
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3600,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 57,
+              "type": 0,
+              "value": {
+                "base": 0.15000000596046448,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68154,
+      "_name": "PotionFish1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5792
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3600,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 36,
+              "type": 0,
+              "value": {
+                "base": 12,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68155,
+      "_name": "PotionFish2",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5946
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3600,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 39,
+              "type": 0,
+              "value": {
+                "base": 105,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68156,
+      "_name": "PotionFish3",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5804
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3600,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 47,
+              "type": 0,
+              "value": {
+                "base": 4,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68157,
+      "_name": "PotionFish4",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5746
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3600,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 64,
+              "type": 0,
+              "value": {
+                "base": 0.10000000149011612,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68158,
+      "_name": "StormheartPotion",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6282
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3600,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 37,
+              "type": 0,
+              "value": {
+                "base": 0.10000000149011612,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68159,
+      "_name": "WyrmwardPotion",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5763
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3600,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": true,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "740044b16869614a",
+          "modifiers": [
+            {
+              "stat": 59,
+              "type": 0,
+              "value": {
+                "base": 0.20000000298023224,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68160,
+      "_name": "Dazed",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6022
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "b2017ce357db003e",
+          "modifiers": [
+            {
+              "stat": 6,
+              "type": 2,
+              "value": {
+                "base": -0.4000000059604645,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "attackSpeed",
+                "format": "0%;0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            },
+            {
+              "stat": 10,
+              "type": 2,
+              "value": {
+                "base": -0.15000000596046448,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "moveSpeed",
+                "format": "0%;0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6500
+      },
+      "persistent_vfx_anchor": 2,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        0.5046644806861877,
+        0,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68161,
+      "_name": "Dizzy",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6023
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "b2017ce357db003e",
+          "modifiers": [
+            {
+              "stat": 10,
+              "type": 2,
+              "value": {
+                "base": -0.3499999940395355,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "moveSpeed",
+                "format": "0%;0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            },
+            {
+              "stat": 6,
+              "type": 2,
+              "value": {
+                "base": -0.25,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "attackSpeed",
+                "format": "0%;0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6500
+      },
+      "persistent_vfx_anchor": 2,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        0.5046644806861877,
+        0,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68162,
+      "_name": "EnemyAirWarlordScaleUp",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5752
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": true,
+      "max_stacks": 5,
+      "duration": {
+        "base": 30,
+        "perLevel": 0.5
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "9800140e2fdb003e",
+          "modifiers": [
+            {
+              "stat": 3,
+              "type": 1,
+              "value": {
+                "base": 0.30000001192092896,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": true,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        0.057052336633205414,
+        0,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68163,
+      "_name": "EnemyBleeding",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5940
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 100,
+      "duration": {
+        "base": 4,
+        "perLevel": 0.5
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 1,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "DamageOverTimeBehavior",
+          "__hash__": "8700fcbf8c69614a",
+          "damage_per_tick": 0.10000000149011612,
+          "damage_type": 0,
+          "can_crit": false,
+          "reapply_mode": 0,
+          "damage_per_tick_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": true,
+      "tint_color": [
+        1,
+        0.057052336633205414,
+        0,
+        1
+      ],
+      "hp_orb_material": {
+        "fileID": 0,
+        "pathID": 906
+      }
+    },
+    {
+      "_pathid": 68164,
+      "_name": "EnemyDefiledWyrmRegen",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5986
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 12,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 1,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "HealOverTimeBehavior",
+          "__hash__": "0200c4dc43ba087f",
+          "heal_per_tick": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "heal_scaling": 0,
+          "scale_with_weapon_damage": false,
+          "max_health_percent_per_tick": {
+            "base": 0.009999999776482582,
+            "perLevel": 0
+          },
+          "reapply_mode": 0,
+          "show_heal_popup": true,
+          "heal_per_tick_token": {
+            "name": "",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "max_health_percent_per_tick_token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 18998
+      },
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68165,
+      "_name": "EnemyDefiledWyrmRegenMythic",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5986
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 12,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 1,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "HealOverTimeBehavior",
+          "__hash__": "0200c4dc43ba087f",
+          "heal_per_tick": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "heal_scaling": 0,
+          "scale_with_weapon_damage": false,
+          "max_health_percent_per_tick": {
+            "base": 0.003000000026077032,
+            "perLevel": 0
+          },
+          "reapply_mode": 0,
+          "show_heal_popup": true,
+          "heal_per_tick_token": {
+            "name": "",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "max_health_percent_per_tick_token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 18998
+      },
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68166,
+      "_name": "EnemyHobgoblinFrenzy",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6055
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": true,
+      "max_stacks": 5,
+      "duration": {
+        "base": 12,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "970190021e97c266",
+          "modifiers": [
+            {
+              "stat": 4,
+              "type": 0,
+              "value": {
+                "base": 0.15000000596046448,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 14983
+      },
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        0.2800000011920929,
+        0.2199999988079071,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68167,
+      "_name": "EnemyImmune",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6381
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 6.599999904632568,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "ImmuneBehavior",
+          "__hash__": "00809993785b563d"
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68168,
+      "_name": "EnemyPoison",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5643
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": true,
+      "max_stacks": 100,
+      "duration": {
+        "base": 6,
+        "perLevel": 0.5
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 2,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "DamageOverTimeBehavior",
+          "__hash__": "8700fcbf8c69614a",
+          "damage_per_tick": 0.5,
+          "damage_type": 4,
+          "can_crit": false,
+          "reapply_mode": 2,
+          "damage_per_tick_token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": true,
+      "tint_color": [
+        0.1453768014907837,
+        0.4447438716888428,
+        0,
+        1
+      ],
+      "hp_orb_material": {
+        "fileID": 0,
+        "pathID": 907
+      }
+    },
+    {
+      "_pathid": 68169,
+      "_name": "EnemySlow",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6401
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 4,
+        "perLevel": 0.20000000298023224
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "51015c5f8377ac12",
+          "modifiers": [
+            {
+              "stat": 10,
+              "type": 1,
+              "value": {
+                "base": -0.30000001192092896,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.37061989307403564,
+        0.7318117022514343,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68170,
+      "_name": "HunterSetRune2_RapidFireGuard",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5924
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 2,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "DamageReductionBehavior",
+          "__hash__": "a000b4a55f8ef521",
+          "reduction_percent": {
+            "base": 0.25,
+            "perLevel": 0
+          },
+          "filter_by_damage_type": false,
+          "affected_damage_type": 0,
+          "reduction_token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 17187
+      },
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68171,
+      "_name": "LegendaryBoots3",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6221
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 1.5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 1,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "HealOverTimeBehavior",
+          "__hash__": "8b2d1bf91f88716b",
+          "heal_per_tick": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "heal_scaling": 0,
+          "scale_with_weapon_damage": false,
+          "max_health_percent_per_tick": {
+            "base": 0.029999999329447746,
+            "perLevel": 0
+          },
+          "reapply_mode": 0,
+          "show_heal_popup": true,
+          "heal_per_tick_token": {
+            "name": "",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "max_health_percent_per_tick_token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68172,
+      "_name": "LegendaryChestArmor5",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5894
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 4,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "ImmuneBehavior",
+          "__hash__": "e917ebf88c32c550"
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": true,
+      "tint_color": [
+        1,
+        0.9200000166893005,
+        0.550000011920929,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68173,
+      "_name": "LegendaryGloves2",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5950
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": true,
+      "max_stacks": 100,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "950080299dfee829",
+          "modifiers": [
+            {
+              "stat": 8,
+              "type": 1,
+              "value": {
+                "base": 0.009999999776482582,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68174,
+      "_name": "LegendaryNeck1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6224
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 4,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "950080299dfee829",
+          "modifiers": [
+            {
+              "stat": 4,
+              "type": 0,
+              "value": {
+                "base": 0.20000000298023224,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68175,
+      "_name": "LegendaryPants2",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6288
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "DamageReductionBehavior",
+          "__hash__": "a000b4a55f8ef521",
+          "reduction_percent": {
+            "base": 0.30000001192092896,
+            "perLevel": 0
+          },
+          "filter_by_damage_type": false,
+          "affected_damage_type": 0,
+          "reduction_token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68176,
+      "_name": "Exposed",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5724
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": true,
+      "max_stacks": 5,
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "exposedDuration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.37061989307403564,
+        0.7318117022514343,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68177,
+      "_name": "Frozen",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6026
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3.5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 1,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "ImmobilizedBehavior",
+          "__hash__": "9a002870135d4954"
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6498
+      },
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.37061989307403564,
+        0.7318117022514343,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68178,
+      "_name": "HunterPoison",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5643
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": true,
+      "max_stacks": 200,
+      "duration": {
+        "base": 6,
+        "perLevel": 0.5
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 2,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "DamageOverTimeBehavior",
+          "__hash__": "8700fcbf8c69614a",
+          "damage_per_tick": 1,
+          "damage_type": 4,
+          "can_crit": false,
+          "reapply_mode": 2,
+          "damage_per_tick_token": {
+            "name": "weaponDamage",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": true,
+      "tint_color": [
+        0.09671224653720856,
+        0.6657681465148926,
+        0,
+        1
+      ],
+      "hp_orb_material": {
+        "fileID": 0,
+        "pathID": 907
+      }
+    },
+    {
+      "_pathid": 68179,
+      "_name": "HunterSpecial5Status",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6480
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 5,
+        "perLevel": 0.10000000149011612
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "9e0128f84d97c266",
+          "modifiers": [
+            {
+              "stat": 22,
+              "type": 0,
+              "value": {
+                "base": 0.15000000596046448,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "dodge",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            },
+            {
+              "stat": 6,
+              "type": 0,
+              "value": {
+                "base": 0.5,
+                "perLevel": 0.019999999552965164
+              },
+              "token": {
+                "name": "attackSpeed",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 14054
+      },
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68180,
+      "_name": "IceBlock",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5697
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 4,
+        "perLevel": 0.10000000149011612
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 1,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StunnedBehavior",
+          "__hash__": "8a00344b9d69614a"
+        },
+        {
+          "__type__": "ImmuneBehavior",
+          "__hash__": "bb00b0372f317310"
+        },
+        {
+          "__type__": "OnEndEffectBehavior",
+          "__hash__": "bd00b0372f317310",
+          "effects": [
+            {
+              "__type__": "DamageEffect",
+              "__hash__": "be00b0372f317310",
+              "base_damage": 0,
+              "attack_scaling": {
+                "base": 5,
+                "perLevel": 0.15000000596046448
+              },
+              "damage_type": 2,
+              "can_crit": true,
+              "is_direct": true,
+              "suppress_target_hit_vfx": false,
+              "move_stutter": 0,
+              "source_hit_fraction": 0,
+              "attack_scaling_token": {
+                "name": "",
+                "format": "0.##",
+                "suffix": "x",
+                "highlight": true,
+                "floor": false
+              },
+              "base_damage_token": {
+                "name": "",
+                "format": "0",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "source_hit_fraction_token": {
+                "name": "",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "impact_vfx_prefab": {
+                "fileID": 0,
+                "pathID": 26154
+              },
+              "impact_sfx": null,
+              "impact_sfx_volume": [
+                1,
+                1
+              ],
+              "impact_sfx_pitch": [
+                1,
+                1
+              ]
+            }
+          ],
+          "radius": 4,
+          "cast_vfx_prefab": {
+            "fileID": 0,
+            "pathID": 10079
+          },
+          "cast_sfx": {
+            "fileID": 0,
+            "pathID": 5130
+          },
+          "cast_sfx_volume": [
+            1,
+            1
+          ],
+          "cast_sfx_pitch": [
+            1,
+            1
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "Frozen",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6504
+      },
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": true,
+      "tint_color": [
+        0.37254905700683594,
+        0.6479622721672058,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68181,
+      "_name": "MageFlameAura",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5707
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "51015c5f8377ac12",
+          "modifiers": [
+            {
+              "stat": 4,
+              "type": 0,
+              "value": {
+                "base": 0.10000000149011612,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "critChance",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            },
+            {
+              "stat": 5,
+              "type": 0,
+              "value": {
+                "base": 0.5,
+                "perLevel": 0.10000000149011612
+              },
+              "token": {
+                "name": "critDamage",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 24616
+      },
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68182,
+      "_name": "MonkBasicAttack2Status",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5870
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": true,
+      "max_stacks": 20,
+      "duration": {
+        "base": 4,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "51015c5f8377ac12",
+          "modifiers": [
+            {
+              "stat": 6,
+              "type": 0,
+              "value": {
+                "base": 0.05000000074505806,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "attackSpeed",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 24617
+      },
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68183,
+      "_name": "MonkSpecial2Status",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5765
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 4,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 1,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "HealOverTimeBehavior",
+          "__hash__": "9500ac6223db003e",
+          "heal_per_tick": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "heal_scaling": 0,
+          "scale_with_weapon_damage": false,
+          "max_health_percent_per_tick": {
+            "base": 0.10999999940395355,
+            "perLevel": 0.009999999776482582
+          },
+          "reapply_mode": 0,
+          "show_heal_popup": true,
+          "heal_per_tick_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "max_health_percent_per_tick_token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 8722
+      },
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68184,
+      "_name": "MonkSpecial5Status",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5615
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 4,
+        "perLevel": 0.10000000149011612
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "9e0128f84d97c266",
+          "modifiers": [
+            {
+              "stat": 22,
+              "type": 0,
+              "value": {
+                "base": 0.30000001192092896,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "dodge",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 27282
+      },
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68185,
+      "_name": "QuickStun",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5951
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 1,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 1,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StunnedBehavior",
+          "__hash__": "8a00344b9d69614a"
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6496
+      },
+      "persistent_vfx_anchor": 2,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.37061989307403564,
+        0.7318117022514343,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68186,
+      "_name": "RageShieldStatus",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6387
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 8,
+        "perLevel": 0.10000000149011612
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "ShieldBehavior",
+          "__hash__": "9a00cc5f62106a26",
+          "max_hp_percent": {
+            "base": 0.4000000059604645,
+            "perLevel": 0.014999999664723873
+          },
+          "max_mana_percent": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "add_on_reapply": false,
+          "max_hp_percent_token": {
+            "name": "shield",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "max_mana_percent_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 8721
+      },
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68187,
+      "_name": "Shatterfrost",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6337
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "DamageAmplificationBehavior",
+          "__hash__": "880064e978fee829",
+          "amplification_percent": {
+            "base": 0.25,
+            "perLevel": 0
+          },
+          "filter_by_damage_type": true,
+          "affected_damage_type": 2,
+          "amplification_token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.37061989307403564,
+        0.7318117022514343,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68188,
+      "_name": "SlaveAirWarlordBuff",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5752
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 6,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "950080299dfee829",
+          "modifiers": [
+            {
+              "stat": 23,
+              "type": 0,
+              "value": {
+                "base": 0.5,
+                "perLevel": 0.05000000074505806
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": true,
+      "scale_per_stack": 0.25,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68189,
+      "_name": "SlaveCinderLordWrath",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5922
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "2a15a4215c76d633",
+          "modifiers": [
+            {
+              "stat": 5,
+              "type": 0,
+              "value": {
+                "base": 1,
+                "perLevel": 0.07500000298023224
+              },
+              "token": {
+                "name": "value",
+                "format": "0.#%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 12789
+      },
+      "persistent_vfx_anchor": 2,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68190,
+      "_name": "SlaveHarpyWind",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6218
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "defb6c340557a814",
+          "modifiers": [
+            {
+              "stat": 57,
+              "type": 0,
+              "value": {
+                "base": 0.30000001192092896,
+                "perLevel": 0.014999999664723873
+              },
+              "token": {
+                "name": "value",
+                "format": "0.#%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68191,
+      "_name": "SlaveHydraMireMiasma",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5780
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 6,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "ed00a0869767845a",
+          "modifiers": [
+            {
+              "stat": 27,
+              "type": 0,
+              "value": {
+                "base": 0.9599999785423279,
+                "perLevel": 0.09600000083446503
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 14555
+      },
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.37061989307403564,
+        0.7318117022514343,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68192,
+      "_name": "SlaveIceHoundCapacitorShell",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5894
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "shieldDuration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "ShieldBehavior",
+          "__hash__": "2600822234e5db6a",
+          "max_hp_percent": {
+            "base": 0.15000000596046448,
+            "perLevel": 0.009999999776482582
+          },
+          "max_mana_percent": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "add_on_reapply": false,
+          "max_hp_percent_token": {
+            "name": "shield",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "max_mana_percent_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "__type__": "OnEndEffectBehavior",
+          "__hash__": "2700822234e5db6a",
+          "effects": [
+            {
+              "__type__": "ApplyStatusEffectEffect",
+              "__hash__": "2800822234e5db6a",
+              "impact_vfx_prefab": null,
+              "impact_sfx": null,
+              "impact_sfx_volume": [
+                1,
+                1
+              ],
+              "impact_sfx_pitch": [
+                1,
+                1
+              ],
+              "status_effect": {
+                "fileID": 0,
+                "pathID": 68185
+              },
+              "chance": {
+                "base": 1,
+                "perLevel": 0
+              },
+              "stacks": 1,
+              "override_affinity": false,
+              "affinity_override": 0,
+              "chance_token": {
+                "name": "",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ],
+          "radius": 3.5999999046325684,
+          "cast_vfx_prefab": {
+            "fileID": 0,
+            "pathID": 16582
+          },
+          "cast_sfx": {
+            "fileID": 0,
+            "pathID": 5222
+          },
+          "cast_sfx_volume": [
+            1,
+            1
+          ],
+          "cast_sfx_pitch": [
+            1,
+            1
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 11938
+      },
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.699999988079071,
+        0.75,
+        0.8500000238418579,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68193,
+      "_name": "SlaveLeviathanAbyssalShield",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5799
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 8,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "ShieldBehavior",
+          "__hash__": "9a00cc5f62106a26",
+          "max_hp_percent": {
+            "base": 0.10000000149011612,
+            "perLevel": 0.009999999776482582
+          },
+          "max_mana_percent": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "add_on_reapply": false,
+          "max_hp_percent_token": {
+            "name": "shield",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "max_mana_percent_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 8725
+      },
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68194,
+      "_name": "SlaveManticoraPoison",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5643
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": true,
+      "max_stacks": 100,
+      "duration": {
+        "base": 6,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 2,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "DamageOverTimeBehavior",
+          "__hash__": "8700fcbf8c69614a",
+          "damage_per_tick": 0.5,
+          "damage_type": 4,
+          "can_crit": false,
+          "reapply_mode": 2,
+          "damage_per_tick_token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": true,
+      "tint_color": [
+        0.1453768014907837,
+        0.4447438716888428,
+        0,
+        1
+      ],
+      "hp_orb_material": {
+        "fileID": 0,
+        "pathID": 907
+      }
+    },
+    {
+      "_pathid": 68195,
+      "_name": "SlavePumpkinHarvestFury",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6088
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 6,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "2a15a4215c76d633",
+          "modifiers": [
+            {
+              "stat": 65,
+              "type": 0,
+              "value": {
+                "base": 0.5,
+                "perLevel": 0.02500000037252903
+              },
+              "token": {
+                "name": "damage",
+                "format": "0.#%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            },
+            {
+              "stat": 56,
+              "type": 0,
+              "value": {
+                "base": -0.05000000074505806,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "healing",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 28856
+      },
+      "persistent_vfx_anchor": 2,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68196,
+      "_name": "SlaveWaterDragonManaSurge",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6046
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "950080299dfee829",
+          "modifiers": [
+            {
+              "stat": 47,
+              "type": 0,
+              "value": {
+                "base": 25,
+                "perLevel": 1.5
+              },
+              "token": {
+                "name": "value",
+                "format": "0.#",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 17298
+      },
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68197,
+      "_name": "SlaveWerewolfHowl",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5649
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "950080299dfee829",
+          "modifiers": [
+            {
+              "stat": 6,
+              "type": 0,
+              "value": {
+                "base": 0.30000001192092896,
+                "perLevel": 0.014999999664723873
+              },
+              "token": {
+                "name": "value",
+                "format": "0.#%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 14982
+      },
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68198,
+      "_name": "SlaveWerewolfHowlH",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5649
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "950080299dfee829",
+          "modifiers": [
+            {
+              "stat": 6,
+              "type": 0,
+              "value": {
+                "base": 0.800000011920929,
+                "perLevel": 0.014999999664723873
+              },
+              "token": {
+                "name": "value",
+                "format": "0.#%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 14982
+      },
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68199,
+      "_name": "SoloSelfFound",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5751
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68200,
+      "_name": "StaticElectricity",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6258
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": true,
+      "max_stacks": 10,
+      "duration": {
+        "base": 4,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "DamageAmplificationBehavior",
+          "__hash__": "9c000042235d4954",
+          "amplification_percent": {
+            "base": 0.10000000149011612,
+            "perLevel": 0
+          },
+          "filter_by_damage_type": true,
+          "affected_damage_type": 3,
+          "amplification_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 19887
+      },
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.37061989307403564,
+        0.7318117022514343,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68201,
+      "_name": "Stunned",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5951
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 2,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 1,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StunnedBehavior",
+          "__hash__": "8a00344b9d69614a"
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 6496
+      },
+      "persistent_vfx_anchor": 2,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.37061989307403564,
+        0.7318117022514343,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68202,
+      "_name": "ArcaneCharge",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5604
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": true,
+      "max_stacks": 50,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "51015c5f8377ac12",
+          "modifiers": [
+            {
+              "stat": 28,
+              "type": 0,
+              "value": {
+                "base": 0.07999999821186066,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68203,
+      "_name": "ArcaneCorrosion",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6356
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": true,
+      "max_stacks": 2,
+      "duration": {
+        "base": 10,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": true,
+      "tint_color": [
+        0.7248152494430542,
+        0.37254905700683594,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68204,
+      "_name": "MonkGatheredForce",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5719
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": true,
+      "max_stacks": 2147483647,
+      "duration": {
+        "base": 0,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68205,
+      "_name": "MonkIronConstitution",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5717
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 6,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "DamageReductionBehavior",
+          "__hash__": "2c00040219f3226b",
+          "reduction_percent": {
+            "base": 0.6000000238418579,
+            "perLevel": 0
+          },
+          "filter_by_damage_type": false,
+          "affected_damage_type": 0,
+          "reduction_token": {
+            "name": "reduction",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68206,
+      "_name": "MonkSpiritStreamDamageReduction",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5609
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "DamageReductionBehavior",
+          "__hash__": "1700040219f3226b",
+          "reduction_percent": {
+            "base": 0.029999999329447746,
+            "perLevel": 0.029999999329447746
+          },
+          "filter_by_damage_type": false,
+          "affected_damage_type": 0,
+          "reduction_token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68207,
+      "_name": "MonkTalent30",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6218
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 4,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "000068999297c266",
+          "modifiers": [
+            {
+              "stat": 22,
+              "type": 0,
+              "value": {
+                "base": 0.05000000074505806,
+                "perLevel": 0.05000000074505806
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68208,
+      "_name": "MonkTalent43",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6418
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 4,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "51015c5f8377ac12",
+          "modifiers": [
+            {
+              "stat": 23,
+              "type": 0,
+              "value": {
+                "base": 0.6000000238418579,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.37061989307403564,
+        0.7318117022514343,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68209,
+      "_name": "SorcererTalent40",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5876
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "32527f951c42645c",
+          "modifiers": [
+            {
+              "stat": 33,
+              "type": 0,
+              "value": {
+                "base": 0.4000000059604645,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68210,
+      "_name": "WarriorDemoralized",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6232
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "DamageDealtReductionBehavior",
+          "__hash__": "880064e978fee829",
+          "reduction_percent": {
+            "base": 0.05000000074505806,
+            "perLevel": 0.05000000074505806
+          },
+          "reduction_token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.37061989307403564,
+        0.7318117022514343,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68211,
+      "_name": "WarriorTalent10",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5952
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": true,
+      "max_stacks": 10,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "51015c5f8377ac12",
+          "modifiers": [
+            {
+              "stat": 6,
+              "type": 0,
+              "value": {
+                "base": 0.009999999776482582,
+                "perLevel": 0.009999999776482582
+              },
+              "token": {
+                "name": "value",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.37061989307403564,
+        0.7318117022514343,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68212,
+      "_name": "Vulnerable",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6257
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "VulnerableBehavior",
+          "__hash__": "880064e978fee829"
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.37061989307403564,
+        0.7318117022514343,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68213,
+      "_name": "WarriorBloodlust",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6194
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": true,
+      "max_stacks": 10,
+      "duration": {
+        "base": 15,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        0.19607843458652496,
+        0.19607843458652496,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68214,
+      "_name": "WarriorBulwark",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6370
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": true,
+      "max_stacks": 5,
+      "duration": {
+        "base": 4,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "01812ddb55f13d55",
+          "modifiers": [
+            {
+              "stat": 44,
+              "type": 0,
+              "value": {
+                "base": 0.03999999910593033,
+                "perLevel": 0.004000000189989805
+              },
+              "token": {
+                "name": "defense",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            },
+            {
+              "stat": 59,
+              "type": 0,
+              "value": {
+                "base": 0.03999999910593033,
+                "perLevel": 0.004000000189989805
+              },
+              "token": {
+                "name": "",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68215,
+      "_name": "WarriorChargedReady",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6368
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "3f00822234e5db6a",
+          "modifiers": [
+            {
+              "stat": 65,
+              "type": 0,
+              "value": {
+                "base": 0.800000011920929,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "damage",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        0.19607843458652496,
+        0.19607843458652496,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68216,
+      "_name": "WarriorChargedStacks",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6368
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": true,
+      "max_stacks": 10,
+      "duration": {
+        "base": 86400,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        0.19607843458652496,
+        0.19607843458652496,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68217,
+      "_name": "WarriorInnerFurnace",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6473
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 2,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "4000822234e5db6a",
+          "modifiers": [
+            {
+              "stat": 37,
+              "type": 0,
+              "value": {
+                "base": 0.20000000298023224,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "costReduction",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        },
+        {
+          "__type__": "AbilityTagDamageMultiplierBehavior",
+          "__hash__": "4100822234e5db6a",
+          "tag": 1,
+          "damage_bonus": {
+            "base": 0.30000001192092896,
+            "perLevel": 0
+          },
+          "damage_bonus_token": {
+            "name": "damage",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        0.19607843458652496,
+        0.19607843458652496,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68218,
+      "_name": "WarriorIronThorn",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6170
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 8,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 1,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "01000c3d7b2b0e3e",
+          "modifiers": [
+            {
+              "stat": 39,
+              "type": 1,
+              "value": {
+                "base": 1,
+                "perLevel": 0.10000000149011612
+              },
+              "token": {
+                "name": "thorns",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        },
+        {
+          "__type__": "PeriodicAreaEffectBehavior",
+          "__hash__": "02000c3d7b2b0e3e",
+          "effects": [
+            {
+              "__type__": "StatScaledDamageEffect",
+              "__hash__": "03000c3d7b2b0e3e",
+              "impact_vfx_prefab": null,
+              "impact_sfx": {
+                "fileID": 0,
+                "pathID": 5364
+              },
+              "impact_sfx_volume": [
+                1,
+                1
+              ],
+              "impact_sfx_pitch": [
+                1,
+                1
+              ],
+              "scaling_stat": 39,
+              "min_stat_multiplier": 1,
+              "max_stat_multiplier": 1,
+              "can_crit": true,
+              "damage_type": 0,
+              "min_multiplier_token": {
+                "name": "pulse",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "max_multiplier_token": {
+                "name": "",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ],
+          "inherit_source_ability_damage": true,
+          "radius": 2,
+          "pulse_vfx_prefab": {
+            "fileID": 0,
+            "pathID": 14554
+          },
+          "pulse_vfx_lifetime": 1,
+          "pulse_sfx": {
+            "fileID": 0,
+            "pathID": 5300
+          },
+          "pulse_sfx_volume": [
+            1,
+            1
+          ],
+          "pulse_sfx_pitch": [
+            1,
+            1.149999976158142
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 14557
+      },
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68219,
+      "_name": "WarriorIronward",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5894
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 4,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "ShieldBehavior",
+          "__hash__": "2600822234e5db6a",
+          "max_hp_percent": {
+            "base": 0.05000000074505806,
+            "perLevel": 0
+          },
+          "max_mana_percent": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "add_on_reapply": true,
+          "max_hp_percent_token": {
+            "name": "shield",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "max_mana_percent_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.699999988079071,
+        0.75,
+        0.8500000238418579,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68220,
+      "_name": "WarriorMoltenMight",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6473
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 8,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "012a0621697adc4d",
+          "modifiers": [
+            {
+              "stat": 37,
+              "type": 0,
+              "value": {
+                "base": 0.3499999940395355,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "costReduction",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        },
+        {
+          "__type__": "AbilityTagDamageMultiplierBehavior",
+          "__hash__": "042a0621697adc4d",
+          "tag": 1,
+          "damage_bonus": {
+            "base": 0.25,
+            "perLevel": 0.046666666865348816
+          },
+          "damage_bonus_token": {
+            "name": "more",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 14556
+      },
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        0.501960813999176,
+        0.14901961386203766,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68221,
+      "_name": "WarriorRageShout",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6035
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 4,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "51015c5f8377ac12",
+          "modifiers": [
+            {
+              "stat": 6,
+              "type": 0,
+              "value": {
+                "base": 0.25,
+                "perLevel": 0.009999999776482582
+              },
+              "token": {
+                "name": "attackSpeed",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 24617
+      },
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68222,
+      "_name": "WorldBossHydraDialogue",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6089
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 9.5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "ImmuneBehavior",
+          "__hash__": "c800c4c7678c1209"
+        },
+        {
+          "__type__": "DialogueBehavior",
+          "__hash__": "c900c4c7678c1209",
+          "start_delay": 3.5,
+          "dialogue_key": "Dialogue.WorldBossHydra"
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 24617
+      },
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68223,
+      "_name": "WorldBossHydraVenom",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5635
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": true,
+      "max_stacks": 9,
+      "duration": {
+        "base": 6,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 1,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "DamageOverTimeBehavior",
+          "__hash__": "a07a612b88993d49",
+          "damage_per_tick": 0.05999999865889549,
+          "damage_type": 4,
+          "can_crit": false,
+          "reapply_mode": 2,
+          "damage_per_tick_token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": true,
+      "tint_color": [
+        0.1453768014907837,
+        0.4447438716888428,
+        0,
+        1
+      ],
+      "hp_orb_material": {
+        "fileID": 0,
+        "pathID": 907
+      }
+    },
+    {
+      "_pathid": 68224,
+      "_name": "WorldBossLeviathanDialogue",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5590
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 9.5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "ImmuneBehavior",
+          "__hash__": "c800c4c7678c1209"
+        },
+        {
+          "__type__": "DialogueBehavior",
+          "__hash__": "c900c4c7678c1209",
+          "start_delay": 3.5,
+          "dialogue_key": "Dialogue.WorldBossLeviathan"
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 24617
+      },
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68225,
+      "_name": "WorldBossLeviathanRoar",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5817
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 6,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "51015c5f8377ac12",
+          "modifiers": [
+            {
+              "stat": 6,
+              "type": 0,
+              "value": {
+                "base": 0.30000001192092896,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "attackSpeed",
+                "format": "0%;0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": true,
+      "tint_color": [
+        0.41999998688697815,
+        0.3199999928474426,
+        0.949999988079071,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68226,
+      "_name": "WorldBossLeviathanShield",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5799
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 8,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "ShieldBehavior",
+          "__hash__": "9a00cc5f62106a26",
+          "max_hp_percent": {
+            "base": 0.05000000074505806,
+            "perLevel": 0
+          },
+          "max_mana_percent": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "add_on_reapply": false,
+          "max_hp_percent_token": {
+            "name": "shield",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "max_mana_percent_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 8724
+      },
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68227,
+      "_name": "WorldBossLeviathanShield2",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5799
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 12,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 2,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "ShieldBehavior",
+          "__hash__": "9a00cc5f62106a26",
+          "max_hp_percent": {
+            "base": 0.05000000074505806,
+            "perLevel": 0
+          },
+          "max_mana_percent": {
+            "base": 0,
+            "perLevel": 0
+          },
+          "add_on_reapply": false,
+          "max_hp_percent_token": {
+            "name": "shield",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          },
+          "max_mana_percent_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "__type__": "PeriodicAreaEffectBehavior",
+          "__hash__": "c500602b88993d49",
+          "effects": [
+            {
+              "__type__": "DamageEffect",
+              "__hash__": "c700602b88993d49",
+              "base_damage": 0,
+              "attack_scaling": {
+                "base": 2,
+                "perLevel": 0
+              },
+              "damage_type": 0,
+              "can_crit": true,
+              "is_direct": true,
+              "suppress_target_hit_vfx": false,
+              "move_stutter": 0,
+              "source_hit_fraction": 0,
+              "attack_scaling_token": {
+                "name": "",
+                "format": "0.##",
+                "suffix": "x",
+                "highlight": true,
+                "floor": false
+              },
+              "base_damage_token": {
+                "name": "",
+                "format": "0",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "source_hit_fraction_token": {
+                "name": "",
+                "format": "0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              },
+              "impact_vfx_prefab": null,
+              "impact_sfx": {
+                "fileID": 0,
+                "pathID": 5349
+              },
+              "impact_sfx_volume": [
+                1,
+                1
+              ],
+              "impact_sfx_pitch": [
+                1,
+                1
+              ]
+            }
+          ],
+          "inherit_source_ability_damage": false,
+          "radius": 4.5,
+          "pulse_vfx_prefab": {
+            "fileID": 0,
+            "pathID": 22298
+          },
+          "pulse_vfx_lifetime": 1.5,
+          "pulse_sfx": {
+            "fileID": 0,
+            "pathID": 5247
+          },
+          "pulse_sfx_volume": [
+            1,
+            1
+          ],
+          "pulse_sfx_pitch": [
+            1,
+            1
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 8723
+      },
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68228,
+      "_name": "WorldBossPumpkinDialogue",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6088
+      },
+      "show_in_tooltip_explanation": false,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 9.5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "ImmuneBehavior",
+          "__hash__": "c800c4c7678c1209"
+        },
+        {
+          "__type__": "DialogueBehavior",
+          "__hash__": "c900c4c7678c1209",
+          "start_delay": 3.5,
+          "dialogue_key": "Dialogue.WorldBossPumpkin"
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 24617
+      },
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68229,
+      "_name": "WorldBossPumpkinSelfBuff",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6088
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "51015c5f8377ac12",
+          "modifiers": [
+            {
+              "stat": 6,
+              "type": 0,
+              "value": {
+                "base": 0.15000000596046448,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "attackSpeed",
+                "format": "0%;0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            },
+            {
+              "stat": 64,
+              "type": 0,
+              "value": {
+                "base": 0.3499999940395355,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "damageReduction",
+                "format": "0%;0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": true,
+      "tint_color": [
+        0.7122641801834106,
+        0.21495258808135986,
+        0.110871322453022,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68230,
+      "_name": "WorldBossPumpkinSlow",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6088
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "StatModifierBehavior",
+          "__hash__": "51015c5f8377ac12",
+          "modifiers": [
+            {
+              "stat": 10,
+              "type": 2,
+              "value": {
+                "base": -0.30000001192092896,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "moveSpeed",
+                "format": "0%;0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            },
+            {
+              "stat": 6,
+              "type": 2,
+              "value": {
+                "base": -0.30000001192092896,
+                "perLevel": 0
+              },
+              "token": {
+                "name": "attackSpeed",
+                "format": "0%;0%",
+                "suffix": "",
+                "highlight": true,
+                "floor": false
+              }
+            }
+          ]
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": null,
+      "persistent_vfx_anchor": 1,
+      "apply_color_tint": false,
+      "tint_color": [
+        0.37061989307403564,
+        0.7318117022514343,
+        1,
+        1
+      ],
+      "hp_orb_material": null
+    },
+    {
+      "_pathid": 68231,
+      "_name": "WorldBossPumpkinStunDOT",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6200
+      },
+      "show_in_tooltip_explanation": true,
+      "stackable": false,
+      "max_stacks": 1,
+      "duration": {
+        "base": 3.5,
+        "perLevel": 0
+      },
+      "duration_token": {
+        "name": "duration",
+        "format": "0.#",
+        "suffix": "s",
+        "highlight": true,
+        "floor": false
+      },
+      "tick_rate": 0.33000001311302185,
+      "persist_across_sessions": false,
+      "behaviors": [
+        {
+          "__type__": "DamageOverTimeBehavior",
+          "__hash__": "8700fcbf8c69614a",
+          "damage_per_tick": 0.20000000298023224,
+          "damage_type": 1,
+          "can_crit": false,
+          "reapply_mode": 0,
+          "damage_per_tick_token": {
+            "name": "",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "__type__": "StunnedBehavior",
+          "__hash__": "c600209e6d8c1209"
+        }
+      ],
+      "scale_up_target": false,
+      "scale_per_stack": 0.20000000298023224,
+      "scale_lerp_time": 0.25,
+      "animator_bool": "",
+      "persistent_vfx_prefab": {
+        "fileID": 0,
+        "pathID": 28855
+      },
+      "persistent_vfx_anchor": 0,
+      "apply_color_tint": false,
+      "tint_color": [
+        1,
+        0.057052336633205414,
+        0,
+        1
+      ],
+      "hp_orb_material": null
+    }
+  ]
+}

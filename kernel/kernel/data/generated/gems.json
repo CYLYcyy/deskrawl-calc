@@ -1,0 +1,3256 @@
+{
+  "_schema": "deskrawl-kernel/gems@1",
+  "_generator": {
+    "tool": "tools/gen-data.mjs",
+    "version": 1
+  },
+  "_source": {
+    "file": "GemData.json",
+    "sha256": "f7148c0e21bb1f81359be67f115d447ed3fe472d8f71fb766d15fd9927e23cd9",
+    "bytes": 67226,
+    "records": 42
+  },
+  "counts": {
+    "records": 42,
+    "managed_items": 0,
+    "effect_nodes": 0,
+    "damage_effects": 0,
+    "by_type": {}
+  },
+  "gems": [
+    {
+      "_pathid": 67602,
+      "_name": "GemAmethyst1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5611
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 2000,
+      "min_drop_level": 30,
+      "max_drop_level": 34,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 2,
+          "modifier": 0,
+          "value": 5
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 55,
+          "modifier": 0,
+          "value": 0.05000000074505806
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 28,
+          "modifier": 0,
+          "value": 0.10000000149011612
+        }
+      ]
+    },
+    {
+      "_pathid": 67603,
+      "_name": "GemAmethyst2",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6265
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 4000,
+      "min_drop_level": 35,
+      "max_drop_level": 39,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 2,
+          "modifier": 0,
+          "value": 10
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 55,
+          "modifier": 0,
+          "value": 0.07000000029802322
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 28,
+          "modifier": 0,
+          "value": 0.15000000596046448
+        }
+      ]
+    },
+    {
+      "_pathid": 67604,
+      "_name": "GemAmethyst3",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5793
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 6000,
+      "min_drop_level": 40,
+      "max_drop_level": 44,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 2,
+          "modifier": 0,
+          "value": 15
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 55,
+          "modifier": 0,
+          "value": 0.09000000357627869
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 28,
+          "modifier": 0,
+          "value": 0.20000000298023224
+        }
+      ]
+    },
+    {
+      "_pathid": 67605,
+      "_name": "GemAmethyst4",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5990
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 8000,
+      "min_drop_level": 45,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 2,
+          "modifier": 0,
+          "value": 20
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 55,
+          "modifier": 0,
+          "value": 0.10999999940395355
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 28,
+          "modifier": 0,
+          "value": 0.25
+        }
+      ]
+    },
+    {
+      "_pathid": 67606,
+      "_name": "GemAmethyst5",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5939
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 10000,
+      "min_drop_level": 999,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 2,
+          "modifier": 0,
+          "value": 25
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 55,
+          "modifier": 0,
+          "value": 0.12999999523162842
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 28,
+          "modifier": 0,
+          "value": 0.3499999940395355
+        }
+      ]
+    },
+    {
+      "_pathid": 67607,
+      "_name": "GemAmethyst6",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6346
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 12000,
+      "min_drop_level": 999,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 2,
+          "modifier": 0,
+          "value": 30
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 55,
+          "modifier": 0,
+          "value": 0.15000000596046448
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 28,
+          "modifier": 0,
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "_pathid": 67608,
+      "_name": "GemAmethyst7",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5852
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 20000,
+      "min_drop_level": 999,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 2,
+          "modifier": 0,
+          "value": 35
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 55,
+          "modifier": 0,
+          "value": 0.17000000178813934
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 28,
+          "modifier": 0,
+          "value": 0.699999988079071
+        }
+      ]
+    },
+    {
+      "_pathid": 67609,
+      "_name": "GemDiamond1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5982
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 2000,
+      "min_drop_level": 30,
+      "max_drop_level": 34,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 13,
+          "modifier": 0,
+          "value": 0.009999999776482582
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 51,
+          "modifier": 0,
+          "value": 0.03999999910593033
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 23,
+          "modifier": 0,
+          "value": 0.10000000149011612
+        }
+      ]
+    },
+    {
+      "_pathid": 67610,
+      "_name": "GemDiamond2",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6011
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 4000,
+      "min_drop_level": 35,
+      "max_drop_level": 39,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 13,
+          "modifier": 0,
+          "value": 0.014999999664723873
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 51,
+          "modifier": 0,
+          "value": 0.054999999701976776
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 23,
+          "modifier": 0,
+          "value": 0.15000000596046448
+        }
+      ]
+    },
+    {
+      "_pathid": 67611,
+      "_name": "GemDiamond3",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6031
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 6000,
+      "min_drop_level": 40,
+      "max_drop_level": 44,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 13,
+          "modifier": 0,
+          "value": 0.019999999552965164
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 51,
+          "modifier": 0,
+          "value": 0.07000000029802322
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 23,
+          "modifier": 0,
+          "value": 0.20000000298023224
+        }
+      ]
+    },
+    {
+      "_pathid": 67612,
+      "_name": "GemDiamond4",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5651
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 8000,
+      "min_drop_level": 45,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 13,
+          "modifier": 0,
+          "value": 0.02500000037252903
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 51,
+          "modifier": 0,
+          "value": 0.08500000089406967
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 23,
+          "modifier": 0,
+          "value": 0.25
+        }
+      ]
+    },
+    {
+      "_pathid": 67613,
+      "_name": "GemDiamond5",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6336
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 10000,
+      "min_drop_level": 999,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 13,
+          "modifier": 0,
+          "value": 0.029999999329447746
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 51,
+          "modifier": 0,
+          "value": 0.10000000149011612
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 23,
+          "modifier": 0,
+          "value": 0.3499999940395355
+        }
+      ]
+    },
+    {
+      "_pathid": 67614,
+      "_name": "GemDiamond6",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5900
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 12000,
+      "min_drop_level": 999,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 13,
+          "modifier": 0,
+          "value": 0.03999999910593033
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 51,
+          "modifier": 0,
+          "value": 0.11500000208616257
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 23,
+          "modifier": 0,
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "_pathid": 67615,
+      "_name": "GemDiamond7",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5663
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 20000,
+      "min_drop_level": 999,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 13,
+          "modifier": 0,
+          "value": 0.05000000074505806
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 51,
+          "modifier": 0,
+          "value": 0.12999999523162842
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 23,
+          "modifier": 0,
+          "value": 0.699999988079071
+        }
+      ]
+    },
+    {
+      "_pathid": 67616,
+      "_name": "GemEmerald1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5810
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 2000,
+      "min_drop_level": 30,
+      "max_drop_level": 34,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 39,
+          "modifier": 0,
+          "value": 10
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 49,
+          "modifier": 0,
+          "value": 0.05000000074505806
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 27,
+          "modifier": 0,
+          "value": 0.10000000149011612
+        }
+      ]
+    },
+    {
+      "_pathid": 67617,
+      "_name": "GemEmerald2",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6272
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 4000,
+      "min_drop_level": 35,
+      "max_drop_level": 39,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 39,
+          "modifier": 0,
+          "value": 20
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 49,
+          "modifier": 0,
+          "value": 0.07000000029802322
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 27,
+          "modifier": 0,
+          "value": 0.15000000596046448
+        }
+      ]
+    },
+    {
+      "_pathid": 67618,
+      "_name": "GemEmerald3",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6367
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 6000,
+      "min_drop_level": 40,
+      "max_drop_level": 44,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 39,
+          "modifier": 0,
+          "value": 40
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 49,
+          "modifier": 0,
+          "value": 0.09000000357627869
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 27,
+          "modifier": 0,
+          "value": 0.20000000298023224
+        }
+      ]
+    },
+    {
+      "_pathid": 67619,
+      "_name": "GemEmerald4",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6040
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 8000,
+      "min_drop_level": 45,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 39,
+          "modifier": 0,
+          "value": 80
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 49,
+          "modifier": 0,
+          "value": 0.10999999940395355
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 27,
+          "modifier": 0,
+          "value": 0.25
+        }
+      ]
+    },
+    {
+      "_pathid": 67620,
+      "_name": "GemEmerald5",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6329
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 10000,
+      "min_drop_level": 999,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 39,
+          "modifier": 0,
+          "value": 105
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 49,
+          "modifier": 0,
+          "value": 0.12999999523162842
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 27,
+          "modifier": 0,
+          "value": 0.3499999940395355
+        }
+      ]
+    },
+    {
+      "_pathid": 67621,
+      "_name": "GemEmerald6",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6235
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 12000,
+      "min_drop_level": 999,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 39,
+          "modifier": 0,
+          "value": 130
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 49,
+          "modifier": 0,
+          "value": 0.15000000596046448
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 27,
+          "modifier": 0,
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "_pathid": 67622,
+      "_name": "GemEmerald7",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5745
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 20000,
+      "min_drop_level": 999,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 39,
+          "modifier": 0,
+          "value": 160
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 49,
+          "modifier": 0,
+          "value": 0.17000000178813934
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 27,
+          "modifier": 0,
+          "value": 0.699999988079071
+        }
+      ]
+    },
+    {
+      "_pathid": 67623,
+      "_name": "GemRuby1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5732
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 2000,
+      "min_drop_level": 30,
+      "max_drop_level": 34,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 0,
+          "modifier": 0,
+          "value": 5
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 52,
+          "modifier": 0,
+          "value": 0.05000000074505806
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 24,
+          "modifier": 0,
+          "value": 0.10000000149011612
+        }
+      ]
+    },
+    {
+      "_pathid": 67624,
+      "_name": "GemRuby2",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5630
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 4000,
+      "min_drop_level": 35,
+      "max_drop_level": 39,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 0,
+          "modifier": 0,
+          "value": 10
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 52,
+          "modifier": 0,
+          "value": 0.07000000029802322
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 24,
+          "modifier": 0,
+          "value": 0.15000000596046448
+        }
+      ]
+    },
+    {
+      "_pathid": 67625,
+      "_name": "GemRuby3",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6115
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 6000,
+      "min_drop_level": 40,
+      "max_drop_level": 44,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 0,
+          "modifier": 0,
+          "value": 15
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 52,
+          "modifier": 0,
+          "value": 0.09000000357627869
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 24,
+          "modifier": 0,
+          "value": 0.20000000298023224
+        }
+      ]
+    },
+    {
+      "_pathid": 67626,
+      "_name": "GemRuby4",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5645
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 8000,
+      "min_drop_level": 45,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 0,
+          "modifier": 0,
+          "value": 20
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 52,
+          "modifier": 0,
+          "value": 0.10999999940395355
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 24,
+          "modifier": 0,
+          "value": 0.25
+        }
+      ]
+    },
+    {
+      "_pathid": 67627,
+      "_name": "GemRuby5",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6320
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 10000,
+      "min_drop_level": 999,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 0,
+          "modifier": 0,
+          "value": 25
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 52,
+          "modifier": 0,
+          "value": 0.12999999523162842
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 24,
+          "modifier": 0,
+          "value": 0.3499999940395355
+        }
+      ]
+    },
+    {
+      "_pathid": 67628,
+      "_name": "GemRuby6",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6180
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 12000,
+      "min_drop_level": 999,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 0,
+          "modifier": 0,
+          "value": 30
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 52,
+          "modifier": 0,
+          "value": 0.15000000596046448
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 24,
+          "modifier": 0,
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "_pathid": 67629,
+      "_name": "GemRuby7",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6266
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 20000,
+      "min_drop_level": 999,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 0,
+          "modifier": 0,
+          "value": 35
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 52,
+          "modifier": 0,
+          "value": 0.17000000178813934
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 24,
+          "modifier": 0,
+          "value": 0.699999988079071
+        }
+      ]
+    },
+    {
+      "_pathid": 67630,
+      "_name": "GemSapphire1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6465
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 2000,
+      "min_drop_level": 30,
+      "max_drop_level": 34,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 42,
+          "modifier": 0,
+          "value": 0.05000000074505806
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 53,
+          "modifier": 0,
+          "value": 0.05000000074505806
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 25,
+          "modifier": 0,
+          "value": 0.10000000149011612
+        }
+      ]
+    },
+    {
+      "_pathid": 67631,
+      "_name": "GemSapphire2",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5874
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 4000,
+      "min_drop_level": 35,
+      "max_drop_level": 39,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 42,
+          "modifier": 0,
+          "value": 0.07999999821186066
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 53,
+          "modifier": 0,
+          "value": 0.07000000029802322
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 25,
+          "modifier": 0,
+          "value": 0.15000000596046448
+        }
+      ]
+    },
+    {
+      "_pathid": 67632,
+      "_name": "GemSapphire3",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6407
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 6000,
+      "min_drop_level": 40,
+      "max_drop_level": 44,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 42,
+          "modifier": 0,
+          "value": 0.10000000149011612
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 53,
+          "modifier": 0,
+          "value": 0.09000000357627869
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 25,
+          "modifier": 0,
+          "value": 0.20000000298023224
+        }
+      ]
+    },
+    {
+      "_pathid": 67633,
+      "_name": "GemSapphire4",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6162
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 8000,
+      "min_drop_level": 45,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 42,
+          "modifier": 0,
+          "value": 0.11999999731779099
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 53,
+          "modifier": 0,
+          "value": 0.10999999940395355
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 25,
+          "modifier": 0,
+          "value": 0.25
+        }
+      ]
+    },
+    {
+      "_pathid": 67634,
+      "_name": "GemSapphire5",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6474
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 10000,
+      "min_drop_level": 999,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 42,
+          "modifier": 0,
+          "value": 0.15000000596046448
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 53,
+          "modifier": 0,
+          "value": 0.12999999523162842
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 25,
+          "modifier": 0,
+          "value": 0.3499999940395355
+        }
+      ]
+    },
+    {
+      "_pathid": 67635,
+      "_name": "GemSapphire6",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5665
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 12000,
+      "min_drop_level": 999,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 42,
+          "modifier": 0,
+          "value": 0.18000000715255737
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 53,
+          "modifier": 0,
+          "value": 0.15000000596046448
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 25,
+          "modifier": 0,
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "_pathid": 67636,
+      "_name": "GemSapphire7",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5987
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 20000,
+      "min_drop_level": 999,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 42,
+          "modifier": 0,
+          "value": 0.20999999344348907
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 53,
+          "modifier": 0,
+          "value": 0.17000000178813934
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 25,
+          "modifier": 0,
+          "value": 0.699999988079071
+        }
+      ]
+    },
+    {
+      "_pathid": 67637,
+      "_name": "GemTopaz1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5742
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 2000,
+      "min_drop_level": 30,
+      "max_drop_level": 34,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 1,
+          "modifier": 0,
+          "value": 5
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 54,
+          "modifier": 0,
+          "value": 0.05000000074505806
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 26,
+          "modifier": 0,
+          "value": 0.10000000149011612
+        }
+      ]
+    },
+    {
+      "_pathid": 67638,
+      "_name": "GemTopaz2",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5706
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 4000,
+      "min_drop_level": 35,
+      "max_drop_level": 39,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 1,
+          "modifier": 0,
+          "value": 10
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 54,
+          "modifier": 0,
+          "value": 0.07000000029802322
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 26,
+          "modifier": 0,
+          "value": 0.15000000596046448
+        }
+      ]
+    },
+    {
+      "_pathid": 67639,
+      "_name": "GemTopaz3",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6182
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 6000,
+      "min_drop_level": 40,
+      "max_drop_level": 44,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 1,
+          "modifier": 0,
+          "value": 15
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 54,
+          "modifier": 0,
+          "value": 0.09000000357627869
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 26,
+          "modifier": 0,
+          "value": 0.20000000298023224
+        }
+      ]
+    },
+    {
+      "_pathid": 67640,
+      "_name": "GemTopaz4",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5916
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 8000,
+      "min_drop_level": 45,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 1,
+          "modifier": 0,
+          "value": 20
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 54,
+          "modifier": 0,
+          "value": 0.10999999940395355
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 26,
+          "modifier": 0,
+          "value": 0.25
+        }
+      ]
+    },
+    {
+      "_pathid": 67641,
+      "_name": "GemTopaz5",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5861
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 10000,
+      "min_drop_level": 999,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 1,
+          "modifier": 0,
+          "value": 25
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 54,
+          "modifier": 0,
+          "value": 0.12999999523162842
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 26,
+          "modifier": 0,
+          "value": 0.3499999940395355
+        }
+      ]
+    },
+    {
+      "_pathid": 67642,
+      "_name": "GemTopaz6",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5813
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 12000,
+      "min_drop_level": 999,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 1,
+          "modifier": 0,
+          "value": 30
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 54,
+          "modifier": 0,
+          "value": 0.15000000596046448
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 26,
+          "modifier": 0,
+          "value": 0.5
+        }
+      ]
+    },
+    {
+      "_pathid": 67643,
+      "_name": "GemTopaz7",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6164
+      },
+      "type": 6,
+      "rarity": 0,
+      "sell_price": 20000,
+      "min_drop_level": 999,
+      "max_drop_level": 0,
+      "exclude_from_random_drops": false,
+      "effect": 0,
+      "slave_to_unlock": null,
+      "buff_effect": null,
+      "buff_category": 0,
+      "chest_runes_only": false,
+      "chest_rune_weights": {
+        "common": 0,
+        "uncommon": 55,
+        "rare": 30,
+        "legendary": 10,
+        "divine": 0,
+        "set": 5
+      },
+      "chest_min_drops": 3,
+      "chest_max_drops": 5,
+      "chest_common_chance": 50,
+      "chest_uncommon_chance": 30,
+      "chest_rare_chance": 20,
+      "chest_legendary_chance": 5,
+      "chest_divine_chance": 0,
+      "chest_gem_chance": 0,
+      "chest_special_drops": [],
+      "chest_gold_min": 0,
+      "chest_gold_max": 0,
+      "use_vfx_prefab": null,
+      "has_use_sfx": false,
+      "use_sfx": 0,
+      "max_stack_size": 999,
+      "max_carry": 0,
+      "equip_slot": 0,
+      "not_upgradable": false,
+      "no_level_requirement": false,
+      "usable_classes": 15,
+      "weapon_model_prefab": null,
+      "back_model_prefab": null,
+      "equipment_effects": [],
+      "ability_levels": [],
+      "ancient_of": null,
+      "fixed_stats": [],
+      "steam_item_def_id": 0,
+      "steam_retired": false,
+      "black_mist_steam_item_def_id": 0,
+      "armor_bonuses": [
+        {
+          "stat": 1,
+          "modifier": 0,
+          "value": 35
+        }
+      ],
+      "accessory_bonuses": [
+        {
+          "stat": 54,
+          "modifier": 0,
+          "value": 0.17000000178813934
+        }
+      ],
+      "weapon_bonuses": [
+        {
+          "stat": 26,
+          "modifier": 0,
+          "value": 0.699999988079071
+        }
+      ]
+    }
+  ]
+}

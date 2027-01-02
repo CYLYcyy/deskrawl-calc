@@ -1,0 +1,2888 @@
+{
+  "_schema": "deskrawl-kernel/enums@1",
+  "_generator": {
+    "tool": "tools/gen-data.mjs",
+    "version": 1
+  },
+  "_sources": {
+    "schema": {
+      "file": "dump.cs",
+      "sha256": "d6bf4b559f62c818ff69baed475cc7ee564708df51cabfe7256da79995f6c9ff",
+      "bytes": 29798525
+    },
+    "docs": [
+      {
+        "file": "02-属性系统与枚举.md",
+        "sha256": "7d023e566fa0e40450480de8d046cffa1a21079dc3d131c80755169c6aa62eaf",
+        "bytes": 10129,
+        "enum_rows": 34,
+        "section4_enum_rows": 33,
+        "stattype_table_line": 15,
+        "stattype_prose_count": 70
+      },
+      {
+        "file": "03-核心数据结构.md",
+        "sha256": "5ee3e49fe3b69e09952e0529525d20a5c65bd92d9bf94a29c21a184b0795b026",
+        "bytes": 6375,
+        "role": "searched_no_enum_definitions"
+      },
+      {
+        "file": "05-配置字段说明.md",
+        "sha256": "52f59d3dd529ce8a0f988f51038192843a261d828732ccd2bba02aad2fdf0354",
+        "bytes": 3726,
+        "role": "searched_no_enum_definitions"
+      }
+    ]
+  },
+  "_scope": {
+    "selection": [
+      "docs/02-属性系统与枚举.md §4 的 33 个枚举",
+      "docs/02-属性系统与枚举.md §3.1 的 StatType（schema 中 StatModifier / LeveledStatModifier 直接引用）",
+      "dump.cs 中伤害/效果链字段直接使用的 14 个枚举（effect 管线、触发、目标、资源、VFX）"
+    ],
+    "docs_enum_count": 34,
+    "docs_section4_enum_count": 33,
+    "explicit_enum_count": 1,
+    "pipeline_enum_count": 14,
+    "schema_game_range": "dump.cs TypeDefIndex 5536..6100",
+    "schema_game_range_enum_count": 57,
+    "excluded_schema_enums": [
+      {
+        "name": "CloudClient.CloudEnv",
+        "type_def_index": 5657,
+        "line": 379804
+      },
+      {
+        "name": "CubeItemKind",
+        "type_def_index": 5857,
+        "line": 385241
+      },
+      {
+        "name": "FontRole",
+        "type_def_index": 5868,
+        "line": 385672
+      },
+      {
+        "name": "PickupSource",
+        "type_def_index": 6009,
+        "line": 390205
+      },
+      {
+        "name": "GatherMode",
+        "type_def_index": 6012,
+        "line": 390530
+      },
+      {
+        "name": "GatherableType",
+        "type_def_index": 6013,
+        "line": 390539
+      },
+      {
+        "name": "AudioClipEnum",
+        "type_def_index": 6034,
+        "line": 391638
+      },
+      {
+        "name": "GameArea",
+        "type_def_index": 6065,
+        "line": 392883
+      },
+      {
+        "name": "GameState",
+        "type_def_index": 6068,
+        "line": 393102
+      }
+    ],
+    "note": "未选入的 game-range 枚举被视为非伤害相关；纯引擎/UI/音频/任务枚举不在范围内。",
+    "resolution_policy": "U-049：docs/02 缺列/省略成员、以及 StatType 正文数字不一致，均可由 dump.cs（并与 docs/02 §3.1 表格一致）直接解释，按证据移入 _resolved；docs 与 schema 均无出处的枚举名保留在 _unresolved。"
+  },
+  "_unresolved": [
+    {
+      "kind": "enum_absent",
+      "name": "DamageSourceType",
+      "searched": [
+        "data/schema/dump.cs",
+        "docs/02-属性系统与枚举.md",
+        "docs/03-核心数据结构.md",
+        "docs/05-配置字段说明.md",
+        "DeskrawlProbe / deskrawl-calc（无命中）"
+      ],
+      "note": "Reverse docs/02/03/05 与 dump.cs 均无该枚举；Probe/calc 搜索 0 命中；不猜测其成员。所需证据：IL2CPP 元数据/程序集或 Reverse docs 新增出处。"
+    },
+    {
+      "kind": "enum_absent",
+      "name": "EffectClass",
+      "searched": [
+        "data/schema/dump.cs",
+        "docs/02-属性系统与枚举.md",
+        "docs/03-核心数据结构.md",
+        "docs/05-配置字段说明.md",
+        "DeskrawlProbe / deskrawl-calc（无命中）"
+      ],
+      "note": "Reverse docs/02/03/05 与 dump.cs 均无该枚举；Probe/calc 搜索 0 命中；不猜测其成员。所需证据：IL2CPP 元数据/程序集或 Reverse docs 新增出处。"
+    }
+  ],
+  "_resolved": [
+    {
+      "kind": "docs_prose_count_mismatch",
+      "enum": "StatType",
+      "docs_claim": 70,
+      "docs_table_rows": 67,
+      "schema_values": 67,
+      "note": "docs/02 正文数字（70 项）与 §3.1 表格（67 项）及 dump.cs 实际成员数（67 项）不一致；以 dump.cs 为准，正文数字不纳入值映射。",
+      "resolution": "docs/02 §3.1 表格与 dump.cs 一致（67 项），正文 70 项判定为文档笔误/过期；值映射已按 dump.cs 完整生成，不需数据变更，闭合。"
+    },
+    {
+      "kind": "docs_member_omitted",
+      "enum": "PlayerCondition",
+      "docs_partial": false,
+      "members": [
+        {
+          "member": "AtMostOneNearbyEnemy",
+          "schema_value": 6
+        }
+      ],
+      "mode": "docs_unlisted",
+      "note": "docs/02 未列出的成员；dump.cs 值完整。",
+      "resolution": "schema 完整；docs/02 未列出该成员，已由 dump.cs 补齐并纳入值映射，闭合。"
+    },
+    {
+      "kind": "docs_member_omitted",
+      "enum": "StatusTriggerMode",
+      "docs_partial": false,
+      "members": [
+        {
+          "member": "ExpiredOrReapplied",
+          "schema_value": 2
+        }
+      ],
+      "mode": "docs_unlisted",
+      "note": "docs/02 未列出的成员；dump.cs 值完整。",
+      "resolution": "schema 完整；docs/02 未列出该成员，已由 dump.cs 补齐并纳入值映射，闭合。"
+    },
+    {
+      "kind": "docs_member_omitted",
+      "enum": "EquipSlotType",
+      "docs_partial": false,
+      "members": [
+        {
+          "member": "Minion",
+          "schema_value": 12
+        }
+      ],
+      "mode": "docs_unlisted",
+      "note": "docs/02 未列出的成员；dump.cs 值完整。",
+      "resolution": "schema 完整；docs/02 未列出该成员，已由 dump.cs 补齐并纳入值映射，闭合。"
+    },
+    {
+      "kind": "docs_member_omitted",
+      "enum": "EquipSlotId",
+      "docs_partial": true,
+      "members": [
+        {
+          "member": "Helm",
+          "schema_value": 1
+        },
+        {
+          "member": "Chest",
+          "schema_value": 2
+        },
+        {
+          "member": "Pants",
+          "schema_value": 3
+        },
+        {
+          "member": "Boots",
+          "schema_value": 4
+        },
+        {
+          "member": "Belt",
+          "schema_value": 5
+        },
+        {
+          "member": "Minion",
+          "schema_value": 12
+        }
+      ],
+      "mode": "docs_ellipsis",
+      "note": "docs/02 用 … 省略部分成员；dump.cs 值完整。",
+      "resolution": "schema 完整；docs/02 用 … 明确省略部分成员，缺失成员已由 dump.cs 补齐并纳入值映射，闭合。"
+    },
+    {
+      "kind": "docs_member_omitted",
+      "enum": "CombatMapType",
+      "docs_partial": false,
+      "members": [
+        {
+          "member": "WorldBoss",
+          "schema_value": 4
+        },
+        {
+          "member": "Heroic",
+          "schema_value": 5
+        }
+      ],
+      "mode": "docs_unlisted",
+      "note": "docs/02 未列出的成员；dump.cs 值完整。",
+      "resolution": "schema 完整；docs/02 未列出该成员，已由 dump.cs 补齐并纳入值映射，闭合。"
+    },
+    {
+      "kind": "docs_member_omitted",
+      "enum": "LifeSkillFeature",
+      "docs_partial": false,
+      "members": [
+        {
+          "member": "TalentLoadout2",
+          "schema_value": 7
+        },
+        {
+          "member": "TalentLoadout3",
+          "schema_value": 8
+        }
+      ],
+      "mode": "docs_unlisted",
+      "note": "docs/02 未列出的成员；dump.cs 值完整。",
+      "resolution": "schema 完整；docs/02 未列出该成员，已由 dump.cs 补齐并纳入值映射，闭合。"
+    }
+  ],
+  "counts": {
+    "enums": 48,
+    "schema_enums_total": 1224,
+    "schema_game_range_enums": 57,
+    "docs_enum_rows": 34,
+    "docs_section4_enum_rows": 33,
+    "values_total": 300,
+    "unresolved": 2,
+    "resolved": 7,
+    "docs_mismatch_enums": 0
+  },
+  "enums": [
+    {
+      "name": "StatType",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376769,
+          "end_line": 376840,
+          "type_def_index": 5584
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 15,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 67,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Strength",
+          "value": 0,
+          "schema_line": 376773
+        },
+        {
+          "name": "Dexterity",
+          "value": 1,
+          "schema_line": 376774
+        },
+        {
+          "name": "Intelligence",
+          "value": 2,
+          "schema_line": 376775
+        },
+        {
+          "name": "Damage",
+          "value": 3,
+          "schema_line": 376776
+        },
+        {
+          "name": "CritChance",
+          "value": 4,
+          "schema_line": 376777
+        },
+        {
+          "name": "CritDamage",
+          "value": 5,
+          "schema_line": 376778
+        },
+        {
+          "name": "AttackSpeed",
+          "value": 6,
+          "schema_line": 376779
+        },
+        {
+          "name": "MaxHealth",
+          "value": 7,
+          "schema_line": 376780
+        },
+        {
+          "name": "MaxHealthPercent",
+          "value": 42,
+          "schema_line": 376781
+        },
+        {
+          "name": "Armor",
+          "value": 8,
+          "schema_line": 376782
+        },
+        {
+          "name": "ArmorPercent",
+          "value": 44,
+          "schema_line": 376783
+        },
+        {
+          "name": "MagicResist",
+          "value": 9,
+          "schema_line": 376784
+        },
+        {
+          "name": "MagicResistPercent",
+          "value": 59,
+          "schema_line": 376785
+        },
+        {
+          "name": "Dodge",
+          "value": 22,
+          "schema_line": 376786
+        },
+        {
+          "name": "CritDamageReduction",
+          "value": 60,
+          "schema_line": 376787
+        },
+        {
+          "name": "DamageReduction",
+          "value": 64,
+          "schema_line": 376788
+        },
+        {
+          "name": "FinalDamageReduction",
+          "value": 66,
+          "schema_line": 376789
+        },
+        {
+          "name": "PoisonDamageReduction",
+          "value": 49,
+          "schema_line": 376790
+        },
+        {
+          "name": "PhysicalDamageReduction",
+          "value": 51,
+          "schema_line": 376791
+        },
+        {
+          "name": "FireDamageReduction",
+          "value": 52,
+          "schema_line": 376792
+        },
+        {
+          "name": "ColdDamageReduction",
+          "value": 53,
+          "schema_line": 376793
+        },
+        {
+          "name": "LightningDamageReduction",
+          "value": 54,
+          "schema_line": 376794
+        },
+        {
+          "name": "ArcaneDamageReduction",
+          "value": 55,
+          "schema_line": 376795
+        },
+        {
+          "name": "MoveSpeed",
+          "value": 10,
+          "schema_line": 376796
+        },
+        {
+          "name": "MoveSpeedPercent",
+          "value": 57,
+          "schema_line": 376797
+        },
+        {
+          "name": "LifeOnHit",
+          "value": 11,
+          "schema_line": 376798
+        },
+        {
+          "name": "LifeOnKill",
+          "value": 12,
+          "schema_line": 376799
+        },
+        {
+          "name": "CooldownReduction",
+          "value": 13,
+          "schema_line": 376800
+        },
+        {
+          "name": "MaxMana",
+          "value": 14,
+          "schema_line": 376801
+        },
+        {
+          "name": "GoldFind",
+          "value": 15,
+          "schema_line": 376802
+        },
+        {
+          "name": "MagicFind",
+          "value": 16,
+          "schema_line": 376803
+        },
+        {
+          "name": "HpPotionFind",
+          "value": 17,
+          "schema_line": 376804
+        },
+        {
+          "name": "Capacity",
+          "value": 18,
+          "schema_line": 376805
+        },
+        {
+          "name": "MaterialFind",
+          "value": 19,
+          "schema_line": 376806
+        },
+        {
+          "name": "WeaponDamage",
+          "value": 20,
+          "schema_line": 376807
+        },
+        {
+          "name": "WeaponSpeed",
+          "value": 21,
+          "schema_line": 376808
+        },
+        {
+          "name": "DamagePhysical",
+          "value": 23,
+          "schema_line": 376809
+        },
+        {
+          "name": "DamageFire",
+          "value": 24,
+          "schema_line": 376810
+        },
+        {
+          "name": "DamageCold",
+          "value": 25,
+          "schema_line": 376811
+        },
+        {
+          "name": "DamageLightning",
+          "value": 26,
+          "schema_line": 376812
+        },
+        {
+          "name": "DamagePoison",
+          "value": 27,
+          "schema_line": 376813
+        },
+        {
+          "name": "DamageArcane",
+          "value": 28,
+          "schema_line": 376814
+        },
+        {
+          "name": "DamagePercent",
+          "value": 65,
+          "schema_line": 376815
+        },
+        {
+          "name": "DamageVsHealthy",
+          "value": 29,
+          "schema_line": 376816
+        },
+        {
+          "name": "DamageVsInjured",
+          "value": 30,
+          "schema_line": 376817
+        },
+        {
+          "name": "DamageVsSlowed",
+          "value": 31,
+          "schema_line": 376818
+        },
+        {
+          "name": "DamageVsElite",
+          "value": 32,
+          "schema_line": 376819
+        },
+        {
+          "name": "VulnerableDamage",
+          "value": 40,
+          "schema_line": 376820
+        },
+        {
+          "name": "DamageVsImmobilized",
+          "value": 43,
+          "schema_line": 376821
+        },
+        {
+          "name": "DamageVsBleeding",
+          "value": 45,
+          "schema_line": 376822
+        },
+        {
+          "name": "DamageVsPoisoned",
+          "value": 46,
+          "schema_line": 376823
+        },
+        {
+          "name": "DamageVsDistant",
+          "value": 58,
+          "schema_line": 376824
+        },
+        {
+          "name": "BasicAttackDamage",
+          "value": 33,
+          "schema_line": 376825
+        },
+        {
+          "name": "StrongAttackDamage",
+          "value": 34,
+          "schema_line": 376826
+        },
+        {
+          "name": "SpecialAbilityDamage",
+          "value": 61,
+          "schema_line": 376827
+        },
+        {
+          "name": "DamageOverTime",
+          "value": 62,
+          "schema_line": 376828
+        },
+        {
+          "name": "DamageVsBurned",
+          "value": 63,
+          "schema_line": 376829
+        },
+        {
+          "name": "ManaOnKill",
+          "value": 35,
+          "schema_line": 376830
+        },
+        {
+          "name": "LifeRegen",
+          "value": 36,
+          "schema_line": 376831
+        },
+        {
+          "name": "HealingReceivedBonus",
+          "value": 56,
+          "schema_line": 376832
+        },
+        {
+          "name": "ManaRegen",
+          "value": 47,
+          "schema_line": 376833
+        },
+        {
+          "name": "ManaCostReduction",
+          "value": 37,
+          "schema_line": 376834
+        },
+        {
+          "name": "PotionCharges",
+          "value": 38,
+          "schema_line": 376835
+        },
+        {
+          "name": "Thorns",
+          "value": 39,
+          "schema_line": 376836
+        },
+        {
+          "name": "XPGain",
+          "value": 41,
+          "schema_line": 376837
+        },
+        {
+          "name": "ThornsDamagePercent",
+          "value": 48,
+          "schema_line": 376838
+        },
+        {
+          "name": "GemSlots",
+          "value": 50,
+          "schema_line": 376839
+        }
+      ]
+    },
+    {
+      "name": "DamageType",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376756,
+          "end_line": 376766,
+          "type_def_index": 5583
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 110,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 6,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Physical",
+          "value": 0,
+          "schema_line": 376760
+        },
+        {
+          "name": "Fire",
+          "value": 1,
+          "schema_line": 376761
+        },
+        {
+          "name": "Cold",
+          "value": 2,
+          "schema_line": 376762
+        },
+        {
+          "name": "Lightning",
+          "value": 3,
+          "schema_line": 376763
+        },
+        {
+          "name": "Poison",
+          "value": 4,
+          "schema_line": 376764
+        },
+        {
+          "name": "Arcane",
+          "value": 5,
+          "schema_line": 376765
+        }
+      ]
+    },
+    {
+      "name": "ModifierType",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376930,
+          "end_line": 376937,
+          "type_def_index": 5593
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 111,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 3,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Flat",
+          "value": 0,
+          "schema_line": 376934
+        },
+        {
+          "name": "PercentAdd",
+          "value": 1,
+          "schema_line": 376935
+        },
+        {
+          "name": "PercentMult",
+          "value": 2,
+          "schema_line": 376936
+        }
+      ]
+    },
+    {
+      "name": "PrimaryStat",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376645,
+          "end_line": 376652,
+          "type_def_index": 5575
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 112,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 3,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Strength",
+          "value": 0,
+          "schema_line": 376649
+        },
+        {
+          "name": "Dexterity",
+          "value": 1,
+          "schema_line": 376650
+        },
+        {
+          "name": "Intelligence",
+          "value": 2,
+          "schema_line": 376651
+        }
+      ]
+    },
+    {
+      "name": "AttributeCategory",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376874,
+          "end_line": 376881,
+          "type_def_index": 5588
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 113,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 3,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Primary",
+          "value": 0,
+          "schema_line": 376878
+        },
+        {
+          "name": "Secondary",
+          "value": 1,
+          "schema_line": 376879
+        },
+        {
+          "name": "Legendary",
+          "value": 2,
+          "schema_line": 376880
+        }
+      ]
+    },
+    {
+      "name": "StatRole",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376893,
+          "end_line": 376900,
+          "type_def_index": 5590
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 114,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 3,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Offense",
+          "value": 0,
+          "schema_line": 376897
+        },
+        {
+          "name": "Defense",
+          "value": 1,
+          "schema_line": 376898
+        },
+        {
+          "name": "Utility",
+          "value": 2,
+          "schema_line": 376899
+        }
+      ]
+    },
+    {
+      "name": "TargetStateCondition",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 383720,
+          "end_line": 383731,
+          "type_def_index": 5803
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 115,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 7,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Vulnerable",
+          "value": 0,
+          "schema_line": 383724
+        },
+        {
+          "name": "Stunned",
+          "value": 1,
+          "schema_line": 383725
+        },
+        {
+          "name": "Slowed",
+          "value": 2,
+          "schema_line": 383726
+        },
+        {
+          "name": "Elite",
+          "value": 3,
+          "schema_line": 383727
+        },
+        {
+          "name": "Immobilized",
+          "value": 4,
+          "schema_line": 383728
+        },
+        {
+          "name": "SpecificStatus",
+          "value": 5,
+          "schema_line": 383729
+        },
+        {
+          "name": "Distant",
+          "value": 6,
+          "schema_line": 383730
+        }
+      ]
+    },
+    {
+      "name": "PlayerCondition",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376665,
+          "end_line": 376677,
+          "type_def_index": 5577
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 116,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 7,
+        "only_in_schema": [
+          "AtMostOneNearbyEnemy"
+        ],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Injured",
+          "value": 0,
+          "schema_line": 376669
+        },
+        {
+          "name": "Healthy",
+          "value": 1,
+          "schema_line": 376670
+        },
+        {
+          "name": "NoNearbyEnemies",
+          "value": 2,
+          "schema_line": 376671
+        },
+        {
+          "name": "OutOfCombat",
+          "value": 3,
+          "schema_line": 376672
+        },
+        {
+          "name": "SingleEnemyInCombat",
+          "value": 4,
+          "schema_line": 376673
+        },
+        {
+          "name": "Surrounded",
+          "value": 5,
+          "schema_line": 376674
+        },
+        {
+          "name": "AtMostOneNearbyEnemy",
+          "value": 6,
+          "schema_line": 376675
+        },
+        {
+          "name": "None",
+          "value": -1,
+          "schema_line": 376676
+        }
+      ]
+    },
+    {
+      "name": "DotReapplyMode",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 377229,
+          "end_line": 377236,
+          "type_def_index": 5605
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 117,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 3,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "HighestDamageOverwrite",
+          "value": 0,
+          "schema_line": 377233
+        },
+        {
+          "name": "Pooling",
+          "value": 1,
+          "schema_line": 377234
+        },
+        {
+          "name": "Stackable",
+          "value": 2,
+          "schema_line": 377235
+        }
+      ]
+    },
+    {
+      "name": "StatusGainCondition",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 383998,
+          "end_line": 384005,
+          "type_def_index": 5815
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 118,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 3,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Always",
+          "value": 0,
+          "schema_line": 384002
+        },
+        {
+          "name": "Moving",
+          "value": 1,
+          "schema_line": 384003
+        },
+        {
+          "name": "Standing",
+          "value": 2,
+          "schema_line": 384004
+        }
+      ]
+    },
+    {
+      "name": "StatusTriggerMode",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 385012,
+          "end_line": 385019,
+          "type_def_index": 5848
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 119,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 2,
+        "only_in_schema": [
+          "ExpiredOrReapplied"
+        ],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Expired",
+          "value": 0,
+          "schema_line": 385016
+        },
+        {
+          "name": "WhileActive",
+          "value": 1,
+          "schema_line": 385017
+        },
+        {
+          "name": "ExpiredOrReapplied",
+          "value": 2,
+          "schema_line": 385018
+        }
+      ]
+    },
+    {
+      "name": "AbilityTag",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376680,
+          "end_line": 376702,
+          "type_def_index": 5578
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 125,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 18,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "None",
+          "value": 9999,
+          "schema_line": 376684
+        },
+        {
+          "name": "BasicAttack",
+          "value": 0,
+          "schema_line": 376685
+        },
+        {
+          "name": "StrongAttack",
+          "value": 1,
+          "schema_line": 376686
+        },
+        {
+          "name": "Special",
+          "value": 2,
+          "schema_line": 376687
+        },
+        {
+          "name": "AOE",
+          "value": 3,
+          "schema_line": 376688
+        },
+        {
+          "name": "Warcry",
+          "value": 4,
+          "schema_line": 376689
+        },
+        {
+          "name": "Bleed",
+          "value": 5,
+          "schema_line": 376690
+        },
+        {
+          "name": "Enchanted",
+          "value": 6,
+          "schema_line": 376691
+        },
+        {
+          "name": "Physical",
+          "value": 7,
+          "schema_line": 376692
+        },
+        {
+          "name": "Fire",
+          "value": 8,
+          "schema_line": 376693
+        },
+        {
+          "name": "Frost",
+          "value": 9,
+          "schema_line": 376694
+        },
+        {
+          "name": "Lightning",
+          "value": 10,
+          "schema_line": 376695
+        },
+        {
+          "name": "Poison",
+          "value": 11,
+          "schema_line": 376696
+        },
+        {
+          "name": "Chi",
+          "value": 12,
+          "schema_line": 376697
+        },
+        {
+          "name": "Aracane",
+          "value": 13,
+          "schema_line": 376698
+        },
+        {
+          "name": "Trap",
+          "value": 14,
+          "schema_line": 376699
+        },
+        {
+          "name": "Summon",
+          "value": 15,
+          "schema_line": 376700
+        },
+        {
+          "name": "BlindingShot",
+          "value": 16,
+          "schema_line": 376701
+        }
+      ]
+    },
+    {
+      "name": "TargetingShape",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376720,
+          "end_line": 376735,
+          "type_def_index": 5580
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 126,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 11,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Target",
+          "value": 0,
+          "schema_line": 376724
+        },
+        {
+          "name": "Self",
+          "value": 1,
+          "schema_line": 376725
+        },
+        {
+          "name": "PointAoE",
+          "value": 2,
+          "schema_line": 376726
+        },
+        {
+          "name": "Cone",
+          "value": 3,
+          "schema_line": 376727
+        },
+        {
+          "name": "AllInRadius",
+          "value": 4,
+          "schema_line": 376728
+        },
+        {
+          "name": "Random",
+          "value": 5,
+          "schema_line": 376729
+        },
+        {
+          "name": "None",
+          "value": 6,
+          "schema_line": 376730
+        },
+        {
+          "name": "Player",
+          "value": 7,
+          "schema_line": 376731
+        },
+        {
+          "name": "DeadAllies",
+          "value": 8,
+          "schema_line": 376732
+        },
+        {
+          "name": "Line",
+          "value": 9,
+          "schema_line": 376733
+        },
+        {
+          "name": "RandomAllies",
+          "value": 10,
+          "schema_line": 376734
+        }
+      ]
+    },
+    {
+      "name": "TargetAffinity",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376738,
+          "end_line": 376744,
+          "type_def_index": 5581
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 127,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 2,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Enemies",
+          "value": 0,
+          "schema_line": 376742
+        },
+        {
+          "name": "Player",
+          "value": 1,
+          "schema_line": 376743
+        }
+      ]
+    },
+    {
+      "name": "TriggerType",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376747,
+          "end_line": 376753,
+          "type_def_index": 5582
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 128,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 2,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Cooldown",
+          "value": 0,
+          "schema_line": 376751
+        },
+        {
+          "name": "OnDeath",
+          "value": 1,
+          "schema_line": 376752
+        }
+      ]
+    },
+    {
+      "name": "ProjectileTravelMode",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376301,
+          "end_line": 376310,
+          "type_def_index": 5564
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 129,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 5,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Physics",
+          "value": 0,
+          "schema_line": 376305
+        },
+        {
+          "name": "LaneLocked",
+          "value": 1,
+          "schema_line": 376306
+        },
+        {
+          "name": "Orbit",
+          "value": 2,
+          "schema_line": 376307
+        },
+        {
+          "name": "Wandering",
+          "value": 3,
+          "schema_line": 376308
+        },
+        {
+          "name": "Parabola",
+          "value": 4,
+          "schema_line": 376309
+        }
+      ]
+    },
+    {
+      "name": "DeflectTargeting",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 383123,
+          "end_line": 383129,
+          "type_def_index": 5782
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 130,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 2,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Nearest",
+          "value": 0,
+          "schema_line": 383127
+        },
+        {
+          "name": "Random",
+          "value": 1,
+          "schema_line": 383128
+        }
+      ]
+    },
+    {
+      "name": "ItemType",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 385778,
+          "end_line": 385789,
+          "type_def_index": 5875
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 136,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 7,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Material",
+          "value": 1,
+          "schema_line": 385782
+        },
+        {
+          "name": "Consumable",
+          "value": 2,
+          "schema_line": 385783
+        },
+        {
+          "name": "Equipment",
+          "value": 3,
+          "schema_line": 385784
+        },
+        {
+          "name": "RandomEquipment",
+          "value": 4,
+          "schema_line": 385785
+        },
+        {
+          "name": "Rune",
+          "value": 5,
+          "schema_line": 385786
+        },
+        {
+          "name": "Gem",
+          "value": 6,
+          "schema_line": 385787
+        },
+        {
+          "name": "Commodity",
+          "value": 7,
+          "schema_line": 385788
+        }
+      ]
+    },
+    {
+      "name": "ItemRarity",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 385792,
+          "end_line": 385802,
+          "type_def_index": 5876
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 137,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 6,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Common",
+          "value": 0,
+          "schema_line": 385796
+        },
+        {
+          "name": "Uncommon",
+          "value": 1,
+          "schema_line": 385797
+        },
+        {
+          "name": "Rare",
+          "value": 2,
+          "schema_line": 385798
+        },
+        {
+          "name": "Legendary",
+          "value": 3,
+          "schema_line": 385799
+        },
+        {
+          "name": "Divine",
+          "value": 4,
+          "schema_line": 385800
+        },
+        {
+          "name": "RuneSet",
+          "value": 5,
+          "schema_line": 385801
+        }
+      ]
+    },
+    {
+      "name": "ItemEffect",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 385805,
+          "end_line": 385813,
+          "type_def_index": 5877
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 138,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 4,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "None",
+          "value": 0,
+          "schema_line": 385809
+        },
+        {
+          "name": "UnlockSlave",
+          "value": 1,
+          "schema_line": 385810
+        },
+        {
+          "name": "OpenChest",
+          "value": 2,
+          "schema_line": 385811
+        },
+        {
+          "name": "TempBuff",
+          "value": 3,
+          "schema_line": 385812
+        }
+      ]
+    },
+    {
+      "name": "EquipSlotType",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 385838,
+          "end_line": 385855,
+          "type_def_index": 5880
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 139,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 12,
+        "only_in_schema": [
+          "Minion"
+        ],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "None",
+          "value": 0,
+          "schema_line": 385842
+        },
+        {
+          "name": "Weapon",
+          "value": 1,
+          "schema_line": 385843
+        },
+        {
+          "name": "Helm",
+          "value": 2,
+          "schema_line": 385844
+        },
+        {
+          "name": "Chest",
+          "value": 3,
+          "schema_line": 385845
+        },
+        {
+          "name": "Pants",
+          "value": 4,
+          "schema_line": 385846
+        },
+        {
+          "name": "Boots",
+          "value": 5,
+          "schema_line": 385847
+        },
+        {
+          "name": "Belt",
+          "value": 6,
+          "schema_line": 385848
+        },
+        {
+          "name": "Ring",
+          "value": 7,
+          "schema_line": 385849
+        },
+        {
+          "name": "Necklace",
+          "value": 8,
+          "schema_line": 385850
+        },
+        {
+          "name": "Gloves",
+          "value": 9,
+          "schema_line": 385851
+        },
+        {
+          "name": "Shoulder",
+          "value": 10,
+          "schema_line": 385852
+        },
+        {
+          "name": "Back",
+          "value": 11,
+          "schema_line": 385853
+        },
+        {
+          "name": "Minion",
+          "value": 12,
+          "schema_line": 385854
+        }
+      ]
+    },
+    {
+      "name": "EquipSlotId",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 392610,
+          "end_line": 392627,
+          "type_def_index": 6058
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 140,
+          "docs_partial": true
+        }
+      },
+      "docs_check": {
+        "docs_partial": true,
+        "docs_members": 7,
+        "only_in_schema": [
+          "Helm",
+          "Chest",
+          "Pants",
+          "Boots",
+          "Belt",
+          "Minion"
+        ],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Weapon",
+          "value": 0,
+          "schema_line": 392614
+        },
+        {
+          "name": "Helm",
+          "value": 1,
+          "schema_line": 392615
+        },
+        {
+          "name": "Chest",
+          "value": 2,
+          "schema_line": 392616
+        },
+        {
+          "name": "Pants",
+          "value": 3,
+          "schema_line": 392617
+        },
+        {
+          "name": "Boots",
+          "value": 4,
+          "schema_line": 392618
+        },
+        {
+          "name": "Belt",
+          "value": 5,
+          "schema_line": 392619
+        },
+        {
+          "name": "Ring1",
+          "value": 6,
+          "schema_line": 392620
+        },
+        {
+          "name": "Ring2",
+          "value": 7,
+          "schema_line": 392621
+        },
+        {
+          "name": "Necklace",
+          "value": 8,
+          "schema_line": 392622
+        },
+        {
+          "name": "Shoulder",
+          "value": 9,
+          "schema_line": 392623
+        },
+        {
+          "name": "Gloves",
+          "value": 10,
+          "schema_line": 392624
+        },
+        {
+          "name": "Back",
+          "value": 11,
+          "schema_line": 392625
+        },
+        {
+          "name": "Minion",
+          "value": 12,
+          "schema_line": 392626
+        }
+      ]
+    },
+    {
+      "name": "GemCategory",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376843,
+          "end_line": 376850,
+          "type_def_index": 5585
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 141,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 3,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Armor",
+          "value": 0,
+          "schema_line": 376847
+        },
+        {
+          "name": "Accessory",
+          "value": 1,
+          "schema_line": 376848
+        },
+        {
+          "name": "Weapon",
+          "value": 2,
+          "schema_line": 376849
+        }
+      ]
+    },
+    {
+      "name": "BuffCategory",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 385816,
+          "end_line": 385824,
+          "type_def_index": 5878
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 142,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 4,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "None",
+          "value": 0,
+          "schema_line": 385820
+        },
+        {
+          "name": "CombatPotion",
+          "value": 1,
+          "schema_line": 385821
+        },
+        {
+          "name": "UtilityPotion",
+          "value": 2,
+          "schema_line": 385822
+        },
+        {
+          "name": "Food",
+          "value": 3,
+          "schema_line": 385823
+        }
+      ]
+    },
+    {
+      "name": "HeroClass",
+      "is_flags": true,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 385726,
+          "end_line": 385736,
+          "type_def_index": 5872
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 148,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 6,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "None",
+          "value": 0,
+          "schema_line": 385730
+        },
+        {
+          "name": "Barbarian",
+          "value": 1,
+          "schema_line": 385731
+        },
+        {
+          "name": "Mage",
+          "value": 2,
+          "schema_line": 385732
+        },
+        {
+          "name": "Hunter",
+          "value": 4,
+          "schema_line": 385733
+        },
+        {
+          "name": "Monk",
+          "value": 8,
+          "schema_line": 385734
+        },
+        {
+          "name": "All",
+          "value": 15,
+          "schema_line": 385735
+        }
+      ]
+    },
+    {
+      "name": "SlaveSpecies",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 387307,
+          "end_line": 387317,
+          "type_def_index": 5930
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 149,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 6,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Humanoid",
+          "value": 0,
+          "schema_line": 387311
+        },
+        {
+          "name": "Beast",
+          "value": 1,
+          "schema_line": 387312
+        },
+        {
+          "name": "Undead",
+          "value": 2,
+          "schema_line": 387313
+        },
+        {
+          "name": "Demon",
+          "value": 3,
+          "schema_line": 387314
+        },
+        {
+          "name": "Dragon",
+          "value": 4,
+          "schema_line": 387315
+        },
+        {
+          "name": "Elemental",
+          "value": 5,
+          "schema_line": 387316
+        }
+      ]
+    },
+    {
+      "name": "CombatMapType",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 386639,
+          "end_line": 386649,
+          "type_def_index": 5911
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 150,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 4,
+        "only_in_schema": [
+          "WorldBoss",
+          "Heroic"
+        ],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Normal",
+          "value": 0,
+          "schema_line": 386643
+        },
+        {
+          "name": "Mythic",
+          "value": 1,
+          "schema_line": 386644
+        },
+        {
+          "name": "Training",
+          "value": 2,
+          "schema_line": 386645
+        },
+        {
+          "name": "Treasure",
+          "value": 3,
+          "schema_line": 386646
+        },
+        {
+          "name": "WorldBoss",
+          "value": 4,
+          "schema_line": 386647
+        },
+        {
+          "name": "Heroic",
+          "value": 5,
+          "schema_line": 386648
+        }
+      ]
+    },
+    {
+      "name": "WorldDifficulty",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 392332,
+          "end_line": 392339,
+          "type_def_index": 6051
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 151,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 3,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Normal",
+          "value": 0,
+          "schema_line": 392336
+        },
+        {
+          "name": "Nightmare",
+          "value": 1,
+          "schema_line": 392337
+        },
+        {
+          "name": "Inferno1",
+          "value": 2,
+          "schema_line": 392338
+        }
+      ]
+    },
+    {
+      "name": "WorldDifficultyMask",
+      "is_flags": true,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 392343,
+          "end_line": 392352,
+          "type_def_index": 6052
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 152,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 5,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "None",
+          "value": 0,
+          "schema_line": 392347
+        },
+        {
+          "name": "Normal",
+          "value": 1,
+          "schema_line": 392348
+        },
+        {
+          "name": "Nightmare",
+          "value": 2,
+          "schema_line": 392349
+        },
+        {
+          "name": "Inferno1",
+          "value": 4,
+          "schema_line": 392350
+        },
+        {
+          "name": "All",
+          "value": -1,
+          "schema_line": 392351
+        }
+      ]
+    },
+    {
+      "name": "EncounterType",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376655,
+          "end_line": 376662,
+          "type_def_index": 5576
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 153,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 3,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Normal",
+          "value": 0,
+          "schema_line": 376659
+        },
+        {
+          "name": "Elite",
+          "value": 1,
+          "schema_line": 376660
+        },
+        {
+          "name": "Boss",
+          "value": 2,
+          "schema_line": 376661
+        }
+      ]
+    },
+    {
+      "name": "MythicEnemySize",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 389478,
+          "end_line": 389485,
+          "type_def_index": 5998
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 154,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 3,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Small",
+          "value": 1,
+          "schema_line": 389482
+        },
+        {
+          "name": "Medium",
+          "value": 2,
+          "schema_line": 389483
+        },
+        {
+          "name": "Large",
+          "value": 3,
+          "schema_line": 389484
+        }
+      ]
+    },
+    {
+      "name": "ParagonCategory",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 385309,
+          "end_line": 385317,
+          "type_def_index": 5860
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 155,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 4,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "Core",
+          "value": 0,
+          "schema_line": 385313
+        },
+        {
+          "name": "Offense",
+          "value": 1,
+          "schema_line": 385314
+        },
+        {
+          "name": "Defense",
+          "value": 2,
+          "schema_line": 385315
+        },
+        {
+          "name": "Utility",
+          "value": 3,
+          "schema_line": 385316
+        }
+      ]
+    },
+    {
+      "name": "QuestRequirementType",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 387046,
+          "end_line": 387053,
+          "type_def_index": 5918
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 156,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 3,
+        "only_in_schema": [],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "PlayerLevel",
+          "value": 0,
+          "schema_line": 387050
+        },
+        {
+          "name": "MapCompleted",
+          "value": 1,
+          "schema_line": 387051
+        },
+        {
+          "name": "FinalBossCleared",
+          "value": 2,
+          "schema_line": 387052
+        }
+      ]
+    },
+    {
+      "name": "LifeSkillFeature",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 386265,
+          "end_line": 386277,
+          "type_def_index": 5894
+        },
+        "docs": {
+          "file": "02-属性系统与枚举.md",
+          "line": 157,
+          "docs_partial": false
+        }
+      },
+      "docs_check": {
+        "docs_partial": false,
+        "docs_members": 6,
+        "only_in_schema": [
+          "TalentLoadout2",
+          "TalentLoadout3"
+        ],
+        "only_in_docs": [],
+        "value_mismatches": []
+      },
+      "values": [
+        {
+          "name": "AutoTownRecovery",
+          "value": 0,
+          "schema_line": 386269
+        },
+        {
+          "name": "AutoTownPotionRefill",
+          "value": 1,
+          "schema_line": 386270
+        },
+        {
+          "name": "CarriageAutoFillInventory",
+          "value": 3,
+          "schema_line": 386271
+        },
+        {
+          "name": "CarriageAutoSell",
+          "value": 4,
+          "schema_line": 386272
+        },
+        {
+          "name": "OfflineRewards",
+          "value": 5,
+          "schema_line": 386273
+        },
+        {
+          "name": "CarriageAutoSalvage",
+          "value": 6,
+          "schema_line": 386274
+        },
+        {
+          "name": "TalentLoadout2",
+          "value": 7,
+          "schema_line": 386275
+        },
+        {
+          "name": "TalentLoadout3",
+          "value": 8,
+          "schema_line": 386276
+        }
+      ]
+    },
+    {
+      "name": "DashEffect.DashDirection",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 375703,
+          "end_line": 375709,
+          "type_def_index": 5547
+        },
+        "docs": null
+      },
+      "docs_check": null,
+      "values": [
+        {
+          "name": "Backward",
+          "value": 0,
+          "schema_line": 375707
+        },
+        {
+          "name": "Forward",
+          "value": 1,
+          "schema_line": 375708
+        }
+      ]
+    },
+    {
+      "name": "KnockbackEffect.DisplaceMode",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376009,
+          "end_line": 376015,
+          "type_def_index": 5554
+        },
+        "docs": null
+      },
+      "docs_check": null,
+      "values": [
+        {
+          "name": "Knockback",
+          "value": 0,
+          "schema_line": 376013
+        },
+        {
+          "name": "Pull",
+          "value": 1,
+          "schema_line": 376014
+        }
+      ]
+    },
+    {
+      "name": "SpawnGroundZoneEffect.SpawnLocation",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376190,
+          "end_line": 376197,
+          "type_def_index": 5560
+        },
+        "docs": null
+      },
+      "docs_check": null,
+      "values": [
+        {
+          "name": "CasterOrigin",
+          "value": 0,
+          "schema_line": 376194
+        },
+        {
+          "name": "TargetPoint",
+          "value": 1,
+          "schema_line": 376195
+        },
+        {
+          "name": "TargetTransform",
+          "value": 2,
+          "schema_line": 376196
+        }
+      ]
+    },
+    {
+      "name": "SpawnParticleAoEEffect.SpawnLocation",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376241,
+          "end_line": 376248,
+          "type_def_index": 5562
+        },
+        "docs": null
+      },
+      "docs_check": null,
+      "values": [
+        {
+          "name": "TargetTransform",
+          "value": 0,
+          "schema_line": 376245
+        },
+        {
+          "name": "TargetBodyMarker",
+          "value": 1,
+          "schema_line": 376246
+        },
+        {
+          "name": "CasterOrigin",
+          "value": 2,
+          "schema_line": 376247
+        }
+      ]
+    },
+    {
+      "name": "ParabolaTimingMode",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376313,
+          "end_line": 376319,
+          "type_def_index": 5565
+        },
+        "docs": null
+      },
+      "docs_check": null,
+      "values": [
+        {
+          "name": "FixedDuration",
+          "value": 0,
+          "schema_line": 376317
+        },
+        {
+          "name": "FixedSpeed",
+          "value": 1,
+          "schema_line": 376318
+        }
+      ]
+    },
+    {
+      "name": "WanderCenterMode",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376322,
+          "end_line": 376329,
+          "type_def_index": 5566
+        },
+        "docs": null
+      },
+      "docs_check": null,
+      "values": [
+        {
+          "name": "SpawnPoint",
+          "value": 0,
+          "schema_line": 376326
+        },
+        {
+          "name": "TargetPoint",
+          "value": 1,
+          "schema_line": 376327
+        },
+        {
+          "name": "Caster",
+          "value": 2,
+          "schema_line": 376328
+        }
+      ]
+    },
+    {
+      "name": "SpawnTransientCharacterEffect.SpawnLocation",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376463,
+          "end_line": 376469,
+          "type_def_index": 5569
+        },
+        "docs": null
+      },
+      "docs_check": null,
+      "values": [
+        {
+          "name": "CasterOrigin",
+          "value": 0,
+          "schema_line": 376467
+        },
+        {
+          "name": "TargetPoint",
+          "value": 1,
+          "schema_line": 376468
+        }
+      ]
+    },
+    {
+      "name": "VFXAnchor",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 376986,
+          "end_line": 376993,
+          "type_def_index": 5597
+        },
+        "docs": null
+      },
+      "docs_check": null,
+      "values": [
+        {
+          "name": "Transform",
+          "value": 0,
+          "schema_line": 376990
+        },
+        {
+          "name": "BodyMarker",
+          "value": 1,
+          "schema_line": 376991
+        },
+        {
+          "name": "TopMarker",
+          "value": 2,
+          "schema_line": 376992
+        }
+      ]
+    },
+    {
+      "name": "ConsumedResource",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 384583,
+          "end_line": 384589,
+          "type_def_index": 5835
+        },
+        "docs": null
+      },
+      "docs_check": null,
+      "values": [
+        {
+          "name": "Mana",
+          "value": 0,
+          "schema_line": 384587
+        },
+        {
+          "name": "Health",
+          "value": 1,
+          "schema_line": 384588
+        }
+      ]
+    },
+    {
+      "name": "TalentEffect_AbilityModifier.ModifiedStat",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 387857,
+          "end_line": 387884,
+          "type_def_index": 5949
+        },
+        "docs": null
+      },
+      "docs_check": null,
+      "values": [
+        {
+          "name": "Cooldown",
+          "value": 0,
+          "schema_line": 387861
+        },
+        {
+          "name": "ManaCost",
+          "value": 1,
+          "schema_line": 387862
+        },
+        {
+          "name": "Damage",
+          "value": 2,
+          "schema_line": 387863
+        },
+        {
+          "name": "ManaGain",
+          "value": 3,
+          "schema_line": 387864
+        },
+        {
+          "name": "Range",
+          "value": 4,
+          "schema_line": 387865
+        },
+        {
+          "name": "CritChance",
+          "value": 5,
+          "schema_line": 387866
+        },
+        {
+          "name": "CritDamage",
+          "value": 6,
+          "schema_line": 387867
+        },
+        {
+          "name": "StatusChance",
+          "value": 7,
+          "schema_line": 387868
+        },
+        {
+          "name": "ChannelSpeed",
+          "value": 8,
+          "schema_line": 387869
+        },
+        {
+          "name": "StrikeCount",
+          "value": 9,
+          "schema_line": 387870
+        },
+        {
+          "name": "SummonDuration",
+          "value": 10,
+          "schema_line": 387871
+        },
+        {
+          "name": "SplashRadius",
+          "value": 12,
+          "schema_line": 387872
+        },
+        {
+          "name": "ChannelDuration",
+          "value": 13,
+          "schema_line": 387873
+        },
+        {
+          "name": "SummonAttackSpeed",
+          "value": 14,
+          "schema_line": 387874
+        },
+        {
+          "name": "GroundZoneDuration",
+          "value": 15,
+          "schema_line": 387875
+        },
+        {
+          "name": "HealPercent",
+          "value": 16,
+          "schema_line": 387876
+        },
+        {
+          "name": "ManaGainPercent",
+          "value": 17,
+          "schema_line": 387877
+        },
+        {
+          "name": "DamageVsElite",
+          "value": 18,
+          "schema_line": 387878
+        },
+        {
+          "name": "ParticleAoEArea",
+          "value": 19,
+          "schema_line": 387879
+        },
+        {
+          "name": "ParticleAoEFrequency",
+          "value": 20,
+          "schema_line": 387880
+        },
+        {
+          "name": "SingleEnemyDamage",
+          "value": 21,
+          "schema_line": 387881
+        },
+        {
+          "name": "ArcaneBonusScaling",
+          "value": 22,
+          "schema_line": 387882
+        },
+        {
+          "name": "CriticalHitMultiplier",
+          "value": 23,
+          "schema_line": 387883
+        }
+      ]
+    },
+    {
+      "name": "TalentEffect_CritTriggerEffect.TriggerSource",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 388292,
+          "end_line": 388298,
+          "type_def_index": 5963
+        },
+        "docs": null
+      },
+      "docs_check": null,
+      "values": [
+        {
+          "name": "Crit",
+          "value": 0,
+          "schema_line": 388296
+        },
+        {
+          "name": "Cast",
+          "value": 1,
+          "schema_line": 388297
+        }
+      ]
+    },
+    {
+      "name": "TalentEffect_HitsTakenTriggerEffect.HitTarget",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 388449,
+          "end_line": 388456,
+          "type_def_index": 5968
+        },
+        "docs": null
+      },
+      "docs_check": null,
+      "values": [
+        {
+          "name": "NearbyEnemies",
+          "value": 0,
+          "schema_line": 388453
+        },
+        {
+          "name": "Player",
+          "value": 1,
+          "schema_line": 388454
+        },
+        {
+          "name": "Attacker",
+          "value": 2,
+          "schema_line": 388455
+        }
+      ]
+    },
+    {
+      "name": "TalentEffect_OnKillTriggerEffect.TriggerSource",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 388784,
+          "end_line": 388790,
+          "type_def_index": 5977
+        },
+        "docs": null
+      },
+      "docs_check": null,
+      "values": [
+        {
+          "name": "Kill",
+          "value": 0,
+          "schema_line": 388788
+        },
+        {
+          "name": "AbilityHit",
+          "value": 1,
+          "schema_line": 388789
+        }
+      ]
+    },
+    {
+      "name": "TalentEffect_TriggerAbilityCooldownReduction.TriggerSource",
+      "is_flags": false,
+      "source": {
+        "schema": {
+          "file": "dump.cs",
+          "line": 389157,
+          "end_line": 389163,
+          "type_def_index": 5988
+        },
+        "docs": null
+      },
+      "docs_check": null,
+      "values": [
+        {
+          "name": "AbilityCast",
+          "value": 0,
+          "schema_line": 389161
+        },
+        {
+          "name": "Dodge",
+          "value": 1,
+          "schema_line": 389162
+        }
+      ]
+    }
+  ]
+}

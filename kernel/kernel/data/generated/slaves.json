@@ -1,0 +1,4110 @@
+{
+  "_schema": "deskrawl-kernel/slaves@1",
+  "_generator": {
+    "tool": "tools/gen-data.mjs",
+    "version": 1
+  },
+  "_source": {
+    "file": "SlaveData.json",
+    "sha256": "97919412ade4278718a273edf78e228ca7e64f58e7c8602af3cfbbf0a559f057",
+    "bytes": 118158,
+    "records": 70
+  },
+  "counts": {
+    "records": 70,
+    "managed_items": 0,
+    "effect_nodes": 0,
+    "damage_effects": 0,
+    "by_type": {}
+  },
+  "slaves": [
+    {
+      "_pathid": 5860,
+      "_name": "Bull",
+      "species": 1,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Reward",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 2364
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 802
+        },
+        "volume": 0.699999988079071,
+        "pitch": 1
+      },
+      "zoom_out_distance": 0.5,
+      "run_anim_speed_multiplier": 0.8999999761581421,
+      "cast_anim_speed_multiplier": 1.5,
+      "rein_free_skill_levels": true,
+      "exclude_from_mastery": true,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 2,
+            "pathID": 5696
+          },
+          "title": "Fast Travel I",
+          "modifier": {
+            "stat": 57,
+            "type": 0,
+            "value": {
+              "base": 0.05000000074505806,
+              "perLevel": 0.004999999888241291
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68067,
+      "_name": "ArmoredHorse",
+      "species": 1,
+      "rarity": 3,
+      "icon": {
+        "fileID": 0,
+        "pathID": 5884
+      },
+      "is_locked_in_demo": false,
+      "location": "Reward",
+      "capacity": 35,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 16075
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5239
+        },
+        "volume": 1,
+        "pitch": 0.8999999761581421
+      },
+      "zoom_out_distance": 0.800000011920929,
+      "run_anim_speed_multiplier": 0.8999999761581421,
+      "cast_anim_speed_multiplier": 1.100000023841858,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5696
+          },
+          "title": "Fast Travel III",
+          "modifier": {
+            "stat": 57,
+            "type": 0,
+            "value": {
+              "base": 0.15000000596046448,
+              "perLevel": 0.014999999664723873
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        },
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5853
+          },
+          "title": "Thick Skin I",
+          "modifier": {
+            "stat": 44,
+            "type": 0,
+            "value": {
+              "base": 0.05000000074505806,
+              "perLevel": 0.004999999888241291
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68068,
+      "_name": "BeachCrabBoss",
+      "species": 1,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "Beach",
+      "capacity": 32,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22453
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5351
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 2.5999999046325684,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6007
+          },
+          "title": "Massive Crab Claws",
+          "modifier": {
+            "stat": 5,
+            "type": 0,
+            "value": {
+              "base": 0.4000000059604645,
+              "perLevel": 0.03999999910593033
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        },
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5671
+          },
+          "title": "Thicker Shell",
+          "modifier": {
+            "stat": 53,
+            "type": 0,
+            "value": {
+              "base": 0.20000000298023224,
+              "perLevel": 0.019999999552965164
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        },
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6450
+          },
+          "title": "Heatproof Shell",
+          "modifier": {
+            "stat": 52,
+            "type": 0,
+            "value": {
+              "base": 0.20000000298023224,
+              "perLevel": 0.019999999552965164
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68069,
+      "_name": "BeachHermitCrab",
+      "species": 1,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "Beach",
+      "capacity": 20,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22435
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5218
+        },
+        "volume": 0.5,
+        "pitch": 0.699999988079071
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1.399999976158142,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5671
+          },
+          "title": "Thick Shell",
+          "modifier": {
+            "stat": 53,
+            "type": 0,
+            "value": {
+              "base": 0.20000000298023224,
+              "perLevel": 0.019999999552965164
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68070,
+      "_name": "BeachNaga",
+      "species": 0,
+      "rarity": 2,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "Beach",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22423
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5368
+        },
+        "volume": 0.800000011920929,
+        "pitch": 1.2000000476837158
+      },
+      "zoom_out_distance": 0.800000011920929,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5904
+          },
+          "title": "Mana Regen",
+          "modifier": {
+            "stat": 47,
+            "type": 0,
+            "value": {
+              "base": 6,
+              "perLevel": 0.6000000238418579
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68071,
+      "_name": "BeachSerpent",
+      "species": 3,
+      "rarity": 2,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "Beach",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22487
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5131
+        },
+        "volume": 0.5,
+        "pitch": 1.2000000476837158
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5664
+          },
+          "title": "Frost Tongue",
+          "modifier": {
+            "stat": 25,
+            "type": 0,
+            "value": {
+              "base": 0.25,
+              "perLevel": 0.02500000037252903
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68072,
+      "_name": "BeachSquid",
+      "species": 1,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "Beach",
+      "capacity": 22,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22507
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5216
+        },
+        "volume": 0.5,
+        "pitch": 0.800000011920929
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1.399999976158142,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5693
+          },
+          "title": "Ink Siphon",
+          "modifier": {
+            "stat": 35,
+            "type": 0,
+            "value": {
+              "base": 6,
+              "perLevel": 0.6000000238418579
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68073,
+      "_name": "BeachTurtleBoss",
+      "species": 1,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "Beach",
+      "capacity": 35,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22458
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5351
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "zoom_out_distance": 0.800000011920929,
+      "run_anim_speed_multiplier": 2.4000000953674316,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5853
+          },
+          "title": "Thick Skin III",
+          "modifier": {
+            "stat": 44,
+            "type": 0,
+            "value": {
+              "base": 0.3499999940395355,
+              "perLevel": 0.03500000014901161
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        },
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5677
+          },
+          "title": "Turtle Speed",
+          "modifier": {
+            "stat": 57,
+            "type": 0,
+            "value": {
+              "base": -0.10000000149011612,
+              "perLevel": 0.010000000707805157
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 68049
+        }
+      ]
+    },
+    {
+      "_pathid": 68074,
+      "_name": "BigTreant",
+      "species": 0,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "CorruptForest",
+      "capacity": 30,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22479
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5351
+        },
+        "volume": 1,
+        "pitch": 0.6000000238418579
+      },
+      "zoom_out_distance": 1.2999999523162842,
+      "run_anim_speed_multiplier": 2.5,
+      "cast_anim_speed_multiplier": 1.25,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6048
+          },
+          "title": "Health Increase",
+          "modifier": {
+            "stat": 42,
+            "type": 0,
+            "value": {
+              "base": 0.20000000298023224,
+              "perLevel": 0.019999999552965164
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 68051
+        }
+      ]
+    },
+    {
+      "_pathid": 68075,
+      "_name": "BlackHorse",
+      "species": 1,
+      "rarity": 2,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Merchant",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 29373
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5239
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "zoom_out_distance": 0.5,
+      "run_anim_speed_multiplier": 0.8999999761581421,
+      "cast_anim_speed_multiplier": 1.600000023841858,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5696
+          },
+          "title": "Fast Travel III",
+          "modifier": {
+            "stat": 57,
+            "type": 0,
+            "value": {
+              "base": 0.15000000596046448,
+              "perLevel": 0.014999999664723873
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68076,
+      "_name": "BlueMammoth",
+      "species": 1,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Merchant",
+      "capacity": 35,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 29375
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5378
+        },
+        "volume": 0.15000000596046448,
+        "pitch": 1
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1.2999999523162842,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5853
+          },
+          "title": "Thick Skin III",
+          "modifier": {
+            "stat": 44,
+            "type": 0,
+            "value": {
+              "base": 0.15000000596046448,
+              "perLevel": 0.014999999664723873
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        },
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5696
+          },
+          "title": "Fast Travel I",
+          "modifier": {
+            "stat": 57,
+            "type": 0,
+            "value": {
+              "base": 0.05000000074505806,
+              "perLevel": 0.004999999888241291
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68077,
+      "_name": "Boar",
+      "species": 1,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Forest",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 15263
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5372
+        },
+        "volume": 0.800000011920929,
+        "pitch": 0.8999999761581421
+      },
+      "zoom_out_distance": 0.30000001192092896,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1.100000023841858,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6048
+          },
+          "title": "Vitality I",
+          "modifier": {
+            "stat": 7,
+            "type": 0,
+            "value": {
+              "base": 150,
+              "perLevel": 15
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68078,
+      "_name": "BrownPony",
+      "species": 1,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Merchant",
+      "capacity": 22,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 29374
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5239
+        },
+        "volume": 0.800000011920929,
+        "pitch": 1.2000000476837158
+      },
+      "zoom_out_distance": 0.5,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1.600000023841858,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5696
+          },
+          "title": "Fast Travel II",
+          "modifier": {
+            "stat": 57,
+            "type": 0,
+            "value": {
+              "base": 0.10000000149011612,
+              "perLevel": 0.009999999776482582
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68079,
+      "_name": "DarkElfMage",
+      "species": 0,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Dungeon",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22473
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5279
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5827
+          },
+          "title": "Mana Increase",
+          "modifier": {
+            "stat": 14,
+            "type": 1,
+            "value": {
+              "base": 0.5,
+              "perLevel": 0.02500000037252903
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        },
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6200
+          },
+          "title": "Witchfire",
+          "modifier": {
+            "stat": 24,
+            "type": 0,
+            "value": {
+              "base": 0.30000001192092896,
+              "perLevel": 0.029999999329447746
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        },
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5709
+          },
+          "title": "Arcane Affinity",
+          "modifier": {
+            "stat": 28,
+            "type": 0,
+            "value": {
+              "base": 0.30000001192092896,
+              "perLevel": 0.029999999329447746
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68080,
+      "_name": "DefaultHorse",
+      "species": 1,
+      "rarity": 0,
+      "icon": {
+        "fileID": 0,
+        "pathID": 5843
+      },
+      "is_locked_in_demo": false,
+      "location": "Merchant",
+      "capacity": 20,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 29377
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5239
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "zoom_out_distance": 0.5,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1.600000023841858,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5696
+          },
+          "title": "Fast Travel I",
+          "modifier": {
+            "stat": 57,
+            "type": 0,
+            "value": {
+              "base": 0.05000000074505806,
+              "perLevel": 0.004999999888241291
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68081,
+      "_name": "DefiledKeepAxemaster",
+      "species": 2,
+      "rarity": 2,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "DefiledKeep",
+      "capacity": 27,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 6902
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5291
+        },
+        "volume": 0.8999999761581421,
+        "pitch": 0.800000011920929
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1.4500000476837158,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5871
+          },
+          "title": "Grave Cleaver",
+          "modifier": {
+            "stat": 23,
+            "type": 0,
+            "value": {
+              "base": 0.25,
+              "perLevel": 0.02500000037252903
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68082,
+      "_name": "DefiledKeepDragon",
+      "species": 4,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "DefiledKeep",
+      "capacity": 34,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 7527
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5206
+        },
+        "volume": 1,
+        "pitch": 0.8500000238418579
+      },
+      "zoom_out_distance": 2,
+      "run_anim_speed_multiplier": 1.2999999523162842,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5681
+          },
+          "title": "Everliving Blood",
+          "modifier": {
+            "stat": 36,
+            "type": 1,
+            "value": {
+              "base": 1,
+              "perLevel": 0.05000000074505806
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        },
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5740
+          },
+          "title": "Sepulchral Scales",
+          "modifier": {
+            "stat": 59,
+            "type": 0,
+            "value": {
+              "base": 1,
+              "perLevel": 0.05000000074505806
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68083,
+      "_name": "DefiledKeepOoze",
+      "species": 5,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "DefiledKeep",
+      "capacity": 22,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 6867
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5333
+        },
+        "volume": 0.6000000238418579,
+        "pitch": 1
+      },
+      "zoom_out_distance": 0.8999999761581421,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1.2000000476837158,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5671
+          },
+          "title": "Viscous Hide",
+          "modifier": {
+            "stat": 51,
+            "type": 0,
+            "value": {
+              "base": 0.10000000149011612,
+              "perLevel": 0.009999999776482582
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68084,
+      "_name": "DefiledKeepReaper",
+      "species": 2,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "DefiledKeep",
+      "capacity": 30,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 6889
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5328
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "zoom_out_distance": 1.2999999523162842,
+      "run_anim_speed_multiplier": 1.100000023841858,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5600
+          },
+          "title": "Storm of Souls",
+          "modifier": {
+            "stat": 26,
+            "type": 0,
+            "value": {
+              "base": 0.30000001192092896,
+              "perLevel": 0.029999999329447746
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 68063
+        }
+      ]
+    },
+    {
+      "_pathid": 68085,
+      "_name": "DefiledKeepScarab",
+      "species": 1,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "DefiledKeep",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 7029
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5218
+        },
+        "volume": 0.699999988079071,
+        "pitch": 0.699999988079071
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1.399999976158142,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6128
+          },
+          "title": "Gravedigger",
+          "modifier": {
+            "stat": 16,
+            "type": 0,
+            "value": {
+              "base": 0.15000000596046448,
+              "perLevel": 0.014999999664723873
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68086,
+      "_name": "DefiledKeepSuccubus",
+      "species": 3,
+      "rarity": 2,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "DefiledKeep",
+      "capacity": 27,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 6901
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5368
+        },
+        "volume": 0.699999988079071,
+        "pitch": 2
+      },
+      "zoom_out_distance": 0.8999999761581421,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5709
+          },
+          "title": "Beguiling Whisper",
+          "modifier": {
+            "stat": 58,
+            "type": 0,
+            "value": {
+              "base": 0.30000001192092896,
+              "perLevel": 0.029999999329447746
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68087,
+      "_name": "DesertEagle",
+      "species": 1,
+      "rarity": 2,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Desert",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22515
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5198
+        },
+        "volume": 0.800000011920929,
+        "pitch": 1
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5992
+          },
+          "title": "DesertEagle",
+          "modifier": {
+            "stat": 22,
+            "type": 0,
+            "value": {
+              "base": 0.05000000074505806,
+              "perLevel": 0.004999999888241291
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68088,
+      "_name": "DesertHarpy",
+      "species": 3,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Desert",
+      "capacity": 27,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22405
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5341
+        },
+        "volume": 0.6000000238418579,
+        "pitch": 1
+      },
+      "zoom_out_distance": 1.399999976158142,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5638
+          },
+          "title": "DesertHarpy",
+          "modifier": {
+            "stat": 31,
+            "type": 0,
+            "value": {
+              "base": 0.30000001192092896,
+              "perLevel": 0.029999999329447746
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 68057
+        }
+      ]
+    },
+    {
+      "_pathid": 68089,
+      "_name": "DesertKoboldThief",
+      "species": 0,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Desert",
+      "capacity": 20,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22461
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5291
+        },
+        "volume": 0.800000011920929,
+        "pitch": 1
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6110
+          },
+          "title": "DesertKoboldThief",
+          "modifier": {
+            "stat": 45,
+            "type": 0,
+            "value": {
+              "base": 0.20000000298023224,
+              "perLevel": 0.019999999552965164
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68090,
+      "_name": "DesertKoboldWarrior",
+      "species": 0,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Desert",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22459
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5291
+        },
+        "volume": 0.800000011920929,
+        "pitch": 1
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5853
+          },
+          "title": "DesertKoboldWarrior",
+          "modifier": {
+            "stat": 44,
+            "type": 0,
+            "value": {
+              "base": 0.15000000596046448,
+              "perLevel": 0.014999999664723873
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68091,
+      "_name": "DesertManticoraBoss",
+      "species": 3,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Desert",
+      "capacity": 35,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22482
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5149
+        },
+        "volume": 0.6000000238418579,
+        "pitch": 1
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1.600000023841858,
+      "cast_anim_speed_multiplier": 1.100000023841858,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6146
+          },
+          "title": "DesertManticora",
+          "modifier": {
+            "stat": 27,
+            "type": 0,
+            "value": {
+              "base": 0.30000001192092896,
+              "perLevel": 0.029999999329447746
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 68061
+        }
+      ]
+    },
+    {
+      "_pathid": 68092,
+      "_name": "DesertWasp",
+      "species": 1,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Desert",
+      "capacity": 20,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22413
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5143
+        },
+        "volume": 0.800000011920929,
+        "pitch": 1
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 2,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5971
+          },
+          "title": "DesertWasp",
+          "modifier": {
+            "stat": 46,
+            "type": 0,
+            "value": {
+              "base": 0.20000000298023224,
+              "perLevel": 0.019999999552965164
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68093,
+      "_name": "FishingWaterDragon",
+      "species": 4,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Fishing-Beach",
+      "capacity": 30,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22449
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5206
+        },
+        "volume": 1,
+        "pitch": 0.8999999761581421
+      },
+      "zoom_out_distance": 0.5,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6239
+          },
+          "title": "Ocean's Providence",
+          "modifier": {
+            "stat": 37,
+            "type": 0,
+            "value": {
+              "base": 0.10000000149011612,
+              "perLevel": 0.004999999888241291
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 68065
+        }
+      ]
+    },
+    {
+      "_pathid": 68094,
+      "_name": "ForestSpiderKing",
+      "species": 1,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "CorruptForest",
+      "capacity": 27,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22467
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5232
+        },
+        "volume": 0.6000000238418579,
+        "pitch": 1.2000000476837158
+      },
+      "zoom_out_distance": 0.699999988079071,
+      "run_anim_speed_multiplier": 1.600000023841858,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5910
+          },
+          "title": "PoisonArmor",
+          "modifier": {
+            "stat": 49,
+            "type": 0,
+            "value": {
+              "base": 0.4000000059604645,
+              "perLevel": 0.03999999910593033
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 68064
+        }
+      ]
+    },
+    {
+      "_pathid": 68095,
+      "_name": "GoblinWarrior",
+      "species": 0,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Dungeon",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22409
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5284
+        },
+        "volume": 0.699999988079071,
+        "pitch": 1.2000000476837158
+      },
+      "zoom_out_distance": -0.30000001192092896,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5703
+          },
+          "title": "Gold Increase I",
+          "modifier": {
+            "stat": 15,
+            "type": 0,
+            "value": {
+              "base": 0.15000000596046448,
+              "perLevel": 0.014999999664723873
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68096,
+      "_name": "Ogre",
+      "species": 0,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "DungeonL",
+      "capacity": 30,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22441
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5291
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 2.0999999046325684,
+      "cast_anim_speed_multiplier": 1.25,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5893
+          },
+          "title": "Damage to Stunned III",
+          "modifier": {
+            "stat": 43,
+            "type": 0,
+            "value": {
+              "base": 0.4000000059604645,
+              "perLevel": 0.03999999910593033
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        },
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5853
+          },
+          "title": "Iron Hide",
+          "modifier": {
+            "stat": 51,
+            "type": 0,
+            "value": {
+              "base": 0.15000000596046448,
+              "perLevel": 0.014999999664723873
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68097,
+      "_name": "OrcWarrior",
+      "species": 0,
+      "rarity": 2,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "DungeonL",
+      "capacity": 30,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22510
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5379
+        },
+        "volume": 0.800000011920929,
+        "pitch": 0.8999999761581421
+      },
+      "zoom_out_distance": 0.800000011920929,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5648
+          },
+          "title": "Strength I",
+          "modifier": {
+            "stat": 0,
+            "type": 1,
+            "value": {
+              "base": 0.10000000149011612,
+              "perLevel": 0.009999999776482582
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68098,
+      "_name": "PoisonSpider",
+      "species": 1,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "CorruptForest",
+      "capacity": 16,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22502
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5232
+        },
+        "volume": 0.6000000238418579,
+        "pitch": 1.2000000476837158
+      },
+      "zoom_out_distance": 0.30000001192092896,
+      "run_anim_speed_multiplier": 1.600000023841858,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5904
+          },
+          "title": "Mana I",
+          "modifier": {
+            "stat": 14,
+            "type": 0,
+            "value": {
+              "base": 25,
+              "perLevel": 2.5
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68099,
+      "_name": "Raptor",
+      "species": 1,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Forest",
+      "capacity": 35,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 29376
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5148
+        },
+        "volume": 0.800000011920929,
+        "pitch": 1.2999999523162842
+      },
+      "zoom_out_distance": 0.4000000059604645,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5735
+          },
+          "title": "Serrated Talons",
+          "modifier": {
+            "stat": 62,
+            "type": 0,
+            "value": {
+              "base": 0.30000001192092896,
+              "perLevel": 0.029999999329447746
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        },
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6357
+          },
+          "title": "Keen Instinct",
+          "modifier": {
+            "stat": 4,
+            "type": 0,
+            "value": {
+              "base": 0.029999999329447746,
+              "perLevel": 0.003000000026077032
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        },
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6429
+          },
+          "title": "Killing Precision",
+          "modifier": {
+            "stat": 5,
+            "type": 0,
+            "value": {
+              "base": 0.25,
+              "perLevel": 0.02500000037252903
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68100,
+      "_name": "RedDesertAirWarlord",
+      "species": 5,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "RedDesert",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22499
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5305
+        },
+        "volume": 0.800000011920929,
+        "pitch": 1
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5774
+          },
+          "title": "RedDesertAirWarlord",
+          "modifier": {
+            "stat": 34,
+            "type": 0,
+            "value": {
+              "base": 0.30000001192092896,
+              "perLevel": 0.029999999329447746
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 68050
+        }
+      ]
+    },
+    {
+      "_pathid": 68101,
+      "_name": "RedDesertCrocodile",
+      "species": 1,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "RedDesert",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22460
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5161
+        },
+        "volume": 0.800000011920929,
+        "pitch": 1
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1.100000023841858,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6032
+          },
+          "title": "RedDesertCrocodile",
+          "modifier": {
+            "stat": 30,
+            "type": 0,
+            "value": {
+              "base": 0.25,
+              "perLevel": 0.02500000037252903
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68102,
+      "_name": "RedDesertImp",
+      "species": 3,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "RedDesert",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22412
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5347
+        },
+        "volume": 0.800000011920929,
+        "pitch": 1
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6200
+          },
+          "title": "RedDesertImp",
+          "modifier": {
+            "stat": 24,
+            "type": 0,
+            "value": {
+              "base": 0.20000000298023224,
+              "perLevel": 0.019999999552965164
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68103,
+      "_name": "RedDesertRockGolem",
+      "species": 5,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "RedDesert",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22468
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5212
+        },
+        "volume": 0.800000011920929,
+        "pitch": 1
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1.149999976158142,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5740
+          },
+          "title": "RedDesertRockGolem",
+          "modifier": {
+            "stat": 60,
+            "type": 0,
+            "value": {
+              "base": 0.20000000298023224,
+              "perLevel": 0.019999999552965164
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68104,
+      "_name": "RedDesertSatyr",
+      "species": 3,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "RedDesert",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22469
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5323
+        },
+        "volume": 0.800000011920929,
+        "pitch": 1
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5711
+          },
+          "title": "RedDesertSatyr",
+          "modifier": {
+            "stat": 33,
+            "type": 0,
+            "value": {
+              "base": 0.20000000298023224,
+              "perLevel": 0.019999999552965164
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68105,
+      "_name": "RedDesertSerparmat",
+      "species": 1,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "RedDesert",
+      "capacity": 30,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22496
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5172
+        },
+        "volume": 0.800000011920929,
+        "pitch": 1
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6094
+          },
+          "title": "RedDesertSerparmat1",
+          "modifier": {
+            "stat": 45,
+            "type": 0,
+            "value": {
+              "base": 0.4000000059604645,
+              "perLevel": 0.03999999910593033
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        },
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5712
+          },
+          "title": "RedDesertSerparmat2",
+          "modifier": {
+            "stat": 12,
+            "type": 0,
+            "value": {
+              "base": 30,
+              "perLevel": 3
+            },
+            "token": {
+              "name": "value",
+              "format": "0",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68106,
+      "_name": "RedForestBear",
+      "species": 1,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "RedForest",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22486
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5149
+        },
+        "volume": 0.8999999761581421,
+        "pitch": 0.8500000238418579
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1.2000000476837158,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5681
+          },
+          "title": "Deep Slumber",
+          "modifier": {
+            "stat": 36,
+            "type": 0,
+            "value": {
+              "base": 8,
+              "perLevel": 0.800000011920929
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68107,
+      "_name": "RedForestDragon",
+      "species": 4,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "RedForest",
+      "capacity": 30,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22444
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5206
+        },
+        "volume": 0.800000011920929,
+        "pitch": 0.75
+      },
+      "zoom_out_distance": 2,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6257
+          },
+          "title": "Crimson Dominion",
+          "modifier": {
+            "stat": 40,
+            "type": 0,
+            "value": {
+              "base": 0.30000001192092896,
+              "perLevel": 0.029999999329447746
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 68053
+        }
+      ]
+    },
+    {
+      "_pathid": 68108,
+      "_name": "RedForestFaeDragon",
+      "species": 4,
+      "rarity": 2,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "RedForest",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22411
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5252
+        },
+        "volume": 0.6000000238418579,
+        "pitch": 2
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5709
+          },
+          "title": "Arcane Wing",
+          "modifier": {
+            "stat": 28,
+            "type": 0,
+            "value": {
+              "base": 0.25,
+              "perLevel": 0.02500000037252903
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68109,
+      "_name": "RedForestGiant",
+      "species": 5,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "RedForest",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22439
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5212
+        },
+        "volume": 0.800000011920929,
+        "pitch": 0.8500000238418579
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5610
+          },
+          "title": "Stoneheart",
+          "modifier": {
+            "stat": 38,
+            "type": 0,
+            "value": {
+              "base": 2,
+              "perLevel": 0.30000001192092896
+            },
+            "token": {
+              "name": "value",
+              "format": "0",
+              "suffix": "",
+              "highlight": true,
+              "floor": true
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68110,
+      "_name": "RedForestHobgoblin",
+      "species": 0,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "RedForest",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22495
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5284
+        },
+        "volume": 0.8999999761581421,
+        "pitch": 0.75
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1.100000023841858,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5703
+          },
+          "title": "Goblin Hoard",
+          "modifier": {
+            "stat": 15,
+            "type": 0,
+            "value": {
+              "base": 0.4000000059604645,
+              "perLevel": 0.03999999910593033
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 68056
+        }
+      ]
+    },
+    {
+      "_pathid": 68111,
+      "_name": "RedForestTiger",
+      "species": 1,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "RedForest",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22434
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5161
+        },
+        "volume": 0.8999999761581421,
+        "pitch": 1.149999976158142
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6391
+          },
+          "title": "Ambush",
+          "modifier": {
+            "stat": 29,
+            "type": 0,
+            "value": {
+              "base": 0.25,
+              "perLevel": 0.02500000037252903
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68112,
+      "_name": "SkeletonArcher",
+      "species": 2,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Dungeon",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22470
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5276
+        },
+        "volume": 0.6000000238418579,
+        "pitch": 1.2000000476837158
+      },
+      "zoom_out_distance": 0,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1.149999976158142,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5716
+          },
+          "title": "Critical Hit Chance I",
+          "modifier": {
+            "stat": 4,
+            "type": 0,
+            "value": {
+              "base": 0.029999999329447746,
+              "perLevel": 0.003000000026077032
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68113,
+      "_name": "SkeletonWarrior",
+      "species": 2,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "Dungeon",
+      "capacity": 30,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22481
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5276
+        },
+        "volume": 0.6000000238418579,
+        "pitch": 1.2000000476837158
+      },
+      "zoom_out_distance": 0,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1.0499999523162842,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5871
+          },
+          "title": "Physical Damage I",
+          "modifier": {
+            "stat": 23,
+            "type": 0,
+            "value": {
+              "base": 0.15000000596046448,
+              "perLevel": 0.014999999664723873
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68114,
+      "_name": "SnowHillFrostDragon",
+      "species": 4,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "SnowHill",
+      "capacity": 35,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22447
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5149
+        },
+        "volume": 0.8999999761581421,
+        "pitch": 0.75
+      },
+      "zoom_out_distance": 2,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1.149999976158142,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6305
+          },
+          "title": "Frozen Reach",
+          "modifier": {
+            "stat": 58,
+            "type": 0,
+            "value": {
+              "base": 0.4000000059604645,
+              "perLevel": 0.03999999910593033
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 68055
+        }
+      ]
+    },
+    {
+      "_pathid": 68115,
+      "_name": "SnowHillIceHound",
+      "species": 1,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "SnowHill",
+      "capacity": 35,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22492
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5149
+        },
+        "volume": 0.800000011920929,
+        "pitch": 0.8500000238418579
+      },
+      "zoom_out_distance": 0.800000011920929,
+      "run_anim_speed_multiplier": 1.100000023841858,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5600
+          },
+          "title": "Thunderfang",
+          "modifier": {
+            "stat": 26,
+            "type": 0,
+            "value": {
+              "base": 0.30000001192092896,
+              "perLevel": 0.029999999329447746
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        },
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5664
+          },
+          "title": "Frostclaw",
+          "modifier": {
+            "stat": 25,
+            "type": 0,
+            "value": {
+              "base": 0.30000001192092896,
+              "perLevel": 0.029999999329447746
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 68059
+        }
+      ]
+    },
+    {
+      "_pathid": 68116,
+      "_name": "SnowHillRockElemental",
+      "species": 5,
+      "rarity": 2,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "SnowHill",
+      "capacity": 30,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22442
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5149
+        },
+        "volume": 0.8999999761581421,
+        "pitch": 0.699999988079071
+      },
+      "zoom_out_distance": 1.2999999523162842,
+      "run_anim_speed_multiplier": 0.8999999761581421,
+      "cast_anim_speed_multiplier": 1.2999999523162842,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5705
+          },
+          "title": "Grounded Core",
+          "modifier": {
+            "stat": 54,
+            "type": 0,
+            "value": {
+              "base": 0.20000000298023224,
+              "perLevel": 0.019999999552965164
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        },
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5705
+          },
+          "title": "Runic Ward",
+          "modifier": {
+            "stat": 55,
+            "type": 0,
+            "value": {
+              "base": 0.20000000298023224,
+              "perLevel": 0.019999999552965164
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68117,
+      "_name": "SnowHillSlime",
+      "species": 5,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "SnowHill",
+      "capacity": 20,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22416
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5256
+        },
+        "volume": 0.699999988079071,
+        "pitch": 1.2000000476837158
+      },
+      "zoom_out_distance": 0.4000000059604645,
+      "run_anim_speed_multiplier": 1.100000023841858,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5734
+          },
+          "title": "Reconstituting Gel",
+          "modifier": {
+            "stat": 56,
+            "type": 0,
+            "value": {
+              "base": 0.10000000149011612,
+              "perLevel": 0.009999999776482582
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68118,
+      "_name": "SnowHillWhelp",
+      "species": 4,
+      "rarity": 2,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "SnowHill",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22424
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5149
+        },
+        "volume": 0.800000011920929,
+        "pitch": 1.149999976158142
+      },
+      "zoom_out_distance": 0.800000011920929,
+      "run_anim_speed_multiplier": 1.100000023841858,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5823
+          },
+          "title": "Budding Sorcery",
+          "modifier": {
+            "stat": 61,
+            "type": 0,
+            "value": {
+              "base": 0.25,
+              "perLevel": 0.02500000037252903
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68119,
+      "_name": "SnowHillZombieWarrior",
+      "species": 2,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "SnowHill",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22446
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5149
+        },
+        "volume": 0.800000011920929,
+        "pitch": 0.8999999761581421
+      },
+      "zoom_out_distance": 0.800000011920929,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5693
+          },
+          "title": "Frozen Might",
+          "modifier": {
+            "stat": 65,
+            "type": 0,
+            "value": {
+              "base": 0.05000000074505806,
+              "perLevel": 0.004999999888241291
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68120,
+      "_name": "Spider",
+      "species": 1,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Forest",
+      "capacity": 15,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 15261
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5232
+        },
+        "volume": 0.6000000238418579,
+        "pitch": 1.399999976158142
+      },
+      "zoom_out_distance": 0.30000001192092896,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6173
+          },
+          "title": "Poison Damage I",
+          "modifier": {
+            "stat": 27,
+            "type": 0,
+            "value": {
+              "base": 0.15000000596046448,
+              "perLevel": 0.014999999664723873
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68121,
+      "_name": "Stumplin",
+      "species": 1,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "CorruptForest",
+      "capacity": 16,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22456
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5287
+        },
+        "volume": 0.800000011920929,
+        "pitch": 1.7999999523162842
+      },
+      "zoom_out_distance": 1.2000000476837158,
+      "run_anim_speed_multiplier": 1.7999999523162842,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6112
+          },
+          "title": "Thorn I",
+          "modifier": {
+            "stat": 39,
+            "type": 1,
+            "value": {
+              "base": 0.10000000149011612,
+              "perLevel": 0.009999999776482582
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68122,
+      "_name": "TazanCamel",
+      "species": 1,
+      "rarity": 2,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Merchant",
+      "capacity": 32,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 18200
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5199
+        },
+        "volume": 0.8999999761581421,
+        "pitch": 0.75
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1.7999999523162842,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6101
+          },
+          "title": "Caravan Bearer",
+          "modifier": {
+            "stat": 19,
+            "type": 0,
+            "value": {
+              "base": 0.30000001192092896,
+              "perLevel": 0.029999999329447746
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68123,
+      "_name": "VolcanoCinderlash",
+      "species": 3,
+      "rarity": 2,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "Volcano",
+      "capacity": 28,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22483
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5323
+        },
+        "volume": 0.800000011920929,
+        "pitch": 0.8999999761581421
+      },
+      "zoom_out_distance": 0.8999999761581421,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1.2000000476837158,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5776
+          },
+          "title": "Lash of Cinders",
+          "modifier": {
+            "stat": 24,
+            "type": 0,
+            "value": {
+              "base": 0.25,
+              "perLevel": 0.02500000037252903
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68124,
+      "_name": "VolcanoDemonLord",
+      "species": 3,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "Volcano",
+      "capacity": 35,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22497
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5305
+        },
+        "volume": 0.8999999761581421,
+        "pitch": 0.800000011920929
+      },
+      "zoom_out_distance": 0.5,
+      "run_anim_speed_multiplier": 1.350000023841858,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5835
+          },
+          "title": "Cinder Sovereign",
+          "modifier": {
+            "stat": 13,
+            "type": 0,
+            "value": {
+              "base": 0.11999999731779099,
+              "perLevel": 0.00800000037997961
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 68052
+        }
+      ]
+    },
+    {
+      "_pathid": 68125,
+      "_name": "VolcanoDragon",
+      "species": 4,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "Volcano",
+      "capacity": 30,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22463
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5206
+        },
+        "volume": 1,
+        "pitch": 0.8500000238418579
+      },
+      "zoom_out_distance": 2,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1.100000023841858,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6478
+          },
+          "title": "Tyrant's Bane",
+          "modifier": {
+            "stat": 32,
+            "type": 0,
+            "value": {
+              "base": 0.30000001192092896,
+              "perLevel": 0.029999999329447746
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 68054
+        }
+      ]
+    },
+    {
+      "_pathid": 68126,
+      "_name": "VolcanoEmberBat",
+      "species": 1,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "Volcano",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22422
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5341
+        },
+        "volume": 0.699999988079071,
+        "pitch": 1.5
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1.2999999523162842,
+      "cast_anim_speed_multiplier": 1.149999976158142,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6450
+          },
+          "title": "Cinder Hide",
+          "modifier": {
+            "stat": 52,
+            "type": 0,
+            "value": {
+              "base": 0.20000000298023224,
+              "perLevel": 0.019999999552965164
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68127,
+      "_name": "VolcanoHellguard",
+      "species": 3,
+      "rarity": 2,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "Volcano",
+      "capacity": 28,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22429
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5212
+        },
+        "volume": 0.800000011920929,
+        "pitch": 0.8500000238418579
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1.100000023841858,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5814
+          },
+          "title": "Infernal Bulwark",
+          "modifier": {
+            "stat": 44,
+            "type": 0,
+            "value": {
+              "base": 0.20000000298023224,
+              "perLevel": 0.019999999552965164
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68128,
+      "_name": "VolcanoMagmaGolem",
+      "species": 5,
+      "rarity": 2,
+      "icon": null,
+      "is_locked_in_demo": true,
+      "location": "Volcano",
+      "capacity": 28,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22474
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5351
+        },
+        "volume": 0.8999999761581421,
+        "pitch": 0.699999988079071
+      },
+      "zoom_out_distance": 0.8999999761581421,
+      "run_anim_speed_multiplier": 1.2000000476837158,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6121
+          },
+          "title": "Molten Core",
+          "modifier": {
+            "stat": 42,
+            "type": 0,
+            "value": {
+              "base": 0.20000000298023224,
+              "perLevel": 0.019999999552965164
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68129,
+      "_name": "Werewolf",
+      "species": 3,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Forest",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 26833
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5351
+        },
+        "volume": 1,
+        "pitch": 1
+      },
+      "zoom_out_distance": 0,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1.7000000476837158,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5607
+          },
+          "title": "Bloodthirst I",
+          "modifier": {
+            "stat": 11,
+            "type": 1,
+            "value": {
+              "base": 0.10000000149011612,
+              "perLevel": 0.009999999776482582
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        },
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5711
+          },
+          "title": "Savage Strikes",
+          "modifier": {
+            "stat": 33,
+            "type": 0,
+            "value": {
+              "base": 0.15000000596046448,
+              "perLevel": 0.014999999664723873
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 68066
+        }
+      ]
+    },
+    {
+      "_pathid": 68130,
+      "_name": "WhiteHorse",
+      "species": 1,
+      "rarity": 2,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Merchant",
+      "capacity": 25,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 28438
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5239
+        },
+        "volume": 1,
+        "pitch": 1.100000023841858
+      },
+      "zoom_out_distance": 0.5,
+      "run_anim_speed_multiplier": 0.8999999761581421,
+      "cast_anim_speed_multiplier": 1.5,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5696
+          },
+          "title": "Fast Travel III",
+          "modifier": {
+            "stat": 57,
+            "type": 0,
+            "value": {
+              "base": 0.15000000596046448,
+              "perLevel": 0.014999999664723873
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68131,
+      "_name": "Wolf",
+      "species": 1,
+      "rarity": 1,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "Forest",
+      "capacity": 15,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 15262
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5146
+        },
+        "volume": 0.800000011920929,
+        "pitch": 1
+      },
+      "zoom_out_distance": 1.2000000476837158,
+      "run_anim_speed_multiplier": 1,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5984
+          },
+          "title": "Attack Speed I",
+          "modifier": {
+            "stat": 6,
+            "type": 0,
+            "value": {
+              "base": 0.10000000149011612,
+              "perLevel": 0.009999999776482582
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    },
+    {
+      "_pathid": 68132,
+      "_name": "WorldBossHydra",
+      "species": 1,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "WorldBossHydra",
+      "capacity": 35,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22512
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5149
+        },
+        "volume": 0.5,
+        "pitch": 0.800000011920929
+      },
+      "zoom_out_distance": 1.2000000476837158,
+      "run_anim_speed_multiplier": 1.5,
+      "cast_anim_speed_multiplier": 1.2000000476837158,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6430
+          },
+          "title": "Venom-Drunk",
+          "modifier": {
+            "stat": 46,
+            "type": 0,
+            "value": {
+              "base": 0.7200000286102295,
+              "perLevel": 0.07199999690055847
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        },
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5984
+          },
+          "title": "Attack Speed II",
+          "modifier": {
+            "stat": 6,
+            "type": 0,
+            "value": {
+              "base": 0.15000000596046448,
+              "perLevel": 0.014999999664723873
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 68058
+        }
+      ]
+    },
+    {
+      "_pathid": 68133,
+      "_name": "WorldBossLeviathan",
+      "species": 1,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "WorldBossLeviathan",
+      "capacity": 35,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 29378
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5131
+        },
+        "volume": 0.5,
+        "pitch": 0.800000011920929
+      },
+      "zoom_out_distance": 1.2000000476837158,
+      "run_anim_speed_multiplier": 1.5,
+      "cast_anim_speed_multiplier": 1.2000000476837158,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6149
+          },
+          "title": "Frozen Abyss",
+          "modifier": {
+            "stat": 31,
+            "type": 0,
+            "value": {
+              "base": 0.4000000059604645,
+              "perLevel": 0.03999999910593033
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 68060
+        }
+      ]
+    },
+    {
+      "_pathid": 68134,
+      "_name": "WorldBossPumpkin",
+      "species": 2,
+      "rarity": 3,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "WorldBossPumpkin",
+      "capacity": 35,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 29372
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5259
+        },
+        "volume": 1,
+        "pitch": 0.699999988079071
+      },
+      "zoom_out_distance": 1.2000000476837158,
+      "run_anim_speed_multiplier": 1.5,
+      "cast_anim_speed_multiplier": 1.2000000476837158,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 6032
+          },
+          "title": "Damage to Injured III",
+          "modifier": {
+            "stat": 30,
+            "type": 0,
+            "value": {
+              "base": 0.5,
+              "perLevel": 0.05000000074505806
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#%",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": [
+        {
+          "fileID": 0,
+          "pathID": 68062
+        }
+      ]
+    },
+    {
+      "_pathid": 68135,
+      "_name": "ZombieWolf",
+      "species": 1,
+      "rarity": 2,
+      "icon": null,
+      "is_locked_in_demo": false,
+      "location": "CorruptForest",
+      "capacity": 20,
+      "prefab": {
+        "fileID": 0,
+        "pathID": 22513
+      },
+      "summon_sound": {
+        "clip": {
+          "fileID": 0,
+          "pathID": 5151
+        },
+        "volume": 0.800000011920929,
+        "pitch": 1
+      },
+      "zoom_out_distance": 1,
+      "run_anim_speed_multiplier": 2,
+      "cast_anim_speed_multiplier": 1,
+      "rein_free_skill_levels": false,
+      "exclude_from_mastery": false,
+      "passives": [
+        {
+          "icon": {
+            "fileID": 0,
+            "pathID": 5712
+          },
+          "title": "Life On Hit I",
+          "modifier": {
+            "stat": 11,
+            "type": 0,
+            "value": {
+              "base": 15,
+              "perLevel": 1.5
+            },
+            "token": {
+              "name": "value",
+              "format": "0.#",
+              "suffix": "",
+              "highlight": true,
+              "floor": false
+            }
+          }
+        }
+      ],
+      "abilities": []
+    }
+  ]
+}

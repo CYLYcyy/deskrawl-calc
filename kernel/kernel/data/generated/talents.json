@@ -1,0 +1,4405 @@
+{
+  "_schema": "deskrawl-kernel/talents@1",
+  "_generator": {
+    "tool": "tools/gen-data.mjs",
+    "version": 1
+  },
+  "_source": {
+    "file": "TalentData.json",
+    "sha256": "c7389a9715d89e6ebd3dc938f38ad35e34f1cefb43653e02944f6aedb42e7dae",
+    "bytes": 103153,
+    "records": 187
+  },
+  "counts": {
+    "records": 187,
+    "managed_items": 0,
+    "effect_nodes": 0,
+    "damage_effects": 0,
+    "by_type": {}
+  },
+  "talents": [
+    {
+      "_pathid": 5895,
+      "_name": "HunterTalent14",
+      "icon": {
+        "fileID": 0,
+        "pathID": 1129
+      },
+      "max_points": 1,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 5899
+        }
+      ]
+    },
+    {
+      "_pathid": 5896,
+      "_name": "HunterTalent15",
+      "icon": {
+        "fileID": 0,
+        "pathID": 844
+      },
+      "max_points": 1,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 5900
+        }
+      ]
+    },
+    {
+      "_pathid": 5897,
+      "_name": "HunterTalent19",
+      "icon": {
+        "fileID": 0,
+        "pathID": 1189
+      },
+      "max_points": 5,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 27,
+          "type": 0,
+          "value": {
+            "base": 0.03999999910593033,
+            "perLevel": 0.03999999910593033
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "stat": 11,
+          "type": 0,
+          "value": {
+            "base": 2,
+            "perLevel": 2
+          },
+          "token": {
+            "name": "lifeOnHit",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 5898,
+      "_name": "HunterTalent25",
+      "icon": {
+        "fileID": 0,
+        "pathID": 834
+      },
+      "max_points": 1,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 5901
+        }
+      ]
+    },
+    {
+      "_pathid": 5904,
+      "_name": "MonkTalent35",
+      "icon": {
+        "fileID": 2,
+        "pathID": 6247
+      },
+      "max_points": 1,
+      "level_requirement": 100,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": []
+    },
+    {
+      "_pathid": 5905,
+      "_name": "SorcererTalent13",
+      "icon": {
+        "fileID": 0,
+        "pathID": 1129
+      },
+      "max_points": 1,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 5902
+        }
+      ]
+    },
+    {
+      "_pathid": 5906,
+      "_name": "SorcererTalent14",
+      "icon": {
+        "fileID": 0,
+        "pathID": 844
+      },
+      "max_points": 1,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 5903
+        }
+      ]
+    },
+    {
+      "_pathid": 5907,
+      "_name": "WarriorTalent19",
+      "icon": {
+        "fileID": 0,
+        "pathID": 1254
+      },
+      "max_points": 1,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 5923
+        }
+      ]
+    },
+    {
+      "_pathid": 5908,
+      "_name": "WarriorTalent50",
+      "icon": {
+        "fileID": 2,
+        "pathID": 6247
+      },
+      "max_points": 1,
+      "level_requirement": 100,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": []
+    },
+    {
+      "_pathid": 5909,
+      "_name": "WarriorTalent51",
+      "icon": {
+        "fileID": 2,
+        "pathID": 6247
+      },
+      "max_points": 1,
+      "level_requirement": 100,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": []
+    },
+    {
+      "_pathid": 5910,
+      "_name": "WarriorTalent52",
+      "icon": {
+        "fileID": 2,
+        "pathID": 6247
+      },
+      "max_points": 1,
+      "level_requirement": 100,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": []
+    },
+    {
+      "_pathid": 5911,
+      "_name": "WarriorTalent53",
+      "icon": {
+        "fileID": 2,
+        "pathID": 6247
+      },
+      "max_points": 1,
+      "level_requirement": 100,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": []
+    },
+    {
+      "_pathid": 5912,
+      "_name": "WarriorTalent54",
+      "icon": {
+        "fileID": 2,
+        "pathID": 6247
+      },
+      "max_points": 1,
+      "level_requirement": 100,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": []
+    },
+    {
+      "_pathid": 5913,
+      "_name": "WarriorTalent55",
+      "icon": {
+        "fileID": 2,
+        "pathID": 6247
+      },
+      "max_points": 1,
+      "level_requirement": 100,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": []
+    },
+    {
+      "_pathid": 5914,
+      "_name": "WarriorTalent56",
+      "icon": {
+        "fileID": 2,
+        "pathID": 6247
+      },
+      "max_points": 1,
+      "level_requirement": 100,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": []
+    },
+    {
+      "_pathid": 5915,
+      "_name": "WarriorTalent57",
+      "icon": {
+        "fileID": 2,
+        "pathID": 6247
+      },
+      "max_points": 1,
+      "level_requirement": 100,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": []
+    },
+    {
+      "_pathid": 5916,
+      "_name": "WarriorTalent58",
+      "icon": {
+        "fileID": 2,
+        "pathID": 6247
+      },
+      "max_points": 1,
+      "level_requirement": 100,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": []
+    },
+    {
+      "_pathid": 5917,
+      "_name": "WarriorTalent59",
+      "icon": {
+        "fileID": 2,
+        "pathID": 6247
+      },
+      "max_points": 1,
+      "level_requirement": 100,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": []
+    },
+    {
+      "_pathid": 68232,
+      "_name": "HunterTalent0",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6449
+      },
+      "max_points": 10,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 1,
+          "type": 0,
+          "value": {
+            "base": 5,
+            "perLevel": 5
+          },
+          "token": {
+            "name": "value",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68233,
+      "_name": "HunterTalent1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6092
+      },
+      "max_points": 8,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 22,
+          "type": 0,
+          "value": {
+            "base": 0.014999999664723873,
+            "perLevel": 0.014999999664723873
+          },
+          "token": {
+            "name": "value",
+            "format": "0.#%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68234,
+      "_name": "HunterTalent10",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5839
+      },
+      "max_points": 6,
+      "level_requirement": 20,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68300
+        }
+      ]
+    },
+    {
+      "_pathid": 68235,
+      "_name": "HunterTalent11",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6314
+      },
+      "max_points": 8,
+      "level_requirement": 5,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68310
+        }
+      ]
+    },
+    {
+      "_pathid": 68236,
+      "_name": "HunterTalent12",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5687
+      },
+      "max_points": 6,
+      "level_requirement": 20,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68315
+        }
+      ]
+    },
+    {
+      "_pathid": 68237,
+      "_name": "HunterTalent13",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5631
+      },
+      "max_points": 10,
+      "level_requirement": 5,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 28,
+          "type": 0,
+          "value": {
+            "base": 0.05000000074505806,
+            "perLevel": 0.05000000074505806
+          },
+          "token": {
+            "name": "value1",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "stat": 59,
+          "type": 0,
+          "value": {
+            "base": 0.019999999552965164,
+            "perLevel": 0.019999999552965164
+          },
+          "token": {
+            "name": "value2",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68238,
+      "_name": "HunterTalent16",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5801
+      },
+      "max_points": 5,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68307
+        }
+      ]
+    },
+    {
+      "_pathid": 68239,
+      "_name": "HunterTalent17",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5695
+      },
+      "max_points": 1,
+      "level_requirement": 60,
+      "prerequisite": null,
+      "exclusive_group": "Capstone60",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68314
+        },
+        {
+          "fileID": 0,
+          "pathID": 68311
+        }
+      ]
+    },
+    {
+      "_pathid": 68240,
+      "_name": "HunterTalent18",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6052
+      },
+      "max_points": 1,
+      "level_requirement": 30,
+      "prerequisite": null,
+      "exclusive_group": "Capstone30",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68280
+        }
+      ]
+    },
+    {
+      "_pathid": 68241,
+      "_name": "HunterTalent2",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6380
+      },
+      "max_points": 10,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 6,
+          "type": 0,
+          "value": {
+            "base": 0.02500000037252903,
+            "perLevel": 0.02500000037252903
+          },
+          "token": {
+            "name": "value1",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "stat": 20,
+          "type": 1,
+          "value": {
+            "base": 0.009999999776482582,
+            "perLevel": 0.009999999776482582
+          },
+          "token": {
+            "name": "value2",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68242,
+      "_name": "HunterTalent20",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5716
+      },
+      "max_points": 1,
+      "level_requirement": 60,
+      "prerequisite": null,
+      "exclusive_group": "Capstone60",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68301
+        }
+      ]
+    },
+    {
+      "_pathid": 68243,
+      "_name": "HunterTalent21",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5743
+      },
+      "max_points": 1,
+      "level_requirement": 10,
+      "prerequisite": null,
+      "exclusive_group": "Capstone10",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68309
+        }
+      ]
+    },
+    {
+      "_pathid": 68244,
+      "_name": "HunterTalent22",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6034
+      },
+      "max_points": 1,
+      "level_requirement": 10,
+      "prerequisite": null,
+      "exclusive_group": "Capstone10",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68306
+        }
+      ]
+    },
+    {
+      "_pathid": 68245,
+      "_name": "HunterTalent23",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6161
+      },
+      "max_points": 8,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68302
+        }
+      ]
+    },
+    {
+      "_pathid": 68246,
+      "_name": "HunterTalent24",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5762
+      },
+      "max_points": 6,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68298
+        }
+      ]
+    },
+    {
+      "_pathid": 68247,
+      "_name": "HunterTalent26",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5959
+      },
+      "max_points": 6,
+      "level_requirement": 20,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 62,
+          "type": 0,
+          "value": {
+            "base": 0.07999999821186066,
+            "perLevel": 0.07999999821186066
+          },
+          "token": {
+            "name": "dot",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68294
+        }
+      ]
+    },
+    {
+      "_pathid": 68248,
+      "_name": "HunterTalent27",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6399
+      },
+      "max_points": 6,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68290
+        }
+      ]
+    },
+    {
+      "_pathid": 68249,
+      "_name": "HunterTalent28",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6232
+      },
+      "max_points": 6,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 40,
+          "type": 0,
+          "value": {
+            "base": 0.07999999821186066,
+            "perLevel": 0.07999999821186066
+          },
+          "token": {
+            "name": "damage",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68287
+        }
+      ]
+    },
+    {
+      "_pathid": 68250,
+      "_name": "HunterTalent29",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5999
+      },
+      "max_points": 8,
+      "level_requirement": 50,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68312
+        },
+        {
+          "fileID": 0,
+          "pathID": 68313
+        }
+      ]
+    },
+    {
+      "_pathid": 68251,
+      "_name": "HunterTalent3",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6305
+      },
+      "max_points": 8,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 58,
+          "type": 0,
+          "value": {
+            "base": 0.15000000596046448,
+            "perLevel": 0.15000000596046448
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68252,
+      "_name": "HunterTalent30",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6043
+      },
+      "max_points": 6,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68292
+        }
+      ]
+    },
+    {
+      "_pathid": 68253,
+      "_name": "HunterTalent31",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6297
+      },
+      "max_points": 3,
+      "level_requirement": 50,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68293
+        }
+      ]
+    },
+    {
+      "_pathid": 68254,
+      "_name": "HunterTalent32",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6123
+      },
+      "max_points": 6,
+      "level_requirement": 50,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68317
+        },
+        {
+          "fileID": 0,
+          "pathID": 68316
+        }
+      ]
+    },
+    {
+      "_pathid": 68255,
+      "_name": "HunterTalent33",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5682
+      },
+      "max_points": 8,
+      "level_requirement": 20,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68308
+        }
+      ]
+    },
+    {
+      "_pathid": 68256,
+      "_name": "HunterTalent34",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6480
+      },
+      "max_points": 8,
+      "level_requirement": 50,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68286
+        }
+      ]
+    },
+    {
+      "_pathid": 68257,
+      "_name": "HunterTalent35",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6420
+      },
+      "max_points": 8,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68303
+        }
+      ]
+    },
+    {
+      "_pathid": 68258,
+      "_name": "HunterTalent36",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6041
+      },
+      "max_points": 1,
+      "level_requirement": 30,
+      "prerequisite": null,
+      "exclusive_group": "Capstone30",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68285
+        },
+        {
+          "fileID": 0,
+          "pathID": 68305
+        }
+      ]
+    },
+    {
+      "_pathid": 68259,
+      "_name": "HunterTalent37",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6051
+      },
+      "max_points": 8,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68295
+        },
+        {
+          "fileID": 0,
+          "pathID": 68296
+        },
+        {
+          "fileID": 0,
+          "pathID": 68279
+        }
+      ]
+    },
+    {
+      "_pathid": 68260,
+      "_name": "HunterTalent38",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5851
+      },
+      "max_points": 1,
+      "level_requirement": 60,
+      "prerequisite": null,
+      "exclusive_group": "Capstone60",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68284
+        },
+        {
+          "fileID": 0,
+          "pathID": 68283
+        }
+      ]
+    },
+    {
+      "_pathid": 68261,
+      "_name": "HunterTalent39",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6356
+      },
+      "max_points": 1,
+      "level_requirement": 60,
+      "prerequisite": null,
+      "exclusive_group": "Capstone60",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68278
+        },
+        {
+          "fileID": 0,
+          "pathID": 68274
+        },
+        {
+          "fileID": 0,
+          "pathID": 68275
+        },
+        {
+          "fileID": 0,
+          "pathID": 68276
+        },
+        {
+          "fileID": 0,
+          "pathID": 68277
+        }
+      ]
+    },
+    {
+      "_pathid": 68262,
+      "_name": "HunterTalent4",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6322
+      },
+      "max_points": 6,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 57,
+          "type": 0,
+          "value": {
+            "base": 0.03999999910593033,
+            "perLevel": 0.03999999910593033
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68263,
+      "_name": "HunterTalent40",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6440
+      },
+      "max_points": 1,
+      "level_requirement": 10,
+      "prerequisite": null,
+      "exclusive_group": "Capstone10",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68282
+        }
+      ]
+    },
+    {
+      "_pathid": 68264,
+      "_name": "HunterTalent41",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5881
+      },
+      "max_points": 8,
+      "level_requirement": 50,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68281
+        }
+      ]
+    },
+    {
+      "_pathid": 68265,
+      "_name": "HunterTalent42",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5917
+      },
+      "max_points": 5,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68288
+        }
+      ]
+    },
+    {
+      "_pathid": 68266,
+      "_name": "HunterTalent43",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5604
+      },
+      "max_points": 1,
+      "level_requirement": 30,
+      "prerequisite": null,
+      "exclusive_group": "Capstone30",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68273
+        }
+      ]
+    },
+    {
+      "_pathid": 68267,
+      "_name": "HunterTalent44",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5882
+      },
+      "max_points": 1,
+      "level_requirement": 30,
+      "prerequisite": null,
+      "exclusive_group": "Capstone30",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68304
+        }
+      ]
+    },
+    {
+      "_pathid": 68268,
+      "_name": "HunterTalent5",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5878
+      },
+      "max_points": 6,
+      "level_requirement": 5,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68297
+        },
+        {
+          "fileID": 0,
+          "pathID": 68291
+        }
+      ]
+    },
+    {
+      "_pathid": 68269,
+      "_name": "HunterTalent6",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5998
+      },
+      "max_points": 6,
+      "level_requirement": 5,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68289
+        }
+      ]
+    },
+    {
+      "_pathid": 68270,
+      "_name": "HunterTalent7",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5643
+      },
+      "max_points": 8,
+      "level_requirement": 5,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 46,
+          "type": 0,
+          "value": {
+            "base": 0.07999999821186066,
+            "perLevel": 0.07999999821186066
+          },
+          "token": {
+            "name": "value1",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "stat": 49,
+          "type": 0,
+          "value": {
+            "base": 0.019999999552965164,
+            "perLevel": 0.019999999552965164
+          },
+          "token": {
+            "name": "value2",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68271,
+      "_name": "HunterTalent8",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5627
+      },
+      "max_points": 8,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 60,
+          "type": 0,
+          "value": {
+            "base": 0.05999999865889549,
+            "perLevel": 0.05999999865889549
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68272,
+      "_name": "HunterTalent9",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6092
+      },
+      "max_points": 8,
+      "level_requirement": 20,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68299
+        }
+      ]
+    },
+    {
+      "_pathid": 68357,
+      "_name": "MonkTalent0",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5761
+      },
+      "max_points": 10,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 1,
+          "type": 0,
+          "value": {
+            "base": 5,
+            "perLevel": 5
+          },
+          "token": {
+            "name": "value",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68358,
+      "_name": "MonkTalent1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6092
+      },
+      "max_points": 8,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 22,
+          "type": 0,
+          "value": {
+            "base": 0.014999999664723873,
+            "perLevel": 0.014999999664723873
+          },
+          "token": {
+            "name": "value",
+            "format": "0.#%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68359,
+      "_name": "MonkTalent10",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6061
+      },
+      "max_points": 8,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68415
+        }
+      ]
+    },
+    {
+      "_pathid": 68360,
+      "_name": "MonkTalent11",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5594
+      },
+      "max_points": 10,
+      "level_requirement": 5,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 26,
+          "type": 0,
+          "value": {
+            "base": 0.07999999821186066,
+            "perLevel": 0.07999999821186066
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68361,
+      "_name": "MonkTalent12",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6228
+      },
+      "max_points": 1,
+      "level_requirement": 10,
+      "prerequisite": null,
+      "exclusive_group": "Capstone10",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68428
+        }
+      ]
+    },
+    {
+      "_pathid": 68362,
+      "_name": "MonkTalent13",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6233
+      },
+      "max_points": 8,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68399
+        }
+      ]
+    },
+    {
+      "_pathid": 68363,
+      "_name": "MonkTalent16",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6261
+      },
+      "max_points": 1,
+      "level_requirement": 10,
+      "prerequisite": null,
+      "exclusive_group": "Capstone10",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68416
+        }
+      ]
+    },
+    {
+      "_pathid": 68364,
+      "_name": "MonkTalent17",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5829
+      },
+      "max_points": 5,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68420
+        }
+      ]
+    },
+    {
+      "_pathid": 68365,
+      "_name": "MonkTalent18",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6218
+      },
+      "max_points": 5,
+      "level_requirement": 50,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68429
+        }
+      ]
+    },
+    {
+      "_pathid": 68366,
+      "_name": "MonkTalent2",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5741
+      },
+      "max_points": 5,
+      "level_requirement": 5,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 57,
+          "type": 0,
+          "value": {
+            "base": 0.05000000074505806,
+            "perLevel": 0.05000000074505806
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68367,
+      "_name": "MonkTalent20",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6335
+      },
+      "max_points": 8,
+      "level_requirement": 20,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68400
+        }
+      ]
+    },
+    {
+      "_pathid": 68368,
+      "_name": "MonkTalent21",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5602
+      },
+      "max_points": 5,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68409
+        }
+      ]
+    },
+    {
+      "_pathid": 68369,
+      "_name": "MonkTalent22",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6002
+      },
+      "max_points": 10,
+      "level_requirement": 50,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68414
+        }
+      ]
+    },
+    {
+      "_pathid": 68370,
+      "_name": "MonkTalent23",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5609
+      },
+      "max_points": 5,
+      "level_requirement": 20,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68424
+        }
+      ]
+    },
+    {
+      "_pathid": 68371,
+      "_name": "MonkTalent25",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6317
+      },
+      "max_points": 8,
+      "level_requirement": 20,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68413
+        }
+      ]
+    },
+    {
+      "_pathid": 68372,
+      "_name": "MonkTalent26",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6434
+      },
+      "max_points": 10,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68401
+        }
+      ]
+    },
+    {
+      "_pathid": 68373,
+      "_name": "MonkTalent28",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6308
+      },
+      "max_points": 1,
+      "level_requirement": 30,
+      "prerequisite": null,
+      "exclusive_group": "Capstone30",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68423
+        }
+      ]
+    },
+    {
+      "_pathid": 68374,
+      "_name": "MonkTalent29",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5967
+      },
+      "max_points": 8,
+      "level_requirement": 20,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68427
+        }
+      ]
+    },
+    {
+      "_pathid": 68375,
+      "_name": "MonkTalent3",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6048
+      },
+      "max_points": 8,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 7,
+          "type": 0,
+          "value": {
+            "base": 75,
+            "perLevel": 75
+          },
+          "token": {
+            "name": "value",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68376,
+      "_name": "MonkTalent30",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5928
+      },
+      "max_points": 6,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68403
+        }
+      ]
+    },
+    {
+      "_pathid": 68377,
+      "_name": "MonkTalent31",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5655
+      },
+      "max_points": 6,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68425
+        }
+      ]
+    },
+    {
+      "_pathid": 68378,
+      "_name": "MonkTalent32",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6456
+      },
+      "max_points": 8,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68418
+        }
+      ]
+    },
+    {
+      "_pathid": 68379,
+      "_name": "MonkTalent33",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6014
+      },
+      "max_points": 10,
+      "level_requirement": 20,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68421
+        }
+      ]
+    },
+    {
+      "_pathid": 68380,
+      "_name": "MonkTalent34",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5830
+      },
+      "max_points": 8,
+      "level_requirement": 50,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68412
+        },
+        {
+          "fileID": 0,
+          "pathID": 68411
+        }
+      ]
+    },
+    {
+      "_pathid": 68381,
+      "_name": "MonkTalent36",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6073
+      },
+      "max_points": 1,
+      "level_requirement": 60,
+      "prerequisite": null,
+      "exclusive_group": "Capstone60",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68408
+        }
+      ]
+    },
+    {
+      "_pathid": 68382,
+      "_name": "MonkTalent37",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6388
+      },
+      "max_points": 6,
+      "level_requirement": 50,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68405
+        }
+      ]
+    },
+    {
+      "_pathid": 68383,
+      "_name": "MonkTalent38",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5666
+      },
+      "max_points": 5,
+      "level_requirement": 50,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68407
+        }
+      ]
+    },
+    {
+      "_pathid": 68384,
+      "_name": "MonkTalent39",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5937
+      },
+      "max_points": 1,
+      "level_requirement": 30,
+      "prerequisite": null,
+      "exclusive_group": "Capstone30",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68402
+        }
+      ]
+    },
+    {
+      "_pathid": 68385,
+      "_name": "MonkTalent4",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5904
+      },
+      "max_points": 5,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 14,
+          "type": 0,
+          "value": {
+            "base": 6,
+            "perLevel": 6
+          },
+          "token": {
+            "name": "value",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68386,
+      "_name": "MonkTalent41",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5914
+      },
+      "max_points": 8,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68422
+        }
+      ]
+    },
+    {
+      "_pathid": 68387,
+      "_name": "MonkTalent42",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5929
+      },
+      "max_points": 1,
+      "level_requirement": 60,
+      "prerequisite": null,
+      "exclusive_group": "Capstone60",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68426
+        }
+      ]
+    },
+    {
+      "_pathid": 68388,
+      "_name": "MonkTalent43",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6418
+      },
+      "max_points": 1,
+      "level_requirement": 10,
+      "prerequisite": null,
+      "exclusive_group": "Capstone10",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68410
+        }
+      ]
+    },
+    {
+      "_pathid": 68389,
+      "_name": "MonkTalent44",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5717
+      },
+      "max_points": 1,
+      "level_requirement": 60,
+      "prerequisite": null,
+      "exclusive_group": "Capstone60",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68404
+        }
+      ]
+    },
+    {
+      "_pathid": 68390,
+      "_name": "MonkTalent45",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6405
+      },
+      "max_points": 1,
+      "level_requirement": 30,
+      "prerequisite": null,
+      "exclusive_group": "Capstone30",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68417
+        }
+      ]
+    },
+    {
+      "_pathid": 68391,
+      "_name": "MonkTalent46",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5841
+      },
+      "max_points": 1,
+      "level_requirement": 60,
+      "prerequisite": null,
+      "exclusive_group": "Capstone60",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68419
+        }
+      ]
+    },
+    {
+      "_pathid": 68392,
+      "_name": "MonkTalent47",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5724
+      },
+      "max_points": 1,
+      "level_requirement": 10,
+      "prerequisite": null,
+      "exclusive_group": "Capstone10",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68406
+        }
+      ]
+    },
+    {
+      "_pathid": 68393,
+      "_name": "MonkTalent5",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5975
+      },
+      "max_points": 6,
+      "level_requirement": 5,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 6,
+          "type": 0,
+          "value": {
+            "base": 0.03999999910593033,
+            "perLevel": 0.03999999910593033
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68394,
+      "_name": "MonkTalent6",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5617
+      },
+      "max_points": 10,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 23,
+          "type": 0,
+          "value": {
+            "base": 0.07999999821186066,
+            "perLevel": 0.07999999821186066
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68395,
+      "_name": "MonkTalent7",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5821
+      },
+      "max_points": 8,
+      "level_requirement": 5,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 56,
+          "type": 0,
+          "value": {
+            "base": 0.05000000074505806,
+            "perLevel": 0.05000000074505806
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "stat": 9,
+          "type": 0,
+          "value": {
+            "base": 40,
+            "perLevel": 40
+          },
+          "token": {
+            "name": "resistance",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68396,
+      "_name": "MonkTalent8",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5672
+      },
+      "max_points": 5,
+      "level_requirement": 5,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 35,
+          "type": 0,
+          "value": {
+            "base": 2,
+            "perLevel": 2
+          },
+          "token": {
+            "name": "value",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68397,
+      "_name": "MonkTalent9",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6102
+      },
+      "max_points": 10,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68398
+        }
+      ]
+    },
+    {
+      "_pathid": 68430,
+      "_name": "SorcererTalent0",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5790
+      },
+      "max_points": 10,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 2,
+          "type": 0,
+          "value": {
+            "base": 5,
+            "perLevel": 5
+          },
+          "token": {
+            "name": "value",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68431,
+      "_name": "SorcererTalent1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5904
+      },
+      "max_points": 8,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 14,
+          "type": 0,
+          "value": {
+            "base": 4,
+            "perLevel": 4
+          },
+          "token": {
+            "name": "value",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68432,
+      "_name": "SorcererTalent10",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6442
+      },
+      "max_points": 8,
+      "level_requirement": 20,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68346
+        }
+      ]
+    },
+    {
+      "_pathid": 68433,
+      "_name": "SorcererTalent11",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6006
+      },
+      "max_points": 6,
+      "level_requirement": 5,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 47,
+          "type": 0,
+          "value": {
+            "base": 1,
+            "perLevel": 1
+          },
+          "token": {
+            "name": "value",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68434,
+      "_name": "SorcererTalent12",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5974
+      },
+      "max_points": 1,
+      "level_requirement": 30,
+      "prerequisite": null,
+      "exclusive_group": "Capstone30",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68320
+        }
+      ]
+    },
+    {
+      "_pathid": 68435,
+      "_name": "SorcererTalent15",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5758
+      },
+      "max_points": 1,
+      "level_requirement": 60,
+      "prerequisite": null,
+      "exclusive_group": "Capstone60",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68319
+        }
+      ]
+    },
+    {
+      "_pathid": 68436,
+      "_name": "SorcererTalent16",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5730
+      },
+      "max_points": 8,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68356
+        }
+      ]
+    },
+    {
+      "_pathid": 68437,
+      "_name": "SorcererTalent17",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6468
+      },
+      "max_points": 1,
+      "level_requirement": 10,
+      "prerequisite": null,
+      "exclusive_group": "Capstone10",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68352
+        }
+      ]
+    },
+    {
+      "_pathid": 68438,
+      "_name": "SorcererTalent18",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6250
+      },
+      "max_points": 6,
+      "level_requirement": 5,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68318
+        }
+      ]
+    },
+    {
+      "_pathid": 68439,
+      "_name": "SorcererTalent19",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6049
+      },
+      "max_points": 8,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 44,
+          "type": 0,
+          "value": {
+            "base": 0.019999999552965164,
+            "perLevel": 0.019999999552965164
+          },
+          "token": {
+            "name": "armor",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68338
+        }
+      ]
+    },
+    {
+      "_pathid": 68440,
+      "_name": "SorcererTalent2",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5855
+      },
+      "max_points": 8,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 8,
+          "type": 0,
+          "value": {
+            "base": 35,
+            "perLevel": 35
+          },
+          "token": {
+            "name": "value",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "stat": 44,
+          "type": 0,
+          "value": {
+            "base": 0.029999999329447746,
+            "perLevel": 0.029999999329447746
+          },
+          "token": {
+            "name": "armor",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68441,
+      "_name": "SorcererTalent20",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5600
+      },
+      "max_points": 10,
+      "level_requirement": 5,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 32,
+          "type": 0,
+          "value": {
+            "base": 0.029999999329447746,
+            "perLevel": 0.029999999329447746
+          },
+          "token": {
+            "name": "elite",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "stat": 26,
+          "type": 0,
+          "value": {
+            "base": 0.03999999910593033,
+            "perLevel": 0.03999999910593033
+          },
+          "token": {
+            "name": "lightning",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68442,
+      "_name": "SorcererTalent21",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5708
+      },
+      "max_points": 8,
+      "level_requirement": 5,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 9,
+          "type": 1,
+          "value": {
+            "base": 0.03999999910593033,
+            "perLevel": 0.03999999910593033
+          },
+          "token": {
+            "name": "magicResist",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "stat": 24,
+          "type": 0,
+          "value": {
+            "base": 0.05000000074505806,
+            "perLevel": 0.05000000074505806
+          },
+          "token": {
+            "name": "fire",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68443,
+      "_name": "SorcererTalent22",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6207
+      },
+      "max_points": 8,
+      "level_requirement": 20,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68347
+        }
+      ]
+    },
+    {
+      "_pathid": 68444,
+      "_name": "SorcererTalent23",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5632
+      },
+      "max_points": 6,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68324
+        }
+      ]
+    },
+    {
+      "_pathid": 68445,
+      "_name": "SorcererTalent24",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6236
+      },
+      "max_points": 8,
+      "level_requirement": 20,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68342
+        }
+      ]
+    },
+    {
+      "_pathid": 68446,
+      "_name": "SorcererTalent25",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6251
+      },
+      "max_points": 6,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68332
+        }
+      ]
+    },
+    {
+      "_pathid": 68447,
+      "_name": "SorcererTalent26",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6254
+      },
+      "max_points": 1,
+      "level_requirement": 60,
+      "prerequisite": null,
+      "exclusive_group": "Capstone60",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68322
+        },
+        {
+          "fileID": 0,
+          "pathID": 68335
+        },
+        {
+          "fileID": 0,
+          "pathID": 68351
+        }
+      ]
+    },
+    {
+      "_pathid": 68448,
+      "_name": "SorcererTalent27",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6258
+      },
+      "max_points": 1,
+      "level_requirement": 30,
+      "prerequisite": null,
+      "exclusive_group": "Capstone30",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68348
+        }
+      ]
+    },
+    {
+      "_pathid": 68449,
+      "_name": "SorcererTalent28",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5876
+      },
+      "max_points": 6,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68336
+        }
+      ]
+    },
+    {
+      "_pathid": 68450,
+      "_name": "SorcererTalent29",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6397
+      },
+      "max_points": 8,
+      "level_requirement": 50,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68333
+        },
+        {
+          "fileID": 0,
+          "pathID": 68334
+        }
+      ]
+    },
+    {
+      "_pathid": 68451,
+      "_name": "SorcererTalent3",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6464
+      },
+      "max_points": 6,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68345
+        }
+      ]
+    },
+    {
+      "_pathid": 68452,
+      "_name": "SorcererTalent30",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5674
+      },
+      "max_points": 5,
+      "level_requirement": 50,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68337
+        }
+      ]
+    },
+    {
+      "_pathid": 68453,
+      "_name": "SorcererTalent31",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5679
+      },
+      "max_points": 8,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68343
+        }
+      ]
+    },
+    {
+      "_pathid": 68454,
+      "_name": "SorcererTalent32",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6222
+      },
+      "max_points": 6,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68327
+        }
+      ]
+    },
+    {
+      "_pathid": 68455,
+      "_name": "SorcererTalent33",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5697
+      },
+      "max_points": 5,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68341
+        }
+      ]
+    },
+    {
+      "_pathid": 68456,
+      "_name": "SorcererTalent34",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5720
+      },
+      "max_points": 8,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68329
+        },
+        {
+          "fileID": 0,
+          "pathID": 68328
+        }
+      ]
+    },
+    {
+      "_pathid": 68457,
+      "_name": "SorcererTalent35",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5707
+      },
+      "max_points": 8,
+      "level_requirement": 50,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68331
+        }
+      ]
+    },
+    {
+      "_pathid": 68458,
+      "_name": "SorcererTalent36",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5626
+      },
+      "max_points": 8,
+      "level_requirement": 50,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68349
+        }
+      ]
+    },
+    {
+      "_pathid": 68459,
+      "_name": "SorcererTalent37",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6026
+      },
+      "max_points": 6,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68326
+        }
+      ]
+    },
+    {
+      "_pathid": 68460,
+      "_name": "SorcererTalent38",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5597
+      },
+      "max_points": 1,
+      "level_requirement": 60,
+      "prerequisite": null,
+      "exclusive_group": "Capstone60",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [
+        {
+          "stat": 40,
+          "type": 0,
+          "value": {
+            "base": 1.5,
+            "perLevel": 0
+          },
+          "token": {
+            "name": "damage",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68325
+        }
+      ]
+    },
+    {
+      "_pathid": 68461,
+      "_name": "SorcererTalent39",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6339
+      },
+      "max_points": 8,
+      "level_requirement": 20,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68353
+        }
+      ]
+    },
+    {
+      "_pathid": 68462,
+      "_name": "SorcererTalent4",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6300
+      },
+      "max_points": 6,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68344
+        }
+      ]
+    },
+    {
+      "_pathid": 68463,
+      "_name": "SorcererTalent40",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5849
+      },
+      "max_points": 1,
+      "level_requirement": 10,
+      "prerequisite": null,
+      "exclusive_group": "Capstone10",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68355
+        }
+      ]
+    },
+    {
+      "_pathid": 68464,
+      "_name": "SorcererTalent41",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5594
+      },
+      "max_points": 5,
+      "level_requirement": 50,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68323
+        }
+      ]
+    },
+    {
+      "_pathid": 68465,
+      "_name": "SorcererTalent42",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6079
+      },
+      "max_points": 8,
+      "level_requirement": 20,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [
+        {
+          "stat": 54,
+          "type": 0,
+          "value": {
+            "base": 0.029999999329447746,
+            "perLevel": 0.029999999329447746
+          },
+          "token": {
+            "name": "resistance",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68350
+        }
+      ]
+    },
+    {
+      "_pathid": 68466,
+      "_name": "SorcererTalent5",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5684
+      },
+      "max_points": 1,
+      "level_requirement": 30,
+      "prerequisite": null,
+      "exclusive_group": "Capstone30",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68321
+        }
+      ]
+    },
+    {
+      "_pathid": 68467,
+      "_name": "SorcererTalent6",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5890
+      },
+      "max_points": 1,
+      "level_requirement": 10,
+      "prerequisite": null,
+      "exclusive_group": "Capstone10",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 64,
+          "type": 0,
+          "value": {
+            "base": 0.10000000149011612,
+            "perLevel": 0
+          },
+          "token": {
+            "name": "reduction",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68354
+        }
+      ]
+    },
+    {
+      "_pathid": 68468,
+      "_name": "SorcererTalent7",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6337
+      },
+      "max_points": 1,
+      "level_requirement": 60,
+      "prerequisite": null,
+      "exclusive_group": "Capstone60",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68340
+        },
+        {
+          "fileID": 0,
+          "pathID": 68339
+        }
+      ]
+    },
+    {
+      "_pathid": 68469,
+      "_name": "SorcererTalent8",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6373
+      },
+      "max_points": 1,
+      "level_requirement": 10,
+      "prerequisite": null,
+      "exclusive_group": "Capstone10",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68330
+        }
+      ]
+    },
+    {
+      "_pathid": 68470,
+      "_name": "SorcererTalent9",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5688
+      },
+      "max_points": 10,
+      "level_requirement": 5,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 25,
+          "type": 0,
+          "value": {
+            "base": 0.07000000029802322,
+            "perLevel": 0.07000000029802322
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68471,
+      "_name": "WarriorTalent0",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6202
+      },
+      "max_points": 10,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 0,
+          "type": 0,
+          "value": {
+            "base": 5,
+            "perLevel": 5
+          },
+          "token": {
+            "name": "value",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68472,
+      "_name": "WarriorTalent1",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6048
+      },
+      "max_points": 6,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 7,
+          "type": 0,
+          "value": {
+            "base": 50,
+            "perLevel": 50
+          },
+          "token": {
+            "name": "value",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "stat": 36,
+          "type": 0,
+          "value": {
+            "base": 3,
+            "perLevel": 3
+          },
+          "token": {
+            "name": "regen",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68473,
+      "_name": "WarriorTalent10",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5952
+      },
+      "max_points": 6,
+      "level_requirement": 5,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68517
+        }
+      ]
+    },
+    {
+      "_pathid": 68474,
+      "_name": "WarriorTalent11",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6208
+      },
+      "max_points": 1,
+      "level_requirement": 30,
+      "prerequisite": null,
+      "exclusive_group": "Capstone30",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68551
+        }
+      ]
+    },
+    {
+      "_pathid": 68475,
+      "_name": "WarriorTalent12",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5786
+      },
+      "max_points": 1,
+      "level_requirement": 10,
+      "prerequisite": null,
+      "exclusive_group": "Capstone10",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68523
+        }
+      ]
+    },
+    {
+      "_pathid": 68476,
+      "_name": "WarriorTalent13",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6054
+      },
+      "max_points": 10,
+      "level_requirement": 5,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 39,
+          "type": 1,
+          "value": {
+            "base": 0.10000000149011612,
+            "perLevel": 0.10000000149011612
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68477,
+      "_name": "WarriorTalent14",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6061
+      },
+      "max_points": 5,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68544
+        }
+      ]
+    },
+    {
+      "_pathid": 68478,
+      "_name": "WarriorTalent15",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6153
+      },
+      "max_points": 10,
+      "level_requirement": 50,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68535
+        },
+        {
+          "fileID": 0,
+          "pathID": 68536
+        }
+      ]
+    },
+    {
+      "_pathid": 68479,
+      "_name": "WarriorTalent16",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5979
+      },
+      "max_points": 6,
+      "level_requirement": 20,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68545
+        }
+      ]
+    },
+    {
+      "_pathid": 68480,
+      "_name": "WarriorTalent17",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6387
+      },
+      "max_points": 8,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68543
+        }
+      ]
+    },
+    {
+      "_pathid": 68481,
+      "_name": "WarriorTalent2",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6047
+      },
+      "max_points": 5,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 8,
+          "type": 0,
+          "value": {
+            "base": 40,
+            "perLevel": 40
+          },
+          "token": {
+            "name": "value1",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        },
+        {
+          "stat": 9,
+          "type": 0,
+          "value": {
+            "base": 40,
+            "perLevel": 40
+          },
+          "token": {
+            "name": "value2",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68482,
+      "_name": "WarriorTalent20",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6304
+      },
+      "max_points": 10,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 8,
+          "type": 1,
+          "value": {
+            "base": 0.10000000149011612,
+            "perLevel": 0.05000000074505806
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68483,
+      "_name": "WarriorTalent22",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6141
+      },
+      "max_points": 5,
+      "level_requirement": 50,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68540
+        }
+      ]
+    },
+    {
+      "_pathid": 68484,
+      "_name": "WarriorTalent23",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6076
+      },
+      "max_points": 5,
+      "level_requirement": 20,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68518
+        }
+      ]
+    },
+    {
+      "_pathid": 68485,
+      "_name": "WarriorTalent24",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6002
+      },
+      "max_points": 8,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68533
+        }
+      ]
+    },
+    {
+      "_pathid": 68486,
+      "_name": "WarriorTalent25",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6455
+      },
+      "max_points": 10,
+      "level_requirement": 20,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68526
+        }
+      ]
+    },
+    {
+      "_pathid": 68487,
+      "_name": "WarriorTalent26",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6298
+      },
+      "max_points": 8,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68537
+        }
+      ]
+    },
+    {
+      "_pathid": 68488,
+      "_name": "WarriorTalent28",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6008
+      },
+      "max_points": 1,
+      "level_requirement": 10,
+      "prerequisite": null,
+      "exclusive_group": "Capstone10",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68524
+        }
+      ]
+    },
+    {
+      "_pathid": 68489,
+      "_name": "WarriorTalent29",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6087
+      },
+      "max_points": 2,
+      "level_requirement": 30,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": []
+    },
+    {
+      "_pathid": 68490,
+      "_name": "WarriorTalent3",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5977
+      },
+      "max_points": 5,
+      "level_requirement": 5,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68549
+        }
+      ]
+    },
+    {
+      "_pathid": 68491,
+      "_name": "WarriorTalent30",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5735
+      },
+      "max_points": 10,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68548
+        }
+      ]
+    },
+    {
+      "_pathid": 68492,
+      "_name": "WarriorTalent31",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5942
+      },
+      "max_points": 5,
+      "level_requirement": 30,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68531
+        }
+      ]
+    },
+    {
+      "_pathid": 68493,
+      "_name": "WarriorTalent32",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6247
+      },
+      "max_points": 1,
+      "level_requirement": 100,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": []
+    },
+    {
+      "_pathid": 68494,
+      "_name": "WarriorTalent33",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6035
+      },
+      "max_points": 5,
+      "level_requirement": 15,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68525
+        }
+      ]
+    },
+    {
+      "_pathid": 68495,
+      "_name": "WarriorTalent34",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6204
+      },
+      "max_points": 10,
+      "level_requirement": 20,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68534
+        },
+        {
+          "fileID": 0,
+          "pathID": 68529
+        }
+      ]
+    },
+    {
+      "_pathid": 68496,
+      "_name": "WarriorTalent35",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6247
+      },
+      "max_points": 1,
+      "level_requirement": 100,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": []
+    },
+    {
+      "_pathid": 68497,
+      "_name": "WarriorTalent37",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6368
+      },
+      "max_points": 1,
+      "level_requirement": 30,
+      "prerequisite": null,
+      "exclusive_group": "Capstone30",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68521
+        }
+      ]
+    },
+    {
+      "_pathid": 68498,
+      "_name": "WarriorTalent38",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5894
+      },
+      "max_points": 1,
+      "level_requirement": 60,
+      "prerequisite": null,
+      "exclusive_group": "Capstone60",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68547
+        }
+      ]
+    },
+    {
+      "_pathid": 68499,
+      "_name": "WarriorTalent39",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5616
+      },
+      "max_points": 5,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68530
+        }
+      ]
+    },
+    {
+      "_pathid": 68500,
+      "_name": "WarriorTalent4",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6461
+      },
+      "max_points": 5,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 4,
+          "type": 0,
+          "value": {
+            "base": 0.019999999552965164,
+            "perLevel": 0.019999999552965164
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68501,
+      "_name": "WarriorTalent40",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6247
+      },
+      "max_points": 1,
+      "level_requirement": 100,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": []
+    },
+    {
+      "_pathid": 68502,
+      "_name": "WarriorTalent41",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6247
+      },
+      "max_points": 1,
+      "level_requirement": 100,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": []
+    },
+    {
+      "_pathid": 68503,
+      "_name": "WarriorTalent42",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6230
+      },
+      "max_points": 6,
+      "level_requirement": 50,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68519
+        }
+      ]
+    },
+    {
+      "_pathid": 68504,
+      "_name": "WarriorTalent43",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6293
+      },
+      "max_points": 5,
+      "level_requirement": 5,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68538
+        }
+      ]
+    },
+    {
+      "_pathid": 68505,
+      "_name": "WarriorTalent44",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6268
+      },
+      "max_points": 1,
+      "level_requirement": 30,
+      "prerequisite": null,
+      "exclusive_group": "Capstone30",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68542
+        }
+      ]
+    },
+    {
+      "_pathid": 68506,
+      "_name": "WarriorTalent45",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6287
+      },
+      "max_points": 3,
+      "level_requirement": 50,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68546
+        }
+      ]
+    },
+    {
+      "_pathid": 68507,
+      "_name": "WarriorTalent46",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6456
+      },
+      "max_points": 1,
+      "level_requirement": 10,
+      "prerequisite": null,
+      "exclusive_group": "Capstone10",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68527
+        },
+        {
+          "fileID": 0,
+          "pathID": 68528
+        }
+      ]
+    },
+    {
+      "_pathid": 68508,
+      "_name": "WarriorTalent47",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6473
+      },
+      "max_points": 1,
+      "level_requirement": 60,
+      "prerequisite": null,
+      "exclusive_group": "Capstone60",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68539
+        }
+      ]
+    },
+    {
+      "_pathid": 68509,
+      "_name": "WarriorTalent48",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6094
+      },
+      "max_points": 1,
+      "level_requirement": 60,
+      "prerequisite": null,
+      "exclusive_group": "Capstone60",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68520
+        },
+        {
+          "fileID": 0,
+          "pathID": 68532
+        }
+      ]
+    },
+    {
+      "_pathid": 68510,
+      "_name": "WarriorTalent49",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5915
+      },
+      "max_points": 1,
+      "level_requirement": 60,
+      "prerequisite": null,
+      "exclusive_group": "Capstone60",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68522
+        }
+      ]
+    },
+    {
+      "_pathid": 68511,
+      "_name": "WarriorTalent5",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6392
+      },
+      "max_points": 8,
+      "level_requirement": 5,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 5,
+          "type": 0,
+          "value": {
+            "base": 0.10000000149011612,
+            "perLevel": 0.10000000149011612
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68512,
+      "_name": "WarriorTalent6",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6273
+      },
+      "max_points": 8,
+      "level_requirement": 0,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 39,
+          "type": 0,
+          "value": {
+            "base": 8,
+            "perLevel": 8
+          },
+          "token": {
+            "name": "value",
+            "format": "0.#",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    },
+    {
+      "_pathid": 68513,
+      "_name": "WarriorTalent60",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5624
+      },
+      "max_points": 10,
+      "level_requirement": 50,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68541
+        }
+      ]
+    },
+    {
+      "_pathid": 68514,
+      "_name": "WarriorTalent61",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5837
+      },
+      "max_points": 10,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": true,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68552
+        },
+        {
+          "fileID": 0,
+          "pathID": 68553
+        }
+      ]
+    },
+    {
+      "_pathid": 68515,
+      "_name": "WarriorTalent8",
+      "icon": {
+        "fileID": 0,
+        "pathID": 6055
+      },
+      "max_points": 6,
+      "level_requirement": 40,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [],
+      "effects": [
+        {
+          "fileID": 0,
+          "pathID": 68550
+        }
+      ]
+    },
+    {
+      "_pathid": 68516,
+      "_name": "WarriorTalent9",
+      "icon": {
+        "fileID": 0,
+        "pathID": 5867
+      },
+      "max_points": 8,
+      "level_requirement": 20,
+      "prerequisite": null,
+      "exclusive_group": "",
+      "is_locked_in_demo": false,
+      "stat_modifiers": [
+        {
+          "stat": 40,
+          "type": 0,
+          "value": {
+            "base": 0.10000000149011612,
+            "perLevel": 0.10000000149011612
+          },
+          "token": {
+            "name": "value",
+            "format": "0%",
+            "suffix": "",
+            "highlight": true,
+            "floor": false
+          }
+        }
+      ],
+      "effects": []
+    }
+  ]
+}

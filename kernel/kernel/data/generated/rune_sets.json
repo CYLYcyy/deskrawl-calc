@@ -1,0 +1,909 @@
+{
+  "_schema": "deskrawl-kernel/rune-sets@1",
+  "_generator": {
+    "tool": "tools/gen-data.mjs",
+    "version": 1
+  },
+  "_source": {
+    "file": "RuneSetData.json",
+    "sha256": "b92eaca92653b752fb07e79a3152c420343bd34fe3b2d2aa26b2d925275ee53a",
+    "bytes": 19655,
+    "records": 20
+  },
+  "counts": {
+    "records": 20,
+    "managed_items": 0,
+    "effect_nodes": 0,
+    "damage_effects": 0,
+    "by_type": {}
+  },
+  "rune_sets": [
+    {
+      "_pathid": 5710,
+      "_name": "HunterSetRune1",
+      "bonuses": [
+        {
+          "required_count": 2,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5711
+            }
+          ],
+          "ability_levels": []
+        },
+        {
+          "required_count": 4,
+          "modifiers": [
+            {
+              "stat": 64,
+              "type": 0,
+              "value": 0.23999999463558197
+            }
+          ],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5713
+            },
+            {
+              "fileID": 0,
+              "pathID": 5712
+            }
+          ],
+          "ability_levels": []
+        },
+        {
+          "required_count": 6,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5715
+            },
+            {
+              "fileID": 0,
+              "pathID": 5714
+            }
+          ],
+          "ability_levels": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5716,
+      "_name": "HunterSetRune2",
+      "bonuses": [
+        {
+          "required_count": 2,
+          "modifiers": [
+            {
+              "stat": 23,
+              "type": 0,
+              "value": 0.5
+            }
+          ],
+          "effects": [],
+          "ability_levels": []
+        },
+        {
+          "required_count": 4,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5717
+            }
+          ],
+          "ability_levels": []
+        },
+        {
+          "required_count": 6,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5718
+            },
+            {
+              "fileID": 0,
+              "pathID": 5719
+            }
+          ],
+          "ability_levels": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5720,
+      "_name": "HunterSetRune3",
+      "bonuses": [
+        {
+          "required_count": 2,
+          "modifiers": [
+            {
+              "stat": 46,
+              "type": 0,
+              "value": 0.699999988079071
+            }
+          ],
+          "effects": [],
+          "ability_levels": []
+        },
+        {
+          "required_count": 4,
+          "modifiers": [
+            {
+              "stat": 64,
+              "type": 0,
+              "value": 0.23999999463558197
+            }
+          ],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5721
+            },
+            {
+              "fileID": 0,
+              "pathID": 5723
+            },
+            {
+              "fileID": 0,
+              "pathID": 5722
+            }
+          ],
+          "ability_levels": []
+        },
+        {
+          "required_count": 6,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5724
+            }
+          ],
+          "ability_levels": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5726,
+      "_name": "HunterSetRune4",
+      "bonuses": [
+        {
+          "required_count": 2,
+          "modifiers": [
+            {
+              "stat": 23,
+              "type": 0,
+              "value": 0.5
+            }
+          ],
+          "effects": [],
+          "ability_levels": []
+        },
+        {
+          "required_count": 4,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5727
+            }
+          ],
+          "ability_levels": []
+        },
+        {
+          "required_count": 6,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5728
+            }
+          ],
+          "ability_levels": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5729,
+      "_name": "HunterSetRune5",
+      "bonuses": [
+        {
+          "required_count": 2,
+          "modifiers": [
+            {
+              "stat": 28,
+              "type": 0,
+              "value": 0.5
+            }
+          ],
+          "effects": [],
+          "ability_levels": []
+        },
+        {
+          "required_count": 4,
+          "modifiers": [
+            {
+              "stat": 64,
+              "type": 0,
+              "value": 0.23999999463558197
+            }
+          ],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5730
+            }
+          ],
+          "ability_levels": []
+        },
+        {
+          "required_count": 6,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5731
+            }
+          ],
+          "ability_levels": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5732,
+      "_name": "MonkSetRune1",
+      "bonuses": [
+        {
+          "required_count": 2,
+          "modifiers": [
+            {
+              "stat": 33,
+              "type": 0,
+              "value": 1
+            }
+          ],
+          "effects": [],
+          "ability_levels": []
+        },
+        {
+          "required_count": 4,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5733
+            }
+          ],
+          "ability_levels": []
+        },
+        {
+          "required_count": 6,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5734
+            }
+          ],
+          "ability_levels": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5735,
+      "_name": "MonkSetRune2",
+      "bonuses": [
+        {
+          "required_count": 2,
+          "modifiers": [
+            {
+              "stat": 61,
+              "type": 0,
+              "value": 1
+            }
+          ],
+          "effects": [],
+          "ability_levels": []
+        },
+        {
+          "required_count": 4,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5736
+            }
+          ],
+          "ability_levels": []
+        },
+        {
+          "required_count": 6,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5737
+            }
+          ],
+          "ability_levels": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5738,
+      "_name": "MonkSetRune3",
+      "bonuses": [
+        {
+          "required_count": 2,
+          "modifiers": [
+            {
+              "stat": 34,
+              "type": 0,
+              "value": 0.5
+            }
+          ],
+          "effects": [],
+          "ability_levels": []
+        },
+        {
+          "required_count": 4,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5739
+            }
+          ],
+          "ability_levels": []
+        },
+        {
+          "required_count": 6,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5740
+            },
+            {
+              "fileID": 0,
+              "pathID": 5741
+            },
+            {
+              "fileID": 0,
+              "pathID": 5742
+            }
+          ],
+          "ability_levels": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5743,
+      "_name": "MonkSetRune4",
+      "bonuses": [
+        {
+          "required_count": 2,
+          "modifiers": [
+            {
+              "stat": 26,
+              "type": 0,
+              "value": 1
+            }
+          ],
+          "effects": [],
+          "ability_levels": []
+        },
+        {
+          "required_count": 4,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5744
+            },
+            {
+              "fileID": 0,
+              "pathID": 5745
+            }
+          ],
+          "ability_levels": []
+        },
+        {
+          "required_count": 6,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5746
+            }
+          ],
+          "ability_levels": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5747,
+      "_name": "MonkSetRune5",
+      "bonuses": [
+        {
+          "required_count": 2,
+          "modifiers": [
+            {
+              "stat": 33,
+              "type": 0,
+              "value": 1
+            }
+          ],
+          "effects": [],
+          "ability_levels": []
+        },
+        {
+          "required_count": 4,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5748
+            }
+          ],
+          "ability_levels": []
+        },
+        {
+          "required_count": 6,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5749
+            }
+          ],
+          "ability_levels": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5750,
+      "_name": "SorcererSetRune1",
+      "bonuses": [
+        {
+          "required_count": 2,
+          "modifiers": [
+            {
+              "stat": 63,
+              "type": 0,
+              "value": 0.8999999761581421
+            }
+          ],
+          "effects": [],
+          "ability_levels": []
+        },
+        {
+          "required_count": 4,
+          "modifiers": [
+            {
+              "stat": 64,
+              "type": 0,
+              "value": 0.25
+            }
+          ],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5751
+            },
+            {
+              "fileID": 0,
+              "pathID": 5752
+            }
+          ],
+          "ability_levels": []
+        },
+        {
+          "required_count": 6,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5753
+            }
+          ],
+          "ability_levels": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5754,
+      "_name": "SorcererSetRune2",
+      "bonuses": [
+        {
+          "required_count": 2,
+          "modifiers": [
+            {
+              "stat": 31,
+              "type": 0,
+              "value": 0.6499999761581421
+            }
+          ],
+          "effects": [],
+          "ability_levels": []
+        },
+        {
+          "required_count": 4,
+          "modifiers": [
+            {
+              "stat": 6,
+              "type": 0,
+              "value": 0.6000000238418579
+            },
+            {
+              "stat": 64,
+              "type": 0,
+              "value": 0.30000001192092896
+            }
+          ],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5755
+            }
+          ],
+          "ability_levels": []
+        },
+        {
+          "required_count": 6,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5756
+            },
+            {
+              "fileID": 0,
+              "pathID": 5757
+            }
+          ],
+          "ability_levels": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5758,
+      "_name": "SorcererSetRune3",
+      "bonuses": [
+        {
+          "required_count": 2,
+          "modifiers": [
+            {
+              "stat": 26,
+              "type": 0,
+              "value": 0.5
+            }
+          ],
+          "effects": [],
+          "ability_levels": []
+        },
+        {
+          "required_count": 4,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5759
+            }
+          ],
+          "ability_levels": []
+        },
+        {
+          "required_count": 6,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5760
+            }
+          ],
+          "ability_levels": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5761,
+      "_name": "SorcererSetRune4",
+      "bonuses": [
+        {
+          "required_count": 2,
+          "modifiers": [
+            {
+              "stat": 31,
+              "type": 0,
+              "value": 0.6499999761581421
+            }
+          ],
+          "effects": [],
+          "ability_levels": []
+        },
+        {
+          "required_count": 4,
+          "modifiers": [
+            {
+              "stat": 25,
+              "type": 1,
+              "value": 0.5
+            }
+          ],
+          "effects": [],
+          "ability_levels": []
+        },
+        {
+          "required_count": 6,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5762
+            }
+          ],
+          "ability_levels": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5763,
+      "_name": "SorcererSetRune5",
+      "bonuses": [
+        {
+          "required_count": 2,
+          "modifiers": [
+            {
+              "stat": 34,
+              "type": 0,
+              "value": 0.5
+            }
+          ],
+          "effects": [],
+          "ability_levels": []
+        },
+        {
+          "required_count": 4,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5764
+            },
+            {
+              "fileID": 0,
+              "pathID": 5765
+            }
+          ],
+          "ability_levels": []
+        },
+        {
+          "required_count": 6,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5766
+            }
+          ],
+          "ability_levels": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5767,
+      "_name": "WarriorSetRune1",
+      "bonuses": [
+        {
+          "required_count": 2,
+          "modifiers": [
+            {
+              "stat": 4,
+              "type": 0,
+              "value": 0.10000000149011612
+            }
+          ],
+          "effects": [],
+          "ability_levels": []
+        },
+        {
+          "required_count": 4,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5768
+            }
+          ],
+          "ability_levels": []
+        },
+        {
+          "required_count": 6,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5769
+            }
+          ],
+          "ability_levels": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5770,
+      "_name": "WarriorSetRune2",
+      "bonuses": [
+        {
+          "required_count": 2,
+          "modifiers": [
+            {
+              "stat": 23,
+              "type": 0,
+              "value": 0.5
+            }
+          ],
+          "effects": [],
+          "ability_levels": []
+        },
+        {
+          "required_count": 4,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5771
+            }
+          ],
+          "ability_levels": []
+        },
+        {
+          "required_count": 6,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5772
+            }
+          ],
+          "ability_levels": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5773,
+      "_name": "WarriorSetRune3",
+      "bonuses": [
+        {
+          "required_count": 2,
+          "modifiers": [
+            {
+              "stat": 61,
+              "type": 0,
+              "value": 1
+            }
+          ],
+          "effects": [],
+          "ability_levels": []
+        },
+        {
+          "required_count": 4,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5774
+            }
+          ],
+          "ability_levels": []
+        },
+        {
+          "required_count": 6,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5775
+            },
+            {
+              "fileID": 0,
+              "pathID": 5776
+            }
+          ],
+          "ability_levels": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5777,
+      "_name": "WarriorSetRune4",
+      "bonuses": [
+        {
+          "required_count": 2,
+          "modifiers": [
+            {
+              "stat": 34,
+              "type": 0,
+              "value": 0.5
+            }
+          ],
+          "effects": [],
+          "ability_levels": []
+        },
+        {
+          "required_count": 4,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5778
+            }
+          ],
+          "ability_levels": []
+        },
+        {
+          "required_count": 6,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5779
+            }
+          ],
+          "ability_levels": []
+        }
+      ]
+    },
+    {
+      "_pathid": 5780,
+      "_name": "WarriorSetRune5",
+      "bonuses": [
+        {
+          "required_count": 2,
+          "modifiers": [
+            {
+              "stat": 34,
+              "type": 0,
+              "value": 0.5
+            }
+          ],
+          "effects": [],
+          "ability_levels": []
+        },
+        {
+          "required_count": 4,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5781
+            },
+            {
+              "fileID": 0,
+              "pathID": 5782
+            }
+          ],
+          "ability_levels": []
+        },
+        {
+          "required_count": 6,
+          "modifiers": [],
+          "effects": [
+            {
+              "fileID": 0,
+              "pathID": 5783
+            }
+          ],
+          "ability_levels": []
+        }
+      ]
+    }
+  ]
+}

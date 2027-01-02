@@ -1,0 +1,1745 @@
+{
+  "_schema": "deskrawl-kernel/mastery@1",
+  "_generator": {
+    "tool": "tools/gen-data.mjs",
+    "version": 1
+  },
+  "_source": {
+    "file": "GameConfig.json",
+    "sha256": "11ca50afb29aed8c94ca5eb46c54aa3cea9701d04ed4f1ae7a37df60499fb7a4",
+    "bytes": 41029,
+    "records": 2
+  },
+  "_selection": {
+    "field": "Mastery",
+    "canonical_name": "GameConfig",
+    "canonical_pathid": 67454,
+    "note": "GameConfig.json 含 BetaGameConfig 与 GameConfig 两条记录；取非 Beta 的 GameConfig 作为 canonical，两者 Mastery 数值投影见 counts.mechanics_agree。"
+  },
+  "counts": {
+    "configs": 2,
+    "canonical_pathid": 67454,
+    "bonuses": 16,
+    "major_bonuses": 7,
+    "asset_refs": 98,
+    "mechanics_agree": true,
+    "unresolved": 0
+  },
+  "configs": [
+    {
+      "_pathid": 5191,
+      "_name": "BetaGameConfig",
+      "_file": "resources.assets",
+      "mastery": {
+        "points_per_bonus": 10,
+        "bonuses": [
+          {
+            "stat": 42,
+            "value": 0.019999999552965164,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6048
+            }
+          },
+          {
+            "stat": 23,
+            "value": 0.05000000074505806,
+            "icon": {
+              "fileID": 2,
+              "pathID": 5639
+            }
+          },
+          {
+            "stat": 51,
+            "value": 0.009999999776482582,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6331
+            }
+          },
+          {
+            "stat": 24,
+            "value": 0.05000000074505806,
+            "icon": {
+              "fileID": 2,
+              "pathID": 5803
+            }
+          },
+          {
+            "stat": 52,
+            "value": 0.009999999776482582,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6348
+            }
+          },
+          {
+            "stat": 25,
+            "value": 0.05000000074505806,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6274
+            }
+          },
+          {
+            "stat": 53,
+            "value": 0.009999999776482582,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6106
+            }
+          },
+          {
+            "stat": 33,
+            "value": 0.05000000074505806,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6102
+            }
+          },
+          {
+            "stat": 26,
+            "value": 0.05000000074505806,
+            "icon": {
+              "fileID": 2,
+              "pathID": 5594
+            }
+          },
+          {
+            "stat": 54,
+            "value": 0.009999999776482582,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6258
+            }
+          },
+          {
+            "stat": 27,
+            "value": 0.05000000074505806,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6072
+            }
+          },
+          {
+            "stat": 49,
+            "value": 0.009999999776482582,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6281
+            }
+          },
+          {
+            "stat": 18,
+            "value": 1,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6105
+            }
+          },
+          {
+            "stat": 28,
+            "value": 0.05000000074505806,
+            "icon": {
+              "fileID": 2,
+              "pathID": 5947
+            }
+          },
+          {
+            "stat": 55,
+            "value": 0.009999999776482582,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6199
+            }
+          },
+          {
+            "stat": 48,
+            "value": 0.05000000074505806,
+            "icon": {
+              "fileID": 2,
+              "pathID": 5701
+            }
+          }
+        ],
+        "major_bonus_frame": {
+          "fileID": 2,
+          "pathID": 6485
+        },
+        "bonuses_per_major": 10,
+        "major_bonuses": [
+          {
+            "stat": 57,
+            "value": 0.05000000074505806,
+            "icon": {
+              "fileID": 2,
+              "pathID": 5696
+            }
+          },
+          {
+            "stat": 56,
+            "value": 0.05000000074505806,
+            "icon": {
+              "fileID": 2,
+              "pathID": 5737
+            }
+          },
+          {
+            "stat": 22,
+            "value": 0.029999999329447746,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6092
+            }
+          },
+          {
+            "stat": 34,
+            "value": 0.15000000596046448,
+            "icon": {
+              "fileID": 2,
+              "pathID": 5820
+            }
+          },
+          {
+            "stat": 61,
+            "value": 0.15000000596046448,
+            "icon": {
+              "fileID": 2,
+              "pathID": 5588
+            }
+          },
+          {
+            "stat": 64,
+            "value": 0.03999999910593033,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6189
+            }
+          },
+          {
+            "stat": 32,
+            "value": 0.15000000596046448,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6185
+            }
+          }
+        ],
+        "minion_stars": [
+          5,
+          10
+        ],
+        "minion_points": [
+          1,
+          1,
+          2,
+          3,
+          3,
+          3
+        ],
+        "map_difficulty": 2,
+        "map_clears": 1000,
+        "treasure_map_clears": 100,
+        "map_points": 2,
+        "fish_catches": [
+          1000,
+          600,
+          300,
+          300,
+          300,
+          300
+        ],
+        "fish_points": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          2
+        ],
+        "mythic_tiers": [
+          25,
+          50,
+          75,
+          100,
+          125,
+          150
+        ],
+        "mythic_points": 3,
+        "world_boss_clears": [
+          75,
+          150,
+          300
+        ],
+        "world_boss_points": 3,
+        "item_goals": [
+          {
+            "key": "CollectLegendary",
+            "icon": {
+              "fileID": 2,
+              "pathID": 6313
+            },
+            "background": {
+              "fileID": 2,
+              "pathID": 5921
+            },
+            "milestones": [
+              15,
+              30,
+              45,
+              60
+            ],
+            "points": 3
+          },
+          {
+            "key": "CollectDivine",
+            "icon": {
+              "fileID": 2,
+              "pathID": 5972
+            },
+            "background": {
+              "fileID": 2,
+              "pathID": 5660
+            },
+            "milestones": [
+              3,
+              6,
+              10
+            ],
+            "points": 3
+          },
+          {
+            "key": "CollectRuneSet",
+            "icon": {
+              "fileID": 2,
+              "pathID": 6148
+            },
+            "background": {
+              "fileID": 2,
+              "pathID": 5824
+            },
+            "milestones": [
+              25,
+              50,
+              75,
+              100
+            ],
+            "points": 3
+          },
+          {
+            "key": "CollectLegendaryRune",
+            "icon": {
+              "fileID": 2,
+              "pathID": 5918
+            },
+            "background": {
+              "fileID": 2,
+              "pathID": 5921
+            },
+            "milestones": [
+              15,
+              30,
+              45
+            ],
+            "points": 3
+          },
+          {
+            "key": "TransmuteBlackMist",
+            "icon": {
+              "fileID": 2,
+              "pathID": 6264
+            },
+            "background": {
+              "fileID": 2,
+              "pathID": 5777
+            },
+            "milestones": [
+              25,
+              50,
+              100
+            ],
+            "points": 3
+          },
+          {
+            "key": "TransmuteDivine",
+            "icon": {
+              "fileID": 2,
+              "pathID": 6178
+            },
+            "background": {
+              "fileID": 2,
+              "pathID": 5660
+            },
+            "milestones": [
+              5,
+              10,
+              25
+            ],
+            "points": 3
+          },
+          {
+            "key": "TransmuteAncientDivine",
+            "icon": {
+              "fileID": 2,
+              "pathID": 6179
+            },
+            "background": {
+              "fileID": 2,
+              "pathID": 5825
+            },
+            "milestones": [
+              1,
+              3,
+              6
+            ],
+            "points": 3
+          }
+        ],
+        "upgrade_slots": [
+          {
+            "slot": 1,
+            "icon": {
+              "fileID": 2,
+              "pathID": 5819
+            }
+          },
+          {
+            "slot": 2,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6275
+            }
+          },
+          {
+            "slot": 10,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6419
+            }
+          },
+          {
+            "slot": 3,
+            "icon": {
+              "fileID": 2,
+              "pathID": 5623
+            }
+          },
+          {
+            "slot": 9,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6414
+            }
+          },
+          {
+            "slot": 6,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6190
+            }
+          },
+          {
+            "slot": 4,
+            "icon": {
+              "fileID": 2,
+              "pathID": 5756
+            }
+          },
+          {
+            "slot": 5,
+            "icon": {
+              "fileID": 2,
+              "pathID": 5759
+            }
+          },
+          {
+            "slot": 7,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6476
+            }
+          },
+          {
+            "slot": 8,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6444
+            }
+          },
+          {
+            "slot": 12,
+            "icon": {
+              "fileID": 2,
+              "pathID": 6156
+            }
+          }
+        ],
+        "upgrade_levels": [
+          5,
+          10
+        ],
+        "upgrade_points": 2,
+        "enlighten_tiers": [
+          1,
+          2,
+          3
+        ],
+        "enlighten_points": 2
+      }
+    },
+    {
+      "_pathid": 67454,
+      "_name": "GameConfig",
+      "_file": "sharedassets0.assets",
+      "mastery": {
+        "points_per_bonus": 10,
+        "bonuses": [
+          {
+            "stat": 42,
+            "value": 0.019999999552965164,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6048
+            }
+          },
+          {
+            "stat": 23,
+            "value": 0.05000000074505806,
+            "icon": {
+              "fileID": 0,
+              "pathID": 5639
+            }
+          },
+          {
+            "stat": 51,
+            "value": 0.009999999776482582,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6331
+            }
+          },
+          {
+            "stat": 24,
+            "value": 0.05000000074505806,
+            "icon": {
+              "fileID": 0,
+              "pathID": 5803
+            }
+          },
+          {
+            "stat": 52,
+            "value": 0.009999999776482582,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6348
+            }
+          },
+          {
+            "stat": 25,
+            "value": 0.05000000074505806,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6274
+            }
+          },
+          {
+            "stat": 53,
+            "value": 0.009999999776482582,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6106
+            }
+          },
+          {
+            "stat": 33,
+            "value": 0.05000000074505806,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6102
+            }
+          },
+          {
+            "stat": 26,
+            "value": 0.05000000074505806,
+            "icon": {
+              "fileID": 0,
+              "pathID": 5594
+            }
+          },
+          {
+            "stat": 54,
+            "value": 0.009999999776482582,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6258
+            }
+          },
+          {
+            "stat": 27,
+            "value": 0.05000000074505806,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6072
+            }
+          },
+          {
+            "stat": 49,
+            "value": 0.009999999776482582,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6281
+            }
+          },
+          {
+            "stat": 18,
+            "value": 1,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6105
+            }
+          },
+          {
+            "stat": 28,
+            "value": 0.05000000074505806,
+            "icon": {
+              "fileID": 0,
+              "pathID": 5947
+            }
+          },
+          {
+            "stat": 55,
+            "value": 0.009999999776482582,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6199
+            }
+          },
+          {
+            "stat": 48,
+            "value": 0.05000000074505806,
+            "icon": {
+              "fileID": 0,
+              "pathID": 5701
+            }
+          }
+        ],
+        "major_bonus_frame": {
+          "fileID": 0,
+          "pathID": 6485
+        },
+        "bonuses_per_major": 10,
+        "major_bonuses": [
+          {
+            "stat": 57,
+            "value": 0.05000000074505806,
+            "icon": {
+              "fileID": 0,
+              "pathID": 5696
+            }
+          },
+          {
+            "stat": 56,
+            "value": 0.05000000074505806,
+            "icon": {
+              "fileID": 0,
+              "pathID": 5737
+            }
+          },
+          {
+            "stat": 22,
+            "value": 0.029999999329447746,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6092
+            }
+          },
+          {
+            "stat": 34,
+            "value": 0.15000000596046448,
+            "icon": {
+              "fileID": 0,
+              "pathID": 5820
+            }
+          },
+          {
+            "stat": 61,
+            "value": 0.15000000596046448,
+            "icon": {
+              "fileID": 0,
+              "pathID": 5588
+            }
+          },
+          {
+            "stat": 64,
+            "value": 0.03999999910593033,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6189
+            }
+          },
+          {
+            "stat": 32,
+            "value": 0.15000000596046448,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6185
+            }
+          }
+        ],
+        "minion_stars": [
+          5,
+          10
+        ],
+        "minion_points": [
+          1,
+          1,
+          2,
+          3,
+          3,
+          3
+        ],
+        "map_difficulty": 2,
+        "map_clears": 1000,
+        "treasure_map_clears": 100,
+        "map_points": 2,
+        "fish_catches": [
+          1000,
+          600,
+          300,
+          300,
+          300,
+          300
+        ],
+        "fish_points": [
+          1,
+          1,
+          2,
+          2,
+          2,
+          2
+        ],
+        "mythic_tiers": [
+          25,
+          50,
+          75,
+          100,
+          125,
+          150
+        ],
+        "mythic_points": 3,
+        "world_boss_clears": [
+          75,
+          150,
+          300
+        ],
+        "world_boss_points": 3,
+        "item_goals": [
+          {
+            "key": "CollectLegendary",
+            "icon": {
+              "fileID": 0,
+              "pathID": 6313
+            },
+            "background": {
+              "fileID": 0,
+              "pathID": 5921
+            },
+            "milestones": [
+              15,
+              30,
+              45,
+              60
+            ],
+            "points": 3
+          },
+          {
+            "key": "CollectDivine",
+            "icon": {
+              "fileID": 0,
+              "pathID": 5972
+            },
+            "background": {
+              "fileID": 0,
+              "pathID": 5660
+            },
+            "milestones": [
+              3,
+              6,
+              10
+            ],
+            "points": 3
+          },
+          {
+            "key": "CollectRuneSet",
+            "icon": {
+              "fileID": 0,
+              "pathID": 6148
+            },
+            "background": {
+              "fileID": 0,
+              "pathID": 5824
+            },
+            "milestones": [
+              25,
+              50,
+              75,
+              100
+            ],
+            "points": 3
+          },
+          {
+            "key": "CollectLegendaryRune",
+            "icon": {
+              "fileID": 0,
+              "pathID": 5918
+            },
+            "background": {
+              "fileID": 0,
+              "pathID": 5921
+            },
+            "milestones": [
+              15,
+              30,
+              45
+            ],
+            "points": 3
+          },
+          {
+            "key": "TransmuteBlackMist",
+            "icon": {
+              "fileID": 0,
+              "pathID": 6264
+            },
+            "background": {
+              "fileID": 0,
+              "pathID": 5777
+            },
+            "milestones": [
+              25,
+              50,
+              100
+            ],
+            "points": 3
+          },
+          {
+            "key": "TransmuteDivine",
+            "icon": {
+              "fileID": 0,
+              "pathID": 6178
+            },
+            "background": {
+              "fileID": 0,
+              "pathID": 5660
+            },
+            "milestones": [
+              5,
+              10,
+              25
+            ],
+            "points": 3
+          },
+          {
+            "key": "TransmuteAncientDivine",
+            "icon": {
+              "fileID": 0,
+              "pathID": 6179
+            },
+            "background": {
+              "fileID": 0,
+              "pathID": 5825
+            },
+            "milestones": [
+              1,
+              3,
+              6
+            ],
+            "points": 3
+          }
+        ],
+        "upgrade_slots": [
+          {
+            "slot": 1,
+            "icon": {
+              "fileID": 0,
+              "pathID": 5819
+            }
+          },
+          {
+            "slot": 2,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6275
+            }
+          },
+          {
+            "slot": 10,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6419
+            }
+          },
+          {
+            "slot": 3,
+            "icon": {
+              "fileID": 0,
+              "pathID": 5623
+            }
+          },
+          {
+            "slot": 9,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6414
+            }
+          },
+          {
+            "slot": 6,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6190
+            }
+          },
+          {
+            "slot": 4,
+            "icon": {
+              "fileID": 0,
+              "pathID": 5756
+            }
+          },
+          {
+            "slot": 5,
+            "icon": {
+              "fileID": 0,
+              "pathID": 5759
+            }
+          },
+          {
+            "slot": 7,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6476
+            }
+          },
+          {
+            "slot": 8,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6444
+            }
+          },
+          {
+            "slot": 12,
+            "icon": {
+              "fileID": 0,
+              "pathID": 6156
+            }
+          }
+        ],
+        "upgrade_levels": [
+          5,
+          10
+        ],
+        "upgrade_points": 2,
+        "enlighten_tiers": [
+          1,
+          2,
+          3
+        ],
+        "enlighten_points": 2
+      }
+    }
+  ],
+  "_asset_refs": [
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.bonuses[0].icon",
+      "fileID": 2,
+      "pathID": 6048
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.bonuses[10].icon",
+      "fileID": 2,
+      "pathID": 6072
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.bonuses[11].icon",
+      "fileID": 2,
+      "pathID": 6281
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.bonuses[12].icon",
+      "fileID": 2,
+      "pathID": 6105
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.bonuses[13].icon",
+      "fileID": 2,
+      "pathID": 5947
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.bonuses[14].icon",
+      "fileID": 2,
+      "pathID": 6199
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.bonuses[15].icon",
+      "fileID": 2,
+      "pathID": 5701
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.bonuses[1].icon",
+      "fileID": 2,
+      "pathID": 5639
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.bonuses[2].icon",
+      "fileID": 2,
+      "pathID": 6331
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.bonuses[3].icon",
+      "fileID": 2,
+      "pathID": 5803
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.bonuses[4].icon",
+      "fileID": 2,
+      "pathID": 6348
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.bonuses[5].icon",
+      "fileID": 2,
+      "pathID": 6274
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.bonuses[6].icon",
+      "fileID": 2,
+      "pathID": 6106
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.bonuses[7].icon",
+      "fileID": 2,
+      "pathID": 6102
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.bonuses[8].icon",
+      "fileID": 2,
+      "pathID": 5594
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.bonuses[9].icon",
+      "fileID": 2,
+      "pathID": 6258
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.item_goals[0].background",
+      "fileID": 2,
+      "pathID": 5921
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.item_goals[0].icon",
+      "fileID": 2,
+      "pathID": 6313
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.item_goals[1].background",
+      "fileID": 2,
+      "pathID": 5660
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.item_goals[1].icon",
+      "fileID": 2,
+      "pathID": 5972
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.item_goals[2].background",
+      "fileID": 2,
+      "pathID": 5824
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.item_goals[2].icon",
+      "fileID": 2,
+      "pathID": 6148
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.item_goals[3].background",
+      "fileID": 2,
+      "pathID": 5921
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.item_goals[3].icon",
+      "fileID": 2,
+      "pathID": 5918
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.item_goals[4].background",
+      "fileID": 2,
+      "pathID": 5777
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.item_goals[4].icon",
+      "fileID": 2,
+      "pathID": 6264
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.item_goals[5].background",
+      "fileID": 2,
+      "pathID": 5660
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.item_goals[5].icon",
+      "fileID": 2,
+      "pathID": 6178
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.item_goals[6].background",
+      "fileID": 2,
+      "pathID": 5825
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.item_goals[6].icon",
+      "fileID": 2,
+      "pathID": 6179
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.major_bonus_frame",
+      "fileID": 2,
+      "pathID": 6485
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.major_bonuses[0].icon",
+      "fileID": 2,
+      "pathID": 5696
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.major_bonuses[1].icon",
+      "fileID": 2,
+      "pathID": 5737
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.major_bonuses[2].icon",
+      "fileID": 2,
+      "pathID": 6092
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.major_bonuses[3].icon",
+      "fileID": 2,
+      "pathID": 5820
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.major_bonuses[4].icon",
+      "fileID": 2,
+      "pathID": 5588
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.major_bonuses[5].icon",
+      "fileID": 2,
+      "pathID": 6189
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.major_bonuses[6].icon",
+      "fileID": 2,
+      "pathID": 6185
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.upgrade_slots[0].icon",
+      "fileID": 2,
+      "pathID": 5819
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.upgrade_slots[10].icon",
+      "fileID": 2,
+      "pathID": 6156
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.upgrade_slots[1].icon",
+      "fileID": 2,
+      "pathID": 6275
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.upgrade_slots[2].icon",
+      "fileID": 2,
+      "pathID": 6419
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.upgrade_slots[3].icon",
+      "fileID": 2,
+      "pathID": 5623
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.upgrade_slots[4].icon",
+      "fileID": 2,
+      "pathID": 6414
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.upgrade_slots[5].icon",
+      "fileID": 2,
+      "pathID": 6190
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.upgrade_slots[6].icon",
+      "fileID": 2,
+      "pathID": 5756
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.upgrade_slots[7].icon",
+      "fileID": 2,
+      "pathID": 5759
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.upgrade_slots[8].icon",
+      "fileID": 2,
+      "pathID": 6476
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 5191,
+      "record_name": "BetaGameConfig",
+      "context": "$.mastery.upgrade_slots[9].icon",
+      "fileID": 2,
+      "pathID": 6444
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.bonuses[0].icon",
+      "fileID": 0,
+      "pathID": 6048
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.bonuses[10].icon",
+      "fileID": 0,
+      "pathID": 6072
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.bonuses[11].icon",
+      "fileID": 0,
+      "pathID": 6281
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.bonuses[12].icon",
+      "fileID": 0,
+      "pathID": 6105
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.bonuses[13].icon",
+      "fileID": 0,
+      "pathID": 5947
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.bonuses[14].icon",
+      "fileID": 0,
+      "pathID": 6199
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.bonuses[15].icon",
+      "fileID": 0,
+      "pathID": 5701
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.bonuses[1].icon",
+      "fileID": 0,
+      "pathID": 5639
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.bonuses[2].icon",
+      "fileID": 0,
+      "pathID": 6331
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.bonuses[3].icon",
+      "fileID": 0,
+      "pathID": 5803
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.bonuses[4].icon",
+      "fileID": 0,
+      "pathID": 6348
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.bonuses[5].icon",
+      "fileID": 0,
+      "pathID": 6274
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.bonuses[6].icon",
+      "fileID": 0,
+      "pathID": 6106
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.bonuses[7].icon",
+      "fileID": 0,
+      "pathID": 6102
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.bonuses[8].icon",
+      "fileID": 0,
+      "pathID": 5594
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.bonuses[9].icon",
+      "fileID": 0,
+      "pathID": 6258
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.item_goals[0].background",
+      "fileID": 0,
+      "pathID": 5921
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.item_goals[0].icon",
+      "fileID": 0,
+      "pathID": 6313
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.item_goals[1].background",
+      "fileID": 0,
+      "pathID": 5660
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.item_goals[1].icon",
+      "fileID": 0,
+      "pathID": 5972
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.item_goals[2].background",
+      "fileID": 0,
+      "pathID": 5824
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.item_goals[2].icon",
+      "fileID": 0,
+      "pathID": 6148
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.item_goals[3].background",
+      "fileID": 0,
+      "pathID": 5921
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.item_goals[3].icon",
+      "fileID": 0,
+      "pathID": 5918
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.item_goals[4].background",
+      "fileID": 0,
+      "pathID": 5777
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.item_goals[4].icon",
+      "fileID": 0,
+      "pathID": 6264
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.item_goals[5].background",
+      "fileID": 0,
+      "pathID": 5660
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.item_goals[5].icon",
+      "fileID": 0,
+      "pathID": 6178
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.item_goals[6].background",
+      "fileID": 0,
+      "pathID": 5825
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.item_goals[6].icon",
+      "fileID": 0,
+      "pathID": 6179
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.major_bonus_frame",
+      "fileID": 0,
+      "pathID": 6485
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.major_bonuses[0].icon",
+      "fileID": 0,
+      "pathID": 5696
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.major_bonuses[1].icon",
+      "fileID": 0,
+      "pathID": 5737
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.major_bonuses[2].icon",
+      "fileID": 0,
+      "pathID": 6092
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.major_bonuses[3].icon",
+      "fileID": 0,
+      "pathID": 5820
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.major_bonuses[4].icon",
+      "fileID": 0,
+      "pathID": 5588
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.major_bonuses[5].icon",
+      "fileID": 0,
+      "pathID": 6189
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.major_bonuses[6].icon",
+      "fileID": 0,
+      "pathID": 6185
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.upgrade_slots[0].icon",
+      "fileID": 0,
+      "pathID": 5819
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.upgrade_slots[10].icon",
+      "fileID": 0,
+      "pathID": 6156
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.upgrade_slots[1].icon",
+      "fileID": 0,
+      "pathID": 6275
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.upgrade_slots[2].icon",
+      "fileID": 0,
+      "pathID": 6419
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.upgrade_slots[3].icon",
+      "fileID": 0,
+      "pathID": 5623
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.upgrade_slots[4].icon",
+      "fileID": 0,
+      "pathID": 6414
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.upgrade_slots[5].icon",
+      "fileID": 0,
+      "pathID": 6190
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.upgrade_slots[6].icon",
+      "fileID": 0,
+      "pathID": 5756
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.upgrade_slots[7].icon",
+      "fileID": 0,
+      "pathID": 5759
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.upgrade_slots[8].icon",
+      "fileID": 0,
+      "pathID": 6476
+    },
+    {
+      "table": "GameConfig",
+      "record_pathid": 67454,
+      "record_name": "GameConfig",
+      "context": "$.mastery.upgrade_slots[9].icon",
+      "fileID": 0,
+      "pathID": 6444
+    }
+  ],
+  "_unresolved": [],
+  "notes": [
+    "本产物只取 GameConfig.Mastery 整对象，不含 GameConfig 其余字段；PascalCase→snake_case、资产引用保留 {fileID,pathID}。",
+    "Mastery 整对象中的 points_per_bonus / bonuses / bonuses_per_major / major_bonuses 以及 MinionPoints、MapPoints、FishPoints、MythicPoints、WorldBossPoints、UpgradePoints、EnlightenPoints 等点数配置均原样保留，未做解释或求和。",
+    "存档侧 MasteryState/MasteryCount 的 id→点数映射（elz/elk/emh）及 pvy 注入不在 SO 数据内；本产物不声称能由 SO 独立推出最终总点数，见 docs/specs/new-mechanics.md U-035。",
+    "图标/背景/边框等 {fileID,pathID} 原样保留并登记在 _asset_refs，不解析目标资源；它们不是伤害数值。"
+  ]
+}
