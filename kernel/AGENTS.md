@@ -1,8 +1,8 @@
-﻿# Deskrawl-Kernel · 伤害计算层重实现 · 结构一页
+﻿# Deskrawl-Kernel · 精确内核 · 结构一页
 
-> 本仓唯一的结构性文档（系统自动注入 AI 上下文）。
-> 它回答：这是什么、可以查哪里、哪些纪律不能破。
-> 不含数值；不含分析过程（进 docs）。
+> 本目录（`kernel/`）的结构性文档，约束 `kernel/` 内的工作。
+> 整仓的目标与边界见仓库根 `AGENTS.md`；本文件只写内核自己的定位、参考与纪律。
+> 不含数值；分析过程在 `docs/`。
 
 ## 0. 定位
 
@@ -15,39 +15,41 @@
 2. 第二目标：用战斗模拟还原周期伤害（以当前游戏本地为准；长期与游戏永远一致几乎不可能，只作方向、不作验收承诺）。
 3. 第三目标：成为全新的重制版游戏。
 
-**迁移形态**：内核与数据层成熟后**迁入 `deskrawl-calc` 仓，替代其计算引擎**（calc 的界面 / 配装求解 / 知识库 / 交付形态保留）。calc 现有引擎是**推测成果**（文档、社区数据与实测拟合的手工乘区），只作语义对照，**不是真源、不可作为验收基准**；冲突时以反汇编、SO 与归档为准。
+**整仓位置（2027-01-02 并入）**：本目录已作为 `deskrawl-calc/kernel/` 并入整仓，与 `engine/` **平级、并行演进**；不再有「以后迁入」这一步，替换方式是**按路径的依赖闭包认证后切换评分**（也可长期并存，由差分与分歧率决定）。`engine/` 是现行拟合引擎（推测成果，只作语义对照，不是本目录的真源、不作验收基准）；冲突时以反汇编、`ground/` 的 SO 与探针归档为准。
 
 **边界（只做 L1 计算层）**
 
 | 做 | 不做 |
 |---|---|
-| 反汇编伤害相关函数 → 内核函数（1:1 镜像） | 界面 / 桌面 / 需求文档 / 配装求解 |
-| SO 表 → 内核数据（生成物） | 采集器与钩子（DeskrawlProbe 的事） |
-| readout 归档 → 验收回归 | 数据抽取工具（Deskrawl-Reverse 的事） |
+| 反汇编伤害相关函数 → 内核函数（1:1 镜像） | 界面 / 桌面 / 需求文档 / 配装求解（`engine/solver`、`mod/`、`web/` 的事） |
+| SO 表 → 内核数据（生成物） | 采集器与钩子（`probe/` 的事） |
+| readout 归档 → 验收回归 | 数据抽取工具与静态表管理（`ground/` 的事） |
 | 函数清单 / 落区登记表 / unresolved 台账 | 拟合式“乘区”——没有读点的效果不进公式 |
 
-## 1. 参考
+## 1. 参考（全部为仓内相对路径）
 
-| 仓 | 位置 | 可参考什么 |
-|---|---|---|
-| **Deskrawl-Reverse** | `C:\Code\Deskrawl-Reverse` | `data/so_dump/*.json`（AbilityData / StatusEffectData / TalentEffects / EquipmentEffects / RuneData / RuneSetData / ItemData / GemData …）、`data/schema/{dump.cs,script.json,aliases.json,stringliteral.json}`、`docs/02/03/05`（StatType、DamageType、字段结构） |
-| **DeskrawlProbe** | `C:\Code\DeskrawlProbe` | `docs/research/FORWARD-DAMAGE.md`（伤害链规格蓝本，§15 为最新校正）、`docs/SCHEMA.md`（归档格式）、`Core/NativeOperandTrace.cs`（算子钩子）、`Core/ObscuredValue.cs`（混淆值解码 + 测试向量）、`tools/forward/il2cpp_audit.py`；readout 归档在游戏目录 `BepInEx\config\DeskrawlProbe\readout\` |
-| **deskrawl-calc** | `C:\Code\deskrawl-calc` | 旧引擎 `engine/engine.js`（**推测成果**，语义对照，非真源）、`engine/bridge.mjs`（读数→cfg 的坑）、`engine/data.js`、`truth/*.json`、`.audit/team/readout-all.mjs`（对拍脚本原型）；**后期迁移目标仓** |
+| 位置 | 可参考什么 |
+|---|---|
+| `../ground/` | `data/so_dump/*.json`（AbilityData / StatusEffectData / TalentEffects / EquipmentEffects / RuneData / RuneSetData / ItemData / GemData …）、`data/schema/{aliases.json,rva_audit.json,rva_audit_docs.json}`、`docs/02/03/05`（StatType、DamageType、字段结构）；`dump.cs`/`script.json` 体量大、不入 git，按 manifest 在本地生成 |
+| `../probe/` | `docs/research/FORWARD-DAMAGE.md`（伤害链规格蓝本）、`docs/SCHEMA.md`（归档格式）、`Core/NativeOperandTrace.cs`（算子钩子）、`Core/ObscuredValue.cs`（混淆值解码 + 测试向量）、`tools/forward/il2cpp_audit.py`；readout 归档在游戏目录 `BepInEx\config\DeskrawlProbe\readout\` |
+| `../engine/` · `../truth/` · `../mod/` | 产品侧**只读对照**：engine 的语义、truth 的玩家向机制账本、mod 的观测判定与展示 |
 
-- 要新证据（新反汇编、新探针字段、新归档）：写成请求交给对应仓的 agent；**本仓不直接改这三个仓**。
-- **不搬 calc 的乘区实现**（`hitZones`/`vsMultiplier`/`critDamage` 那套手工拼接）——那是被本仓替换的对象。
+- 只读以上目录，**不改它们**；需要新证据（新反汇编、新探针字段、新归档）：写成请求放到 `docs/requests/` 并在 `docs/03-unresolved.md` 立项，交给对应 owner（`probe/` / `mod/` / `ground/`）。
+- **不搬 `engine/` 的乘区实现**（`hitZones` / `vsMultiplier` / `critDamage` 那套手工拼接）——那是被内核替换的对象。
 
 ## 2. 纪律
 
 - 提交：`type(scope): 描述`（中文，写清改了什么 / 为什么 / 怎么验）；做完一小块就提交；**默认不 push**。
-- 生成物不得手改，只由生成器产出。
+- `kernel/` 只读 `../ground/` 与实机归档；**不得 import `../engine/`** 或读产品私有数据；规格与结论只引反汇编 / RVA / 归档，不引 `engine/` 代码行。
+- 不在 `kernel/` 里做界面、求解或读内存钩子（那是 `mod/`、`engine/solver`、`probe/` 的事）。
+- 生成物不得手改，只由 `tools/gen-data.mjs` 产出（默认读 `../ground/`，`DESKRAWL_GROUND` 可覆盖）。
 - 同一信息不得有两个可写入口。
-- 不确定不写成结论：给 RVA / 字段路径 / 归档证据，或标红进 unresolved。
+- 不确定不写成结论：给 RVA / 字段路径 / 归档证据，或标红进 `docs/03-unresolved.md`。
 - 文档只写两类数字：① 带真源出处的机制结论；② 指向真源的指针。不写会过期的过程元数字。
 - **能不写门禁就不写门禁**：门禁只留真正会反复出错的硬约束；写作纪律能守住的，不加校验脚本。
 - 临时探针 / 日志 / 截图放 `.audit/`（gitignore）。
-- 交接：一页（做了什么 / 验证基线 / 未决项 / 下一步）；旧交接删、历史在 git log。
-- 不改参考仓（Reverse / Probe / calc）；需要新证据写请求交给对应仓的 agent。
+- 交接：一页 `HANDOFF.md`（做了什么 / 验证基线 / 未决项 / 下一步）；旧交接删、历史在 git log。
+- 验证入口：`node --test tests/`（本目录内）；`node tools/replay-wl.mjs`、`node tools/replay-bqa.mjs` 对真实归档回放；`node tools/gen-data.mjs --check` 校验生成物。
 
 ## 3. 推进方式
 

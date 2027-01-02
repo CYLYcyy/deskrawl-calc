@@ -1,11 +1,13 @@
-# Deskrawl-Kernel
+# Deskrawl-Kernel · 精确内核
+
+> 本目录位于整仓 `deskrawl-calc/kernel/`（2027-01-02 并入），与 `../engine/` 平级、并行演进；整仓目标与边界见仓库根 `AGENTS.md`，本目录约束见 [`AGENTS.md`](AGENTS.md)。文中 `tools/...`、`tests/...`、`docs/...`、`src/...` 相对本目录；外部输入在 `../ground/` 与 `../probe/`。
 
 《Deskrawl》伤害计算层的确定性内核：按游戏原代码（`GameAssembly.dll` 反汇编）逐函数 1:1 重实现，
 用真实游戏归档（readout 的算子记录与伤害事件）做逐操作数对齐。定位与边界见 [`AGENTS.md`](AGENTS.md)。
 
 > **阶段目标（2026-12-31 用户定调）**：① 当前全部投入**第一目标——每个伤害数字都要算对**（逐函数逆向 + 逐操作数对拍；没算对、没证据的进 `unresolved`，不算“通过”）；② 第二目标——用战斗模拟还原周期伤害（长期与游戏永远一致几乎不可能，只作方向）；③ 第三目标——成为全新的重制版游戏。
 >
-> **迁移形态**：内核与数据层成熟后**迁入 `deskrawl-calc` 仓，替代其计算引擎**（calc 侧保留界面 / 配装求解 / 知识库 / 交付形态）。`deskrawl-calc` 现有 `engine/` 是**推测成果**（文档、社区数据与实测拟合的手工乘区），只作语义对照，不是真源、不作验收基准；本仓的唯一真源是反汇编、SO 生成物与探针归档，冲突时以它们为准。
+> **整仓位置（2027-01-02）**：已并入 `deskrawl-calc/kernel/`，与 `engine/` 平级、并行演进；不再有「迁入」步骤——按路径的依赖闭包认证后切换评分，也可长期并存（由差分与分歧率决定）。`engine/` 是现行拟合引擎（推测成果，只作语义对照，不是本目录的真源、不作验收基准）；冲突时以反汇编、`ground/` 的 SO 与探针归档为准。
 
 > **版本口径（2026-12-31）**：游戏已从 1.0.5（`a70ffe4a…`）更新到 `ac597e35…`。三份规格与 `01/02/03` 已按新构建重锚（函数名/新 RVA 见 [`docs/recon/rebuild-wl.md`](docs/recon/rebuild-wl.md)、[`rebuild-bqa.md`](docs/recon/rebuild-bqa.md)；语义变化 0）；`kernel/src` 的 `children.js` 已按新构建符号/偏移/RVA 全量重锚（task-22，22 导出均为新构建名，旧名仅注释历史对照），`bqa.js` 于 2026-12-31 新建落地且已改用 `children.js` 的 `bau`（无过渡别名 `baf`）；`wl.js` 已按新构建符号/RVA 对齐（task-28 / f7a936c），导出名 `wl` 与 `rt` 键名沿用旧名（`rebuild-wl §4.5`：协议名不随函数改名），`math.js` 无符号变化。新版 Probe 已重锚落地：新构建归档 `20261231T032021032Z_Sorcerer-70` 已落盘，`wl` 对拍 31 组 / 41 轮全部通过（`observations` 41 行，见 [`docs/recon/newbuild-readout-validation.md`](docs/recon/newbuild-readout-validation.md)；U-038 已闭合）；新版本机制已由 task-23 规格 [`docs/specs/new-mechanics.md`](docs/specs/new-mechanics.md)（`new-mechanics-spec §x`）闭合到函数级：Mastery 注入链、DivineRing4 因子、Hydra DOT 主链、`ConditionalDamage.Multiplicative`、五项新效果类；U-040 公式闭合、U-041 部分闭合、U-035/U-036/U-037 半闭合，均尚无实机样本，保持 open；样本请求见 [`docs/requests/new-mechanics-samples.md`](docs/requests/new-mechanics-samples.md)。受击链 `bqa.js` 已由 `tools/replay-bqa.mjs` 串联回放（**33 通过/8 未决/0 失败**，目标属性中性假设、非精确数值）；归档覆盖矩阵与样本缺口见 [`docs/recon/readout-coverage.md`](docs/recon/readout-coverage.md)；数据层三期已落盘（18 产物，新增 `mastery.json`；[`docs/data/README.md`](docs/data/README.md) §11/§12）；U-048 根因已定位（Reverse 导出器漏导 `TriggerEffectOnStatus`，待重导）、U-049 部分闭合 7/9。属性账本规格 [`docs/specs/attribute-ledger.md`](docs/specs/attribute-ledger.md)（task-29）与状态行为规格 [`docs/specs/status-behavior.md`](docs/specs/status-behavior.md)（task-30）已落盘：U-030 公式闭合（残余 U-051…U-058）、U-012/U-021/U-022 行为层公式闭合（残余 U-059…U-068）。
 
@@ -130,6 +132,6 @@ node tools/replay-bqa.mjs --archive 20261231T032021032Z_Sorcerer-70   # wl→bqa
 - **口径备注**：`native-operands.jsonl` 实测 **350 行**（`readout-coverage §1`；`newbuild-readout-validation §2` 的 325 为旧计数/漏计，以覆盖审计为准）；`readout-coverage` 的覆盖矩阵显示 `wl` 编排 R、`children.js` 22 导出仅单测、`bqa` 在 `replay-wl` 中为桩（由 `replay-bqa` 串联，33 通过/8 未决/0 失败；目标属性中性假设、非精确数值）。
 - 详细证据与边界见 `docs/recon/trace-findings.md`、`docs/recon/readout-coverage.md`、`docs/recon/replay-bqa.md`、`docs/specs/damage-effect-wl.md` §7/§8。
 
-## 数据与参考仓
+## 数据与参考
 
-只读参考仓：`C:\Code\Deskrawl-Reverse`（SO 表与 schema）、`C:\Code\DeskrawlProbe`（探针与归档格式）、`C:\Code\deskrawl-calc`（旧引擎语义对照）。本仓不改参考仓；需要新证据（反汇编、探针字段、归档）时在 `docs/03-unresolved.md` 立项并在 `docs/requests/` 写请求，交给对应仓。数据层现状与生成器方案见 [`docs/data/README.md`](docs/data/README.md)。
+只读参考（仓内相对路径）：`../ground/`（SO 表、schema 锚点、docs 02/03/05）、`../probe/`（探测能力库、归档格式与实机归档）、`../engine/` 与 `../truth/`（旧引擎语义对照，只读）。`kernel/` 不改这些目录，也不 import `../engine/`；需要新证据（反汇编、探针字段、归档）时在 `docs/03-unresolved.md` 立项并在 `docs/requests/` 写请求，交给对应 owner（`probe/` / `mod/` / `ground/`）。数据层现状与生成器方案见 [`docs/data/README.md`](docs/data/README.md)。

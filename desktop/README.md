@@ -1,6 +1,6 @@
-# Deskrawl 桌面端（WPF 壳 + WebView2）
+# 破晓之眼 · 桌面端（WPF 壳 + WebView2）
 
-这是 Deskrawl 构筑实验室的 **Windows 桌面客户端**（.NET 8 / WPF）。
+这是「破晓之眼 · Deskrawl Oracle」（四个端统一名）的 **Windows 桌面客户端**（.NET 8 / WPF），也是四端里适合「读真实角色 + 复杂求解」的一端。
 
 桌面端是 **WPF 壳 + WebView2 承载与网页端同一份 web 前端**（`dist/deskrawl-lab.html`，由 `node tools/flow.mjs build` 从 `web/` 产出，构建时拷到输出目录 `web\`）。
 方案中心、诊断台、取舍台、配点台、最优台、验算台在两端是同一套实现、同一套数字；桌面端只额外提供网页做不到的原生能力（只读读取游戏内存、读取存档文件、系统文件对话框），经 WebView2 host bridge 暴露给页面。

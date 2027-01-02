@@ -6,12 +6,12 @@ Deskrawl 的独立只读游戏内模组（第四端）。只读探测能力在 [
 
 **当前发布：`0.1.0原始读数版`**（Git 标签指向本次发布提交）。当前源码的程序集版本为 `0.1.0`，运行环境为 Windows / .NET `net6.0` / BepInEx IL2CPP，归档协议为 `deskrawl-probe/0.3`。更早的 `0.01内测版` 标签保留为历史基线。
 
-探针不修改伤害、治疗、属性或存档，不自动操作游戏。设计边界见 [设计说明](DESIGN.md)，安装后的验证步骤与已知限制见 [内测验证说明](NOTES.md)，归档字段见 [归档格式说明](docs/SCHEMA.md)，当前构建的直击伤害公式见 [正向还原记录](docs/research/FORWARD-DAMAGE.md)，直接函数只读观测的可行性边界见 [原生挂钩研究](docs/research/OBSERVATION-HOOKS.md)。
+本目录是第四端（显示 / 交互 / 采集会话 / 引擎桥），只读探测能力在 [`../probe/`](../probe/)，引擎桥接脚本是 `../engine/probe-bridge.mjs`；不自带公式与求解。模组不修改伤害、治疗、属性或存档，不自动操作游戏。设计边界见 [设计说明](DESIGN.md)，安装后的验证步骤与已知限制见 [内测验证说明](NOTES.md)，归档字段见 [归档格式说明](../probe/docs/SCHEMA.md)，当前构建的直击伤害公式见 [正向还原记录](../probe/docs/research/FORWARD-DAMAGE.md)，直接函数只读观测的可行性边界见 [原生挂钩研究](../probe/docs/research/OBSERVATION-HOOKS.md)。
 
 ## 主要特性
 
 - **常驻角色读数卡片**：显示采集开关、角色与等级、当前生命、当前法力以及上次读数状态。
-- **可开合的构筑概览**：点击“破晓之眼”打开或关闭面板。装备、符文、仆从与天赋四栏均可单击展开或收起：装备摘要显示平均装分，明细列出装备与属性；符文摘要显示数量与等级，明细列出译名；仆从摘要显示译名，明细显示星级、技能培养、专属装备与继承技能；天赋按实际投入点数汇总，展开后保留效果顺序并突出核心天赋。所有内容由 `deskrawl-calc` 引擎整理，探针只负责显示。
+- **可开合的构筑概览**：点击“破晓之眼”打开或关闭面板。装备、符文、仆从与天赋四栏均可单击展开或收起：装备摘要显示平均装分，明细列出装备与属性；符文摘要显示数量与等级，明细列出译名；仆从摘要显示译名，明细显示星级、技能培养、专属装备与继承技能；天赋按实际投入点数汇总，展开后保留效果顺序并突出核心天赋。所有内容由 `../engine/` 经 `probe-bridge.mjs` 整理，模组只负责显示。
 - **可拖动并记住位置**：在卡片内按住左键拖动，松手即保存归一化位置；重启游戏或改变分辨率后仍保持在屏幕内。拖动期间窗口会接收指针事件，即使指针滑出卡片也能继续拖动。
 - **手动归档**：按 `F8` 开始或封存一次采集。每次采集建立独立目录，身份、伤害事件和资源快照分开保存，通过 ID 关联。
 - **Buff / 状态边界读数**：每次命中调用前后，随目标、当前玩家以及独立施伤者（入口指针存在且不同于前两者时）的读数记录其状态实例、定义名称与运行时类型、类别、剩余/总时长、层数、施加者、计时与实例原始数值字段（`instance_raw`）及已解码的行为；读不到记为 `null`，确认读到空列表记为 `[]`。
@@ -38,7 +38,7 @@ MageHero                            Lv.70
 - 角色信息每秒从当前游戏角色只读采样一次，并核对 `GameAssembly.dll` 指纹、对象类型和值域。缺失字段显示 `—`，数字 `0` 仍作为有效值显示。
 - 左侧状态条、状态点和采集文字只表示采集通道；“上次读数”独立表示读数的正常、过期或失败状态。读数失败时保留上次成功的角色信息和时间。
 - 卡片使用目标构建保留的 IMGUI 接口：纯色图形由 `Texture2D`、`GUIStyle` 背景和 `GUI.Label` 绘制，文字使用 `GUI.skin.label` 的默认字体；字体不写入磁盘。
-- 面板的构筑概览、技能归类、实际伤害详情和可用的对拍判定都由 `deskrawl-calc` 引擎返回，探针只负责显示；引擎不可用时显示失败原因，不回退到自算数值。运行错误写入日志。
+- 面板的构筑概览、技能归类、实际伤害详情和可用的对拍判定都由 `../engine/` 返回，模组只负责显示；引擎不可用时显示失败原因，不回退到自算数值。运行错误写入日志。
 - 状态效果写入伤害归档，并可在实际伤害详情中按引擎返回显示；初始面板仍只显示角色、等级、生命与法力，不直接铺开 buff 列表或倒计时。
 
 ## 快速开始
@@ -56,13 +56,13 @@ MageHero                            Lv.70
 在仓库根目录执行：
 
 ```powershell
-dotnet build .\src\DeskrawlProbe\DeskrawlProbe.csproj -c Release
+dotnet build .\mod\DeskrawlProbe.csproj -c Release
 ```
 
-SDK 的原始产物位于 `src\DeskrawlProbe\bin\Release\net6.0\`；Release 构建完成后，可安装的成品会自动同步到仓库根目录的 `dist\DeskrawlProbe.dll`。`bin/`、`obj/` 与 `dist/` 都是本地构建产物，不纳入版本控制。游戏不在默认路径时指定自己的目录：
+（在仓库根目录执行；`mod/DeskrawlProbe.csproj` 通过 `ProjectReference` 引用 `probe/Deskrawl.Probe.csproj`。）SDK 的原始产物位于 `mod\bin\Release\net6.0\`；Release 构建完成后，可安装的成品会自动同步到 `mod\dist\DeskrawlProbe.dll`。`bin/`、`obj/` 与 `dist/` 都是本地构建产物，不纳入版本控制。游戏不在默认路径时指定自己的目录：
 
 ```powershell
-dotnet build .\src\DeskrawlProbe\DeskrawlProbe.csproj -c Release -p:GameDir="D:\Games\Deskrawl"
+dotnet build .\mod\DeskrawlProbe.csproj -c Release -p:GameDir="D:\Games\Deskrawl"
 ```
 
 默认的 `GameDir` 是 `C:\Program Files\Steam\steamapps\common\Deskrawl`。
@@ -103,7 +103,7 @@ dotnet build .\src\DeskrawlProbe\DeskrawlProbe.csproj -c Release -p:GameDir="D:\
 
 在配置中启用 `[Experimental] NativeOperandTrace=true` 并重新启动游戏；只收集普通伤害读数时保持默认 `false` 即可。采集并封存后，在面板点 **查看复盘**，选择技能并点一条实际伤害的数字。若该发有 `deskrawl-observation/1.0` 的直伤观测，或原生 `IsDirect=false` 的非直伤效果已被引擎建模（例如唤雷者六件套的闪电球脉冲），详情会显示引擎给出的区间判定、实测值、预测值与比值；缺少必要证据或属于尚未支持的伤害路径时仍显示不可判定。
 
-新观测需要本次版本采集，不会补写旧归档。判定由 `deskrawl-calc` 消费端完成，探针只显示引擎返回的字段，不自行计算区间或伤害。
+新观测需要本次版本采集，不会补写旧归档。判定由 `../engine/` 消费端完成，模组只显示引擎返回的字段，不自行计算区间或伤害。
 
 ## 配置
 
@@ -115,7 +115,7 @@ dotnet build .\src\DeskrawlProbe\DeskrawlProbe.csproj -c Release -p:GameDir="D:\
 | `[General] ToggleKey` | `F8` | 开始/封存归档的 `UnityEngine.KeyCode` 名称，忽略大小写 |
 | `[Panel] PositionX` | `-1` | 卡片左上角归一化 X（`0` 最左，`1` 最右）；无效值使用默认位置 |
 | `[Panel] PositionY` | `-1` | 卡片左上角归一化 Y（`0` 最上，`1` 最下）；与 `PositionX` 一起保存 |
-| `[Experimental] NativeOperandTrace` | `false` | 仅开发者：允许只读观测出手入口与关键乘区/暴击计算，生成原生 sidecar 和与命中绑定的 `observations.jsonl`，并启用复盘里的引擎判定；默认关闭，需重启游戏生效，见[原生观测实验](docs/research/OBSERVATION-HOOKS.md#6-首版原生操作数观测实现) |
+| `[Experimental] NativeOperandTrace` | `false` | 仅开发者：允许只读观测出手入口与关键乘区/暴击计算，生成原生 sidecar 和与命中绑定的 `observations.jsonl`，并启用复盘里的引擎判定；默认关闭，需重启游戏生效，见[原生观测实验](../probe/docs/research/OBSERVATION-HOOKS.md#6-首版原生操作数观测实现) |
 
 把 `PositionX`、`PositionY` 都设为 `-1`（或删除这两项）并重启即可恢复默认左下角位置。
 
@@ -140,7 +140,7 @@ dotnet build .\src\DeskrawlProbe\DeskrawlProbe.csproj -c Release -p:GameDir="D:\
 - 快照是伤害调用边界的读数，不是周期采样或全量属性快照。目标只读生命，当前玩家读生命与法力；目标法力为 `null`。独立施伤者读生命、法力和状态列表，但只覆盖入口的 `attacker` 实参；若施伤者就是当前玩家或目标，读已有角色条目，不重复生成。状态只在命中边界读取这三种角色，不构成完整 buff 时间线：两次命中之间的到期、叠层或消耗可能看不到。归档仍不包含位置/距离、实际施放、蓝耗归因或由 buff 重算的最终伤害。
 - 所有文件均为无 BOM 的 UTF-8、LF 换行，整数保持 64 位。`manifest.counts` 区分物理行、已接受伤害数、快照、观测、控制行与各流自己的丢弃数；`dropped=0`、`writer_errors=0` 且存在 `archive_seal` 才表示样本正常完整。
 
-完整字段、类型、引用规则、样例与警告 code 见 [归档格式说明](docs/SCHEMA.md)。
+完整字段、类型、引用规则、样例与警告 code 见 [归档格式说明](../probe/docs/SCHEMA.md)（schema 由 `probe/` 拥有）。
 
 `observations.jsonl` 是附加证据，不改写旧事件或旧快照。`hit_id` 对应消费端复盘使用的命中编号；其中 `state.capture_point="effect_call"`、实际 `xa` 操作数、目标/施法者/活跃玩家当时的资源与状态是引擎判定的输入。只有 `NativeOperandTrace=true` 且命中取得原生调用时才具备该绑定；非直伤的独立 wl 会保留 `non_direct_effect`、原生参数与效果引用，由消费端只匹配已建模的非直伤段。DoT、触发伤害等其它未闭合路径即使有部分观测，也不能借用直伤计算。
 
@@ -149,17 +149,17 @@ dotnet build .\src\DeskrawlProbe\DeskrawlProbe.csproj -c Release -p:GameDir="D:\
 以下测试不加载 BepInEx，不启动或操作游戏：
 
 ```powershell
-# 面板内容、状态色、过期边界、失败保留与恢复、缩放、位置换算、点击穿透与拖动收尾：120 个断言
-dotnet run --project .\tests\PanelSelfTest\PanelSelfTest.csproj -c Release
+# 面板内容、状态色、过期边界、失败保留与恢复、缩放、位置换算、点击穿透与拖动收尾：120 个断言（在仓库根目录执行）
+dotnet run --project .\mod\tests\PanelSelfTest\PanelSelfTest.csproj -c Release
 
 # 归档：字典增量落盘、前后快照关联、伤害归因、状态与独立施伤者序列化（含实例原始值）与 null/[] 语义、多流计数、封存幂等与 UTF-8 JSONL
-dotnet run --project .\tests\ArchiveSelfTest\ArchiveSelfTest.csproj -c Release -- .\.tmp\selftest-archives
+dotnet run --project .\probe\tests\ArchiveSelfTest\ArchiveSelfTest.csproj -c Release -- .\.tmp\selftest-archives
 
 # 混淆数值与等级化属性行为：float/long 解码、位型保留、binary32 舍入、栈数与倍率：30 项
-dotnet run --project .\tests\ValueSelfTest\ValueSelfTest.csproj -c Release
+dotnet run --project .\probe\tests\ValueSelfTest\ValueSelfTest.csproj -c Release
 
 # 实验性原生只读观测的记录与 JSONL 转义、绑定分类：22 项
-dotnet run --project .\tests\NativeOperandSelfTest\NativeOperandSelfTest.csproj -c Release
+dotnet run --project .\probe\tests\NativeOperandSelfTest\NativeOperandSelfTest.csproj -c Release
 ```
 
 当前源码已通过 Release 编译（0 警告、0 错误）；上述探针离线自测与消费端 `observation.test.mjs` 的观测契约回归通过。消费端回归以新版实机归档为夹具，并把其中一条原始非直伤记录按新版生产者将输出的绑定字段做离线合成；不等于实机验收此版观测或判定。`NativeOperandTrace` 的挂钩默认关闭，运行期 ABI、原生 trampoline 与崩溃风险尚未实机确认；首次验证请按 [内测验证说明](NOTES.md) 手动操作游戏，核对新归档的观测行与面板提示。
@@ -167,27 +167,17 @@ dotnet run --project .\tests\NativeOperandSelfTest\NativeOperandSelfTest.csproj 
 ## 项目结构
 
 ```text
-src/DeskrawlProbe/
+mod/                        游戏内模组（第四端，BepInEx 插件）
+  DeskrawlProbe.csproj      引用 ../probe 的探测能力库；产出可安装 DLL（mod/dist/）
   Plugin.cs                 BepInEx 入口、配置、热键与归档生命周期
-  Core/                     帧宿主、IL2CPP 钩子、点击穿透、归档写入、状态读取、面板渲染与状态
-  Services/MemoryReader*    只读指针读取角色读数与可观测生命值
-  truth/memory-map.json     目标构建的只读内存映射证据
-tests/
-  PanelSelfTest/            面板纯逻辑、位置换算与拖动策略离线自测
-  ArchiveSelfTest/          归档层离线自测
-  ValueSelfTest/            混淆数值解码与等级化属性行为离线自测
-docs/SCHEMA.md              归档协议、字段、引用与警告说明
-docs/research/              按目标二进制正向还原伤害链的研究记录与证据
-DESIGN.md                   设计目标、运行模型与能力边界
-NOTES.md                    内测验证步骤与已知限制
-THIRD_PARTY_NOTICES.md      第三方参考与许可
+  Core/                     帧宿主、点击穿透、面板渲染与状态、EngineProbe / EngineReadRetry（引擎桥）
+  tests/PanelSelfTest/      面板纯逻辑、位置换算与拖动策略离线自测
+  docs/USER-STORIES.md      用户故事
+  DESIGN.md  NOTES.md  THIRD_PARTY_NOTICES.md
+
+../probe/                   只读探测能力库（钩子 / 操作数 / 读数 / 归档写入 / 归档与观测 schema）
+  Core/  Services/  truth/memory-map.json  tests/  docs/  tools/forward/
 ```
 
-## 已知限制
-
-- Hook、字段偏移与内存映射绑定目标游戏构建；构建指纹或签名不匹配时在日志说明原因，不保证跨版本兼容。
-- 归档覆盖每次正常返回的受伤调用：原始参数、目标/当前玩家的边界资源、独立施伤者的边界资源与状态、目标/当前玩家的状态、嵌套调用与可观测扣血。状态部分记录名称、计时/层数等观测值、实例原始数值字段以及 `DamageOverTimeBehavior` 的配置字段；其余行为类型目前仅保留运行时类名，混淆数值、最终 tick 结算与完整伤害公式仍未解码，探针不会重算游戏伤害。不覆盖主动施放、蓝耗归因、几何、击杀归因、周期性采样或 buff 时间线。
-- 目标/当前玩家/独立施伤者的资源与状态读取及统一写盘路径已通过离线构建与自测，仍需在游戏内手动确认。若归档有伤害行而玩家读数始终缺失，检查 `warnings` 中的 `active_player_unavailable`，不要把缺失值当成真实数值为零；若 `statuses` 为 `null`，检查相应的 `target_statuses_unavailable`、`active_player_statuses_unavailable` 或 `attacker_statuses_unavailable` 警告，不要把它当成角色没有任何状态。`attacker` 条目是入口实参的观测，不能替代对 `source` 效果或未知施加者的归因。
-- 拖动收尾策略与点击穿透钩子已通过离线测试；卡片文字排版、实际拖动手感、跨窗口拖动和点击穿透需要在目标游戏中确认。
-- 面板只提供当前角色读数与位置调整，不提供详细属性推导，也不读取装备、背包、天赋或存档。
-- 参考实现与许可信息见 [第三方说明](THIRD_PARTY_NOTICES.md)。
+- 归档协议 `deskrawl-probe/0.3` 与观测契约 `deskrawl-observation/1.0` 由 `probe/` 定义；`mod/`、`engine/`、`kernel/` 只消费、不重新定义。
+- 桥接脚本路径由配置 `Engine.BridgeScript` 指定，默认取环境变量 `DESKRAWL_REPO`（缺省 `C://Code//deskrawl-calc`）下的 `engine/probe-bridge.mjs`。
