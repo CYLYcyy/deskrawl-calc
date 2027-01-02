@@ -2640,7 +2640,7 @@
         '<p>完整更新日志见下方「数据更新日志」。</p>';
       src = '<code>D.VERSION</code> / <code>D.PATCHES[0]</code>；<code>engine/data.js</code>；对应 01 机制全解与 <code>truth/mechanics.json</code>';
     } else {
-      return '<div class="ver-ask-card ask-miss" data-ask-hit="none"><h4>' + icon('search') + ' 没有匹配到内置口径：' + esc(q) + '</h4><p>本模块只回答可由页面数据与当前引擎结果核实的问题，不猜测。可点上方预设，或用这些关键词提问：<b>DPS / 周期</b>、<b>距离 / 命中 / 门控</b>、<b>单发 / 周期</b>、<b>buffUptime / 覆盖 / 叠加</b>、<b>自动循环 buff / 手动假设</b>、<b>蓝够不够 / 法力 / 回蓝</b>、<b>击杀回蓝</b>、<b>GCD / 施法锁 / 槽序</b>、<b>上限 / 暴击 / 减伤</b>、<b>版本 / 改动</b>。</p><p class="ask-src"><b>真源入口：</b><code>项目手册/02-产品需求/04-数据与字段契约.md</code> · <code>项目手册/01-游戏机制/</code> · <code>truth/mechanics.json</code> · <code>engine/engine.js</code></p></div>';
+      return '<div class="ver-ask-card ask-miss" data-ask-hit="none"><h4>' + icon('search') + ' 没有匹配到内置口径：' + esc(q) + '</h4><p>本模块只回答可由页面数据与当前引擎结果核实的问题，不猜测。可点上方预设，或用这些关键词提问：<b>DPS / 周期</b>、<b>距离 / 命中 / 门控</b>、<b>单发 / 周期</b>、<b>buffUptime / 覆盖 / 叠加</b>、<b>自动循环 buff / 手动假设</b>、<b>蓝够不够 / 法力 / 回蓝</b>、<b>击杀回蓝</b>、<b>GCD / 施法锁 / 槽序</b>、<b>上限 / 暴击 / 减伤</b>、<b>版本 / 改动</b>。</p><p class="ask-src"><b>真源入口：</b><code>项目手册/02-产品需求/产品契约.md</code> · <code>项目手册/01-游戏机制/</code> · <code>truth/mechanics.json</code> · <code>engine/engine.js</code></p></div>';
     }
     var meta = VER_META[kind] || { lv: '—', trace: null, steps: [] };
     var traceLines = [];
