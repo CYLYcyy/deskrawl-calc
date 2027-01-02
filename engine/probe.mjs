@@ -16,6 +16,7 @@ import { ABILITY_MAP } from './ability-map.mjs';
 import { compareHit } from './hit-compare.mjs';
 import { createObservationConsumer } from './observation.mjs';
 import { SLAVE_ZH } from './slaves-zh.mjs';
+import { buildTriggerView, buildZoneBreakdown, shortTriggerName } from './zone-breakdown.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const TALENT_SHOWN_TEXT = new Map();
@@ -41,6 +42,7 @@ const ELEMENT_LABEL = {
 };
 const RARITY_LABEL = { common: '普通', uncommon: '优秀', rare: '稀有', epic: '史诗', legendary: '传奇', ancient: '远古', divine: '神圣', unique: '独特' };
 const GROUP_LABEL = { basic: '基础', strong: '强攻', special: '特殊' };
+const STATUS_SOURCE_ZH = { burn: '灼烧', bleed: '流血', poison: '中毒', hunterpoison: '中毒' };
 const PREFIX = { sorcerer: 'Sorcerer', warrior: 'Warrior', hunter: 'Hunter', monk: 'Monk' };
 
 const ceilInt = v => (Number.isFinite(Number(v)) ? Math.ceil(Number(v)) : null);
@@ -286,10 +288,99 @@ function loadArchive(dir) {
   };
 }
 
-function makeReview(dir, D, index) {
+/** 只保留复盘分类需要的观测字段（逐行解析即丢弃，不把整份观测留在内存）。 */
+function readObservationEffects(dir) {
+  const file = path.join(dir, 'observations.jsonl');
+  if (!fs.existsSync(file)) return [];
+  let text;
+  try { text = fs.readFileSync(file, 'utf8'); } catch (_) { return []; }
+  const out = [];
+  for (const line of text.split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    let o;
+    try { o = JSON.parse(line); } catch (_) { continue; }
+    if (!o || !o.result || o.result.is_dot === true) continue;
+    const effect = o.effect || {};
+    const scaling = Number(effect.observed_scaling);
+    if (!Number.isFinite(scaling) || scaling <= 0) continue;
+    const srcName = clean((o.source && o.source.runtime_name) || effect.ability_runtime_name);
+    if (!srcName) continue;
+    const ele = clean(effect.damage_type || o.result.damage_type).toLowerCase();
+    if (!ele) continue;
+    const hitId = clean(o.hit_id);
+    if (!hitId) continue;
+    out.push({ callKey: hitId.replace(/^hit-/, ''), srcName, ele, scaling });
+  }
+  return out;
+}
+
+/** 复盘列表的触发标签：事件的倍率既不是技能分段，又能对上引擎已生效的触发通道（如爆燃 900%）。
+ *  判定只经 Engine.singleShot 的 parts/triggers 输出，不复制倍率规则；缺观测或引擎失败时回退旧标签。 */
+function detectReviewTriggers(dir, index, context) {
+  const out = new Map();
+  const ctx = context || {};
+  if (!ctx.Engine || !ctx.sandbox || typeof ctx.cfgFromMemory !== 'function') return out;
+  const obsRows = readObservationEffects(dir);
+  if (!obsRows.length) return out;
+  let manifest;
+  try { manifest = readJsonFile(path.join(dir, 'manifest.json'), '归档清单'); } catch (_) { return out; }
+  if (!manifest || !manifest.build) return out;
+  let cfg, enr;
+  try { cfg = ctx.cfgFromMemory({ memory: manifest.build }); } catch (_) { return out; }
+  if (!cfg) return out;
+  try { enr = buildProbeEnr(ctx.D, ctx.sandbox, manifest, cfg); } catch (_) { return out; }
+  const Engine = ctx.Engine;
+  const partCache = new Map();
+  const triggerCache = new Map();
+  for (const row of obsRows) {
+    const mapped = runtimeSkill(index, row.srcName);
+    if (!mapped) continue;
+    let parts = partCache.get(mapped.skillId);
+    if (!parts) {
+      try {
+        const shot = Engine.singleShot(enr, mapped.skillId, { critHit: 0 });
+        parts = asArray(shot && shot.hz && shot.hz.parts).map(p => ({ ele: clean(p.ele).toLowerCase(), pct: Number(p.pct) }));
+      } catch (_) { parts = []; }
+      partCache.set(mapped.skillId, parts);
+    }
+    const wantPct = row.scaling * 100;
+    if (parts.some(p => p.ele === row.ele && Number.isFinite(p.pct) && Math.abs(p.pct - wantPct) <= 0.06)) continue;
+    const key = mapped.skillId + '|' + row.ele + '|' + row.scaling;
+    if (!triggerCache.has(key)) {
+      let trig = null;
+      try {
+        const shot = Engine.singleShot(enr, mapped.skillId, { critHit: 0, states: { burning: 1 }, triggers: { detonate: 1 } });
+        const hit = asArray(shot && shot.triggers).find(t => t && t.active === true && clean(t.ele).toLowerCase() === row.ele && t.pct != null && Math.abs(Number(t.pct) - wantPct) <= 0.06);
+        if (hit) trig = { id: clean(hit.id), name: shortTriggerName(hit.name), fullName: clean(hit.name) };
+      } catch (_) { trig = null; }
+      triggerCache.set(key, trig);
+    }
+    const trig = triggerCache.get(key);
+    if (trig) out.set(row.callKey, trig);
+  }
+  return out;
+}
+
+function groupKindSummary(g) {
+  let direct = 0, dot = 0;
+  const trig = new Map();
+  for (const ev of g.events) {
+    if (ev.isDot) dot++;
+    else if (ev.trigger) trig.set(ev.trigger.name, (trig.get(ev.trigger.name) || 0) + 1);
+    else direct++;
+  }
+  const parts = [];
+  if (direct) parts.push('直伤 ' + direct);
+  if (dot) parts.push('持续伤害 ' + dot);
+  for (const [k, n] of trig) parts.push(k + ' ' + n);
+  return parts.join(' · ');
+}
+
+function makeReview(dir, D, index, context) {
   const a = loadArchive(dir);
   const m = a.manifest || {};
   const sources = (m.dictionaries && m.dictionaries.sources) || {};
+  const triggerByCall = detectReviewTriggers(dir, index, context);
   const skillGroups = new Map();
   const otherGroups = new Map();
   const damage = a.events.filter(e => e && e.kind === 'damage');
@@ -300,6 +391,7 @@ function makeReview(dir, D, index) {
     const runtime = clean(src.name);
     const kind = clean(src.kind);
     const rawName = clean(src.name) || sourceId || '未记录来源';
+    const statusSourceName = kind === 'status' ? (STATUS_SOURCE_ZH[clean(rawName).toLowerCase()] || rawName) : rawName;
     const mapped = kind === 'ability' ? runtimeSkill(index, runtime) : null;
     let group, store;
     if (mapped) {
@@ -314,11 +406,12 @@ function makeReview(dir, D, index) {
       const key = kind + ':' + sourceId;
       group = otherGroups.get(key);
       if (!group) {
-        group = { key, label: rawName, groupLabel: kind === 'status' ? '状态来源' : kind === 'ability' ? '未收录技能' : '其他来源', skillId: null, kind: kind || 'unknown', sourceType: runtime || kind || 'unknown', events: [] };
+        group = { key, label: statusSourceName, groupLabel: kind === 'status' ? '状态来源' : kind === 'ability' ? '未收录技能' : '其他来源', skillId: null, kind: kind || 'unknown', sourceType: runtime || kind || 'unknown', events: [] };
         otherGroups.set(key, group);
       }
       store = otherGroups;
     }
+    const trig = e.is_dot === true ? null : (triggerByCall.get(String(e.call_id != null ? e.call_id : '')) || null);
     group.events.push({
       eventRef: String(e.seq != null ? e.seq : e.call_id),
       observationHitId: e.call_id != null ? 'hit-' + e.call_id : null,
@@ -327,7 +420,8 @@ function makeReview(dir, D, index) {
       crit: e.crit === true,
       critText: e.crit === true ? '暴击' : '未暴击',
       isDot: e.is_dot === true,
-      kindText: e.is_dot === true ? '持续伤害' : '直伤',
+      kindText: e.is_dot === true ? '持续伤害' : (trig ? '触发 · ' + trig.name : '直伤'),
+      ...(trig ? { trigger: { id: trig.id, name: trig.name, fullName: trig.fullName } } : {}),
       damageType: clean(e.damage_type) || null,
       typeText: ELEMENT_LABEL[clean(e.damage_type)] || clean(e.damage_type) || '未知元素',
       rawType: e.raw_damage_type,
@@ -337,7 +431,7 @@ function makeReview(dir, D, index) {
   const skillSort = k => { const v = index.order.get(k); return v == null ? 1e9 : v; };
   const skills = [...skillGroups.values()].sort((a, b) => skillSort(a.key) - skillSort(b.key));
   const others = [...otherGroups.values()].sort((a, b) => (a.kind === b.kind ? a.label.localeCompare(b.label, 'zh-CN') : a.kind === 'ability' ? -1 : 1));
-  const groups = skills.concat(others).map(g => ({ ...g, count: g.events.length }));
+  const groups = skills.concat(others).map(g => ({ ...g, count: g.events.length, summary: groupKindSummary(g) }));
   return {
     schema: 'deskrawl-probe/engine-review/0.1',
     source: 'engine',
@@ -770,7 +864,7 @@ function buildDirectReference(Engine, entry, index, e, group, snap, snapBasis, c
     } else {
       const t = pickTrigger(triggers, ele);
       if (t) {
-        chosen = { value: Number(t.total), zones: asArray(t.zones), owner: (clean(t.name) || clean(t.id) || '触发') + ' · ', note: '' };
+        chosen = { value: Number(t.total), zones: asArray(t.zones), owner: (clean(t.name) || clean(t.id) || '触发') + ' · ', note: '', trigger: t };
         attribBasis = '本发原生操作数（wl_seq=' + group.wl_seq + '）伤害倍率 ' + formatEngineNumber(wantPct) + '% 不对应任何直伤分段，按元素对上引擎触发通道「' + (clean(t.name) || clean(t.id)) + '」';
       } else {
         return { available: false, reason: '本发原生伤害倍率 ' + formatEngineNumber(wantPct) + '% 与引擎 ' + mapped.skillId + ' 的分段（' + parts.map(p => formatEngineNumber(p.pct) + '%').join(' / ') + '）和生效触发都对不上，无法唯一归因。', zones: [] };
@@ -788,7 +882,7 @@ function buildDirectReference(Engine, entry, index, e, group, snap, snapBasis, c
       attribBasis = '归档没有可对应的原生操作数；本发元素 ' + (ELEMENT_LABEL[ele] || ele) + ' 在引擎里只有唯一倍率 ' + formatEngineNumber(only.p.pct) + '% 的分段';
     } else if (uniq.size === 0 && trigList.length === 1) {
       const t = trigList[0];
-      chosen = { value: Number(t.total), zones: asArray(t.zones), owner: (clean(t.name) || clean(t.id) || '触发') + ' · ', note: '' };
+      chosen = { value: Number(t.total), zones: asArray(t.zones), owner: (clean(t.name) || clean(t.id) || '触发') + ' · ', note: '', trigger: t };
       attribBasis = '归档没有可对应的原生操作数；本发元素 ' + (ELEMENT_LABEL[ele] || ele) + ' 没有直伤分段，按引擎触发通道「' + (clean(t.name) || clean(t.id)) + '」';
     } else {
       return { available: false, reason: '归档缺少可对应的原生操作数，且引擎里本发元素 ' + (ELEMENT_LABEL[ele] || ele) + ' 有多个候选（分段 ' + parts.filter(p => clean(p.ele).toLowerCase() === ele).map(p => formatEngineNumber(p.pct) + '%').join(' / ') + '；生效触发 ' + trigList.map(t => clean(t.name) || clean(t.id)).join(' / ') + '），无法唯一归因。', zones: [] };
@@ -796,11 +890,14 @@ function buildDirectReference(Engine, entry, index, e, group, snap, snapBasis, c
   }
   const engineValue = Number(chosen.value);
   if (!Number.isFinite(engineValue)) return { available: false, reason: '引擎这次没有返回有效的分段数值。', zones: [] };
+  const trigger = chosen.trigger ? buildTriggerView(chosen.trigger, { sourceSkillId: mapped.skillId, sourceSkillName: mapped.name }) : null;
   return {
     available: true,
     reason: makeReason(entry, mapped.skillId, opts, opts.states, keys, attribBasis, stateBasis, snapBasis),
     value: formatEngineNumber(engineValue),
     zones: zoneRowsFrom(chosen.zones, chosen.owner),
+    ...(trigger ? { trigger } : {}),
+    breakdown: buildZoneBreakdown(chosen.zones, engineValue, trigger),
     engineValue,
     parts: 1,
   };
@@ -882,7 +979,8 @@ function buildDotReference(Engine, entry, index, e, snap, snapBasis, context) {
     '目标状态依据：' + stateBasis + '。',
     '状态来源：' + snapBasis + '。',
   ];
-  return { available: true, reason: reasonLines.join('\n'), value: formatEngineNumber(engineValue), zones: [], engineValue, parts: 0 };
+  return { available: true, reason: reasonLines.join('\n'), value: formatEngineNumber(engineValue), zones: [], engineValue, parts: 0,
+    breakdown: { available: false, reason: '持续伤害单跳按状态实例的 tick_base 观测值计算，引擎未提供逐项乘区拆解。', steps: [] } };
 }
 
 function prepareArchive(dir, index, context) {
@@ -998,6 +1096,13 @@ function makeHit(dir, eventRef, index, context) {
       }
     }
   }
+  const refTrigger = reference && reference.trigger ? reference.trigger : null;
+  const dotOwnerZh = { burn: '灼烧', bleed: '流血', poison: '中毒' }[clean(src.name).toLowerCase()] || null;
+  const titleName = (refTrigger ? refTrigger.fullName : null)
+    || (mapped ? mapped.name : null)
+    || (e.is_dot === true ? dotOwnerZh : null)
+    || clean(src.name) || clean(e.source_id) || '未记录来源';
+  const kindText = e.is_dot === true ? '持续伤害' : (refTrigger ? '触发 · ' + refTrigger.name : '直伤');
   return {
     schema: 'deskrawl-probe/engine-hit/0.1',
     source: 'engine',
@@ -1006,7 +1111,8 @@ function makeHit(dir, eventRef, index, context) {
       eventRef: String(e.seq != null ? e.seq : e.call_id),
       amount: e.amount, amountText: String(e.amount),
       crit: e.crit === true, critText: e.crit === true ? '暴击' : '未暴击',
-      isDot: e.is_dot === true, kindText: e.is_dot === true ? '持续伤害' : '直伤',
+      isDot: e.is_dot === true, kindText,
+      titleName,
       typeText: ELEMENT_LABEL[clean(e.damage_type)] || clean(e.damage_type) || '未知元素',
       sourceName: clean(src.name) || clean(e.source_id) || '未记录来源',
       sourceKind: clean(src.kind) || null,
@@ -1040,7 +1146,7 @@ export function createProbe(sandbox, D, AF, cfgFromMemory) {
     },
     review(params) {
       const dir = latestArchive(params && (params.archiveDir || params.rootDir));
-      return makeReview(dir, D, index);
+      return makeReview(dir, D, index, { Engine, cfgFromMemory, sandbox, D, cache: hitCache });
     },
     hit(params) {
       const dir = clean(params && params.archiveDir);

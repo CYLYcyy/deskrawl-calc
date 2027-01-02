@@ -28,6 +28,7 @@ namespace DeskrawlProbe.Core
 
         private sealed class Click { public Rect Rect; public Action Action; }
         private sealed class OverviewRow { public string Text; public float RowHeight; public bool Header; public bool Core; public string Key; }
+        private sealed class DetailRow { public string Kind = ""; public string C1 = ""; public string C2 = ""; public string C3 = ""; public string C4 = ""; public bool Inherited; }
         private readonly List<Click> _clicks = new List<Click>();
         private readonly EnginePanelController _engine;
         private readonly Action<float, float> _onPositionCommitted;
@@ -38,10 +39,11 @@ namespace DeskrawlProbe.Core
         private float _entryX = PanelPlacement.DefaultEntryNormalizedX, _entryY = PanelPlacement.DefaultEntryNormalizedY;
         private bool _entryDragging, _entryMoved, _collapsed;
         private float _entryDx, _entryDy, _entryDownX, _entryDownY;
-        private GUIStyle _fill, _row, _button, _buttonOn, _gold, _title, _head, _value, _body, _small, _wrap, _core, _error, _entry;
+        private GUIStyle _fill, _row, _button, _buttonOn, _gold, _title, _head, _value, _body, _bodyWrap, _small, _wrap, _core, _error, _entry, _inherit;
         private readonly HashSet<string> _expandedCards = new HashSet<string>();
         private string _openGroup = null;
         private int _overviewPage, _groupPage, _eventPage, _detailPage;
+        private bool _explainOpen;
 
         internal PanelRenderer(Action<float, float> onPositionCommitted, Action<float, float> onEntryPositionCommitted, EnginePanelController engine)
         {
@@ -321,8 +323,8 @@ namespace DeskrawlProbe.Core
                 {
                     var g = state.Groups[i]; float y = 98 + (i - start) * 47;
                     Fill(16, y, Width - 32, 41, _row);
-                    Txt(30, y, Width - 180, 41, g.Label, _body);
-                    Txt(Width - 200, y, 164, 41, g.Summary, _small);
+                    Txt(30, y, 280, 41, g.Label, _body);
+                    Txt(320, y, Width - 360, 41, g.Summary, _small);
                     Txt(Width - 34, y, 24, 41, "›", _value);
                     Hit(16, y, Width - 32, 41, () => { _openGroup = g.Key; _eventPage = 0; });
                 }
@@ -346,7 +348,7 @@ namespace DeskrawlProbe.Core
                 Txt(30, y, 330, 35, v.Text, _value);
                 Txt(350, y, 295, 35, "#" + v.Ref + "  ·  " + v.KindText + "  ·  " + v.CritText, _small);
                 Txt(Width - 60, y, 34, 35, "›", _value);
-                Hit(16, y, Width - 32, 35, () => { _detailPage = 0; _engine.OpenHit(v.Ref, v.ObservationHitId); });
+                Hit(16, y, Width - 32, 35, () => { _detailPage = 0; _explainOpen = false; _engine.OpenHit(v.Ref, v.ObservationHitId); });
             }
             if (open.Values.Count > EventsPerPage)
             {
@@ -363,51 +365,167 @@ namespace DeskrawlProbe.Core
             if (h == null) { Txt(24, 100, Width - 48, 40, "引擎未返回这一发的明细。", _body); return; }
             Button(18, 38, 124, 27, "← 返回技能", () => { _detailPage = 0; _engine.ReturnToReview(); }, false);
             Txt(156, 38, Width - 172, 27, h.Title, _head);
-            var lines = new List<Tuple<string, string, GUIStyle>>();
-            foreach (var f in h.Facts) lines.Add(Tuple.Create(f.Label, f.Value, _body));
-            var hasObservation = !string.IsNullOrEmpty(h.Observation.Status);
-            if (hasObservation)
+            var rows = BuildDetailRows(h);
+            const float top = 72f;
+            float avail = Height - 46f - top;
+            var heights = new float[rows.Count];
+            for (int i = 0; i < rows.Count; i++) heights[i] = DetailRowHeight(rows[i]);
+            var pages = new List<List<int>>();
+            var page = new List<int>();
+            float used = 0f;
+            for (int i = 0; i < rows.Count; i++)
             {
-                lines.Add(Tuple.Create("引擎判定", h.Observation.Label, _head));
-                if (!string.IsNullOrEmpty(h.Observation.Headline)) lines.Add(Tuple.Create("判定说明", h.Observation.Headline, _body));
-                if (!string.IsNullOrEmpty(h.Observation.Summary)) lines.Add(Tuple.Create("实测与预测", h.Observation.Summary, _body));
-                foreach (var detail in h.Observation.Detail) lines.Add(Tuple.Create("引擎解释", detail, _small));
+                float rh = heights[i];
+                if (page.Count > 0 && used + rh > avail) { pages.Add(page); page = new List<int>(); used = 0f; }
+                page.Add(i);
+                used += rh + 2f;
+            }
+            if (page.Count > 0) pages.Add(page);
+            if (pages.Count == 0) pages.Add(new List<int>());
+            if (_detailPage >= pages.Count) _detailPage = pages.Count - 1;
+            if (_detailPage < 0) _detailPage = 0;
+            float y = top;
+            foreach (int i in pages[_detailPage])
+            {
+                DrawDetailRow(rows[i], y, heights[i], Fill, Txt, Hit);
+                y += heights[i] + 2f;
+            }
+            if (pages.Count > 1)
+            {
+                Txt(24, Height - 62, 300, 24, "明细第 " + (_detailPage + 1) + " / " + pages.Count + " 页", _small);
+                if (_detailPage > 0) Button(340, Height - 66, 80, 26, "上一页", () => _detailPage--, false);
+                if (_detailPage + 1 < pages.Count) Button(430, Height - 66, 80, 26, "下一页", () => _detailPage++, false);
+            }
+        }
+
+        /// <summary>详情页的行清单：全部文字与数值来自引擎返回，插件只决定行的顺序与分页。</summary>
+        private List<DetailRow> BuildDetailRows(ProbeHit h)
+        {
+            var rows = new List<DetailRow>();
+            foreach (var f in h.Facts)
+                if (!string.IsNullOrEmpty(f.Label) || !string.IsNullOrEmpty(f.Value))
+                    rows.Add(new DetailRow { Kind = "pair", C1 = f.Label, C2 = f.Value });
+            if (h.Trigger != null && h.Trigger.Present)
+                foreach (var f in h.Trigger.Facts)
+                    rows.Add(new DetailRow { Kind = "pair", C1 = f.Label, C2 = f.Value });
+
+            rows.Add(new DetailRow { Kind = "head", C1 = "乘区拆解" });
+            var b = h.Breakdown;
+            if (b != null && b.Available)
+            {
+                rows.Add(new DetailRow { Kind = "thead", C1 = "乘区", C2 = "倍率", C3 = "累计伤害", C4 = "计算来源" });
+                rows.Add(new DetailRow { Kind = "trow", C1 = b.BaseLabel, C2 = "—", C3 = b.BaseValue, C4 = b.BaseSource });
+                foreach (var st in b.Steps)
+                    rows.Add(new DetailRow { Kind = "trow", C1 = st.Name, C2 = st.Mult, C3 = st.After, C4 = st.Source, Inherited = st.Inherited });
+                rows.Add(new DetailRow { Kind = "trow", C1 = "最终（截断取整）", C2 = "—", C3 = b.FinalValue, C4 = b.Rule });
+            }
+            else
+            {
+                var why = b != null && !string.IsNullOrEmpty(b.Reason) ? b.Reason : "引擎未提供这一发的乘区拆解。";
+                if ((b == null || !b.Available) && h.Reference != null && !h.Reference.Available)
+                {
+                    var lines = SplitReason(h.Reference.Reason);
+                    if (lines.Length > 0) why = lines[0];
+                }
+                rows.Add(new DetailRow { Kind = "pair", C1 = "拆解", C2 = why });
+            }
+
+            bool hasObs = !string.IsNullOrEmpty(h.Observation.Status);
+            if (hasObs)
+            {
+                rows.Add(new DetailRow { Kind = "head", C1 = "引擎判定" });
+                rows.Add(new DetailRow { Kind = "pair", C1 = "判定", C2 = h.Observation.Label });
+                if (!string.IsNullOrEmpty(h.Observation.Headline)) rows.Add(new DetailRow { Kind = "pair", C1 = "说明", C2 = h.Observation.Headline });
+                if (!string.IsNullOrEmpty(h.Observation.Summary)) rows.Add(new DetailRow { Kind = "pair", C1 = "实测与预测", C2 = h.Observation.Summary });
+                int n = 0;
+                foreach (var line in h.Observation.Detail) if (!string.IsNullOrEmpty(line)) n++;
+                if (n > 0)
+                {
+                    // 引擎解释逐条收纳在一个可展开栏目里，默认收起，避免挤占乘区拆解表。
+                    rows.Add(new DetailRow { Kind = "fold", C1 = (_explainOpen ? "－ " : "＋ ") + "引擎解释（" + n + " 条）" });
+                    if (_explainOpen)
+                        foreach (var line in h.Observation.Detail)
+                            if (!string.IsNullOrEmpty(line)) rows.Add(new DetailRow { Kind = "text", C1 = line });
+                }
             }
             else if (!string.IsNullOrEmpty(h.Comparison.Label))
             {
-                lines.Add(Tuple.Create("对拍结果", h.Comparison.Label, _head));
-                if (!string.IsNullOrEmpty(h.Comparison.Summary)) lines.Add(Tuple.Create("数值对照", h.Comparison.Summary, _body));
-                if (!string.IsNullOrEmpty(h.Comparison.Detail)) lines.Add(Tuple.Create("怎么读", h.Comparison.Detail, _small));
+                rows.Add(new DetailRow { Kind = "head", C1 = "对拍结果" });
+                rows.Add(new DetailRow { Kind = "pair", C1 = "结果", C2 = h.Comparison.Label });
+                if (!string.IsNullOrEmpty(h.Comparison.Summary)) rows.Add(new DetailRow { Kind = "pair", C1 = "数值对照", C2 = h.Comparison.Summary });
+                if (!string.IsNullOrEmpty(h.Comparison.Detail)) rows.Add(new DetailRow { Kind = "pair", C1 = "怎么读", C2 = h.Comparison.Detail });
             }
-            if (!hasObservation)
+            if (!hasObs)
             {
-                lines.Add(Tuple.Create("引擎单发参照", h.Reference.Available ? "引擎返回的参照值" : "引擎暂不可用", _head));
+                rows.Add(new DetailRow { Kind = "head", C1 = "引擎单发参照" });
                 if (h.Reference.Available)
                 {
-                    lines.Add(Tuple.Create("引擎计算值", h.Reference.Value, _body));
-                    foreach (var reason in h.Reference.Reason.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries))
-                        lines.Add(Tuple.Create("参照口径", reason, _small));
-                    foreach (var z in h.Reference.Zones) lines.Add(Tuple.Create(z.Label, z.Value, _small));
+                    rows.Add(new DetailRow { Kind = "pair", C1 = "引擎计算值", C2 = h.Reference.Value });
+                    foreach (var reason in SplitReason(h.Reference.Reason)) rows.Add(new DetailRow { Kind = "text", C1 = reason });
                 }
                 else if (!string.IsNullOrEmpty(h.Reference.Reason))
-                    foreach (var reason in h.Reference.Reason.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries))
-                        lines.Add(Tuple.Create("原因", reason, _small));
+                    foreach (var reason in SplitReason(h.Reference.Reason)) rows.Add(new DetailRow { Kind = "pair", C1 = "原因", C2 = reason });
             }
-            lines.Add(Tuple.Create("当次快照状态（仅记录）", h.Statuses.Count == 0 ? "无记录" : h.Statuses.Count + " 条 · 未确认作用", _head));
-            foreach (var b in h.Statuses) lines.Add(Tuple.Create(b.Label, b.Value, _body));
-            int st = _detailPage * DetailLinesPerPage, en = Math.Min(lines.Count, st + DetailLinesPerPage);
-            for (int i = st; i < en; i++)
+
+            rows.Add(new DetailRow { Kind = "head", C1 = "当次快照状态（仅记录）" });
+            if (h.Statuses.Count == 0) rows.Add(new DetailRow { Kind = "pair", C1 = "状态", C2 = "无记录" });
+            else foreach (var st in h.Statuses) rows.Add(new DetailRow { Kind = "pair", C1 = st.Label, C2 = st.Value });
+            return rows;
+        }
+
+        private static string[] SplitReason(string text)
+        {
+            return string.IsNullOrEmpty(text) ? new string[0] : text.Split(new[] { '\n' }, StringSplitOptions.RemoveEmptyEntries);
+        }
+
+        private float DetailRowHeight(DetailRow row)
+        {
+            switch (row.Kind)
             {
-                float y = 76 + (i - st) * 37;
-                Fill(16, y, Width - 32, 32, _row);
-                Txt(28, y, 204, 32, lines[i].Item1, _small);
-                Txt(234, y, Width - 250, 32, lines[i].Item2, lines[i].Item3);
+                case "head": return 28f;
+                case "fold": return 28f;
+                case "thead": return 28f;
+                case "trow": return Mathf.Max(30f, _small.CalcHeight(new GUIContent(row.C4 ?? ""), 340f) + 8f);
+                case "text": return Mathf.Max(20f, _small.CalcHeight(new GUIContent(row.C1 ?? ""), Width - 56f) + 4f);
+                default: return Mathf.Max(30f, _bodyWrap.CalcHeight(new GUIContent(row.C2 ?? ""), Width - 204f) + 8f);
             }
-            if (lines.Count > DetailLinesPerPage)
+        }
+
+        private void DrawDetailRow(DetailRow row, float y, float hgt, Action<float, float, float, float, GUIStyle> Fill, Action<float, float, float, float, string, GUIStyle> Txt, Action<float, float, float, float, Action> Hit)
+        {
+            float w = Width - 32;
+            switch (row.Kind)
             {
-                Txt(24, Height - 62, 300, 24, "明细第 " + (_detailPage + 1) + " / " + ((lines.Count + DetailLinesPerPage - 1) / DetailLinesPerPage) + " 页", _small);
-                if (_detailPage > 0) Button(340, Height - 66, 80, 26, "上一页", () => _detailPage--, false);
-                if (en < lines.Count) Button(430, Height - 66, 80, 26, "下一页", () => _detailPage++, false);
+                case "head":
+                    Txt(24, y, Width - 48, hgt, row.C1, _head);
+                    break;
+                case "fold":
+                    Fill(16, y, w, hgt, _button);
+                    Txt(26, y, w - 20, hgt, row.C1, _body);
+                    Hit(16, y, w, hgt, () => { _explainOpen = !_explainOpen; _detailPage = 0; });
+                    break;
+                case "thead":
+                    Fill(16, y, w, hgt, _row);
+                    Txt(24, y, 158, hgt, row.C1, _small);
+                    Txt(186, y, 78, hgt, row.C2, _small);
+                    Txt(268, y, 148, hgt, row.C3, _small);
+                    Txt(420, y, 344, hgt, row.C4, _small);
+                    break;
+                case "trow":
+                    Fill(16, y, w, hgt, _row);
+                    Txt(24, y, 158, hgt, row.C1, row.Inherited ? _inherit : _body);
+                    Txt(186, y, 78, hgt, row.C2, _body);
+                    Txt(268, y, 148, hgt, row.C3, _body);
+                    Txt(420, y, 344, hgt, row.C4, _small);
+                    break;
+                case "text":
+                    Txt(28, y, Width - 56, hgt, row.C1, _small);
+                    break;
+                default:
+                    Fill(16, y, w, hgt, _row);
+                    Txt(24, y, 148, hgt, row.C1, _small);
+                    Txt(176, y, Width - 204, hgt, row.C2, _bodyWrap);
+                    break;
             }
         }
 
@@ -423,7 +541,11 @@ namespace DeskrawlProbe.Core
             _head = TextStyle(16, FontStyle.Bold, Primary, scale);
             _value = TextStyle(21, FontStyle.Bold, Primary, scale);
             _body = TextStyle(16, FontStyle.Normal, Primary, scale);
+            _bodyWrap = TextStyle(16, FontStyle.Normal, Primary, scale);
+            _bodyWrap.wordWrap = true;
             _small = TextStyle(14, FontStyle.Normal, Secondary, scale);
+            _inherit = TextStyle(14, FontStyle.Normal, Gold, scale);
+            _inherit.wordWrap = true;
             _wrap = TextStyle(14, FontStyle.Normal, Secondary, scale);
             _wrap.wordWrap = true;
             _core = TextStyle(14, FontStyle.Bold, Gold, scale);

@@ -150,7 +150,7 @@ if (!fs.existsSync(CSPROJ)) {
   //   外部插件/观测对拍：probe*.mjs、hit-compare.mjs、observation*.mjs、ability-map.mjs（供 tools/ 与探针用，不进 WPF）
   const DESKTOP_UNUSED = [
     'store.js', 'solver.js', 'combo-solver.js', 'combo-worker.js', 'solver-worker.js',
-    'probe.mjs', 'probe-bridge.mjs', 'hit-compare.mjs', 'observation.mjs', 'observation.test.mjs', 'ability-map.mjs', 'slaves-zh.mjs',
+    'probe.mjs', 'probe-bridge.mjs', 'hit-compare.mjs', 'observation.mjs', 'observation.test.mjs', 'ability-map.mjs', 'slaves-zh.mjs', 'zone-breakdown.mjs',
   ];
   if (!m) fail('csproj 里找不到 CoreScripts Include');
   else {

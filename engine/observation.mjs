@@ -21,6 +21,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { ABILITY_MAP } from './ability-map.mjs';
 import { buildProbeEnr } from './probe.mjs';
+import { buildTriggerView, buildZoneBreakdown } from './zone-breakdown.mjs';
 
 export const CONTRACT = 'deskrawl-observation/1.0';
 export const OBSERVATIONS_FILE = 'observations.jsonl';
@@ -1085,7 +1086,7 @@ function runEngine(ctx, cfg, Engine, D) {
           if (Math.abs(Number(tr.pct) / 100 - observedScaling) > SCALING_TOLERANCE) return;
           if (damageType && tr.ele && String(tr.ele).toLowerCase() !== damageType) return;
           if (!Number.isFinite(tr.total)) return;
-          matches.push({ index: 100 + ti, part: { ele: tr.ele, pct: tr.pct, value: tr.total, trigger: tr.id }, value: tr.total });
+          matches.push({ index: 100 + ti, part: { ele: tr.ele, pct: tr.pct, value: tr.total, trigger: tr.id, triggerMeta: tr, zones: Array.isArray(tr.zones) ? tr.zones : [] }, value: tr.total });
         });
       }
     }
@@ -1237,6 +1238,10 @@ function runEngine(ctx, cfg, Engine, D) {
     source_ability_map: { source_runtime_name: ctx.sourceName, effect_ability_runtime_name: ctx.abilityName, skill_id: skillId },
   });
 
+  const matchedPart = ref.matches[0].part || {};
+  const matchedTrigger = matchedPart.triggerMeta || null;
+  const matchedZones = Array.isArray(matchedPart.zones) ? matchedPart.zones : [];
+  const trigView = matchedTrigger ? buildTriggerView(matchedTrigger, { sourceSkillId: skillId, sourceSkillName: skillNameOf(D, cfg, skillId) }) : null;
   const out = {
     ok: true,
     contract: CONTRACT,
@@ -1246,12 +1251,31 @@ function runEngine(ctx, cfg, Engine, D) {
     expectedRange: primary.expectedRange,
     expectedRangeRounded: primary.roundedRange,
     ranges,
-    zones: Array.isArray(ref.matches[0].part.zones) ? ref.matches[0].part.zones : [],
+    zones: matchedZones,
     result,
     evidence,
+    // 展示整理：与本次判定使用同一段 zones 与同一个引擎值（不另行计算）。
+    ...(trigView ? { trigger: trigView } : {}),
+    breakdown: isDot
+      ? { available: false, reason: '持续伤害单跳按状态实例的 tick_base 观测值计算，引擎未提供逐项乘区拆解。', steps: [] }
+      : buildZoneBreakdown(matchedZones, primary.value, trigView),
   };
   out.verdict = verdictFor(out);
   return out;
+}
+
+function skillNameOf(D, cfg, skillId) {
+  const classes = (D && D.CLASSES) || {};
+  const order = [];
+  if (cfg && cfg.classKey && classes[cfg.classKey]) order.push(classes[cfg.classKey]);
+  for (const k of Object.keys(classes)) if (!cfg || k !== cfg.classKey) order.push(classes[k]);
+  for (const cls of order) {
+    for (const g of ['basics', 'strongs', 'specials']) {
+      const list = Array.isArray(cls && cls[g]) ? cls[g] : [];
+      for (const ab of list) if (ab && ab.id === skillId) return String(ab.name == null ? '' : ab.name).trim() || skillId;
+    }
+  }
+  return skillId;
 }
 
 function mlStatusOf(ctx) {

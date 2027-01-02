@@ -75,10 +75,47 @@ namespace DeskrawlProbe.Core
         public List<string> Detail = new List<string>();
     }
 
+    /// <summary>乘区拆解的一行：名称、倍率、累计值、计算来源；继承项由引擎标记。</summary>
+    internal sealed class ProbeBreakdownStep
+    {
+        public string Name = "";
+        public string Mult = "";
+        public string After = "";
+        public string Source = "";
+        public bool Inherited;
+    }
+
+    internal sealed class ProbeBreakdown
+    {
+        public bool Available;
+        public string Reason = "";
+        public string BaseLabel = "";
+        public string BaseValue = "";
+        public string BaseSource = "";
+        public List<ProbeBreakdownStep> Steps = new List<ProbeBreakdownStep>();
+        public string FinalValue = "";
+        public string Rule = "";
+    }
+
+    /// <summary>触发伤害的说明（爆燃等）：全部来自引擎 trigger 对象。</summary>
+    internal sealed class ProbeTrigger
+    {
+        public bool Present;
+        public string Name = "";
+        public string FullName = "";
+        public List<ProbePair> Facts = new List<ProbePair>();
+    }
+
     internal sealed class ProbeHit
     {
         public string Title = "";
+        public string TimeText = "";
+        public string KindText = "";
+        public string CritText = "";
+        public string TypeText = "";
         public List<ProbePair> Facts = new List<ProbePair>();
+        public ProbeTrigger Trigger = new ProbeTrigger();
+        public ProbeBreakdown Breakdown = new ProbeBreakdown();
         public ProbeReference Reference = new ProbeReference();
         public ProbeComparison Comparison = new ProbeComparison();
         public ProbeObservation Observation = new ProbeObservation();
@@ -337,8 +374,14 @@ namespace DeskrawlProbe.Core
                         if (r.TryGetProperty("groups", out var gs))
                             foreach (var gr in gs.EnumerateArray())
                             {
-                                var g = new ProbeGroup { Key = Text(gr, "key"), Label = Text(gr, "label"), Summary = Text(gr, "groupLabel") };
-                                if (gr.TryGetProperty("count", out var cnt)) g.Summary += " · " + cnt.GetRawText() + " 次";
+                                // 组摘要优先使用引擎按事件类别给出的 summary（直伤/持续伤害/触发），缺省再退回旧格式。
+                                var kindSummary = Text(gr, "summary");
+                                var g = new ProbeGroup { Key = Text(gr, "key"), Label = Text(gr, "label"), Summary = kindSummary };
+                                if (string.IsNullOrEmpty(kindSummary))
+                                {
+                                    g.Summary = Text(gr, "groupLabel");
+                                    if (gr.TryGetProperty("count", out var cnt)) g.Summary += " · " + cnt.GetRawText() + " 次";
+                                }
                                 if (gr.TryGetProperty("events", out var es))
                                     foreach (var e in es.EnumerateArray())
                                         g.Values.Add(new ProbeValue { Ref = Text(e, "eventRef"), ObservationHitId = Text(e, "observationHitId"), Text = Text(e, "amountText"), CritText = Text(e, "critText"), KindText = Text(e, "kindText") });
@@ -384,9 +427,16 @@ namespace DeskrawlProbe.Core
                         var h = new ProbeHit();
                         if (r.TryGetProperty("actual", out var a))
                         {
-                            h.Title = Text(a, "sourceName") + "  ·  " + Text(a, "timeText");
+                            h.TimeText = Text(a, "timeText");
+                            h.KindText = Text(a, "kindText");
+                            h.CritText = Text(a, "critText");
+                            h.TypeText = Text(a, "typeText");
+                            var titleName = Text(a, "titleName");
+                            if (string.IsNullOrEmpty(titleName)) titleName = Text(a, "skillName");
+                            if (string.IsNullOrEmpty(titleName)) titleName = Text(a, "sourceName");
+                            h.Title = titleName + "  ·  " + h.TimeText;
                             h.Facts.Add(new ProbePair { Label = "实际值", Value = Text(a, "amountText") });
-                            h.Facts.Add(new ProbePair { Label = "命中说明", Value = Text(a, "kindText") + " · " + Text(a, "critText") + " · " + Text(a, "typeText") });
+                            h.Facts.Add(new ProbePair { Label = "命中说明", Value = h.KindText + " · " + h.CritText + " · " + h.TypeText });
                         }
                         if (r.TryGetProperty("evidence", out var ev))
                             foreach (var x in ev.EnumerateArray()) h.Facts.Add(new ProbePair { Label = Text(x, "label"), Value = Text(x, "value") });
@@ -398,6 +448,10 @@ namespace DeskrawlProbe.Core
                             p.Value = Text(rf, "value");
                             if (rf.TryGetProperty("zones", out var zs))
                                 foreach (var z in zs.EnumerateArray()) p.Zones.Add(new ProbePair { Label = Text(z, "name") + "  " + Text(z, "value"), Value = Text(z, "note") });
+                            if (rf.TryGetProperty("trigger", out var rtg) && rtg.ValueKind == JsonValueKind.Object)
+                                ParseTrigger(rtg, h.Trigger);
+                            if (rf.TryGetProperty("breakdown", out var rbd) && rbd.ValueKind == JsonValueKind.Object)
+                                ParseBreakdown(rbd, h.Breakdown);
                         }
                         if (r.TryGetProperty("observedStatuses", out var bs))
                             foreach (var b in bs.EnumerateArray()) h.Statuses.Add(new ProbePair { Label = Text(b, "owner") + " · " + Text(b, "name"), Value = Text(b, "stacksText") });
@@ -439,6 +493,25 @@ namespace DeskrawlProbe.Core
                                     h.Observation.Label = "不可计算";
                                     h.Observation.Headline = "引擎没有返回新契约的判定对象";
                                 }
+                                if (od.RootElement.TryGetProperty("trigger", out var otg) && otg.ValueKind == JsonValueKind.Object)
+                                {
+                                    var tr = new ProbeTrigger();
+                                    ParseTrigger(otg, tr);
+                                    if (tr.Present)
+                                    {
+                                        h.Trigger = tr;
+                                        if (!string.IsNullOrEmpty(tr.FullName)) h.Title = tr.FullName + "  ·  " + h.TimeText;
+                                        h.KindText = "触发 · " + tr.Name;
+                                        foreach (var f in h.Facts)
+                                            if (f.Label == "命中说明") f.Value = h.KindText + " · " + h.CritText + " · " + h.TypeText;
+                                    }
+                                }
+                                if (od.RootElement.TryGetProperty("breakdown", out var obd) && obd.ValueKind == JsonValueKind.Object)
+                                {
+                                    var bd = new ProbeBreakdown();
+                                    ParseBreakdown(obd, bd);
+                                    h.Breakdown = bd;
+                                }
                             }
                             catch (Exception ex)
                             {
@@ -459,6 +532,42 @@ namespace DeskrawlProbe.Core
         {
             return o.ValueKind == JsonValueKind.Object && o.TryGetProperty(name, out var v) && v.ValueKind != JsonValueKind.Null && v.ValueKind != JsonValueKind.Undefined
                 ? (v.ValueKind == JsonValueKind.String ? v.GetString() : v.GetRawText()) ?? "" : "";
+        }
+
+        private static void ParseBreakdown(JsonElement el, ProbeBreakdown b)
+        {
+            b.Available = el.TryGetProperty("available", out var av) && av.ValueKind == JsonValueKind.True;
+            b.Reason = Text(el, "reason");
+            b.FinalValue = Text(el, "finalText");
+            b.Rule = Text(el, "rule");
+            if (el.TryGetProperty("base", out var bb) && bb.ValueKind == JsonValueKind.Object)
+            {
+                b.BaseLabel = Text(bb, "label");
+                b.BaseValue = Text(bb, "valueText");
+                b.BaseSource = Text(bb, "source");
+            }
+            if (el.TryGetProperty("steps", out var st) && st.ValueKind == JsonValueKind.Array)
+                foreach (var x in st.EnumerateArray())
+                {
+                    b.Steps.Add(new ProbeBreakdownStep
+                    {
+                        Name = Text(x, "name"),
+                        Mult = Text(x, "multText"),
+                        After = Text(x, "afterText"),
+                        Source = Text(x, "source"),
+                        Inherited = x.TryGetProperty("inherited", out var inh) && inh.ValueKind == JsonValueKind.True,
+                    });
+                }
+        }
+
+        private static void ParseTrigger(JsonElement el, ProbeTrigger t)
+        {
+            t.Name = Text(el, "name");
+            t.FullName = Text(el, "fullName");
+            t.Present = !string.IsNullOrEmpty(t.Name) || !string.IsNullOrEmpty(t.FullName);
+            if (el.TryGetProperty("facts", out var fs) && fs.ValueKind == JsonValueKind.Array)
+                foreach (var x in fs.EnumerateArray())
+                    t.Facts.Add(new ProbePair { Label = Text(x, "label"), Value = Text(x, "value") });
         }
     }
 }

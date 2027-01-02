@@ -115,7 +115,7 @@ check('verdictFor 为纯函数形式，不修改 ok/result', () => {
 
 // 2. 本次修复：独立非直伤 wl 只能消费引擎明确标成 ball 的已建模段。
 check('non_direct_effect + IsDirect=false + 50% → 只匹配三发闪电球并完成三档判定', () => {
-  assert.deepEqual(SUPPORTED_BINDING_KINDS, ['direct_effect', 'non_direct_effect']);
+  assert.deepEqual(SUPPORTED_BINDING_KINDS, ['direct_effect', 'non_direct_effect', 'dot_tick', 'triggered_effect']);
   const o = ball();
   const r = consumer.evaluate({ manifest: mf, observation: o });
   assert.equal(r.ok, true, JSON.stringify(r.error));
