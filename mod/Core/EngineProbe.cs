@@ -234,7 +234,8 @@ namespace DeskrawlProbe.Core
         private int _generation;
         private bool _busy;
         private bool _polling;
-        private string _lastSignature = "";
+        private bool _visible;
+        private string _lastMark = "";
         private long _nextAutoRefreshTicks;
         internal const int AutoRefreshMilliseconds = 1000;
 
@@ -306,11 +307,23 @@ namespace DeskrawlProbe.Core
             }
         }
 
-        /// <summary>每 1 秒读一次游戏配置并比较指纹；只有构筑（装备/符文/天赋/仆从/等级等）真的变了才静默刷新概览。</summary>
+        /// <summary>面板展开/收起由渲染层通知：收起（不可见）时完全停止配置采样，展开时立即补一次检查。</summary>
+        internal void SetVisible(bool visible)
+        {
+            lock (_gate)
+            {
+                if (_visible == visible) return;
+                _visible = visible;
+                if (visible) _nextAutoRefreshTicks = 0;
+            }
+        }
+
+        /// <summary>面板可见时每 1 秒只读一次轻量配置标记（少量强标记）；标记变了才静默刷新概览。</summary>
         internal void MaybeAutoRefresh(long nowTicks)
         {
             lock (_gate)
             {
+                if (!_visible) return;
                 if (_busy || _polling || nowTicks < _nextAutoRefreshTicks) return;
                 if (Current == null || Current.Tab != ProbeTab.Overview || Current.Loading) return;
                 _nextAutoRefreshTicks = nowTicks + AutoRefreshMilliseconds;
@@ -318,55 +331,17 @@ namespace DeskrawlProbe.Core
             }
             Task.Run(() =>
             {
-                var signature = "";
-                try { signature = ConfigSignature(MemoryReader.Read()); }
+                var mark = "";
+                try { mark = MemoryReader.ReadConfigMark(); }
                 catch (Exception) { /* 角色未加载/读取暂失败：保持当前面板，下一秒再试 */ }
                 var changed = false;
                 lock (_gate)
                 {
                     _polling = false;
-                    changed = signature.Length > 0 && !string.Equals(signature, _lastSignature, StringComparison.Ordinal);
+                    changed = mark.Length > 0 && !string.Equals(mark, _lastMark, StringComparison.Ordinal);
                 }
                 if (changed) RefreshOverview(true);
             });
-        }
-
-        /// <summary>用户配置指纹：只看构筑相关字段，不含时间戳、背包/仓库与调试计数。</summary>
-        private static string ConfigSignature(MemoryReader.Snapshot snapshot)
-        {
-            if (snapshot == null || snapshot.Payload == null) return "";
-            var p = snapshot.Payload;
-            object Pick(string k) => p.TryGetValue(k, out var v) ? v : null;
-            var live = Pick("live") as Dictionary<string, object>;
-            object Live(string k) => live != null && live.TryGetValue(k, out var v) ? v : null;
-            var save = Pick("save") as Dictionary<string, object>;
-            object Save(string k) => save != null && save.TryGetValue(k, out var v) ? v : null;
-            var obj = new Dictionary<string, object>
-            {
-                ["hero"] = Pick("hero"),
-                ["level"] = Pick("level"),
-                ["bases"] = snapshot.Bases,
-                ["poh"] = snapshot.Poh,
-                ["pohDisabled"] = snapshot.PohDisabled,
-                ["equipment"] = Live("equipment"),
-                ["runes"] = Live("runes"),
-                ["talents"] = Live("talents"),
-                ["paragon"] = Live("paragon"),
-                ["minions"] = Live("minions"),
-                ["abilities"] = Live("abilities"),
-                ["heroData"] = Live("heroData"),
-                ["activeSlave"] = Save("ActiveSlave"),
-                ["slaveEquip"] = Save("SlaveEquip"),
-                ["allocatedTalents"] = Save("AllocatedTalents"),
-                ["paragonStats"] = Save("ParagonStats"),
-                ["learnedAbilities"] = Save("LearnedAbilities"),
-            };
-            var json = JsonSerializer.Serialize(obj);
-            using (var sha = System.Security.Cryptography.SHA256.Create())
-            {
-                var hash = sha.ComputeHash(Encoding.UTF8.GetBytes(json));
-                return BitConverter.ToString(hash);
-            }
         }
 
         internal void RefreshOverview(bool quiet = false)
@@ -394,13 +369,14 @@ namespace DeskrawlProbe.Core
                     }
                     Loading(g, ProbeTab.Overview, "引擎读取当前构筑…", quiet);
                     if (!IsCurrent(g)) return;
-                    var signature = ConfigSignature(snapshot);
+                    var mark = "";
+                    try { mark = MemoryReader.ReadConfigMark(); } catch (Exception) { }
                     var raw = new EngineProbeClient(_node, _script).Request("overview", new { memory = snapshot.Payload });
                     using var d = JsonDocument.Parse(raw);
                     var r = d.RootElement;
                     Finish(g, () =>
                     {
-                        _lastSignature = signature;
+                        _lastMark = mark;
                         var s = new ProbeState { Tab = ProbeTab.Overview };
                         if (r.TryGetProperty("title", out var title)) s.Status = title.GetString() ?? "";
                         if (r.TryGetProperty("cards", out var cards))

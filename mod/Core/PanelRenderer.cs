@@ -10,9 +10,14 @@ namespace DeskrawlProbe.Core
     {
         private const float Width = PanelPlacement.BaseWidth;
         private const float Height = PanelPlacement.BaseHeight;
-        private const int EventsPerPage = 9;
-        private const int GroupsPerPage = 8;
-        private const int DetailLinesPerPage = 11;
+        private const float OverviewTop = 72f;
+        private const float ReviewTop = 96f;
+        private const float HitTop = 72f;
+        private const float ViewBottom = Height - 42f;
+        private const float FooterTop = Height - 42f;
+        private const float OverviewGap = 3f;
+        private const float ReviewGap = 5f;
+        private const float HitGap = 2f;
         private const int VkLeftButton = 0x01;
         [DllImport("user32.dll")] private static extern short GetAsyncKeyState(int virtualKey);
 
@@ -27,23 +32,25 @@ namespace DeskrawlProbe.Core
         private static readonly Color Gold = new Color(1f, 0.77f, 0.42f, 1f);
 
         private sealed class Click { public Rect Rect; public Action Action; }
-        private sealed class OverviewRow { public string Text; public float RowHeight; public bool Header; public bool Core; public string Key; }
-        private sealed class DetailRow { public string Kind = ""; public string C1 = ""; public string C2 = ""; public string C3 = ""; public string C4 = ""; public bool Inherited; }
+        private sealed class OverviewRow { public string Key; public string CardKey; public string Text; public float RowHeight; public bool Header; public bool Core; }
+        private sealed class DetailRow { public string Key = ""; public string Kind = ""; public string C1 = ""; public string C2 = ""; public string C3 = ""; public string C4 = ""; public bool Inherited; }
+
         private readonly List<Click> _clicks = new List<Click>();
         private readonly EnginePanelController _engine;
         private readonly Action<float, float> _onPositionCommitted;
         private readonly Action<float, float> _onEntryPositionCommitted;
+        private readonly PanelViewState _view = new PanelViewState();
         private float _nx = PanelPlacement.DefaultNormalizedX, _ny = PanelPlacement.DefaultNormalizedY;
         private bool _dragging, _moved;
-        private float _dx, _dy, _scale = -1f;
+        private float _dx, _dy, _scale = -1f, _drawnScale = -1f;
         private float _entryX = PanelPlacement.DefaultEntryNormalizedX, _entryY = PanelPlacement.DefaultEntryNormalizedY;
         private bool _entryDragging, _entryMoved, _collapsed;
         private float _entryDx, _entryDy, _entryDownX, _entryDownY;
         private GUIStyle _fill, _row, _button, _buttonOn, _gold, _title, _head, _value, _body, _bodyWrap, _small, _smallWrap, _wrap, _core, _error, _entry, _inherit;
-        private readonly HashSet<string> _expandedCards = new HashSet<string>();
-        private string _openGroup = null;
-        private int _overviewPage, _groupPage, _eventPage, _detailPage;
-        private bool _explainOpen;
+
+        private ScrollState _activeScroll;
+        private float _viewTop, _viewBottom;
+        private ProbeState _seenOverviewState, _seenReviewState, _seenHitState;
 
         internal PanelRenderer(Action<float, float> onPositionCommitted, Action<float, float> onEntryPositionCommitted, EnginePanelController engine)
         {
@@ -73,6 +80,7 @@ namespace DeskrawlProbe.Core
             var ep = PanelPlacement.ResolveEntry(_entryX, _entryY, sw, sh, scale);
             var entryRect = new Rect(ep.X, ep.Y, PanelPlacement.EntryWidth * scale, PanelPlacement.EntryHeight * scale);
             Pointer(ev, rect, entryRect, sw, sh, scale);
+            _engine.SetVisible(!_collapsed);
             if (ev.type != EventType.Repaint) return;
             if (_dragging || _entryDragging) ClickThrough.Block(new Rect(0, 0, sw, sh));
             else
@@ -118,6 +126,17 @@ namespace DeskrawlProbe.Core
                     ev.Use();
                 }
                 return;
+            }
+            if (ev.type == EventType.ScrollWheel && !_collapsed && rect.Contains(ev.mousePosition) && _activeScroll != null)
+            {
+                var localY = (ev.mousePosition.y - rect.y) / Mathf.Max(0.0001f, scale);
+                if (localY >= _viewTop && localY <= _viewBottom)
+                {
+                    _activeScroll.Offset = ScrollLayout.Clamp(_activeScroll.Offset + ev.delta.y * 42f, _activeScroll.ContentHeight, _activeScroll.ViewHeight);
+                    _activeScroll.RestoreAnchor = false;
+                    ev.Use();
+                    return;
+                }
             }
             if (ev.type == EventType.MouseDown)
             {
@@ -190,6 +209,13 @@ namespace DeskrawlProbe.Core
 
         private void Draw(CapturePhase phase, string key, float ox, float oy, float s)
         {
+            if (Mathf.Abs(_drawnScale - s) > 1e-4f)
+            {
+                _drawnScale = s;
+                _view.OverviewScroll.KeepAnchor();
+                _view.ReviewScroll.KeepAnchor();
+                _view.DetailScroll.KeepAnchor();
+            }
             var state = _engine.Current ?? new ProbeState();
             Rect R(float x, float y, float w, float h) => new Rect(ox + x * s, oy + y * s, w * s, h * s);
             void Fill(float x, float y, float w, float h, GUIStyle style) => GUI.Label(R(x, y, w, h), "", style);
@@ -204,228 +230,370 @@ namespace DeskrawlProbe.Core
             Action<float, float, float, float, string, Action, bool> btn = (x, y, w, h, text, action, on) => Button(x, y, w, h, text, action, on);
 
             Fill(0, 0, Width, Height, _fill);
-            var t = R(0, 0, Width, Height);
             Fill(0, 0, Width, 2, _buttonOn); Fill(0, Height - 2, Width, 2, _buttonOn);
             Fill(0, 0, 2, Height, _buttonOn); Fill(Width - 2, 0, 2, Height, _buttonOn);
+            if (state.Loading)
+            {
+                PaintTopBase(state, 70f, Txt, Fill);
+                Txt(24, 154, Width - 48, 40, state.Status, _value);
+                Footer(state, R, Txt, Fill, btn);
+                return;
+            }
+            if (!string.IsNullOrEmpty(state.Error))
+            {
+                PaintTopBase(state, 70f, Txt, Fill);
+                Txt(24, 96, Width - 48, 70, state.Error, _error);
+                Footer(state, R, Txt, Fill, btn);
+                return;
+            }
+            if (state.Tab == ProbeTab.Overview) DrawOverview(state, ox, oy, s, R, Txt, Fill, Hit, btn);
+            else if (state.Tab == ProbeTab.Review) DrawReview(state, ox, oy, s, R, Txt, Fill, Hit, btn);
+            else DrawHit(state, ox, oy, s, R, Txt, Fill, Hit, btn);
+            Footer(state, R, Txt, Fill, btn);
+        }
+
+        /// <summary>在固定视口内裁切绘制列表行；行坐标仍用面板逻辑坐标（y 为绝对面板坐标），内部换算为裁切区局部像素。</summary>
+        private void WithClip(float ox, float oy, float s, float viewTop, float viewBottom,
+            Action<Action<float, float, float, float, GUIStyle>, Action<float, float, float, float, string, GUIStyle>> draw)
+        {
+            var clip = new Rect(ox, oy + viewTop * s, Width * s, (viewBottom - viewTop) * s);
+            GUI.BeginClip(clip);
+            try
+            {
+                void RF(float x, float y, float w, float h, GUIStyle style) => GUI.Label(new Rect(x * s, (y - viewTop) * s, w * s, h * s), "", style);
+                void RT(float x, float y, float w, float h, string text, GUIStyle style) => GUI.Label(new Rect(x * s, (y - viewTop) * s, w * s, h * s), text ?? "", style);
+                draw(RF, RT);
+            }
+            finally { GUI.EndClip(); }
+        }
+
+        private void PaintTopBase(ProbeState state, float bottom, Action<float, float, float, float, string, GUIStyle> Txt, Action<float, float, float, float, GUIStyle> Fill)
+        {
+            Fill(2, 2, Width - 4, bottom, _fill);
+            Fill(0, 0, Width, 2, _buttonOn);
             Txt(16, 6, 370, 30, "破晓之眼 · DESKRAWL ORACLE", _title);
             Txt(390, 9, Width - 406, 26, "只显示引擎给出的结果", _small);
             Txt(16, 40, Width - 32, 22, state.Tab == ProbeTab.Overview ? "构筑概览" : state.Tab == ProbeTab.Review ? "复盘 · " + state.ArchiveId : "实际伤害详情", _head);
-            if (state.Loading) { Txt(24, 154, Width - 48, 40, state.Status, _value); return; }
-            if (!string.IsNullOrEmpty(state.Error)) { Txt(24, 96, Width - 48, 70, state.Error, _error); Footer(state, R, Txt, Fill, btn); return; }
-            if (state.Tab == ProbeTab.Overview) DrawOverview(state, R, Txt, Fill, Hit, btn);
-            else if (state.Tab == ProbeTab.Review) DrawReview(state, R, Txt, Fill, Hit, btn);
-            else DrawHit(state, R, Txt, Fill, Hit, btn);
-            Footer(state, R, Txt, Fill, btn);
         }
 
         private void Footer(ProbeState state, Func<float, float, float, float, Rect> R, Action<float, float, float, float, string, GUIStyle> Txt,
             Action<float, float, float, float, GUIStyle> Fill, Action<float, float, float, float, string, Action, bool> Button)
         {
+            Fill(2, FooterTop, Width - 4, 40, _fill);
+            Fill(0, Height - 2, Width, 2, _buttonOn);
             var phase = DeskrawlProbe.Plugin.ActiveSession != null ? "记录中 · " + DeskrawlProbe.Plugin.ActiveSession.Id : "未记录";
             Txt(16, Height - 31, 360, 24, phase, _small);
             if (state.Tab == ProbeTab.Overview || state.Tab == ProbeTab.Review)
-                Button(Width - 166, Height - 34, 150, 27, "返回构筑概览", () => _engine.RefreshOverview(), false);
+                Button(Width - 166, Height - 34, 150, 27, "返回构筑概览", () => { _view.OverviewScroll.KeepAnchor(); _engine.RefreshOverview(); }, false);
             if (state.Tab == ProbeTab.Review)
-                Button(Width - 332, Height - 34, 156, 27, "刷新本次复盘", () => { _openGroup = null; _eventPage = 0; _engine.LoadReview(); }, false);
+                Button(Width - 332, Height - 34, 156, 27, "刷新本次复盘", () => { _view.OpenGroupKey = null; _view.ReviewScroll.Reset(); _engine.LoadReview(); }, false);
             if (state.Tab == ProbeTab.Hit)
-                Button(Width - 126, Height - 34, 110, 27, "← 返回", () => { _detailPage = 0; _engine.ReturnToReview(); }, false);
+                Button(Width - 126, Height - 34, 110, 27, "← 返回", () => _engine.ReturnToReview(), false);
         }
 
-        private void DrawOverview(ProbeState state, Func<float, float, float, float, Rect> R, Action<float, float, float, float, string, GUIStyle> Txt,
+        /* ---------------- 滚动视口工具 ---------------- */
+
+        private static void PrepareScroll(ScrollState sc, string[] keys, float[] heights, float gap, float viewHeight, float[] ys, out int first, out int last)
+        {
+            ScrollLayout.Measure(heights, ys, gap);
+            float contentH = heights.Length > 0 ? ys[heights.Length - 1] + heights[heights.Length - 1] : 0f;
+            sc.ViewHeight = viewHeight;
+            sc.ContentHeight = contentH;
+            if (sc.RestoreAnchor)
+            {
+                int idx = ScrollLayout.FindKey(keys, sc.AnchorKey);
+                if (idx >= 0) sc.Offset = ys[idx] - sc.AnchorOffset;
+                sc.RestoreAnchor = false;
+            }
+            sc.Offset = ScrollLayout.Clamp(sc.Offset, contentH, viewHeight);
+            first = -1;
+            last = -1;
+            for (int i = 0; i < heights.Length; i++)
+            {
+                if (ys[i] + heights[i] > sc.Offset && ys[i] < sc.Offset + viewHeight)
+                {
+                    if (first < 0) first = i;
+                    last = i;
+                }
+            }
+            if (first >= 0)
+            {
+                sc.AnchorKey = keys[first];
+                sc.AnchorOffset = ys[first] - sc.Offset;
+            }
+            else
+            {
+                sc.AnchorKey = "";
+                sc.AnchorOffset = 0f;
+            }
+        }
+
+        private void Scrollbar(ScrollState sc, float viewTop, float viewBottom, float viewHeight, float contentHeight,
+            Action<float, float, float, float, Action> Hit, Action<float, float, float, float, GUIStyle> Fill)
+        {
+            if (contentHeight <= viewHeight + 0.5f) return;
+            var trackX = Width - 12f;
+            var trackTop = viewTop + 2f;
+            var trackH = Mathf.Max(8f, viewBottom - viewTop - 4f);
+            Fill(trackX, trackTop, 5f, trackH, _row);
+            var thumbH = Mathf.Max(26f, trackH * (viewHeight / contentHeight));
+            var maxOff = Mathf.Max(1f, contentHeight - viewHeight);
+            var thumbY = trackTop + (trackH - thumbH) * (sc.Offset / maxOff);
+            Fill(trackX, thumbY, 5f, thumbH, _buttonOn);
+            if (thumbY > trackTop + 1f)
+            {
+                var h = thumbY - trackTop;
+                Hit(trackX - 2f, trackTop, 9f, h, () =>
+                {
+                    sc.Offset = ScrollLayout.Clamp(sc.Offset - sc.ViewHeight * 0.8f, sc.ContentHeight, sc.ViewHeight);
+                    sc.RestoreAnchor = false;
+                });
+            }
+            if (thumbY + thumbH < trackTop + trackH - 1f)
+            {
+                var top = thumbY + thumbH;
+                var h = trackTop + trackH - top;
+                Hit(trackX - 2f, top, 9f, h, () =>
+                {
+                    sc.Offset = ScrollLayout.Clamp(sc.Offset + sc.ViewHeight * 0.8f, sc.ContentHeight, sc.ViewHeight);
+                    sc.RestoreAnchor = false;
+                });
+            }
+        }
+
+        /* ---------------- 构筑概览 ---------------- */
+
+        private void DrawOverview(ProbeState state, float ox, float oy, float s, Func<float, float, float, float, Rect> R, Action<float, float, float, float, string, GUIStyle> Txt,
             Action<float, float, float, float, GUIStyle> Fill, Action<float, float, float, float, Action> Hit, Action<float, float, float, float, string, Action, bool> Button)
         {
-            Button(Width - 140, 38, 124, 28, "刷新构筑", () => _engine.RefreshOverview(), true);
-            Button(Width - 260, 38, 110, 28, "查看复盘", () => { _openGroup = null; _groupPage = 0; _engine.LoadReview(); }, false);
-            if (state.Cards.Count == 0) { Txt(24, 100, Width - 48, 40, "引擎未返回构筑概览。", _body); return; }
+            if (!ReferenceEquals(state, _seenOverviewState)) { _seenOverviewState = state; _view.OverviewScroll.KeepAnchor(); }
+            float viewTop = OverviewTop, viewBottom = ViewBottom, viewH = viewBottom - viewTop;
+            var sc = _view.OverviewScroll;
+            _activeScroll = sc; _viewTop = viewTop; _viewBottom = viewBottom;
+
             var rows = new List<OverviewRow>();
             foreach (var c in state.Cards)
             {
-                // 栏头同时是点击区；默认只看摘要，点一下展开，再点收起，四个栏目各自记忆状态。
                 string key = string.IsNullOrEmpty(c.Id) ? (c.Label ?? "") : c.Id;
-                bool expanded = _expandedCards.Contains(key);
-                rows.Add(new OverviewRow { Text = (expanded ? "－ " : "＋ ") + (c.Label ?? "") + "  ·  " + (c.Value ?? ""), RowHeight = 32, Header = true, Key = key });
+                bool expanded = _view.ExpandedCards.Contains(key);
+                rows.Add(new OverviewRow { Key = "card:" + key, CardKey = key, Text = (expanded ? "－ " : "＋ ") + (c.Label ?? "") + "  ·  " + (c.Value ?? ""), RowHeight = 32, Header = true });
                 if (!expanded) continue;
-                if (!string.IsNullOrEmpty(c.Detail))
-                    rows.Add(new OverviewRow { Text = c.Detail, RowHeight = 23 });
+                if (!string.IsNullOrEmpty(c.Detail)) rows.Add(new OverviewRow { Key = "card:" + key + ":detail", Text = c.Detail, RowHeight = 23 });
+                int li = 0;
                 foreach (var line in c.Lines)
                     if (line != null && !string.IsNullOrEmpty(line.Text))
                     {
                         // 兼容仍在运行的旧引擎/新引擎：核心行由引擎用固定文字前缀标记，探针只负责着重显示。
                         bool core = line.Tone == "core" || line.Text.StartsWith("核心 · ");
-                        rows.Add(new OverviewRow { Text = "  " + line.Text, RowHeight = core ? 25 : 23, Core = core });
+                        rows.Add(new OverviewRow { Key = "card:" + key + ":line:" + li, Text = "  " + line.Text, RowHeight = core ? 25 : 23, Core = core });
+                        li++;
                     }
             }
             if (!string.IsNullOrEmpty(state.OverviewMissing))
-                rows.Add(new OverviewRow { Text = state.OverviewMissing, RowHeight = 23 });
+                rows.Add(new OverviewRow { Key = "missing", Text = state.OverviewMissing, RowHeight = 23 });
+            int ni = 0;
             foreach (var notice in state.Notices)
                 if (!string.IsNullOrEmpty(notice))
-                    rows.Add(new OverviewRow { Text = "提示：" + notice, RowHeight = 23 });
-            if (rows.Count == 0) { Txt(24, 100, Width - 48, 40, "引擎未返回构筑明细。", _body); return; }
-            // 长清单（核心天赋、已培养记录、提示）在窄窗口里换行后仍占实际高度，分页不能裁掉后半行。
+                    rows.Add(new OverviewRow { Key = "notice:" + ni++, Text = "提示：" + notice, RowHeight = 23 });
+            if (rows.Count == 0)
+                rows.Add(new OverviewRow { Key = "empty", Text = "引擎未返回构筑明细。", RowHeight = 32 });
             foreach (var row in rows)
                 if (!row.Header)
                     row.RowHeight = Mathf.Max(row.RowHeight, Mathf.Ceil((row.Core ? _core : _wrap).CalcHeight(new GUIContent(row.Text), Width - 48)));
 
-            const float available = 479;
-            var pages = new List<List<OverviewRow>>();
-            var page = new List<OverviewRow>();
-            float used = 0;
-            foreach (var row in rows)
+            int n = rows.Count;
+            var keys = new string[n]; var hs = new float[n]; var ys = new float[n];
+            for (int i = 0; i < n; i++) { keys[i] = rows[i].Key; hs[i] = rows[i].RowHeight; }
+            void RowHit(float x, float y, float w, float h, Action act)
             {
-                if (page.Count > 0 && used + row.RowHeight > available)
+                float t = Mathf.Max(y, viewTop), b = Mathf.Min(y + h, viewBottom);
+                if (b > t) Hit(x, t, w, b - t, act);
+            }
+            PrepareScroll(sc, keys, hs, OverviewGap, viewH, ys, out int first, out int last);
+            WithClip(ox, oy, s, viewTop, viewBottom, (RF, RT) =>
+            {
+                for (int i = first; i >= 0 && i <= last; i++)
                 {
-                    pages.Add(page);
-                    page = new List<OverviewRow>();
-                    used = 0;
+                    var row = rows[i];
+                    var y = viewTop + ys[i] - sc.Offset;
+                    RF(16, y, Width - 32, row.RowHeight, row.Header ? _buttonOn : _row);
+                    if (row.Core) RF(16, y, 4, row.RowHeight, _gold);
+                    RT(28, y, Width - 48, row.RowHeight, row.Text, row.Header ? _head : (row.Core ? _core : _wrap));
+                    if (row.Header)
+                    {
+                        var cardKey = row.CardKey;
+                        RowHit(16, y, Width - 32, row.RowHeight, () =>
+                        {
+                            if (!_view.ExpandedCards.Remove(cardKey)) _view.ExpandedCards.Add(cardKey);
+                            _view.OverviewScroll.KeepAnchor();
+                        });
+                    }
                 }
-                page.Add(row);
-                used += row.RowHeight + 3;
-            }
-            if (page.Count > 0) pages.Add(page);
-            if (_overviewPage >= pages.Count) _overviewPage = pages.Count - 1;
-            if (_overviewPage < 0) _overviewPage = 0;
-            float y = 77;
-            foreach (var row in pages[_overviewPage])
-            {
-                Fill(16, y, Width - 32, row.RowHeight, row.Header ? _buttonOn : _row);
-                if (row.Core) Fill(16, y, 4, row.RowHeight, _gold);
-                Txt(28, y, Width - 48, row.RowHeight, row.Text, row.Header ? _head : (row.Core ? _core : _wrap));
-                y += row.RowHeight + 3;
-            }
-            if (pages.Count > 1)
-            {
-                Txt(24, Height - 62, 170, 24, "第 " + (_overviewPage + 1) + " / " + pages.Count + " 页", _small);
-                if (_overviewPage > 0) Button(194, Height - 66, 80, 26, "上一页", () => _overviewPage = Math.Max(0, _overviewPage - 1), false);
-                if (_overviewPage + 1 < pages.Count) Button(284, Height - 66, 80, 26, "下一页", () => _overviewPage = Math.Min(pages.Count - 1, _overviewPage + 1), false);
-            }
-            // 点击表头切换；命中区要在分页后按实际位置登记，避免收起后仍点到旧行。
-            float hy = 77;
-            foreach (var row in pages[_overviewPage])
-            {
-                if (row.Header)
-                {
-                    string key = row.Key;
-                    Hit(16, hy, Width - 32, row.RowHeight, () => { if (!_expandedCards.Remove(key)) _expandedCards.Add(key); _overviewPage = 0; });
-                }
-                hy += row.RowHeight + 3;
-            }
+            });
+            Scrollbar(sc, viewTop, viewBottom, viewH, sc.ContentHeight, Hit, Fill);
+            PaintTopBase(state, 70f, Txt, Fill);
+            Button(Width - 140, 38, 124, 28, "刷新构筑", () => _engine.RefreshOverview(), true);
+            Button(Width - 260, 38, 110, 28, "查看复盘", () => { _view.OpenGroupKey = null; _view.ReviewScroll.Reset(); _engine.LoadReview(); }, false);
         }
 
-        private void DrawReview(ProbeState state, Func<float, float, float, float, Rect> R, Action<float, float, float, float, string, GUIStyle> Txt,
+        /* ---------------- 复盘 ---------------- */
+
+        private void DrawReview(ProbeState state, float ox, float oy, float s, Func<float, float, float, float, Rect> R, Action<float, float, float, float, string, GUIStyle> Txt,
             Action<float, float, float, float, GUIStyle> Fill, Action<float, float, float, float, Action> Hit, Action<float, float, float, float, string, Action, bool> Button)
         {
-            if (state.Groups.Count == 0) { Txt(24, 100, Width - 48, 40, "这次归档没有可显示的实际伤害。", _body); return; }
-            if (_openGroup == null)
+            if (!ReferenceEquals(state, _seenReviewState)) { _seenReviewState = state; _view.ReviewScroll.KeepAnchor(); }
+            float viewTop = ReviewTop, viewBottom = ViewBottom, viewH = viewBottom - viewTop;
+            var sc = _view.ReviewScroll;
+            _activeScroll = sc; _viewTop = viewTop; _viewBottom = viewBottom;
+
+            if (state.Groups.Count == 0)
             {
-                Txt(22, 68, Width - 300, 24, "按技能查看全部实际伤害数值；点技能进入。", _small);
+                PaintTopBase(state, 94f, Txt, Fill);
+                Txt(24, 108, Width - 48, 40, "这次归档没有可显示的实际伤害。", _body);
+                return;
+            }
+            ProbeGroup open = _view.OpenGroupKey == null ? null : state.Groups.Find(g => g.Key == _view.OpenGroupKey);
+            if (_view.OpenGroupKey != null && open == null) _view.OpenGroupKey = null;
+            void RowHit(float x, float y, float w, float h, Action act)
+            {
+                float t = Mathf.Max(y, viewTop), b = Mathf.Min(y + h, viewBottom);
+                if (b > t) Hit(x, t, w, b - t, act);
+            }
+
+            if (_view.OpenGroupKey == null)
+            {
+                int n = state.Groups.Count;
+                var keys = new string[n]; var hs = new float[n]; var ys = new float[n];
+                for (int i = 0; i < n; i++) { keys[i] = "group:" + state.Groups[i].Key; hs[i] = 42f; }
+                PrepareScroll(sc, keys, hs, ReviewGap, viewH, ys, out int first, out int last);
+                WithClip(ox, oy, s, viewTop, viewBottom, (RF, RT) =>
+                {
+                    for (int i = first; i >= 0 && i <= last; i++)
+                    {
+                        var g = state.Groups[i];
+                        var y = viewTop + ys[i] - sc.Offset;
+                        RF(16, y, Width - 32, 41, _row);
+                        RT(30, y, 280, 41, g.Label, _body);
+                        RT(320, y, Width - 360, 41, g.Summary, _small);
+                        RT(Width - 34, y, 24, 41, "›", _value);
+                        var key = g.Key;
+                        RowHit(16, y, Width - 32, 41, () =>
+                        {
+                            _view.OpenGroupKey = key;
+                            _view.ReviewScroll.Reset();
+                        });
+                    }
+                });
+                Scrollbar(sc, viewTop, viewBottom, viewH, sc.ContentHeight, Hit, Fill);
+                PaintTopBase(state, 94f, Txt, Fill);
                 var total = state.Archives != null ? state.Archives.Count : 0;
                 var idx = state.ArchiveIndex;
                 if (total > 1 && idx >= 0)
                 {
-                    Txt(22, 68, Width - 290, 24, "采数 " + (idx + 1) + " / " + total + " · " + state.ArchiveId, _small);
-                    if (idx > 0) Button(Width - 258, 63, 118, 26, "‹ 上一份", () => { _openGroup = null; _groupPage = 0; _eventPage = 0; _engine.LoadReviewAt(idx - 1); }, false);
-                    if (idx + 1 < total) Button(Width - 132, 63, 116, 26, "下一份 ›", () => { _openGroup = null; _groupPage = 0; _eventPage = 0; _engine.LoadReviewAt(idx + 1); }, false);
+                    Txt(22, 66, Width - 300, 24, "采数 " + (idx + 1) + " / " + total + " · " + state.ArchiveId, _small);
+                    if (idx > 0)
+                        Button(Width - 258, 63, 118, 26, "‹ 上一份", () => { _view.OpenGroupKey = null; _view.ReviewScroll.Reset(); _engine.LoadReviewAt(idx - 1); }, false);
+                    if (idx + 1 < total)
+                        Button(Width - 132, 63, 116, 26, "下一份 ›", () => { _view.OpenGroupKey = null; _view.ReviewScroll.Reset(); _engine.LoadReviewAt(idx + 1); }, false);
                 }
-                int start = _groupPage * GroupsPerPage, end = Math.Min(state.Groups.Count, start + GroupsPerPage);
-                for (int i = start; i < end; i++)
+                else
                 {
-                    var g = state.Groups[i]; float y = 98 + (i - start) * 47;
-                    Fill(16, y, Width - 32, 41, _row);
-                    Txt(30, y, 280, 41, g.Label, _body);
-                    Txt(320, y, Width - 360, 41, g.Summary, _small);
-                    Txt(Width - 34, y, 24, 41, "›", _value);
-                    Hit(16, y, Width - 32, 41, () => { _openGroup = g.Key; _eventPage = 0; });
-                }
-                if (state.Groups.Count > GroupsPerPage)
-                {
-                    Txt(24, Height - 62, 150, 24, "第 " + (_groupPage + 1) + " 页", _small);
-                    if (_groupPage > 0) Button(170, Height - 66, 80, 26, "上一页", () => _groupPage--, false);
-                    if (end < state.Groups.Count) Button(260, Height - 66, 80, 26, "下一页", () => _groupPage++, false);
+                    Txt(22, 66, Width - 44, 24, "按技能查看全部实际伤害数值；点技能进入。", _small);
                 }
                 return;
             }
-            ProbeGroup open = state.Groups.Find(g => g.Key == _openGroup);
-            if (open == null) { _openGroup = null; return; }
-            Button(18, 62, 106, 26, "← 技能列表", () => { _openGroup = null; _eventPage = 0; }, false);
+
+            int en = open.Values.Count;
+            var ekeys = new string[en]; var ehs = new float[en]; var eys = new float[en];
+            for (int i = 0; i < en; i++) { ekeys[i] = "event:" + open.Values[i].Ref; ehs[i] = 36f; }
+            PrepareScroll(sc, ekeys, ehs, ReviewGap, viewH, eys, out int ef, out int el);
+            WithClip(ox, oy, s, viewTop, viewBottom, (RF, RT) =>
+            {
+                for (int i = ef; i >= 0 && i <= el; i++)
+                {
+                    var v = open.Values[i];
+                    var y = viewTop + eys[i] - sc.Offset;
+                    RF(16, y, Width - 32, 35, _row);
+                    RT(30, y, 330, 35, v.Text, _value);
+                    RT(350, y, 295, 35, "#" + v.Ref + "  ·  " + v.KindText + "  ·  " + v.CritText, _small);
+                    RT(Width - 60, y, 34, 35, "›", _value);
+                    var vv = v;
+                    RowHit(16, y, Width - 32, 35, () =>
+                    {
+                        _view.DetailScroll.Reset();
+                        _view.ExplainOpen = false;
+                        _engine.OpenHit(vv.Ref, vv.ObservationHitId);
+                    });
+                }
+            });
+            Scrollbar(sc, viewTop, viewBottom, viewH, sc.ContentHeight, Hit, Fill);
+            PaintTopBase(state, 94f, Txt, Fill);
+            Button(18, 62, 106, 26, "← 技能列表", () => { _view.OpenGroupKey = null; _view.ReviewScroll.Reset(); }, false);
             Txt(138, 62, Width - 156, 27, open.Label + " · " + open.Summary, _head);
-            int st = _eventPage * EventsPerPage, en = Math.Min(open.Values.Count, st + EventsPerPage);
-            for (int i = st; i < en; i++)
-            {
-                var v = open.Values[i]; float y = 94 + (i - st) * 40;
-                Fill(16, y, Width - 32, 35, _row);
-                Txt(30, y, 330, 35, v.Text, _value);
-                Txt(350, y, 295, 35, "#" + v.Ref + "  ·  " + v.KindText + "  ·  " + v.CritText, _small);
-                Txt(Width - 60, y, 34, 35, "›", _value);
-                Hit(16, y, Width - 32, 35, () => { _detailPage = 0; _explainOpen = false; _engine.OpenHit(v.Ref, v.ObservationHitId); });
-            }
-            if (open.Values.Count > EventsPerPage)
-            {
-                Txt(24, Height - 60, 150, 24, "第 " + (_eventPage + 1) + " / " + ((open.Values.Count + EventsPerPage - 1) / EventsPerPage) + " 页", _small);
-                if (_eventPage > 0) Button(170, Height - 64, 80, 25, "上一页", () => _eventPage--, false);
-                if (en < open.Values.Count) Button(260, Height - 64, 80, 25, "下一页", () => _eventPage++, false);
-            }
         }
 
-        private void DrawHit(ProbeState state, Func<float, float, float, float, Rect> R, Action<float, float, float, float, string, GUIStyle> Txt,
+        /* ---------------- 单发详情 ---------------- */
+
+        private void DrawHit(ProbeState state, float ox, float oy, float s, Func<float, float, float, float, Rect> R, Action<float, float, float, float, string, GUIStyle> Txt,
             Action<float, float, float, float, GUIStyle> Fill, Action<float, float, float, float, Action> Hit, Action<float, float, float, float, string, Action, bool> Button)
         {
+            if (!ReferenceEquals(state, _seenHitState)) { _seenHitState = state; _view.DetailScroll.KeepAnchor(); }
             var h = state.Hit;
-            if (h == null) { Txt(24, 100, Width - 48, 40, "引擎未返回这一发的明细。", _body); return; }
-            Button(18, 38, 124, 27, "← 返回技能", () => { _detailPage = 0; _engine.ReturnToReview(); }, false);
-            Txt(156, 38, Width - 172, 27, h.Title, _head);
+            float viewTop = HitTop, viewBottom = ViewBottom, viewH = viewBottom - viewTop;
+            var sc = _view.DetailScroll;
+            _activeScroll = sc; _viewTop = viewTop; _viewBottom = viewBottom;
+            if (h == null)
+            {
+                PaintTopBase(state, 70f, Txt, Fill);
+                Txt(24, 100, Width - 48, 40, "引擎未返回这一发的明细。", _body);
+                return;
+            }
             var rows = BuildDetailRows(h);
-            const float top = 72f;
-            float avail = Height - 46f - top;
-            var heights = new float[rows.Count];
-            for (int i = 0; i < rows.Count; i++) heights[i] = DetailRowHeight(rows[i]);
-            var pages = new List<List<int>>();
-            var page = new List<int>();
-            float used = 0f;
-            for (int i = 0; i < rows.Count; i++)
+            int n = rows.Count;
+            var keys = new string[n]; var hs = new float[n]; var ys = new float[n];
+            for (int i = 0; i < n; i++) { keys[i] = rows[i].Key; hs[i] = DetailRowHeight(rows[i]); }
+            void RowHit(float x, float y, float w, float h, Action act)
             {
-                float rh = heights[i];
-                if (page.Count > 0 && used + rh > avail) { pages.Add(page); page = new List<int>(); used = 0f; }
-                page.Add(i);
-                used += rh + 2f;
+                float t = Mathf.Max(y, viewTop), b = Mathf.Min(y + h, viewBottom);
+                if (b > t) Hit(x, t, w, b - t, act);
             }
-            if (page.Count > 0) pages.Add(page);
-            if (pages.Count == 0) pages.Add(new List<int>());
-            if (_detailPage >= pages.Count) _detailPage = pages.Count - 1;
-            if (_detailPage < 0) _detailPage = 0;
-            float y = top;
-            foreach (int i in pages[_detailPage])
+            PrepareScroll(sc, keys, hs, HitGap, viewH, ys, out int first, out int last);
+            WithClip(ox, oy, s, viewTop, viewBottom, (RF, RT) =>
             {
-                DrawDetailRow(rows[i], y, heights[i], Fill, Txt, Hit);
-                y += heights[i] + 2f;
-            }
-            if (pages.Count > 1)
-            {
-                Txt(24, Height - 62, 300, 24, "明细第 " + (_detailPage + 1) + " / " + pages.Count + " 页", _small);
-                if (_detailPage > 0) Button(340, Height - 66, 80, 26, "上一页", () => _detailPage--, false);
-                if (_detailPage + 1 < pages.Count) Button(430, Height - 66, 80, 26, "下一页", () => _detailPage++, false);
-            }
+                for (int i = first; i >= 0 && i <= last; i++)
+                    DrawDetailRow(rows[i], viewTop + ys[i] - sc.Offset, hs[i], RF, RT, RowHit);
+            });
+            Scrollbar(sc, viewTop, viewBottom, viewH, sc.ContentHeight, Hit, Fill);
+            PaintTopBase(state, 70f, Txt, Fill);
+            Button(18, 38, 124, 27, "← 返回技能", () => _engine.ReturnToReview(), false);
+            Txt(156, 38, Width - 172, 27, h.Title, _head);
         }
 
-        /// <summary>详情页的行清单：全部文字与数值来自引擎返回，插件只决定行的顺序与分页。</summary>
+        /// <summary>详情页的行清单：全部文字与数值来自引擎返回，插件只决定行的顺序与稳定 key（滚动锚点用）。</summary>
         private List<DetailRow> BuildDetailRows(ProbeHit h)
         {
             var rows = new List<DetailRow>();
+            int fi = 0;
             foreach (var f in h.Facts)
                 if (!string.IsNullOrEmpty(f.Label) || !string.IsNullOrEmpty(f.Value))
-                    rows.Add(new DetailRow { Kind = "pair", C1 = f.Label, C2 = f.Value });
+                    rows.Add(new DetailRow { Key = "fact:" + (fi++), Kind = "pair", C1 = f.Label, C2 = f.Value });
             if (h.Trigger != null && h.Trigger.Present)
+            {
+                int ti = 0;
                 foreach (var f in h.Trigger.Facts)
-                    rows.Add(new DetailRow { Kind = "pair", C1 = f.Label, C2 = f.Value });
+                    rows.Add(new DetailRow { Key = "trigger:" + (ti++), Kind = "pair", C1 = f.Label, C2 = f.Value });
+            }
 
-            rows.Add(new DetailRow { Kind = "head", C1 = "乘区拆解" });
+            rows.Add(new DetailRow { Key = "head:breakdown", Kind = "head", C1 = "乘区拆解" });
             var b = h.Breakdown;
             if (b != null && b.Available)
             {
-                rows.Add(new DetailRow { Kind = "thead", C1 = "乘区", C2 = "倍率", C3 = "累计伤害", C4 = "计算来源" });
-                rows.Add(new DetailRow { Kind = "trow", C1 = b.BaseLabel, C2 = "—", C3 = b.BaseValue, C4 = b.BaseSource });
+                rows.Add(new DetailRow { Key = "thead:breakdown", Kind = "thead", C1 = "乘区", C2 = "倍率", C3 = "累计伤害", C4 = "计算来源" });
+                rows.Add(new DetailRow { Key = "bd:base", Kind = "trow", C1 = b.BaseLabel, C2 = "—", C3 = b.BaseValue, C4 = b.BaseSource });
+                int si = 0;
                 foreach (var st in b.Steps)
-                    rows.Add(new DetailRow { Kind = "trow", C1 = st.Name, C2 = st.Mult, C3 = st.After, C4 = st.Source, Inherited = st.Inherited });
-                rows.Add(new DetailRow { Kind = "trow", C1 = "最终（截断取整）", C2 = "—", C3 = b.FinalValue, C4 = b.Rule });
+                    rows.Add(new DetailRow { Key = "bd:step:" + (si++), Kind = "trow", C1 = st.Name, C2 = st.Mult, C3 = st.After, C4 = st.Source, Inherited = st.Inherited });
+                rows.Add(new DetailRow { Key = "bd:final", Kind = "trow", C1 = "最终（截断取整）", C2 = "—", C3 = b.FinalValue, C4 = b.Rule });
             }
             else
             {
@@ -435,57 +603,71 @@ namespace DeskrawlProbe.Core
                     var lines = SplitReason(h.Reference.Reason);
                     if (lines.Length > 0) why = lines[0];
                 }
-                rows.Add(new DetailRow { Kind = "pair", C1 = "拆解", C2 = why });
+                rows.Add(new DetailRow { Key = "bd:why", Kind = "pair", C1 = "拆解", C2 = why });
             }
 
             bool hasObs = !string.IsNullOrEmpty(h.Observation.Status);
             if (hasObs)
             {
-                rows.Add(new DetailRow { Kind = "head", C1 = "引擎判定" });
-                rows.Add(new DetailRow { Kind = "pair", C1 = "判定", C2 = h.Observation.Label });
-                if (!string.IsNullOrEmpty(h.Observation.Headline)) rows.Add(new DetailRow { Kind = "pair", C1 = "说明", C2 = h.Observation.Headline });
-                if (!string.IsNullOrEmpty(h.Observation.Summary)) rows.Add(new DetailRow { Kind = "pair", C1 = "实测与预测", C2 = h.Observation.Summary });
-                int n = 0;
-                foreach (var line in h.Observation.Detail) if (!string.IsNullOrEmpty(line)) n++;
-                if (n > 0)
+                rows.Add(new DetailRow { Key = "head:verdict", Kind = "head", C1 = "引擎判定" });
+                rows.Add(new DetailRow { Key = "verdict:label", Kind = "pair", C1 = "判定", C2 = h.Observation.Label });
+                if (!string.IsNullOrEmpty(h.Observation.Headline)) rows.Add(new DetailRow { Key = "verdict:headline", Kind = "pair", C1 = "说明", C2 = h.Observation.Headline });
+                if (!string.IsNullOrEmpty(h.Observation.Summary)) rows.Add(new DetailRow { Key = "verdict:summary", Kind = "pair", C1 = "实测与预测", C2 = h.Observation.Summary });
+                int dn = 0;
+                foreach (var line in h.Observation.Detail) if (!string.IsNullOrEmpty(line)) dn++;
+                if (dn > 0)
                 {
-                    // 引擎解释逐条收纳在一个可展开栏目里，默认收起，避免挤占乘区拆解表。
-                    rows.Add(new DetailRow { Kind = "fold", C1 = (_explainOpen ? "－ " : "＋ ") + "引擎解释（" + n + " 条）" });
-                    if (_explainOpen)
+                    // 引擎解释逐条收纳在一个可展开栏目里，默认收起；展开/收起不会移动当前阅读位置。
+                    rows.Add(new DetailRow { Key = "fold:explain", Kind = "fold", C1 = (_view.ExplainOpen ? "－ " : "＋ ") + "引擎解释（" + dn + " 条）" });
+                    if (_view.ExplainOpen)
+                    {
+                        int ei = 0;
                         foreach (var line in h.Observation.Detail)
-                            if (!string.IsNullOrEmpty(line)) rows.Add(new DetailRow { Kind = "text", C1 = line });
+                            if (!string.IsNullOrEmpty(line)) rows.Add(new DetailRow { Key = "explain:" + (ei++), Kind = "text", C1 = line });
+                    }
                 }
             }
             else if (!string.IsNullOrEmpty(h.Comparison.Label))
             {
-                rows.Add(new DetailRow { Kind = "head", C1 = "对拍结果" });
-                rows.Add(new DetailRow { Kind = "pair", C1 = "结果", C2 = h.Comparison.Label });
-                if (!string.IsNullOrEmpty(h.Comparison.Summary)) rows.Add(new DetailRow { Kind = "pair", C1 = "数值对照", C2 = h.Comparison.Summary });
-                if (!string.IsNullOrEmpty(h.Comparison.Detail)) rows.Add(new DetailRow { Kind = "pair", C1 = "怎么读", C2 = h.Comparison.Detail });
+                rows.Add(new DetailRow { Key = "head:cmp", Kind = "head", C1 = "对拍结果" });
+                rows.Add(new DetailRow { Key = "cmp:label", Kind = "pair", C1 = "结果", C2 = h.Comparison.Label });
+                if (!string.IsNullOrEmpty(h.Comparison.Summary)) rows.Add(new DetailRow { Key = "cmp:summary", Kind = "pair", C1 = "数值对照", C2 = h.Comparison.Summary });
+                if (!string.IsNullOrEmpty(h.Comparison.Detail)) rows.Add(new DetailRow { Key = "cmp:detail", Kind = "pair", C1 = "怎么读", C2 = h.Comparison.Detail });
             }
             if (!hasObs)
             {
-                rows.Add(new DetailRow { Kind = "head", C1 = "引擎单发参照" });
+                rows.Add(new DetailRow { Key = "head:ref", Kind = "head", C1 = "引擎单发参照" });
                 if (h.Reference.Available)
                 {
-                    rows.Add(new DetailRow { Kind = "pair", C1 = "引擎计算值", C2 = h.Reference.Value });
-                    foreach (var reason in SplitReason(h.Reference.Reason)) rows.Add(new DetailRow { Kind = "text", C1 = reason });
+                    rows.Add(new DetailRow { Key = "ref:value", Kind = "pair", C1 = "引擎计算值", C2 = h.Reference.Value });
+                    int ri = 0;
+                    foreach (var reason in SplitReason(h.Reference.Reason)) rows.Add(new DetailRow { Key = "ref:note:" + (ri++), Kind = "text", C1 = reason });
                 }
                 else if (!string.IsNullOrEmpty(h.Reference.Reason))
-                    foreach (var reason in SplitReason(h.Reference.Reason)) rows.Add(new DetailRow { Kind = "pair", C1 = "原因", C2 = reason });
+                {
+                    int ri = 0;
+                    foreach (var reason in SplitReason(h.Reference.Reason)) rows.Add(new DetailRow { Key = "ref:reason:" + (ri++), Kind = "pair", C1 = "原因", C2 = reason });
+                }
             }
 
-            rows.Add(new DetailRow { Kind = "head", C1 = "影响当次伤害的 buff" });
-            if (h.Buffs.Count == 0) rows.Add(new DetailRow { Kind = "pair", C1 = "buff", C2 = "本次快照没有记录到状态" });
-            else foreach (var bf in h.Buffs)
+            rows.Add(new DetailRow { Key = "head:buffs", Kind = "head", C1 = "影响当次伤害的 buff" });
+            if (h.Buffs.Count == 0)
             {
-                var meta = new List<string>();
-                if (!string.IsNullOrEmpty(bf.Owner)) meta.Add(bf.Owner);
-                if (!string.IsNullOrEmpty(bf.StacksText)) meta.Add(bf.StacksText);
-                if (!string.IsNullOrEmpty(bf.RemainingText)) meta.Add(bf.RemainingText);
-                var metaText = string.Join(" · ", meta);
-                var value = string.IsNullOrEmpty(bf.Effect) ? metaText : (metaText.Length > 0 ? metaText + "：" + bf.Effect : bf.Effect);
-                rows.Add(new DetailRow { Kind = "pair", C1 = bf.Name, C2 = value });
+                rows.Add(new DetailRow { Key = "buff:none", Kind = "pair", C1 = "buff", C2 = "本次快照没有记录到状态" });
+            }
+            else
+            {
+                int bi = 0;
+                foreach (var bf in h.Buffs)
+                {
+                    var meta = new List<string>();
+                    if (!string.IsNullOrEmpty(bf.Owner)) meta.Add(bf.Owner);
+                    if (!string.IsNullOrEmpty(bf.StacksText)) meta.Add(bf.StacksText);
+                    if (!string.IsNullOrEmpty(bf.RemainingText)) meta.Add(bf.RemainingText);
+                    var metaText = string.Join(" · ", meta);
+                    var value = string.IsNullOrEmpty(bf.Effect) ? metaText : (metaText.Length > 0 ? metaText + "：" + bf.Effect : bf.Effect);
+                    rows.Add(new DetailRow { Key = "buff:" + (bi++), Kind = "pair", C1 = bf.Name, C2 = value });
+                }
             }
             return rows;
         }
@@ -503,7 +685,7 @@ namespace DeskrawlProbe.Core
                 case "fold": return 28f;
                 case "thead": return 28f;
                 case "trow": return Mathf.Max(30f, _smallWrap.CalcHeight(new GUIContent(row.C4 ?? ""), 344f) + 8f);
-                case "text": return Mathf.Max(20f, _small.CalcHeight(new GUIContent(row.C1 ?? ""), Width - 56f) + 4f);
+                case "text": return Mathf.Max(20f, _smallWrap.CalcHeight(new GUIContent(row.C1 ?? ""), Width - 56f) + 4f);
                 default: return Mathf.Max(30f, _bodyWrap.CalcHeight(new GUIContent(row.C2 ?? ""), Width - 204f) + 8f);
             }
         }
@@ -519,7 +701,11 @@ namespace DeskrawlProbe.Core
                 case "fold":
                     Fill(16, y, w, hgt, _button);
                     Txt(26, y, w - 20, hgt, row.C1, _body);
-                    Hit(16, y, w, hgt, () => { _explainOpen = !_explainOpen; _detailPage = 0; });
+                    Hit(16, y, w, hgt, () =>
+                    {
+                        _view.ExplainOpen = !_view.ExplainOpen;
+                        _view.DetailScroll.KeepAnchor();
+                    });
                     break;
                 case "thead":
                     Fill(16, y, w, hgt, _row);
@@ -536,7 +722,7 @@ namespace DeskrawlProbe.Core
                     Txt(420, y, 344, hgt, row.C4, _smallWrap);
                     break;
                 case "text":
-                    Txt(28, y, Width - 56, hgt, row.C1, _small);
+                    Txt(28, y, Width - 56, hgt, row.C1, _smallWrap);
                     break;
                 default:
                     Fill(16, y, w, hgt, _row);
