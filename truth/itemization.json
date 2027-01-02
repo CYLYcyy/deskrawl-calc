@@ -8,7 +8,7 @@
       "SO：ItemizationConfig / AffixRollTable / ItemData（Deskrawl-Reverse/data/so_dump，2026-12-31）",
       "反汇编：GameAssembly.dll gv.dyi 0x83BCE0、gv.dyt 0x83D200、gv.dxy 0x83B120、gv.dyp 0x83CC90、gv.dyq 0x83CCE0、gv.dyv 0x83D4C0、gv.dyw 0x83D800、gv.dyh 0x83B7F0、gv.dyk 0x83C4E0、gv.dyo 0x83CB50、gv.dym 0x83C670、gv.dyn 0x83C850、gv.dye 0x83B510、gv.dyj 0x83C140、gv.dlo 0x81A9C0、LootManager.ejj 0x85E9A0",
       "本地化：Deskrawl-Reverse/data/loc/equipments_zh.json",
-      "实机与存档：.audit/rarity/evidence/README.md、.audit/save-decrypted.json"
+      "实机与存档：项目手册/核查/证据/raw/rarity-evidence.md、项目手册/核查/证据/raw/save-decrypted.json"
     ],
     "notes": [
       "物品等级（ItemLevel）是玩家俗称“装分”的正式字段；它是装备生成的输入，不是独立属性，也不直接进伤害公式。",

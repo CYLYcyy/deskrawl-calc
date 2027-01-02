@@ -1,5 +1,5 @@
 # Deskrawl 存档解密（DDS2 -> JSON）。只读，不改存档。
-# 用法：powershell -NoProfile -ExecutionPolicy Bypass -File tools/save-read.ps1 -Src "<游戏>\Data\save.json" -Dst .audit\save-decrypted.json
+# 用法：powershell -NoProfile -ExecutionPolicy Bypass -File tools/save-read.ps1 -Src "<游戏>\Data\save.json" -Dst 项目手册\核查\证据\raw\save-decrypted.json
 # 格式：magic "DDS2" + 32B HMAC-SHA256(MAC key) + 16B IV + AES-256-CBC 密文（PKCS7）。
 # 注意：pwsh 执行策略默认禁止跑 .ps1，必须用 powershell -File；MAC 不匹配仍会解出明文，但应视为数据不可信。
 

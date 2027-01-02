@@ -127,7 +127,7 @@ export function buildDoc(rows, dumpName) {
       title: '四职业技能周期真源（SO 直出）',
       generatedBy: 'tools/build-skill-cycles.mjs',
       source: `${dumpName}/AbilityData.json`,
-      evidenceNote: '证据等级 SO = SO 字段直出；周期@CDR0 由消费方按 cd/(1−CDR) 与 1/aps 规则计算，不在此表重复定义。几何字段 targeting/range/aoe/cone/lineW/targetCount/standingUponCast 语义见 .audit/team/REPORT-geom.md 与 truth/mechanics.json 的 RO.TARGET.*（命中半径 1.1×(半径+SizeRadius)）',
+      evidenceNote: '证据等级 SO = SO 字段直出；周期@CDR0 由消费方按 cd/(1−CDR) 与 1/aps 规则计算，不在此表重复定义。几何字段 targeting/range/aoe/cone/lineW/targetCount/standingUponCast 语义见 truth/mechanics.json 的 RO.TARGET.*（命中半径 1.1×(半径+SizeRadius)）',
       groupCount: 1,
       rowCount: rows.length,
     },

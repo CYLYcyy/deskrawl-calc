@@ -8,7 +8,7 @@
       "SO：ItemData / RuneData / GameConfig / LootConfig（Deskrawl-Reverse/data/so_dump，2026-12-31）",
       "反汇编：GameAssembly.dll gv.dyp/dyq/dym/dyt/dyj、LootManager.ejj/ejh/eji/eii",
       "本地化：data/loc/ui_zh.json、equipments_zh.json",
-      "实机与存档：.audit/rarity/evidence/README.md"
+      "实机与存档：项目手册/核查/证据/raw/rarity-evidence.md"
     ],
     "notes": [
       "枚举 ItemRarity 只有 6 个基础值（普通/优秀/稀有/传奇/神圣/符文套装）；远古、黑雾、远古神圣不是新的枚举值，而是基础稀有度 + 状态旗标/独立资产。",
