@@ -52,3 +52,15 @@
 ## 3. 推进方式
 
 第一目标的周期 C0…C5、角色写范围、任务包契约与 session 推进协议见 `docs/workflow.md`；周期进度与任务见 `HANDOFF.md`。本文件只保留结构定位与纪律。
+
+## 4. 改动范围与规则
+
+| 开发范式 | 范围 | 规则 |
+|---|---|---|
+| 内核函数实现 / 重锚 | `src/**` | 只按规格与反汇编实现；符号、偏移、RVA 对齐所据构建；无依据的依赖走 `rt` 回调并登记未决；不移植 `engine/` 的乘区实现 |
+| 规格落盘 | `docs/specs/**` | 每条公式给反汇编依据、操作数顺序与边界；未闭合项给未决编号；不把推测写成已闭合 |
+| 数据层 | `tools/gen-data.mjs`、`data/generated/**` | 生成物只由生成器改写；字段机械展开，不加入解释字段；改采集或映射后跑 `--check` 与 `--self-check` 并同步 `docs/data/README.md` |
+| 实机对拍 | `tools/replay-*.mjs`、`tests/**` | 回放只读归档；分层输出 exact / 1-ULP / 未决；缺证据不伪造；改动须令目标用例 fail→pass 且不改坏已通过项 |
+| 样本与字段请求 | `docs/requests/**`、`docs/03-unresolved.md` | 缺证据写成请求并登记未决编号；不直接改 `probe/`、`mod/`、`ground/`、`engine/` |
+| 登记与交接 | `docs/01-函数清单.md`、`docs/02-落区登记表.md`、`docs/03-unresolved.md`、`HANDOFF.md` | 每次实现、闭合、新增未决同步三表；编号稳定；交接保持一页；历史看 git log |
+| 测试 | `tests/**` | `node:test`；断言操作数口径与边界，不测无关内部形状 |
