@@ -48,6 +48,7 @@ const probe = createProbe(sandbox, D, AF, cfgFromMemory);
 function dispatch(method, params) {
   if (method === 'overview' || method === 'probeOverview') return probe.overview(params);
   if (method === 'review' || method === 'probeReview') return probe.review(params);
+  if (method === 'archives' || method === 'probeArchives') return probe.archives(params);
   if (method === 'hit' || method === 'probeHit') return probe.hit(params);
   if (method === 'observation' || method === 'probeObservation') return probe.observation(params);
   if (method === 'ping') return { pong: true, version: 'deskrawl-probe/0.1' };

@@ -39,6 +39,8 @@ export const STEPS = [
     why: 'LootConfig.json → truth/loot.json', needsDump: true },
   { id: 'ingest:equipment-names', stage: 'ingest', cmd: ['node', 'tools/build-equipment-names.mjs'], writes: true,
     why: 'ground 本地化 equipments_zh + truth/itemization 神圣表 → truth/equipment-names.json（装备中文显示名）' },
+  { id: 'ingest:status-texts', stage: 'ingest', cmd: ['node', 'tools/build-status-texts.mjs'], writes: true,
+    why: 'ground 本地化 + SO 效果 token → truth/status-texts.json（状态/技能中文名与效果文案）' },
   // SO 对拍只在有 dump 时跑（CI 无 dump 会显式“跳过”，不再打印成功）
   { id: 'ingest:verify-enemy-bosses', stage: 'ingest', cmd: ['node', 'tools/check-enemy-bosses.mjs'], needsDump: true,
     why: 'SO 对拍：truth/enemies+bosses 逐字段对齐 SO Enemy/AbilityData（仅本地有 dump 时）' },

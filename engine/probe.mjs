@@ -34,6 +34,30 @@ function equipNameZh(raw) {
   const key = cleanText(raw);
   return EQUIP_NAMES.get(key) || key;
 }
+/* 状态 / 技能 / 装备特效的中文名与效果文案：truth/status-texts.json（ground 本地化 + SO token 回填的投影）。 */
+const STATUS_TEXT = new Map();
+try {
+  const source = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'truth', 'status-texts.json'), 'utf8').replace(/^\uFEFF/, ''));
+  for (const [k, v] of Object.entries(source.texts || {})) if (k && v) STATUS_TEXT.set(String(k), v);
+} catch (_) { /* 缺文案表时回退到原始状态名，不编造说明。 */ }
+/* 显示标签：只做中文名映射，不做数值计算。 */
+const SLOT_ZH = { Weapon: '武器', Helm: '头盔', Chest: '胸甲', Pants: '护腿', Boots: '靴子', Belt: '腰带', Ring: '戒指', Ring1: '戒指', Ring2: '戒指', Necklace: '项链', Gloves: '手套', Shoulder: '肩甲', Back: '披风', Cloak: '披风', Minion: '仆从' };
+const RUNE_STAT_LABEL = {
+  str: '力量', dex: '敏捷', int: '智力', cc: '暴击率', cd: '暴伤', as: '攻速',
+  all: '全伤', physical: '物理伤', fire: '火伤', cold: '冰伤', lightning: '雷伤', poison: '毒伤', arcane: '奥术伤',
+  cdr: '冷却', manaMax: '法力上限', manaRegen: '回蓝', flatDmg: '平伤', dot: '持续伤害',
+  basic: '普攻伤害', strong: '强力伤害', special: '特殊伤害', aoe: '范围伤害',
+  maxHealth: '生命上限', hpPct: '生命 %', armor: '护甲', armorPct: '护甲 %',
+  magicResist: '魔抗', magicResistPct: '魔抗 %', moveSpeed: '移速', potionFind: '药水掉落',
+  lifeOnHit: '击中回复', healingReceived: '受疗效果', thorns: '荆棘', dodge: '闪避',
+  critDR: '暴击减免', goldFind: '金币获取', magicFind: '魔法装备',
+};
+const RUNE_VS_LABEL = { elite: '精英', vulnerable: '易伤', healthy: '健康', injured: '受伤', slowed: '减速', immobilized: '定身', bleeding: '流血', poisoned: '中毒', burning: '燃烧', distant: '远处' };
+function runeStatLabel(k) {
+  if (RUNE_STAT_LABEL[k]) return RUNE_STAT_LABEL[k];
+  if (k && k.indexOf('vs.') === 0) return '对' + (RUNE_VS_LABEL[k.slice(3)] || k.slice(3));
+  return k;
+}
 
 function cleanText(v) { return String(v == null ? '' : v).trim(); }
 function slaveNameZh(raw) {
@@ -138,7 +162,7 @@ function makeOverview(s, sandbox, D, AF) {
   const minionItem = allEquipped.find(isMinionItem) || null;
   // EquipSlotId.Minion=12 是仆从的专属装备，不混入玩家的十二件与平均装分。
   const equipped = allEquipped.filter(e => !isMinionItem(e));
-  const itemAttrs = e => asArray(e && e.modifiers).map(m => {
+  const modText = m => {
     const stat = Number(m && m.stat);
     // STAT_NAMES 里部分词条名自带尾随 '%'（如「攻击速度%」），值又统一带 '%' 会显示成双百分号；
     // 名称只保留文字部分，百分比由数值按引擎词条口径（percentStats 为小数 ×100）补一次。
@@ -147,18 +171,71 @@ function makeOverview(s, sandbox, D, AF) {
     if (!Number.isFinite(value)) return name + ' 数值未读到';
     const isPercent = !!(AF && AF.PERCENT_STATS && AF.PERCENT_STATS.has(stat));
     return name + ' +' + compactNumber(isPercent ? Number((value * 100).toFixed(2)) : value) + (isPercent ? '%' : '');
-  });
-  const itemText = e => equipNameZh(e && e.name) + ' · ' + (itemAttrs(e).length ? itemAttrs(e).join('，') : '未读到附加属性');
+  };
+  const itemMods = e => asArray(e && e.modifiers).map(modText);
+  const itemText = e => equipNameZh(e && e.name) + ' · ' + (itemMods(e).length ? itemMods(e).join('，') : '未读到附加属性');
+  const BASE_STATS = [8, 20, 21];
+  const equipmentLines = e => {
+    const slotKey = clean(e && (e.slotId || e.equipSlotName || ''));
+    const slotZh = SLOT_ZH[slotKey] || slotKey || '装备';
+    const rarityZh = RARITY_LABEL[clean(e && e.rarityName).toLowerCase()] || '';
+    const ilvl = Number(e && e.ilvl);
+    const upg = Number(e && e.upgradeLevel);
+    const head = [slotZh, equipNameZh(e && e.name)];
+    if (rarityZh) head.push(rarityZh);
+    if (Number.isFinite(ilvl) && ilvl > 0) head.push('装分 ' + compactNumber(ilvl));
+    if (Number.isFinite(upg) && upg > 0) head.push('强化 +' + compactNumber(upg));
+    const out = [line(head.join(' · '))];
+    const legend = clean(e && e.legendText);
+    if (legend) out.push(line('专属被动：' + legend));
+    const mods = asArray(e && e.modifiers);
+    const isDivine = /divine/i.test(clean(e && e.rarityName));
+    const isMinionSlot = Number(e && e.slot) === 12 || /minion/i.test(slotKey);
+    if (isMinionSlot) {
+      out.push(line('词条：' + (mods.length ? mods.map(modText).join('，') : '无词条')));
+      return out;
+    }
+    if (isDivine) {
+      // 神圣 / 远古神圣走固定词条表（dyo），不是 4 主 + 1 副随机词条。
+      out.push(line('固定词条：' + (mods.length ? mods.map(modText).join('，') : '无词条')));
+      return out;
+    }
+    const pool = AF && AF.SLOT_POOLS ? AF.SLOT_POOLS[String(Number(e && e.slot))] : null;
+    const prim = new Set(Array.isArray(pool) ? pool : []);
+    const sec = new Set((pool && pool.secondary) || []);
+    const main = [], sub = [], base = [], other = [];
+    for (const m of mods) {
+      const st = Number(m && m.stat);
+      if (sec.has(st)) sub.push(m);
+      else if (prim.has(st)) main.push(m);
+      else if (BASE_STATS.includes(st)) base.push(m);
+      else other.push(m);
+    }
+    out.push(line('主词条：' + (main.length ? main.map(modText).join('，') : '无')));
+    out.push(line('副词条：' + (sub.length ? sub.map(modText).join('，') : '无')));
+    if (base.length) out.push(line('基础：' + base.map(modText).join('，')));
+    if (other.length) out.push(line('其他词条：' + other.map(modText).join('，')));
+    return out;
+  };
   const ilvls = equipped.map(e => Number(e.ilvl)).filter(v => Number.isFinite(v) && v > 0);
   let equipment;
   if (!equipped.length) equipment = { id: 'equipment', label: '装备', value: '未读到', detail: '当前构筑快照没有装备条目' };
   else if (ilvls.length !== equipped.length) equipment = { id: 'equipment', label: '装备', value: '装分未完整读取', detail: '已读到 ' + equipped.length + ' 件，其中 ' + ilvls.length + ' 件带装分' };
   else {
     const mean = ilvls.reduce((a, b) => a + b, 0) / ilvls.length;
-    equipment = { id: 'equipment', label: '装备', value: '平均装分 ' + ceilInt(mean), detail: '仅统计玩家装备 ' + equipped.length + ' 件', lines: equipped.map(itemText) };
+    equipment = { id: 'equipment', label: '装备', value: '平均装分 ' + ceilInt(mean), detail: '仅统计玩家装备 ' + equipped.length + ' 件', lines: equipped.flatMap(equipmentLines) };
   }
 
   const names = runeNameMap(sandbox);
+  const RD = (sandbox && sandbox.window && sandbox.window.RuneData) || {};
+  const runeById = new Map(asArray(RD.RUNES).filter(Boolean).map(r => [String(r.id), r]));
+  const runeSkillNames = new Map();
+  for (const ck of Object.keys(D.CLASSES || {})) {
+    const c = D.CLASSES[ck] || {};
+    for (const key of ['basics', 'strongs', 'specials']) {
+      for (const sk of asArray(c[key])) if (sk && sk.id) runeSkillNames.set(String(sk.id), clean(sk.name) || String(sk.id));
+    }
+  }
   const runes = asArray(s.runeDisplay || s.runes);
   let runeCard;
   if (!runes.length) runeCard = { id: 'runes', label: '符文', value: '未读到', detail: '当前构筑快照没有符文条目' };
@@ -169,15 +246,46 @@ function makeOverview(s, sandbox, D, AF) {
       if (Number.isFinite(lv) && lv > 0) levels[lv] = (levels[lv] || 0) + 1;
     }
     const levelText = Object.keys(levels).map(Number).sort((a, b) => b - a).map(k => 'Lv' + k + ' ×' + levels[k]).join(' · ');
-    const isEntries = runes.every(r => r && typeof r === 'object');
     const label = r => typeof r === 'string' ? (names.get(r) || r)
       : (names.get(String(r && r.id)) || names.get(String(r && r.so)) || clean(r && r.name) || clean(r && r.id) || '未命名符文');
-    const allNames = runes.map(label).filter(Boolean);
-    const firstNames = allNames.slice(0, 2);
+    const runeDef = r => {
+      if (!r || typeof r !== 'object') return null;
+      return runeById.get(String(r.id)) || [...runeById.values()].find(x => clean(x.name) === clean(r.name)) || null;
+    };
+    const runeEffectText = r => {
+      const lv = Number(r && r.level);
+      const def = runeDef(r);
+      if (!def || !Number.isFinite(lv) || lv <= 0) return '';
+      let effs = [];
+      try { effs = typeof RD.runeEffects === 'function' ? RD.runeEffects(def, lv) : []; } catch (_) { effs = []; }
+      return effs.map(e => {
+        if (e.kind === 'stat') return runeStatLabel(e.key) + ' +' + compactNumber(e.value);
+        const nm = runeSkillNames.get(String(e.key));
+        return (nm ? nm + ' ' : '') + '技能等级 +' + compactNumber(e.value);
+      }).join(' · ');
+    };
     const lines = runes.map((r, i) => {
       const lv = Number(r && r.level);
-      return (i + 1) + '. ' + label(r) + ' · ' + (Number.isFinite(lv) && lv > 0 ? 'Lv' + lv : '等级未读到');
+      const eff = runeEffectText(r);
+      return (i + 1) + '. ' + label(r) + ' · ' + (Number.isFinite(lv) && lv > 0 ? 'Lv' + lv : '等级未读到') + (eff ? ' · ' + eff : '');
     });
+    // 套装：按已镶同名套装件数展示已达成的 2/4/6 档功能（文本取 RuneData.SETS）。
+    const setCounts = new Map();
+    for (const r of runes) {
+      const def = runeDef(r);
+      const sid = def && clean(def.setId);
+      if (sid) setCounts.set(sid, (setCounts.get(sid) || 0) + 1);
+    }
+    for (const [sid, count] of setCounts) {
+      if (count < 2) continue;
+      const set = asArray(RD.SETS).find(x => x && clean(x.id) === sid);
+      if (!set) continue;
+      lines.push(line('套装 · ' + (clean(set.name) || sid) + '（' + count + ' 件）', 'core'));
+      for (const tier of [2, 4, 6]) {
+        const b = set.bonus && set.bonus[tier];
+        if (count >= tier && b) lines.push(line(tier + ' 件：' + (clean(b.text) || clean(b.note) || '')));
+      }
+    }
     runeCard = {
       id: 'runes', label: '符文', value: runes.length + ' 个' + (levelText ? ' · ' + levelText : ''),
       detail: '',
@@ -214,29 +322,31 @@ function makeOverview(s, sandbox, D, AF) {
     if (activeMinion) {
       const minionName = slaveNameZh(activeMinion.name);
       const lv = Number(activeMinion.level);
-      const rarity = Number(activeMinion.rarity);
       const xp = Number(activeMinion.xp);
-      lines.push(line('出战：' + minionName + (Number.isFinite(lv) && lv > 0 ? ' · Lv' + lv : ' · 培养记录未读到')));
-      if (Number.isFinite(rarity) && rarity >= 0 && rarity <= 5)
-        lines.push(line('星级：' + (rarity + 1) + ' 星', 'core'));
-      else lines.push(line('星级：当前快照未读到'));
+      // 游戏内星级随经验成长：初始 0 星即 1 级，最高 10 星（11 级）。显示星数而不是等级。
+      const stars = Number.isFinite(lv) && lv >= 1 ? Math.max(0, Math.min(10, lv - 1)) : NaN;
+      lines.push(line('出战：' + minionName + (Number.isFinite(stars) ? ' · ' + stars + ' 星' : ' · 星级未读到')));
       if (Number.isFinite(xp)) lines.push(line('经验：' + xp));
       const passives = asArray(activeMinion.passives);
       const abilities = asArray(activeMinion.abilities);
       const tabData = sandbox.window.MinionData || {};
       const passiveDefs = asArray(tabData.PASSIVES);
       const abilityDefs = asArray(tabData.ABILITIES);
-      lines.push(line('技能培养进度'));
+      lines.push(line('技能效果'));
       if (!passives.length && !abilities.length) lines.push(line('暂无已读到的技能培养记录'));
       for (const p of passives) {
         const raw = clean(p.title);
-        let translated = SLAVE_ZH['SlavePassive.' + raw] || '';
-        if (!translated) {
-          const hit = passiveDefs.find(x => x && clean(x.slave) === clean(activeMinion.name) && clean(x.title) === raw);
-          if (hit && clean(hit.statName)) translated = clean(hit.statName);
+        const lvP = Number(p.level) || 0;
+        // 先按该仆从 + 被动名找到 SO 定义：有 statName/base/per 就显示当前等级的实际加成。
+        let hit = passiveDefs.find(x => x && clean(x.slave) === clean(activeMinion.name) && clean(x.title) === raw) || null;
+        if (!hit) hit = passiveDefs.find(x => x && clean(x.title) === raw) || null;
+        let effect = '';
+        if (hit && clean(hit.statName) && Number.isFinite(Number(hit.base))) {
+          const val = Number(hit.base) + Math.max(0, lvP - 1) * (Number(hit.per) || 0);
+          effect = clean(hit.statName) + ' +' + compactNumber(val) + (hit.pct ? '%' : '');
         }
-        if (!translated) translated = raw || ('技能 ' + (Number(p.index) + 1));
-        lines.push(line('被动 · ' + translated + ' · Lv' + (Number(p.level) || 0)));
+        if (!effect) effect = SLAVE_ZH['SlavePassive.' + raw] || clean(hit && hit.statName) || raw || ('技能 ' + (Number(p.index) + 1));
+        lines.push(line('被动 · ' + effect + ' · Lv' + lvP));
       }
       for (const a of abilities) {
         const raw = clean(a.name);
@@ -251,7 +361,13 @@ function makeOverview(s, sandbox, D, AF) {
           }
         }
         const translated = (hit && clean(hit.zh)) || raw || ('技能 ' + (Number(a.index) + 1));
-        lines.push(line('主动 · ' + translated + ' · Lv' + (Number(a.level) || 0)));
+        const skillKey = clean(hit && hit.skill);
+        const tx = (skillKey && STATUS_TEXT.get(skillKey)) || STATUS_TEXT.get(raw) || null;
+        const effect = tx && tx.desc ? clean(tx.desc) : '';
+        const cd = hit ? Number(hit.cd) : NaN;
+        let text = '主动 · ' + translated + (Number.isFinite(cd) && cd > 0 ? '（CD ' + compactNumber(cd) + ' 秒）' : '') + ' · Lv' + (Number(a.level) || 0);
+        if (effect) text += '：' + effect;
+        lines.push(line(text));
       }
       lines.push(line(minionItem ? '仆从装备：' + itemText(minionItem) : '仆从装备：未装备（当前槽位为空）', minionItem ? 'core' : ''));
     } else lines.push(line('未读到出战仆从'));
@@ -303,6 +419,40 @@ function makeOverview(s, sandbox, D, AF) {
     notices: warnings,
     missing: (activeMinion || minionRecords.length || borrowedName) ? [] : ['未读到仆从或借力技能'],
   };
+}
+
+function archiveEntry(dir) {
+  let m = {};
+  try { m = readJsonFile(path.join(dir, 'manifest.json'), '归档清单'); } catch (_) { m = {}; }
+  let mtime = 0;
+  try { mtime = fs.statSync(path.join(dir, 'manifest.json')).mtimeMs; } catch (_) { mtime = 0; }
+  return {
+    id: clean(m.archive_id) || path.basename(dir),
+    dir: path.resolve(dir),
+    startedAt: m.started_at || null,
+    endedAt: m.ended_at || null,
+    hero: (m.build && (m.build.hero || m.build.heroName)) || m.hero || null,
+    pluginVersion: m.plugin_version || null,
+    damage: Number(m.counts && m.counts.damage_lines) || null,
+    mtime,
+  };
+}
+
+/** 磁盘上这份实测根目录里的每一份采数（有 manifest + events 的子目录），按归档 id 倒序（最新在前）。 */
+function scanArchives(rootDir) {
+  const root = clean(rootDir);
+  if (!root) return null;
+  if (fs.existsSync(path.join(root, 'manifest.json')) && fs.existsSync(path.join(root, 'events.jsonl'))) return [archiveEntry(root)];
+  let entries;
+  try { entries = fs.readdirSync(root, { withFileTypes: true }); } catch (_) { return null; }
+  const list = [];
+  for (const e of entries) {
+    if (!e.isDirectory()) continue;
+    const dir = path.join(root, e.name);
+    if (fs.existsSync(path.join(dir, 'manifest.json')) && fs.existsSync(path.join(dir, 'events.jsonl'))) list.push(archiveEntry(dir));
+  }
+  list.sort((a, b) => String(b.id).localeCompare(String(a.id)) || (b.mtime - a.mtime));
+  return list;
 }
 
 function latestArchive(rootDir) {
@@ -1099,11 +1249,22 @@ function makeHit(dir, eventRef, index, context) {
       const owner = ownerLabel[clean(r && r.role)] || clean(r && r.role) || '角色';
       for (const st of asArray(r && r.statuses)) {
         if (!st) continue;
+        const rawName = clean(st.name) || clean(st.definition_runtime_type) || '未命名状态';
+        const tx = STATUS_TEXT.get(rawName) || null;
+        let effect = tx && tx.desc ? clean(tx.desc) : '';
+        const totalDur = Number(st.total_duration_seconds);
+        if (/\{duration\}/.test(effect) && Number.isFinite(totalDur) && totalDur > 0) {
+          effect = effect.replace(/\{duration\}/g, compactNumber(totalDur));
+        }
+        const rem = Number(st.remaining_seconds);
         observedStatuses.push({
           owner, ownerRole: clean(r.role) || null,
-          name: clean(st.name) || clean(st.definition_runtime_type) || '未命名状态',
+          name: rawName,
+          zh: tx && tx.name ? clean(tx.name) : rawName,
           stacks: st.stacks == null ? null : st.stacks,
           stacksText: st.stacks == null ? '' : String(st.stacks) + ' 层',
+          remainingText: Number.isFinite(rem) && rem >= 0 ? '剩余 ' + compactNumber(Number(rem.toFixed(1))) + ' 秒' : '',
+          effect,
           appliedBy: st.applied_by_actor_id || null,
           instanceId: st.instance_id || null,
         });
@@ -1190,8 +1351,31 @@ export function createProbe(sandbox, D, AF, cfgFromMemory) {
       return makeOverview(s, sandbox, D, AF);
     },
     review(params) {
-      const dir = latestArchive(params && (params.archiveDir || params.rootDir));
-      return makeReview(dir, D, index, { Engine, cfgFromMemory, sandbox, D, cache: hitCache });
+      const p = params || {};
+      const explicit = clean(p.archiveDir);
+      const root = clean(p.rootDir);
+      let dir;
+      if (explicit) {
+        if (!fs.existsSync(path.join(explicit, 'manifest.json')) || !fs.existsSync(path.join(explicit, 'events.jsonl'))) {
+          throw new Error('这份采数目录不存在或缺少 manifest/events：' + explicit);
+        }
+        dir = explicit;
+      } else {
+        dir = latestArchive(explicit || root);
+      }
+      const res = makeReview(dir, D, index, { Engine, cfgFromMemory, sandbox, D, cache: hitCache });
+      const list = scanArchives(root || (explicit ? path.dirname(explicit) : '')) || [];
+      const resolved = path.resolve(dir);
+      res.archives = list;
+      res.archiveIndex = list.findIndex(x => path.resolve(x.dir) === resolved);
+      return res;
+    },
+    archives(params) {
+      const root = clean(params && params.rootDir);
+      if (!root) throw new Error('归档列表需要实测归档根目录');
+      const list = scanArchives(root);
+      if (!list) throw new Error('读不到归档目录：' + root);
+      return { schema: 'deskrawl-probe/engine-archives/0.1', source: 'engine', rootDir: path.resolve(root), archives: list };
     },
     hit(params) {
       const dir = clean(params && params.archiveDir);

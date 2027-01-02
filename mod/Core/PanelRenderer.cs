@@ -39,7 +39,7 @@ namespace DeskrawlProbe.Core
         private float _entryX = PanelPlacement.DefaultEntryNormalizedX, _entryY = PanelPlacement.DefaultEntryNormalizedY;
         private bool _entryDragging, _entryMoved, _collapsed;
         private float _entryDx, _entryDy, _entryDownX, _entryDownY;
-        private GUIStyle _fill, _row, _button, _buttonOn, _gold, _title, _head, _value, _body, _bodyWrap, _small, _wrap, _core, _error, _entry, _inherit;
+        private GUIStyle _fill, _row, _button, _buttonOn, _gold, _title, _head, _value, _body, _bodyWrap, _small, _smallWrap, _wrap, _core, _error, _entry, _inherit;
         private readonly HashSet<string> _expandedCards = new HashSet<string>();
         private string _openGroup = null;
         private int _overviewPage, _groupPage, _eventPage, _detailPage;
@@ -317,7 +317,15 @@ namespace DeskrawlProbe.Core
             if (state.Groups.Count == 0) { Txt(24, 100, Width - 48, 40, "这次归档没有可显示的实际伤害。", _body); return; }
             if (_openGroup == null)
             {
-                Txt(22, 68, Width - 44, 24, "按技能查看全部实际伤害数值；点技能进入。", _small);
+                Txt(22, 68, Width - 300, 24, "按技能查看全部实际伤害数值；点技能进入。", _small);
+                var total = state.Archives != null ? state.Archives.Count : 0;
+                var idx = state.ArchiveIndex;
+                if (total > 1 && idx >= 0)
+                {
+                    Txt(22, 68, Width - 290, 24, "采数 " + (idx + 1) + " / " + total + " · " + state.ArchiveId, _small);
+                    if (idx > 0) Button(Width - 258, 63, 118, 26, "‹ 上一份", () => { _openGroup = null; _groupPage = 0; _eventPage = 0; _engine.LoadReviewAt(idx - 1); }, false);
+                    if (idx + 1 < total) Button(Width - 132, 63, 116, 26, "下一份 ›", () => { _openGroup = null; _groupPage = 0; _eventPage = 0; _engine.LoadReviewAt(idx + 1); }, false);
+                }
                 int start = _groupPage * GroupsPerPage, end = Math.Min(state.Groups.Count, start + GroupsPerPage);
                 for (int i = start; i < end; i++)
                 {
@@ -467,9 +475,18 @@ namespace DeskrawlProbe.Core
                     foreach (var reason in SplitReason(h.Reference.Reason)) rows.Add(new DetailRow { Kind = "pair", C1 = "原因", C2 = reason });
             }
 
-            rows.Add(new DetailRow { Kind = "head", C1 = "当次快照状态（仅记录）" });
-            if (h.Statuses.Count == 0) rows.Add(new DetailRow { Kind = "pair", C1 = "状态", C2 = "无记录" });
-            else foreach (var st in h.Statuses) rows.Add(new DetailRow { Kind = "pair", C1 = st.Label, C2 = st.Value });
+            rows.Add(new DetailRow { Kind = "head", C1 = "影响当次伤害的 buff" });
+            if (h.Buffs.Count == 0) rows.Add(new DetailRow { Kind = "pair", C1 = "buff", C2 = "本次快照没有记录到状态" });
+            else foreach (var bf in h.Buffs)
+            {
+                var meta = new List<string>();
+                if (!string.IsNullOrEmpty(bf.Owner)) meta.Add(bf.Owner);
+                if (!string.IsNullOrEmpty(bf.StacksText)) meta.Add(bf.StacksText);
+                if (!string.IsNullOrEmpty(bf.RemainingText)) meta.Add(bf.RemainingText);
+                var metaText = string.Join(" · ", meta);
+                var value = string.IsNullOrEmpty(bf.Effect) ? metaText : (metaText.Length > 0 ? metaText + "：" + bf.Effect : bf.Effect);
+                rows.Add(new DetailRow { Kind = "pair", C1 = bf.Name, C2 = value });
+            }
             return rows;
         }
 
@@ -485,7 +502,7 @@ namespace DeskrawlProbe.Core
                 case "head": return 28f;
                 case "fold": return 28f;
                 case "thead": return 28f;
-                case "trow": return Mathf.Max(30f, _small.CalcHeight(new GUIContent(row.C4 ?? ""), 340f) + 8f);
+                case "trow": return Mathf.Max(30f, _smallWrap.CalcHeight(new GUIContent(row.C4 ?? ""), 344f) + 8f);
                 case "text": return Mathf.Max(20f, _small.CalcHeight(new GUIContent(row.C1 ?? ""), Width - 56f) + 4f);
                 default: return Mathf.Max(30f, _bodyWrap.CalcHeight(new GUIContent(row.C2 ?? ""), Width - 204f) + 8f);
             }
@@ -516,7 +533,7 @@ namespace DeskrawlProbe.Core
                     Txt(24, y, 158, hgt, row.C1, row.Inherited ? _inherit : _body);
                     Txt(186, y, 78, hgt, row.C2, _body);
                     Txt(268, y, 148, hgt, row.C3, _body);
-                    Txt(420, y, 344, hgt, row.C4, _small);
+                    Txt(420, y, 344, hgt, row.C4, _smallWrap);
                     break;
                 case "text":
                     Txt(28, y, Width - 56, hgt, row.C1, _small);
@@ -544,6 +561,8 @@ namespace DeskrawlProbe.Core
             _bodyWrap = TextStyle(16, FontStyle.Normal, Primary, scale);
             _bodyWrap.wordWrap = true;
             _small = TextStyle(14, FontStyle.Normal, Secondary, scale);
+            _smallWrap = TextStyle(14, FontStyle.Normal, Secondary, scale);
+            _smallWrap.wordWrap = true;
             _inherit = TextStyle(14, FontStyle.Normal, Gold, scale);
             _inherit.wordWrap = true;
             _wrap = TextStyle(14, FontStyle.Normal, Secondary, scale);

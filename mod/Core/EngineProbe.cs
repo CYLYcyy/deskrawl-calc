@@ -106,6 +106,25 @@ namespace DeskrawlProbe.Core
         public List<ProbePair> Facts = new List<ProbePair>();
     }
 
+    /// <summary>磁盘上的一份采数（复盘页用来切换查看）。</summary>
+    internal sealed class ProbeArchiveEntry
+    {
+        public string Id = "";
+        public string Dir = "";
+        public string StartedAt = "";
+        public string Damage = "";
+    }
+
+    /// <summary>一条当次快照里的状态 buff：中文名、层数/剩余与效果说明都来自引擎。</summary>
+    internal sealed class ProbeBuff
+    {
+        public string Owner = "";
+        public string Name = "";
+        public string StacksText = "";
+        public string RemainingText = "";
+        public string Effect = "";
+    }
+
     internal sealed class ProbeHit
     {
         public string Title = "";
@@ -119,7 +138,7 @@ namespace DeskrawlProbe.Core
         public ProbeReference Reference = new ProbeReference();
         public ProbeComparison Comparison = new ProbeComparison();
         public ProbeObservation Observation = new ProbeObservation();
-        public List<ProbePair> Statuses = new List<ProbePair>();
+        public List<ProbeBuff> Buffs = new List<ProbeBuff>();
         public List<string> Notices = new List<string>();
     }
 
@@ -134,6 +153,8 @@ namespace DeskrawlProbe.Core
         public List<ProbeCard> Cards = new List<ProbeCard>();
         public string OverviewMissing = "";
         public string ArchiveId = "";
+        public int ArchiveIndex = -1;
+        public List<ProbeArchiveEntry> Archives = new List<ProbeArchiveEntry>();
         public List<ProbeGroup> Groups = new List<ProbeGroup>();
         public ProbeHit Hit;
         public List<string> Notices = new List<string>();
@@ -212,6 +233,8 @@ namespace DeskrawlProbe.Core
         private string _archiveDir = "";
         private int _generation;
         private bool _busy;
+        private bool _polling;
+        private string _lastSignature = "";
         private long _nextAutoRefreshTicks;
         internal const int AutoRefreshMilliseconds = 1000;
 
@@ -283,16 +306,67 @@ namespace DeskrawlProbe.Core
             }
         }
 
-        /// <summary>构筑页每秒静默重读一次；复盘/明细页不抢视图，也不并发堆积请求。</summary>
+        /// <summary>每 1 秒读一次游戏配置并比较指纹；只有构筑（装备/符文/天赋/仆从/等级等）真的变了才静默刷新概览。</summary>
         internal void MaybeAutoRefresh(long nowTicks)
         {
             lock (_gate)
             {
-                if (_busy || nowTicks < _nextAutoRefreshTicks) return;
+                if (_busy || _polling || nowTicks < _nextAutoRefreshTicks) return;
                 if (Current == null || Current.Tab != ProbeTab.Overview || Current.Loading) return;
                 _nextAutoRefreshTicks = nowTicks + AutoRefreshMilliseconds;
+                _polling = true;
             }
-            RefreshOverview(true);
+            Task.Run(() =>
+            {
+                var signature = "";
+                try { signature = ConfigSignature(MemoryReader.Read()); }
+                catch (Exception) { /* 角色未加载/读取暂失败：保持当前面板，下一秒再试 */ }
+                var changed = false;
+                lock (_gate)
+                {
+                    _polling = false;
+                    changed = signature.Length > 0 && !string.Equals(signature, _lastSignature, StringComparison.Ordinal);
+                }
+                if (changed) RefreshOverview(true);
+            });
+        }
+
+        /// <summary>用户配置指纹：只看构筑相关字段，不含时间戳、背包/仓库与调试计数。</summary>
+        private static string ConfigSignature(MemoryReader.Snapshot snapshot)
+        {
+            if (snapshot == null || snapshot.Payload == null) return "";
+            var p = snapshot.Payload;
+            object Pick(string k) => p.TryGetValue(k, out var v) ? v : null;
+            var live = Pick("live") as Dictionary<string, object>;
+            object Live(string k) => live != null && live.TryGetValue(k, out var v) ? v : null;
+            var save = Pick("save") as Dictionary<string, object>;
+            object Save(string k) => save != null && save.TryGetValue(k, out var v) ? v : null;
+            var obj = new Dictionary<string, object>
+            {
+                ["hero"] = Pick("hero"),
+                ["level"] = Pick("level"),
+                ["bases"] = snapshot.Bases,
+                ["poh"] = snapshot.Poh,
+                ["pohDisabled"] = snapshot.PohDisabled,
+                ["equipment"] = Live("equipment"),
+                ["runes"] = Live("runes"),
+                ["talents"] = Live("talents"),
+                ["paragon"] = Live("paragon"),
+                ["minions"] = Live("minions"),
+                ["abilities"] = Live("abilities"),
+                ["heroData"] = Live("heroData"),
+                ["activeSlave"] = Save("ActiveSlave"),
+                ["slaveEquip"] = Save("SlaveEquip"),
+                ["allocatedTalents"] = Save("AllocatedTalents"),
+                ["paragonStats"] = Save("ParagonStats"),
+                ["learnedAbilities"] = Save("LearnedAbilities"),
+            };
+            var json = JsonSerializer.Serialize(obj);
+            using (var sha = System.Security.Cryptography.SHA256.Create())
+            {
+                var hash = sha.ComputeHash(Encoding.UTF8.GetBytes(json));
+                return BitConverter.ToString(hash);
+            }
         }
 
         internal void RefreshOverview(bool quiet = false)
@@ -320,11 +394,13 @@ namespace DeskrawlProbe.Core
                     }
                     Loading(g, ProbeTab.Overview, "引擎读取当前构筑…", quiet);
                     if (!IsCurrent(g)) return;
+                    var signature = ConfigSignature(snapshot);
                     var raw = new EngineProbeClient(_node, _script).Request("overview", new { memory = snapshot.Payload });
                     using var d = JsonDocument.Parse(raw);
                     var r = d.RootElement;
                     Finish(g, () =>
                     {
+                        _lastSignature = signature;
                         var s = new ProbeState { Tab = ProbeTab.Overview };
                         if (r.TryGetProperty("title", out var title)) s.Status = title.GetString() ?? "";
                         if (r.TryGetProperty("cards", out var cards))
@@ -356,21 +432,30 @@ namespace DeskrawlProbe.Core
             });
         }
 
-        internal void LoadReview()
+        internal void LoadReview(string archiveDir = null)
         {
             var g = Begin(ProbeTab.Review, "引擎归类本次实际伤害…");
             Task.Run(() =>
             {
                 try
                 {
-                    var raw = new EngineProbeClient(_node, _script).Request("review", new { rootDir = _root });
+                    object req = string.IsNullOrEmpty(archiveDir)
+                        ? (object)new { rootDir = _root }
+                        : new { rootDir = _root, archiveDir };
+                    var raw = new EngineProbeClient(_node, _script).Request("review", req);
                     using var d = JsonDocument.Parse(raw);
                     var r = d.RootElement;
                     _archiveDir = r.TryGetProperty("archive", out var ar) ? Text(ar, "dir") : "";
+                    var archiveIndex = -1;
+                    if (r.TryGetProperty("archiveIndex", out var ai) && ai.ValueKind == JsonValueKind.Number) archiveIndex = ai.GetInt32();
                     Finish(g, () =>
                     {
                         var s = new ProbeState { Tab = ProbeTab.Review };
                         s.ArchiveId = r.TryGetProperty("archive", out var a) ? Text(a, "id") : "";
+                        s.ArchiveIndex = archiveIndex;
+                        if (r.TryGetProperty("archives", out var ars) && ars.ValueKind == JsonValueKind.Array)
+                            foreach (var ae in ars.EnumerateArray())
+                                s.Archives.Add(new ProbeArchiveEntry { Id = Text(ae, "id"), Dir = Text(ae, "dir"), StartedAt = Text(ae, "startedAt"), Damage = Text(ae, "damage") });
                         if (r.TryGetProperty("groups", out var gs))
                             foreach (var gr in gs.EnumerateArray())
                             {
@@ -395,6 +480,14 @@ namespace DeskrawlProbe.Core
                 }
                 catch (Exception ex) { Fail(g, ProbeTab.Review, ex); }
             });
+        }
+
+        internal void LoadReviewAt(int index)
+        {
+            ProbeState st;
+            lock (_gate) st = _lastReview ?? Current;
+            if (st == null || st.Archives == null || index < 0 || index >= st.Archives.Count) return;
+            LoadReview(st.Archives[index].Dir);
         }
 
         internal void ReturnToReview()
@@ -454,7 +547,19 @@ namespace DeskrawlProbe.Core
                                 ParseBreakdown(rbd, h.Breakdown);
                         }
                         if (r.TryGetProperty("observedStatuses", out var bs))
-                            foreach (var b in bs.EnumerateArray()) h.Statuses.Add(new ProbePair { Label = Text(b, "owner") + " · " + Text(b, "name"), Value = Text(b, "stacksText") });
+                            foreach (var b in bs.EnumerateArray())
+                            {
+                                var zh = Text(b, "zh");
+                                if (string.IsNullOrEmpty(zh)) zh = Text(b, "name");
+                                h.Buffs.Add(new ProbeBuff
+                                {
+                                    Owner = Text(b, "owner"),
+                                    Name = zh,
+                                    StacksText = Text(b, "stacksText"),
+                                    RemainingText = Text(b, "remainingText"),
+                                    Effect = Text(b, "effect"),
+                                });
+                            }
                         if (r.TryGetProperty("comparison", out var cp))
                         {
                             h.Comparison.Available = cp.TryGetProperty("available", out var cav) && cav.ValueKind == JsonValueKind.True;
