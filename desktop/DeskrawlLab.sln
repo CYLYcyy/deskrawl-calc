@@ -5,6 +5,8 @@ VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DeskrawlLab.App", "DeskrawlLab.App\DeskrawlLab.App.csproj", "{715D12D6-618D-4955-A51C-0E72A55C49CD}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Deskrawl.Probe.Shared", "..\probe\Shared\Deskrawl.Probe.Shared.csproj", "{37F98038-790B-4972-8511-95E27FA59741}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -18,5 +20,9 @@ Global
 		{715D12D6-618D-4955-A51C-0E72A55C49CD}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{715D12D6-618D-4955-A51C-0E72A55C49CD}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{715D12D6-618D-4955-A51C-0E72A55C49CD}.Release|Any CPU.Build.0 = Release|Any CPU
+		{37F98038-790B-4972-8511-95E27FA59741}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{37F98038-790B-4972-8511-95E27FA59741}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{37F98038-790B-4972-8511-95E27FA59741}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{37F98038-790B-4972-8511-95E27FA59741}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 EndGlobal

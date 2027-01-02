@@ -67,7 +67,7 @@ mod\build.cmd [debug|release] [GameDir]
 dotnet build .\mod\DeskrawlProbe.csproj -c Release
 ```
 
-（在仓库根目录执行；`mod/DeskrawlProbe.csproj` 通过 `ProjectReference` 引用 `probe/Deskrawl.Probe.csproj`。）SDK 的原始产物位于 `mod\bin\Release\net6.0\`；Release 构建完成后，可安装的成品会自动同步到 `mod\dist\DeskrawlProbe.dll`。`bin/`、`obj/` 与 `dist/` 都是本地构建产物，不纳入版本控制。游戏不在默认路径时指定自己的目录：
+（在仓库根目录执行；`mod/DeskrawlProbe.csproj` 通过 `ProjectReference` 引用 `probe/Deskrawl.Probe.csproj`。）SDK 的原始产物位于 `mod\bin\Release\net6.0\`；Release 构建完成后，`mod\dist\` 会得到 `DeskrawlProbe.dll`、`Deskrawl.Probe.dll`（探测能力库）与 `Deskrawl.Probe.Shared.dll`（只读数据层）三件。`bin/`、`obj/` 与 `dist/` 都是本地构建产物，不纳入版本控制。游戏不在默认路径时指定自己的目录：
 
 ```powershell
 dotnet build .\mod\DeskrawlProbe.csproj -c Release -p:GameDir="D:\Games\Deskrawl"
@@ -78,8 +78,8 @@ dotnet build .\mod\DeskrawlProbe.csproj -c Release -p:GameDir="D:\Games\Deskrawl
 ### 安装
 
 1. 完全退出 Deskrawl。
-2. 将 `DeskrawlProbe.dll` 复制到 `<游戏目录>\BepInEx\plugins\DeskrawlProbe\`。
-3. 该目录只保留一个启用的 `.dll`；`.disabled` 后缀不会被 BepInEx 加载。替换 DLL 后需要重新启动游戏。
+2. 将 `mod\dist\` 下的 `DeskrawlProbe.dll`、`Deskrawl.Probe.dll`、`Deskrawl.Probe.Shared.dll` 一起复制到 `<游戏目录>\BepInEx\plugins\DeskrawlProbe\`（三者必须同目录）。
+3. 该目录只保留这三个启用的 `.dll`（`.disabled` 后缀不会被 BepInEx 加载）；替换后需要重新启动游戏。
 4. 启动游戏并进入可操作角色。BepInEx 日志应出现 `Loading [Deskrawl Probe 0.1.0]`，左下角出现读数卡片。
 
 配置位于 `<游戏目录>\BepInEx\config\deskrawl.probe.cfg`；日志和归档默认保存在 `<游戏目录>\BepInEx\config\DeskrawlProbe\`。
@@ -184,7 +184,8 @@ mod/                        游戏内模组（第四端，BepInEx 插件）
   DESIGN.md  NOTES.md  THIRD_PARTY_NOTICES.md
 
 ../probe/                   只读探测能力库（钩子 / 操作数 / 读数 / 归档写入 / 归档与观测 schema）
-  Core/  Services/  truth/memory-map.json  tests/  docs/  tools/forward/
+  Shared/                    无 BepInEx 依赖的只读数据层（MemoryReader / CharacterReadout / GameNotReadyException / memory-map），插件与桌面端共用
+  Core/  truth/memory-map.json  tests/  docs/  tools/forward/
 ```
 
 - 归档协议 `deskrawl-probe/0.3` 与观测契约 `deskrawl-observation/1.0` 由 `probe/` 定义；`mod/`、`engine/`、`kernel/` 只消费、不重新定义。

@@ -18,9 +18,9 @@ namespace DeskrawlLab.App.Services
     }
 }
 
-namespace DeskrawlProbe
+namespace DeskrawlProbe.Core
 {
-    internal static class Plugin
+    internal static class ProbeHost
     {
         public const string Version = "0.1.0";
     }

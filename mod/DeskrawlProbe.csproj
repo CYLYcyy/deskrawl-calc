@@ -17,6 +17,7 @@
     <GameDir Condition="'$(GameDir)' == ''">C:\Program Files\Steam\steamapps\common\Deskrawl</GameDir>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Remove="tests\**\*.cs" />
     <ProjectReference Include="..\probe\Deskrawl.Probe.csproj" />
   </ItemGroup>
   <ItemGroup>
@@ -36,6 +37,11 @@
     <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(GameDir)\BepInEx\plugins" />
   </Target>
   <Target Name="StageReleaseArtifact" AfterTargets="Build" Condition="'$(Configuration)' == 'Release'">
-    <Copy SourceFiles="$(TargetPath)" DestinationFolder="$(ReleaseDistDir)" />
+    <ItemGroup>
+      <ReleaseArtifact Include="$(TargetPath)" />
+      <ReleaseArtifact Include="$(TargetDir)Deskrawl.Probe.dll" />
+      <ReleaseArtifact Include="$(TargetDir)Deskrawl.Probe.Shared.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(ReleaseArtifact)" DestinationFolder="$(ReleaseDistDir)" />
   </Target>
 </Project>

@@ -16,13 +16,12 @@ namespace DeskrawlProbe
     {
         public const string Guid = "deskrawl.probe";
         public const string Name = "Deskrawl Probe";
-        public const string Version = "0.1.0";
+        public const string Version = ProbeHost.Version;
 
         private static ManualLogSource _log;
         private static bool _ready;
         private static string _outputDirectory;
         private static KeyCode _toggleKey = KeyCode.F8;
-        private static ArchiveSession _active;
         private static volatile string _lastError;
         private static int _errorCount;
         private static int _exitHooked;
@@ -37,7 +36,7 @@ namespace DeskrawlProbe
         private static int _lastFrame;
         private static int _panelPaintLogged;
 
-        internal static ArchiveSession ActiveSession => Volatile.Read(ref _active);
+        internal static ArchiveSession ActiveSession => ProbeHost.ActiveSession;
         internal static bool Ready => _ready;
 
         public override void Load()
@@ -85,6 +84,7 @@ namespace DeskrawlProbe
                 _enginePanel.RefreshOverview();
 
                 ProbeLog.Init(_outputDirectory, Log);
+                ProbeHost.ErrorSink = NoteError;
                 ProbeLog.Info("DeskrawlProbe " + Version + " loading; output=" + _outputDirectory +
                               "; toggle=" + _toggleKey);
 
@@ -186,7 +186,7 @@ namespace DeskrawlProbe
                 catch (Exception traceEx) { ProbeLog.Warn("native operand sidecar failed to start: " + traceEx.Message); }
                 Interlocked.Exchange(ref _errorCount, 0);
                 _lastError = null;
-                Volatile.Write(ref _active, session);
+                ProbeHost.ActiveSession = session;
                 ObservationRecorder.Start(session);
                 ProbeLog.Info("recording started " + session.Id + "; hero=" + snapshot.Hero + "; level=" +
                               snapshot.Level + "; assembly=" + snapshot.GameAssemblySha256);
@@ -205,7 +205,8 @@ namespace DeskrawlProbe
 
         private static void StopRecordingAt(string reason, float gameTime, int frame)
         {
-            var session = Interlocked.Exchange(ref _active, null);
+            var session = ProbeHost.ActiveSession;
+            ProbeHost.ActiveSession = null;
             if (session == null) return;
             try
             {

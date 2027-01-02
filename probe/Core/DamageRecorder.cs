@@ -150,12 +150,12 @@ namespace DeskrawlProbe.Core
         private static byte Hook(IntPtr self, long amount, byte crit, int damageType, int d, byte canDodge,
             IntPtr attacker, IntPtr source, byte flagH, IntPtr mi)
         {
-            var session = Plugin.ActiveSession;
+            var session = ProbeHost.ActiveSession;
             Frame frame = null;
             if (session != null)
             {
                     try { frame = Begin(session, self, attacker); }
-                catch (Exception ex) { Plugin.NoteError("damage begin: " + ex.Message); }
+                catch (Exception ex) { ProbeHost.NoteError("damage begin: " + ex.Message); }
             }
 
             byte result = 0;
@@ -176,11 +176,11 @@ namespace DeskrawlProbe.Core
                         else
                         {
                             Frames.Clear();
-                            Plugin.NoteError("damage frame stack lost sync");
+                            ProbeHost.NoteError("damage frame stack lost sync");
                         }
                         if (returned) Complete(frame, amount, crit, damageType, d, canDodge, attacker, source, flagH, result);
                     }
-                    catch (Exception ex) { Plugin.NoteError("damage complete: " + ex.Message); }
+                    catch (Exception ex) { ProbeHost.NoteError("damage complete: " + ex.Message); }
                 }
             }
         }
@@ -552,7 +552,7 @@ namespace DeskrawlProbe.Core
                 ObservationRecorder.Complete(frame, amount, crit, damageType, d, canDodge, attacker, source,
                     attackerId, attackerIsPlayer, sourceId, sourceRuntimeType, sourceRuntimeName, isDot, typeName, result);
             }
-            catch (Exception ex) { Plugin.NoteError("observation complete: " + ex.Message); }
+            catch (Exception ex) { ProbeHost.NoteError("observation complete: " + ex.Message); }
         }
 
         internal static string CleanName(string name)

@@ -64,6 +64,6 @@ if not exist "%DLL%" (
 )
 echo.
 echo [完成] 产物: %DLL%
-if /i "%CONFIG%"=="Release" echo [完成] 可安装: mod\dist\DeskrawlProbe.dll
+if /i "%CONFIG%"=="Release" echo [完成] 可安装目录: mod\dist\ ^(DeskrawlProbe.dll + 依赖 DLL^)
 popd >nul
 exit /b 0

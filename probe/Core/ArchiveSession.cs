@@ -131,7 +131,7 @@ namespace DeskrawlProbe.Core
             {
                 ["schema_version"] = SchemaVersion,
                 ["archive_id"] = id,
-                ["plugin_version"] = Plugin.Version,
+                ["plugin_version"] = ProbeHost.Version,
                 ["started_at"] = Iso(now),
                 ["ended_at"] = null,
                 ["started_game_t"] = startedGameTime,
@@ -196,7 +196,7 @@ namespace DeskrawlProbe.Core
                 ["schema_version"] = SchemaVersion,
                 ["kind"] = "archive_start",
                 ["archive_id"] = id,
-                ["plugin_version"] = Plugin.Version,
+                ["plugin_version"] = ProbeHost.Version,
                 ["t"] = startedGameTime,
                 ["t_wall"] = Iso(now),
                 ["frame"] = startedFrame

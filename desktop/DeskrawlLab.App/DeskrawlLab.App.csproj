@@ -41,10 +41,10 @@
     <Resource Include="..\..\assets\poster-rooftop-blur.jpg" Link="assets\poster-rooftop-blur.jpg" />
   </ItemGroup>
 
-  <!-- 内存读取真源：字段偏移 / 方法锚点 / 属性转换表。编进程序集（truth/ 不进 core/ 包），
-       运行时由 MemoryReader 从 EmbeddedResource 读，并与游戏 GameAssembly.dll 的 SHA-256 比对。 -->
+  <!-- 内存只读能力与 memory-map 由 probe/Shared 提供（同一份源码，插件与桌面端共用）；
+       内嵌资源 DeskrawlLab.App.Truth.memory-map.json 在 Deskrawl.Probe.Shared 程序集里。 -->
   <ItemGroup>
-    <EmbeddedResource Include="..\..\truth\memory-map.json" LogicalName="DeskrawlLab.App.Truth.memory-map.json" />
+    <ProjectReference Include="..\..\probe\Shared\Deskrawl.Probe.Shared.csproj" />
   </ItemGroup>
 
 </Project>

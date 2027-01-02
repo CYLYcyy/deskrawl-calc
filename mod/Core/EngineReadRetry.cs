@@ -2,12 +2,6 @@ using System;
 
 namespace DeskrawlProbe.Core
 {
-    /// <summary>游戏已启动，但首次读取所需的类元数据尚未初始化完成。</summary>
-    internal sealed class GameNotReadyException : InvalidOperationException
-    {
-        internal GameNotReadyException(string message) : base(message) { }
-    }
-
     /// <summary>
     /// 仅用于插件启动后的第一次构筑概览读取。游戏元数据/角色尚未就绪时轮询等待；
     /// 静态表缺失、指纹不符、Node/引擎失败等错误不在此重试。

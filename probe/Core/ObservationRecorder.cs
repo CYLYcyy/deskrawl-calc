@@ -108,7 +108,7 @@ namespace DeskrawlProbe.Core
 
         internal static void CaptureWl(long seq, IntPtr self, IntPtr ctx)
         {
-            var session = Plugin.ActiveSession;
+            var session = ProbeHost.ActiveSession;
             if (session == null || seq == 0 || self == IntPtr.Zero || ctx == IntPtr.Zero) return;
             var d = new WlDraft
             {
@@ -356,7 +356,7 @@ namespace DeskrawlProbe.Core
             string sourceRuntimeType, string sourceRuntimeName, bool isDot, string typeName, byte result)
         {
             var session = frame.Session;
-            if (session == null || !ReferenceEquals(Plugin.ActiveSession, session)) return;
+            if (session == null || !ReferenceEquals(ProbeHost.ActiveSession, session)) return;
             WlDraft draft;
             lock (Gate)
             {

@@ -16,5 +16,7 @@
     <Compile Include="..\..\Core\PanelDragPolicy.cs" Link="Core\PanelDragPolicy.cs" />
     <Compile Include="..\..\Core\PanelView.cs" Link="Core\PanelView.cs" />
     <Compile Include="..\..\Core\EngineReadRetry.cs" Link="Core\EngineReadRetry.cs" />
+    <Compile Include="..\..\..\probe\Shared\CharacterReadout.cs" Link="Core\CharacterReadout.cs" />
+    <Compile Include="..\..\..\probe\Shared\GameNotReadyException.cs" Link="Core\GameNotReadyException.cs" />
   </ItemGroup>
 </Project>

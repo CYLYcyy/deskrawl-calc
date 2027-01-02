@@ -34,6 +34,8 @@
     <Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(GameDir)\BepInEx\interop\UnityEngine.TextRenderingModule.dll</HintPath><Private>false</Private></Reference>
   </ItemGroup>
   <ItemGroup>
-    <EmbeddedResource Include="truth\memory-map.json" LogicalName="DeskrawlLab.App.Truth.memory-map.json" />
+    <Compile Remove="tests\**\*.cs" />
+    <Compile Remove="Shared\**\*.cs" />
+    <ProjectReference Include="Shared\Deskrawl.Probe.Shared.csproj" />
   </ItemGroup>
 </Project>

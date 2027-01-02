@@ -58,7 +58,7 @@ desktop/
    ├─ MainWindow.xaml / .cs       # WPF 壳：WebView2 + 过渡 Shell + 宿主桥 + 自动化参数 + 截图
    ├─ Services/
    │  ├─ CoreClient.cs            # node 子进程 + JSON-RPC 客户端（原生导入唯一 IO 层）
-   │  ├─ MemoryReader.cs          # 只读内存：进程定位/指纹校验/双读一致/壳·词条·属性池解析 + Probe
+   │  ├─ (MemoryReader 来自 ../../probe/Shared 的 Deskrawl.Probe.Shared：进程定位/指纹校验/双读一致/壳·词条·属性池解析 + Probe)
    │  ├─ SaveReader.cs            # 存档定位、解密解压、解析
    │  ├─ LabSession.cs            # 自检用会话状态（App.xaml.cs --save-test/--mem-test）
    │  └─ BuildStore.cs            # 自检用构筑存取
@@ -71,7 +71,7 @@ dist/deskrawl-lab.html           # flow build 产物（桌面端与网页端共�
 
 | 能力 | 实现 | 页面入口 |
 | --- | --- | --- |
-| 只读读取运行中的 Deskrawl 游戏内存 | `Services/MemoryReader.cs` + 嵌入的 `truth/memory-map.json` | 「桌面端原生 · 读取游戏构筑」→ 从游戏内存读取 |
+| 只读读取运行中的 Deskrawl 游戏内存 | `probe/Shared` 的 `MemoryReader`（与插件同一份源码）+ `Deskrawl.Probe.Shared` 内嵌的 `truth/memory-map.json` | 「桌面端原生 · 读取游戏构筑」→ 从游戏内存读取 |
 | 读取存档文件（系统文件对话框选 JSON） | `Services/SaveReader.cs` | 同上面板 → 读取存档文件… |
 | 启动/加载/错误过渡壳、重试、用默认浏览器打开网页版 | `MainWindow.xaml` 的 Shell | 启动期 |
 
@@ -85,7 +85,7 @@ dist/deskrawl-lab.html           # flow build 产物（桌面端与网页端共�
 - `Content ..\..\dist\deskrawl-lab.html` → `Link="web\deskrawl-lab.html"`，`CopyToOutputDirectory` / `CopyToPublishDirectory` 均为 `PreserveNewest`，且 `ExcludeFromSingleFile="true"`：界面随构建与发布进 `web\`。单文件发布默认会把 `Content` 压进 exe，不加这条 `publish` 目录就没有 `web\deskrawl-lab.html`，页面起不来；`check-desktop-assets` 守着这一点；
 - `CoreScripts` → 输出目录 `core\`：`engine/` 的 JS（`data / affix / runes / minion-data / engine / bridge`）。页面里的计算用 `dist` 内联的同一份 `engine/`；`core\` 这组供 `CoreClient`（node 子进程）跑 `bridge.mjs` 的 `cfgFromMemory` / `cfgFromSave` 与 `App.xaml.cs` 的离线自检，桌面端只认这一份算法；
 - `Resource` 两张海报（与 web 同一份 `assets/poster-rooftop*.jpg`，编进程序集；壳层过渡页用 `PosterBrush`）；
-- `EmbeddedResource truth/memory-map.json`：内存字段偏移 / 方法锚点 / 属性转换表，运行时与游戏程序集 SHA-256 比对。
+- `probe/Shared/Deskrawl.Probe.Shared.csproj` 引用：只读内存数据层与内嵌的 `truth/memory-map.json`（内存字段偏移 / 方法锚点 / 属性转换表）由该工程提供，桌面端与插件共用，运行时与游戏程序集 SHA-256 比对。
 
 `CoreClient` 找引擎目录：`<exe 目录>\core\bridge.mjs` → 向上最多 10 层找 `engine\bridge.mjs` → 抛错。node 顺序：`<core 目录>\node.exe` → `<exe 目录>\core\node.exe` → PATH 上的 `node`。`MainWindow` 在页面就绪后创建 `CoreClient`，`Closed` 时 `Dispose`（`Kill(entireProcessTree: true)`）。
 
