@@ -12,6 +12,7 @@ runCluster('truth', [
   { id: 'proj:talent-structure', cmd: N('build-talent-structure.mjs', '--check') },
   { id: 'proj:talents', cmd: N('build-talents.mjs', '--check') },
   { id: 'proj:skill-cycles', cmd: N('build-skill-cycles.mjs', '--check') },
+  { id: 'proj:equipment-names', cmd: N('build-equipment-names.mjs', '--check') },
   { id: 'schema', cmd: N('check-truth-schema.mjs') },
   { id: 'ability-pct', cmd: N('ability-pct.mjs', '--check') },
   { id: 'ability-parts', cmd: N('check-ability-parts.mjs', '--check') },

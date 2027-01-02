@@ -37,6 +37,8 @@ export const STEPS = [
     why: 'TalentData + TalentEffects 的嵌套结构 → truth/talent-structure.json' },
   { id: 'ingest:loot', stage: 'ingest', cmd: ['node', 'tools/build-loot.mjs'], writes: true,
     why: 'LootConfig.json → truth/loot.json', needsDump: true },
+  { id: 'ingest:equipment-names', stage: 'ingest', cmd: ['node', 'tools/build-equipment-names.mjs'], writes: true,
+    why: 'ground 本地化 equipments_zh + truth/itemization 神圣表 → truth/equipment-names.json（装备中文显示名）' },
   // SO 对拍只在有 dump 时跑（CI 无 dump 会显式“跳过”，不再打印成功）
   { id: 'ingest:verify-enemy-bosses', stage: 'ingest', cmd: ['node', 'tools/check-enemy-bosses.mjs'], needsDump: true,
     why: 'SO 对拍：truth/enemies+bosses 逐字段对齐 SO Enemy/AbilityData（仅本地有 dump 时）' },
@@ -71,7 +73,7 @@ export const STEPS = [
 
   // ---- 跨层断言（只读，5 个高层门禁）----
   { id: 'verify:truth', stage: 'verify', cmd: ['node', 'tools/check-truth.mjs'],
-    why: '真源自洽 + 投影逐字节一致 + 引擎消费（17 项子检查）' },
+    why: '真源自洽 + 投影逐字节一致 + 引擎消费（18 项子检查）' },
   { id: 'verify:engine', stage: 'verify', cmd: ['node', 'tools/check-engine.mjs'],
     why: '引擎行为回归：calc / invariants / brittle / probe-compare / anchor / trigger-chains' },
   { id: 'verify:ledger', stage: 'verify', cmd: ['node', 'tools/check-ledger.mjs'],

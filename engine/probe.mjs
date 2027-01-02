@@ -24,6 +24,16 @@ try {
   const source = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'truth', 'talents.json'), 'utf8').replace(/^\uFEFF/, ''));
   for (const t of source.talents || []) if (t && t.so) TALENT_SHOWN_TEXT.set(String(t.so), cleanText(t.text));
 } catch (_) { /* 没有说明表时仍显示名称与已点等级，不把缺少文案伪装成没有天赋。 */ }
+/* 装备中文显示名：truth/equipment-names.json（ground 本地化 + 神圣/远古映射的投影）；只用于显示。 */
+const EQUIP_NAMES = new Map();
+try {
+  const source = JSON.parse(fs.readFileSync(path.join(HERE, '..', 'truth', 'equipment-names.json'), 'utf8').replace(/^\uFEFF/, ''));
+  for (const [k, v] of Object.entries(source.names || {})) if (k && v) EQUIP_NAMES.set(String(k), String(v));
+} catch (_) { /* 缺名称表时回退到装备资产名，不猜中文名。 */ }
+function equipNameZh(raw) {
+  const key = cleanText(raw);
+  return EQUIP_NAMES.get(key) || key;
+}
 
 function cleanText(v) { return String(v == null ? '' : v).trim(); }
 function slaveNameZh(raw) {
@@ -130,12 +140,15 @@ function makeOverview(s, sandbox, D, AF) {
   const equipped = allEquipped.filter(e => !isMinionItem(e));
   const itemAttrs = e => asArray(e && e.modifiers).map(m => {
     const stat = Number(m && m.stat);
-    const name = (AF && AF.STAT_NAMES || {})[stat] || clean(m && m.name) || ('属性 ' + clean(m && m.stat));
+    // STAT_NAMES 里部分词条名自带尾随 '%'（如「攻击速度%」），值又统一带 '%' 会显示成双百分号；
+    // 名称只保留文字部分，百分比由数值按引擎词条口径（percentStats 为小数 ×100）补一次。
+    const name = ((AF && AF.STAT_NAMES || {})[stat] || clean(m && m.name) || ('属性 ' + clean(m && m.stat))).replace(/%$/, '');
     const value = Number(m && m.value);
     if (!Number.isFinite(value)) return name + ' 数值未读到';
-    return name + ' +' + compactNumber(value) + (AF && AF.PERCENT_STATS && AF.PERCENT_STATS.has(stat) ? '%' : '');
+    const isPercent = !!(AF && AF.PERCENT_STATS && AF.PERCENT_STATS.has(stat));
+    return name + ' +' + compactNumber(isPercent ? Number((value * 100).toFixed(2)) : value) + (isPercent ? '%' : '');
   });
-  const itemText = e => clean(e.name) + ' · ' + (itemAttrs(e).length ? itemAttrs(e).join('，') : '未读到附加属性');
+  const itemText = e => equipNameZh(e && e.name) + ' · ' + (itemAttrs(e).length ? itemAttrs(e).join('，') : '未读到附加属性');
   const ilvls = equipped.map(e => Number(e.ilvl)).filter(v => Number.isFinite(v) && v > 0);
   let equipment;
   if (!equipped.length) equipment = { id: 'equipment', label: '装备', value: '未读到', detail: '当前构筑快照没有装备条目' };
@@ -177,7 +190,23 @@ function makeOverview(s, sandbox, D, AF) {
   const minionData = Array.isArray(rawMinions) ? { records: rawMinions } : (rawMinions && typeof rawMinions === 'object' ? rawMinions : {});
   const minionRecords = asArray(minionData.records);
   const rawActive = minionData.active && typeof minionData.active === 'object' && clean(minionData.active.name) ? minionData.active : null;
-  const activeMinion = rawActive || (clean(s.activeSlave) ? { name: clean(s.activeSlave) } : null);
+  const activeBase = rawActive || (clean(s.activeSlave) ? { name: clean(s.activeSlave) } : null);
+  // 出战对象可能只读到名字（active 未填全）；等级/星级/经验/培养进度用 records 里同名记录补全，不另算。
+  const activeRecord = activeBase ? (minionRecords.find(r => r && clean(r.name) === clean(activeBase.name)) || null) : null;
+  const pickFromRecord = (k, positiveOnly) => {
+    const fromBase = activeBase ? Number(activeBase[k]) : NaN;
+    if (Number.isFinite(fromBase) && (!positiveOnly || fromBase > 0)) return fromBase;
+    const fromRecord = activeRecord ? Number(activeRecord[k]) : NaN;
+    return Number.isFinite(fromRecord) ? fromRecord : undefined;
+  };
+  const activeMinion = activeBase ? {
+    name: clean(activeBase.name),
+    level: pickFromRecord('level', true),
+    rarity: pickFromRecord('rarity', false),
+    xp: pickFromRecord('xp', false),
+    passives: asArray(activeBase.passives).length ? asArray(activeBase.passives) : asArray(activeRecord && activeRecord.passives),
+    abilities: asArray(activeBase.abilities).length ? asArray(activeBase.abilities) : asArray(activeRecord && activeRecord.abilities),
+  } : null;
   const borrowed = s.slaveEquip && typeof s.slaveEquip === 'object' ? s.slaveEquip : null;
   const borrowedName = clean(borrowed && borrowed.BorrowedSlave);
   if (activeMinion || minionRecords.length) {
@@ -186,30 +215,46 @@ function makeOverview(s, sandbox, D, AF) {
       const minionName = slaveNameZh(activeMinion.name);
       const lv = Number(activeMinion.level);
       const rarity = Number(activeMinion.rarity);
+      const xp = Number(activeMinion.xp);
       lines.push(line('出战：' + minionName + (Number.isFinite(lv) && lv > 0 ? ' · Lv' + lv : ' · 培养记录未读到')));
       if (Number.isFinite(rarity) && rarity >= 0 && rarity <= 5)
         lines.push(line('星级：' + (rarity + 1) + ' 星', 'core'));
       else lines.push(line('星级：当前快照未读到'));
-      if (Number.isFinite(Number(activeMinion.xp))) lines.push(line('经验：' + Number(activeMinion.xp)));
+      if (Number.isFinite(xp)) lines.push(line('经验：' + xp));
       const passives = asArray(activeMinion.passives);
       const abilities = asArray(activeMinion.abilities);
       const tabData = sandbox.window.MinionData || {};
+      const passiveDefs = asArray(tabData.PASSIVES);
+      const abilityDefs = asArray(tabData.ABILITIES);
       lines.push(line('技能培养进度'));
       if (!passives.length && !abilities.length) lines.push(line('暂无已读到的技能培养记录'));
       for (const p of passives) {
         const raw = clean(p.title);
-        const translated = SLAVE_ZH['SlavePassive.' + raw] || raw || ('技能 ' + (Number(p.index) + 1));
+        let translated = SLAVE_ZH['SlavePassive.' + raw] || '';
+        if (!translated) {
+          const hit = passiveDefs.find(x => x && clean(x.slave) === clean(activeMinion.name) && clean(x.title) === raw);
+          if (hit && clean(hit.statName)) translated = clean(hit.statName);
+        }
+        if (!translated) translated = raw || ('技能 ' + (Number(p.index) + 1));
         lines.push(line('被动 · ' + translated + ' · Lv' + (Number(p.level) || 0)));
       }
       for (const a of abilities) {
         const raw = clean(a.name);
-        const hit = asArray(tabData.ABILITIES).find(x => x && (clean(x.skill) === raw || clean(x.zh) === raw));
+        let hit = abilityDefs.find(x => x && (clean(x.skill) === raw || clean(x.zh) === raw));
+        if (!hit) {
+          // 活内存只给技能显示名；按该仆从的主动技能定义对齐（唯一时直接取，多条时按序号）。
+          const own = abilityDefs.filter(x => x && clean(x.slave) === clean(activeMinion.name));
+          if (own.length === 1) hit = own[0];
+          else {
+            const idx = Number(a.index);
+            if (Number.isInteger(idx) && idx >= 0 && idx < own.length) hit = own[idx];
+          }
+        }
         const translated = (hit && clean(hit.zh)) || raw || ('技能 ' + (Number(a.index) + 1));
         lines.push(line('主动 · ' + translated + ' · Lv' + (Number(a.level) || 0)));
       }
       lines.push(line(minionItem ? '仆从装备：' + itemText(minionItem) : '仆从装备：未装备（当前槽位为空）', minionItem ? 'core' : ''));
     } else lines.push(line('未读到出战仆从'));
-    if (minionRecords.length > 1) lines.push(line('已培养记录：' + minionRecords.length + ' 只（' + minionRecords.map(m => slaveNameZh(m.name) + ' Lv' + (Number(m.level) || 0)).join('、') + '）'));
     if (borrowedName) {
       const kind = Number(borrowed.BorrowedKind) === 0 ? '被动' : Number(borrowed.BorrowedKind) === 1 ? '主动' : '类型未读到';
       const slot = Number(borrowed.BorrowedIndex);
