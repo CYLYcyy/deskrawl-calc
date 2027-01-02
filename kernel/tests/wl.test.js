@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { wl } from '../kernel/src/damage/wl.js';
-import { f32 } from '../kernel/src/math.js';
+import { wl } from '../src/damage/wl.js';
+import { f32 } from '../src/math.js';
 
 // 注释里的符号名按新构建（docs/recon/rebuild-wl.md）书写，旧 1.0.5 名仅在括号内对照。
 // rt 回调键名与 calls 里记录的标签沿用旧名（旧名→新构建符号：vh→vw、bov→bpl、vm→wb、vn→wc、

@@ -28,8 +28,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import { f32 } from '../kernel/src/math.js';
-import { wl } from '../kernel/src/damage/wl.js';
+import { f32 } from '../src/math.js';
+import { wl } from '../src/damage/wl.js';
 
 const DEFAULT_READOUT_ROOT =
   'C:/Program Files/Steam/steamapps/common/Deskrawl/BepInEx/config/DeskrawlProbe';

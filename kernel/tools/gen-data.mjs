@@ -41,10 +41,10 @@ import { fileURLToPath } from 'node:url';
 const TOOL = 'tools/gen-data.mjs';
 const GENERATOR_VERSION = 1;
 const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const DEFAULT_SO_DUMP = 'C:/Code/Deskrawl-Reverse/data/so_dump';
-const DEFAULT_SCHEMA_DIR = 'C:/Code/Deskrawl-Reverse/data/schema';
-const DEFAULT_DOCS_DIR = 'C:/Code/Deskrawl-Reverse/docs';
-const DEFAULT_OUT_DIR = join(REPO_ROOT, 'kernel', 'data', 'generated');
+const DEFAULT_SO_DUMP = process.env.DESKRAWL_GROUND ? join(process.env.DESKRAWL_GROUND, 'data', 'so_dump') : resolve(REPO_ROOT, '..', 'ground', 'data', 'so_dump');
+const DEFAULT_SCHEMA_DIR = process.env.DESKRAWL_GROUND ? join(process.env.DESKRAWL_GROUND, 'data', 'schema') : resolve(REPO_ROOT, '..', 'ground', 'data', 'schema');
+const DEFAULT_DOCS_DIR = process.env.DESKRAWL_GROUND ? join(process.env.DESKRAWL_GROUND, 'docs') : resolve(REPO_ROOT, '..', 'ground', 'docs');
+const DEFAULT_OUT_DIR = join(REPO_ROOT, 'data', 'generated');
 const DEFAULT_READOUT_ROOT =
   'C:/Program Files/Steam/steamapps/common/Deskrawl/BepInEx/config/DeskrawlProbe';
 const DEFAULT_GAME_ASSEMBLY =

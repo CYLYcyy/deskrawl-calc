@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { f32 } from '../kernel/src/math.js';
+import { f32 } from '../src/math.js';
 import {
   bas, bau, bpuIndex, bqj, bpg, gbd, gak, bpl,
   vq, vx, vy, vu, vw, wf, wb, ggy, playerBpz, bqo, bqn, bqg, bpu, wc,
-} from '../kernel/src/damage/children.js';
+} from '../src/damage/children.js';
 
 const INT64_MIN = -9223372036854775808; // -2^63，cvttsd2si 溢出/NaN 的落点
 
@@ -1207,7 +1207,7 @@ test('wc：msw 门控矩阵（bpu / Enemy.IsEncounterBoss / 类型与 validity /
 });
 
 test('导出面：wl-children §10.1 清单 22 名（新构建）', async () => {
-  const mod = await import('../kernel/src/damage/children.js');
+  const mod = await import('../src/damage/children.js');
   const expected = [
     'bas', 'bau', 'bpuIndex', 'bqj', 'bpg', 'gbd', 'gak', 'bpl',
     'vq', 'vx', 'vy', 'vu', 'vw', 'wf', 'wb', 'ggy', 'playerBpz',

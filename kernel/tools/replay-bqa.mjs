@@ -20,7 +20,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-import { bqp } from '../kernel/src/damage/bqa.js';
+import { bqp } from '../src/damage/bqa.js';
 import { loadArchive, readJsonl, replayOne, summarize } from './replay-wl.mjs';
 
 const DEFAULT_READOUT_ROOT =

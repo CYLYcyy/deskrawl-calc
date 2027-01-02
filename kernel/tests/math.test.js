@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { f32, roundHalfEven, truncTowardZero } from '../kernel/src/math.js';
+import { f32, roundHalfEven, truncTowardZero } from '../src/math.js';
 
 test('roundHalfEven：C# Math.Round 默认的四舍六入五成双', () => {
   assert.equal(roundHalfEven(2.5), 2);

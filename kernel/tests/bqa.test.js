@@ -1,11 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { f32 } from '../kernel/src/math.js';
+import { f32 } from '../src/math.js';
 import {
   bqp, characterBqp, playerBqp, enemyBqp,
   bqb, bpi, bqs, bqt, bqq, playerBqq, enemyBqq, bqr, bre,
-} from '../kernel/src/damage/bqa.js';
+} from '../src/damage/bqa.js';
 
 /**
  * 记录每次 rt 回调（名字 + 对象参数取 id），并按 handlers 覆盖默认实现。

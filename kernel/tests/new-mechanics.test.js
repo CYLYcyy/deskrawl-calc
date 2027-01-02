@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import * as nm from '../kernel/src/damage/new-mechanics.js';
-import { f32, roundHalfEven } from '../kernel/src/math.js';
+import * as nm from '../src/damage/new-mechanics.js';
+import { f32, roundHalfEven } from '../src/math.js';
 
 const {
   bam, ggz, ema, emc, emd, elz, emb, eme, gbp, gbhInit, divineRing4Cer, ggo, ggn, bqkTail,
