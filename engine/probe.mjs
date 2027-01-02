@@ -11,6 +11,8 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
+import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { ABILITY_MAP } from './ability-map.mjs';
 import { compareHit } from './hit-compare.mjs';
@@ -616,6 +618,67 @@ function detectReviewTriggers(dir, index, context) {
     if (trig) out.set(row.callKey, trig);
   }
   return out;
+}
+
+/* ---------------- 复盘缓存：已算过的复盘结果（分组、逐条比值与通过状态等）按归档落盘 ----------------
+ * 判定逐条要跑 Engine.singleShot，全量判完一份 6000+ 条的归档要数秒。同一归档再次复盘时
+ * 直接复用上次的结果。缓存 key 同时绑定引擎脚本内容指纹与归档文件（manifest/events/observations
+ * 的大小与修改时间），引擎或归档任一变化都会自动重算，不会读到过期结论。 */
+const REVIEW_CACHE_SCHEMA = 'deskrawl-probe/review-cache/1';
+const REVIEW_CACHE_ENGINE_FILES = [
+  'data.js', 'affix.js', 'runes.js', 'minion-data.js', 'engine.js',
+  'observation.mjs', 'probe.mjs', 'zone-breakdown.mjs', 'ability-map.mjs', 'slaves-zh.mjs', 'hit-compare.mjs',
+];
+let reviewEngineFingerprintMemo = null;
+function reviewEngineFingerprint() {
+  if (reviewEngineFingerprintMemo) return reviewEngineFingerprintMemo;
+  const h = crypto.createHash('sha1');
+  for (const f of REVIEW_CACHE_ENGINE_FILES) {
+    h.update(f);
+    try { h.update(fs.readFileSync(path.join(HERE, f))); } catch (_) { h.update('missing'); }
+  }
+  reviewEngineFingerprintMemo = h.digest('hex');
+  return reviewEngineFingerprintMemo;
+}
+function reviewCacheKey(dir) {
+  const id = p => { try { const st = fs.statSync(p); return p + '|' + st.size + '|' + Math.round(st.mtimeMs); } catch (_) { return p + '|missing'; } };
+  const parts = [
+    REVIEW_CACHE_SCHEMA,
+    reviewEngineFingerprint(),
+    id(path.join(dir, 'manifest.json')),
+    id(path.join(dir, 'events.jsonl')),
+    id(path.join(dir, 'observations.jsonl')),
+  ];
+  return crypto.createHash('sha1').update(parts.join('\n')).digest('hex');
+}
+function reviewCacheLocations(dir) {
+  const name = path.basename(dir).replace(/[^\w.\-]+/g, '_') + '.json';
+  const beside = path.join(path.dirname(dir), '.review-cache', name);
+  const fallback = path.join(os.tmpdir(), 'deskrawl-oracle-review-cache', name);
+  return [beside, fallback];
+}
+function readReviewCache(dir, key) {
+  for (const p of reviewCacheLocations(dir)) {
+    try {
+      const doc = JSON.parse(fs.readFileSync(p, 'utf8'));
+      if (doc && doc.schema === REVIEW_CACHE_SCHEMA && doc.key === key && doc.payload) return doc;
+    } catch (_) { /* 没缓存或已损坏：当作未命中 */ }
+  }
+  return null;
+}
+function writeReviewCache(dir, key, payload) {
+  const doc = JSON.stringify({ schema: REVIEW_CACHE_SCHEMA, key, savedAt: new Date().toISOString(), payload });
+  for (const p of reviewCacheLocations(dir)) {
+    let tmp = null;
+    try {
+      fs.mkdirSync(path.dirname(p), { recursive: true });
+      tmp = p + '.' + process.pid + '.tmp';
+      fs.writeFileSync(tmp, doc, 'utf8');
+      fs.renameSync(tmp, p);
+      return p;
+    } catch (_) { if (tmp) { try { fs.unlinkSync(tmp); } catch (_) {} } }
+  }
+  return null;
 }
 
 /** 复盘事件行用的判定比值：实测 / 引擎理论值，三位小数；通过（带内）/ 不通过（带外）/ 不可判定。 */
@@ -1477,11 +1540,23 @@ export function createProbe(sandbox, D, AF, cfgFromMemory) {
       } else {
         dir = latestArchive(explicit || root);
       }
-      const res = makeReview(dir, D, index, { Engine, cfgFromMemory, sandbox, D, AF, cache: hitCache });
+      const cacheKey = reviewCacheKey(dir);
+      const cached = readReviewCache(dir, cacheKey);
+      let res;
+      let cacheHit = false;
+      if (cached) {
+        res = cached.payload;
+        cacheHit = true;
+      } else {
+        res = makeReview(dir, D, index, { Engine, cfgFromMemory, sandbox, D, AF, cache: hitCache });
+        writeReviewCache(dir, cacheKey, res);
+      }
       const list = scanArchives(root || (explicit ? path.dirname(explicit) : '')) || [];
       const resolved = path.resolve(dir);
+      res.archive = Object.assign({}, res.archive, { dir: dir });
       res.archives = list;
       res.archiveIndex = list.findIndex(x => path.resolve(x.dir) === resolved);
+      res.reviewCache = { hit: cacheHit, key: cacheKey };
       return res;
     },
     archives(params) {
