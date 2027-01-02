@@ -155,7 +155,7 @@ function runeNameMap(sandbox) {
   return map;
 }
 
-function makeOverview(s, sandbox, D, AF) {
+function makeOverview(s, sandbox, D, AF, memory) {
   const cls = classInfo(D, s.classKey, s.hero);
   const allEquipped = asArray(s.equipped).filter(e => e && clean(e.name));
   const isMinionItem = e => Number(e && (e.equipSlotType != null ? e.equipSlotType : e.slot)) === 12 || /^minion$/i.test(clean(e && (e.slotName || e.slotId)));
@@ -409,13 +409,75 @@ function makeOverview(s, sandbox, D, AF) {
   } else if (Array.isArray(s.allocatedTalentList) || s.talentList) talentCard = { id: 'talents', label: '天赋', value: '未加点', detail: '当前引擎读到的天赋点数均为 0' };
   else talentCard = { id: 'talents', label: '天赋', value: '未读取', detail: '当前数据没有天赋列表' };
 
+  // 巅峰（Paragon）：点数分配来自 live.paragon / 存档 ParagonStats（已折算进属性池）；
+  // 每点效果与上限取引擎机制标量 D.MECHANICS.paragon.stats，不另写规则。
+  let paragonCard;
+  const paragonDefs = asArray(D.MECHANICS && D.MECHANICS.paragon && D.MECHANICS.paragon.stats);
+  const paragonAlloc = asArray(s.paragon).filter(p => p && Number(p.points) > 0);
+  if (!paragonAlloc.length) {
+    paragonCard = { id: 'paragon', label: '巅峰', value: '未加点', detail: '当前构筑没有巅峰点数分配' };
+  } else {
+    const pctOf = st => !!(AF && AF.PERCENT_STATS && AF.PERCENT_STATS.has(st));
+    const fmtParagonValue = (st, v) => {
+      const n = Number(v);
+      if (!Number.isFinite(n)) return '—';
+      return pctOf(st) ? compactNumber(Number((n * 100).toFixed(2))) + '%' : compactNumber(Number(n.toFixed(2)));
+    };
+    const order = new Map(paragonDefs.map((x, i) => [Number(x.stat), i]));
+    const sorted = paragonAlloc.slice().sort((a, b) => {
+      const oa = order.has(Number(a.stat)) ? order.get(Number(a.stat)) : 999;
+      const ob = order.has(Number(b.stat)) ? order.get(Number(b.stat)) : 999;
+      return oa - ob;
+    });
+    let total = 0;
+    const lines = sorted.map(p => {
+      const st = Number(p.stat);
+      const pts = Number(p.points) || 0;
+      total += pts;
+      const def = paragonDefs.find(x => Number(x.stat) === st) || null;
+      const name = clean(def && def.zh) || (((AF && AF.STAT_NAMES || {})[st] || ('属性 ' + st)).replace(/%$/, ''));
+      const per = def ? Number(def.per) : NaN;
+      const max = def ? Number(def.max) : NaN;
+      let text = name + ' +' + pts + ' 点';
+      if (Number.isFinite(per)) {
+        text += '（每点 ' + fmtParagonValue(st, per) + '，合计 +' + fmtParagonValue(st, pts * per);
+        if (Number.isFinite(max) && max > 0) text += '；上限 ' + max + ' 点';
+        text += '）';
+      }
+      return line(text);
+    });
+    paragonCard = { id: 'paragon', label: '巅峰', value: '已投入 ' + total + ' 点', detail: '', lines };
+  }
+
+  // 精通（Mastery）：探针读取 Mastery 注入后的属性池 pvy（flat 价），显示当前实际生效的精通加成。
+  let masteryCard;
+  const rawPools = (memory && memory.pools) || {};
+  const pvy = rawPools.pvy && typeof rawPools.pvy === 'object' ? rawPools.pvy : null;
+  if (!pvy) {
+    masteryCard = { id: 'mastery', label: '精通', value: '未读取', detail: '当前采集数据没有精通池（pvy；需新版探针读取）' };
+  } else {
+    const entries = Object.entries(pvy)
+      .map(([k, v]) => [Number(k), Number(v)])
+      .filter(([k, v]) => Number.isFinite(k) && Number.isFinite(v) && v !== 0);
+    if (!entries.length) {
+      masteryCard = { id: 'mastery', label: '精通', value: '无已生效加成', detail: '精通池 pvy 为空' };
+    } else {
+      const lines = entries.map(([st, v]) => {
+        const nm = (((AF && AF.STAT_NAMES || {})[st] || ('属性 ' + st)).replace(/%$/, ''));
+        const isPct = !!(AF && AF.PERCENT_STATS && AF.PERCENT_STATS.has(st));
+        return line(nm + ' +' + compactNumber(isPct ? Number((v * 100).toFixed(2)) : Number(v.toFixed(2))) + (isPct ? '%' : ''));
+      });
+      masteryCard = { id: 'mastery', label: '精通', value: '已生效 ' + lines.length + ' 项加成', detail: '来自精通注入池 pvy（已折算进属性池）', lines };
+    }
+  }
+
   const warnings = asArray(s.warnings).map(clean).filter(Boolean);
   return {
     schema: 'deskrawl-probe/engine-overview/0.2',
     source: 'engine',
     title: '当前构筑',
     character: cls,
-    cards: [equipment, runeCard, minionCard, talentCard],
+    cards: [equipment, runeCard, minionCard, talentCard, paragonCard, masteryCard],
     notices: warnings,
     missing: (activeMinion || minionRecords.length || borrowedName) ? [] : ['未读到仆从或借力技能'],
   };
@@ -1348,7 +1410,7 @@ export function createProbe(sandbox, D, AF, cfgFromMemory) {
     overview(params) {
       if (!params || !params.memory) throw new Error('概览需要当前活内存快照；尚未读取到构筑');
       const s = cfgFromMemory({ memory: params.memory });
-      return makeOverview(s, sandbox, D, AF);
+      return makeOverview(s, sandbox, D, AF, params.memory);
     },
     review(params) {
       const p = params || {};
